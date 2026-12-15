@@ -24,3 +24,7 @@ keystore.properties
 *.log
 .DS_Store
 Thumbs.db
+
+# Godot
+.godot/
+/android/
