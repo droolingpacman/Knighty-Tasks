@@ -1,0 +1,77 @@
+# Art Direction: Knightly Tasks
+
+**One-line pitch:** gritty, dark-fantasy pixel art with an anime edge. A lone swordsman climbs a ruined world
+floor by floor, framed by cold, glowing "system" menus, like being trapped inside a game that's trying to
+kill you.
+
+**Inspiration, not imitation:** the mood takes cues from Sword Art Online's "trapped in a VRMMO" feel, pushed
+darker and dirtier. We do **not** use its characters, names, locations, logos or exact UI. Everything we ship
+is our own.
+
+---
+
+## Mood keywords
+Grim · weathered · lonely · determined · cold neon against rust and ash · anime silhouettes · bloodied steel
+
+## Visual pillars
+1. **Two worlds collide.** A muted, desaturated fantasy world (ash, rust, stone) overlaid with crisp, glowing
+   cyan "system" UI: HP bars, damage numbers, level-up popups, the task checklist.
+2. **Readable silhouettes.** Characters must read at small sizes: long coats, big swords, sharp hair shapes.
+3. **Wear and tear.** Chipped armor, torn cloth, cracked stone. Nothing looks new.
+4. **Light is precious.** Mostly dark scenes; light comes from the moon, torches, glowing blades and the UI.
+
+## Palette (starting point)
+| Role | Color | Hex |
+|---|---|---|
+| Void / background | Near-black blue | `#0d0f14` |
+| Stone / ruins | Charcoal | `#1f1d24` |
+| Ground / dirt | Burnt umber | `#221e1c` |
+| Steel | Cold grey | `#6b7480` / highlight `#a3adba` |
+| Blood / danger | Deep crimson | `#8e1b1b` |
+| System UI glow | Cyan | `#4fd1e0` |
+| Gold / rewards | Tarnished gold | `#c9a24a` |
+| Text | Bone white | `#d8d4c8` |
+
+## Technical specs (so the art drops straight into Godot)
+| Asset | Size | Notes |
+|---|---|---|
+| Hero sprite | 64×64 px frame | Facing right. Animations: idle (4), run (6–8), attack (4–6), hit (2), death (6) |
+| Regular enemies | 48×48 or 64×64 | Same animation set, facing left |
+| Bosses | 128×128 | Plus a special attack |
+| Background layers | 360 px tall, tileable horizontally | 3–4 parallax layers: sky, far ruins, near ruins, ground |
+| UI icons | 32×32 | Resources (Hearts, Gold, Scrolls, Crystals, Stars), task categories |
+
+- PNG with transparent background, **no anti-aliasing / no blur**, limited palette (≈16–32 colors).
+- Sprite sheets laid out as a single horizontal row per animation.
+- Godot is already set to "nearest" filtering, so pixels stay sharp when scaled up.
+
+## Working with AI-generated art
+AI image tools are great for **concepts and single poses**, weaker at **consistent animation frames**.
+Suggested workflow:
+1. Generate **concept art** to lock the hero's look (outfit, colors, sword).
+2. Generate **single-pose sprites** at the target size (or larger, then downscale with nearest-neighbor).
+3. Use a pixel-art-focused generator for **animation frames**, or hand-tweak frames in a free pixel editor
+   (**Pixelorama** or **LibreSprite**; Aseprite is paid but the standard).
+4. Clean up: snap to the palette, remove stray pixels, make the background transparent.
+5. Drop PNGs into `assets/` and tell me; I'll wire them into the game.
+
+### Prompt templates
+Keep a base style line and swap in the subject:
+
+> **Style base:** `pixel art, 16-bit, dark fantasy, gritty, anime-inspired, limited palette, desaturated
+> colors with cyan glow accents, crisp pixels, no anti-aliasing, transparent background`
+
+- **Hero:** `side view sprite of a lone young swordsman in a long tattered black coat, single longsword
+  with faint cyan glow, short messy dark hair, determined, facing right, 64x64` + style base
+- **Enemy:** `side view sprite of a hunched armored ghoul with rusted blade, glowing red eyes, facing left,
+  64x64` + style base
+- **Boss:** `side view sprite of a giant horned knight boss wreathed in dark smoke, massive cleaver,
+  128x128` + style base
+- **Background:** `side scrolling parallax background layer, ruined stone towers under a blood-red night
+  sky, moon, fog, tileable horizontally, 360 pixels tall` + style base
+- **UI icon:** `pixel art icon, glowing cyan holographic frame, [heart / gold bar / scroll / crystal / star],
+  32x32` + style base
+
+## Placeholder status
+Right now the knight and world are drawn with code (simple rectangles) in `scripts/battle/battle_view.gd`.
+They'll be replaced by real sprites in Milestone 6, or earlier if art is ready.

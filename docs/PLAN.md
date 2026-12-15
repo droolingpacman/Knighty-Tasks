@@ -1,4 +1,4 @@
-# Knighty Tasks: Project Plan
+# Knightly Tasks: Project Plan
 
 > An idle, auto-scrolling side-view combat game for Android where **real-life tasks power your hero**.
 > You log what you did today (walked the dogs, went to work, showered...) and the game turns it into
@@ -80,31 +80,22 @@ Optional later: time of day ("Let dogs out" sorts to the top in the morning).
 
 ---
 
-## 5. Tech stack (recommendation + options)
+## 5. Tech stack (decided: Godot 4)
 
-### Recommended: Kotlin + Jetpack Compose (native Android)
-- **Kotlin**: Google's official Android language.
-- **Jetpack Compose**: modern Android UI, great for the checklist, calendar and menus.
-- **Compose Canvas + a simple game loop**: draws the 2D side-scrolling battle. Our combat is "sprites walk,
-  numbers pop, health bars drop", which doesn't need a full game engine.
-- **Room (SQLite)**: on-device database for tasks, logs and game save.
-- **WorkManager / notifications**: "Don't forget to log today!" reminders. Later, a **home-screen widget**
-  for one-tap check-offs without opening the app.
-
-**Why:** half of this app is a *productivity tool* (lists, calendar, reminders, widgets), and native Android
-does that part best. The game half is simple enough for Canvas.
-
-### Alternative: Godot 4 (free game engine)
-- Much better for game feel: animation tools, particles, tilemaps, visual editor.
-- Weaker for the calendar, forms, notifications and widgets, which would be clunkier.
-- Choose this if the **game** matters more to you than the **logger**.
+- **Godot 4.8**: a free, open-source game engine. Great 2D tools (animation, particles, tilemaps), and it
+  exports to Android.
+- **GDScript**: Godot's Python-like scripting language. All game and app logic is written in it.
+- **Portrait layout**: battle on the top ~40% of the screen, menus (Today / Journal / Hero) below.
+- **Storage**: JSON save files in the app's private storage (`user://`). A few thousand log entries a year is
+  tiny, so we don't need a database. Easy to back up and export.
+- **Tests**: a small headless test runner (`tests/`) that checks the logic (dates, rewards, suggestions).
+- **Trade-off we accepted**: lists, the calendar and notifications take a bit more work in a game engine than
+  in native Android. A home-screen widget would need a small native plugin later (optional).
 
 ### Building the APK without a local setup
-We'll set up **GitHub Actions** (free automated builds). Every time code is pushed, GitHub builds an
-installable `.apk` you can download and install on your phone. You can start testing before you install
-Android Studio. (Later you'll want Android Studio for faster iteration; it's free.)
-
----
+**GitHub Actions** (free automated builds) runs the tests and builds an installable `.apk` on every push.
+Download it from the run page and install it on your phone. No local setup needed to try builds. To edit
+scenes visually, install the free Godot editor on a computer and open this folder.
 
 ## 6. Data model (first draft)
 
@@ -141,10 +132,12 @@ time the game and suggestion engine are ready, there's real data to learn from a
 
 ---
 
-## 8. Open decisions (see the questions in chat)
+## 8. Decisions log
 
-1. Tech stack: Kotlin/Compose (recommended) vs Godot
-2. Build order: logger first (recommended) vs game first
-3. Reward model: category→resource (proposed) vs simple single currency vs fully custom per-task values
-4. Art direction: free pixel-art packs / AI-generated / commission / draw your own
-5. Theme and name: knight fantasy ("Knighty Tasks") or something else?
+| Date | Decision |
+|---|---|
+| 2026-12-15 | Engine: **Godot 4** (game feel over native app polish) |
+| 2026-12-15 | Build order: **task logger first**, then the game |
+| 2026-12-15 | Rewards: **category → resource, tier → amount** (§3) |
+| 2026-12-15 | Art: **AI-generated pixel art**, gritty dark fantasy (see [ART_DIRECTION.md](ART_DIRECTION.md)) |
+| 2026-12-15 | Name: **Knightly Tasks** (for now) |

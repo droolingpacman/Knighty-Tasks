@@ -1,4 +1,4 @@
-# Git Guide for Knighty Tasks
+# Git Guide for Knightly Tasks
 
 A plain-English guide to how we use git on this project. Read the top section once; come back to the rest
 as needed.
@@ -57,7 +57,7 @@ Bad: `stuff`, `fixed it`, `changes`
 
 ## 4. Commands you'll actually use
 
-You may not need these for a while (GitHub's website and Android Studio have buttons for most of it), but
+You may not need these for a while (GitHub's website and the GitHub Desktop app have buttons for most of it), but
 here's what they mean:
 
 | Command | What it does |
