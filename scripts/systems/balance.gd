@@ -127,25 +127,42 @@ const BOSS_GOLD_MULT := 8.0
 const OFFLINE_CAP_HOURS := 8.0
 
 
+## Enemy HP grows fast per stage early on and settles to a slower rate later, so
+## early power spikes don't run away and late-game upgrades still move you forward.
+## ln(growth per stage) = LATE + (EARLY - LATE) * e^(-stage / FALLOFF)
+const ENEMY_HP_RATE_EARLY := 0.30
+const ENEMY_HP_RATE_LATE := 0.068
+const ENEMY_HP_RATE_FALLOFF := 45.0
+const ENEMY_ATK_EXPONENT := 0.78 ## Enemy ATK grows like HP^this.
+const ENEMY_GOLD_GROWTH := 1.09
+
+
+## ln(HP / base HP) at `stage`: the integral of the per-stage growth rate.
+static func enemy_hp_log(stage: int) -> float:
+	var d := ENEMY_HP_RATE_EARLY - ENEMY_HP_RATE_LATE
+	return ENEMY_HP_RATE_LATE * stage + d * ENEMY_HP_RATE_FALLOFF * (1.0 - exp(-stage / ENEMY_HP_RATE_FALLOFF))
+
+
 static func enemy_hp(stage: int) -> float:
-	return 20.0 * pow(1.115, stage)
+	return 20.0 * exp(enemy_hp_log(stage))
 
 
 static func enemy_atk(stage: int) -> float:
-	return 3.0 * pow(1.10, stage)
+	return 3.0 * exp(enemy_hp_log(stage) * ENEMY_ATK_EXPONENT)
 
 
 static func enemy_gold(stage: int) -> float:
-	return 2.0 * pow(1.105, stage)
+	return 2.0 * pow(ENEMY_GOLD_GROWTH, stage)
 
 
 ## Rewards for beating a stage's boss for the first time. Kept small on purpose:
 ## real-life tasks are meant to be the main source of Stars and Ingots.
 static func first_clear_reward(stage: int) -> Dictionary:
 	var chapter_end := stage % STAGES_PER_CHAPTER == STAGES_PER_CHAPTER - 1
-	var reward := {"stars": 2 + (10 if chapter_end else 0), "ingots": 2 + stage / 10}
+	var reward := {"ingots": 1 + stage / 20}
 	if chapter_end:
-		reward["scrolls"] = 6 # a taste of skills even without Work tasks
+		reward["stars"] = 5 # Stars mostly come from real-life tasks
+		reward["scrolls"] = 3 # a taste of skills even without Work tasks
 	return reward
 
 

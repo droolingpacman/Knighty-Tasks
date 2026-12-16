@@ -1,0 +1,203 @@
+extends SceneTree
+## Balance check, not a test: simulates a year of a typical player, day by day.
+## Run: godot --headless --script res://tests/sim_year.gd -- [seed] [days]
+##
+## The model player:
+## - plays ACTIVE_MINUTES a day (more on day 1); the rest of the day is two
+##   offline gaps (night + day) that pay gold up to the offline cap
+## - logs a typical set of ~7 real-life tasks a day (work on weekdays only)
+##   and opens the daily chest
+## - spends everything sensibly; boss fights and promotion trials run on the
+##   real combat engine, normal kills use the DPS estimate (for speed)
+
+const ACTIVE_MINUTES := 90
+const FIRST_DAY_MINUTES := 180
+const OFFLINE_GAPS_HOURS := [8.0, 14.5]
+const REPORT_DAYS := [1, 2, 3, 5, 7, 10, 14, 21, 30, 45, 60, 90, 120, 150, 180, 240, 300, 365]
+
+var s := PlayerState.new_game()
+var rng := RandomNumberGenerator.new()
+var spent_tech := 0
+var spent_skill := 0
+var last_fail_power := 0.0
+var last_trial_fail_power := 0.0
+var promoted_day := {}
+var fails := {}
+
+
+func _initialize() -> void:
+	var args := OS.get_cmdline_user_args()
+	rng.seed = int(args[0]) if args.size() > 0 else 1
+	var days: int = int(args[1]) if args.size() > 1 else 365
+	var t0 := Time.get_ticks_msec()
+	for day in range(1, days + 1):
+		_task_income(day)
+		var minutes := FIRST_DAY_MINUTES if day == 1 else ACTIVE_MINUTES
+		for m in minutes:
+			_spend()
+			_play_minute(day)
+		_spend()
+		var st := Stats.compute(s)
+		for gap in OFFLINE_GAPS_HOURS:
+			s.gold += Combat.offline_gold(st, s.stage, gap * 3600.0, Promotion.offline_hours(s.rank))
+		if day in REPORT_DAYS:
+			_report(day)
+	print("ranks reached on day: ", promoted_day)
+	print("failures: ", fails)
+	print("(simulated in %.1fs)" % ((Time.get_ticks_msec() - t0) / 1000.0))
+	quit()
+
+
+func _task_income(day: int) -> void:
+	var weekday := (day + 2) % 7 # day 1 = Wednesday
+	var streak := minf(1.0 + 0.02 * (day - 1), 1.5)
+	var inc := {"hearts": 4, "ingots": 18, "crystals": 8, "stars": 6, "scrolls": 0}
+	if weekday in [1, 2, 3, 4, 5]:
+		inc["scrolls"] = 16
+	else:
+		inc["ingots"] += 18
+		inc["stars"] += 6
+	for k in inc:
+		s.currencies[k] += int(round(inc[k] * streak))
+	# Daily chest.
+	for k in Journal.CHEST_REWARD:
+		s.currencies[k] += Journal.CHEST_REWARD[k]
+	s.gold += Combat.offline_gold(Stats.compute(s), s.stage, Journal.CHEST_GOLD_MINUTES * 60.0)
+
+
+func _play_minute(day: int) -> void:
+	var st := Stats.compute(s)
+	if Promotion.can_attempt(s) and st["power"] > last_trial_fail_power * 1.05:
+		_trial(day)
+		return
+	if s.kills < Balance.KILLS_PER_STAGE:
+		var spk := Combat.seconds_per_kill(st, s.stage)
+		var kills := 60.0 / spk
+		s.gold += kills * Balance.enemy_gold(s.stage) * st["gold_find"]
+		s.kills = mini(Balance.KILLS_PER_STAGE, s.kills + int(ceil(kills)))
+		return
+	if st["power"] > last_fail_power * 1.03:
+		_boss()
+	else:
+		# Stuck: farm the stage for gold.
+		var spk := Combat.seconds_per_kill(st, s.stage)
+		s.gold += 60.0 / spk * Balance.enemy_gold(s.stage) * st["gold_find"]
+
+
+func _boss() -> void:
+	var c := Combat.new(Stats.compute(s))
+	for i in 500:
+		for e in c.step(0.1, s, rng):
+			if e["type"] == "stage_clear":
+				last_fail_power = 0.0
+				return
+			if e["type"] == "boss_failed":
+				var key: String = "boss_" + e["reason"]
+				fails[key] = fails.get(key, 0) + 1
+				last_fail_power = Stats.compute(s)["power"]
+				s.kills = Balance.KILLS_PER_STAGE
+				return
+
+
+func _trial(day: int) -> void:
+	var c := Combat.new(Stats.compute(s))
+	c.request_trial()
+	for i in 600:
+		for e in c.step(0.1, s, rng):
+			if e["type"] == "promoted":
+				promoted_day[Promotion.name_of(s.rank)] = day
+				last_trial_fail_power = 0.0
+				return
+			if e["type"] == "trial_failed":
+				var key: String = "trial_" + e["reason"]
+				fails[key] = fails.get(key, 0) + 1
+				last_trial_fail_power = Stats.compute(s)["power"]
+				return
+
+
+func _spend() -> void:
+	# Gold: growth stats, cheapest first (ATK/HP weighted as more useful).
+	var bought := true
+	while bought:
+		bought = false
+		var best := ""
+		var best_cost := INF
+		for stat in Balance.GROWTH_ORDER:
+			if Growth.is_maxed(s, stat):
+				continue
+			var w := 1.0 if stat in ["atk", "hp"] else 2.5
+			var c := Growth.cost(s, stat) * w
+			if c < best_cost:
+				best_cost = c
+				best = stat
+		if best != "" and Growth.buy(s, best, 1) > 0:
+			bought = true
+	# Stars: gear summons, spread over the three banners.
+	while s.currencies["stars"] >= 3:
+		for b in ["weapon", "armor", "accessory"]:
+			Armory.summon(s, b, 1, rng)
+	for slot in GearDB.SLOTS:
+		Armory.merge_all(s, slot)
+	Armory.equip_best(s)
+	# Ingots: enhance the cheapest equipped item.
+	var progress := true
+	while progress:
+		progress = false
+		var best_slot := ""
+		var best_cost := INF
+		for slot in GearDB.SLOTS:
+			var r: int = s.equipped[slot]
+			if r >= 0 and Armory.can_enhance(s, slot, r):
+				var c := Balance.enhance_cost(r, s.items[GearDB.item_id(slot, r)]["level"])
+				if c < best_cost:
+					best_cost = c
+					best_slot = slot
+		if best_slot != "":
+			progress = Armory.enhance(s, best_slot, s.equipped[best_slot])
+	# Scrolls: alternate between skill summons and techniques.
+	progress = true
+	while progress:
+		progress = false
+		var tech := _cheapest_technique()
+		if tech != "" and spent_tech <= spent_skill and Techniques.can_buy(s, tech):
+			spent_tech += Techniques.cost(s, tech)
+			progress = Techniques.buy(s, tech)
+		elif s.currencies["scrolls"] >= SkillBook.SUMMON_COST:
+			spent_skill += SkillBook.SUMMON_COST
+			progress = not SkillBook.summon(s, 1, rng).is_empty()
+	SkillBook.level_all(s)
+	SkillBook.equip_best(s)
+	# Hearts and Crystals: training.
+	while Growth.train(s, "vitality"):
+		pass
+	while Growth.train(s, "power"):
+		pass
+
+
+func _cheapest_technique() -> String:
+	var best := ""
+	var best_cost := INF
+	for id in Techniques.LIST:
+		if Techniques.row_open(s, Techniques.LIST[id][1]) and not Techniques.is_maxed(s, id):
+			var c := Techniques.cost(s, id)
+			if c < best_cost:
+				best_cost = c
+				best = id
+	return best
+
+
+func _report(day: int) -> void:
+	var st := Stats.compute(s)
+	var best_skill := ""
+	var best_grade := -1
+	for id in s.skills:
+		if SkillDB.SKILLS[id]["grade"] > best_grade:
+			best_grade = SkillDB.SKILLS[id]["grade"]
+			best_skill = "%s L%d" % [SkillDB.SKILLS[id]["name"], s.skills[id]["level"]]
+	var tech := 0
+	for id in s.techniques:
+		tech += s.techniques[id]
+	print("day %3d | stage %-6s | %-14s | weapon %-26s | skill %-18s | tech %3d | train %d/%d | power %s" % [
+		day, Balance.stage_name(s.stage), Promotion.name_of(s.rank),
+		GearDB.full_name("weapon", s.equipped["weapon"]), best_skill, tech,
+		s.training["power"], s.training["vitality"], Stats.short(st["power"])])

@@ -27,7 +27,7 @@ func test_fresh_hero_clears_first_stage() -> void:
 	assert_true(_count(events, "stage_clear") >= 1, "(cleared stage 1-1)")
 	assert_true(s.stage >= 1)
 	assert_true(s.gold > 0)
-	assert_true(s.currencies["stars"] > 0, "(first-clear reward)")
+	assert_true(s.currencies["ingots"] > 0, "(first-clear reward)")
 
 
 func test_kills_needed_before_boss() -> void:
