@@ -1,0 +1,30 @@
+{
+ "scale": 3,
+ "margins": {
+  "button": 6,
+  "button_hover": 6,
+  "button_pressed": 6,
+  "button_disabled": 6,
+  "accent": 6,
+  "accent_hover": 6,
+  "accent_pressed": 6,
+  "panel": 8,
+  "inset": 4,
+  "topbar": 4,
+  "tab": 5,
+  "tab_hover": 5,
+  "tab_selected": 5,
+  "bar_bg": 3,
+  "bar_fill": 2,
+  "toggle_off": 0,
+  "toggle_on": 0,
+  "check_off": 0,
+  "check_on": 0,
+  "slider": 2,
+  "slider_fill": 2,
+  "grabber": 0,
+  "scroll": 2,
+  "scroll_grab": 3,
+  "divider": 18
+ }
+}
