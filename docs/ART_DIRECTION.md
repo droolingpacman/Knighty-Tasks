@@ -80,7 +80,8 @@ All current art is drawn by code in `tools/art/` (requires Python 3 + Pillow). C
 |---|---|
 | `pixel.py` | Shared drawing tools: canvas, lines, polygons, dithering, auto-outline |
 | `hero.py` | Layered hero (body, 4 hair styles, coat, scarf, 3 pauldrons (plate, spiked, crested aegis), 9 weapons, outfit headgear and a cape) with idle/run/attack. Layers are *indexed*: the red channel stores a color slot, and the game recolors through a palette texture (`palette.json` lists the slots) |
-| `world.py` | Parallax layers: dusk sky + moon, far castle ruins, mid arches & dead trees, fog, cobbled ground |
+| `world.py` | Parallax layers (sky, far, mid, fog, ground) for the first biome, the Ashen Keep: dusk sky + moon, far castle ruins, mid arches & dead trees, cobbled road. Also the shared helpers and `--preview` |
+| `biomes.py` | The seven later biomes, same five layers each (table below) |
 | `enemies.py` | Ghoul (walk, 4 frames) and wraith (float, 4 frames), facing left |
 | `icons.py` | Resource icons: coin (Gold), heart, ingot, scroll, crystal, star (32×32) |
 | `gear_icons.py` | 36 gear icons: weapon/armor/ring/amulet × 9 grades (32×32), colors match the hero's gear |
