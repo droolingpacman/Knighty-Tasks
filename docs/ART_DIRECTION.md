@@ -86,6 +86,7 @@ All current art is drawn by code in `tools/art/` (requires Python 3 + Pillow). C
 | `gear_icons.py` | 36 gear icons: weapon/armor/ring/amulet × 9 grades (32×32), colors match the hero's gear |
 | `skill_icons.py` | 12 skill icons (32×32): a dark rune tile framed in the skill's grade color, with a symbol |
 | `fx.py` | Skill effects in white (slash arc, burst ring, buff aura), tinted in game to the skill's grade color |
+| `ui.py` | The menu kit (below): iron and crimson buttons, riveted frames, banner tabs, bars, lever toggles, the shield slider grip |
 
 The **Trial rival** needs no new art: it's the hero's own layers, mirrored, with a hood, crimson eyes and a
 blood-red coat, wearing better gear at higher ranks.
@@ -96,6 +97,31 @@ sky near the horizon are kept lighter and warmer (dusk red) than the characters.
 ![Hero sample](screenshots/hero-sample.gif)
 
 ![Battle scene](screenshots/milestone-0.png)
+
+## Menus (UI kit)
+Menus look forged, not flat: everything is drawn at 1 art pixel = 3 screen pixels and cut as nine-patches,
+so pieces stretch to any size without blurring.
+
+![UI kit](screenshots/ui-kit.png)
+
+| Piece | Look | Used for |
+|---|---|---|
+| `button` | Dark iron plate, steel rivets in the corners, a light top edge | Every ordinary button |
+| `accent` | Crimson plate with gold rivets and trim | The one main action on a screen: Open chest, Log it, Challenge Boss, Begin Trial, Equip Best, the x30 summon, dialog OK |
+| `panel` | Slate frame with an iron border and gold-riveted corner brackets | Dialogs and framed cards |
+| `inset` | A sunken slot | Text boxes and toggle rows |
+| `tab`, `tab_selected` | Iron banner tabs; the picked one turns crimson with a gold edge | The bottom tab bar |
+| `bar_bg`, `bar_fill` | A dark groove and a light fill tinted in code | Progress bars (gold daily goal, cyan summon levels, green skill copies) |
+| `toggle_*`, `check_*`, `grabber` | A lever switch, a riveted check box, a gold heater shield | Settings |
+
+`UITheme.box(bg, border, ...)` draws the same kind of frame (ink outline, bevelled border, notched corners) in
+any colors at run time, for tiles colored by grade. Results are cached.
+
+**Fonts** (`assets/fonts`, both SIL Open Font License):
+- **Jacquard 12**, a pixel blackletter, for tabs, dialog headings and section titles. It's drawn on a 12 px grid,
+  so it's used at 24 or 36 px to stay sharp.
+- **DotGothic16** for everything else. It reads cleanly at small sizes, and its slightly Japanese pixel shapes
+  suit the VRMMO mood. (Pixelify Sans was tried first, but its "B" reads as "G" and its "fi" breaks.)
 
 ## Sound and music
 Like the art, every sound is **made by code** (`tools/audio/`, Python + numpy, ffmpeg for the music files),
