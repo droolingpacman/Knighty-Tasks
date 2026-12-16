@@ -1,0 +1,131 @@
+class_name UpdateClient
+extends Node
+## Talks to GitHub for Settings › Updates: fetches a channel's version.json,
+## downloads the pack or APK, and installs it. Add it to the tree, then call
+## check() and, if the plan says so, download().
+
+signal checked(plan: Dictionary) ## Updates.plan() result, plus "manifest" and "channel".
+signal progress(fraction: float)
+signal done(ok: bool, text: String)
+
+var _http: HTTPRequest
+var _job := "" ## "check", "pack" or "apk"
+var _manifest := {}
+var _channel := ""
+
+
+func _ready() -> void:
+	_http = HTTPRequest.new()
+	_http.use_threads = true
+	_http.max_redirects = 8 # release downloads redirect to GitHub's file host
+	_http.timeout = 30.0
+	_http.request_completed.connect(_on_completed)
+	add_child(_http)
+
+
+func busy() -> bool:
+	return _job != ""
+
+
+func check(channel: String) -> void:
+	if busy():
+		return
+	_job = "check"
+	_channel = channel
+	# The query string dodges stale cached copies of version.json.
+	var err := _http.request(Updates.url(channel, Updates.MANIFEST) + "?t=%d" % Time.get_unix_time_from_system())
+	if err != OK:
+		_job = ""
+		checked.emit({"action": "none", "text": "Couldn't reach GitHub.", "manifest": {}, "channel": channel})
+
+
+## kind: "pack" or "apk", from the plan.
+func download(manifest: Dictionary, channel: String, kind: String) -> void:
+	if busy():
+		return
+	_job = kind
+	_manifest = manifest
+	_channel = channel
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(Boot.DIR))
+	var target := Boot.PACK + ".part" if kind == "pack" else Updates.APK_PATH
+	_http.download_file = ProjectSettings.globalize_path(target)
+	var file := Updates.PACK_FILE if kind == "pack" else Updates.APK_FILE
+	if _http.request(Updates.url(channel, file)) != OK:
+		_job = ""
+		_http.download_file = ""
+		done.emit(false, "Couldn't start the download.")
+
+
+func _process(_delta: float) -> void:
+	if _job == "pack" or _job == "apk":
+		var total := _http.get_body_size()
+		if total > 0:
+			progress.emit(float(_http.get_downloaded_bytes()) / total)
+
+
+func _on_completed(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
+	var job := _job
+	_job = ""
+	_http.download_file = ""
+	var ok := result == HTTPRequest.RESULT_SUCCESS and code == 200
+	match job:
+		"check":
+			var manifest := {}
+			if ok:
+				var parsed = JSON.parse_string(body.get_string_from_utf8())
+				if parsed is Dictionary:
+					manifest = parsed
+			var plan: Dictionary
+			if ok:
+				plan = Updates.plan(manifest, Boot.running, Boot.apk, _channel, int(Boot.read_json(Boot.BAD).get("build", -1)))
+			elif code == 404:
+				plan = {"action": "none", "text": "No %s build has been published yet." % Updates.CHANNEL_NAMES[_channel]}
+			else:
+				plan = {"action": "none", "text": "Couldn't reach GitHub (error %d)." % (code if code else result)}
+			plan["manifest"] = manifest
+			plan["channel"] = _channel
+			checked.emit(plan)
+		"pack":
+			if not ok:
+				done.emit(false, "Download failed (error %d)." % (code if code else result))
+				return
+			_install_pack()
+		"apk":
+			if not ok:
+				done.emit(false, "Download failed (error %d)." % (code if code else result))
+				return
+			done.emit(true, install_apk())
+
+
+## Swaps the downloaded pack in. Boot mounts it at the next start.
+func _install_pack() -> void:
+	var dir := ProjectSettings.globalize_path(Boot.DIR)
+	DirAccess.remove_absolute(dir.path_join("game.pck"))
+	DirAccess.remove_absolute(dir.path_join("booting"))
+	DirAccess.remove_absolute(dir.path_join("bad.json"))
+	var err := DirAccess.rename_absolute(dir.path_join("game.pck.part"), dir.path_join("game.pck"))
+	if err != OK:
+		done.emit(false, "Couldn't save the update.")
+		return
+	Boot.write_json(Boot.INFO, Updates.pack_info(_manifest, Boot.apk))
+	done.emit(true, "restart")
+
+
+## Hands the APK to Android's installer (through the KnightlyNotify plugin).
+static func install_apk() -> String:
+	if not Engine.has_singleton(Notifier.SINGLETON):
+		return "Downloaded. Installing an APK only works on the phone."
+	match str(Engine.get_singleton(Notifier.SINGLETON).installApk(ProjectSettings.globalize_path(Updates.APK_PATH))):
+		"installing":
+			return "Opening the installer…"
+		"needs_permission":
+			return "Allow \"Install unknown apps\" for Knightly Tasks, then tap Install again."
+		_:
+			return "Couldn't open the installer."
+
+
+## Restarts the game so Boot mounts the new pack.
+static func restart(tree: SceneTree) -> void:
+	tree.root.get_node("Game").save_game()
+	OS.set_restart_on_exit(true)
+	tree.quit()

@@ -3,6 +3,12 @@ extends AcceptDialog
 ## Settings popup (the ⚙ button in the top bar): sound, game automation and reminders.
 
 var _hour := OptionButton.new()
+var _channel := OptionButton.new()
+var _update_note: Label
+var _update_button: Button
+var _client: UpdateClient
+var _plan := {} ## The last Updates.plan() result, with "manifest" and "channel".
+var _stage := "check" ## Update button: "check", "download", "busy", "restart", "install".
 var _note: Label
 var _allow: Button
 
@@ -21,7 +27,15 @@ func _setup() -> void:
 	canceled.connect(queue_free)
 	var s := Game.state.settings
 
-	var box := UITheme.frame_dialog(self, "Settings")
+	var frame := UITheme.frame_dialog(self, "Settings")
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(600, 860)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	frame.add_child(scroll)
+	var box := VBoxContainer.new()
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	box.add_theme_constant_override("separation", 10)
+	scroll.add_child(box)
 
 	box.add_child(UITheme.title("Sound", 30))
 	box.add_child(_slider("Music", "music_vol"))
@@ -61,7 +75,107 @@ func _setup() -> void:
 	test.visible = Notifier.available()
 	test.pressed.connect(func(): Notifier.test())
 	row.add_child(test)
+
+	_add_updates(box)
 	_refresh()
+
+
+## Settings › Updates: pick Stable or Test and pull new builds from GitHub.
+func _add_updates(box: VBoxContainer) -> void:
+	var s := Game.state.settings
+	_client = UpdateClient.new()
+	add_child(_client)
+	_client.checked.connect(_on_checked)
+	_client.progress.connect(func(f: float): _update_button.text = "Downloading… %d%%" % int(f * 100))
+	_client.done.connect(_on_downloaded)
+
+	box.add_child(UITheme.title("Updates", 30))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	row.add_child(UITheme.label("Channel", 22))
+	for c in Updates.CHANNELS:
+		_channel.add_item(Updates.CHANNEL_NAMES[c])
+	_channel.selected = maxi(Updates.CHANNELS.find(s.get("update_channel", "stable")), 0)
+	_channel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_channel.custom_minimum_size = Vector2(0, 52)
+	_channel.item_selected.connect(func(i):
+		_store("update_channel", Updates.CHANNELS[i])
+		_set_plan({}))
+	row.add_child(_channel)
+	box.add_child(row)
+	box.add_child(_toggle("Check for updates when the game starts", "update_check"))
+	box.add_child(UITheme.label("Installed: " + Updates.describe(Boot.running), 20, UITheme.DIM))
+	_update_note = UITheme.label("", 18, UITheme.DIM)
+	_update_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_update_note.custom_minimum_size = Vector2(560, 0)
+	box.add_child(_update_note)
+	_update_button = UITheme.accent(UITheme.button("Check for updates", 22))
+	_update_button.custom_minimum_size = Vector2(0, 60)
+	_update_button.pressed.connect(_on_update_pressed)
+	box.add_child(_update_button)
+	var known: Dictionary = Game.update_plan
+	_set_plan(known if known.get("channel", "") == s.get("update_channel") else {})
+
+
+func _set_plan(plan: Dictionary) -> void:
+	_plan = plan
+	var text := "Stable: finished builds from the main branch. Test: the newest work in progress, which may be rough."
+	if Boot.pack_status == "rolled_back":
+		text = "The last update didn't start, so the game went back to the version before it."
+	_stage = "check"
+	_update_button.text = "Check for updates"
+	_update_button.disabled = false
+	if not plan.is_empty():
+		text = plan["text"]
+		var notes := str(plan.get("manifest", {}).get("notes", ""))
+		if plan["action"] != "none" and notes != "":
+			text += "\n" + notes
+		if plan["action"] == "pack":
+			_stage = "download"
+			_update_button.text = "Download update"
+		elif plan["action"] == "apk":
+			_stage = "download"
+			_update_button.text = "Download app update"
+	_update_note.text = text
+
+
+func _on_update_pressed() -> void:
+	match _stage:
+		"check":
+			_stage = "busy"
+			_update_button.disabled = true
+			_update_button.text = "Checking…"
+			_client.check(Game.state.settings.get("update_channel", "stable"))
+		"download":
+			_stage = "busy"
+			_update_button.disabled = true
+			_update_button.text = "Downloading…"
+			_client.download(_plan["manifest"], _plan["channel"], _plan["action"])
+		"restart":
+			UpdateClient.restart(get_tree())
+		"install":
+			_update_note.text = UpdateClient.install_apk()
+
+
+func _on_checked(plan: Dictionary) -> void:
+	Game.update_plan = plan
+	_set_plan(plan)
+
+
+func _on_downloaded(ok: bool, text: String) -> void:
+	_update_button.disabled = false
+	if not ok:
+		_stage = "download"
+		_update_button.text = "Try again"
+		_update_note.text = text
+	elif text == "restart":
+		_stage = "restart"
+		_update_button.text = "Restart now"
+		_update_note.text = "Update downloaded. Restart to play it. (If the game just closes, open it again.)"
+	else:
+		_stage = "install"
+		_update_button.text = "Install"
+		_update_note.text = text
 
 
 func _slider(text: String, key: String) -> Control:

@@ -19,6 +19,7 @@ config/icon="res://icon.svg"
 
 [autoload]
 
+Boot="*res://scripts/state/boot.gd"
 Game="*res://scripts/state/game.gd"
 Sound="*res://scripts/state/sound.gd"
 

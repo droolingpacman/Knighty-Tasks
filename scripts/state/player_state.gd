@@ -33,7 +33,7 @@ var best_stage := 0 ## Highest stage index reached.
 var kills := 0 ## Kills on the current stage toward the boss.
 
 var appearance := HeroLook.default_look()
-var settings := {"auto_equip": true, "auto_boss": true, "remind_evening": true, "remind_hour": 20, "remind_loot": true,
+var settings := {"update_channel": "stable", "update_check": true, "auto_equip": true, "auto_boss": true, "remind_evening": true, "remind_hour": 20, "remind_loot": true,
 	"music_vol": 60, "sfx_vol": 80}
 var last_seen := 0 ## Unix time of the last save.
 var outfits_seen: Array = [] ## Outfit ids already announced as unlocked.
@@ -106,6 +106,8 @@ static func from_dict(d: Dictionary) -> PlayerState:
 	for key in s.settings:
 		if d.get("settings", {}).has(key):
 			s.settings[key] = d["settings"][key]
+	if not Updates.CHANNELS.has(s.settings["update_channel"]):
+		s.settings["update_channel"] = "stable"
 	s.last_seen = int(d.get("last_seen", 0))
 	for id in d.get("outfits_seen", []):
 		if not Outfits.find(str(id)).is_empty():

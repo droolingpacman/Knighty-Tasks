@@ -18,6 +18,8 @@ var journal: Journal
 var combat: Combat
 var rng := RandomNumberGenerator.new()
 
+var update_plan := {} ## The last update check (Updates.plan), shared with Settings.
+
 var _autosave_timer := 0.0
 var _pending_offline := {}
 
@@ -29,6 +31,7 @@ func _ready() -> void:
 	combat = Combat.new(Stats.compute(state))
 	# Once the screens are up, announce any outfit earned while away.
 	get_tree().create_timer(1.5).timeout.connect(check_outfits)
+	get_tree().create_timer(4.0).timeout.connect(_check_for_update)
 
 
 func _process(delta: float) -> void:
@@ -146,6 +149,21 @@ func log_task(id: String, day: String, done: bool) -> void:
 
 
 ## Announces outfits unlocked since last time (they're earned by logging).
+## Settings › Updates: look for a new build in the background when the game starts.
+## Builds made in the editor (build 0) don't check.
+func _check_for_update() -> void:
+	if not state.settings.get("update_check", true) or int(Boot.apk.get("build", 0)) == 0:
+		return
+	var client := UpdateClient.new()
+	add_child(client)
+	client.checked.connect(func(plan: Dictionary):
+		update_plan = plan
+		client.queue_free()
+		if plan["action"] != "none":
+			toast.emit("Update ready: see ⚙ Settings › Updates", UITheme.CYAN))
+	client.check(state.settings.get("update_channel", "stable"))
+
+
 func check_outfits() -> void:
 	for id in Outfits.unlocked(journal):
 		if not id in state.outfits_seen:
