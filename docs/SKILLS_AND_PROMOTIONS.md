@@ -12,10 +12,15 @@ skills**, a **~1 year** slow burn, and **auto-cast** skills.
 ## 1. Skills
 
 **Getting them:** the **Skills banner** on the Summon tab, 2 Scrolls a pull. It uses the same grade odds,
-banner levels and Moonsteel+ pity as the gear banners. A new game starts with *Lunge*.
+banner levels and rising pity grade as the gear banners. Skills stop at Abyssal: a Hallowed-or-better roll
+gives an Abyssal skill. A new game starts with *Lunge*.
 
 **Levelling:** duplicate copies level a skill up: `1 + level/2` copies per level, up to Lv 30. Each level
 adds +10% of the base damage/heal (+4% for buffs).
+
+**Fusion:** copies of a Lv 30 skill are spare. Fuse 5 spare copies into 1 copy of a random skill one grade
+up (Rusted → Iron … Ashen → Abyssal). Use *Fuse 5 → Iron* on the skill, or *Fuse spares* to fuse everything,
+lowest grade first. It turns the hundreds of leftover low-grade copies into progress on the rare skills.
 
 **Owned effect:** like gear, every skill you own adds ATK % (0.5% per level for Rusted, doubling each grade
 up to 16% per level for Abyssal), equipped or not.
@@ -145,4 +150,4 @@ grade lands every few months and awakening fills the gaps between them.
 | Easier start | `Balance.ENEMY_HP_RATE_EARLY`, `FALLOFF` |
 | Bigger promotion jumps | `Promotion.COVER_EARLY/LATE` |
 | Easier trials | `Promotion.TRIAL_HP_MULT`, `TRIAL_ATK_MULT`, `TRIAL_TIME` |
-| More skill copies | `SkillBook.SUMMON_COST`, `SkillDB.level_cost()` |
+| More skill copies | `SkillBook.SUMMON_COST`, `SkillDB.level_cost()`, `SkillBook.FUSE_COST` |

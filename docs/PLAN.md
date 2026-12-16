@@ -129,7 +129,7 @@ Each milestone ends with something you can install and use.
 | **2** | **Smart Today list** 🟡 mostly done | ✅ suggestions by weekday, pins/hides, streaks, clipboard backup. Still to do: time-of-day sorting, a file export. |
 | **3** | **Game prototype** ✅ *(built early, Dec 16)* | Knight auto-runs and fights, Gold buys growth stats, gear summon/merge/enhance, stages + bosses, look customization, offline earnings. See [GEAR_AND_CUSTOMIZATION.md](GEAR_AND_CUSTOMIZATION.md). |
 | **4** | **The bridge** ✅ *(Dec 16)* | Categories/tiers → resources, Training upgrades, daily chest, Skills and Techniques paid with Scrolls. |
-| **5** | **Depth** 🟡 started | ✅ skills (12, auto-cast), techniques, 17 promotion ranks with Trial duels, 1-year pacing ([details](SKILLS_AND_PROMOTIONS.md)). ✅ late gear: 9 grades + awakening. Next: skill fusion. Still to do: companions. |
+| **5** | **Depth** 🟡 started | ✅ skills (12, auto-cast), techniques, 17 promotion ranks with Trial duels, 1-year pacing ([details](SKILLS_AND_PROMOTIONS.md)). ✅ late gear: 9 grades + awakening, ✅ skill fusion. Still to do: companions. |
 | **6** | **Polish** | Real art + animation, sound, reminders (next), outfits from task streaks (next), home-screen widget. |
 
 **Why the logger comes first:** it's useful right away, and every day you use it builds up history. By the
