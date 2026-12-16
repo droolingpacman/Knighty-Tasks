@@ -31,7 +31,7 @@ func _ready() -> void:
 	tabs.tabs_position = TabContainer.POSITION_BOTTOM
 	tabs.tab_alignment = TabBar.ALIGNMENT_CENTER
 	layout.add_child(tabs)
-	tabs.add_theme_font_size_override("font_size", 25)
+	tabs.add_theme_font_size_override("font_size", 36) # Jacquard 12 is drawn on a 12 px grid: 36 keeps it crisp
 	tabs.add_child(_padded("Today", TodayPanel.new()))
 	tabs.add_child(_padded("Journal", JournalPanel.new()))
 	var hero := SubTabs.new()
@@ -61,10 +61,10 @@ func _padded(tab_name: String, content: Control) -> Control:
 
 func _show_offline_reward(gold: float, seconds: float) -> void:
 	var d := AcceptDialog.new()
-	d.title = "Welcome back"
 	var h := int(seconds) / 3600
 	var m := (int(seconds) % 3600) / 60
-	d.dialog_text = "Your knight fought on while you were away (%dh %dm).\n\n+%s Gold" % [h, m, Stats.short(gold)]
+	UITheme.frame_dialog(d, "Welcome back",
+		"Your knight fought on while you were away (%dh %dm).\n\n+%s Gold" % [h, m, Stats.short(gold)])
 	d.ok_button_text = "Collect"
 	d.confirmed.connect(d.queue_free)
 	d.canceled.connect(d.queue_free)

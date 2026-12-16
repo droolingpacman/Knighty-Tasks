@@ -202,7 +202,7 @@ func _copy_backup() -> void:
 
 func _confirm_restore() -> void:
 	var d := ConfirmationDialog.new()
-	d.dialog_text = "Replace your whole journal with the backup on the clipboard?"
+	UITheme.frame_dialog(d, "Restore backup", "Replace your whole journal with the backup on the clipboard?")
 	d.confirmed.connect(func():
 		if not Game.restore_journal(DisplayServer.clipboard_get()):
 			Game.toast.emit("Clipboard doesn't hold a journal backup.", UITheme.CRIMSON.lightened(0.3))

@@ -33,9 +33,7 @@ func _setup(prefill_name: String) -> void:
 	confirmed.connect(_save)
 	canceled.connect(queue_free)
 
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 10)
-	add_child(box)
+	var box := UITheme.frame_dialog(self, title)
 
 	box.add_child(UITheme.label("Name", 20, UITheme.DIM))
 	_name.placeholder_text = "e.g. Walked the dogs"

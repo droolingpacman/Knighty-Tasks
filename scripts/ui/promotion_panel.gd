@@ -42,7 +42,7 @@ func _ready() -> void:
 	_estimate.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_estimate.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	bottom.add_child(_estimate)
-	_trial_button = UITheme.button("⚜ Begin Trial", 24)
+	_trial_button = UITheme.accent(UITheme.button("⚜ Begin Trial", 24))
 	_trial_button.custom_minimum_size = Vector2(220, 64)
 	_trial_button.pressed.connect(_begin_trial)
 	bottom.add_child(_trial_button)

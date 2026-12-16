@@ -71,7 +71,7 @@ func _make_banner(banner: String) -> Control:
 	var bar := ProgressBar.new()
 	bar.custom_minimum_size = Vector2(0, 12)
 	bar.show_percentage = false
-	bar.add_theme_stylebox_override("fill", UITheme.box(UITheme.CYAN.darkened(0.3), UITheme.CYAN, 0, 3, 0))
+	bar.add_theme_stylebox_override("fill", UITheme.bar_fill(UITheme.CYAN))
 	text.add_child(bar)
 	var sub := UITheme.label("", 16, UITheme.DIM)
 	text.add_child(sub)
@@ -87,6 +87,8 @@ func _make_banner(banner: String) -> Control:
 		else:
 			b = UITheme.button("x%d\n★%d" % [a, a * Balance.SUMMON_COST], 19)
 		b.custom_minimum_size = Vector2(76, 72)
+		if a == AMOUNTS[-1]:
+			UITheme.accent(b) # the big pull
 		b.pressed.connect(_summon.bind(banner, a))
 		b.mouse_entered.connect(_show_odds.bind(banner))
 		row.add_child(b)

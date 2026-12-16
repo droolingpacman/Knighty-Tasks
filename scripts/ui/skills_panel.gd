@@ -159,7 +159,7 @@ func _grid_tile(id: String) -> Control:
 	bar.position = Vector2(10, 96)
 	bar.size = Vector2(TILE - 20, 8)
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bar.add_theme_stylebox_override("fill", UITheme.box(UITheme.GOOD.darkened(0.2), UITheme.GOOD, 0, 2, 0))
+	bar.add_theme_stylebox_override("fill", UITheme.bar_fill(UITheme.GOOD))
 	b.add_child(bar)
 	var mark := UITheme.outlined_label("", 15, UITheme.CYAN)
 	mark.position = Vector2(6, 0)

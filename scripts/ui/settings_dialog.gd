@@ -16,25 +16,22 @@ static func open(parent: Node) -> SettingsDialog:
 
 
 func _setup() -> void:
-	title = "Settings"
 	ok_button_text = "Done"
 	confirmed.connect(queue_free)
 	canceled.connect(queue_free)
 	var s := Game.state.settings
 
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 10)
-	add_child(box)
+	var box := UITheme.frame_dialog(self, "Settings")
 
-	box.add_child(UITheme.label("Sound", 20, UITheme.DIM))
+	box.add_child(UITheme.title("Sound", 30))
 	box.add_child(_slider("Music", "music_vol"))
 	box.add_child(_slider("Effects", "sfx_vol"))
 
-	box.add_child(UITheme.label("Battle", 20, UITheme.DIM))
+	box.add_child(UITheme.title("Battle", 30))
 	box.add_child(_toggle("Auto-equip better gear", "auto_equip"))
 	box.add_child(_toggle("Retry bosses automatically", "auto_boss"))
 
-	box.add_child(UITheme.label("Reminders", 20, UITheme.DIM))
+	box.add_child(UITheme.title("Reminders", 30))
 	box.add_child(_toggle("Evening check-in", "remind_evening"))
 	var hour_row := HBoxContainer.new()
 	hour_row.add_child(UITheme.label("Remind me at", 22))

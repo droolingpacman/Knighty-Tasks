@@ -6,7 +6,7 @@ var _labels := {}
 
 
 func _ready() -> void:
-	add_theme_stylebox_override("panel", UITheme.box(Color("0e1013"), UITheme.BORDER, 0, 0, 8))
+	add_theme_stylebox_override("panel", UITheme.piece("topbar", 8))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
 	add_child(row)

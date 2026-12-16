@@ -34,7 +34,7 @@ func _ready() -> void:
 	_goal_bar.custom_minimum_size = Vector2(0, 14)
 	_goal_bar.show_percentage = false
 	_goal_bar.max_value = Journal.DAILY_GOAL
-	_goal_bar.add_theme_stylebox_override("fill", UITheme.box(UITheme.GOLD.darkened(0.2), UITheme.GOLD, 0, 3, 0))
+	_goal_bar.add_theme_stylebox_override("fill", UITheme.bar_fill(UITheme.GOLD))
 	left.add_child(_goal_bar)
 	_goal_label = UITheme.label("", 17, UITheme.DIM)
 	left.add_child(_goal_label)
@@ -58,7 +58,7 @@ func _ready() -> void:
 	_input.text_changed.connect(_on_typing)
 	_input.text_submitted.connect(_on_submit)
 	add_row.add_child(_input)
-	var add := UITheme.button("Log it", 22)
+	var add := UITheme.accent(UITheme.button("Log it", 22))
 	add.custom_minimum_size = Vector2(110, 58)
 	add.pressed.connect(func(): _on_submit(_input.text))
 	add_row.add_child(add)
@@ -115,10 +115,13 @@ func refresh() -> void:
 		_goal_label.text = "%d done today · daily chest ready!" % count
 		_chest.text = "Open\nchest!"
 		_chest.disabled = false
+		UITheme.accent(_chest)
 	else:
 		_goal_label.text = "%d/%d tasks for today's chest" % [count, Journal.DAILY_GOAL]
 		_chest.text = "Chest\n%d/%d" % [count, Journal.DAILY_GOAL]
 		_chest.disabled = true
+	if _chest.disabled:
+		_chest.theme_type_variation = ""
 	_refresh_wallet()
 
 	for c in _list.get_children():

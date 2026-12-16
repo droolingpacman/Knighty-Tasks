@@ -68,7 +68,7 @@ func _ready() -> void:
 	merge_all.custom_minimum_size = Vector2(0, 56)
 	merge_all.pressed.connect(_merge_all)
 	footer.add_child(merge_all)
-	var best := UITheme.button("Equip Best", 22)
+	var best := UITheme.accent(UITheme.button("Equip Best", 22))
 	best.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	best.pressed.connect(_equip_best)
 	footer.add_child(best)

@@ -75,13 +75,13 @@ func _ready() -> void:
 	_boss_label.position = Vector2(20, 96)
 	add_child(_boss_label)
 
-	_boss_button = UITheme.button("⚔ Challenge Boss", 24)
+	_boss_button = UITheme.accent(UITheme.button("⚔ Challenge Boss", 24))
 	_boss_button.position = Vector2(20, 60)
 	_boss_button.visible = false
 	_boss_button.pressed.connect(func(): Game.combat.request_boss())
 	add_child(_boss_button)
 
-	_trial_button = UITheme.button("⚜ Promotion Trial", 24)
+	_trial_button = UITheme.accent(UITheme.button("⚜ Promotion Trial", 24))
 	_trial_button.visible = false
 	_trial_button.pressed.connect(func():
 		Game.combat.request_trial()

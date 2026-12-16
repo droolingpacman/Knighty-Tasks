@@ -1,7 +1,9 @@
 class_name UITheme
 extends RefCounted
-## The game's look for menus: dark steel panels, bone-white text, crimson and
-## cyan accents. build() returns a Theme that the root node applies to everything.
+## The game's look for menus: forged-iron buttons, riveted frames and banner
+## tabs (pixel art from tools/art/ui.py), bone-white pixel text with blackletter
+## titles, crimson and old-gold accents. build() returns the Theme the root node
+## applies to everything; box() makes pixel frames in any colors.
 
 const BG := Color("14161a")
 const PANEL := Color("1d2026")
@@ -15,51 +17,253 @@ const GOLD := Color("e0b84a")
 const GOOD := Color("6fcf6a")
 
 
-static func box(bg: Color, border := BORDER, width := 2, radius := 6, pad := 10) -> StyleBoxFlat:
-	var s := StyleBoxFlat.new()
-	s.bg_color = bg
-	s.border_color = border
-	s.set_border_width_all(width)
-	s.set_corner_radius_all(radius)
-	s.set_content_margin_all(pad)
-	return s
+const INK := Color("0b0c10")
+const UI_DIR := "res://assets/sprites/ui/%s.png"
+const PX := 3 ## Screen pixels per art pixel, as in tools/art/ui.py.
+## Nine-patch cuts in art pixels (tools/art/ui.py MARGINS).
+const MARGINS := {
+	"button": 6, "button_hover": 6, "button_pressed": 6, "button_disabled": 6,
+	"accent": 6, "accent_hover": 6, "accent_pressed": 6,
+	"panel": 8, "inset": 4, "topbar": 4, "tab": 5, "tab_hover": 5, "tab_selected": 5,
+	"bar_bg": 3, "bar_fill": 2, "slider": 2, "slider_fill": 2, "scroll": 2, "scroll_grab": 3,
+}
+
+static var _box_cache := {}
+static var _fonts := {}
+
+
+## A pixel-art frame in any colors: ink outline, a beveled border (light top
+## and left, dark bottom and right) and notched corners when radius > 0. Same
+## arguments as a flat box; results are cached, so it's cheap to call per frame.
+static func box(bg: Color, border := BORDER, width := 2, radius := 6, pad := 10) -> StyleBoxTexture:
+	var key := "%s|%s|%d|%d|%d" % [bg.to_html(), border.to_html(), mini(width, 1), mini(radius, 1), pad]
+	if _box_cache.has(key):
+		return _box_cache[key]
+	var n := 8
+	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
+	img.fill(bg)
+	if width > 0:
+		for i in n:
+			for e in [[i, 0], [i, n - 1], [0, i], [n - 1, i]]:
+				img.set_pixelv(Vector2i(e[0], e[1]), INK)
+		var light := border.lightened(0.25)
+		var dark := border.darkened(0.35)
+		for i in range(1, n - 1):
+			img.set_pixel(i, 1, light)
+			img.set_pixel(1, i, light)
+			img.set_pixel(i, n - 2, dark)
+			img.set_pixel(n - 2, i, dark)
+	if radius > 0:
+		for c in [Vector2i(0, 0), Vector2i(n - 1, 0), Vector2i(0, n - 1), Vector2i(n - 1, n - 1)]:
+			img.set_pixelv(c, Color(0, 0, 0, 0))
+	img.resize(n * PX, n * PX, Image.INTERPOLATE_NEAREST)
+	var sb := StyleBoxTexture.new()
+	sb.texture = ImageTexture.create_from_image(img)
+	sb.set_texture_margin_all(3 * PX)
+	sb.set_content_margin_all(pad)
+	_box_cache[key] = sb
+	return sb
+
+
+## One of the drawn UI pieces (assets/sprites/ui) as a nine-patch style.
+static func piece(piece_name: String, pad := -1.0, tint := Color.WHITE) -> StyleBoxTexture:
+	var sb := StyleBoxTexture.new()
+	sb.texture = load(UI_DIR % piece_name)
+	var m: float = MARGINS.get(piece_name, 4) * PX
+	sb.set_texture_margin_all(m)
+	sb.set_content_margin_all(m if pad < 0 else pad)
+	sb.modulate_color = tint
+	# Repeat the plate's grain and rivet rows instead of smearing them across wide buttons.
+	sb.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
+	sb.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
+	return sb
+
+
+## A progress-bar fill in any color.
+static func bar_fill(color: Color) -> StyleBoxTexture:
+	return piece("bar_fill", 0, color)
+
+
+static func font(kind := "body") -> Font:
+	if not _fonts.has(kind):
+		var path: String = {"body": "res://assets/fonts/dotgothic16.ttf",
+			"title": "res://assets/fonts/jacquard12.ttf"}[kind]
+		var f: FontFile = load(path)
+		f.fallbacks = [ThemeDB.fallback_font] # symbols and emoji (⚔ ✦ 🔒 …)
+		var v := FontVariation.new()
+		v.base_font = f
+		if kind == "body":
+			v.spacing_space = -4 # DotGothic16's spaces are wide (it's a CJK font)
+		_fonts[kind] = v
+	return _fonts[kind]
+
+
+static func _icon(piece_name: String) -> Texture2D:
+	return load(UI_DIR % piece_name)
 
 
 static func build() -> Theme:
 	var t := Theme.new()
+	t.default_font = font("body")
 	t.default_font_size = 26
 
 	t.set_color("font_color", "Label", TEXT)
-	t.set_color("font_outline_color", "Label", Color("0b0c10"))
+	t.set_color("font_outline_color", "Label", INK)
 
-	t.set_stylebox("normal", "Button", box(PANEL_LIGHT))
-	t.set_stylebox("hover", "Button", box(PANEL_LIGHT.lightened(0.08), CYAN.darkened(0.3)))
-	t.set_stylebox("pressed", "Button", box(PANEL_LIGHT.darkened(0.2), CYAN))
-	t.set_stylebox("disabled", "Button", box(PANEL.darkened(0.2), BORDER.darkened(0.3)))
-	t.set_stylebox("focus", "Button", StyleBoxEmpty.new())
-	t.set_color("font_color", "Button", TEXT)
-	t.set_color("font_hover_color", "Button", Color.WHITE)
-	t.set_color("font_pressed_color", "Button", CYAN)
-	t.set_color("font_disabled_color", "Button", DIM.darkened(0.3))
+	# Buttons: forged iron plates. "AccentButton" (crimson and gold) for the main action on a screen.
+	for type in ["Button", "OptionButton", "MenuButton"]:
+		t.set_stylebox("normal", type, piece("button", 10))
+		t.set_stylebox("hover", type, piece("button_hover", 10))
+		t.set_stylebox("pressed", type, _pressed(piece("button_pressed", 10)))
+		t.set_stylebox("hover_pressed", type, _pressed(piece("button_pressed", 10)))
+		t.set_stylebox("disabled", type, piece("button_disabled", 10))
+		t.set_stylebox("focus", type, StyleBoxEmpty.new())
+		t.set_color("font_color", type, TEXT)
+		t.set_color("font_hover_color", type, Color.WHITE)
+		t.set_color("font_pressed_color", type, GOLD)
+		t.set_color("font_hover_pressed_color", type, GOLD)
+		t.set_color("font_disabled_color", type, DIM.darkened(0.35))
+		t.set_color("font_outline_color", type, INK)
+		t.set_constant("outline_size", type, 4)
+	t.set_type_variation("AccentButton", "Button")
+	t.set_stylebox("normal", "AccentButton", piece("accent", 10))
+	t.set_stylebox("hover", "AccentButton", piece("accent_hover", 10))
+	t.set_stylebox("pressed", "AccentButton", _pressed(piece("accent_pressed", 10)))
+	t.set_stylebox("hover_pressed", "AccentButton", _pressed(piece("accent_pressed", 10)))
+	t.set_color("font_color", "AccentButton", Color("f4ecd8"))
+	t.set_color("font_hover_color", "AccentButton", Color.WHITE)
 
 	t.set_stylebox("panel", "PanelContainer", box(PANEL, BORDER, 0, 0, 12))
-	t.set_stylebox("panel", "Panel", box(PANEL, BORDER, 2, 8))
+	t.set_stylebox("panel", "Panel", piece("panel", 12))
+	t.set_type_variation("FramePanel", "PanelContainer")
+	t.set_stylebox("panel", "FramePanel", piece("panel", 14))
+	t.set_type_variation("InsetPanel", "PanelContainer")
+	t.set_stylebox("panel", "InsetPanel", piece("inset", 10))
 
-	t.set_stylebox("background", "ProgressBar", box(Color("0b0c10"), BORDER, 1, 3, 0))
-	t.set_stylebox("fill", "ProgressBar", box(CRIMSON, CRIMSON, 0, 3, 0))
+	t.set_stylebox("background", "ProgressBar", piece("bar_bg", 0))
+	t.set_stylebox("fill", "ProgressBar", bar_fill(CRIMSON.lightened(0.1)))
 
-	var tab_sel := box(PANEL, CRIMSON, 0, 0, 12)
-	tab_sel.border_width_top = 4
-	t.set_stylebox("tab_selected", "TabContainer", tab_sel)
-	t.set_stylebox("tab_unselected", "TabContainer", box(BG, BORDER, 0, 0, 12))
-	t.set_stylebox("tab_hovered", "TabContainer", box(PANEL_LIGHT, BORDER, 0, 0, 12))
-	t.set_stylebox("panel", "TabContainer", box(PANEL, BORDER, 0, 0, 0))
-	t.set_color("font_selected_color", "TabContainer", TEXT)
+	t.set_stylebox("tab_selected", "TabContainer", _tab_pad(piece("tab_selected")))
+	t.set_stylebox("tab_unselected", "TabContainer", _tab_pad(piece("tab")))
+	t.set_stylebox("tab_hovered", "TabContainer", _tab_pad(piece("tab_hover")))
+	t.set_stylebox("tab_focus", "TabContainer", StyleBoxEmpty.new())
+	t.set_stylebox("panel", "TabContainer", box(Color("16181c"), BORDER, 0, 0, 0))
+	t.set_stylebox("tabbar_background", "TabContainer", box(INK, INK, 0, 0, 0))
+	t.set_font("font", "TabContainer", font("title"))
+	t.set_color("font_selected_color", "TabContainer", Color("f4ecd8"))
 	t.set_color("font_unselected_color", "TabContainer", DIM)
 	t.set_color("font_hovered_color", "TabContainer", TEXT)
-	t.set_font_size("font_size", "TabContainer", 28)
+	t.set_color("font_outline_color", "TabContainer", INK)
+	t.set_constant("outline_size", "TabContainer", 6)
+	t.set_font_size("font_size", "TabContainer", 36)
 	t.set_constant("side_margin", "TabContainer", 0)
+
+	t.set_icon("checked", "CheckButton", _icon("toggle_on"))
+	t.set_icon("unchecked", "CheckButton", _icon("toggle_off"))
+	t.set_icon("checked_disabled", "CheckButton", _icon("toggle_on"))
+	t.set_icon("unchecked_disabled", "CheckButton", _icon("toggle_off"))
+	t.set_icon("checked", "CheckBox", _icon("check_on"))
+	t.set_icon("unchecked", "CheckBox", _icon("check_off"))
+	for type in ["CheckButton", "CheckBox"]:
+		t.set_stylebox("normal", type, piece("inset", 10))
+		t.set_stylebox("hover", type, piece("inset", 10))
+		t.set_stylebox("pressed", type, piece("inset", 10))
+		t.set_stylebox("hover_pressed", type, piece("inset", 10))
+		t.set_stylebox("focus", type, StyleBoxEmpty.new())
+		t.set_color("font_color", type, TEXT)
+		t.set_color("font_hover_color", type, Color.WHITE)
+		t.set_color("font_pressed_color", type, GOLD)
+		t.set_color("font_hover_pressed_color", type, GOLD)
+
+	# Slider tracks take their height from the content margins, so keep those.
+	t.set_stylebox("slider", "HSlider", piece("slider"))
+	t.set_stylebox("grabber_area", "HSlider", piece("slider_fill"))
+	t.set_stylebox("grabber_area_highlight", "HSlider", piece("slider_fill"))
+	t.set_icon("grabber", "HSlider", _icon("grabber"))
+	t.set_icon("grabber_highlight", "HSlider", _icon("grabber"))
+
+	t.set_stylebox("scroll", "VScrollBar", piece("scroll"))
+	t.set_stylebox("grabber", "VScrollBar", piece("scroll_grab"))
+	t.set_stylebox("grabber_highlight", "VScrollBar", piece("scroll_grab"))
+	t.set_stylebox("grabber_pressed", "VScrollBar", piece("scroll_grab"))
+
+	for type in ["LineEdit", "TextEdit"]:
+		t.set_stylebox("normal", type, piece("inset", 12))
+		t.set_stylebox("focus", type, piece("inset", 12))
+		t.set_color("font_color", type, TEXT)
+		t.set_color("font_placeholder_color", type, DIM.darkened(0.2))
+		t.set_color("caret_color", type, GOLD)
+
+	t.set_stylebox("panel", "PopupMenu", piece("panel", 12))
+	t.set_stylebox("hover", "PopupMenu", box(CRIMSON.darkened(0.3), CRIMSON, 0, 0, 6))
+	t.set_color("font_color", "PopupMenu", TEXT)
+	t.set_color("font_hover_color", "PopupMenu", Color.WHITE)
+
+	# Dialogs are borderless (see frame_dialog): the whole riveted frame is the panel.
+	t.set_stylebox("panel", "AcceptDialog", piece("panel", 20))
 	return t
+
+
+## Pressed buttons sink a pixel: the label moves down with them.
+static func _pressed(sb: StyleBoxTexture) -> StyleBoxTexture:
+	sb.content_margin_top += PX
+	sb.content_margin_bottom -= PX
+	return sb
+
+
+## Banner tabs: narrow sides so six of them span the phone's width.
+static func _tab_pad(sb: StyleBoxTexture) -> StyleBoxTexture:
+	sb.content_margin_left = 10
+	sb.content_margin_right = 10
+	sb.content_margin_top = 6
+	sb.content_margin_bottom = 2
+	return sb
+
+
+## A title in the blackletter display font.
+static func title(text: String, size := 34, color := GOLD) -> Label:
+	var l := label(text, size, color)
+	l.add_theme_font_override("font", font("title"))
+	l.add_theme_color_override("font_outline_color", INK)
+	l.add_theme_constant_override("outline_size", 6)
+	return l
+
+
+## The ornamental rule under a title.
+static func divider() -> TextureRect:
+	var r := TextureRect.new()
+	r.texture = load(UI_DIR % "divider")
+	r.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	r.custom_minimum_size = Vector2(0, 15)
+	return r
+
+
+## Dresses a dialog in the riveted frame with a blackletter heading, in place
+## of the engine's title bar. Returns the box to add the dialog's content to.
+static func frame_dialog(d: AcceptDialog, heading := "", text := "") -> VBoxContainer:
+	d.borderless = true
+	d.title = heading
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 10)
+	if heading != "":
+		var h := title(heading, 36)
+		h.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		box.add_child(h)
+		box.add_child(divider())
+	if text != "":
+		var l := label(text, 22)
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size = Vector2(520, 0)
+		box.add_child(l)
+	d.add_child(box)
+	accent(d.get_ok_button())
+	return box
+
+
+## Makes a button the screen's main action: crimson plate, gold rivets.
+static func accent(b: Button) -> Button:
+	b.theme_type_variation = "AccentButton"
+	return b
 
 
 ## A label with an outline, the way text looks over the battle scene.
@@ -68,7 +272,7 @@ static func outlined_label(text: String, size := 26, color := TEXT) -> Label:
 	l.text = text
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", color)
-	l.add_theme_color_override("font_outline_color", Color("0b0c10"))
+	l.add_theme_color_override("font_outline_color", INK)
 	l.add_theme_constant_override("outline_size", 8)
 	return l
 
