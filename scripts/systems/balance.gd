@@ -107,8 +107,14 @@ const BASE_CRIT_DMG := 1.5
 const CRIT_DMG_PER_LEVEL := 0.01
 const BASE_ATK_SPEED := 1.0 ## Attacks per second.
 const ATK_SPEED_PER_LEVEL := 0.005
-const POWER_TRAINING_PCT := 2.0 ## ATK % per Power training level.
-const VITALITY_TRAINING_PCT := 2.0 ## HP % per Vitality training level.
+const POWER_TRAINING_PCT := 5.0 ## ATK % per Power training level (paid with Crystals).
+const VITALITY_TRAINING_PCT := 5.0 ## HP % per Vitality training level (paid with Hearts).
+const TRAINING := {"power": ["crystals", "Power", "ATK"], "vitality": ["hearts", "Vitality", "HP"]}
+
+
+## Cost of the next training level, in the training's currency.
+static func training_cost(level: int) -> int:
+	return int(ceil(4.0 * pow(1.08, level)))
 
 # --- Stages & enemies --------------------------------------------------------
 

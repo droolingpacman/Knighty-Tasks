@@ -1,0 +1,147 @@
+extends TestCase
+
+const TODAY := "2026-12-16" # a Wednesday
+
+
+func _journal() -> Journal:
+	return Journal.new()
+
+
+func test_add_and_find_ignores_case_and_spaces() -> void:
+	var j := _journal()
+	var id := j.add_task("  Fed the dogs ", "care", 0, TODAY)
+	assert_eq(j.find_by_name("fed THE dogs"), id)
+	assert_eq(j.find_by_name("walked the dogs"), "")
+	assert_eq(j.search("fed"), [id])
+	assert_eq(j.search("dogs"), [id])
+
+
+func test_reward_by_category_and_tier() -> void:
+	var j := _journal()
+	var small := j.add_task("Dishes", "chores", 0, TODAY)
+	var big := j.add_task("Work", "work", 2, TODAY)
+	assert_eq(j.set_done(small, TODAY, true, TODAY), {"ingots": Journal.BASE_REWARD["ingots"]})
+	assert_eq(j.set_done(big, TODAY, true, TODAY), {"scrolls": Journal.BASE_REWARD["scrolls"] * 8})
+
+
+func test_pays_once_per_day() -> void:
+	var j := _journal()
+	var id := j.add_task("Shower", "health", 0, TODAY)
+	assert_false(j.set_done(id, TODAY, true, TODAY).is_empty())
+	assert_true(j.set_done(id, TODAY, false, TODAY).is_empty())
+	assert_false(j.is_done(id, TODAY))
+	assert_true(j.set_done(id, TODAY, true, TODAY).is_empty(), "re-checking should not pay again")
+	assert_true(j.is_done(id, TODAY))
+
+
+func test_yesterday_pays_but_older_days_do_not() -> void:
+	var j := _journal()
+	var id := j.add_task("Read", "personal", 0, "2026-11-01")
+	assert_false(j.set_done(id, DayKey.shift(TODAY, -1), true, TODAY).is_empty())
+	assert_true(j.set_done(id, DayKey.shift(TODAY, -5), true, TODAY).is_empty())
+	assert_true(j.is_done(id, DayKey.shift(TODAY, -5)), "old days still get logged")
+	assert_true(j.set_done(id, DayKey.shift(TODAY, 1), true, TODAY).is_empty(), "future days never pay")
+
+
+func test_streak_and_bonus() -> void:
+	var j := _journal()
+	var id := j.add_task("Walk", "health", 1, "2026-11-01")
+	for back in range(1, 11): # done the previous 10 days
+		j.set_done(id, DayKey.shift(TODAY, -back), true, "2000-01-01")
+	assert_eq(j.streak(id, TODAY), 10, "streak continues from yesterday")
+	var reward := j.set_done(id, TODAY, true, TODAY)
+	assert_eq(j.streak(id, TODAY), 11)
+	var expected := int(round(Journal.BASE_REWARD["crystals"] * 3 * (1.0 + 10 * Journal.STREAK_BONUS_PER_DAY)))
+	assert_eq(reward, {"crystals": expected})
+
+
+func test_streak_bonus_is_capped() -> void:
+	var j := _journal()
+	var id := j.add_task("Walk", "health", 0, "2026-01-01")
+	for back in range(0, 200):
+		j.set_done(id, DayKey.shift(TODAY, -back), true, "2000-01-01")
+	var r := j.reward_for(id, TODAY)
+	assert_eq(r["crystals"], int(round(Journal.BASE_REWARD["crystals"] * (1.0 + Journal.STREAK_BONUS_CAP))))
+
+
+func test_daily_chest() -> void:
+	var j := _journal()
+	for i in Journal.DAILY_GOAL:
+		assert_false(j.can_claim_chest(TODAY))
+		j.set_done(j.add_task("Task %d" % i, "chores", 0, TODAY), TODAY, true, TODAY)
+	assert_true(j.claim_chest(TODAY))
+	assert_false(j.claim_chest(TODAY), "only once per day")
+
+
+func test_suggestions_learn_weekdays() -> void:
+	var j := _journal()
+	var created := DayKey.shift(TODAY, -60)
+	var work := j.add_task("Went to work", "work", 2, created)
+	var dogs := j.add_task("Fed the dogs", "care", 0, created)
+	var rare := j.add_task("Cleaned gutters", "chores", 2, created)
+	for back in range(1, 57):
+		var d := DayKey.shift(TODAY, -back)
+		j.set_done(dogs, d, true, "2000-01-01")
+		if DayKey.weekday(d) in [1, 2, 3, 4, 5]:
+			j.set_done(work, d, true, "2000-01-01")
+	j.set_done(rare, DayKey.shift(TODAY, -40), true, "2000-01-01")
+
+	var wednesday := j.suggestions(TODAY)
+	assert_true(dogs in wednesday)
+	assert_true(work in wednesday)
+	assert_false(rare in wednesday)
+	assert_eq(wednesday[0], dogs, "every-day task ranks first")
+
+	var sunday := DayKey.shift(TODAY, 4)
+	assert_eq(DayKey.weekday(sunday), 0)
+	assert_false(work in j.suggestions(sunday), "no work on Sundays")
+
+
+func test_new_pinned_hidden_and_done_tasks() -> void:
+	var j := _journal()
+	var old := DayKey.shift(TODAY, -30)
+	var fresh := j.add_task("New habit", "health", 0, TODAY)
+	var pinned := j.add_task("Vitamins", "health", 0, old)
+	var hidden := j.add_task("Mow lawn", "chores", 1, old)
+	var plain := j.add_task("Nap", "personal", 0, old)
+	j.tasks[pinned]["pinned"] = true
+	j.tasks[hidden]["hidden"] = true
+	for back in range(1, 30):
+		j.set_done(hidden, DayKey.shift(TODAY, -back), true, "2000-01-01")
+	var s := j.suggestions(TODAY)
+	assert_true(fresh in s, "new tasks show while history builds")
+	assert_eq(s[0], pinned, "pinned first")
+	assert_false(hidden in s)
+	assert_false(plain in s)
+	j.set_done(plain, TODAY, true, TODAY)
+	assert_true(plain in j.suggestions(TODAY), "anything done today stays visible")
+
+
+func test_archived_tasks_keep_history() -> void:
+	var j := _journal()
+	var id := j.add_task("Old job", "work", 2, TODAY)
+	j.set_done(id, TODAY, true, TODAY)
+	j.tasks[id]["archived"] = true
+	assert_false(id in j.active_ids())
+	assert_eq(j.find_by_name("Old job"), "")
+	assert_eq(j.done_on(TODAY), [id])
+
+
+func test_save_round_trip() -> void:
+	var j := Journal.with_starter_tasks(TODAY)
+	var id := j.find_by_name("Went to work")
+	j.set_done(id, TODAY, true, TODAY)
+	var copy := Journal.from_dict(JSON.parse_string(JSON.stringify(j.to_dict())))
+	assert_true(copy.is_done(id, TODAY))
+	assert_eq(copy.tasks[id]["tier"], 2)
+	assert_true(copy.set_done(id, TODAY, false, TODAY).is_empty())
+	assert_true(copy.set_done(id, TODAY, true, TODAY).is_empty(), "paid-out record survives saving")
+	assert_eq(copy.add_task("Another", "care", 0, TODAY), "t%d" % (j.next_id))
+
+
+func test_guess_category() -> void:
+	assert_eq(Journal.guess_category("Walked the dogs"), "care")
+	assert_eq(Journal.guess_category("Did laundry"), "chores")
+	assert_eq(Journal.guess_category("Took a shower"), "health")
+	assert_eq(Journal.guess_category("Went to work"), "work")
+	assert_eq(Journal.guess_category("Played guitar"), "personal")

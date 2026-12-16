@@ -6,11 +6,15 @@ signal changed ## Currencies, upgrades or gear changed: refresh UI.
 signal look_changed ## Appearance or equipped gear look changed: rebuild hero palette.
 signal combat_events(events: Array) ## Fired every frame with Combat events.
 signal offline_reward(gold: float, seconds: float) ## Shown once after loading.
+signal journal_changed ## A task was added, edited or logged.
+signal toast(text: String, color: Color) ## Short message shown over the battle.
 
 const SAVE_PATH := "user://save.json"
+const JOURNAL_PATH := "user://journal.json" ## Real-life history: kept apart from game progress.
 const AUTOSAVE_SECONDS := 20.0
 
 var state := PlayerState.new_game()
+var journal: Journal
 var combat: Combat
 var rng := RandomNumberGenerator.new()
 
@@ -21,6 +25,7 @@ var _pending_offline := {}
 func _ready() -> void:
 	rng.randomize()
 	load_game()
+	load_journal()
 	combat = Combat.new(Stats.compute(state))
 
 
@@ -80,7 +85,85 @@ func load_game() -> void:
 			_pending_offline = {"gold": gold, "seconds": minf(away, Balance.OFFLINE_CAP_HOURS * 3600)}
 
 
-## Wipes progress (used by the settings screen and for testing).
+# --- Journal -------------------------------------------------------------------
+
+func load_journal() -> void:
+	journal = null
+	if FileAccess.file_exists(JOURNAL_PATH):
+		var data = JSON.parse_string(FileAccess.get_file_as_string(JOURNAL_PATH))
+		if typeof(data) == TYPE_DICTIONARY:
+			journal = Journal.from_dict(data)
+		else:
+			# Never overwrite history we couldn't read: keep a copy to recover by hand.
+			DirAccess.copy_absolute(ProjectSettings.globalize_path(JOURNAL_PATH),
+				ProjectSettings.globalize_path(JOURNAL_PATH + ".unreadable"))
+			push_warning("Journal unreadable; a copy was kept as journal.json.unreadable.")
+	if journal == null:
+		journal = Journal.with_starter_tasks(DayKey.today())
+		save_journal()
+
+
+## Saved right away after every change: this is the data that matters most.
+func save_journal() -> void:
+	var tmp := JOURNAL_PATH + ".tmp"
+	var f := FileAccess.open(tmp, FileAccess.WRITE)
+	if f == null:
+		push_error("Could not save journal.")
+		return
+	f.store_string(JSON.stringify(journal.to_dict()))
+	f.close()
+	DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp), ProjectSettings.globalize_path(JOURNAL_PATH))
+
+
+## Checks or unchecks a task on a day and pays out any reward.
+func log_task(id: String, day: String, done: bool) -> void:
+	var reward := journal.set_done(id, day, done, DayKey.today())
+	save_journal()
+	if not reward.is_empty():
+		grant(reward)
+		toast.emit("%s  %s" % [journal.task_name(id), reward_text(reward)], UITheme.GOLD)
+	journal_changed.emit()
+
+
+func claim_chest() -> void:
+	if not journal.claim_chest(DayKey.today()):
+		return
+	save_journal()
+	var reward: Dictionary = Journal.CHEST_REWARD.duplicate()
+	var stats := Stats.compute(state)
+	var gold := Combat.offline_gold(stats, state.stage, Journal.CHEST_GOLD_MINUTES * 60.0)
+	state.gold += gold
+	grant(reward)
+	toast.emit("Daily chest!  %s  +%s Gold" % [reward_text(reward), Stats.short(gold)], UITheme.CYAN)
+	journal_changed.emit()
+
+
+func grant(reward: Dictionary) -> void:
+	for key in reward:
+		state.currencies[key] += reward[key]
+	save_game()
+	changed.emit()
+
+
+static func reward_text(reward: Dictionary) -> String:
+	var parts := []
+	for key in reward:
+		parts.append("+%d %s" % [reward[key], Journal.CURRENCY_NAMES.get(key, key)])
+	return "  ".join(parts)
+
+
+## Replaces the journal with a backup (JSON text). Returns false if it isn't a valid backup.
+func restore_journal(text: String) -> bool:
+	var data = JSON.parse_string(text)
+	if typeof(data) != TYPE_DICTIONARY or not data.has("tasks") or not data.has("logs"):
+		return false
+	journal = Journal.from_dict(data)
+	save_journal()
+	journal_changed.emit()
+	return true
+
+
+## Wipes game progress (not the journal).
 func reset_game() -> void:
 	state = PlayerState.new_game()
 	combat = Combat.new(Stats.compute(state))

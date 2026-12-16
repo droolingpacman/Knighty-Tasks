@@ -1,0 +1,266 @@
+class_name Journal
+extends RefCounted
+## The real-life half of the game: your task library, the day-by-day log, and
+## the rules that turn logged tasks into rewards and Today-list suggestions.
+##
+## Every function that depends on "today" takes it as a parameter, so tests can
+## pretend to be any date. Saved separately from game progress (Game.JOURNAL_PATH):
+## resetting the game never touches your history.
+
+const VERSION := 1
+
+## Category id -> [display name, currency it earns, icon name, examples].
+const CATEGORIES := {
+	"care": ["Care", "hearts", "heart", "pets, family, friends"],
+	"chores": ["Chores", "ingots", "ingot", "dishes, laundry, errands"],
+	"work": ["Work", "scrolls", "scroll", "job, study, projects"],
+	"health": ["Health", "crystals", "crystal", "exercise, shower, sleep"],
+	"personal": ["Personal", "stars", "star", "hobbies, reading, self-care"],
+}
+const CATEGORY_ORDER := ["care", "chores", "work", "health", "personal"]
+const CURRENCY_NAMES := {
+	"hearts": "Hearts", "ingots": "Ingots", "scrolls": "Scrolls", "crystals": "Crystals", "stars": "Stars",
+}
+
+const TIERS := ["Small", "Medium", "Big"]
+const TIER_MULT := [1, 3, 8]
+## Reward for a Small task, per currency. Medium and Big multiply this.
+const BASE_REWARD := {"hearts": 2, "ingots": 6, "scrolls": 2, "crystals": 2, "stars": 2}
+
+const STREAK_BONUS_PER_DAY := 0.02 ## +2% reward per day of a task's streak...
+const STREAK_BONUS_CAP := 0.5 ## ...up to +50%.
+const DAILY_GOAL := 5 ## Tasks per day to unlock the daily chest.
+const CHEST_REWARD := {"stars": 8, "ingots": 15}
+const CHEST_GOLD_MINUTES := 20.0 ## Chest also gives this many minutes of current-stage gold.
+const PAY_DAYS_BACK := 1 ## Logging today or yesterday pays; older days are journal-only.
+
+## Suggestions: look back this many days; show tasks scoring at least SUGGEST_MIN.
+const LOOKBACK_DAYS := 56
+const SUGGEST_MIN := 0.3
+const NEW_TASK_GRACE_DAYS := 7 ## Brand-new tasks are suggested for a week while history builds up.
+
+## id -> {"name", "category", "tier", "pinned", "hidden", "archived", "created"}
+var tasks := {}
+## day key -> Array of task ids done that day (in the order logged).
+var logs := {}
+## day key -> Array of task ids that already paid out that day (once per task per day).
+var paid := {}
+## day key -> true once that day's chest was claimed.
+var chests := {}
+var next_id := 1
+
+
+## A fresh journal with a few starter tasks (edit or archive them freely).
+static func with_starter_tasks(today: String) -> Journal:
+	var j := Journal.new()
+	for t in [
+		["Let the dogs out", "care", 0], ["Fed the dogs dinner", "care", 0],
+		["Went to work", "work", 2], ["Took a shower", "health", 0],
+		["Did the dishes", "chores", 1], ["Worked out", "health", 1], ["Read", "personal", 1],
+	]:
+		j.add_task(t[0], t[1], t[2], today)
+	return j
+
+
+# --- Task library ------------------------------------------------------------
+
+func add_task(name: String, category: String, tier: int, today: String) -> String:
+	var id := "t%d" % next_id
+	next_id += 1
+	tasks[id] = {
+		"name": name.strip_edges(), "category": category, "tier": clampi(tier, 0, TIERS.size() - 1),
+		"pinned": false, "hidden": false, "archived": false, "created": today,
+	}
+	return id
+
+
+## Finds a non-archived task by name, ignoring case and extra spaces. "" if none.
+func find_by_name(name: String) -> String:
+	var wanted := name.strip_edges().to_lower()
+	for id in tasks:
+		if not tasks[id]["archived"] and tasks[id]["name"].to_lower() == wanted:
+			return id
+	return ""
+
+
+## Tasks whose name contains `text` (for quick-add autocomplete), best matches first.
+func search(text: String) -> Array:
+	var q := text.strip_edges().to_lower()
+	if q == "":
+		return []
+	var starts := []
+	var contains := []
+	for id in active_ids():
+		var n: String = tasks[id]["name"].to_lower()
+		if n.begins_with(q):
+			starts.append(id)
+		elif n.contains(q):
+			contains.append(id)
+	return starts + contains
+
+
+## Keywords used to guess a new task's category from its name (first match wins).
+const CATEGORY_HINTS := {
+	"care": ["dog", "cat", "pet", "kid", "baby", "mom", "dad", "family", "friend", "call", "visit", "feed", "fed", "walk the", "walked the"],
+	"chores": ["dish", "laundry", "clean", "vacuum", "trash", "garbage", "cook", "groceries", "grocery", "mow", "errand", "bill", "tidy", "sweep", "mop"],
+	"health": ["shower", "gym", "workout", "worked out", "exercise", "run", "ran ", "walk", "yoga", "stretch", "sleep", "water", "vitamin", "med", "teeth", "floss"],
+	"work": ["work", "job", "meeting", "email", "study", "class", "homework", "project", "code", "shift"],
+}
+
+
+## Best guess at a category for a new task name ("personal" if nothing matches).
+static func guess_category(name: String) -> String:
+	var n := " " + name.to_lower() + " "
+	for cat in ["care", "chores", "health", "work"]:
+		for hint in CATEGORY_HINTS[cat]:
+			if n.contains(hint):
+				return cat
+	return "personal"
+
+
+## Archived tasks disappear from lists but stay in the journal history.
+func active_ids() -> Array:
+	var ids := tasks.keys().filter(func(id): return not tasks[id]["archived"])
+	ids.sort_custom(func(a, b): return tasks[a]["name"].naturalnocasecmp_to(tasks[b]["name"]) < 0)
+	return ids
+
+
+func task_name(id: String) -> String:
+	return tasks[id]["name"] if tasks.has(id) else "(deleted task)"
+
+
+# --- Logging -----------------------------------------------------------------
+
+func is_done(id: String, day: String) -> bool:
+	return logs.has(day) and id in logs[day]
+
+
+func done_on(day: String) -> Array:
+	return logs.get(day, []).duplicate()
+
+
+func count_on(day: String) -> int:
+	return logs.get(day, []).size()
+
+
+## Marks a task done (or not) on a day. Returns the currencies earned, which is
+## empty when unchecking, re-checking (each task pays once per day), or for days
+## older than PAY_DAYS_BACK.
+func set_done(id: String, day: String, done: bool, today: String) -> Dictionary:
+	if not tasks.has(id) or done == is_done(id, day):
+		return {}
+	if not done:
+		logs[day].erase(id)
+		if logs[day].is_empty():
+			logs.erase(day)
+		return {}
+	if not logs.has(day):
+		logs[day] = []
+	logs[day].append(id)
+	if not pays_on(day, today) or id in paid.get(day, []):
+		return {}
+	if not paid.has(day):
+		paid[day] = []
+	paid[day].append(id)
+	return reward_for(id, day)
+
+
+static func pays_on(day: String, today: String) -> bool:
+	return day <= today and day >= DayKey.shift(today, -PAY_DAYS_BACK)
+
+
+## Currencies one task is worth on `day`, including its streak bonus.
+func reward_for(id: String, day: String) -> Dictionary:
+	var t: Dictionary = tasks[id]
+	var currency: String = CATEGORIES[t["category"]][1]
+	var base: float = BASE_REWARD[currency] * TIER_MULT[t["tier"]]
+	var bonus := minf(STREAK_BONUS_PER_DAY * maxi(streak(id, day) - 1, 0), STREAK_BONUS_CAP)
+	return {currency: int(round(base * (1.0 + bonus)))}
+
+
+## Days in a row the task was done, ending on `day` (or the day before, if not done yet on `day`).
+func streak(id: String, day: String) -> int:
+	var d := day if is_done(id, day) else DayKey.shift(day, -1)
+	var n := 0
+	while is_done(id, d):
+		n += 1
+		d = DayKey.shift(d, -1)
+	return n
+
+
+# --- Daily chest -------------------------------------------------------------
+
+func can_claim_chest(today: String) -> bool:
+	return count_on(today) >= DAILY_GOAL and not chests.has(today)
+
+
+func claim_chest(today: String) -> bool:
+	if not can_claim_chest(today):
+		return false
+	chests[today] = true
+	return true
+
+
+# --- Suggestions -------------------------------------------------------------
+
+## How likely the task is today, 0..1: a mix of "done on this weekday" and
+## "done on any day", over the last LOOKBACK_DAYS, with recent weeks counting more.
+func score(id: String, today: String) -> float:
+	# Only look at days since the task existed, so new tasks aren't punished for empty history.
+	var window := mini(_days_between(tasks[id]["created"], today), LOOKBACK_DAYS)
+	var wd := DayKey.weekday(today)
+	var same := [0.0, 0.0] # [weighted hits, weighted days] on the same weekday
+	var all := [0.0, 0.0] # ...on any day
+	for back in range(1, window + 1):
+		var d := DayKey.shift(today, -back)
+		var weight := 1.0 - 0.6 * float(back) / LOOKBACK_DAYS # recent days weigh more
+		var hit := weight if is_done(id, d) else 0.0
+		all[0] += hit
+		all[1] += weight
+		if DayKey.weekday(d) == wd:
+			same[0] += hit
+			same[1] += weight
+	if all[1] <= 0.0:
+		return 0.0
+	var any_rate: float = all[0] / all[1]
+	if same[1] <= 0.0:
+		return any_rate
+	return 0.6 * same[0] / same[1] + 0.4 * any_rate
+
+
+## The Today list: pinned tasks, likely tasks, brand-new tasks, and anything already
+## done today. Most likely first. Hidden and archived tasks are left out unless done.
+func suggestions(today: String) -> Array:
+	var scored := []
+	for id in active_ids():
+		var t: Dictionary = tasks[id]
+		var s := score(id, today)
+		var is_new := _days_between(t["created"], today) < NEW_TASK_GRACE_DAYS
+		if is_done(id, today) or (not t["hidden"] and (t["pinned"] or s >= SUGGEST_MIN or is_new)):
+			scored.append([id, s + (2.0 if t["pinned"] else 0.0)])
+	scored.sort_custom(func(a, b): return a[1] > b[1])
+	return scored.map(func(e): return e[0])
+
+
+static func _days_between(from_day: String, to_day: String) -> int:
+	var a := Time.get_unix_time_from_datetime_string(from_day + "T12:00:00")
+	var b := Time.get_unix_time_from_datetime_string(to_day + "T12:00:00")
+	return roundi((b - a) / 86400.0)
+
+
+# --- Saving ------------------------------------------------------------------
+
+func to_dict() -> Dictionary:
+	return {"version": VERSION, "tasks": tasks, "logs": logs, "paid": paid, "chests": chests, "next_id": next_id}
+
+
+static func from_dict(d: Dictionary) -> Journal:
+	var j := Journal.new()
+	j.tasks = d.get("tasks", {})
+	for id in j.tasks:
+		j.tasks[id]["tier"] = int(j.tasks[id]["tier"]) # JSON numbers load as floats
+	j.logs = d.get("logs", {})
+	j.paid = d.get("paid", {})
+	j.chests = d.get("chests", {})
+	j.next_id = int(d.get("next_id", j.tasks.size() + 1))
+	return j

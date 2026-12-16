@@ -40,3 +40,18 @@ static func per_level_text(stat: String) -> String:
 		"crit_dmg": return "+%d%% crit damage" % (Balance.CRIT_DMG_PER_LEVEL * 100)
 		"atk_speed": return "+%.1f%% attack speed" % (Balance.ATK_SPEED_PER_LEVEL * 100)
 	return ""
+
+
+## Training: big % boosts bought with task currencies (Crystals -> Power, Hearts -> Vitality).
+static func training_cost(state: PlayerState, key: String) -> int:
+	return Balance.training_cost(state.training[key])
+
+
+static func train(state: PlayerState, key: String) -> bool:
+	var currency: String = Balance.TRAINING[key][0]
+	var c := training_cost(state, key)
+	if state.currencies[currency] < c:
+		return false
+	state.currencies[currency] -= c
+	state.training[key] += 1
+	return true
