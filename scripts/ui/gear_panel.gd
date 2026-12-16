@@ -73,7 +73,15 @@ func _ready() -> void:
 	footer.add_child(best)
 
 	Game.changed.connect(refresh)
+	Game.look_changed.connect(_follow_equipped)
 	_select_slot("weapon")
+
+
+## After a summon or reset, jump to the equipped item if the selection isn't owned.
+func _follow_equipped() -> void:
+	if not Game.state.items.has(GearDB.item_id(_slot, _rank)):
+		_rank = maxi(Game.state.equipped[_slot], 0)
+	refresh()
 
 
 func _build_detail() -> Control:
