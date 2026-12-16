@@ -4,8 +4,8 @@ Three power sources on top of gear and growth stats. Skills and Techniques are p
 (from *Work* tasks). Promotions are earned in battle. All numbers live in
 `scripts/systems/skill_db.gd`, `techniques.gd`, `promotion.gd` and `balance.gd`.
 
-Decided Dec 16: get skills **both ways** (summon + a Scroll-bought passive tree), **promotions with
-skills**, a **~1 year** slow burn, and **auto-cast** skills.
+Skills come **two ways** (summons plus a Scroll-bought passive tree), **auto-cast** in battle, and sit
+alongside **promotions**, all paced for a **~1 year** slow burn.
 
 ---
 
@@ -93,7 +93,7 @@ Every rank multiplies ATK and HP **for good**:
 
 ## 4. The 1-year pace
 
-### What Slayer Legend does
+### Genre reference
 Slayer Legend has ~2,000 stages and 24 promotion ranks. Each rank multiplies stats permanently (Bronze ×2,
 growing to tens of millions in total), and recommended levels climb from ~50 (Bronze) to ~3,000 (Gigarock).
 Players describe the first hundred stages as quick, with the first promotions in a few days, and the
@@ -102,13 +102,12 @@ Sources: [Slayer Legend Wiki](https://slayerlegend.wiki/), [Promotions](https://
 [Leveling guide](https://slayerlegend.wiki/progression/leveling), [Skills](https://slayerlegend.wiki/skills),
 [TalkAndroid tier list](https://www.talkandroid.com/460487-slayer-legend-tier-list/).
 
-### How we copy that feel
+### The pacing model
 - **Enemy toughness grows fast early, then slower.** Each stage multiplies enemy HP by a rate that starts at
   ~35% and settles to ~7% (`Balance.enemy_hp_log`). Early stages fly by; late ones are a grind.
 - **Promotions are a sawtooth.** Each rank's multiplier cancels part of the toughness gained since the last
   rank: 30% of it early, rising to 38% for the last ranks. A promotion feels like a big jump; the rest has to
-  come from gear, skills, training and techniques, and that is the grind between trials. (It was 78% before
-  the late gear grades and awakening landed; those now carry the late game, so promotions cover less.)
+  come from gear, skills, training and techniques, and that is the grind between trials.
 - **Enemy damage grows slower than HP** (exponent 0.78), so late trials are lost to the clock, not one-shots.
 
 ### Simulated year
@@ -137,11 +136,10 @@ Run it yourself (takes ~30 s):
 godot --headless --script res://tests/sim_year.gd -- <seed> <days>
 ```
 
-### Late game (resolved gap)
-The first tuning had the weapon at the top grade (Abyssal) by day 60, so visible upgrades dried up for the
-rest of the year. Dec 16 fix: three more grades (Hallowed, Eclipsed, Primordial) that only appear at high
-summon levels, a pity grade that rises with summon level, and **awakening** to spend spare copies. Now a new
-grade lands every few months and awakening fills the gaps between them.
+### Late game
+Three top grades (Hallowed, Eclipsed, Primordial) only appear at high summon levels, a pity grade rises with
+summon level, and **awakening** spends spare copies. A new grade lands every few months and awakening fills
+the gaps between them, so visible upgrades never dry up.
 
 ## 5. Tuning knobs
 | Want | Change |

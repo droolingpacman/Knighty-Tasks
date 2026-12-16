@@ -1,8 +1,8 @@
 # Gear, Progression & Customization Design
 
 How the knight gets stronger, and how they get *your* look. These are the genre's familiar mechanics
-(summon → merge → enhance → equip, gold growth stats, costumes) with our own names, numbers and art.
-All numbers live in `scripts/systems/balance.gd` so they're easy to tune once we play-test.
+(summon → merge → enhance → equip, gold growth stats, costumes) with original names, numbers and art.
+All numbers live in `scripts/systems/balance.gd` so they're easy to tune.
 
 ---
 
@@ -54,8 +54,8 @@ Nine grades, each with four tiers (★1 → ★4), for **36 ranks per slot**:
 
 \* From `tests/sim_year.gd`: a simulated year of steady task logging, seeds 1–3, counting drops and merges.
 
-The grade name doubles as the item's material (decided Dec 16: gritty names over Common…Mythic). The last
-three grades were added Dec 16 so the year never runs out of new gear to chase.
+The grade name doubles as the item's material. The last three grades exist so the year never runs out of
+new gear to chase.
 
 Each grade has its **own weapon look** in battle (shape + blade glow color), so upgrading is visible. From
 Hallowed on, armor gets a towering crested **Aegis** pauldron.
@@ -127,7 +127,7 @@ Vitality training (Hearts) is +2% HP and +1% Regen per level.
 - **Promotion Trials:** once you reach a rank's stage, duel a rival knight to be promoted (big permanent
   ATK/HP multiplier). See [SKILLS_AND_PROMOTIONS.md](SKILLS_AND_PROMOTIONS.md).
 
-### Pacing (decided Dec 16: "~1 year slow burn", replaces "slower")
+### Pacing: a ~1 year slow burn
 `tests/sim_year.gd` simulates a year of play with typical task rewards. The ranks spread over the whole
 year, with Voidbound and Legend beyond it. Details and results are in
 [SKILLS_AND_PROMOTIONS.md](SKILLS_AND_PROMOTIONS.md#4-the-1-year-pace).

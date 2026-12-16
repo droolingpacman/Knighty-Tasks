@@ -5,8 +5,8 @@ floor by floor, framed by cold, glowing "system" menus, like being trapped insid
 kill you.
 
 **Inspiration, not imitation:** the mood takes cues from Sword Art Online's "trapped in a VRMMO" feel, pushed
-darker and dirtier. We do **not** use its characters, names, locations, logos or exact UI. Everything we ship
-is our own.
+darker and dirtier. None of its characters, names, locations, logos or UI are used; all art and sound in
+this project is original.
 
 ---
 
@@ -20,7 +20,7 @@ Grim · weathered · lonely · determined · cold neon against rust and ash · a
 3. **Wear and tear.** Chipped armor, torn cloth, cracked stone. Nothing looks new.
 4. **Light is precious.** Mostly dark scenes; light comes from the moon, torches, glowing blades and the UI.
 
-## Palette (starting point)
+## Palette
 | Role | Color | Hex |
 |---|---|---|
 | Void / background | Near-black blue | `#0d0f14` |
@@ -45,34 +45,7 @@ Grim · weathered · lonely · determined · cold neon against rust and ash · a
 - Sprite sheets laid out as a single horizontal row per animation.
 - Godot is already set to "nearest" filtering, so pixels stay sharp when scaled up.
 
-## Working with AI-generated art
-AI image tools are great for **concepts and single poses**, weaker at **consistent animation frames**.
-Suggested workflow:
-1. Generate **concept art** to lock the hero's look (outfit, colors, sword).
-2. Generate **single-pose sprites** at the target size (or larger, then downscale with nearest-neighbor).
-3. Use a pixel-art-focused generator for **animation frames**, or hand-tweak frames in a free pixel editor
-   (**Pixelorama** or **LibreSprite**; Aseprite is paid but the standard).
-4. Clean up: snap to the palette, remove stray pixels, make the background transparent.
-5. Drop PNGs into `assets/` and tell me; I'll wire them into the game.
-
-### Prompt templates
-Keep a base style line and swap in the subject:
-
-> **Style base:** `pixel art, 16-bit, dark fantasy, gritty, anime-inspired, limited palette, desaturated
-> colors with cyan glow accents, crisp pixels, no anti-aliasing, transparent background`
-
-- **Hero:** `side view sprite of a lone young swordsman in a long tattered black coat, single longsword
-  with faint cyan glow, short messy dark hair, determined, facing right, 64x64` + style base
-- **Enemy:** `side view sprite of a hunched armored ghoul with rusted blade, glowing red eyes, facing left,
-  64x64` + style base
-- **Boss:** `side view sprite of a giant horned knight boss wreathed in dark smoke, massive cleaver,
-  128x128` + style base
-- **Background:** `side scrolling parallax background layer, ruined stone towers under a blood-red night
-  sky, moon, fog, tileable horizontally, 360 pixels tall` + style base
-- **UI icon:** `pixel art icon, glowing cyan holographic frame, [heart / gold bar / scroll / crystal / star],
-  32x32` + style base
-
-## Current art
+## How the art is made
 All current art is drawn by code in `tools/art/` (requires Python 3 + Pillow). Change a script and run
 `tools/art/build_all.sh` to regenerate everything; every frame updates together.
 
@@ -112,12 +85,12 @@ both set in `biomes.gd`.
 The **Trial rival** needs no new art: it's the hero's own layers, mirrored, with a hood, crimson eyes and a
 blood-red coat, wearing better gear at higher ranks.
 
-**Contrast rule we learned:** dark characters vanish against dark backgrounds, so the far layers and the
+**Contrast rule:** dark characters vanish against dark backgrounds, so the far layers and the
 sky near the horizon are kept lighter and warmer (dusk red) than the characters.
 
 ![Hero sample](screenshots/hero-sample.gif)
 
-![Battle scene](screenshots/milestone-0.png)
+![Battle scene](screenshots/battle.png)
 
 ## Menus (UI kit)
 Menus look forged, not flat: everything is drawn at 1 art pixel = 3 screen pixels and cut as nine-patches,
@@ -140,16 +113,16 @@ any colors at run time, for tiles colored by grade. Results are cached.
 
 **Fonts** (`assets/fonts`, both SIL Open Font License):
 - **Jacquard 12**, a pixel blackletter, for dialog headings and section titles. It's drawn on a 12 px grid,
-  so it's used at 24 or 36 px to stay sharp. (It was on the bottom tabs too, but was hard to read there.)
+  so it's used at 24 or 36 px to stay sharp.
 - **DotGothic16** for everything else, the tabs included. It reads cleanly at small sizes, and its slightly Japanese pixel shapes
-  suit the VRMMO mood. (Pixelify Sans was tried first, but its "B" reads as "G" and its "fi" breaks.)
+  suit the VRMMO mood.
 
 ## Sound and music
 Like the art, every sound is **made by code** (`tools/audio/`, Python + numpy, ffmpeg for the music files),
 so any sound can be retuned and regenerated. Same mood as the visuals: grim, a little ruined, not cute.
 Filtered noise is used for steel and impacts, breathy horns and war drums for big moments, bells for
 rewards, and a plucked lute for the real-life side (checking off a task should feel good). No square-wave
-beeps: the effects should sound forged, not 8-bit (decided Dec 16).
+beeps: the effects should sound forged, not 8-bit.
 
 | Script | Makes |
 |---|---|

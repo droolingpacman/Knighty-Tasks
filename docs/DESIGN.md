@@ -1,0 +1,141 @@
+# Knightly Tasks: Design Overview
+
+How the two halves of the game fit together: a real-life task journal and an idle side-scrolling
+auto-battler. Deeper dives: [Gear & customization](GEAR_AND_CUSTOMIZATION.md),
+[Skills & promotions](SKILLS_AND_PROMOTIONS.md), [Art & sound](ART_DIRECTION.md).
+
+---
+
+## 1. The vision in one paragraph
+
+A small knight runs right on their own, fighting waves of enemies and bosses stage by stage, earning gold
+while you're away (classic idle loop). The twist: the biggest upgrades come from **real life**. Each day the
+app shows you a checklist of the things you usually do. Checking them off earns resources that make your
+knight stronger. Everything you log is saved by date, so the **Journal** (a calendar) shows exactly what you
+got done on any day.
+
+Knightly Tasks belongs to the idle auto-battler genre (games like Slayer Legend), with its own name,
+characters, art, sound and world.
+
+---
+
+## 2. Core features
+
+### A. Task logging (the real-life half)
+| Feature | Description |
+|---|---|
+| **Today list** | Each day opens to a checklist of suggested tasks. One tap checks one off. |
+| **Quick add** | Type any task. If it matches an existing one, it autocompletes. |
+| **Task library** | Every task you've ever entered, with its category, value tier and stats. |
+| **Journal / calendar** | Month view, where each day shows a colored dot by how much you did. Tap a day to see its log. You can also add tasks you forgot to a past day. |
+| **Smart suggestions** | The app learns what you usually do and puts those tasks on the Today list (see §4). |
+| **Streaks** | "Fed the dogs 30 days in a row" earns bonus rewards and a little flame icon. |
+
+### B. The game (the idle half)
+| Feature | Description |
+|---|---|
+| **Auto-combat** | The knight walks right on their own and fights enemies automatically. |
+| **Stages & bosses** | Stage 1-1 … 1-10 (boss) → 2-1 … You can't pass a boss until you're strong enough. |
+| **Gold upgrades** | Gold from kills buys basic stats: Attack, HP, Attack Speed, Crit. |
+| **Offline earnings** | When you come back, you collect the gold earned while you were away. |
+| **Task-powered upgrades** | Resources from real tasks unlock the *big* stuff: skills, gear, companions. |
+| **Daily chest** | Hit your daily goal (e.g. 5 tasks) to open a chest. |
+
+---
+
+## 3. How tasks turn into game power
+
+**Category decides *what* you earn; tier decides *how much*.**
+
+| Category (examples) | Earns | Used for |
+|---|---|---|
+| 🐕 **Care** (pets, family, kids) | Hearts ❤️ | Vitality training (+5% HP per level) |
+| 🧹 **Chores** (dishes, laundry, trash) | Ingots ⛓️ | Enhancing gear |
+| 💼 **Work / Productivity** | Scrolls 📜 | Skills and skill upgrades |
+| 💪 **Health** (workout, walk, shower, water) | Crystals 💎 | Power training (+5% ATK per level) |
+| 🎯 **Personal** (reading, hobbies, learning) | Stars ⭐ | Gear summons |
+
+**Tiers:** Small (1x), Medium (3x), Big (8x). "Took vitamins" = small, "Went to work" = big.
+A Small task pays 2 Hearts / 6 Ingots / 2 Scrolls / 2 Crystals / 2 Stars (`Journal.BASE_REWARD`).
+
+**Balance guards** (so it stays fun and honest):
+- Each task counts for rewards **once per day**. Unchecking and re-checking doesn't pay twice.
+- Logging **today or yesterday** pays ("forgot last night"). Older days can be filled in for the journal
+  but don't pay.
+- **Streak bonus:** +2% per consecutive day, capped at +50%.
+- **Daily goal chest** at 5 tasks: 8 Stars, 15 Ingots and 20 minutes' worth of Gold.
+- The journal is saved in its own file. Resetting the game never touches your history. **Copy backup**
+  (Journal tab) puts the whole journal on the clipboard as text; **Restore from clipboard** brings it back.
+- The game still progresses slowly without tasks (it's an idle game), but tasks are the fast lane.
+
+---
+
+## 4. "Learning" which tasks to suggest
+
+No AI or cloud needed; simple statistics work well and run entirely on the phone:
+
+1. For each task, look at the last ~4–8 weeks of history.
+2. Compute **how often it's done on this weekday** (e.g. "Go to work": 95% of Mondays, 0% of Sundays).
+3. Also compute **overall daily frequency** (e.g. "Feed dogs": 100% of days).
+4. Score = weighted mix of the two, with more weight on recent weeks.
+5. Tasks above a threshold go on the Today list, sorted by score; a "More suggestions" section shows the next tier.
+6. You can **pin** tasks (always show) or **hide** them (never suggest).
+
+Optional later: time of day ("Let dogs out" sorts to the top in the morning).
+
+---
+
+## 5. Tech stack
+
+- **Godot 4.8**: a free, open-source game engine. Great 2D tools (animation, particles, tilemaps), and it
+  exports to Android.
+- **GDScript**: Godot's Python-like scripting language. All game and app logic is written in it.
+- **Portrait layout**: battle on the top ~40% of the screen, menus (Today / Journal / Hero) below.
+- **Storage**: JSON save files in the app's private storage (`user://`). A few thousand log entries a year is
+  tiny, so no database is needed, and it's easy to back up and export.
+- **Tests**: a small headless test runner (`tests/`) that checks the logic (dates, rewards, suggestions).
+- **Trade-off**: lists, the calendar and notifications take a bit more work in a game engine than in native
+  Android; notifications use a small native plugin (below).
+
+### Builds
+**GitHub Actions** runs the tests and builds an installable debug `.apk` on every push (see the README).
+
+### Reminders (phone notifications)
+Godot can't post notifications by itself, so `native/android-notify` is a small Android plugin (Java) that
+schedules them with the phone's alarm service and puts them back after a reboot. CI builds it, the
+`addons/knightly_notify` export plugin packs it into the APK, and the APK is exported through Gradle so the
+plugin can be included. The rules (what to say, when) are GDScript in `scripts/systems/reminders.gd`, with
+tests. Everything stays on the phone: no server, no account.
+
+- **Evening check-in** (default 8 PM, 5–11 PM in Settings): scheduled a week ahead so it keeps coming
+  even if the app isn't opened. Tonight's says how far you are from the daily chest or names a streak at
+  risk, and it's skipped once the chest is earned.
+- **"Your pack is full"**: when offline earnings hit their cap (8–12 hours).
+- Android 13+ asks for permission the first time a reminder is switched on (Settings › Allow notifications).
+
+## 6. Data model
+
+```
+Task            id, name, category, tier, pinned, hidden, createdAt
+TaskLog         id, taskId, date (YYYY-MM-DD), timestamp, note?
+DailySummary    date, tasksDone, goalMet, chestClaimed          (derived/cached)
+PlayerState     gold, hearts, scrolls, crystals, stars, stage, lastSeenAt
+Upgrades        statId, level
+Gear / Skills   id, owned, level, equipped
+```
+
+Everything is stored **locally on the phone**. The journal can be copied out and restored as JSON from the
+Journal tab; a file export and optional cloud sync may come later.
+
+---
+
+## 7. Roadmap
+
+| Area | Status |
+|---|---|
+| **Task logger** | ✅ Today checklist with quick add, Journal calendar with per-day history, task editor, rewards |
+| **Smart Today list** | ✅ suggestions by weekday, pins and hides, streaks, journal backup · 🔜 time-of-day sorting, file export |
+| **Core game** | ✅ auto-battle, stages and bosses, Gold growth stats, gear summon/merge/enhance, offline earnings |
+| **Tasks → power** | ✅ categories and tiers → resources, Training, daily chest |
+| **Depth** | ✅ 12 auto-cast skills, Techniques tree, 17 promotion ranks with Trial duels, 9 gear grades with awakening, skill fusion · 🔜 companions |
+| **Polish** | ✅ reminders, streak outfits, sound and music, medieval menu kit, 8 biomes with ambient particles · 🔜 enemies and bosses per biome, more biomes, home-screen widget |
