@@ -72,6 +72,10 @@ Keep a base style line and swap in the subject:
 - **UI icon:** `pixel art icon, glowing cyan holographic frame, [heart / gold bar / scroll / crystal / star],
   32x32` + style base
 
-## Placeholder status
-Right now the knight and world are drawn with code (simple rectangles) in `scripts/battle/battle_view.gd`.
-They'll be replaced by real sprites in Milestone 6, or earlier if art is ready.
+## Current art
+- **Hero (sample):** drawn in code by `tools/art/hero.py`, which outputs `assets/sprites/hero_idle.png`
+  (4 frames) and `hero_run.png` (6 frames). Long black coat, crimson scarf and hem, glowing cyan blade.
+  Change the script and re-run it to tweak the hero: every frame updates together.
+- **World:** still simple shapes drawn in `scripts/battle/battle_view.gd`.
+
+![Hero sample](screenshots/hero-sample.gif)
