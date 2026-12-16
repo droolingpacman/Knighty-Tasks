@@ -4,13 +4,15 @@ An idle side-scrolling combat game for Android where **your real-life tasks powe
 Log what you got done today (fed the dogs, went to work, worked out) and turn it into upgrades, while
 building a day-by-day journal you can look back on.
 
-**Status:** Task logger (Milestone 1) ✅ · game prototype with gear and customization ✅ · next up: skills (spend Scrolls), polish
+**Status:** Task logger ✅ · gear and customization ✅ · skills, techniques and promotions with a 1-year pace ✅ · next up: late-game upgrades, polish
 
 <img src="docs/screenshots/today.png" width="240" alt="Today tab: daily checklist with rewards and streaks"> <img src="docs/screenshots/journal.png" width="240" alt="Journal tab: month calendar shaded by tasks done"> <img src="docs/screenshots/gear.png" width="240" alt="Gear tab: the knight fights ghouls above a grid of weapons sorted by grade">
+<img src="docs/screenshots/skills.png" width="240" alt="Skills tab: equipped skill slots, skill details and the collection"> <img src="docs/screenshots/promotion.png" width="240" alt="Promotion page: current rank, next rank requirements and the rank ladder"> <img src="docs/screenshots/trial.png" width="240" alt="A promotion trial: the knight duels a hooded rival knight">
 
 ## Docs
 - 📋 [Project plan](docs/PLAN.md): features, reward design, tech stack, roadmap
 - ⚔️ [Gear & customization](docs/GEAR_AND_CUSTOMIZATION.md): currencies, gear grades, summon, merge, enhance, stages
+- 🌀 [Skills & promotions](docs/SKILLS_AND_PROMOTIONS.md): skills, techniques, promotion ranks, the 1-year pace
 - 🎨 [Art direction](docs/ART_DIRECTION.md): style, palette, sprite specs, the art scripts
 - 🌿 [Git guide](docs/GIT_GUIDE.md): how we use git and GitHub on this project
 
@@ -28,10 +30,11 @@ scripts/
   battle/            Battle scene drawing: hero layers, enemies, effects
   systems/           Rules: journal (tasks/rewards/suggestions), balance, stats, gear, combat, looks
   state/             Player save data + the Game autoload (saving, signals)
-  ui/                Menu tabs: Today, Journal, Hero, Gear, Summon, Look
+  ui/                Menu tabs: Today, Journal, Hero (Growth/Promotion/Look), Gear, Skills, Summon
   core/              Shared helpers (dates)
 tools/art/           Python scripts that draw all the pixel art
 tests/               Headless tests: godot --headless --script res://tests/run_tests.gd
+                     (sim_year.gd simulates a year of play for pacing)
 docs/                Plan, art direction, git guide
 .github/workflows/   Automated test + APK build
 ```

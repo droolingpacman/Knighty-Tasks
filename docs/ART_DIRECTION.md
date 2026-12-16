@@ -84,6 +84,11 @@ All current art is drawn by code in `tools/art/` (requires Python 3 + Pillow). C
 | `enemies.py` | Ghoul (walk, 4 frames) and wraith (float, 4 frames), facing left |
 | `icons.py` | Resource icons: coin (Gold), heart, ingot, scroll, crystal, star (32×32) |
 | `gear_icons.py` | 24 gear icons: weapon/armor/ring/amulet × 6 grades (32×32), colors match the hero's gear |
+| `skill_icons.py` | 12 skill icons (32×32): a dark rune tile framed in the skill's grade color, with a symbol |
+| `fx.py` | Skill effects in white (slash arc, burst ring, buff aura), tinted in game to the skill's grade color |
+
+The **Trial rival** needs no new art: it's the hero's own layers, mirrored, with a hood, crimson eyes and a
+blood-red coat, wearing better gear at higher ranks.
 
 **Contrast rule we learned:** dark characters vanish against dark backgrounds, so the far layers and the
 sky near the horizon are kept lighter and warmer (dusk red) than the characters.

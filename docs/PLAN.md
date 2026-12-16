@@ -128,8 +128,8 @@ Each milestone ends with something you can install and use.
 | **1** | **Task Logger MVP** ✅ *(Dec 16)* | Today checklist with quick add, Journal calendar with per-day history, task editor, rewards → game. *Usable daily from here on.* |
 | **2** | **Smart Today list** 🟡 mostly done | ✅ suggestions by weekday, pins/hides, streaks, clipboard backup. Still to do: time-of-day sorting, a file export. |
 | **3** | **Game prototype** ✅ *(built early, Dec 16)* | Knight auto-runs and fights, Gold buys growth stats, gear summon/merge/enhance, stages + bosses, look customization, offline earnings. See [GEAR_AND_CUSTOMIZATION.md](GEAR_AND_CUSTOMIZATION.md). |
-| **4** | **The bridge** 🟡 mostly done | ✅ categories/tiers → resources, Training upgrades, daily chest. Still to do: Skills (Scrolls). |
-| **5** | **Depth** | Stages + bosses, skills, gear, companions, balance pass. |
+| **4** | **The bridge** ✅ *(Dec 16)* | Categories/tiers → resources, Training upgrades, daily chest, Skills and Techniques paid with Scrolls. |
+| **5** | **Depth** 🟡 started | ✅ skills (12, auto-cast), techniques, 17 promotion ranks with Trial duels, 1-year pacing ([details](SKILLS_AND_PROMOTIONS.md)). Still to do: late-game upgrades, companions. |
 | **6** | **Polish** | Real art + animation, sound, reminders, home-screen widget. |
 
 **Why the logger comes first:** it's useful right away, and every day you use it builds up history. By the
@@ -150,3 +150,6 @@ time the game and suggestion engine are ready, there's real data to learn from a
 | 2026-12-16 | Built the game prototype (Milestone 3) early, with Slayer Legend-style gear progression and hero customization |
 | 2026-12-16 | Grade names: **gritty** (Rusted → Abyssal). Pace: **slower** (task rewards push past the walls) |
 | 2026-12-16 | Built the task logger (Milestone 1) |
+| 2026-12-16 | Skills: get them **both ways** (summon with Scrolls + a Scroll-bought Techniques tree), **auto-cast** |
+| 2026-12-16 | **Promotions** with Trial duels, unlocking skill slots and Techniques rows |
+| 2026-12-16 | Pace: **~1 year slow burn** (replaces "slower"). Tuned with a simulated year: see [SKILLS_AND_PROMOTIONS.md](SKILLS_AND_PROMOTIONS.md) |

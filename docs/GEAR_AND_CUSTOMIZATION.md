@@ -11,11 +11,11 @@ All numbers live in `scripts/systems/balance.gd` so they're easy to tune once we
 | Currency | Source | Spent on |
 |---|---|---|
 | 🪙 **Gold** | Killing enemies (also earned offline) | **Growth stats** (ATK, HP, Regen, Crit, Crit DMG, Attack Speed) |
-| ⭐ **Stars** | *Personal* tasks, boss first-clears | **Summoning** gear |
+| ⭐ **Stars** | *Personal* tasks, chapter clears | **Summoning** gear |
 | ⛓️ **Ingots** | *Chores* tasks, boss first-clears | **Enhancing** gear |
 | 💎 **Crystals** | *Health* tasks | **Power training** (ATK %) |
 | ❤️ **Hearts** | *Care* tasks | **Vitality training** (HP %, Regen) |
-| 📜 **Scrolls** | *Work* tasks | **Skills** (auto-cast specials; not built yet, Scrolls are saved up until then) |
+| 📜 **Scrolls** | *Work* tasks, chapter clears | **Skill summons** and **Techniques** (see [SKILLS_AND_PROMOTIONS.md](SKILLS_AND_PROMOTIONS.md)) |
 
 The chores resource was "Gold" in the first plan. It's now **Ingots** (iron bars) so it isn't confused with
 the gold coins enemies drop.
@@ -98,15 +98,18 @@ Vitality training (Hearts) is +2% HP and +1% Regen per level.
 - Win: advance to the next stage, plus first-clear rewards (Stars, Ingots).
 - Lose (timer runs out or the knight falls): stay on the stage and keep farming, then retry the boss
   automatically or with a tap.
-- Enemy HP grows 11.5% per stage, damage 10%, gold 10.5%; bosses have 6× HP.
-- First clear of a boss: 2 Stars (+10 at a chapter's end) and a few Ingots.
+- Enemy HP grows ~35% per stage early, settling to ~7% per stage late; damage grows more slowly; gold 9%.
+  Bosses have 6× HP.
+- First clear of a boss: a few Ingots. At a chapter's end, also 5 Stars and 3 Scrolls.
+- **Promotion Trials:** once you reach a rank's stage, duel a rival knight to be promoted (big permanent
+  ATK/HP multiplier). See [SKILLS_AND_PROMOTIONS.md](SKILLS_AND_PROMOTIONS.md).
 
-### Pacing (decided Dec 16: "slower")
-`tests/sim_pacing.gd` simulates a player who spends everything well, without any task rewards. Typical
-result over 5 seeds: a Steel weapon around 30 min, stage ~6-8 at 1 h, stage ~7-5 at 3 h. Progress
-slows to a crawl around chapter 7. That wall is on purpose: real-life task rewards are what push past it.
+### Pacing (decided Dec 16: "~1 year slow burn", replaces "slower")
+`tests/sim_year.gd` simulates a year of play with typical task rewards. The ranks spread over the whole
+year, with Voidbound and Legend beyond it. Details and results are in
+[SKILLS_AND_PROMOTIONS.md](SKILLS_AND_PROMOTIONS.md#4-the-1-year-pace).
 - **Offline earnings:** when you return you get the gold you'd have earned on your current stage while you
-  were away (up to 8 hours).
+  were away (up to 8 hours, 12 with the Warden and Champion ranks).
 
 ---
 
@@ -135,7 +138,8 @@ streak: Ashen Hood").
 
 | Built in this pass | Later |
 |---|---|
-| Growth stats, summon, merge, enhance, equip, owned effects | Skills (Scrolls) |
-| Combat, stages, bosses, offline gold | Companions / pets |
-| Layered, recolorable hero + 6 weapon looks | Unlockable outfits from task streaks |
-| Appearance editor | Training upgrades UI (needs task rewards: Milestone 4) |
+| Growth stats, summon, merge, enhance, equip, owned effects | Companions / pets |
+| Combat, stages, bosses, offline gold | Unlockable outfits from task streaks |
+| Layered, recolorable hero + 6 weapon looks | |
+| Appearance editor, Training upgrades | |
+| Skills, Techniques, Promotions ([details](SKILLS_AND_PROMOTIONS.md)) | |
