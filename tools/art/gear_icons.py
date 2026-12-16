@@ -29,6 +29,9 @@ BLADE = [
     ("#c0b8d8", "#a95fe0", "#efd8ff"),
     ("#e8d8b0", "#f0a040", "#fff0c0"),
     ("#2a1830", "#e03a3a", "#ffc0c0"),
+    ("#f4efe0", "#f0dc8c", "#ffffff"),
+    ("#1a2228", "#2fd6b0", "#c8fff0"),
+    ("#fff0fa", "#ff5ad2", "#ffffff"),
 ]
 # Mirrors HeroLook.ARMOR_BY_GRADE: base, highlight, shadow.
 ARMOR = [
@@ -38,6 +41,9 @@ ARMOR = [
     ("#6a5a8a", "#a898c8", "#433660"),
     ("#a07a3a", "#e0c070", "#6a4e20"),
     ("#3a2030", "#8a3040", "#200e18"),
+    ("#c8b880", "#f4ecc8", "#8a7a48"),
+    ("#1e2a30", "#3a8a80", "#0e1418"),
+    ("#6a2a60", "#e070c8", "#3a1034"),
 ]
 # Ring/amulet metal (base, light, dark) and gem (base, light) per grade.
 METAL = [
@@ -47,6 +53,9 @@ METAL = [
     ("#4a4458", "#7a7090", "#2a2636"),  # blackened iron
     ("#d0a040", "#ffe080", "#8a6420"),  # gold
     ("#2a1a24", "#5a3048", "#140a10"),  # void
+    ("#e8e0c8", "#ffffff", "#a89a70"),  # white gold
+    ("#1e2a30", "#3a6a68", "#0e1418"),  # eclipse iron
+    ("#6a2a60", "#e070c8", "#3a1034"),  # primordial
 ]
 GEM = [
     None,
@@ -55,6 +64,9 @@ GEM = [
     ("#9a40d0", "#e0a8ff"),
     ("#f08a20", "#ffe0a0"),
     ("#e02a3a", "#ffb0b8"),
+    ("#f0dc8c", "#fff8d8"),
+    ("#2fd6b0", "#c8fff0"),
+    ("#ff5ad2", "#ffd0f4"),
 ]
 
 
@@ -103,6 +115,11 @@ def armor_icon(grade):
         cv.line((17, 11), (17, 16), "m")
     if grade >= 4:
         cv.line((6, 27), (26, 27), "n")
+    if grade >= 6:                                      # crested late-game plate
+        for x in (7, 24):
+            cv.line((x, 6), (x, 1), "n")
+        cv.polygon([(13, 11), (19, 11), (16, 16)], "m")  # chest emblem
+        cv.set(16, 12, "n")
     cv.outline()
     return cv.image()
 
@@ -159,12 +176,12 @@ def main():
     rows = []
     for slot, painter in PAINTERS.items():
         row = []
-        for grade in range(6):
+        for grade in range(len(BLADE)):
             img = painter(grade)
             img.save(out / f"{slot}_{grade}.png")
             row.append(img)
         rows.append(row)
-    print("wrote 24 gear icons to", out)
+    print("wrote", sum(len(r) for r in rows), "gear icons to", out)
     if "--preview" in sys.argv:
         i = sys.argv.index("--preview")
         path = sys.argv[i + 1] if len(sys.argv) > i + 1 else out / "preview.png"

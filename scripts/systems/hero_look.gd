@@ -58,6 +58,9 @@ const BLADE_BY_GRADE := [
 	["#c0b8d8", "#a95fe0", "#efd8ff"], # Moonsteel: violet glow
 	["#e8d8b0", "#f0a040", "#fff0c0"], # Ashen: ember glow
 	["#2a1830", "#e03a3a", "#ffc0c0"], # Abyssal: void glass, crimson glow
+	["#f4efe0", "#f0dc8c", "#ffffff"], # Hallowed: bone-white steel, pale gold glow
+	["#1a2228", "#2fd6b0", "#c8fff0"], # Eclipsed: black blade, teal glow
+	["#fff0fa", "#ff5ad2", "#ffffff"], # Primordial: white core, magenta glow
 ]
 ## Shoulder armor look per armor grade: [base, highlight, shadow].
 const ARMOR_BY_GRADE := [
@@ -67,6 +70,9 @@ const ARMOR_BY_GRADE := [
 	["#6a5a8a", "#a898c8", "#433660"], # moonsteel
 	["#a07a3a", "#e0c070", "#6a4e20"], # gilded
 	["#3a2030", "#8a3040", "#200e18"], # abyssal
+	["#c8b880", "#f4ecc8", "#8a7a48"], # hallowed
+	["#1e2a30", "#3a8a80", "#0e1418"], # eclipsed
+	["#6a2a60", "#e070c8", "#3a1034"], # primordial
 ]
 
 
@@ -117,9 +123,9 @@ static func colors(look: Dictionary, weapon_grade: int, armor_grade: int) -> Dic
 	var scarf: Array = SCARVES[look["scarf"]]
 	if scarf[1] != "":
 		c["r"] = scarf[1]; c["R"] = scarf[2]; c["g"] = scarf[1]
-	var blade: Array = BLADE_BY_GRADE[clampi(weapon_grade, 0, 5)]
+	var blade: Array = BLADE_BY_GRADE[clampi(weapon_grade, 0, BLADE_BY_GRADE.size() - 1)]
 	c["M"] = blade[0]; c["c"] = blade[1]; c["C"] = blade[2]
-	var armor: Array = ARMOR_BY_GRADE[clampi(armor_grade, 0, 5)]
+	var armor: Array = ARMOR_BY_GRADE[clampi(armor_grade, 0, ARMOR_BY_GRADE.size() - 1)]
 	c["m"] = armor[0]; c["n"] = armor[1]; c["d"] = armor[2]
 	return c
 

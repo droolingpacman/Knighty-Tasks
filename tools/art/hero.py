@@ -138,8 +138,19 @@ PAULDRONS = {
         "dmdmdmd",
         ".d.d.d.",
     ],
+    "aegis": [  # late-game: towering crested plate over layered lames
+        "...n...",
+        "..nmn..",
+        ".mmnmm.",
+        "mnnnnmm",
+        "mmmmmmd",
+        "dmdmdmd",
+        "mdmdmdm",
+        ".d.d.d.",
+    ],
 }
-ARMOR_SHAPES = ["plate", "spiked"]
+ARMOR_SHAPES = ["plate", "spiked", "aegis"]
+ARMOR_OFFSET = {"plate": (7, 28), "spiked": (6, 28), "aegis": (6, 26)}
 
 
 def blank():
@@ -318,7 +329,8 @@ def paint_hair_back(style):
 def paint_armor(shape):
     def paint(cv, pose):
         x0, b, *_ = frame_geometry(pose)
-        cv.blit(PAULDRONS[shape], x0 + 7 - (shape == "spiked"), 28 + b)
+        ox, oy = ARMOR_OFFSET[shape]
+        cv.blit(PAULDRONS[shape], x0 + ox, oy + b)
     return paint
 
 
@@ -348,6 +360,13 @@ WEAPONS = [
     {"name": "katana", "length": 19, "width": 1, "curve": 0.012, "guard": 0, "tsuba": True},
     {"name": "runeblade", "length": 20, "width": 2, "curve": 0.0, "guard": 7, "guard_key": "y", "runes": True},
     {"name": "voidglass", "length": 21, "width": 2, "curve": 0.0, "guard": 5, "guard_key": "w", "jagged": True},
+    # Late-game grades
+    {"name": "greatsword", "length": 22, "width": 3, "curve": 0.0, "guard": 11, "guard_key": "y",
+     "long_grip": True},
+    {"name": "reaver", "length": 20, "width": 2, "curve": 0.016, "guard": 3, "guard_key": "w", "hook": True,
+     "runes": True},
+    {"name": "worldcleaver", "length": 23, "width": 3, "curve": 0.0, "guard": 7, "guard_key": "y",
+     "runes": True, "shards": True},
 ]
 
 
@@ -402,6 +421,8 @@ def paint_weapon(spec):
                 cv.set(*at(t, 0), "M")
                 if spec["width"] > 1 and not taper:
                     cv.set(*at(t, -1), "M")
+                if spec["width"] > 2 and t < 3 + L - 4:
+                    cv.set(*at(t, -2), "M")
                 if not taper or n == n_steps:
                     cv.set(*at(t, 1), "c")
                 if spec.get("runes") and int(t) % 3 == 0 and not taper:
@@ -411,9 +432,16 @@ def paint_weapon(spec):
                 x, y = (int(round(v)) for v in at(t, 1))
                 if 0 <= x < FRAME and 0 <= y < FRAME:
                     cv.px[y][x] = None
-        if spec.get("jagged"):  # floating shards
+        if spec.get("hook"):  # a back-swept hook at the tip
+            for k in range(1, 4):
+                cv.set(*at(L + 3 - k, -1 - k), "M")
+            cv.set(*at(L, -4), "c")
+        if spec.get("jagged") or spec.get("shards"):  # floating shards
             for t, off in ((L + 1, 3), (L - 4, -4)):
                 cv.set(*at(t, off), "c")
+            if spec.get("shards"):
+                for t, off in ((L - 9, 4), (L + 3, -2)):
+                    cv.set(*at(t, off), "C")
         if pose.get("glint") is not None and not spec.get("chips"):
             cv.set(*at(3 + pose["glint"] * L / 17, 1), "C")
     return paint
@@ -512,7 +540,9 @@ def main():
         path = Path(sys.argv[i + 1]) if len(sys.argv) > i + 1 else out / "preview.png"
         rows = []
         for style, armor, weapon, scarf in (("spiky", "plate", 2, True), ("swept", "spiked", 4, True),
-                                            ("long", "plate", 3, False), ("hood", "spiked", 5, True)):
+                                            ("long", "plate", 3, False), ("hood", "spiked", 5, True),
+                                            ("spiky", "aegis", 6, True), ("swept", "aegis", 7, True),
+                                            ("long", "aegis", 8, False)):
             rows.append(to_color(compose(sheets, stack(style, armor, weapon, scarf))))
         prev = Image.new("RGBA", (FRAME * COLS, FRAME * ROWS * len(rows)), hex_rgba("#2a2530"))
         for j, r in enumerate(rows):

@@ -38,7 +38,7 @@ func apply_look(look: Dictionary, weapon_grade: int, armor_grade: int) -> void:
 	var hair: String = HAIR_FILES[look["hair_style"]]
 	var names := ["legs_back", "coat_back", "hair_back_" + hair, "legs_front", "torso", "head", "hair_" + hair]
 	if look.get("show_armor", true) and armor_grade >= 0:
-		names.append("armor_" + ("spiked" if armor_grade >= 3 else "plate"))
+		names.append("armor_" + armor_shape(armor_grade))
 	if HeroLook.SCARVES[look["scarf"]][1] != "":
 		names.append("scarf")
 	names.append("arm")
@@ -56,6 +56,13 @@ func apply_look(look: Dictionary, weapon_grade: int, armor_grade: int) -> void:
 		_layers.append(sprite)
 	_material.set_shader_parameter("palette", HeroLook.palette_texture(look, weapon_grade, armor_grade))
 	_apply_frame()
+
+
+## Shoulder armor shape by armor grade (tools/art/hero.py ARMOR_SHAPES).
+static func armor_shape(armor_grade: int) -> String:
+	if armor_grade >= 6:
+		return "aegis"
+	return "spiked" if armor_grade >= 3 else "plate"
 
 
 func play(new_anim: String, restart := false) -> void:
