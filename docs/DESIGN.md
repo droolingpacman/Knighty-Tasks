@@ -113,6 +113,24 @@ tests. Everything stays on the phone: no server, no account.
 - **"Your pack is full"**: when offline earnings hit their cap (8–12 hours).
 - Android 13+ asks for permission the first time a reminder is switched on (Settings › Allow notifications).
 
+### Updates
+**⚙ Settings › Updates** keeps the phone current without reinstalling.
+
+- **Channels.** CI publishes every push to a rolling GitHub Release: `stable` from `main`, `test` from work
+  branches. Each holds `version.json` (build number, channel, commit, notes, sizes), the game pack and the APK.
+- **Game packs.** Most updates are a `.pck` of the game's code and art. The `Boot` autoload
+  (`scripts/state/boot.gd`, loaded before everything else) mounts it from `user://update/` at startup, on top of
+  what the APK shipped. Saves are untouched.
+- **APK updates.** `build.json` has a `base` number. Raise it when a change needs a new APK: the Android
+  plugin, the autoload list, project settings or `boot.gd` itself. A build with a new base downloads the APK
+  and opens Android's installer (through the plugin). These only install over each other when CI signs every
+  APK with the same key (the `DEBUG_KEYSTORE_B64` secret).
+- **Safety.** Boot flags each start with a pack and clears the flag after 10 seconds of play. A pack that
+  crashes before then is thrown away at the next start, and that build isn't offered again. A pack is also
+  dropped when a different APK gets installed.
+- **Checks.** Optionally at startup (a toast says an update is ready), or with the button in Settings.
+  Builds made in the editor (build 0) never check on their own.
+
 ## 6. Data model
 
 ```
@@ -138,4 +156,4 @@ Journal tab; a file export and optional cloud sync may come later.
 | **Core game** | ✅ auto-battle, stages and bosses, Gold growth stats, gear summon/merge/enhance, offline earnings |
 | **Tasks → power** | ✅ categories and tiers → resources, Training, daily chest |
 | **Depth** | ✅ 12 auto-cast skills, Techniques tree, 17 promotion ranks with Trial duels, 9 gear grades with awakening, skill fusion · 🔜 companions |
-| **Polish** | ✅ reminders, streak outfits, sound and music, medieval menu kit, 8 biomes with ambient particles · 🔜 enemies and bosses per biome, more biomes, home-screen widget |
+| **Polish** | ✅ in-app updates (Stable/Test channels), reminders, streak outfits, sound and music, medieval menu kit, 8 biomes with ambient particles · 🔜 enemies and bosses per biome, more biomes, home-screen widget |
