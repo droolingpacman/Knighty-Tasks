@@ -22,7 +22,7 @@ func _count(events: Array, type: String) -> int:
 # --- Skill book ----------------------------------------------------------------
 
 func test_every_grade_has_skills() -> void:
-	for g in Balance.GRADES.size():
+	for g in SkillDB.MAX_GRADE + 1:
 		assert_true(SkillDB.ids_of_grade(g).size() >= 2, "(grade %d)" % g)
 
 

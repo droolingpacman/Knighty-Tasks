@@ -14,12 +14,9 @@ static func summon(state: PlayerState, count: int, rng: RandomNumberGenerator) -
 	var info: Dictionary = state.summons["skill"]
 	var results := []
 	for i in count:
-		var grade := Armory.roll_grade(Balance.summon_level(info["pulls"]), rng)
-		if info["pity"] + 1 >= Balance.PITY_PULLS and grade < Balance.PITY_MIN_GRADE:
-			grade = Balance.PITY_MIN_GRADE
-		info["pulls"] += 1
-		info["pity"] = 0 if grade >= Balance.PITY_MIN_GRADE else info["pity"] + 1
-		var pool := SkillDB.ids_of_grade(grade)
+		var grade := Balance.roll_with_pity(info, rng)
+		# Skills stop at Abyssal: a late-game grade roll gives an Abyssal skill.
+		var pool := SkillDB.ids_of_grade(mini(grade, SkillDB.MAX_GRADE))
 		var id: String = pool[rng.randi() % pool.size()]
 		results.append({"id": id, "new": add_skill(state, id)})
 	return results

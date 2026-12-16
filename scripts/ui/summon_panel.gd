@@ -109,6 +109,14 @@ func _summon(banner: String, count: int) -> void:
 	_show_results(banner, results)
 
 
+## Grade the banner guarantees within PITY_PULLS pulls (skills stop at Abyssal).
+static func _pity_name(banner: String, lvl: int) -> String:
+	var g := Balance.pity_grade(lvl)
+	if banner == SKILL:
+		g = mini(g, SkillDB.MAX_GRADE)
+	return Balance.GRADES[g]
+
+
 static func _banner_name(banner: String) -> String:
 	return "Skills" if banner == SKILL else GearDB.BANNER_NAMES[banner]
 
@@ -205,13 +213,14 @@ func refresh() -> void:
 		if lvl >= Balance.SUMMON_LEVEL_PULLS.size():
 			bar.max_value = 1
 			bar.value = 1
-			r["sub"].text = "Max level · pity %d/%d" % [info["pity"], Balance.PITY_PULLS]
+			r["sub"].text = "Max level · %s+ in %d" % [_pity_name(banner, lvl), Balance.PITY_PULLS - info["pity"]]
 		else:
 			var lo: int = Balance.SUMMON_LEVEL_PULLS[lvl - 1]
 			var hi: int = Balance.SUMMON_LEVEL_PULLS[lvl]
 			bar.max_value = hi - lo
 			bar.value = pulls - lo
-			r["sub"].text = "%d/%d to Lv %d · Moonsteel+ pity %d/%d" % [pulls - lo, hi - lo, lvl + 1, info["pity"], Balance.PITY_PULLS]
+			r["sub"].text = "%d/%d to Lv %d · %s+ in %d" % [pulls - lo, hi - lo, lvl + 1,
+				_pity_name(banner, lvl), Balance.PITY_PULLS - info["pity"]]
 		var buttons: Array = r["buttons"]
 		for i in AMOUNTS.size():
 			if banner == SKILL:

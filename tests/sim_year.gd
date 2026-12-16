@@ -22,6 +22,8 @@ var spent_skill := 0
 var last_fail_power := 0.0
 var last_trial_fail_power := 0.0
 var promoted_day := {}
+var grade_day := {} ## gear grade name -> first day the weapon reached it
+var day_now := 1
 var fails := {}
 
 
@@ -31,6 +33,7 @@ func _initialize() -> void:
 	var days: int = int(args[1]) if args.size() > 1 else 365
 	var t0 := Time.get_ticks_msec()
 	for day in range(1, days + 1):
+		day_now = day
 		_task_income(day)
 		var minutes := FIRST_DAY_MINUTES if day == 1 else ACTIVE_MINUTES
 		for m in minutes:
@@ -43,6 +46,7 @@ func _initialize() -> void:
 		if day in REPORT_DAYS:
 			_report(day)
 	print("ranks reached on day: ", promoted_day)
+	print("weapon grades on day: ", grade_day)
 	print("failures: ", fails)
 	print("(simulated in %.1fs)" % ((Time.get_ticks_msec() - t0) / 1000.0))
 	quit()
@@ -136,9 +140,18 @@ func _spend() -> void:
 	while s.currencies["stars"] >= 3:
 		for b in ["weapon", "armor", "accessory"]:
 			Armory.summon(s, b, 1, rng)
+	# Merge upward (new higher ranks auto-equip, as with the game's default
+	# setting). From Abyssal on, where merging up is slow, leftover copies of
+	# the equipped item awaken it.
 	for slot in GearDB.SLOTS:
 		Armory.merge_all(s, slot)
-	Armory.equip_best(s)
+		var eq: int = s.equipped[slot]
+		while eq >= 0 and Balance.grade_of(eq) >= 5 and Armory.awaken(s, slot, eq):
+			pass
+	if s.equipped["weapon"] >= 0:
+		var gname := GearDB.grade_name(s.equipped["weapon"])
+		if not grade_day.has(gname):
+			grade_day[gname] = day_now
 	# Ingots: enhance the cheapest equipped item.
 	var progress := true
 	while progress:

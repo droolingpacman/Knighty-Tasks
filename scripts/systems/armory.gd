@@ -11,7 +11,7 @@ static func add_item(state: PlayerState, slot: String, rank: int, auto_equip := 
 	var id := GearDB.item_id(slot, rank)
 	var is_new := not state.items.has(id)
 	if is_new:
-		state.items[id] = {"count": 0, "level": 0}
+		state.items[id] = {"count": 0, "level": 0, "awaken": 0}
 		if auto_equip and state.settings.get("auto_equip", true) and rank > state.equipped[slot]:
 			state.equipped[slot] = rank
 	else:
@@ -29,12 +29,7 @@ static func summon(state: PlayerState, banner: String, count: int, rng: RandomNu
 	var info: Dictionary = state.summons[banner]
 	var results := []
 	for i in count:
-		var level := Balance.summon_level(info["pulls"])
-		var grade := roll_grade(level, rng)
-		if info["pity"] + 1 >= Balance.PITY_PULLS and grade < Balance.PITY_MIN_GRADE:
-			grade = Balance.PITY_MIN_GRADE
-		info["pulls"] += 1
-		info["pity"] = 0 if grade >= Balance.PITY_MIN_GRADE else info["pity"] + 1
+		var grade := Balance.roll_with_pity(info, rng)
 		var tier := _roll_weighted(Balance.TIER_ODDS, rng)
 		var slots: Array = GearDB.BANNERS[banner]
 		var slot: String = slots[rng.randi() % slots.size()]
@@ -85,7 +80,7 @@ static func merge_all(state: PlayerState, slot: String) -> int:
 
 static func can_enhance(state: PlayerState, slot: String, rank: int) -> bool:
 	var it = state.items.get(GearDB.item_id(slot, rank))
-	if it == null or it["level"] >= Balance.item_max_level(rank):
+	if it == null or it["level"] >= Balance.item_max_level(rank, it.get("awaken", 0)):
 		return false
 	return state.currencies["ingots"] >= Balance.enhance_cost(rank, it["level"])
 
@@ -97,6 +92,31 @@ static func enhance(state: PlayerState, slot: String, rank: int) -> bool:
 	state.currencies["ingots"] -= Balance.enhance_cost(rank, it["level"])
 	it["level"] += 1
 	return true
+
+
+static func can_awaken(state: PlayerState, slot: String, rank: int) -> bool:
+	var it = state.items.get(GearDB.item_id(slot, rank))
+	if it == null:
+		return false
+	var a: int = it.get("awaken", 0)
+	return a < Balance.AWAKEN_MAX and it["count"] >= Balance.awaken_cost(a)
+
+
+## Spends spare copies to awaken an item: stronger, and it can be enhanced further.
+static func awaken(state: PlayerState, slot: String, rank: int) -> bool:
+	if not can_awaken(state, slot, rank):
+		return false
+	var it: Dictionary = state.items[GearDB.item_id(slot, rank)]
+	var a: int = it.get("awaken", 0)
+	it["count"] -= Balance.awaken_cost(a)
+	it["awaken"] = a + 1
+	return true
+
+
+## Effect of an owned item, counting its enhance level and awakenings.
+static func effect_of(state: PlayerState, slot: String, rank: int) -> float:
+	var it: Dictionary = state.items[GearDB.item_id(slot, rank)]
+	return Balance.item_effect(rank, it["level"], it.get("awaken", 0))
 
 
 static func equip(state: PlayerState, slot: String, rank: int) -> bool:
@@ -112,8 +132,7 @@ static func equip_best(state: PlayerState) -> void:
 		var best := -1
 		var best_value := -1.0
 		for rank in Balance.RANKS:
-			var it = state.items.get(GearDB.item_id(slot, rank))
-			if it != null and Balance.item_effect(rank, it["level"]) > best_value:
+			if state.items.has(GearDB.item_id(slot, rank)) and effect_of(state, slot, rank) > best_value:
 				best = rank
-				best_value = Balance.item_effect(rank, it["level"])
+				best_value = effect_of(state, slot, rank)
 		state.equipped[slot] = best

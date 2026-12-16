@@ -46,9 +46,9 @@ static func is_max(rank: int) -> bool:
 ## Share of the enemy toughness gained since the previous rank that a promotion
 ## cancels out. The rest has to come from gear, skills, training and techniques:
 ## that remainder is the grind between trials. Early upgrades are cheap, so
-## early ranks cover less; late ones cover more.
+## early ranks cover less; late ones a little more.
 const COVER_EARLY := 0.30
-const COVER_LATE := 0.78
+const COVER_LATE := 0.38
 const COVER_CURVE := 2.0 ## >1 keeps cover low through mid-game and rises late.
 
 

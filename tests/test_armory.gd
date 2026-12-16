@@ -70,8 +70,21 @@ func test_summon_pity_guarantees_epic() -> void:
 	s.currencies["stars"] = 1
 	s.summons["armor"]["pity"] = Balance.PITY_PULLS - 1
 	var results := Armory.summon(s, "armor", 1, _rng())
-	assert_true(Balance.grade_of(results[0]["rank"]) >= Balance.PITY_MIN_GRADE)
+	assert_true(Balance.grade_of(results[0]["rank"]) >= Balance.pity_grade(1))
 	assert_eq(s.summons["armor"]["pity"], 0)
+
+
+func test_pity_grade_rises_with_summon_level() -> void:
+	assert_eq(Balance.pity_grade(1), 3) # Moonsteel
+	assert_eq(Balance.pity_grade(10), 8) # Primordial
+	for lvl in range(2, 11):
+		assert_true(Balance.pity_grade(lvl) >= Balance.pity_grade(lvl - 1))
+	var s := PlayerState.new()
+	s.currencies["stars"] = 1
+	s.summons["weapon"]["pulls"] = Balance.SUMMON_LEVEL_PULLS[9]
+	s.summons["weapon"]["pity"] = Balance.PITY_PULLS - 1
+	var r: Dictionary = Armory.summon(s, "weapon", 1, _rng())[0]
+	assert_eq(Balance.grade_of(r["rank"]), 8, "level 10 pity gives Primordial")
 
 
 func test_accessory_banner_gives_rings_and_amulets() -> void:
@@ -85,12 +98,14 @@ func test_accessory_banner_gives_rings_and_amulets() -> void:
 
 func test_summon_odds_roughly_match_table() -> void:
 	var rng := _rng(42)
-	var counts := [0, 0, 0, 0, 0, 0]
+	var counts := []
+	counts.resize(Balance.GRADES.size())
+	counts.fill(0)
 	var n := 20000
 	for i in n:
 		counts[Armory.roll_grade(1, rng)] += 1
 	var common_pct: float = 100.0 * counts[0] / n
-	assert_true(absf(common_pct - Balance.GRADE_ODDS_L1[0]) < 1.5, "(common %.1f%%)" % common_pct)
+	assert_true(absf(common_pct - Balance.GRADE_ODDS[0][0]) < 1.5, "(common %.1f%%)" % common_pct)
 
 
 func test_summon_level_thresholds() -> void:
@@ -109,3 +124,78 @@ func test_equip_best_picks_highest_effect() -> void:
 	s.items["weapon_3"]["level"] = 10 # 3 enhanced 10x beats a fresh rank 4? 1.35 < 2.0, so yes.
 	Armory.equip_best(s)
 	assert_eq(s.equipped["weapon"], 3)
+
+
+# --- Late grades & awakening ---------------------------------------------------
+
+func test_late_grades_exist_with_names_and_looks() -> void:
+	assert_eq(Balance.GRADES.size(), 9)
+	assert_eq(Balance.RANKS, Balance.GRADES.size() * Balance.TIERS_PER_GRADE)
+	assert_eq(Balance.GRADE_COLORS.size(), Balance.GRADES.size())
+	assert_eq(Balance.GRADE_ODDS.size(), Balance.SUMMON_LEVEL_PULLS.size())
+	assert_eq(Balance.PITY_GRADE.size(), Balance.SUMMON_LEVEL_PULLS.size())
+	for row in Balance.GRADE_ODDS:
+		assert_eq(row.size(), Balance.GRADES.size())
+	assert_eq(HeroLook.BLADE_BY_GRADE.size(), Balance.GRADES.size())
+	assert_eq(HeroLook.ARMOR_BY_GRADE.size(), Balance.GRADES.size())
+	for slot in GearDB.SLOTS:
+		assert_eq(GearDB.NAMES[slot].size(), Balance.GRADES.size(), slot)
+	assert_eq(GearDB.full_name("weapon", Balance.RANKS - 1), "Primordial Worldcleaver ★★★★")
+	assert_eq(HeroSprite.armor_shape(7), "aegis")
+
+
+func test_late_grades_never_drop_at_summon_level_1() -> void:
+	var odds := Balance.grade_odds(1)
+	for g in range(6, 9):
+		assert_eq(odds[g], 0.0)
+	assert_true(Balance.grade_odds(10)[8] > 0.0)
+
+
+func test_awaken_spends_copies_and_raises_effect_and_cap() -> void:
+	var s := PlayerState.new()
+	Armory.add_item(s, "weapon", 20)
+	assert_false(Armory.can_awaken(s, "weapon", 20), "no spare copies yet")
+	Armory.add_item(s, "weapon", 20)
+	var before := Armory.effect_of(s, "weapon", 20)
+	assert_true(Armory.awaken(s, "weapon", 20))
+	assert_eq(s.items["weapon_20"]["awaken"], 1)
+	assert_eq(s.items["weapon_20"]["count"], 0)
+	assert_true(Armory.effect_of(s, "weapon", 20) > before)
+	assert_eq(Balance.item_max_level(20, 1), Balance.item_max_level(20) + Balance.AWAKEN_LEVELS)
+	# Second awakening costs 2 copies.
+	Armory.add_item(s, "weapon", 20)
+	assert_false(Armory.can_awaken(s, "weapon", 20))
+	Armory.add_item(s, "weapon", 20)
+	assert_true(Armory.awaken(s, "weapon", 20))
+
+
+func test_awaken_stops_at_max() -> void:
+	var s := PlayerState.new()
+	Armory.add_item(s, "ring", 30)
+	s.items["ring_30"]["count"] = 100
+	var n := 0
+	while Armory.awaken(s, "ring", 30):
+		n += 1
+	assert_eq(n, Balance.AWAKEN_MAX)
+	assert_eq(s.items["ring_30"]["count"], 100 - 15)
+
+
+func test_awaken_survives_save() -> void:
+	var s := PlayerState.new()
+	Armory.add_item(s, "armor", 26)
+	Armory.add_item(s, "armor", 26)
+	Armory.awaken(s, "armor", 26)
+	var back := PlayerState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	assert_eq(back.items["armor_26"]["awaken"], 1)
+
+
+func test_skill_summon_handles_late_grade_rolls() -> void:
+	var s := PlayerState.new()
+	s.summons["skill"]["pulls"] = 999999 # max summon level: late grades can roll
+	s.currencies["scrolls"] = SkillBook.SUMMON_COST * 400
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	var results := SkillBook.summon(s, 400, rng)
+	assert_eq(results.size(), 400)
+	for r in results:
+		assert_true(SkillDB.SKILLS.has(r["id"]))

@@ -44,6 +44,7 @@ const SKILLS := {
 }
 
 const MAX_LEVEL := 30
+const MAX_GRADE := 5 ## Highest skill grade (Abyssal). Gear goes higher; skills don't (yet).
 const POWER_PER_LEVEL := 0.10 ## Damage/heal +10% of base per level above 1.
 const BUFF_PER_LEVEL := 0.04 ## Buffs +4% of base per level above 1.
 const OWNED_ATK_PER_LEVEL := [0.5, 1.0, 2.0, 4.0, 8.0, 16.0] ## Owned effect: ATK % per skill level, by grade.

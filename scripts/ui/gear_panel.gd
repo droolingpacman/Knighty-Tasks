@@ -1,7 +1,7 @@
 class_name GearPanel
 extends VBoxContainer
-## "Gear" tab: pick a slot, browse its 24-item collection (one row per grade),
-## and Equip / Enhance / Merge the selected item.
+## "Gear" tab: pick a slot, browse its 36-item collection (one row per grade),
+## and Equip / Enhance / Merge / Awaken the selected item.
 
 var _slot := "weapon"
 var _rank := 0
@@ -14,6 +14,7 @@ var _d_info: Label
 var _equip: Button
 var _enhance: Button
 var _merge: Button
+var _awaken: Button
 
 
 func _ready() -> void:
@@ -109,14 +110,15 @@ func _build_detail() -> Control:
 	_equip = _detail_button("Equip", _do_equip)
 	_enhance = _detail_button("Enhance", _do_enhance)
 	_merge = _detail_button("Merge 5→1", _do_merge)
-	for b in [_equip, _enhance, _merge]:
+	_awaken = _detail_button("Awaken", _do_awaken)
+	for b in [_equip, _enhance, _merge, _awaken]:
 		buttons.add_child(b)
 	return panel
 
 
 func _detail_button(text: String, action: Callable) -> Button:
 	var b := UITheme.button(text, 19)
-	b.custom_minimum_size = Vector2(172, 40)
+	b.custom_minimum_size = Vector2(172, 36)
 	b.pressed.connect(action)
 	return b
 
@@ -146,6 +148,11 @@ func _do_enhance() -> void:
 func _do_merge() -> void:
 	if Armory.merge(Game.state, _slot, _rank):
 		Game.gear_changed()
+
+
+func _do_awaken() -> void:
+	if Armory.awaken(Game.state, _slot, _rank):
+		Game.stats_changed()
 
 
 func _merge_all() -> void:
@@ -183,18 +190,20 @@ func refresh() -> void:
 		_d_info.text = "%s %s\nNot found yet.\nSummon or merge to unlock.\nEquipped: +%s%% %s" % [
 			GearDB.grade_name(_rank), GearDB.stars(_rank),
 			_pct(Balance.item_effect(_rank, 0)), stat_label]
-		for b in [_equip, _enhance, _merge]:
+		for b in [_equip, _enhance, _merge, _awaken]:
 			b.disabled = true
 		_enhance.text = "Enhance"
+		_awaken.text = "Awaken"
 		return
 	_d_icon.modulate = Color.WHITE
 	var lvl: int = it["level"]
-	var max_lvl := Balance.item_max_level(_rank)
-	var effect := Balance.item_effect(_rank, lvl)
-	_d_info.text = "%s %s · Lv %d/%d\nEquipped: +%s%% %s\nOwned: +%s%% %s (always on)\nCopies: %d/%d" % [
-		GearDB.grade_name(_rank), GearDB.stars(_rank), lvl, max_lvl,
+	var aw: int = it.get("awaken", 0)
+	var max_lvl := Balance.item_max_level(_rank, aw)
+	var effect := Armory.effect_of(s, _slot, _rank)
+	_d_info.text = "%s %s%s · Lv %d/%d\nEquipped: +%s%% %s\nOwned: +%s%% %s (always on)\nCopies: %d (merge %d · awaken %s)" % [
+		GearDB.grade_name(_rank), GearDB.stars(_rank), ("  ✦%d" % aw) if aw > 0 else "", lvl, max_lvl,
 		_pct(effect), stat_label, _pct(effect * Balance.OWNED_EFFECT_RATIO), stat_label,
-		it["count"], Balance.MERGE_COST]
+		it["count"], Balance.MERGE_COST, str(Balance.awaken_cost(aw)) if aw < Balance.AWAKEN_MAX else "max"]
 	var equipped: bool = s.equipped[_slot] == _rank
 	_equip.text = "Equipped" if equipped else "Equip"
 	_equip.disabled = equipped
@@ -204,6 +213,11 @@ func refresh() -> void:
 		_enhance.text = "Enhance ⛏%d" % Balance.enhance_cost(_rank, lvl)
 	_enhance.disabled = not Armory.can_enhance(s, _slot, _rank)
 	_merge.disabled = not Armory.can_merge(s, _slot, _rank)
+	if aw >= Balance.AWAKEN_MAX:
+		_awaken.text = "Fully awakened"
+	else:
+		_awaken.text = "Awaken ✦%d" % (aw + 1)
+	_awaken.disabled = not Armory.can_awaken(s, _slot, _rank)
 
 
 static func _pct(v: float) -> String:

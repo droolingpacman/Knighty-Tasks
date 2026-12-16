@@ -5,27 +5,41 @@ extends RefCounted
 # --- Gear ------------------------------------------------------------------
 
 ## Gritty grade names (lowest to highest). Colors follow the usual grey/green/blue/purple/orange/red
-## order so the ranking still reads at a glance.
-const GRADES := ["Rusted", "Iron", "Steel", "Moonsteel", "Ashen", "Abyssal"]
-const GRADE_COLORS := ["9aa0a8", "5fbf5a", "4a8fe0", "a95fe0", "f0a040", "e03a3a"]
+## order so the ranking still reads at a glance. The three past Abyssal are the late game: they only
+## start dropping at high summon levels, so they arrive over the course of the year.
+const GRADES := ["Rusted", "Iron", "Steel", "Moonsteel", "Ashen", "Abyssal", "Hallowed", "Eclipsed", "Primordial"]
+const GRADE_COLORS := ["9aa0a8", "5fbf5a", "4a8fe0", "a95fe0", "f0a040", "e03a3a", "f0dc8c", "2fd6b0", "ff5ad2"]
 const TIERS_PER_GRADE := 4
-const RANKS := 24 ## GRADES.size() * TIERS_PER_GRADE
+const RANKS := 36 ## GRADES.size() * TIERS_PER_GRADE
 
 const MERGE_COST := 5 ## Spare copies consumed to make one of the next rank.
 const OWNED_EFFECT_RATIO := 0.25 ## Owned effect = equipped effect x this.
 const ENHANCE_BONUS_PER_LEVEL := 0.10 ## +10% of the base effect per enhance level.
+## Awakening: spend spare copies of an item to push it further.
+const AWAKEN_MAX := 5
+const AWAKEN_EFFECT := 0.25 ## +25% of the item's effect per awakening.
+const AWAKEN_LEVELS := 5 ## +5 max enhance levels per awakening.
+
+const ITEM_GROWTH := 1.30 ## Effect growth per rank, Rusted to Abyssal.
+const LATE_ITEM_GROWTH := 1.15 ## Gentler growth per rank past Abyssal, so the late grades stay a slow climb.
+const LATE_FROM_RANK := 23 ## Last Abyssal rank; growth switches after it.
 
 ## Equipped effect (in %) of an item at `rank`, enhance level 0.
 static func item_base_effect(rank: int) -> float:
-	return 15.0 * pow(1.30, rank)
+	return 15.0 * pow(ITEM_GROWTH, mini(rank, LATE_FROM_RANK)) * pow(LATE_ITEM_GROWTH, maxi(rank - LATE_FROM_RANK, 0))
 
 
-static func item_effect(rank: int, level: int) -> float:
-	return item_base_effect(rank) * (1.0 + ENHANCE_BONUS_PER_LEVEL * level)
+static func item_effect(rank: int, level: int, awaken := 0) -> float:
+	return item_base_effect(rank) * (1.0 + ENHANCE_BONUS_PER_LEVEL * level) * (1.0 + AWAKEN_EFFECT * awaken)
 
 
-static func item_max_level(rank: int) -> int:
-	return 10 + 10 * grade_of(rank)
+static func item_max_level(rank: int, awaken := 0) -> int:
+	return 10 + 10 * grade_of(rank) + AWAKEN_LEVELS * awaken
+
+
+## Spare copies needed to awaken from `awaken` to `awaken + 1` (1, 2, 3, 4, 5).
+static func awaken_cost(awaken: int) -> int:
+	return awaken + 1
 
 
 ## Ingots needed to go from `level` to `level + 1`.
@@ -44,13 +58,26 @@ static func tier_of(rank: int) -> int:
 # --- Summoning -------------------------------------------------------------
 
 const SUMMON_COST := 1 ## Stars per pull.
-const PITY_PULLS := 100 ## Guaranteed Moonsteel+ after this many pulls without one.
-const PITY_MIN_GRADE := 3 ## Moonsteel
-## Total pulls on a banner needed to reach summon level 1, 2, ... 10.
-const SUMMON_LEVEL_PULLS := [0, 50, 150, 400, 800, 1500, 3000, 5000, 8000, 12000]
-## Grade odds (%) at summon level 1 and at level 10. Levels in between are interpolated.
-const GRADE_ODDS_L1 := [80.0, 17.0, 2.7, 0.27, 0.027, 0.003]
-const GRADE_ODDS_L10 := [40.0, 33.0, 18.0, 7.0, 1.7, 0.3]
+const PITY_PULLS := 100 ## A banner guarantees its pity grade (or better) after this many pulls without one.
+## Total pulls on a banner needed to reach summon level 1, 2, ... 10. At ~6-7 pulls a day
+## (a typical task log) a banner gains a level every month or two through the first year.
+const SUMMON_LEVEL_PULLS := [0, 50, 150, 300, 500, 760, 1060, 1420, 1820, 2250]
+## Grade odds (%) per summon level: Rusted .. Primordial. Late grades unlock level by level.
+const GRADE_ODDS := [
+	[80.0, 17.0, 2.7, 0.27, 0.03, 0.0, 0.0, 0.0, 0.0],
+	[72.0, 22.0, 5.0, 0.9, 0.1, 0.01, 0.0, 0.0, 0.0],
+	[64.0, 26.0, 8.0, 1.7, 0.25, 0.03, 0.0, 0.0, 0.0],
+	[58.0, 28.0, 11.0, 2.5, 0.45, 0.06, 0.005, 0.0, 0.0],
+	[53.0, 30.0, 13.0, 3.3, 0.65, 0.1, 0.012, 0.0, 0.0],
+	[49.0, 31.0, 15.0, 4.0, 0.85, 0.15, 0.025, 0.002, 0.0],
+	[46.0, 32.0, 16.0, 5.0, 1.1, 0.2, 0.04, 0.005, 0.0005],
+	[43.0, 32.0, 17.0, 6.0, 1.3, 0.25, 0.06, 0.01, 0.001],
+	[41.0, 33.0, 17.5, 6.5, 1.5, 0.28, 0.08, 0.015, 0.002],
+	[40.0, 33.0, 18.0, 7.0, 1.7, 0.3, 0.1, 0.02, 0.003],
+]
+## Pity grade per summon level: Moonsteel at first, rising to Primordial at level 10.
+## This is what makes each late grade arrive on a schedule instead of pure luck.
+const PITY_GRADE := [3, 3, 4, 4, 5, 5, 6, 6, 7, 8]
 const TIER_ODDS := [50.0, 30.0, 15.0, 5.0]
 
 
@@ -63,11 +90,26 @@ static func summon_level(pulls: int) -> int:
 
 
 static func grade_odds(level: int) -> Array[float]:
-	var t := clampf((level - 1) / 9.0, 0.0, 1.0)
 	var odds: Array[float] = []
-	for g in GRADES.size():
-		odds.append(lerpf(GRADE_ODDS_L1[g], GRADE_ODDS_L10[g], t))
+	odds.assign(GRADE_ODDS[clampi(level, 1, GRADE_ODDS.size()) - 1])
 	return odds
+
+
+static func pity_grade(level: int) -> int:
+	return PITY_GRADE[clampi(level, 1, PITY_GRADE.size()) - 1]
+
+
+## Rolls one pull's grade on a banner, applying and updating its pity counter.
+## `info` is the banner's {"pulls", "pity"} record.
+static func roll_with_pity(info: Dictionary, rng: RandomNumberGenerator) -> int:
+	var level := summon_level(info["pulls"])
+	var grade := Armory.roll_grade(level, rng)
+	var floor_grade := pity_grade(level)
+	if info["pity"] + 1 >= PITY_PULLS and grade < floor_grade:
+		grade = floor_grade
+	info["pulls"] += 1
+	info["pity"] = 0 if grade >= floor_grade else info["pity"] + 1
+	return grade
 
 
 # --- Growth stats (bought with Gold) ---------------------------------------
@@ -140,7 +182,8 @@ const ENEMY_GOLD_GROWTH := 1.09
 ## ln(HP / base HP) at `stage`: the integral of the per-stage growth rate.
 static func enemy_hp_log(stage: int) -> float:
 	var d := ENEMY_HP_RATE_EARLY - ENEMY_HP_RATE_LATE
-	return ENEMY_HP_RATE_LATE * stage + d * ENEMY_HP_RATE_FALLOFF * (1.0 - exp(-stage / ENEMY_HP_RATE_FALLOFF))
+	var falloff := float(ENEMY_HP_RATE_FALLOFF) # float math even if the constant is typed as an int
+	return ENEMY_HP_RATE_LATE * stage + d * falloff * (1.0 - exp(-float(stage) / falloff))
 
 
 static func enemy_hp(stage: int) -> float:

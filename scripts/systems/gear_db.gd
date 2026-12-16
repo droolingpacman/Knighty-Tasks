@@ -1,7 +1,7 @@
 class_name GearDB
 extends RefCounted
 ## Static information about every gear item: names, slots, effects.
-## An item is identified by its slot and rank (0..23). Rank = grade * 4 + tier.
+## An item is identified by its slot and rank (0..35). Rank = grade * 4 + tier.
 
 const SLOTS := ["weapon", "armor", "ring", "amulet"]
 const SLOT_NAMES := {"weapon": "Weapon", "armor": "Armor", "ring": "Ring", "amulet": "Amulet"}
@@ -17,10 +17,14 @@ const BANNERS := {"weapon": ["weapon"], "armor": ["armor"], "accessory": ["ring"
 const BANNER_NAMES := {"weapon": "Weapons", "armor": "Armor", "accessory": "Accessories"}
 
 const NAMES := {
-	"weapon": ["Shortsword", "Arming Sword", "Longsword", "Katana", "Runeblade", "Voidglass Edge"],
-	"armor": ["Coat", "Greatcoat", "Brigandine", "Mantle", "Warplate", "Shroud"],
-	"ring": ["Band", "Ring", "Signet", "Bloodstone Ring", "Sunfire Signet", "Eclipse Ring"],
-	"amulet": ["Charm", "Pendant", "Amulet", "Wraith Locket", "Talisman", "Heart"],
+	"weapon": ["Shortsword", "Arming Sword", "Longsword", "Katana", "Runeblade", "Voidglass Edge",
+		"Greatsword", "Reaver", "Worldcleaver"],
+	"armor": ["Coat", "Greatcoat", "Brigandine", "Mantle", "Warplate", "Shroud",
+		"Aegis", "Nightplate", "Carapace"],
+	"ring": ["Band", "Ring", "Signet", "Bloodstone Ring", "Sunfire Signet", "Grave Ring",
+		"Halo", "Umbral Loop", "Ouroboros"],
+	"amulet": ["Charm", "Pendant", "Amulet", "Wraith Locket", "Talisman", "Heart",
+		"Reliquary", "Dusk Sigil", "Ember Seed"],
 }
 
 

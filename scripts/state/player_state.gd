@@ -14,7 +14,7 @@ var training := {"power": 0, "vitality": 0}
 var items := {}
 ## slot -> rank of the equipped item, or -1.
 var equipped := {"weapon": -1, "armor": -1, "ring": -1, "amulet": -1}
-## banner -> {"pulls": total pulls, "pity": pulls since last Moonsteel+}
+## banner -> {"pulls": total pulls, "pity": pulls since the last pull at or above the pity grade}
 var summons := {
 	"weapon": {"pulls": 0, "pity": 0}, "armor": {"pulls": 0, "pity": 0},
 	"accessory": {"pulls": 0, "pity": 0}, "skill": {"pulls": 0, "pity": 0},
@@ -78,7 +78,8 @@ static func from_dict(d: Dictionary) -> PlayerState:
 	_merge_ints(s.equipped, d.get("equipped", {}))
 	for id in d.get("items", {}):
 		var it: Dictionary = d["items"][id]
-		s.items[id] = {"count": int(it.get("count", 0)), "level": int(it.get("level", 0))}
+		s.items[id] = {"count": int(it.get("count", 0)), "level": int(it.get("level", 0)),
+			"awaken": clampi(int(it.get("awaken", 0)), 0, Balance.AWAKEN_MAX)}
 	for banner in s.summons:
 		var saved: Dictionary = d.get("summons", {}).get(banner, {})
 		s.summons[banner] = {"pulls": int(saved.get("pulls", 0)), "pity": int(saved.get("pity", 0))}

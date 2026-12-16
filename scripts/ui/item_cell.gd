@@ -61,7 +61,7 @@ func show_item(state: PlayerState, item_slot: String, item_rank: int) -> void:
 		_badge.text = ""
 	else:
 		_icon.modulate = Color.WHITE
-		_level.text = "Lv%d" % it["level"]
+		_level.text = "Lv%d" % it["level"] + ("✦%d" % it["awaken"] if it.get("awaken", 0) > 0 else "")
 		_count.text = "%d/%d" % [it["count"], Balance.MERGE_COST] if rank < Balance.RANKS - 1 else ""
 		_count.add_theme_color_override("font_color", UITheme.GOOD if it["count"] >= Balance.MERGE_COST else UITheme.DIM)
 		_badge.text = "E" if state.equipped[slot] == rank else ""

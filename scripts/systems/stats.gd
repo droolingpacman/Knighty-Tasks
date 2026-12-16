@@ -7,10 +7,9 @@ extends RefCounted
 static func gear_pct(state: PlayerState, slot: String) -> float:
 	var total := 0.0
 	for rank in Balance.RANKS:
-		var it = state.items.get(GearDB.item_id(slot, rank))
-		if it == null:
+		if not state.items.has(GearDB.item_id(slot, rank)):
 			continue
-		var effect := Balance.item_effect(rank, it["level"])
+		var effect := Armory.effect_of(state, slot, rank)
 		total += effect * Balance.OWNED_EFFECT_RATIO
 		if state.equipped[slot] == rank:
 			total += effect
