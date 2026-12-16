@@ -58,7 +58,7 @@ func _notification(what: int) -> void:
 	if what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_CLOSE_REQUEST, NOTIFICATION_APPLICATION_FOCUS_OUT]:
 		save_game()
 		schedule_reminders()
-	elif what == NOTIFICATION_APPLICATION_RESUMED:
+	elif what in [NOTIFICATION_APPLICATION_RESUMED, NOTIFICATION_APPLICATION_FOCUS_IN]:
 		Notifier.cancel_all() # Back in the app: no "pack is full" while playing.
 
 
