@@ -123,6 +123,15 @@ jobs:
           ~/godot/godot --headless --install-android-build-template --export-debug "Android" build/KnightlyTasks.apk
           ls -lh build/
 
+      - name: Check the reminders plugin is in the APK
+        run: |
+          AAPT2=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)aapt2
+          "$AAPT2" dump xmltree --file AndroidManifest.xml build/KnightlyTasks.apk > manifest.txt
+          grep -q "org.godotengine.plugin.v2.KnightlyNotify" manifest.txt
+          grep -q "com.knightlytasks.notify.ReminderReceiver" manifest.txt
+          grep -q "android.permission.POST_NOTIFICATIONS" manifest.txt
+          echo "KnightlyNotify plugin found in the APK manifest"
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
