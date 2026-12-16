@@ -2,7 +2,7 @@
 #   1. "test"  runs the GDScript tests headless.
 #   2. "build" builds the Android plugin (native/android-notify), exports a debug
 #      APK through Gradle plus a game pack, and attaches the APK to the run.
-#      Pushes also publish to a rolling GitHub Release that the in-app updater
+#      Pushes (and "Run workflow") also publish to a rolling GitHub Release that the in-app updater
 #      reads (Settings > Updates): "stable" from main, "test" from other branches.
 #
 # Updates install over each other only if every APK is signed with the same key.
@@ -190,7 +190,7 @@ jobs:
           if-no-files-found: error
 
       - name: Publish to the ${{ env.CHANNEL }} release
-        if: github.event_name == 'push'
+        if: github.event_name != 'pull_request' # pushes and the Run workflow button
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
