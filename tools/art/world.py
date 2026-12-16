@@ -1,17 +1,18 @@
-"""Draws the battle background layers as pixel art.
+"""Draws the battle backgrounds as pixel art: one set of layers per biome.
 
 Run from the project root:
     python3 tools/art/world.py [--preview out.png]
 
-Writes to assets/sprites/world/:
-    sky.png     static sky with moon (tiles horizontally)
-    far.png     distant ruined castle silhouettes   (parallax, slow)
-    mid.png     ruined arches, pillars, dead trees  (parallax, medium)
-    fog.png     semi-transparent fog band           (parallax, fast)
-    ground.png  cobbled road tile                   (scrolls with the hero)
+Writes to assets/sprites/world/<biome>/:
+    sky.png     static sky (tiles horizontally)
+    far.png     distant silhouettes   (parallax, slow)
+    mid.png     closer scenery        (parallax, medium)
+    fog.png     semi-transparent haze (parallax, fast)
+    ground.png  road tile             (scrolls with the hero)
 
-All layers are SCENE_W wide and tile seamlessly left-to-right. The game
-draws them at 3x scale.
+The first biome, the Ashen Keep, is drawn in this file; the others are in
+biomes.py. All layers tile seamlessly left-to-right and the game draws them
+at 3x. scripts/systems/biomes.gd says which chapters show which biome.
 """
 
 import math
@@ -133,17 +134,17 @@ def far():
     return cv.image()
 
 
-def dead_tree(cv, x, rng):
+def dead_tree(cv, x, rng, key="t", hmin=30, hmax=46):
     base = cv.h
-    h = rng.randint(30, 46)
-    cv.line((x, base), (x, base - h), "t", width=2, wrap=True)
+    h = rng.randint(hmin, hmax)
+    cv.line((x, base), (x, base - h), key, width=2, wrap=True)
 
     def branch(px, py, angle, length, depth):
         if depth == 0 or length < 3:
             return
         ex = px + math.cos(angle) * length
         ey = py - math.sin(angle) * length
-        cv.line((px, py), (ex, ey), "t", wrap=True)
+        cv.line((px, py), (ex, ey), key, wrap=True)
         branch(ex, ey, angle + rng.uniform(0.3, 0.7), length * 0.65, depth - 1)
         branch(ex, ey, angle - rng.uniform(0.3, 0.7), length * 0.6, depth - 1)
 
@@ -186,17 +187,17 @@ def mid():
     return cv.image()
 
 
-def fog():
+def fog(palette=PALETTE, alpha=70, density=0.8):
     h = 30
-    cv = Canvas(SCENE_W, h, PALETTE)
+    cv = Canvas(SCENE_W, h, palette)
     for y in range(h):
         for x in range(SCENE_W):
             # Density rises toward the bottom, with slow horizontal wisps.
             wisp = 0.5 + 0.5 * math.sin(x / 19 + y / 4) * math.sin(x / 41)
-            t = (y / h) * 0.8 * wisp
+            t = (y / h) * density * wisp
             if dither(x, y, t):
                 cv.set(x, y, "g")
-    return cv.image(alpha={"g": 70})
+    return cv.image(alpha={"g": alpha})
 
 
 def ground():
@@ -232,28 +233,62 @@ def ground():
     return cv.image()
 
 
-def main():
+def keep():
+    """The Ashen Keep: ruined castle at dusk (chapters 1-4)."""
+    return {"sky": sky(), "far": far(), "mid": mid(), "fog": fog(), "ground": ground()}
+
+
+def periodic(x, k, phase=0.0):
+    """sin with k whole waves across the scene, so layers tile seamlessly."""
+    return math.sin(2 * math.pi * k * x / SCENE_W + phase)
+
+
+def scene(layers, hero_x=40):
+    """Composites a biome roughly as the game shows it (with the hero), 240 art px wide."""
     root = Path(__file__).resolve().parents[2]
-    out = root / "assets" / "sprites" / "world"
-    out.mkdir(parents=True, exist_ok=True)
-    layers = {"sky": sky(), "far": far(), "mid": mid(), "fog": fog(), "ground": ground()}
-    for name, img in layers.items():
-        img.save(out / f"{name}.png")
-    print("wrote", ", ".join(f"{n}.png" for n in layers), "to", out)
+    img = Image.new("RGBA", (240, SKY_H + GROUND_H), (0, 0, 0, 255))
+    for name in ("sky", "far", "mid"):
+        img.alpha_composite(layers[name].crop((0, 0, 240, SKY_H)), (0, 0))
+    for x in range(0, 240, GROUND_TILE_W):
+        img.alpha_composite(layers["ground"], (x, SKY_H))
+    # The knight as the game tints him by default: near-black with a crimson scarf.
+    for layer, color in (("coat_back", "#14141a"), ("legs_back", "#101015"), ("legs_front", "#14141a"),
+                         ("torso", "#18181f"), ("head", "#c9a88a"), ("hair_spiky", "#101015"), ("scarf", "#8e1b1b")):
+        mask = Image.open(root / "assets" / "sprites" / "hero" / f"{layer}.png").convert("RGBA").crop((0, 0, 64, 64))
+        solid = Image.new("RGBA", mask.size, color)
+        solid.putalpha(mask.getchannel("A"))
+        img.alpha_composite(solid, (hero_x, SKY_H - 60 + 2))
+    ghoul = Image.open(root / "assets" / "sprites" / "enemies" / "ghoul_walk.png").convert("RGBA").crop((0, 0, 64, 64))
+    img.alpha_composite(ghoul, (160, SKY_H - 60 + 2))
+    img.alpha_composite(layers["fog"].crop((0, 0, 240, 30)), (0, SKY_H - 22))
+    return img
+
+
+def main():
+    import biomes  # biomes.py uses the helpers above
+
+    root = Path(__file__).resolve().parents[2]
+    out_root = root / "assets" / "sprites" / "world"
+    made = {"keep": keep()}
+    for biome_id, make in biomes.BIOMES.items():
+        made[biome_id] = make()
+    for biome_id, layers in made.items():
+        out = out_root / biome_id
+        out.mkdir(parents=True, exist_ok=True)
+        for name, img in layers.items():
+            img.save(out / f"{name}.png")
+    print("wrote", len(made), "biomes to", out_root)
 
     if "--preview" in sys.argv:
-        # Composite the scene roughly as the game shows it (with the hero).
-        scene = Image.new("RGBA", (240, SKY_H + GROUND_H), (0, 0, 0, 255))
-        for name in ("sky", "far", "mid"):
-            scene.alpha_composite(layers[name].crop((0, 0, 240, SKY_H)), (0, 0))
-        for x in range(0, 240, GROUND_TILE_W):
-            scene.alpha_composite(layers["ground"], (x, SKY_H))
-        hero = Image.open(root / "assets" / "sprites" / "hero_run.png").crop((0, 0, 64, 64))
-        scene.alpha_composite(hero, (40, SKY_H - 60 + 2))
-        scene.alpha_composite(layers["fog"].crop((0, 0, 240, 30)), (0, SKY_H - 22))
+        # One scene per biome, stacked, at 2x.
+        shots = [scene(layers) for layers in made.values()]
+        w, h = shots[0].size
+        sheet = Image.new("RGBA", (w * 2, h * ((len(shots) + 1) // 2)), (0, 0, 0, 255))
+        for i, shot in enumerate(shots):
+            sheet.alpha_composite(shot, ((i % 2) * w, (i // 2) * h))
         i = sys.argv.index("--preview")
-        path = sys.argv[i + 1] if len(sys.argv) > i + 1 else out / "preview.png"
-        scene.resize((scene.width * 3, scene.height * 3), Image.NEAREST).save(path)
+        path = sys.argv[i + 1] if len(sys.argv) > i + 1 else out_root / "preview.png"
+        sheet.resize((sheet.width * 2, sheet.height * 2), Image.NEAREST).save(path)
         print("wrote", path)
 
 

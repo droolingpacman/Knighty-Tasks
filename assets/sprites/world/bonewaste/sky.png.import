@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dk23lq8hq1fq6"
-path="res://.godot/imported/fog.png-82e2032cd7f69d67bcd027726ac46594.ctex"
+uid="uid://b8allw85pcqir"
+path="res://.godot/imported/sky.png-c8245e8a4a84406e9565ff4a1e7e30be.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/world/fog.png"
-dest_files=["res://.godot/imported/fog.png-82e2032cd7f69d67bcd027726ac46594.ctex"]
+source_file="res://assets/sprites/world/bonewaste/sky.png"
+dest_files=["res://.godot/imported/sky.png-c8245e8a4a84406e9565ff4a1e7e30be.ctex"]
 
 [params]
 

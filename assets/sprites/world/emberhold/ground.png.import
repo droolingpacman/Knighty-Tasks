@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bvewwbncb8q1e"
-path="res://.godot/imported/sky.png-7cfaa68f92b58eeb651a59967a51908b.ctex"
+uid="uid://24bvjfnbut8d"
+path="res://.godot/imported/ground.png-b67ac61efec2b050f7e42c8a9796e88f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/world/sky.png"
-dest_files=["res://.godot/imported/sky.png-7cfaa68f92b58eeb651a59967a51908b.ctex"]
+source_file="res://assets/sprites/world/emberhold/ground.png"
+dest_files=["res://.godot/imported/ground.png-b67ac61efec2b050f7e42c8a9796e88f.ctex"]
 
 [params]
 
