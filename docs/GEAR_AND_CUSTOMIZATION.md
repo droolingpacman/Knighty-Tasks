@@ -42,12 +42,14 @@ Six grades, each with four tiers (★1 → ★4), for **24 ranks per slot**:
 
 | Grade | Color | Example weapon |
 |---|---|---|
-| Common | grey | Rusted Blade |
-| Uncommon | green | Iron Sword |
-| Rare | blue | Tempered Longsword |
-| Epic | purple | Moonsteel Katana |
-| Legendary | orange | Runeblade of Ash |
-| Mythic | crimson | Voidglass Edge |
+| Rusted | grey | Rusted Shortsword |
+| Iron | green | Iron Arming Sword |
+| Steel | blue | Steel Longsword |
+| Moonsteel | purple | Moonsteel Katana |
+| Ashen | orange | Ashen Runeblade |
+| Abyssal | crimson | Abyssal Voidglass Edge |
+
+The grade name doubles as the item's material (decided Dec 16: gritty names over Common…Mythic).
 
 Each grade has its **own weapon look** in battle (shape + blade glow color), so upgrading is visible.
 
@@ -55,14 +57,14 @@ Each grade has its **own weapon look** in battle (shape + blade glow color), so 
 - Pay **1 Star per pull** (×1, ×10 or ×30 at once). Each slot type has its own banner: Weapons, Armor,
   Accessories.
 - **Summon level** (1–10) goes up as you pull on a banner, which improves the odds of higher grades.
-- **Pity:** if 100 pulls in a row give nothing Epic or better, the next pull is guaranteed Epic+.
+- **Pity:** if 100 pulls in a row give nothing Moonsteel or better, the next pull is guaranteed Moonsteel+.
 - Tier odds within a grade: ★1 50%, ★2 30%, ★3 15%, ★4 5%.
 
 ### Improving gear
-- **Merge:** 5 copies of an item → 1 copy of the next rank (★4 Rare → ★1 Epic). A *Merge All* button does
+- **Merge:** 5 copies of an item → 1 copy of the next rank (★4 Steel → ★1 Moonsteel). A *Merge All* button does
   every possible merge.
 - **Enhance:** spend Ingots to level an item up. Each level adds +10% to both its equipped and owned
-  effect. Max level rises with grade (Common 10 … Mythic 60).
+  effect. Max level rises with grade (Rusted 10 … Abyssal 60).
 - **Equip:** one item per slot. New gear auto-equips if it's better than what you're wearing (can be
   turned off).
 
@@ -96,7 +98,13 @@ Vitality training (Hearts) is +2% HP and +1% Regen per level.
 - Win: advance to the next stage, plus first-clear rewards (Stars, Ingots).
 - Lose (timer runs out or the knight falls): stay on the stage and keep farming, then retry the boss
   automatically or with a tap.
-- Enemy HP, damage and gold grow ~15–18% per stage; bosses have 6× HP.
+- Enemy HP grows 11.5% per stage, damage 10%, gold 10.5%; bosses have 6× HP.
+- First clear of a boss: 2 Stars (+10 at a chapter's end) and a few Ingots.
+
+### Pacing (decided Dec 16: "slower")
+`tests/sim_pacing.gd` simulates a player who spends everything well, without any task rewards. Typical
+result over 5 seeds: a Steel weapon around 30 min, stage ~6-8 at 1 h, stage ~7-5 at 3 h. Progress
+slows to a crawl around chapter 7. That wall is on purpose: real-life task rewards are what push past it.
 - **Offline earnings:** when you return you get the gold you'd have earned on your current stage while you
   were away (up to 8 hours).
 

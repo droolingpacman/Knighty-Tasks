@@ -14,7 +14,7 @@ var training := {"power": 0, "vitality": 0}
 var items := {}
 ## slot -> rank of the equipped item, or -1.
 var equipped := {"weapon": -1, "armor": -1, "ring": -1, "amulet": -1}
-## banner -> {"pulls": total pulls, "pity": pulls since last Epic+}
+## banner -> {"pulls": total pulls, "pity": pulls since last Moonsteel+}
 var summons := {"weapon": {"pulls": 0, "pity": 0}, "armor": {"pulls": 0, "pity": 0}, "accessory": {"pulls": 0, "pity": 0}}
 
 var stage := 0 ## Current stage index (0 = 1-1).

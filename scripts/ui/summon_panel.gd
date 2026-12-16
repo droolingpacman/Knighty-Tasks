@@ -179,7 +179,7 @@ func refresh() -> void:
 			var hi: int = Balance.SUMMON_LEVEL_PULLS[lvl]
 			bar.max_value = hi - lo
 			bar.value = pulls - lo
-			r["sub"].text = "%d/%d to Lv %d · Epic+ pity %d/%d" % [pulls - lo, hi - lo, lvl + 1, info["pity"], Balance.PITY_PULLS]
+			r["sub"].text = "%d/%d to Lv %d · Moonsteel+ pity %d/%d" % [pulls - lo, hi - lo, lvl + 1, info["pity"], Balance.PITY_PULLS]
 		var buttons: Array = r["buttons"]
 		for i in AMOUNTS.size():
 			buttons[i].disabled = s.currencies["stars"] < AMOUNTS[i] * Balance.SUMMON_COST

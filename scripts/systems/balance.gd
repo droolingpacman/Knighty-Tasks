@@ -4,7 +4,9 @@ extends RefCounted
 
 # --- Gear ------------------------------------------------------------------
 
-const GRADES := ["Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic"]
+## Gritty grade names (lowest to highest). Colors follow the usual grey/green/blue/purple/orange/red
+## order so the ranking still reads at a glance.
+const GRADES := ["Rusted", "Iron", "Steel", "Moonsteel", "Ashen", "Abyssal"]
 const GRADE_COLORS := ["9aa0a8", "5fbf5a", "4a8fe0", "a95fe0", "f0a040", "e03a3a"]
 const TIERS_PER_GRADE := 4
 const RANKS := 24 ## GRADES.size() * TIERS_PER_GRADE
@@ -15,7 +17,7 @@ const ENHANCE_BONUS_PER_LEVEL := 0.10 ## +10% of the base effect per enhance lev
 
 ## Equipped effect (in %) of an item at `rank`, enhance level 0.
 static func item_base_effect(rank: int) -> float:
-	return 15.0 * pow(1.35, rank)
+	return 15.0 * pow(1.30, rank)
 
 
 static func item_effect(rank: int, level: int) -> float:
@@ -42,13 +44,13 @@ static func tier_of(rank: int) -> int:
 # --- Summoning -------------------------------------------------------------
 
 const SUMMON_COST := 1 ## Stars per pull.
-const PITY_PULLS := 100 ## Guaranteed Epic+ after this many pulls without one.
-const PITY_MIN_GRADE := 3 ## Epic
+const PITY_PULLS := 100 ## Guaranteed Moonsteel+ after this many pulls without one.
+const PITY_MIN_GRADE := 3 ## Moonsteel
 ## Total pulls on a banner needed to reach summon level 1, 2, ... 10.
-const SUMMON_LEVEL_PULLS := [0, 30, 100, 250, 500, 1000, 2000, 3500, 5500, 8000]
+const SUMMON_LEVEL_PULLS := [0, 50, 150, 400, 800, 1500, 3000, 5000, 8000, 12000]
 ## Grade odds (%) at summon level 1 and at level 10. Levels in between are interpolated.
-const GRADE_ODDS_L1 := [72.0, 22.0, 5.0, 0.9, 0.09, 0.01]
-const GRADE_ODDS_L10 := [30.0, 34.0, 22.0, 10.0, 3.4, 0.6]
+const GRADE_ODDS_L1 := [80.0, 17.0, 2.7, 0.27, 0.027, 0.003]
+const GRADE_ODDS_L10 := [40.0, 33.0, 18.0, 7.0, 1.7, 0.3]
 const TIER_ODDS := [50.0, 30.0, 15.0, 5.0]
 
 
@@ -120,7 +122,7 @@ const OFFLINE_CAP_HOURS := 8.0
 
 
 static func enemy_hp(stage: int) -> float:
-	return 20.0 * pow(1.11, stage)
+	return 20.0 * pow(1.115, stage)
 
 
 static func enemy_atk(stage: int) -> float:
@@ -135,7 +137,7 @@ static func enemy_gold(stage: int) -> float:
 ## real-life tasks are meant to be the main source of Stars and Ingots.
 static func first_clear_reward(stage: int) -> Dictionary:
 	var chapter_end := stage % STAGES_PER_CHAPTER == STAGES_PER_CHAPTER - 1
-	return {"stars": 3 + (15 if chapter_end else 0), "ingots": 2 + stage / 10}
+	return {"stars": 2 + (10 if chapter_end else 0), "ingots": 2 + stage / 10}
 
 
 static func stage_name(stage: int) -> String:

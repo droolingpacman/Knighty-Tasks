@@ -52,12 +52,12 @@ const SCARVES := [
 
 ## Weapon look per gear grade: [blade core, blade glow, glint]. Grade -1 = no weapon equipped.
 const BLADE_BY_GRADE := [
-	["#8a7a6a", "#6a5a4a", "#b0a090"], # Common: rusted
-	["#a3adba", "#c8d0da", "#ffffff"], # Uncommon: polished iron
-	["#b4bdc9", "#4f9fe0", "#c8e8ff"], # Rare: blue glow
-	["#c0b8d8", "#a95fe0", "#efd8ff"], # Epic: violet glow
-	["#e8d8b0", "#f0a040", "#fff0c0"], # Legendary: ember glow
-	["#2a1830", "#e03a3a", "#ffc0c0"], # Mythic: void glass, crimson glow
+	["#8a7a6a", "#6a5a4a", "#b0a090"], # Rusted
+	["#a3adba", "#c8d0da", "#ffffff"], # Iron: polished
+	["#b4bdc9", "#4f9fe0", "#c8e8ff"], # Steel: blue glow
+	["#c0b8d8", "#a95fe0", "#efd8ff"], # Moonsteel: violet glow
+	["#e8d8b0", "#f0a040", "#fff0c0"], # Ashen: ember glow
+	["#2a1830", "#e03a3a", "#ffc0c0"], # Abyssal: void glass, crimson glow
 ]
 ## Shoulder armor look per armor grade: [base, highlight, shadow].
 const ARMOR_BY_GRADE := [

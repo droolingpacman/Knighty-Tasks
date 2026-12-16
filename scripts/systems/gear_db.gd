@@ -17,10 +17,10 @@ const BANNERS := {"weapon": ["weapon"], "armor": ["armor"], "accessory": ["ring"
 const BANNER_NAMES := {"weapon": "Weapons", "armor": "Armor", "accessory": "Accessories"}
 
 const NAMES := {
-	"weapon": ["Rusted Blade", "Iron Sword", "Tempered Longsword", "Moonsteel Katana", "Runeblade of Ash", "Voidglass Edge"],
-	"armor": ["Tattered Coat", "Leather Greatcoat", "Brigandine", "Nightweave Mantle", "Ashen Warplate", "Abyssal Shroud"],
-	"ring": ["Copper Band", "Silver Ring", "Sapphire Ring", "Bloodstone Ring", "Sunfire Signet", "Eclipse Ring"],
-	"amulet": ["Bone Charm", "Iron Pendant", "Moonstone Amulet", "Wraith Locket", "Phoenix Talisman", "Heart of the Abyss"],
+	"weapon": ["Shortsword", "Arming Sword", "Longsword", "Katana", "Runeblade", "Voidglass Edge"],
+	"armor": ["Coat", "Greatcoat", "Brigandine", "Mantle", "Warplate", "Shroud"],
+	"ring": ["Band", "Ring", "Signet", "Bloodstone Ring", "Sunfire Signet", "Eclipse Ring"],
+	"amulet": ["Charm", "Pendant", "Amulet", "Wraith Locket", "Talisman", "Heart"],
 }
 
 
@@ -34,8 +34,9 @@ static func parse_id(id: String) -> Array:
 	return [id.substr(0, cut), id.substr(cut + 1).to_int()]
 
 
+## The grade name doubles as the item's material, e.g. "Moonsteel Katana".
 static func item_name(slot: String, rank: int) -> String:
-	return NAMES[slot][Balance.grade_of(rank)]
+	return "%s %s" % [grade_name(rank), NAMES[slot][Balance.grade_of(rank)]]
 
 
 static func grade_name(rank: int) -> String:
@@ -50,6 +51,6 @@ static func stars(rank: int) -> String:
 	return "★".repeat(Balance.tier_of(rank) + 1)
 
 
-## e.g. "Rare ★★★ Tempered Longsword"
+## e.g. "Steel Longsword ★★★"
 static func full_name(slot: String, rank: int) -> String:
-	return "%s %s %s" % [grade_name(rank), stars(rank), item_name(slot, rank)]
+	return "%s %s" % [item_name(slot, rank), stars(rank)]

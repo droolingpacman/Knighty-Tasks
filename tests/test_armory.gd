@@ -95,8 +95,9 @@ func test_summon_odds_roughly_match_table() -> void:
 
 func test_summon_level_thresholds() -> void:
 	assert_eq(Balance.summon_level(0), 1)
-	assert_eq(Balance.summon_level(29), 1)
-	assert_eq(Balance.summon_level(30), 2)
+	var second: int = Balance.SUMMON_LEVEL_PULLS[1]
+	assert_eq(Balance.summon_level(second - 1), 1)
+	assert_eq(Balance.summon_level(second), 2)
 	assert_eq(Balance.summon_level(99999), 10)
 
 
