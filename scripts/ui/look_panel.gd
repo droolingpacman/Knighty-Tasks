@@ -1,7 +1,8 @@
 class_name LookPanel
 extends HBoxContainer
 ## "Look" tab: a big preview of the hero and ◀ ▶ pickers for hair, skin, eyes,
-## coat and scarf. Equipped weapon and armor grades show on the preview too.
+## coat and scarf, plus outfits earned by logging tasks (see Outfits).
+## Equipped weapon and armor grades show on the preview too.
 
 const PREVIEW_SCALE := 4
 const POSES := ["idle", "run", "attack"]
@@ -12,6 +13,8 @@ var _value_labels := {}
 var _armor_toggle: CheckButton
 var _pose_button: Button
 var _pose_timer := 0.0
+var _outfit_label: Label
+var _outfit_next: Label
 
 
 func _ready() -> void:
@@ -29,17 +32,40 @@ func _ready() -> void:
 	_hero.scale = Vector2(PREVIEW_SCALE, PREVIEW_SCALE)
 	_hero.position = Vector2(135 - 30 * PREVIEW_SCALE, 300 - HeroSprite.FRAME * PREVIEW_SCALE - 4)
 	stage.add_child(_hero)
-	_pose_button = UITheme.button("Pose: Idle", 22)
-	_pose_button.custom_minimum_size = Vector2(0, 56)
+	var buttons := HBoxContainer.new()
+	buttons.add_theme_constant_override("separation", 6)
+	left.add_child(buttons)
+	_pose_button = UITheme.button("Pose: Idle", 20)
+	_pose_button.custom_minimum_size = Vector2(0, 52)
+	_pose_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_pose_button.pressed.connect(_next_pose)
-	left.add_child(_pose_button)
-	var random := UITheme.button("🎲 Randomize", 22)
-	random.custom_minimum_size = Vector2(0, 56)
+	buttons.add_child(_pose_button)
+	var random := UITheme.button("🎲", 22)
+	random.tooltip_text = "Randomize"
+	random.custom_minimum_size = Vector2(64, 52)
 	random.pressed.connect(_randomize)
-	left.add_child(random)
-	var hint := UITheme.label("Weapon and armor looks change with the gear you equip.", 17, UITheme.DIM)
-	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	left.add_child(hint)
+	buttons.add_child(random)
+
+	left.add_child(UITheme.label("Outfit (earned by logging tasks)", 17, UITheme.DIM))
+	var orow := HBoxContainer.new()
+	orow.add_theme_constant_override("separation", 6)
+	left.add_child(orow)
+	var oprev := UITheme.button("◀", 22)
+	oprev.custom_minimum_size = Vector2(52, 48)
+	oprev.pressed.connect(_step_outfit.bind(-1))
+	orow.add_child(oprev)
+	_outfit_label = UITheme.label("", 19)
+	_outfit_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_outfit_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_outfit_label.clip_text = true
+	orow.add_child(_outfit_label)
+	var onext := UITheme.button("▶", 22)
+	onext.custom_minimum_size = Vector2(52, 48)
+	onext.pressed.connect(_step_outfit.bind(1))
+	orow.add_child(onext)
+	_outfit_next = UITheme.label("", 16, UITheme.DIM)
+	_outfit_next.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	left.add_child(_outfit_next)
 
 	var right := VBoxContainer.new()
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -54,6 +80,7 @@ func _ready() -> void:
 	right.add_child(_armor_toggle)
 
 	Game.look_changed.connect(refresh)
+	Game.journal_changed.connect(refresh)
 	refresh()
 
 
@@ -83,6 +110,15 @@ func _option_row(key: String, label: String, count: int) -> Control:
 func _step(key: String, dir: int, count: int) -> void:
 	var look: Dictionary = Game.state.appearance
 	look[key] = posmod(int(look[key]) + dir, count)
+	Game.look_changed.emit()
+
+
+## Cycles through "None" and the outfits you've unlocked.
+func _step_outfit(dir: int) -> void:
+	var look: Dictionary = Game.state.appearance
+	var choices := [""] + Outfits.unlocked(Game.journal)
+	var at := choices.find(str(look.get("outfit", "")))
+	look["outfit"] = choices[posmod(at + dir, choices.size())]
 	Game.look_changed.emit()
 
 
@@ -120,6 +156,15 @@ func refresh() -> void:
 	for opt in HeroLook.options():
 		_value_labels[opt[0]].text = str(opt[2][int(look[opt[0]])])
 	_armor_toggle.set_pressed_no_signal(look.get("show_armor", true))
+	var outfit := Outfits.find(str(look.get("outfit", "")))
+	var have := Outfits.unlocked(Game.journal).size()
+	_outfit_label.text = outfit["name"] if not outfit.is_empty() else "None (%d/%d)" % [have, Outfits.LIST.size()]
+	var next := Outfits.next_locked(Game.journal)
+	if next.is_empty():
+		_outfit_next.text = "Every outfit earned. Legendary."
+	else:
+		_outfit_next.text = "Next: %s, %s (%d/%d)" % [next["name"], Outfits.requirement(next),
+			mini(Outfits.progress(Game.journal, next), next["goal"]), next["goal"]]
 	_hero.apply_look(look, _grade(s.equipped["weapon"]), _grade(s.equipped["armor"]))
 	_hero.play(POSES[_pose], false)
 

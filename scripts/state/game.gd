@@ -27,6 +27,8 @@ func _ready() -> void:
 	load_game()
 	load_journal()
 	combat = Combat.new(Stats.compute(state))
+	# Once the screens are up, announce any outfit earned while away.
+	get_tree().create_timer(1.5).timeout.connect(check_outfits)
 
 
 func _process(delta: float) -> void:
@@ -138,7 +140,17 @@ func log_task(id: String, day: String, done: bool) -> void:
 	if not reward.is_empty():
 		grant(reward)
 		toast.emit("%s  %s" % [journal.task_name(id), reward_text(reward)], UITheme.GOLD)
+	check_outfits()
 	journal_changed.emit()
+
+
+## Announces outfits unlocked since last time (they're earned by logging).
+func check_outfits() -> void:
+	for id in Outfits.unlocked(journal):
+		if not id in state.outfits_seen:
+			state.outfits_seen.append(id)
+			toast.emit("Outfit unlocked: %s!" % Outfits.find(id)["name"], UITheme.CYAN)
+			save_game()
 
 
 func claim_chest() -> void:

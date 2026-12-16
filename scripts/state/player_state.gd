@@ -35,6 +35,7 @@ var kills := 0 ## Kills on the current stage toward the boss.
 var appearance := HeroLook.default_look()
 var settings := {"auto_equip": true, "auto_boss": true, "remind_evening": true, "remind_hour": 20, "remind_loot": true}
 var last_seen := 0 ## Unix time of the last save.
+var outfits_seen: Array = [] ## Outfit ids already announced as unlocked.
 
 
 ## A brand-new save: the knight starts with a rusty blade and a tattered coat.
@@ -65,6 +66,7 @@ func to_dict() -> Dictionary:
 		"kills": kills,
 		"appearance": appearance,
 		"settings": settings,
+		"outfits_seen": outfits_seen,
 		"last_seen": last_seen,
 	}
 
@@ -104,6 +106,9 @@ static func from_dict(d: Dictionary) -> PlayerState:
 		if d.get("settings", {}).has(key):
 			s.settings[key] = d["settings"][key]
 	s.last_seen = int(d.get("last_seen", 0))
+	for id in d.get("outfits_seen", []):
+		if not Outfits.find(str(id)).is_empty():
+			s.outfits_seen.append(str(id))
 	return s
 
 

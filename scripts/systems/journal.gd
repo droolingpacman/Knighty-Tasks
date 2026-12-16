@@ -188,6 +188,30 @@ func streak(id: String, day: String) -> int:
 	return n
 
 
+# --- Lifetime stats (outfits) --------------------------------------------------
+
+## Longest run of consecutive days with at least one task logged.
+func best_day_streak() -> int:
+	var days := logs.keys().filter(func(d): return not logs[d].is_empty())
+	days.sort()
+	var best := 0
+	var run := 0
+	var prev := ""
+	for d in days:
+		run = run + 1 if prev != "" and DayKey.shift(prev, 1) == d else 1
+		best = maxi(best, run)
+		prev = d
+	return best
+
+
+## Every task ever checked off, counting each task once per day.
+func total_logged() -> int:
+	var n := 0
+	for d in logs:
+		n += logs[d].size()
+	return n
+
+
 # --- Daily chest -------------------------------------------------------------
 
 func can_claim_chest(today: String) -> bool:

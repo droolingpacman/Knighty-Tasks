@@ -79,7 +79,7 @@ const ARMOR_BY_GRADE := [
 static func default_look() -> Dictionary:
 	return {
 		"hair_style": 0, "hair_color": 0, "skin": 1, "eyes": 0,
-		"coat": 0, "scarf": 0, "show_armor": true,
+		"coat": 0, "scarf": 0, "show_armor": true, "outfit": "",
 	}
 
 
@@ -127,6 +127,10 @@ static func colors(look: Dictionary, weapon_grade: int, armor_grade: int) -> Dic
 	c["M"] = blade[0]; c["c"] = blade[1]; c["C"] = blade[2]
 	var armor: Array = ARMOR_BY_GRADE[clampi(armor_grade, 0, ARMOR_BY_GRADE.size() - 1)]
 	c["m"] = armor[0]; c["n"] = armor[1]; c["d"] = armor[2]
+	var outfit := Outfits.find(str(look.get("outfit", "")))
+	if not outfit.is_empty():
+		var oc: Array = outfit["colors"]
+		c["u"] = oc[0]; c["U"] = oc[1]; c["v"] = oc[2]; c["x"] = oc[3]
 	return c
 
 

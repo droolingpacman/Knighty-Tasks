@@ -36,7 +36,19 @@ func apply_look(look: Dictionary, weapon_grade: int, armor_grade: int) -> void:
 		layer.queue_free()
 	_layers.clear()
 	var hair: String = HAIR_FILES[look["hair_style"]]
-	var names := ["legs_back", "coat_back", "hair_back_" + hair, "legs_front", "torso", "head", "hair_" + hair]
+	var outfit := Outfits.find(str(look.get("outfit", "")))
+	var names := []
+	if outfit.get("cape", false):
+		names.append("outfit_back_cape")
+	names.append_array(["legs_back", "coat_back"])
+	var hides_hair: bool = outfit.get("hides_hair", false)
+	if not hides_hair:
+		names.append("hair_back_" + hair)
+	names.append_array(["legs_front", "torso", "head"])
+	if not hides_hair:
+		names.append("hair_" + hair)
+	for piece in outfit.get("front", []):
+		names.append("outfit_" + piece)
 	if look.get("show_armor", true) and armor_grade >= 0:
 		names.append("armor_" + armor_shape(armor_grade))
 	if HeroLook.SCARVES[look["scarf"]][1] != "":
