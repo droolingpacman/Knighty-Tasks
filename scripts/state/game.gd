@@ -34,7 +34,13 @@ func _process(delta: float) -> void:
 	if not events.is_empty():
 		combat_events.emit(events)
 		for e in events:
-			if e["type"] in ["kill", "stage_clear"]:
+			if e["type"] == "promoted":
+				stats_changed()
+				look_changed.emit()
+				save_game()
+				toast.emit("Promoted to %s!" % Promotion.name_of(e["rank"]), UITheme.GOLD)
+		for e in events:
+			if e["type"] in ["kill", "stage_clear", "trial_failed"]:
 				changed.emit()
 				break
 	_autosave_timer += delta
@@ -79,10 +85,11 @@ func load_game() -> void:
 	state = PlayerState.from_dict(data)
 	var away := Time.get_unix_time_from_system() - state.last_seen
 	if state.last_seen > 0 and away > 60:
-		var gold := Combat.offline_gold(Stats.compute(state), state.stage, away)
+		var cap := Promotion.offline_hours(state.rank)
+		var gold := Combat.offline_gold(Stats.compute(state), state.stage, away, cap)
 		if gold > 0:
 			state.gold += gold
-			_pending_offline = {"gold": gold, "seconds": minf(away, Balance.OFFLINE_CAP_HOURS * 3600)}
+			_pending_offline = {"gold": gold, "seconds": minf(away, cap * 3600)}
 
 
 # --- Journal -------------------------------------------------------------------

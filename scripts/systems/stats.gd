@@ -19,26 +19,82 @@ static func gear_pct(state: PlayerState, slot: String) -> float:
 
 static func compute(state: PlayerState) -> Dictionary:
 	var g := state.growth
-	var atk_pct: float = gear_pct(state, "weapon") + Balance.POWER_TRAINING_PCT * state.training["power"]
-	var hp_pct: float = gear_pct(state, "armor") + Balance.VITALITY_TRAINING_PCT * state.training["vitality"]
+	var rank_mult := Promotion.multiplier(state.rank)
+	var atk_pct: float = gear_pct(state, "weapon") + Balance.POWER_TRAINING_PCT * state.training["power"] \
+		+ Techniques.total(state, "atk_pct") + skill_owned_pct(state)
+	var hp_pct: float = gear_pct(state, "armor") + Balance.VITALITY_TRAINING_PCT * state.training["vitality"] \
+		+ Techniques.total(state, "hp_pct")
 
 	var s := {}
-	s["atk"] = (Balance.BASE_ATK + Balance.ATK_PER_LEVEL * g["atk"]) * (1.0 + atk_pct / 100.0)
-	s["hp"] = (Balance.BASE_HP + Balance.HP_PER_LEVEL * g["hp"]) * (1.0 + hp_pct / 100.0)
-	s["regen"] = (Balance.BASE_REGEN + Balance.REGEN_PER_LEVEL * g["regen"]) * (1.0 + hp_pct / 100.0)
-	s["crit_rate"] = Balance.BASE_CRIT_RATE + Balance.CRIT_RATE_PER_LEVEL * g["crit_rate"]
+	s["atk"] = (Balance.BASE_ATK + Balance.ATK_PER_LEVEL * g["atk"]) * (1.0 + atk_pct / 100.0) * rank_mult
+	s["hp"] = (Balance.BASE_HP + Balance.HP_PER_LEVEL * g["hp"]) * (1.0 + hp_pct / 100.0) * rank_mult
+	s["regen"] = (Balance.BASE_REGEN + Balance.REGEN_PER_LEVEL * g["regen"]) * (1.0 + hp_pct / 100.0) * rank_mult \
+		* (1.0 + Techniques.total(state, "regen_pct") / 100.0)
+	s["crit_rate"] = minf(Balance.BASE_CRIT_RATE + Balance.CRIT_RATE_PER_LEVEL * g["crit_rate"]
+		+ Techniques.total(state, "crit_rate") / 100.0, 1.0)
 	s["crit_dmg"] = Balance.BASE_CRIT_DMG + Balance.CRIT_DMG_PER_LEVEL * g["crit_dmg"] \
-		+ gear_pct(state, "ring") / 100.0
-	s["atk_speed"] = Balance.BASE_ATK_SPEED * (1.0 + Balance.ATK_SPEED_PER_LEVEL * g["atk_speed"])
-	s["gold_find"] = 1.0 + gear_pct(state, "amulet") / 100.0
+		+ (gear_pct(state, "ring") + Techniques.total(state, "crit_dmg_pct")) / 100.0
+	s["atk_speed"] = Balance.BASE_ATK_SPEED * (1.0 + Balance.ATK_SPEED_PER_LEVEL * g["atk_speed"]) \
+		* (1.0 + Techniques.total(state, "atk_speed_pct") / 100.0)
+	s["gold_find"] = 1.0 + (gear_pct(state, "amulet") + Techniques.total(state, "gold_pct")) / 100.0
+	s["skill_dmg"] = 1.0 + Techniques.total(state, "skill_pct") / 100.0
+	s["cdr"] = minf(Techniques.total(state, "cdr") / 100.0, 0.5) ## Fraction cooldowns are shortened by.
+	s["skills"] = loadout(state)
+	s["dps"] = estimated_dps(s)
 	s["power"] = combat_power(s)
 	return s
 
 
-## One number summarizing strength: average damage per second plus a share of HP.
+## ATK % from every owned skill's owned effect.
+static func skill_owned_pct(state: PlayerState) -> float:
+	var t := 0.0
+	for id in state.skills:
+		t += SkillDB.owned_atk_pct(id, state.skills[id]["level"])
+	return t
+
+
+## Equipped skills as [{"id", "level"}], in slot order.
+static func loadout(state: PlayerState) -> Array:
+	return SkillBook.active(state).map(func(id): return {"id": id, "level": state.skills[id]["level"]})
+
+
+## Average damage per normal hit, counting crits.
+static func avg_hit(s: Dictionary) -> float:
+	return s["atk"] * (1.0 + s["crit_rate"] * (s["crit_dmg"] - 1.0))
+
+
+## Rough single-target damage per second including skills (for offline gold,
+## combat power and the pacing simulation; the battle itself casts for real).
+static func estimated_dps(s: Dictionary) -> float:
+	var hit := avg_hit(s)
+	var atk_buff := 0.0
+	var speed_buff := 0.0
+	var crit_buff := 0.0
+	var skill_dps := 0.0
+	for sk in s["skills"]:
+		var info := SkillDB.info(sk["id"])
+		var cd: float = info["cooldown"] * (1.0 - s["cdr"])
+		var p := SkillDB.power(sk["id"], sk["level"]) / 100.0
+		match info["kind"]:
+			"strike":
+				skill_dps += hit * p * info["hits"] * s["skill_dmg"] / cd
+			"aoe":
+				skill_dps += hit * p * s["skill_dmg"] / cd
+			"buff":
+				var uptime := minf(info["duration"] / cd, 1.0)
+				match info["stat"]:
+					"atk": atk_buff += p * uptime
+					"atk_speed": speed_buff += p * uptime
+					"crit_rate": crit_buff += p * uptime
+	var crit_rate := minf(s["crit_rate"] + crit_buff, 1.0)
+	var buffed_hit: float = s["atk"] * (1.0 + atk_buff) * (1.0 + crit_rate * (s["crit_dmg"] - 1.0))
+	var buff_ratio := buffed_hit / hit if hit > 0.0 else 1.0 # skills hit harder while buffs are up too
+	return buffed_hit * s["atk_speed"] * (1.0 + speed_buff) + skill_dps * buff_ratio
+
+
+## One number summarizing strength: damage per second plus a share of HP.
 static func combat_power(s: Dictionary) -> float:
-	var avg_hit: float = s["atk"] * (1.0 + s["crit_rate"] * (s["crit_dmg"] - 1.0))
-	return floor(avg_hit * s["atk_speed"] * 10.0 + s["hp"])
+	return floor(s["dps"] * 10.0 + s["hp"])
 
 
 ## Short, readable big numbers: 1234 -> "1.23K", 5e9 -> "5.00B".

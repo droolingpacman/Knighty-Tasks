@@ -143,7 +143,10 @@ static func enemy_gold(stage: int) -> float:
 ## real-life tasks are meant to be the main source of Stars and Ingots.
 static func first_clear_reward(stage: int) -> Dictionary:
 	var chapter_end := stage % STAGES_PER_CHAPTER == STAGES_PER_CHAPTER - 1
-	return {"stars": 2 + (10 if chapter_end else 0), "ingots": 2 + stage / 10}
+	var reward := {"stars": 2 + (10 if chapter_end else 0), "ingots": 2 + stage / 10}
+	if chapter_end:
+		reward["scrolls"] = 6 # a taste of skills even without Work tasks
+	return reward
 
 
 static func stage_name(stage: int) -> String:

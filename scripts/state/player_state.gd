@@ -15,7 +15,18 @@ var items := {}
 ## slot -> rank of the equipped item, or -1.
 var equipped := {"weapon": -1, "armor": -1, "ring": -1, "amulet": -1}
 ## banner -> {"pulls": total pulls, "pity": pulls since last Moonsteel+}
-var summons := {"weapon": {"pulls": 0, "pity": 0}, "armor": {"pulls": 0, "pity": 0}, "accessory": {"pulls": 0, "pity": 0}}
+var summons := {
+	"weapon": {"pulls": 0, "pity": 0}, "armor": {"pulls": 0, "pity": 0},
+	"accessory": {"pulls": 0, "pity": 0}, "skill": {"pulls": 0, "pity": 0},
+}
+
+## skill id -> {"count": spare copies, "level": 1..}. Present = owned.
+var skills := {}
+## Equipped skills, one per slot ("" = empty). Only the first Promotion.skill_slots(rank) are usable.
+var skill_slots: Array = ["", "", "", "", "", ""]
+## technique id -> level
+var techniques := {}
+var rank := 0 ## Promotion rank (0 = Recruit).
 
 var stage := 0 ## Current stage index (0 = 1-1).
 var best_stage := 0 ## Highest stage index reached.
@@ -31,6 +42,7 @@ static func new_game() -> PlayerState:
 	var s := PlayerState.new()
 	Armory.add_item(s, "weapon", 0)
 	Armory.add_item(s, "armor", 0)
+	SkillBook.add_skill(s, "lunge")
 	return s
 
 
@@ -44,6 +56,10 @@ func to_dict() -> Dictionary:
 		"items": items,
 		"equipped": equipped,
 		"summons": summons,
+		"skills": skills,
+		"skill_slots": skill_slots,
+		"techniques": techniques,
+		"rank": rank,
 		"stage": stage,
 		"best_stage": best_stage,
 		"kills": kills,
@@ -66,6 +82,17 @@ static func from_dict(d: Dictionary) -> PlayerState:
 	for banner in s.summons:
 		var saved: Dictionary = d.get("summons", {}).get(banner, {})
 		s.summons[banner] = {"pulls": int(saved.get("pulls", 0)), "pity": int(saved.get("pity", 0))}
+	for id in d.get("skills", {}):
+		if SkillDB.SKILLS.has(id):
+			var sk: Dictionary = d["skills"][id]
+			s.skills[id] = {"count": int(sk.get("count", 0)), "level": int(sk.get("level", 1))}
+	var slots: Array = d.get("skill_slots", [])
+	for i in mini(slots.size(), s.skill_slots.size()):
+		s.skill_slots[i] = str(slots[i]) if SkillDB.SKILLS.has(str(slots[i])) else ""
+	for id in d.get("techniques", {}):
+		if Techniques.LIST.has(id):
+			s.techniques[id] = int(d["techniques"][id])
+	s.rank = int(d.get("rank", 0))
 	s.stage = int(d.get("stage", 0))
 	s.best_stage = int(d.get("best_stage", 0))
 	s.kills = int(d.get("kills", 0))
