@@ -152,8 +152,25 @@ is **palette-swappable**. Any piece can change shape or color without redrawing 
 | Show shoulder armor | On / Off (its look follows your Armor grade) |
 
 **Gear shows on the character:** the weapon's shape and glow follow the equipped weapon's grade, and the
-shoulder plate follows armor grade. Later: unlockable outfits from streaks and milestones (e.g. "30-day
-streak: Ashen Hood").
+shoulder plate follows armor grade.
+
+### Outfits (earned by logging, never bought)
+Headgear and capes unlocked by your **best logging streak** (days in a row with at least one task logged)
+or by **tasks logged overall**. Pick one on Hero › Look; the knight wears it in battle too. A banner
+announces each new one, and the Look page shows progress toward the next.
+
+| Outfit | Earned by | Look |
+|---|---|---|
+| Wayfarer's Hood | 3-day logging streak | brown leather cowl |
+| Squire's Helm | 50 tasks logged | iron nasal helm |
+| Ashen Hood | 30-day logging streak | ash-grey cowl with an ember trim |
+| Bone Mask | 250 tasks logged | half skull mask |
+| Crimson Mantle | 60-day logging streak | long crimson cape, gold clasp |
+| Grave Crown | 1,000 tasks logged | tarnished crown, green gem |
+| Voidwalker Shroud | 180-day logging streak | violet-lit hood and cape |
+| Legend's Helm | 365-day logging streak | plumed gold great helm and cape |
+
+Streaks count your **best ever** run, so a missed day never takes an outfit away.
 
 ---
 
@@ -162,7 +179,7 @@ streak: Ashen Hood").
 | Built in this pass | Later |
 |---|---|
 | Growth stats, summon, merge, enhance, equip, owned effects | Companions / pets |
-| Combat, stages, bosses, offline gold | Unlockable outfits from task streaks |
-| Layered, recolorable hero + 6 weapon looks | |
+| Combat, stages, bosses, offline gold | More outfits (seasonal, milestone) |
+| Layered, recolorable hero + 9 weapon looks, 8 outfits | |
 | Appearance editor, Training upgrades | |
 | Skills, Techniques, Promotions ([details](SKILLS_AND_PROMOTIONS.md)) | |

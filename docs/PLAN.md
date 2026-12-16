@@ -102,6 +102,19 @@ Optional later: time of day ("Let dogs out" sorts to the top in the morning).
 Download it from the run page and install it on your phone. No local setup needed to try builds. To edit
 scenes visually, install the free Godot editor on a computer and open this folder.
 
+### Reminders (phone notifications)
+Godot can't post notifications by itself, so `native/android-notify` is a small Android plugin (Java) that
+schedules them with the phone's alarm service and puts them back after a reboot. CI builds it, the
+`addons/knightly_notify` export plugin packs it into the APK, and the APK is exported through Gradle so the
+plugin can be included. The rules (what to say, when) are GDScript in `scripts/systems/reminders.gd`, with
+tests. Everything stays on the phone: no server, no account.
+
+- **Evening check-in** (default 8 PM, 5–11 PM in Settings): scheduled a week ahead so it keeps coming
+  even if the app isn't opened. Tonight's says how far you are from the daily chest or names a streak at
+  risk, and it's skipped once the chest is earned.
+- **"Your pack is full"**: when offline earnings hit their cap (8–12 hours).
+- Android 13+ asks for permission the first time a reminder is switched on (Settings › Allow notifications).
+
 ## 6. Data model (first draft)
 
 ```
@@ -130,7 +143,7 @@ Each milestone ends with something you can install and use.
 | **3** | **Game prototype** ✅ *(built early, Dec 16)* | Knight auto-runs and fights, Gold buys growth stats, gear summon/merge/enhance, stages + bosses, look customization, offline earnings. See [GEAR_AND_CUSTOMIZATION.md](GEAR_AND_CUSTOMIZATION.md). |
 | **4** | **The bridge** ✅ *(Dec 16)* | Categories/tiers → resources, Training upgrades, daily chest, Skills and Techniques paid with Scrolls. |
 | **5** | **Depth** 🟡 started | ✅ skills (12, auto-cast), techniques, 17 promotion ranks with Trial duels, 1-year pacing ([details](SKILLS_AND_PROMOTIONS.md)). ✅ late gear: 9 grades + awakening, ✅ skill fusion. Still to do: companions. |
-| **6** | **Polish** | Real art + animation, sound, reminders (next), outfits from task streaks (next), home-screen widget. |
+| **6** | **Polish** 🟡 started | ✅ daily reminders, ✅ outfits from task streaks, Settings popup. Still to do: real art + animation, sound, home-screen widget. |
 
 **Why the logger comes first:** it's useful right away, and every day you use it builds up history. By the
 time the game and suggestion engine are ready, there's real data to learn from and real rewards waiting.
@@ -156,3 +169,5 @@ time the game and suggestion engine are ready, there's real data to learn from a
 | 2026-12-16 | Late gear: **3 more grades** (Hallowed, Eclipsed, Primordial) **+ awakening** with spare copies; per-level summon odds and a rising pity grade. Promotions now cover less late (38%) so the year still lasts |
 | 2026-12-16 | Spare skill copies: **fuse into higher grades** (5 spare copies of a maxed skill → 1 of the next grade) |
 | 2026-12-16 | Next builds: **daily reminders** and **outfits unlocked by task streaks** |
+| 2026-12-16 | Reminders: an **evening check-in** and **"pack is full"**, via our own small Android plugin; the APK now builds through Gradle |
+| 2026-12-16 | Outfits: **8**, earned by best logging streak (3–365 days) or tasks logged (50–1,000) |
