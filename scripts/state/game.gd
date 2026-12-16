@@ -136,6 +136,7 @@ func save_journal() -> void:
 ## Checks or unchecks a task on a day and pays out any reward.
 func log_task(id: String, day: String, done: bool) -> void:
 	var reward := journal.set_done(id, day, done, DayKey.today())
+	Sound.play("task_check" if done else "task_uncheck")
 	save_journal()
 	if not reward.is_empty():
 		grant(reward)
@@ -150,12 +151,14 @@ func check_outfits() -> void:
 		if not id in state.outfits_seen:
 			state.outfits_seen.append(id)
 			toast.emit("Outfit unlocked: %s!" % Outfits.find(id)["name"], UITheme.CYAN)
+			Sound.play("unlock")
 			save_game()
 
 
 func claim_chest() -> void:
 	if not journal.claim_chest(DayKey.today()):
 		return
+	Sound.play("chest")
 	save_journal()
 	var reward: Dictionary = Journal.CHEST_REWARD.duplicate()
 	var stats := Stats.compute(state)

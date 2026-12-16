@@ -118,6 +118,7 @@ func _set_amount(a: int) -> void:
 
 func _buy(stat: String) -> void:
 	if Growth.buy(Game.state, stat, _amount) > 0:
+		Sound.play("upgrade")
 		Game.stats_changed()
 
 

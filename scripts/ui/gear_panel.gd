@@ -137,21 +137,25 @@ func _select_rank(rank: int) -> void:
 
 func _do_equip() -> void:
 	if Armory.equip(Game.state, _slot, _rank):
+		Sound.play("equip")
 		Game.gear_changed()
 
 
 func _do_enhance() -> void:
 	if Armory.enhance(Game.state, _slot, _rank):
+		Sound.play("upgrade")
 		Game.stats_changed()
 
 
 func _do_merge() -> void:
 	if Armory.merge(Game.state, _slot, _rank):
+		Sound.play("merge")
 		Game.gear_changed()
 
 
 func _do_awaken() -> void:
 	if Armory.awaken(Game.state, _slot, _rank):
+		Sound.play("awaken")
 		Game.stats_changed()
 
 
@@ -160,11 +164,13 @@ func _merge_all() -> void:
 	for slot in GearDB.SLOTS:
 		total += Armory.merge_all(Game.state, slot)
 	if total > 0:
+		Sound.play("merge")
 		Game.gear_changed()
 
 
 func _equip_best() -> void:
 	Armory.equip_best(Game.state)
+	Sound.play("equip")
 	Game.gear_changed()
 
 

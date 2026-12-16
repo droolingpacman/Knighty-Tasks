@@ -85,4 +85,5 @@ static func button(text: String, size := 24) -> Button:
 	var b := Button.new()
 	b.text = text
 	b.add_theme_font_size_override("font_size", size)
+	b.pressed.connect(func(): Sound.play("click"))
 	return b

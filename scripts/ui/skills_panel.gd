@@ -207,17 +207,20 @@ func _on_equip() -> void:
 
 func _on_level_up() -> void:
 	if SkillBook.level_up(Game.state, _selected):
+		Sound.play("upgrade")
 		Game.stats_changed()
 
 
 func _on_level_all() -> void:
 	if SkillBook.level_all(Game.state) > 0:
+		Sound.play("upgrade")
 		Game.stats_changed()
 
 
 func _on_fuse() -> void:
 	var r := SkillBook.fuse(Game.state, _selected, Game.rng)
 	if not r.is_empty():
+		Sound.play("merge")
 		_news = "Fused into " + _result_text([r])
 		Game.stats_changed()
 
@@ -225,6 +228,7 @@ func _on_fuse() -> void:
 func _on_fuse_all() -> void:
 	var results := SkillBook.fuse_all(Game.state, Game.rng)
 	if not results.is_empty():
+		Sound.play("merge")
 		_news = "Fused %d: %s" % [results.size(), _result_text(results)]
 		Game.stats_changed()
 

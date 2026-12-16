@@ -290,6 +290,8 @@ func _on_events(events: Array) -> void:
 				hero.speed_scale = maxf(1.0, ATTACK_ANIM_SECONDS * st["atk_speed"] / 0.9)
 				hero.play("attack", true)
 				var sprite: Node2D = _enemy_sprites.get(e["enemy"])
+				if not e.get("skill", false):
+					Sound.play("crit" if e["crit"] else "hit")
 				if sprite:
 					_flash_enemy(sprite)
 					var crit: bool = e["crit"]
@@ -297,6 +299,9 @@ func _on_events(events: Array) -> void:
 					_float_text(Stats.short(e["dmg"]) + ("!" if crit else ""), _enemy_head(sprite),
 						color, 34 if crit else 26)
 			"kill":
+				Sound.play("kill")
+				if e.get("boss", false):
+					Sound.play("coin")
 				var sprite: Node2D = _enemy_sprites.get(e["enemy"])
 				if sprite:
 					_enemy_sprites.erase(e["enemy"])
@@ -307,24 +312,35 @@ func _on_events(events: Array) -> void:
 				var attacker: Node2D = _enemy_sprites.get(e["enemy"])
 				if attacker is HeroSprite:
 					attacker.play("attack", true)
+				Sound.play("hero_hit")
 				hero.flash(Color("ff3030"), 0.6)
 				create_tween().tween_method(func(v): hero.flash(Color("ff3030"), v), 0.6, 0.0, 0.25)
 				_float_text("-" + Stats.short(e["dmg"]), Vector2(_hero_x(), _ground_y() - 150), Color("ff6060"), 24)
 			"hero_died":
+				Sound.play("hero_died")
 				_banner("Defeated...", Color("ff6060"))
 			"boss_spawned":
+				Sound.play("boss")
 				_banner("BOSS APPROACHES", Color("ff6060"))
 			"boss_failed":
+				Sound.play("boss_failed")
 				_banner("The boss escaped" if e["reason"] == "time" else "Defeated by the boss", Color("ff8a80"))
 			"skill":
+				Sound.play("skill_" + str(SkillDB.SKILLS[e["id"]]["fx"]))
 				_show_skill(e["id"], _skill_targets(events, i))
 			"heal":
+				Sound.play("heal")
 				_float_text("+" + Stats.short(e["amount"]), Vector2(_hero_x(), _ground_y() - 170), HEAL_COLOR, 28)
 			"trial_spawned":
+				Sound.play("trial")
 				_banner("TRIAL: duel for %s" % Promotion.name_of(e["rank"]), UITheme.GOLD)
 			"trial_failed":
+				Sound.play("trial_failed")
 				_banner("Trial lost: out of time" if e["reason"] == "time" else "Trial lost", Color("ff8a80"))
+			"promoted":
+				Sound.play("promoted")
 			"stage_clear":
+				Sound.play("stage_clear")
 				var text := "Stage %s" % Balance.stage_name(e["stage"])
 				var r: Dictionary = e["reward"]
 				if not r.is_empty():

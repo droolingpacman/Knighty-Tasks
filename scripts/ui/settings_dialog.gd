@@ -1,6 +1,6 @@
 class_name SettingsDialog
 extends AcceptDialog
-## Settings popup (the ⚙ button in the top bar): game automation and reminders.
+## Settings popup (the ⚙ button in the top bar): sound, game automation and reminders.
 
 var _hour := OptionButton.new()
 var _note: Label
@@ -25,6 +25,10 @@ func _setup() -> void:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 10)
 	add_child(box)
+
+	box.add_child(UITheme.label("Sound", 20, UITheme.DIM))
+	box.add_child(_slider("Music", "music_vol"))
+	box.add_child(_slider("Effects", "sfx_vol"))
 
 	box.add_child(UITheme.label("Battle", 20, UITheme.DIM))
 	box.add_child(_toggle("Auto-equip better gear", "auto_equip"))
@@ -61,6 +65,39 @@ func _setup() -> void:
 	test.pressed.connect(func(): Notifier.test())
 	row.add_child(test)
 	_refresh()
+
+
+func _slider(text: String, key: String) -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	var l := UITheme.label(text, 22)
+	l.custom_minimum_size = Vector2(110, 0)
+	row.add_child(l)
+	var slider := HSlider.new()
+	slider.name = key
+	slider.min_value = 0
+	slider.max_value = 100
+	slider.step = 5
+	slider.value = float(Game.state.settings.get(key, 70))
+	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	slider.custom_minimum_size = Vector2(0, 40)
+	var value := UITheme.label("", 20, UITheme.DIM)
+	value.custom_minimum_size = Vector2(70, 0)
+	value.text = _vol_text(slider.value)
+	slider.value_changed.connect(func(v: float):
+		value.text = _vol_text(v)
+		_store(key, int(v))
+		Sound.apply_volumes()
+		if key == "sfx_vol":
+			Sound.play("upgrade"))
+	row.add_child(slider)
+	row.add_child(value)
+	return row
+
+
+static func _vol_text(v: float) -> String:
+	return "Off" if v <= 0 else "%d%%" % int(v)
 
 
 func _toggle(text: String, key: String) -> CheckButton:

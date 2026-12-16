@@ -4,6 +4,7 @@ extends VBoxContainer
 ## Stars, and a Skills banner paid with Scrolls. Pulling raises a banner's
 ## summon level, which improves the odds.
 
+const RARE_GRADE := 4 ## Ashen: pulls this good or better ring a bell.
 const AMOUNTS := [1, 10, 30]
 const BANNER_ICONS := {"weapon": "gear/weapon_3", "armor": "gear/armor_3", "accessory": "gear/ring_3",
 	"skill": "skills/moon_flurry"}
@@ -100,13 +101,23 @@ func _summon(banner: String, count: int) -> void:
 		if skills.is_empty():
 			return
 		Game.stats_changed()
+		_play_summon(skills)
 		_show_results(banner, skills)
 		return
 	var results := Armory.summon(Game.state, banner, count, Game.rng)
 	if results.is_empty():
 		return
 	Game.gear_changed()
+	_play_summon(results)
 	_show_results(banner, results)
+
+
+## A whoosh, or a bell when the pull holds something Ashen or better.
+func _play_summon(results: Array) -> void:
+	var best := 0
+	for r in results:
+		best = maxi(best, _result_grade(r))
+	Sound.play("summon_rare" if best >= RARE_GRADE else "summon")
 
 
 ## Grade the banner guarantees within PITY_PULLS pulls (skills stop at Abyssal).

@@ -61,6 +61,7 @@ func _card(id: String) -> Control:
 
 func _buy(id: String) -> void:
 	if Techniques.buy(Game.state, id):
+		Sound.play("upgrade")
 		Game.stats_changed()
 
 

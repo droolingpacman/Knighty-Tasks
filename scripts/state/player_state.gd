@@ -33,7 +33,8 @@ var best_stage := 0 ## Highest stage index reached.
 var kills := 0 ## Kills on the current stage toward the boss.
 
 var appearance := HeroLook.default_look()
-var settings := {"auto_equip": true, "auto_boss": true, "remind_evening": true, "remind_hour": 20, "remind_loot": true}
+var settings := {"auto_equip": true, "auto_boss": true, "remind_evening": true, "remind_hour": 20, "remind_loot": true,
+	"music_vol": 60, "sfx_vol": 80}
 var last_seen := 0 ## Unix time of the last save.
 var outfits_seen: Array = [] ## Outfit ids already announced as unlocked.
 
