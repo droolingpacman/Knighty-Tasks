@@ -89,6 +89,24 @@ All current art is drawn by code in `tools/art/` (requires Python 3 + Pillow). C
 | `fx.py` | Skill effects in white (slash arc, burst ring, buff aura), tinted in game to the skill's grade color |
 | `ui.py` | The menu kit (below): iron and crimson buttons, riveted frames, banner tabs, bars, lever toggles, the shield slider grip |
 
+### Biomes
+The knight crosses a new land every few chapters (`scripts/systems/biomes.gd`). On the year-long pace that's
+around day 0, 7, 25, 70, 105, 180, 240 and 330: quick changes early, slower ones later. On arrival the
+background cross-fades and a gold banner names it.
+
+![The eight biomes](screenshots/biomes.png)
+
+| Chapters | Biome | Look |
+|---|---|---|
+| 1–5 | The Ashen Keep | Ruined castle at dusk, red horizon |
+| 6–9 | The Blightwood | Rotting forest, giant mossy trunks, fireflies, glowing mushrooms, a sickly green moon |
+| 10–12 | The Drowned Mire | Boardwalk over black water, reeds, lanterns, a hut on stilts and a broken windmill |
+| 13–16 | Frostfang Pass | Snowcapped peaks under an aurora, snowy pines and ice spikes |
+| 17–20 | The Bone Wastes | Dunes and mesas under a dying sun, a giant ribcage and skull, torn war banners |
+| 21–23 | Emberhold | A volcano with lava rivers, burning towers, hanging chains, glowing seams in the basalt |
+| 24–26 | The Hollow Cathedral | Inside: a stained-glass rose window, light shafts, lancet windows, banners, candelabra, checkered marble |
+| 27+ | The Abyssal Spire | A black sun with a cyan corona, rifts in the sky, floating islands, crystal shards, rune-lit obsidian |
+
 The **Trial rival** needs no new art: it's the hero's own layers, mirrored, with a hood, crimson eyes and a
 blood-red coat, wearing better gear at higher ranks.
 

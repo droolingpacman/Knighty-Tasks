@@ -1,17 +1,18 @@
 class_name Biomes
-## Which background the battle shows. The knight crosses a new land every few
-## chapters, roughly one a month on the year-long pace; the art for each is
-## drawn by tools/art/world.py and tools/art/biomes.py.
+## Which background the battle shows. On the year-long pace (tests/sim_year.gd)
+## the knight reaches each land around day 0, 7, 25, 70, 105, 180, 240 and 330:
+## quick changes early, slower ones later. The art is drawn by
+## tools/art/world.py and tools/art/biomes.py.
 
 const LIST := [
 	{"id": "keep", "name": "The Ashen Keep", "from": 1},
-	{"id": "blightwood", "name": "The Blightwood", "from": 5},
-	{"id": "mire", "name": "The Drowned Mire", "from": 9},
+	{"id": "blightwood", "name": "The Blightwood", "from": 6},
+	{"id": "mire", "name": "The Drowned Mire", "from": 10},
 	{"id": "frostpass", "name": "Frostfang Pass", "from": 13},
-	{"id": "bonewaste", "name": "The Bone Wastes", "from": 18},
-	{"id": "emberhold", "name": "Emberhold", "from": 22},
-	{"id": "cathedral", "name": "The Hollow Cathedral", "from": 27},
-	{"id": "abyss", "name": "The Abyssal Spire", "from": 32},
+	{"id": "bonewaste", "name": "The Bone Wastes", "from": 17},
+	{"id": "emberhold", "name": "Emberhold", "from": 21},
+	{"id": "cathedral", "name": "The Hollow Cathedral", "from": 24},
+	{"id": "abyss", "name": "The Abyssal Spire", "from": 27},
 ]
 const LAYERS := ["sky", "far", "mid", "fog", "ground"]
 

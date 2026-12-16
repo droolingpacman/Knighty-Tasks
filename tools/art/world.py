@@ -234,7 +234,7 @@ def ground():
 
 
 def keep():
-    """The Ashen Keep: ruined castle at dusk (chapters 1-4)."""
+    """The Ashen Keep: ruined castle at dusk, the first biome."""
     return {"sky": sky(), "far": far(), "mid": mid(), "fog": fog(), "ground": ground()}
 
 

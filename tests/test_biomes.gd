@@ -27,6 +27,7 @@ func test_chapters_climb() -> void:
 func test_for_stage() -> void:
 	assert_eq(Biomes.for_stage(0)["id"], "keep")
 	var per := Balance.STAGES_PER_CHAPTER
-	assert_eq(Biomes.for_stage(4 * per - 1)["id"], "keep") # last stage of chapter 4
-	assert_eq(Biomes.for_stage(4 * per)["id"], "blightwood") # chapter 5
+	var second: int = Biomes.LIST[1]["from"]
+	assert_eq(Biomes.for_stage((second - 1) * per - 1)["id"], "keep") # last stage before it
+	assert_eq(Biomes.for_stage((second - 1) * per)["id"], Biomes.LIST[1]["id"]) # its first stage
 	assert_eq(Biomes.for_stage(500 * per)["id"], Biomes.LIST[-1]["id"]) # the last land goes on forever
