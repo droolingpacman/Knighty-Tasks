@@ -1,0 +1,23 @@
+// Godot Android plugin (v2) for Knightly Tasks reminders.
+// Build:  gradle assembleDebug assembleRelease   (CI does this; see .github/workflows/android.yml)
+// Output: build/outputs/aar/knightly_notify-{debug,release}.aar, copied to addons/knightly_notify/bin/
+plugins {
+    id "com.android.library" version "8.7.3"
+}
+
+android {
+    namespace "com.knightlytasks.notify"
+    compileSdk 35
+    defaultConfig {
+        minSdk 24
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    // Provided by the Godot app at runtime, so compile against it only.
+    compileOnly "org.godotengine:godot:4.8.0.stable"
+}

@@ -1,6 +1,7 @@
 # Runs on every push and pull request:
 #   1. "test"  runs the GDScript tests headless.
-#   2. "build" exports a debug APK and attaches it to the run as a download.
+#   2. "build" builds the reminders plugin (native/android-notify), exports a debug
+#      APK through Gradle and attaches it to the run as a download.
 # Find the APK on GitHub: Actions tab -> pick a run -> "Artifacts" at the bottom.
 
 name: Test & Build APK
@@ -51,6 +52,20 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+
+      - name: Build the reminders plugin
+        run: |
+          cd native/android-notify
+          gradle --no-daemon assembleDebug assembleRelease
+          for kind in debug release; do
+            mkdir -p ../../addons/knightly_notify/bin/$kind
+            cp build/outputs/aar/knightly_notify-$kind.aar ../../addons/knightly_notify/bin/$kind/
+          done
+          ls -l ../../addons/knightly_notify/bin/*
 
       - name: Cache Godot editor and export templates
         id: cache-godot
@@ -104,7 +119,8 @@ jobs:
           GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
         run: |
           mkdir -p build
-          ~/godot/godot --headless --export-debug "Android" build/KnightlyTasks.apk
+          # Gradle builds need the Android build template in android/ (not committed).
+          ~/godot/godot --headless --install-android-build-template --export-debug "Android" build/KnightlyTasks.apk
           ls -lh build/
 
       - name: Upload APK

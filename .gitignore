@@ -31,3 +31,6 @@ Thumbs.db
 
 # Python bytecode from the art scripts
 __pycache__/
+
+# Reminders plugin libraries: built by CI from native/android-notify
+addons/knightly_notify/bin/
