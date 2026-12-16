@@ -1,10 +1,13 @@
 class_name SummonPanel
 extends VBoxContainer
-## "Summon" tab: three banners (Weapons, Armor, Accessories). Each pull costs
-## Stars; pulling raises the banner's summon level, which improves the odds.
+## "Summon" tab: three gear banners (Weapons, Armor, Accessories) paid with
+## Stars, and a Skills banner paid with Scrolls. Pulling raises a banner's
+## summon level, which improves the odds.
 
 const AMOUNTS := [1, 10, 30]
-const BANNER_ICONS := {"weapon": "weapon_3", "armor": "armor_3", "accessory": "ring_3"}
+const BANNER_ICONS := {"weapon": "gear/weapon_3", "armor": "gear/armor_3", "accessory": "gear/ring_3",
+	"skill": "skills/moon_flurry"}
+const SKILL := "skill"
 
 var _rows := {}
 var _results: GridContainer
@@ -15,7 +18,7 @@ var _odds: Label
 func _ready() -> void:
 	name = "Summon"
 	add_theme_constant_override("separation", 8)
-	for banner in GearDB.BANNERS:
+	for banner in GearDB.BANNERS.keys() + [SKILL]:
 		add_child(_make_banner(banner))
 
 	var res_panel := PanelContainer.new()
@@ -52,7 +55,7 @@ func _make_banner(banner: String) -> Control:
 	panel.add_child(row)
 
 	var icon := TextureRect.new()
-	icon.texture = load("res://assets/sprites/icons/gear/%s.png" % BANNER_ICONS[banner])
+	icon.texture = load("res://assets/sprites/icons/%s.png" % BANNER_ICONS[banner])
 	icon.custom_minimum_size = Vector2(64, 64)
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -74,7 +77,14 @@ func _make_banner(banner: String) -> Control:
 
 	var buttons: Array[Button] = []
 	for a in AMOUNTS:
-		var b := UITheme.button("x%d\n★%d" % [a, a * Balance.SUMMON_COST], 19)
+		var b: Button
+		if banner == SKILL:
+			b = UITheme.button("x%d\n%d" % [a, a * SkillBook.SUMMON_COST], 19)
+			b.icon = load("res://assets/sprites/icons/scroll.png")
+			b.add_theme_constant_override("icon_max_width", 22)
+			b.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		else:
+			b = UITheme.button("x%d\n★%d" % [a, a * Balance.SUMMON_COST], 19)
 		b.custom_minimum_size = Vector2(76, 72)
 		b.pressed.connect(_summon.bind(banner, a))
 		b.mouse_entered.connect(_show_odds.bind(banner))
@@ -85,6 +95,13 @@ func _make_banner(banner: String) -> Control:
 
 
 func _summon(banner: String, count: int) -> void:
+	if banner == SKILL:
+		var skills := SkillBook.summon(Game.state, count, Game.rng)
+		if skills.is_empty():
+			return
+		Game.stats_changed()
+		_show_results(banner, skills)
+		return
 	var results := Armory.summon(Game.state, banner, count, Game.rng)
 	if results.is_empty():
 		return
@@ -92,13 +109,26 @@ func _summon(banner: String, count: int) -> void:
 	_show_results(banner, results)
 
 
+static func _banner_name(banner: String) -> String:
+	return "Skills" if banner == SKILL else GearDB.BANNER_NAMES[banner]
+
+
+## Grade of one summon result, gear or skill.
+static func _result_grade(r: Dictionary) -> int:
+	return SkillDB.info(r["id"])["grade"] if r.has("id") else Balance.grade_of(r["rank"])
+
+
 func _show_results(banner: String, results: Array) -> void:
 	for c in _results.get_children():
 		c.queue_free()
 	var best := 0
+	var best_index := 0
 	for i in results.size():
 		var r: Dictionary = results[i]
-		best = maxi(best, r["rank"])
+		var score: int = _result_grade(r) if r.has("id") else r["rank"]
+		if score > best:
+			best = score
+			best_index = i
 		var tile := _result_tile(r)
 		_results.add_child(tile)
 		# Quick staggered reveal, brighter grades pop a little bigger.
@@ -107,36 +137,38 @@ func _show_results(banner: String, results: Array) -> void:
 		var t := tile.create_tween()
 		t.tween_interval(0.04 * i)
 		t.tween_property(tile, "modulate:a", 1.0, 0.12)
-		if Balance.grade_of(r["rank"]) >= 3:
+		if _result_grade(r) >= 3:
 			t.tween_property(tile, "scale", Vector2(1.25, 1.25), 0.1)
 			t.tween_property(tile, "scale", Vector2.ONE, 0.1)
-	_results_title.text = "%s ×%d — best: %s" % [GearDB.BANNER_NAMES[banner], results.size(), GearDB.full_name(_best_slot(results, best), best)]
-	_results_title.add_theme_color_override("font_color", GearDB.grade_color(best))
+	var top: Dictionary = results[best_index]
+	if banner == SKILL:
+		_results_title.text = "Skills ×%d — best: %s" % [results.size(), SkillDB.info(top["id"])["name"]]
+		_results_title.add_theme_color_override("font_color", SkillDB.grade_color(top["id"]))
+	else:
+		_results_title.text = "%s ×%d — best: %s" % [_banner_name(banner), results.size(), GearDB.full_name(top["slot"], top["rank"])]
+		_results_title.add_theme_color_override("font_color", GearDB.grade_color(top["rank"]))
 	_show_odds(banner)
 
 
-static func _best_slot(results: Array, rank: int) -> String:
-	for r in results:
-		if r["rank"] == rank:
-			return r["slot"]
-	return results[0]["slot"]
-
-
 func _result_tile(r: Dictionary) -> Control:
-	var rank: int = r["rank"]
+	var is_skill := r.has("id")
 	var tile := Panel.new()
 	tile.custom_minimum_size = Vector2(52, 52)
-	var c := GearDB.grade_color(rank)
+	var c := SkillDB.grade_color(r["id"]) if is_skill else GearDB.grade_color(r["rank"])
 	tile.add_theme_stylebox_override("panel", UITheme.box(c.darkened(0.75), c, 2, 4, 0))
 	var icon := TextureRect.new()
-	icon.texture = load("res://assets/sprites/icons/gear/%s_%d.png" % [r["slot"], Balance.grade_of(rank)])
+	if is_skill:
+		icon.texture = load("res://assets/sprites/icons/skills/%s.png" % r["id"])
+	else:
+		icon.texture = load("res://assets/sprites/icons/gear/%s_%d.png" % [r["slot"], Balance.grade_of(r["rank"])])
 	icon.position = Vector2(4, 4)
 	icon.size = Vector2(44, 44)
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	tile.add_child(icon)
-	var tier := UITheme.outlined_label(str(Balance.tier_of(rank) + 1), 13, UITheme.GOLD)
-	tier.position = Vector2(3, -2)
-	tile.add_child(tier)
+	if not is_skill:
+		var tier := UITheme.outlined_label(str(Balance.tier_of(r["rank"]) + 1), 13, UITheme.GOLD)
+		tier.position = Vector2(3, -2)
+		tile.add_child(tier)
 	if r["new"]:
 		var n := UITheme.outlined_label("NEW", 12, UITheme.GOOD)
 		n.position = Vector2(18, 34)
@@ -150,7 +182,7 @@ func _show_odds(banner: String) -> void:
 	var parts := []
 	for g in odds.size():
 		parts.append("%s %s%%" % [Balance.GRADES[g], _odds_text(odds[g])])
-	_odds.text = "%s Lv %d odds: %s" % [GearDB.BANNER_NAMES[banner], lvl, ", ".join(parts)]
+	_odds.text = "%s Lv %d odds: %s" % [_banner_name(banner), lvl, ", ".join(parts)]
 
 
 static func _odds_text(v: float) -> String:
@@ -168,7 +200,7 @@ func refresh() -> void:
 		var info: Dictionary = s.summons[banner]
 		var pulls: int = info["pulls"]
 		var lvl := Balance.summon_level(pulls)
-		r["title"].text = "%s  ·  Lv %d" % [GearDB.BANNER_NAMES[banner], lvl]
+		r["title"].text = "%s  ·  Lv %d" % [_banner_name(banner), lvl]
 		var bar: ProgressBar = r["bar"]
 		if lvl >= Balance.SUMMON_LEVEL_PULLS.size():
 			bar.max_value = 1
@@ -182,7 +214,10 @@ func refresh() -> void:
 			r["sub"].text = "%d/%d to Lv %d · Moonsteel+ pity %d/%d" % [pulls - lo, hi - lo, lvl + 1, info["pity"], Balance.PITY_PULLS]
 		var buttons: Array = r["buttons"]
 		for i in AMOUNTS.size():
-			buttons[i].disabled = s.currencies["stars"] < AMOUNTS[i] * Balance.SUMMON_COST
+			if banner == SKILL:
+				buttons[i].disabled = s.currencies["scrolls"] < AMOUNTS[i] * SkillBook.SUMMON_COST
+			else:
+				buttons[i].disabled = s.currencies["stars"] < AMOUNTS[i] * Balance.SUMMON_COST
 	if _results.get_child_count() == 0:
-		_results_title.text = "Spend Stars to summon gear. Stars come from clearing stages (and soon, your tasks)."
+		_results_title.text = "Stars summon gear and Scrolls summon skills. Both come from your logged tasks; Stars also drop from chapter clears."
 		_show_odds("weapon")

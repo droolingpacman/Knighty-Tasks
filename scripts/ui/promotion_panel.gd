@@ -1,0 +1,175 @@
+class_name PromotionPanel
+extends VBoxContainer
+## Hero › Promotion: your rank, what the next one needs and gives, a button
+## to start the Trial duel, and the whole ladder below.
+
+var _rank_label: Label
+var _mult_label: Label
+var _next_title: Label
+var _next_info: Label
+var _estimate: Label
+var _trial_button: Button
+var _ladder: VBoxContainer
+var _ladder_rows: Array[Dictionary] = []
+var _requested := false ## Trial asked for; the rival shows up with the next spawn.
+
+
+func _ready() -> void:
+	add_theme_constant_override("separation", 8)
+
+	var card := PanelContainer.new()
+	card.add_theme_stylebox_override("panel", UITheme.box(UITheme.PANEL_LIGHT, UITheme.GOLD.darkened(0.45), 2, 6, 10))
+	add_child(card)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 2)
+	card.add_child(box)
+	var top := HBoxContainer.new()
+	box.add_child(top)
+	_rank_label = UITheme.label("", 32, UITheme.GOLD)
+	_rank_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(_rank_label)
+	_mult_label = UITheme.label("", 22, UITheme.TEXT)
+	top.add_child(_mult_label)
+	_next_title = UITheme.label("", 23, UITheme.TEXT)
+	box.add_child(_next_title)
+	_next_info = UITheme.label("", 19, UITheme.DIM)
+	_next_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(_next_info)
+	var bottom := HBoxContainer.new()
+	bottom.add_theme_constant_override("separation", 10)
+	box.add_child(bottom)
+	_estimate = UITheme.label("", 18, UITheme.CYAN)
+	_estimate.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_estimate.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	bottom.add_child(_estimate)
+	_trial_button = UITheme.button("⚜ Begin Trial", 24)
+	_trial_button.custom_minimum_size = Vector2(220, 64)
+	_trial_button.pressed.connect(_begin_trial)
+	bottom.add_child(_trial_button)
+
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	add_child(scroll)
+	_ladder = VBoxContainer.new()
+	_ladder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_ladder.add_theme_constant_override("separation", 3)
+	scroll.add_child(_ladder)
+	for r in range(1, Promotion.RANKS.size()):
+		_ladder.add_child(_ladder_row(r))
+
+	Game.changed.connect(refresh)
+	Game.combat_events.connect(_on_events)
+	refresh()
+
+
+func _ladder_row(r: int) -> Control:
+	var panel := PanelContainer.new()
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	panel.add_child(row)
+	var name_label := UITheme.label(Promotion.name_of(r), 21)
+	name_label.custom_minimum_size = Vector2(210, 0)
+	row.add_child(name_label)
+	var stage := UITheme.label("Stage %s" % Balance.stage_name(Promotion.required_stage(r)), 18, UITheme.DIM)
+	stage.custom_minimum_size = Vector2(130, 0)
+	row.add_child(stage)
+	var mult := UITheme.label("×%s" % _mult_text(Promotion.rank_multiplier(r)), 18, UITheme.GOLD)
+	mult.custom_minimum_size = Vector2(80, 0)
+	row.add_child(mult)
+	var unlock := UITheme.label(Promotion.RANKS[r][2], 17, UITheme.CYAN)
+	unlock.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	unlock.clip_text = true
+	row.add_child(unlock)
+	_ladder_rows.append({"panel": panel, "name": name_label})
+	return panel
+
+
+static func _mult_text(m: float) -> String:
+	return ("%.1f" % m) if m < 100.0 else Stats.short(m)
+
+
+func _begin_trial() -> void:
+	Game.combat.request_trial()
+	_requested = true
+	refresh()
+
+
+func _on_events(events: Array) -> void:
+	for e in events:
+		if e["type"] in ["trial_spawned", "promoted", "trial_failed"]:
+			_requested = false
+			refresh()
+			return
+
+
+func refresh() -> void:
+	if _rank_label == null:
+		return
+	var s := Game.state
+	var c := Game.combat
+	_rank_label.text = Promotion.name_of(s.rank)
+	_mult_label.text = "ATK & HP ×%s" % _mult_text(Promotion.multiplier(s.rank))
+	if Promotion.is_max(s.rank):
+		_next_title.text = "The ladder ends here."
+		_next_info.text = "You are a Legend. Every rank's bonus is yours for good."
+		_estimate.text = ""
+		_trial_button.visible = false
+	else:
+		var next := s.rank + 1
+		var need := Promotion.required_stage(next)
+		var unlock: String = Promotion.RANKS[next][2]
+		_next_title.text = "Next: %s  (×%s ATK & HP%s)" % [
+			Promotion.name_of(next), _mult_text(Promotion.rank_multiplier(next)),
+			(", " + unlock) if unlock != "" else ""]
+		var reached := s.best_stage >= need
+		_next_info.text = "%s Reach stage %s (best so far: %s)\nThen beat the rival knight in a %ds duel. Lose, and you can try again any time." % [
+			"✔" if reached else "✘", Balance.stage_name(need), Balance.stage_name(s.best_stage), int(Promotion.TRIAL_TIME)]
+		_estimate.text = _estimate_text(next) if reached else ""
+		_trial_button.visible = true
+		if c.trial_active:
+			_trial_button.text = "Trial underway"
+		elif _requested:
+			_trial_button.text = "Rival coming…"
+		else:
+			_trial_button.text = "⚜ Begin Trial"
+		_trial_button.disabled = c.trial_active or _requested or c.boss_active or not Promotion.can_attempt(s)
+	for i in _ladder_rows.size():
+		var r := i + 1
+		var row: Dictionary = _ladder_rows[i]
+		var color := UITheme.PANEL
+		var border := UITheme.BORDER
+		if r <= s.rank:
+			color = Color("1c2a1e")
+		elif r == s.rank + 1:
+			border = UITheme.GOLD
+		row["panel"].add_theme_stylebox_override("panel", UITheme.box(color, border, 1, 4, 6))
+		row["name"].text = ("✔ " if r <= s.rank else "") + Promotion.name_of(r)
+
+
+## Rough duel forecast from current stats, so the player knows if it's worth a try.
+func _estimate_text(next: int) -> String:
+	var st := Stats.compute(Game.state)
+	var rival := Promotion.trial_enemy(next)
+	var win_s: float = rival["hp"] / maxf(st["dps"], 0.001)
+	var hit: float = rival["atk"]
+	var net: float = hit / Combat.BOSS_ATTACK_INTERVAL - st["regen"]
+	var last_s: float = INF if net <= 0.0 else st["hp"] / net
+	var limit := minf(Promotion.TRIAL_TIME, last_s)
+	var verdict := "Looks winnable" if win_s < limit * 0.85 else ("Close fight" if win_s < limit * 1.2 else "Not yet: get stronger")
+	return "%s · you need ~%s, you'd last %s" % [verdict, _secs(win_s), _secs(last_s)]
+
+
+static func _secs(t: float) -> String:
+	if t == INF:
+		return "forever"
+	if t < 1.0:
+		return "under 1s"
+	if t > 600.0:
+		return "10+ min"
+	return "%ds" % roundi(t)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_VISIBILITY_CHANGED and is_visible_in_tree():
+		refresh()

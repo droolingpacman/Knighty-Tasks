@@ -33,7 +33,19 @@ class ErrorCatcher extends Logger:
 		return out
 
 
-func _initialize() -> void:
+var _started := false
+
+
+## Tests start on the first frame rather than in _initialize(), so autoloads
+## (Game) have run _ready() and UI smoke tests can build real panels.
+func _process(_delta: float) -> bool:
+	if not _started:
+		_started = true
+		_run_all()
+	return false
+
+
+func _run_all() -> void:
 	var catcher := ErrorCatcher.new()
 	OS.add_logger(catcher)
 	var passed := 0

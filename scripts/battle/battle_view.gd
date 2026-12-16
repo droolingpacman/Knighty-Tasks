@@ -25,15 +25,26 @@ const ENEMY_TEX := {
 }
 const ENEMY_LIFT := {"ghoul": 0, "wraith": 6} ## Wraiths float above the road.
 const BOSS_TINT := Color(1.0, 0.72, 0.72)
+const FX_TEX := {
+	"slash": preload("res://assets/sprites/fx/slash.png"),
+	"burst": preload("res://assets/sprites/fx/burst.png"),
+	"aura": preload("res://assets/sprites/fx/aura.png"),
+}
+const FX_FRAME := 48
+const FX_SECONDS := 0.35
+const HEAL_COLOR := Color("6fe07a")
 
 var hero: HeroSprite
-var _enemy_sprites := {} ## enemy id -> Sprite2D
+var _enemy_sprites := {} ## enemy id -> Sprite2D, or a HeroSprite for the Trial rival
 var _time := 0.0
 var _overlay: Control
 var _fx: Control
 var _stage_label: Label
 var _boss_button: Button
 var _boss_label: Label
+var _trial_button: Button
+var _aura: Sprite2D ## Loops under the hero while a buff skill is active.
+var _aura_id := ""
 
 
 var _banner_slots: Array[int] = []
@@ -69,6 +80,21 @@ func _ready() -> void:
 	_boss_button.visible = false
 	_boss_button.pressed.connect(func(): Game.combat.request_boss())
 	add_child(_boss_button)
+
+	_trial_button = UITheme.button("⚜ Promotion Trial", 24)
+	_trial_button.visible = false
+	_trial_button.pressed.connect(func():
+		Game.combat.request_trial()
+		_trial_button.disabled = true)
+	add_child(_trial_button)
+
+	_aura = Sprite2D.new()
+	_aura.texture = FX_TEX["aura"]
+	_aura.hframes = 4
+	_aura.centered = false
+	_aura.scale = Vector2(PIXEL_SCALE, PIXEL_SCALE)
+	_aura.visible = false
+	add_child(_aura)
 
 	Game.combat_events.connect(_on_events)
 	Game.look_changed.connect(_refresh_look)
@@ -109,10 +135,20 @@ func _process(delta: float) -> void:
 		hero.play("idle")
 
 	_sync_enemies()
+	_sync_aura()
 
 	_stage_label.text = "Stage %s" % Balance.stage_name(s.stage)
-	_boss_button.visible = c.farming and not c.boss_active
-	_boss_label.text = "BOSS  %.0fs" % c.boss_timer if c.boss_active else ""
+	_boss_button.visible = c.farming and not c.boss_active and not c.trial_active
+	_trial_button.visible = Promotion.can_attempt(s) and not c.trial_active and not c.boss_active
+	if not _trial_button.visible:
+		_trial_button.disabled = false
+	_trial_button.position = Vector2(size.x - _trial_button.size.x - 20, 60)
+	if c.trial_active:
+		_boss_label.text = "TRIAL  %.0fs" % c.trial_timer
+	elif c.boss_active:
+		_boss_label.text = "BOSS  %.0fs" % c.boss_timer
+	else:
+		_boss_label.text = ""
 	queue_redraw()
 	_overlay.queue_redraw()
 
@@ -122,6 +158,9 @@ func _sync_enemies() -> void:
 	for e in Game.combat.enemies:
 		var id: int = e["id"]
 		alive[id] = true
+		if e["kind"] == "rival":
+			_sync_rival(e)
+			continue
 		var sprite: Sprite2D = _enemy_sprites.get(id)
 		if sprite == null:
 			sprite = Sprite2D.new()
@@ -148,26 +187,126 @@ func _sync_enemies() -> void:
 			_enemy_sprites.erase(id)
 
 
+## The Trial rival is a mirrored knight drawn with the hero's own layers,
+## in dark colors, wearing gear that gets better with each rank.
+func _sync_rival(e: Dictionary) -> void:
+	var id: int = e["id"]
+	var rival: HeroSprite = _enemy_sprites.get(id)
+	if rival == null:
+		rival = HeroSprite.new()
+		rival.scale = Vector2(-PIXEL_SCALE, PIXEL_SCALE)
+		var g := clampi(Game.state.rank / 3, 0, 5)
+		rival.apply_look(rival_look(), g, g)
+		rival.set_meta("lift", 0)
+		add_child(rival)
+		move_child(rival, hero.get_index())
+		_enemy_sprites[id] = rival
+		rival.set_meta("last_x", e["x"])
+	var x: float = e["x"]
+	var moving := absf(x - float(rival.get_meta("last_x"))) > 0.01
+	rival.set_meta("last_x", x)
+	if moving:
+		rival.play("run")
+	elif rival.anim == "run":
+		rival.play("idle")
+	rival.position = Vector2(
+		snappedf(_hero_x() + x * PIXEL_SCALE + HERO_ANCHOR * PIXEL_SCALE, PIXEL_SCALE),
+		_ground_y() - (FEET_ROW + 1) * PIXEL_SCALE + 2 * PIXEL_SCALE)
+
+
+static func rival_look() -> Dictionary:
+	return {"hair_style": 3, "hair_color": 0, "skin": 0, "eyes": 3,
+		"coat": 3, "scarf": 4, "show_armor": true}
+
+
+## Shows a looping aura under the hero while any buff skill is active.
+func _sync_aura() -> void:
+	var buffs := Game.combat.buffs
+	_aura.visible = not buffs.is_empty() and Game.combat.dead_timer <= 0.0
+	if not _aura.visible:
+		return
+	var id: String = buffs[buffs.size() - 1]["id"]
+	if id != _aura_id:
+		_aura_id = id
+		_aura.modulate = Color(SkillDB.grade_color(id), 0.85)
+	_aura.frame = int(_time * 8.0) % 4
+	_aura.position = Vector2(_hero_x() - FX_FRAME / 2.0 * PIXEL_SCALE,
+		_ground_y() - (FX_FRAME - 4) * PIXEL_SCALE + 2 * PIXEL_SCALE)
+
+
+## Sprites hit by the skill cast at events[index]: the skill hits that follow it.
+## (Read from the events, not the live enemy list: the target may already be dead.)
+func _skill_targets(events: Array, index: int) -> Array[Node2D]:
+	var out: Array[Node2D] = []
+	for j in range(index + 1, events.size()):
+		var ev: Dictionary = events[j]
+		if ev["type"] == "kill":
+			continue
+		if ev["type"] != "hit" or not ev.get("skill", false):
+			break
+		var sprite: Node2D = _enemy_sprites.get(ev["enemy"])
+		if sprite and not sprite in out:
+			out.append(sprite)
+	return out
+
+
+## Plays one pass of an effect sheet centered on `at`, tinted `color`.
+func _play_fx(kind: String, at: Vector2, color: Color, flip := false) -> void:
+	var tex: Texture2D = FX_TEX[kind]
+	var frames := tex.get_width() / FX_FRAME
+	var fx := Sprite2D.new()
+	fx.texture = tex
+	fx.hframes = frames
+	fx.scale = Vector2(-PIXEL_SCALE if flip else PIXEL_SCALE, PIXEL_SCALE)
+	fx.position = at
+	fx.modulate = color
+	_fx.add_child(fx)
+	var t := create_tween()
+	t.tween_method(func(f: float): fx.frame = mini(int(f), frames - 1), 0.0, float(frames), FX_SECONDS)
+	t.tween_callback(fx.queue_free)
+
+
+func _show_skill(id: String, targets: Array[Node2D]) -> void:
+	var info := SkillDB.info(id)
+	var color := SkillDB.grade_color(id)
+	_float_text(info["name"], Vector2(_hero_x() - 30, _ground_y() - 210), color.lightened(0.2), 26)
+	var hero_mid := Vector2(_hero_x(), _ground_y() - 30 * PIXEL_SCALE)
+	match info["fx"]:
+		"slash", "burst":
+			if targets.is_empty():
+				_play_fx(info["fx"], hero_mid + Vector2(40 * PIXEL_SCALE, 0), color)
+			for target in targets:
+				_play_fx(info["fx"], _enemy_body(target), color)
+		"aura":
+			_play_fx("burst", hero_mid, Color(color, 0.7))
+
+
 func _on_events(events: Array) -> void:
 	var st := Game.combat.stats
-	for e in events:
+	for i in events.size():
+		var e: Dictionary = events[i]
 		match e["type"]:
 			"hit":
 				hero.speed_scale = maxf(1.0, ATTACK_ANIM_SECONDS * st["atk_speed"] / 0.9)
 				hero.play("attack", true)
-				var sprite: Sprite2D = _enemy_sprites.get(e["enemy"])
+				var sprite: Node2D = _enemy_sprites.get(e["enemy"])
 				if sprite:
 					_flash_enemy(sprite)
 					var crit: bool = e["crit"]
+					var color := UITheme.GOLD if crit else (UITheme.CYAN if e.get("skill", false) else Color.WHITE)
 					_float_text(Stats.short(e["dmg"]) + ("!" if crit else ""), _enemy_head(sprite),
-						UITheme.GOLD if crit else Color.WHITE, 34 if crit else 26)
+						color, 34 if crit else 26)
 			"kill":
-				var sprite: Sprite2D = _enemy_sprites.get(e["enemy"])
+				var sprite: Node2D = _enemy_sprites.get(e["enemy"])
 				if sprite:
 					_enemy_sprites.erase(e["enemy"])
 					_die(sprite)
-					_float_text("+%s gold" % Stats.short(e["gold"]), _enemy_head(sprite) + Vector2(0, 30), UITheme.GOLD, 22)
+					if e["gold"] > 0.0:
+						_float_text("+%s gold" % Stats.short(e["gold"]), _enemy_head(sprite) + Vector2(0, 30), UITheme.GOLD, 22)
 			"hero_hit":
+				var attacker: Node2D = _enemy_sprites.get(e["enemy"])
+				if attacker is HeroSprite:
+					attacker.play("attack", true)
 				hero.flash(Color("ff3030"), 0.6)
 				create_tween().tween_method(func(v): hero.flash(Color("ff3030"), v), 0.6, 0.0, 0.25)
 				_float_text("-" + Stats.short(e["dmg"]), Vector2(_hero_x(), _ground_y() - 150), Color("ff6060"), 24)
@@ -177,24 +316,43 @@ func _on_events(events: Array) -> void:
 				_banner("BOSS APPROACHES", Color("ff6060"))
 			"boss_failed":
 				_banner("The boss escaped" if e["reason"] == "time" else "Defeated by the boss", Color("ff8a80"))
+			"skill":
+				_show_skill(e["id"], _skill_targets(events, i))
+			"heal":
+				_float_text("+" + Stats.short(e["amount"]), Vector2(_hero_x(), _ground_y() - 170), HEAL_COLOR, 28)
+			"trial_spawned":
+				_banner("TRIAL: duel for %s" % Promotion.name_of(e["rank"]), UITheme.GOLD)
+			"trial_failed":
+				_banner("Trial lost: out of time" if e["reason"] == "time" else "Trial lost", Color("ff8a80"))
 			"stage_clear":
 				var text := "Stage %s" % Balance.stage_name(e["stage"])
 				var r: Dictionary = e["reward"]
 				if not r.is_empty():
-					text += "\nFirst clear: +%d Stars, +%d Ingots" % [r["stars"], r["ingots"]]
+					text += "\nFirst clear: " + Game.reward_text(r)
 				_banner(text, UITheme.CYAN)
 
 
-func _enemy_head(sprite: Sprite2D) -> Vector2:
+func _enemy_head(sprite: Node2D) -> Vector2:
+	if sprite is HeroSprite:
+		return sprite.position + Vector2(-HERO_ANCHOR * PIXEL_SCALE, 18 * PIXEL_SCALE)
 	return sprite.position + Vector2(ENEMY_ANCHOR * sprite.scale.x, 22 * sprite.scale.y)
 
 
-func _flash_enemy(sprite: Sprite2D) -> void:
+func _enemy_body(sprite: Node2D) -> Vector2:
+	return _enemy_head(sprite) + Vector2(0, 22 * PIXEL_SCALE)
+
+
+func _flash_enemy(sprite: Node2D) -> void:
+	if sprite is HeroSprite:
+		var rival: HeroSprite = sprite
+		# Owned by the rival so it stops if the rival is freed mid-flash.
+		rival.create_tween().tween_method(func(v): rival.flash(Color.WHITE, v), 0.8, 0.0, 0.15)
+		return
 	sprite.modulate = Color(3, 3, 3)
 	create_tween().tween_property(sprite, "modulate", sprite.get_meta("base"), 0.15)
 
 
-func _die(sprite: Sprite2D) -> void:
+func _die(sprite: Node2D) -> void:
 	var t := create_tween().set_parallel()
 	t.tween_property(sprite, "modulate", Color(1, 0.3, 0.3, 0.0), 0.45)
 	t.tween_property(sprite, "position:y", sprite.position.y - 12, 0.45)
@@ -262,10 +420,12 @@ func _draw_overlay() -> void:
 			_overlay.draw_rect(Rect2(22 + i * 22, 58, 18, 8), UITheme.CRIMSON if filled else Color(0, 0, 0, 0.5))
 	# Enemy HP bars.
 	for e in c.enemies:
-		var sprite: Sprite2D = _enemy_sprites.get(e["id"])
+		var sprite: Node2D = _enemy_sprites.get(e["id"])
 		if sprite == null:
 			continue
-		if e["boss"]:
+		if e["trial"]:
+			_bar(Rect2(size.x * 0.25, 130, size.x * 0.5, 14), e["hp"] / e["max_hp"], UITheme.GOLD)
+		elif e["boss"]:
 			_bar(Rect2(size.x * 0.25, 130, size.x * 0.5, 14), e["hp"] / e["max_hp"], Color("c0392b"))
 		elif e["hp"] < e["max_hp"]:
 			var head := _enemy_head(sprite)

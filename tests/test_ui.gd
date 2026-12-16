@@ -1,0 +1,139 @@
+extends TestCase
+## Smoke tests for the Skills, Techniques, Promotion and Summon screens: build
+## them against a throwaway save, press their buttons and make sure nothing
+## errors and the state changes the way the button says.
+##
+## Panels are loaded at runtime because they use the Game autoload.
+
+var _game: Node
+var _saved_state: PlayerState
+var _nodes: Array[Node] = []
+
+
+func _setup() -> PlayerState:
+	_game = Engine.get_main_loop().root.get_node("Game")
+	_saved_state = _game.state
+	var s := PlayerState.new_game()
+	s.rank = 5
+	s.best_stage = 80
+	s.currencies["scrolls"] = 400
+	_game.state = s
+	_game.stats_changed()
+	return s
+
+
+func _teardown() -> void:
+	for n in _nodes:
+		n.free()
+	_game.state = _saved_state
+	_game.stats_changed()
+
+
+func _panel(path: String) -> Control:
+	var p: Control = load(path).new()
+	Engine.get_main_loop().root.add_child(p)
+	_nodes.append(p)
+	return p
+
+
+func _buttons(node: Node, text: String) -> Array:
+	return node.find_children("*", "Button", true, false).filter(func(b): return b.text == text)
+
+
+func test_skills_panel_equips_and_levels() -> void:
+	var s := _setup()
+	SkillBook.add_skill(s, "rend")
+	for i in 5:
+		SkillBook.add_skill(s, "lunge")
+	var p := _panel("res://scripts/ui/skills_panel.gd")
+	p.refresh()
+	assert_eq(_buttons(p, "Level all").size(), 1)
+	_buttons(p, "Level all")[0].pressed.emit()
+	assert_true(s.skills["lunge"]["level"] > 1, "Level all levels lunge")
+	_buttons(p, "Equip best")[0].pressed.emit()
+	assert_eq(s.skill_slots[0], "rend", "best grade goes first")
+	_teardown()
+
+
+func test_techniques_panel_buys() -> void:
+	var s := _setup()
+	var p := _panel("res://scripts/ui/techniques_panel.gd")
+	p.refresh()
+	var buy: Array = _buttons(p, str(Techniques.cost(s, "sharpen")))
+	assert_true(buy.size() >= 1, "a buy button shows the cost")
+	buy[0].pressed.emit()
+	var spent := 0
+	for id in s.techniques:
+		spent += s.techniques[id]
+	assert_eq(spent, 1)
+	assert_true(s.currencies["scrolls"] < 400)
+	_teardown()
+
+
+func test_promotion_panel_requests_trial() -> void:
+	var s := _setup()
+	var p := _panel("res://scripts/ui/promotion_panel.gd")
+	p.refresh()
+	var begin: Array = _buttons(p, "⚜ Begin Trial")
+	assert_eq(begin.size(), 1)
+	assert_false(begin[0].disabled, "stage requirement is met")
+	begin[0].pressed.emit()
+	assert_true(begin[0].disabled, "button locks while the rival comes")
+	var events: Array[Dictionary] = _game.combat.step(0.1, s, RandomNumberGenerator.new())
+	assert_true(_game.combat.trial_active, "next spawn is the rival")
+	assert_true(events.any(func(e): return e["type"] == "trial_spawned"))
+	_game.combat.trial_active = false
+	_game.combat.enemies.clear()
+	_teardown()
+
+
+func test_summon_panel_skill_banner() -> void:
+	var s := _setup()
+	var p := _panel("res://scripts/ui/summon_panel.gd")
+	p.refresh()
+	var x10: Array = _buttons(p, "x10\n%d" % (10 * SkillBook.SUMMON_COST))
+	assert_eq(x10.size(), 1)
+	x10[0].pressed.emit()
+	assert_eq(s.currencies["scrolls"], 400 - 10 * SkillBook.SUMMON_COST)
+	assert_eq(s.summons["skill"]["pulls"], 10)
+	_teardown()
+
+
+func test_battle_view_handles_every_event() -> void:
+	var s := _setup()
+	var view: Control = load("res://scripts/battle/battle_view.gd").new()
+	view.size = Vector2(720, 520)
+	Engine.get_main_loop().root.add_child(view)
+	_nodes.append(view)
+	var c: Combat = _game.combat
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 3
+	# Bring a normal enemy and the rival on screen so hit/kill events have sprites.
+	c.request_trial()
+	c.step(0.05, s, rng)
+	view._sync_enemies()
+	var rival_id: int = c.enemies[0]["id"]
+	view._on_events([
+		{"type": "skill", "id": "rend"},
+		{"type": "hit", "enemy": rival_id, "dmg": 10.0, "crit": false, "skill": true},
+		{"type": "skill", "id": "battle_cry"},
+		{"type": "skill", "id": "cleave"},
+		{"type": "heal", "amount": 25.0},
+		{"type": "hero_hit", "enemy": rival_id, "dmg": 5.0},
+		{"type": "trial_spawned", "enemy": rival_id, "rank": 6},
+		{"type": "kill", "enemy": rival_id, "gold": 0.0, "boss": false},
+		{"type": "promoted", "rank": 6},
+		{"type": "trial_failed", "reason": "time"},
+		{"type": "trial_failed", "reason": "defeat"},
+		{"type": "buff_end", "id": "battle_cry"},
+		{"type": "stage_clear", "stage": 4, "reward": {"ingots": 1}},
+		{"type": "stage_clear", "stage": 10, "reward": {"ingots": 1, "stars": 5, "scrolls": 3}},
+		{"type": "stage_clear", "stage": 11, "reward": {}},
+		{"type": "boss_spawned"},
+		{"type": "boss_failed", "reason": "time"},
+		{"type": "hero_died"},
+		{"type": "hero_revived"},
+	])
+	c.trial_active = false
+	c.enemies.clear()
+	_teardown()
