@@ -90,3 +90,51 @@ static func equip_best(state: PlayerState) -> void:
 		return ga > gb or (ga == gb and state.skills[a]["level"] > state.skills[b]["level"]))
 	for i in state.skill_slots.size():
 		state.skill_slots[i] = owned[i] if i < owned.size() and i < Promotion.skill_slots(state.rank) else ""
+
+
+## --- Fusion -----------------------------------------------------------------
+## Copies of a maxed skill can't level it any more. Fuse them: FUSE_COST spare
+## copies become 1 copy of a random skill one grade up (up to Abyssal).
+
+const FUSE_COST := 5
+
+
+## Copies of `id` that are no use for levelling (the skill is at max level).
+static func spare(state: PlayerState, id: String) -> int:
+	var sk = state.skills.get(id)
+	if sk == null or sk["level"] < SkillDB.MAX_LEVEL:
+		return 0
+	return sk["count"]
+
+
+static func can_fuse(state: PlayerState, id: String) -> bool:
+	return SkillDB.SKILLS[id]["grade"] < SkillDB.MAX_GRADE and spare(state, id) >= FUSE_COST
+
+
+## Fuses FUSE_COST spare copies of `id`. Returns {"id", "new"}, or {} if it can't.
+static func fuse(state: PlayerState, id: String, rng: RandomNumberGenerator) -> Dictionary:
+	if not can_fuse(state, id):
+		return {}
+	state.skills[id]["count"] -= FUSE_COST
+	var pool := SkillDB.ids_of_grade(SkillDB.SKILLS[id]["grade"] + 1)
+	var got: String = pool[rng.randi() % pool.size()]
+	return {"id": got, "new": add_skill(state, got)}
+
+
+## Fuses every spare copy, lowest grade first, levelling as it goes so fused
+## copies of a maxed skill can fuse again. Returns the fusion results.
+static func fuse_all(state: PlayerState, rng: RandomNumberGenerator) -> Array:
+	var results := []
+	for grade in SkillDB.MAX_GRADE:
+		for id in SkillDB.ids_of_grade(grade):
+			while can_fuse(state, id):
+				results.append(fuse(state, id, rng))
+		level_all(state)
+	return results
+
+
+static func can_fuse_any(state: PlayerState) -> bool:
+	for id in state.skills:
+		if can_fuse(state, id):
+			return true
+	return false

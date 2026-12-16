@@ -179,6 +179,7 @@ func _spend() -> void:
 			spent_skill += SkillBook.SUMMON_COST
 			progress = not SkillBook.summon(s, 1, rng).is_empty()
 	SkillBook.level_all(s)
+	SkillBook.fuse_all(s, rng)
 	SkillBook.equip_best(s)
 	# Hearts and Crystals: training.
 	while Growth.train(s, "vitality"):

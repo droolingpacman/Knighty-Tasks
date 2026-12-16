@@ -81,6 +81,59 @@ func test_level_up_uses_copies() -> void:
 	assert_true(SkillDB.power("cleave", 5) > SkillDB.power("cleave", 1))
 
 
+func _maxed(s: PlayerState, id: String, copies: int) -> void:
+	SkillBook.add_skill(s, id)
+	s.skills[id]["level"] = SkillDB.MAX_LEVEL
+	s.skills[id]["count"] = copies
+
+
+func test_only_maxed_skills_have_spares() -> void:
+	var s := PlayerState.new()
+	SkillBook.add_skill(s, "cleave")
+	s.skills["cleave"]["count"] = 40
+	assert_eq(SkillBook.spare(s, "cleave"), 0)
+	assert_false(SkillBook.can_fuse(s, "cleave"))
+	_maxed(s, "cleave", 40)
+	assert_eq(SkillBook.spare(s, "cleave"), 40)
+	assert_true(SkillBook.can_fuse(s, "cleave"))
+
+
+func test_fuse_gives_a_next_grade_skill() -> void:
+	var s := PlayerState.new()
+	var rng := _rng()
+	var id: String = SkillDB.ids_of_grade(0)[0]
+	_maxed(s, id, SkillBook.FUSE_COST + 2)
+	var r := SkillBook.fuse(s, id, rng)
+	assert_eq(s.skills[id]["count"], 2)
+	assert_eq(SkillDB.SKILLS[r["id"]]["grade"], 1)
+	assert_true(s.skills.has(r["id"]))
+	assert_true(r["new"])
+	assert_true(SkillBook.fuse(s, id, rng).is_empty(), "not enough spares left")
+
+
+func test_top_grade_skills_cannot_fuse() -> void:
+	var s := PlayerState.new()
+	var id: String = SkillDB.ids_of_grade(SkillDB.MAX_GRADE)[0]
+	_maxed(s, id, 50)
+	assert_false(SkillBook.can_fuse(s, id))
+
+
+func test_fuse_all_cascades_upward() -> void:
+	var s := PlayerState.new()
+	var rng := _rng()
+	for id in SkillDB.ids_of_grade(0):
+		_maxed(s, id, 400)
+	var results := SkillBook.fuse_all(s, rng)
+	assert_true(results.size() >= 160, "every 5 spares fused (%d)" % results.size())
+	for id in SkillDB.ids_of_grade(0):
+		assert_true(s.skills[id]["count"] < SkillBook.FUSE_COST)
+	var grades := {}
+	for r in results:
+		grades[SkillDB.SKILLS[r["id"]]["grade"]] = true
+	assert_true(grades.has(1))
+	assert_false(SkillBook.can_fuse_any(s))
+
+
 func test_owned_skills_raise_atk() -> void:
 	var s := PlayerState.new()
 	var before: float = Stats.compute(s)["atk"]

@@ -55,6 +55,23 @@ func test_skills_panel_equips_and_levels() -> void:
 	_teardown()
 
 
+func test_skills_panel_fuses_spares() -> void:
+	var s := _setup()
+	SkillBook.add_skill(s, "lunge")
+	s.skills["lunge"]["level"] = SkillDB.MAX_LEVEL
+	s.skills["lunge"]["count"] = 12
+	var p := _panel("res://scripts/ui/skills_panel.gd")
+	p._select("lunge")
+	var fuse: Array = _buttons(p, "Fuse 5 → Iron")
+	assert_eq(fuse.size(), 1, "maxed skill shows a Fuse button")
+	fuse[0].pressed.emit()
+	assert_eq(s.skills["lunge"]["count"], 7)
+	_buttons(p, "Fuse spares")[0].pressed.emit()
+	assert_eq(s.skills["lunge"]["count"], 2)
+	assert_true(_buttons(p, "Fuse spares")[0].disabled, "nothing left to fuse")
+	_teardown()
+
+
 func test_techniques_panel_buys() -> void:
 	var s := _setup()
 	var p := _panel("res://scripts/ui/techniques_panel.gd")
