@@ -92,7 +92,9 @@ All current art is drawn by code in `tools/art/` (requires Python 3 + Pillow). C
 ### Biomes
 The knight crosses a new land every few chapters (`scripts/systems/biomes.gd`). On the year-long pace that's
 around day 0, 7, 25, 70, 105, 180, 240 and 330: quick changes early, slower ones later. On arrival the
-background cross-fades and a gold banner names it.
+background cross-fades and a gold banner names it. Each land also has drifting particles (ash, fireflies,
+will-o'-wisps, snow, blowing sand, embers, dust in the light, void sparks) and tints the enemies to match,
+both set in `biomes.gd`.
 
 ![The eight biomes](screenshots/biomes.png)
 
@@ -137,9 +139,9 @@ so pieces stretch to any size without blurring.
 any colors at run time, for tiles colored by grade. Results are cached.
 
 **Fonts** (`assets/fonts`, both SIL Open Font License):
-- **Jacquard 12**, a pixel blackletter, for tabs, dialog headings and section titles. It's drawn on a 12 px grid,
-  so it's used at 24 or 36 px to stay sharp.
-- **DotGothic16** for everything else. It reads cleanly at small sizes, and its slightly Japanese pixel shapes
+- **Jacquard 12**, a pixel blackletter, for dialog headings and section titles. It's drawn on a 12 px grid,
+  so it's used at 24 or 36 px to stay sharp. (It was on the bottom tabs too, but was hard to read there.)
+- **DotGothic16** for everything else, the tabs included. It reads cleanly at small sizes, and its slightly Japanese pixel shapes
   suit the VRMMO mood. (Pixelify Sans was tried first, but its "B" reads as "G" and its "fi" breaks.)
 
 ## Sound and music

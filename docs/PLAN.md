@@ -143,7 +143,7 @@ Each milestone ends with something you can install and use.
 | **3** | **Game prototype** ✅ *(built early, Dec 16)* | Knight auto-runs and fights, Gold buys growth stats, gear summon/merge/enhance, stages + bosses, look customization, offline earnings. See [GEAR_AND_CUSTOMIZATION.md](GEAR_AND_CUSTOMIZATION.md). |
 | **4** | **The bridge** ✅ *(Dec 16)* | Categories/tiers → resources, Training upgrades, daily chest, Skills and Techniques paid with Scrolls. |
 | **5** | **Depth** 🟡 started | ✅ skills (12, auto-cast), techniques, 17 promotion ranks with Trial duels, 1-year pacing ([details](SKILLS_AND_PROMOTIONS.md)). ✅ late gear: 9 grades + awakening, ✅ skill fusion. Still to do: companions. |
-| **6** | **Polish** 🟡 started | ✅ daily reminders, ✅ outfits from task streaks, ✅ sound and music, Settings popup, ✅ medieval menu kit (forged buttons, riveted frames, pixel fonts), ✅ 8 battle biomes. Still to do: more animation, home-screen widget. |
+| **6** | **Polish** 🟡 started | ✅ daily reminders, ✅ outfits from task streaks, ✅ sound and music, Settings popup, ✅ medieval menu kit (forged buttons, riveted frames, pixel fonts), ✅ 8 battle biomes with drifting particles and tinted enemies. Next up: **own enemies and bosses per land**, **more lands** (8 is too few for a year), then the home-screen widget. |
 
 **Why the logger comes first:** it's useful right away, and every day you use it builds up history. By the
 time the game and suggestion engine are ready, there's real data to learn from and real rewards waiting.
@@ -175,3 +175,4 @@ time the game and suggestion engine are ready, there's real data to learn from a
 | 2026-12-16 | Effects reworked: **no retro beeps** (plucked strings, bells, struck metal); music: **keep the grim march** |
 | 2026-12-16 | Menus: **custom medieval UI kit** (iron and crimson buttons, riveted frames, banner tabs) with Jacquard 12 + DotGothic16 pixel fonts |
 | 2026-12-16 | Backgrounds: **8 biomes**, a new land every few chapters (Ashen Keep → Abyssal Spire) |
+| 2026-12-16 | Tabs: blackletter was hard to read, so **tabs use the body font**; biomes get **more life** (particles), and next come **enemies per land** and **more lands** |
