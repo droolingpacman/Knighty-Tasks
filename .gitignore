@@ -34,3 +34,6 @@ __pycache__/
 
 # Reminders plugin libraries: built by CI from native/android-notify
 addons/knightly_notify/bin/
+
+# The signing-key secret, kept only to paste into GitHub
+DEBUG_KEYSTORE_B64.txt

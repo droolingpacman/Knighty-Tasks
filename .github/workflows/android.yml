@@ -1,13 +1,19 @@
 # Runs on every push and pull request:
 #   1. "test"  runs the GDScript tests headless.
-#   2. "build" builds the reminders plugin (native/android-notify), exports a debug
-#      APK through Gradle and attaches it to the run as a download.
-# Find the APK on GitHub: Actions tab -> pick a run -> "Artifacts" at the bottom.
+#   2. "build" builds the Android plugin (native/android-notify), exports a debug
+#      APK through Gradle plus a game pack, and attaches the APK to the run.
+#      Pushes also publish to a rolling GitHub Release that the in-app updater
+#      reads (Settings > Updates): "stable" from main, "test" from other branches.
+#
+# Updates install over each other only if every APK is signed with the same key.
+# Save one as the repository secret DEBUG_KEYSTORE_B64 (base64 of a keystore with
+# alias "androiddebugkey", passwords "android"); without it each run makes its own.
 
 name: Test & Build APK
 
 on:
   push:
+    branches: ["**"] # not tags: the release tags below move on every publish
   pull_request:
   workflow_dispatch: # adds a "Run workflow" button on the Actions tab
 
@@ -45,8 +51,29 @@ jobs:
   build-android:
     needs: test
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # publish to the stable/test releases
+    concurrency:
+      group: build-${{ github.ref }}
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
+
+      - name: Stamp the build number and channel
+        run: |
+          if [ "$GITHUB_REF" = "refs/heads/main" ]; then CHANNEL=stable; else CHANNEL=test; fi
+          echo "CHANNEL=$CHANNEL" >> "$GITHUB_ENV"
+          python3 - <<PY
+          import json, subprocess, datetime
+          d = json.load(open("build.json"))
+          d.update(build=${{ github.run_number }}, channel="$CHANNEL", commit="${{ github.sha }}",
+                   date=datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC"),
+                   notes=subprocess.check_output(["git", "log", "-1", "--format=%s"], text=True).strip())
+          json.dump(d, open("build.json", "w"), indent="\t")
+          print(d)
+          PY
+          sed -i "s/^version\/code=.*/version\/code=${{ github.run_number }}/; s/^version\/name=.*/version\/name=\"0.1.${{ github.run_number }}\"/" export_presets.cfg
+          grep "^version/" export_presets.cfg
 
       - uses: actions/setup-java@v4
         with:
@@ -101,13 +128,20 @@ jobs:
           EOF
           done
 
-      - name: Create debug signing key
-        # A throwaway key for debug builds. Release builds will use a private key
-        # stored in GitHub Secrets, never in the repo.
+      - name: Debug signing key
+        # The saved key if there is one (so updates install over each other), else a throwaway.
+        env:
+          DEBUG_KEYSTORE_B64: ${{ secrets.DEBUG_KEYSTORE_B64 }}
         run: |
-          keytool -genkeypair -v -keystore ~/debug.keystore -storepass android -alias androiddebugkey \
-            -keypass android -keyalg RSA -keysize 2048 -validity 10000 \
-            -dname "CN=Android Debug,O=Android,C=US"
+          if [ -n "$DEBUG_KEYSTORE_B64" ]; then
+            echo "$DEBUG_KEYSTORE_B64" | base64 -d > ~/debug.keystore
+            echo "Using the saved signing key"
+          else
+            keytool -genkeypair -v -keystore ~/debug.keystore -storepass android -alias androiddebugkey \
+              -keypass android -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+            echo "::warning::No DEBUG_KEYSTORE_B64 secret: this APK can't install over earlier ones."
+          fi
 
       - name: Import project
         run: ~/godot/godot --headless --import
@@ -123,6 +157,20 @@ jobs:
           ~/godot/godot --headless --install-android-build-template --export-debug "Android" build/KnightlyTasks.apk
           ls -lh build/
 
+      - name: Export the game pack
+        # Code and art only: the in-app updater mounts it on top of an installed APK.
+        run: |
+          ~/godot/godot --headless --export-pack "Android" build/KnightlyTasks.pck
+          python3 - <<PY
+          import json, os
+          d = json.load(open("build.json"))
+          d["pack_size"] = os.path.getsize("build/KnightlyTasks.pck")
+          d["apk_size"] = os.path.getsize("build/KnightlyTasks.apk")
+          json.dump(d, open("build/version.json", "w"), indent="\t")
+          print(d)
+          PY
+          ls -lh build/
+
       - name: Check the reminders plugin is in the APK
         run: |
           AAPT2=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)aapt2
@@ -130,6 +178,8 @@ jobs:
           grep -q "org.godotengine.plugin.v2.KnightlyNotify" manifest.txt
           grep -q "com.knightlytasks.notify.ReminderReceiver" manifest.txt
           grep -q "android.permission.POST_NOTIFICATIONS" manifest.txt
+          grep -q "com.knightlytasks.notify.ApkProvider" manifest.txt
+          grep -q "android.permission.REQUEST_INSTALL_PACKAGES" manifest.txt
           echo "KnightlyNotify plugin found in the APK manifest"
 
       - name: Upload APK
@@ -138,3 +188,20 @@ jobs:
           name: KnightlyTasks-debug-apk
           path: build/KnightlyTasks.apk
           if-no-files-found: error
+
+      - name: Publish to the ${{ env.CHANNEL }} release
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view "$CHANNEL" > /dev/null 2>&1; then
+            FLAGS=""; [ "$CHANNEL" = test ] && FLAGS="--prerelease"
+            gh release create "$CHANNEL" --target "$GITHUB_SHA" --title "$CHANNEL" --notes "Rolling $CHANNEL build." $FLAGS
+          fi
+          # The manifest goes last, so it never points at files that aren't up yet.
+          gh release upload "$CHANNEL" build/KnightlyTasks.apk build/KnightlyTasks.pck --clobber
+          gh release upload "$CHANNEL" build/version.json --clobber
+          NAME=$([ "$CHANNEL" = stable ] && echo "Stable" || echo "Test")
+          gh release edit "$CHANNEL" --title "$NAME build ${{ github.run_number }}" \
+            --notes "$(git log -1 --format=%s) ($(git rev-parse --short HEAD), $(date -u '+%Y-%m-%d %H:%M UTC'))"
+          git tag -f "$CHANNEL" && git push -f origin "refs/tags/$CHANNEL"
