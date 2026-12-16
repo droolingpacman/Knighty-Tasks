@@ -26,6 +26,14 @@ var settings := {"auto_equip": true, "auto_boss": true}
 var last_seen := 0 ## Unix time of the last save.
 
 
+## A brand-new save: the knight starts with a rusty blade and a tattered coat.
+static func new_game() -> PlayerState:
+	var s := PlayerState.new()
+	Armory.add_item(s, "weapon", 0)
+	Armory.add_item(s, "armor", 0)
+	return s
+
+
 func to_dict() -> Dictionary:
 	return {
 		"version": VERSION,

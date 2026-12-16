@@ -9,7 +9,7 @@ extends RefCounted
 const RUN_SPEED := 25.0 ## How fast the world scrolls while the hero runs.
 const ENEMY_WALK := 8.0 ## Enemies' own walking speed toward the hero.
 const SPAWN_X := 185.0 ## Where new enemies appear (just off the right edge).
-const ATTACK_RANGE := 24.0 ## Melee distance.
+const ATTACK_RANGE := 32.0 ## Melee distance.
 const SPACING := 34.0 ## Gap between queued enemies.
 const MAX_ALIVE := 3
 const ENEMY_ATTACK_INTERVAL := 1.3
@@ -125,7 +125,7 @@ func _move(dt: float) -> void:
 	for i in enemies.size():
 		var e := enemies[i]
 		e["x"] -= scroll + ENEMY_WALK * dt
-		var min_x: float = ATTACK_RANGE if i == 0 else enemies[i - 1]["x"] + SPACING * 0.6
+		var min_x: float = ATTACK_RANGE if i == 0 else enemies[i - 1]["x"] + SPACING * 0.85
 		e["x"] = maxf(e["x"], min_x)
 
 

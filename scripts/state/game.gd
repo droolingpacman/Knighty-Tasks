@@ -10,7 +10,7 @@ signal offline_reward(gold: float, seconds: float) ## Shown once after loading.
 const SAVE_PATH := "user://save.json"
 const AUTOSAVE_SECONDS := 20.0
 
-var state := PlayerState.new()
+var state := PlayerState.new_game()
 var combat: Combat
 var rng := RandomNumberGenerator.new()
 
@@ -82,7 +82,7 @@ func load_game() -> void:
 
 ## Wipes progress (used by the settings screen and for testing).
 func reset_game() -> void:
-	state = PlayerState.new()
+	state = PlayerState.new_game()
 	combat = Combat.new(Stats.compute(state))
 	save_game()
 	gear_changed()
