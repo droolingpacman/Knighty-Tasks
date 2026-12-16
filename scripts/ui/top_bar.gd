@@ -1,0 +1,46 @@
+class_name TopBar
+extends PanelContainer
+## Currency strip above the battle: Gold, Stars, Ingots and Combat Power.
+
+var _labels := {}
+
+
+func _ready() -> void:
+	add_theme_stylebox_override("panel", UITheme.box(Color("0e1013"), UITheme.BORDER, 0, 0, 8))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 18)
+	add_child(row)
+	for entry in [["coin", "gold"], ["star", "stars"], ["ingot", "ingots"]]:
+		row.add_child(_chip(entry[0], entry[1]))
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(spacer)
+	var power := UITheme.label("", 24, UITheme.CYAN)
+	_labels["power"] = power
+	row.add_child(power)
+	Game.changed.connect(refresh)
+	refresh()
+
+
+func _chip(icon_name: String, key: String) -> Control:
+	var box := HBoxContainer.new()
+	box.add_theme_constant_override("separation", 6)
+	var icon := TextureRect.new()
+	icon.texture = load("res://assets/sprites/icons/%s.png" % icon_name)
+	icon.custom_minimum_size = Vector2(40, 40)
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	box.add_child(icon)
+	var l := UITheme.label("0", 24)
+	l.custom_minimum_size = Vector2(80, 0)
+	_labels[key] = l
+	box.add_child(l)
+	return box
+
+
+func refresh() -> void:
+	var s := Game.state
+	_labels["gold"].text = Stats.short(s.gold)
+	_labels["stars"].text = Stats.short(s.currencies["stars"])
+	_labels["ingots"].text = Stats.short(s.currencies["ingots"])
+	_labels["power"].text = "⚔ " + Stats.short(Stats.compute(s)["power"])
