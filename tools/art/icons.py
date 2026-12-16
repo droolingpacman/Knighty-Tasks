@@ -5,7 +5,8 @@ Run from the project root:
 
 Writes to assets/sprites/icons/:
     heart.png    Care      (pets, family)
-    gold.png     Chores
+    ingot.png    Chores (iron ingots, used to enhance gear)
+    coin.png     Gold coins dropped by enemies
     scroll.png   Work / productivity
     crystal.png  Health
     star.png     Personal
@@ -21,7 +22,8 @@ SIZE = 32
 
 PALETTE = {
     "h": "#b3242a", "H": "#e0484a", "j": "#6e1418", "w": "#ffd6d0",   # heart
-    "g": "#c9a24a", "G": "#f0d27a", "y": "#8a6a2a", "Y": "#fff1c0",   # gold
+    "g": "#7d8794", "G": "#b4bfcc", "y": "#4a525e", "Y": "#eef4ff",   # iron ingot
+    "o": "#e0b040", "U": "#ffe27a", "u": "#a07020", "v": "#6a4a14",   # gold coin
     "p": "#d8c9a3", "P": "#f0e4c4", "q": "#a89670", "r": "#8e1b1b", "i": "#4a3a2a",  # scroll
     "k": "#2aa8c0", "K": "#7fe6f2", "l": "#16707f", "L": "#e6fdff",   # crystal
     "s": "#d9b84a", "S": "#ffe98a", "t": "#9a7a24",                    # star
@@ -43,7 +45,7 @@ def heart():
     return cv.image()
 
 
-def gold():
+def ingot():
     cv = Canvas(SIZE, SIZE, PALETTE)
 
     def bar(x, y):
@@ -59,6 +61,20 @@ def gold():
     bar(9, 10)
     cv.set(26, 8, "Y"); cv.set(25, 9, "Y"); cv.set(27, 9, "Y"); cv.set(26, 10, "Y")  # sparkle
     cv.outline(skip=("Y",))
+    return cv.image()
+
+
+def coin():
+    cv = Canvas(SIZE, SIZE, PALETTE)
+    cv.circle(16, 16, 12, "u")                 # rim
+    cv.circle(15.5, 15.5, 10, "o")             # face
+    cv.circle(13, 12, 4, "U")                  # shine
+    cv.line((16, 10), (21, 16), "v")           # embossed diamond mark
+    cv.line((21, 16), (16, 22), "v")
+    cv.line((16, 22), (11, 16), "v")
+    cv.line((11, 16), (16, 10), "v")
+    cv.recolor_where(lambda x, y, k: "u" if k == "o" and x + y > 38 else None)  # lower-right shade
+    cv.outline()
     return cv.image()
 
 
@@ -112,7 +128,8 @@ def main():
     root = Path(__file__).resolve().parents[2]
     out = root / "assets" / "sprites" / "icons"
     out.mkdir(parents=True, exist_ok=True)
-    icons = {"heart": heart(), "gold": gold(), "scroll": scroll(), "crystal": crystal(), "star": star()}
+    icons = {"heart": heart(), "ingot": ingot(), "scroll": scroll(), "crystal": crystal(), "star": star(),
+             "coin": coin()}
     for name, img in icons.items():
         img.save(out / f"{name}.png")
     print("wrote", ", ".join(icons), "to", out)

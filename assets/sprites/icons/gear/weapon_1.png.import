@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d0s875vhefc75"
-path="res://.godot/imported/hero_idle.png-02244c5a2c0b4a61c8128968d8b24679.ctex"
+uid="uid://cydd3dilbdj0"
+path="res://.godot/imported/weapon_1.png-072f3f78150dd7f480ac033efcae2a8a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/hero_idle.png"
-dest_files=["res://.godot/imported/hero_idle.png-02244c5a2c0b4a61c8128968d8b24679.ctex"]
+source_file="res://assets/sprites/icons/gear/weapon_1.png"
+dest_files=["res://.godot/imported/weapon_1.png-072f3f78150dd7f480ac033efcae2a8a.ctex"]
 
 [params]
 

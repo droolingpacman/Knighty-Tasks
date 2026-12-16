@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bib4kln1enppo"
-path="res://.godot/imported/hero_run.png-d8bbaeab1e5db8cfe65588cf51824032.ctex"
+uid="uid://b0brg3sdknj7w"
+path="res://.godot/imported/weapon_4.png-425e41048ecca4a1198de56244ce546a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/hero_run.png"
-dest_files=["res://.godot/imported/hero_run.png-d8bbaeab1e5db8cfe65588cf51824032.ctex"]
+source_file="res://assets/sprites/icons/gear/weapon_4.png"
+dest_files=["res://.godot/imported/weapon_4.png-425e41048ecca4a1198de56244ce546a.ctex"]
 
 [params]
 

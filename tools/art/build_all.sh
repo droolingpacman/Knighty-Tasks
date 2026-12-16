@@ -2,6 +2,6 @@
 # Regenerates every sprite from its script. Run from anywhere.
 set -euo pipefail
 cd "$(dirname "$0")"
-for script in hero.py world.py enemies.py icons.py; do
+for script in hero.py world.py enemies.py icons.py gear_icons.py; do
   python3 "$script"
 done

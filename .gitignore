@@ -28,3 +28,6 @@ Thumbs.db
 # Godot
 .godot/
 /android/
+
+# Python bytecode from the art scripts
+__pycache__/
