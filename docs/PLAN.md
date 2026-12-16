@@ -122,7 +122,7 @@ Each milestone ends with something you can install and use.
 | **0** | **Setup** | Repo, git workflow, Android project skeleton, GitHub Actions building an APK. "Hello Knight" on your phone. |
 | **1** | **Task Logger MVP** | Add tasks, check off today, Journal calendar, history per day. *Usable daily from here on.* |
 | **2** | **Smart Today list** | Suggestions from your history, pins/hides, streaks, backup export. |
-| **3** | **Game prototype** | Knight (placeholder shapes) auto-walks, fights, earns gold, buys stat upgrades, offline earnings. |
+| **3** | **Game prototype** ✅ *(built early, Dec 16)* | Knight auto-runs and fights, Gold buys growth stats, gear summon/merge/enhance, stages + bosses, look customization, offline earnings. See [GEAR_AND_CUSTOMIZATION.md](GEAR_AND_CUSTOMIZATION.md). |
 | **4** | **The bridge** | Task categories/tiers → resources → task-powered upgrades, daily chest. |
 | **5** | **Depth** | Stages + bosses, skills, gear, companions, balance pass. |
 | **6** | **Polish** | Real art + animation, sound, reminders, home-screen widget. |
@@ -141,3 +141,5 @@ time the game and suggestion engine are ready, there's real data to learn from a
 | 2026-12-15 | Rewards: **category → resource, tier → amount** (§3) |
 | 2026-12-15 | Art: **AI-generated pixel art**, gritty dark fantasy (see [ART_DIRECTION.md](ART_DIRECTION.md)) |
 | 2026-12-15 | Name: **Knightly Tasks** (for now) |
+| 2026-12-16 | Art: switched to **code-drawn pixel art** (`tools/art/`); Meshy skipped for now |
+| 2026-12-16 | Built the game prototype (Milestone 3) early, with Slayer Legend-style gear progression and hero customization |

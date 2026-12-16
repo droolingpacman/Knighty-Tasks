@@ -79,10 +79,11 @@ All current art is drawn by code in `tools/art/` (requires Python 3 + Pillow). C
 | Script | Makes |
 |---|---|
 | `pixel.py` | Shared drawing tools: canvas, lines, polygons, dithering, auto-outline |
-| `hero.py` | Hero idle (4 frames) and run (6 frames): black coat, crimson scarf, glowing cyan blade |
+| `hero.py` | Layered hero (body, 4 hair styles, coat, scarf, 2 pauldrons, 6 weapons) with idle/run/attack. Layers are *indexed*: the red channel stores a color slot, and the game recolors through a palette texture (`palette.json` lists the slots) |
 | `world.py` | Parallax layers: dusk sky + moon, far castle ruins, mid arches & dead trees, fog, cobbled ground |
 | `enemies.py` | Ghoul (walk, 4 frames) and wraith (float, 4 frames), facing left |
-| `icons.py` | Resource icons: heart, gold, scroll, crystal, star (32×32) |
+| `icons.py` | Resource icons: coin (Gold), heart, ingot, scroll, crystal, star (32×32) |
+| `gear_icons.py` | 24 gear icons: weapon/armor/ring/amulet × 6 grades (32×32), colors match the hero's gear |
 
 **Contrast rule we learned:** dark characters vanish against dark backgrounds, so the far layers and the
 sky near the horizon are kept lighter and warmer (dusk red) than the characters.
