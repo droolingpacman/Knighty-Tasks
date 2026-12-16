@@ -100,12 +100,14 @@ sky near the horizon are kept lighter and warmer (dusk red) than the characters.
 ## Sound and music
 Like the art, every sound is **made by code** (`tools/audio/`, Python + numpy, ffmpeg for the music files),
 so any sound can be retuned and regenerated. Same mood as the visuals: grim, a little ruined, not cute.
-Filtered noise is used for steel and impacts, low horns and war drums for big moments, and warm plucks
-for the real-life side (checking off a task should feel good).
+Filtered noise is used for steel and impacts, breathy horns and war drums for big moments, bells for
+rewards, and a plucked lute for the real-life side (checking off a task should feel good). No square-wave
+beeps: the effects should sound forged, not 8-bit (decided Dec 16).
 
 | Script | Makes |
 |---|---|
 | `synth.py` | The tiny synthesizer: oscillators, envelopes, filters, echo, reverb, WAV/OGG output |
+| `sfx.py` helpers | `string` (plucked lute, Karplus-Strong), `bell`, `ring` (metal), `knock` (wood/leather), `horn`, `drum` |
 | `sfx.py` | 28 effects → `assets/audio/sfx/*.wav`: hits, crits, kills, skills, boss horn, Trial call, promotion fanfare, task check, chest, summons, upgrades, unlock… |
 | `music.py` | Two seamless loops → `assets/audio/music/*.ogg`: **march** (everyday battle, D minor, 96 BPM, 80 s) and **boss** (bosses and Trials, D Phrygian, 126 BPM, 30 s) |
 
