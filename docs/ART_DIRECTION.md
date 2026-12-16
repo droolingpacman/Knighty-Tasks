@@ -79,11 +79,11 @@ All current art is drawn by code in `tools/art/` (requires Python 3 + Pillow). C
 | Script | Makes |
 |---|---|
 | `pixel.py` | Shared drawing tools: canvas, lines, polygons, dithering, auto-outline |
-| `hero.py` | Layered hero (body, 4 hair styles, coat, scarf, 2 pauldrons, 6 weapons) with idle/run/attack. Layers are *indexed*: the red channel stores a color slot, and the game recolors through a palette texture (`palette.json` lists the slots) |
+| `hero.py` | Layered hero (body, 4 hair styles, coat, scarf, 3 pauldrons (plate, spiked, crested aegis), 9 weapons) with idle/run/attack. Layers are *indexed*: the red channel stores a color slot, and the game recolors through a palette texture (`palette.json` lists the slots) |
 | `world.py` | Parallax layers: dusk sky + moon, far castle ruins, mid arches & dead trees, fog, cobbled ground |
 | `enemies.py` | Ghoul (walk, 4 frames) and wraith (float, 4 frames), facing left |
 | `icons.py` | Resource icons: coin (Gold), heart, ingot, scroll, crystal, star (32×32) |
-| `gear_icons.py` | 24 gear icons: weapon/armor/ring/amulet × 6 grades (32×32), colors match the hero's gear |
+| `gear_icons.py` | 36 gear icons: weapon/armor/ring/amulet × 9 grades (32×32), colors match the hero's gear |
 | `skill_icons.py` | 12 skill icons (32×32): a dark rune tile framed in the skill's grade color, with a symbol |
 | `fx.py` | Skill effects in white (slash arc, burst ring, buff aura), tinted in game to the skill's grade color |
 

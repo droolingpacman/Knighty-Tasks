@@ -71,20 +71,20 @@ Every rank multiplies ATK and HP **for good**:
 | Squire | 2-1 | ×2.3 | ×2 | 2nd skill slot |
 | Man-at-Arms | 3-1 | ×2.0 | ×4 | Techniques row 1 |
 | Sergeant | 4-3 | ×2.1 | ×9 | 3rd skill slot |
-| Knight | 5-7 | ×2.1 | ×20 | Techniques row 2 |
-| Knight-Errant | 7-3 | ×2.1 | ×41 | 4th skill slot |
-| Banneret | 9-1 | ×2.1 | ×86 | Techniques row 3 |
-| Templar | 10-9 | ×1.9 | ×168 | 5th skill slot |
-| Warden | 12-7 | ×1.9 | ×316 | Offline time +2h |
-| Paladin | 14-5 | ×1.9 | ×590 | Techniques row 4 |
-| Champion | 16-3 | ×1.9 | ×1.1K | Offline time +2h |
-| Warlord | 18-1 | ×1.9 | ×2.1K | 6th skill slot |
-| Lord Commander | 19-9 | ×2.0 | ×4.2K | |
-| Ashen Knight | 21-7 | ×2.1 | ×8.8K | |
-| Grave Knight | 23-5 | ×2.2 | ×19K | |
-| Abyssal Knight | 25-3 | ×2.3 | ×44K | |
-| Voidbound | 27-1 | ×2.5 | ×107K | |
-| Legend | 29-1 | ×2.9 | ×313K | |
+| Knight | 5-7 | ×2.0 | ×19 | Techniques row 2 |
+| Knight-Errant | 7-3 | ×2.0 | ×37 | 4th skill slot |
+| Banneret | 9-1 | ×1.9 | ×71 | Techniques row 3 |
+| Templar | 10-9 | ×1.8 | ×125 | 5th skill slot |
+| Warden | 12-7 | ×1.7 | ×209 | Offline time +2h |
+| Paladin | 14-5 | ×1.6 | ×336 | Techniques row 4 |
+| Champion | 16-3 | ×1.6 | ×530 | Offline time +2h |
+| Warlord | 18-1 | ×1.6 | ×827 | 6th skill slot |
+| Lord Commander | 19-9 | ×1.6 | ×1.3K | |
+| Ashen Knight | 21-7 | ×1.6 | ×2.0K | |
+| Grave Knight | 23-5 | ×1.6 | ×3.1K | |
+| Abyssal Knight | 25-3 | ×1.6 | ×4.9K | |
+| Voidbound | 27-1 | ×1.6 | ×7.7K | |
+| Legend | 29-1 | ×1.7 | ×13K | |
 
 ## 4. The 1-year pace
 
@@ -101,8 +101,9 @@ Sources: [Slayer Legend Wiki](https://slayerlegend.wiki/), [Promotions](https://
 - **Enemy toughness grows fast early, then slower.** Each stage multiplies enemy HP by a rate that starts at
   ~35% and settles to ~7% (`Balance.enemy_hp_log`). Early stages fly by; late ones are a grind.
 - **Promotions are a sawtooth.** Each rank's multiplier cancels part of the toughness gained since the last
-  rank: 30% of it early, rising to 78% for the last ranks. A promotion feels like a big jump; the rest has to
-  come from gear, skills, training and techniques, and that is the grind between trials.
+  rank: 30% of it early, rising to 38% for the last ranks. A promotion feels like a big jump; the rest has to
+  come from gear, skills, training and techniques, and that is the grind between trials. (It was 78% before
+  the late gear grades and awakening landed; those now carry the late game, so promotions cover less.)
 - **Enemy damage grows slower than HP** (exponent 0.78), so late trials are lost to the clock, not one-shots.
 
 ### Simulated year
@@ -112,25 +113,30 @@ reached, over 3 seeds:
 
 | Rank | Day | Rank | Day |
 |---|---|---|---|
-| Squire, Man-at-Arms | 1 | Paladin | 60–84 |
-| Sergeant | 2 | Champion | 71–104 |
-| Knight | 5–9 | Warlord | 99–135 |
-| Knight-Errant | 12–17 | Lord Commander | 138–193 |
-| Banneret | 19–31 | Ashen Knight | 204–234 |
-| Templar | 37–50 | Grave Knight | 248–294 |
-| Warden | 46–60 | Abyssal Knight | ~300–320 (2 of 3 seeds) |
+| Squire, Man-at-Arms | 1 | Paladin | 66–91 |
+| Sergeant | 2–3 | Champion | 89–105 |
+| Knight | 6–8 | Warlord | 102–129 |
+| Knight-Errant | 13–21 | Lord Commander | 115–155 |
+| Banneret | 26–30 | Ashen Knight | 179–190 |
+| Templar | 33–42 | Grave Knight | 218–234 |
+| Warden | 55–74 | Abyssal Knight | 303–309 |
+| | | Voidbound | 350–354 (2 of 3 seeds) |
 
-Voidbound and Legend are past the first year on purpose: a long tail for dedicated players.
+The weapon reaches a new gear grade along the way too: Moonsteel ~day 11–17, Ashen ~18–29, Abyssal ~75–90,
+Hallowed ~165, Eclipsed ~285, Primordial ~345 (see [GEAR_AND_CUSTOMIZATION.md](GEAR_AND_CUSTOMIZATION.md)).
 
-Run it yourself (takes ~20 s):
+Legend (and, on most seeds, Voidbound) is past the first year on purpose: a long tail for dedicated players.
+
+Run it yourself (takes ~30 s):
 ```
 godot --headless --script res://tests/sim_year.gd -- <seed> <days>
 ```
 
-### Known gap
-In the simulation the weapon reaches the top grade (Abyssal) around day 60 and skills sit at low levels
-for months. Rank and training keep growing, but the *visible* upgrades slow down. See the decisions log in
-[PLAN.md](PLAN.md) for what we do about it.
+### Late game (resolved gap)
+The first tuning had the weapon at the top grade (Abyssal) by day 60, so visible upgrades dried up for the
+rest of the year. Dec 16 fix: three more grades (Hallowed, Eclipsed, Primordial) that only appear at high
+summon levels, a pity grade that rises with summon level, and **awakening** to spend spare copies. Now a new
+grade lands every few months and awakening fills the gaps between them.
 
 ## 5. Tuning knobs
 | Want | Change |

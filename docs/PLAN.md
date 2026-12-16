@@ -129,8 +129,8 @@ Each milestone ends with something you can install and use.
 | **2** | **Smart Today list** 🟡 mostly done | ✅ suggestions by weekday, pins/hides, streaks, clipboard backup. Still to do: time-of-day sorting, a file export. |
 | **3** | **Game prototype** ✅ *(built early, Dec 16)* | Knight auto-runs and fights, Gold buys growth stats, gear summon/merge/enhance, stages + bosses, look customization, offline earnings. See [GEAR_AND_CUSTOMIZATION.md](GEAR_AND_CUSTOMIZATION.md). |
 | **4** | **The bridge** ✅ *(Dec 16)* | Categories/tiers → resources, Training upgrades, daily chest, Skills and Techniques paid with Scrolls. |
-| **5** | **Depth** 🟡 started | ✅ skills (12, auto-cast), techniques, 17 promotion ranks with Trial duels, 1-year pacing ([details](SKILLS_AND_PROMOTIONS.md)). Still to do: late-game upgrades, companions. |
-| **6** | **Polish** | Real art + animation, sound, reminders, home-screen widget. |
+| **5** | **Depth** 🟡 started | ✅ skills (12, auto-cast), techniques, 17 promotion ranks with Trial duels, 1-year pacing ([details](SKILLS_AND_PROMOTIONS.md)). ✅ late gear: 9 grades + awakening. Next: skill fusion. Still to do: companions. |
+| **6** | **Polish** | Real art + animation, sound, reminders (next), outfits from task streaks (next), home-screen widget. |
 
 **Why the logger comes first:** it's useful right away, and every day you use it builds up history. By the
 time the game and suggestion engine are ready, there's real data to learn from and real rewards waiting.
@@ -153,3 +153,6 @@ time the game and suggestion engine are ready, there's real data to learn from a
 | 2026-12-16 | Skills: get them **both ways** (summon with Scrolls + a Scroll-bought Techniques tree), **auto-cast** |
 | 2026-12-16 | **Promotions** with Trial duels, unlocking skill slots and Techniques rows |
 | 2026-12-16 | Pace: **~1 year slow burn** (replaces "slower"). Tuned with a simulated year: see [SKILLS_AND_PROMOTIONS.md](SKILLS_AND_PROMOTIONS.md) |
+| 2026-12-16 | Late gear: **3 more grades** (Hallowed, Eclipsed, Primordial) **+ awakening** with spare copies; per-level summon odds and a rising pity grade. Promotions now cover less late (38%) so the year still lasts |
+| 2026-12-16 | Spare skill copies: **fuse into higher grades** (5 spare copies of a maxed skill → 1 of the next grade) |
+| 2026-12-16 | Next builds: **daily reminders** and **outfits unlocked by task streaks** |
