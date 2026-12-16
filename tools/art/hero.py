@@ -13,8 +13,11 @@ skin, coat, scarf, blade glow and armor get recolored. The slot numbers and
 default colors are written to assets/sprites/hero/palette.json.
 
 Layers (back to front):
-    legs_back, coat_back, hair_back_<style>, legs_front, torso, head,
-    hair_<style>, armor_<shape>, scarf, arm, weapon_<grade>, fist
+    outfit_back_cape, legs_back, coat_back, hair_back_<style>, legs_front, torso, head,
+    hair_<style>, outfit_<piece>, armor_<shape>, scarf, arm, weapon_<grade>, fist
+
+Outfits (unlocked by task streaks) are headgear and capes in the u/U/v/x slots;
+the game picks their colors (scripts/systems/outfits.gd).
 """
 
 import json
@@ -46,6 +49,7 @@ PALETTE = {
     "m": "#6b7480", "n": "#a3adba", "d": "#454b55",  # shoulder armor (follows armor grade)
     "M": "#b4bdc9", "c": "#4fd1e0", "C": "#c8f7fc",  # blade core / glow / glint (follow weapon grade)
     "r": "#9a1e1e", "R": "#5e1010",  # scarf
+    "u": "#5a4632", "U": "#7a6248", "v": "#3a2c20", "x": "#a08040",  # outfit base/light/dark/accent
 }
 SLOTS = {key: i + 1 for i, key in enumerate(PALETTE)}
 
@@ -151,6 +155,73 @@ PAULDRONS = {
 }
 ARMOR_SHAPES = ["plate", "spiked", "aegis"]
 ARMOR_OFFSET = {"plate": (7, 28), "spiked": (6, 28), "aegis": (6, 26)}
+
+
+# Outfit headgear, in head coordinates: (pattern, x offset, y offset) from the
+# HEAD's top-left. "e" pixels take the eye color (eyes glowing through a visor).
+HEADGEAR = {
+    "hood": ([  # deep cowl with a brim; x = trim around the face
+        ".....uuuu...",
+        "...uuUUUuu..",
+        "..uUUuuuuuu.",
+        ".uuUuuuuuuuu",
+        "uuuuuuuuuuxx",
+        "uuuuuuxvvvv.",
+        "uuuuux......",
+        "uuuuux......",
+        "uuuux.......",
+        "uuuux.......",
+        "vuuuux......",
+        "vvuuuux.....",
+        ".vvuuuux....",
+    ], -1, -1),
+    "helm": ([  # nasal helm with cheek guards
+        ".....uuu....",
+        "...uuUUuuu..",
+        "..uuUUuuuuu.",
+        ".uuUuuuuuuuu",
+        ".uuuuuuuuuuu",
+        ".vvvvvvvvvvvv",
+        ".uuuu....u..",
+        ".uuuu....u..",
+        ".uuu.....u..",
+        ".vuu........",
+        "..vu........",
+    ], -1, -1),
+    "greathelm": ([  # full great helm with a plume; the eye glows in the visor
+        ".......xx...",
+        ".....xxxxx..",
+        "...xxxx.....",
+        "..xx........",
+        "...uuUUuuu..",
+        "..uuUUuuuuu.",
+        ".uuUuuuuuuuu",
+        ".uuuuuuuuuuuu",
+        ".uuuuuuUuuuuu",
+        ".uuuuuvvvvvvv",
+        ".uuuuvvvevvv.",
+        ".uuuuuvvvvvv.",
+        ".uuuuuuuUuuu.",
+        ".vuuuuuuuuvu.",
+        "..vuuuuuuuv..",
+    ], -1, -4),
+    "crown": ([  # tarnished crown with one gem
+        "..u..u..u..",
+        "..uu.uu.uu.",
+        "..uuuuuuuu.",
+        "..vUUxUUvv.",
+    ], 0, -1),
+    "mask": ([  # half skull mask over the face, eye socket open
+        ".....uuuuu.",
+        "....uUUUUuu",
+        "bbbbuuvuuuu",
+        "....uvvevu.",
+        "....uuuvuu.",
+        ".....uvuvu.",
+        "......uuu..",
+    ], 0, 5),
+}
+OUTFIT_FRONT = list(HEADGEAR) + ["mantle"]
 
 
 def blank():
@@ -341,6 +412,41 @@ def paint_scarf(cv, pose):
     wave_strip(cv, (x0 - 1, 28 + b), pose["scarf"], "r", "R")
 
 
+def paint_headgear(piece):
+    def paint(cv, pose):
+        x0, b, *_ = frame_geometry(pose)
+        rows, ox, oy = HEADGEAR[piece]
+        cv.blit(rows, x0 + ox, 16 + b + oy)
+    return paint
+
+
+def paint_mantle(cv, pose):
+    """Shoulder drape and clasp at the collar (front half of a cape)."""
+    x0, b, *_ = frame_geometry(pose)
+    cv.rect(x0 - 2, 26 + b, x0 + 2, 31 + b, "u")
+    cv.rect(x0 - 2, 31 + b, x0 + 1, 33 + b, "v")
+    cv.rect(x0 + 3, 26 + b, x0 + 8, 27 + b, "u")
+    cv.rect(x0 + 1, 26 + b, x0 + 6, 26 + b, "U")
+    cv.rect(x0 + 8, 27 + b, x0 + 9, 28 + b, "x")
+
+
+def paint_cape(cv, pose):
+    """A long cape behind the body that flares with the run."""
+    b, lean = pose["bob"], pose["lean"]
+    flare, flutter = pose["flare"], pose["flutter"]
+    x0 = 23 + lean
+    hem = [(x0 + 4, 56), (x0 - 1, 57 + flutter // 2), (x0 - 6 - flare // 2, 56 - flutter),
+           (x0 - 11 - flare, 54 - flare // 2 + flutter), (x0 - 13 - flare, 51 - flare)]
+    cv.polygon([(x0 - 1, 26 + b), (x0 + 6, 26 + b), (x0 + 6, 38 + b)] + hem + [(x0 - 6 - flare // 2, 36 + b)], "u")
+    for y in range(26 + b, 58):  # back edge in shadow
+        for x in range(0, FRAME):
+            if cv.px[y][x] == "u":
+                cv.set(x, y, "v")
+                break
+    cv.line((x0 + 1, 32 + b), (x0 - 3 - flare // 2, 54), "U")
+    cv.line((x0 - 3, 34 + b), (x0 - 9 - flare, 52 - flare // 3), "v")
+
+
 def paint_arm(cv, pose):
     _, _, sh, el, hand = frame_geometry(pose)
     cv.line(sh, el, "k", width=2)
@@ -505,6 +611,10 @@ def layers():
         out[f"armor_{shape}"] = paint_armor(shape)
     for grade, spec in enumerate(WEAPONS):
         out[f"weapon_{grade}"] = paint_weapon(spec)
+    for piece in HEADGEAR:
+        out[f"outfit_{piece}"] = paint_headgear(piece)
+    out["outfit_mantle"] = paint_mantle
+    out["outfit_back_cape"] = paint_cape
     return out
 
 
@@ -524,6 +634,32 @@ def stack(style="spiky", armor="plate", weapon=2, scarf=True):
     return names
 
 
+# Outfits for the preview only; the game's own list (with unlock rules) is
+# scripts/systems/outfits.gd. id: (front pieces, cape?, hides hair, u, U, v, x)
+OUTFIT_PREVIEW = {
+    "wayfarer": (["hood"], False, True, "#5a4632", "#7a6248", "#3a2c20", "#3a2c20"),
+    "squire_helm": (["helm"], False, True, "#6b7480", "#a3adba", "#454b55", "#a08040"),
+    "ashen_hood": (["hood"], False, True, "#4a4c52", "#6a6d75", "#2a2b30", "#f0a040"),
+    "bone_mask": (["mask"], False, False, "#d8d0bc", "#f4ecdc", "#6a6050", "#d8d0bc"),
+    "crimson_mantle": (["mantle"], True, False, "#7a1717", "#a83030", "#4a0e0e", "#e0b84a"),
+    "grave_crown": (["crown"], False, False, "#8a7a48", "#c8b880", "#5a4e2c", "#5ae08a"),
+    "void_shroud": (["hood", "mantle"], True, True, "#24182e", "#3c2a4e", "#120a18", "#a95fe0"),
+    "legend_helm": (["greathelm", "mantle"], True, True, "#c9a24a", "#f4e0a0", "#8a6a2a", "#f4f0e8"),
+}
+
+
+def outfit_stack(outfit, style="spiky", armor="spiked", weapon=4):
+    front, cape, hides_hair, *_ = OUTFIT_PREVIEW[outfit]
+    names = (["outfit_back_cape"] if cape else []) + ["legs_back", "coat_back"]
+    if not hides_hair:
+        names.append(f"hair_back_{style}")
+    names += ["legs_front", "torso", "head"]
+    if not hides_hair:
+        names.append(f"hair_{style}")
+    names += [f"outfit_{p}" for p in front] + [f"armor_{armor}", "scarf", "arm", f"weapon_{weapon}", "fist"]
+    return names
+
+
 def main():
     root = Path(__file__).resolve().parents[2]
     out = root / "assets" / "sprites" / "hero"
@@ -534,6 +670,19 @@ def main():
         img.save(out / f"{name}.png")
     (out / "palette.json").write_text(json.dumps({"keys": SLOTS, "defaults": PALETTE}, indent=1))
     print(f"wrote {len(sheets)} layers + palette.json to {out}")
+
+    if "--outfits" in sys.argv:
+        i = sys.argv.index("--outfits")
+        path = Path(sys.argv[i + 1])
+        rows = []
+        for oid, spec in OUTFIT_PREVIEW.items():
+            colors = dict(PALETTE, u=spec[3], U=spec[4], v=spec[5], x=spec[6])
+            rows.append(to_color(compose(sheets, outfit_stack(oid)), colors))
+        prev = Image.new("RGBA", (FRAME * COLS, FRAME * ROWS * len(rows)), hex_rgba("#2a2530"))
+        for j, r in enumerate(rows):
+            prev.alpha_composite(r, (0, j * FRAME * ROWS))
+        prev.resize((prev.width * 3, prev.height * 3), Image.NEAREST).save(path)
+        print("wrote", path)
 
     if "--preview" in sys.argv:
         i = sys.argv.index("--preview")
