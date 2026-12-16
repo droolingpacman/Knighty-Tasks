@@ -31,7 +31,7 @@ func _ready() -> void:
 	tabs.tabs_position = TabContainer.POSITION_BOTTOM
 	tabs.tab_alignment = TabBar.ALIGNMENT_CENTER
 	layout.add_child(tabs)
-	tabs.add_theme_font_size_override("font_size", 36) # Jacquard 12 is drawn on a 12 px grid: 36 keeps it crisp
+	tabs.add_theme_font_size_override("font_size", 26)
 	tabs.add_child(_padded("Today", TodayPanel.new()))
 	tabs.add_child(_padded("Journal", JournalPanel.new()))
 	var hero := SubTabs.new()

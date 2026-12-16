@@ -170,7 +170,7 @@ func _sync_enemies() -> void:
 			sprite.centered = false
 			var sc := BOSS_SCALE if e["boss"] else PIXEL_SCALE
 			sprite.scale = Vector2(sc, sc)
-			sprite.modulate = BOSS_TINT if e["boss"] else Color.WHITE
+			sprite.modulate = (BOSS_TINT if e["boss"] else Color.WHITE) * Biomes.for_stage(Game.state.stage)["tint"]
 			sprite.set_meta("base", sprite.modulate)
 			sprite.set_meta("lift", ENEMY_LIFT[e["kind"]])
 			add_child(sprite)
@@ -429,6 +429,30 @@ func _draw() -> void:
 	if _fade < 1.0 and not _old_layers.is_empty():
 		_draw_biome(_old_layers, 1.0)
 	_draw_biome(_layers, _fade if not _old_layers.is_empty() else 1.0)
+	_draw_motes(Biomes.for_stage(Game.state.stage)["motes"])
+
+
+## Drifting snow, embers, fireflies, dust... worked out from the clock alone,
+## so they need no state: each mote has a fixed random start and drifts from it.
+func _draw_motes(m: Dictionary) -> void:
+	var count: int = m["count"]
+	var drift: Vector2 = m["drift"]
+	var wobble: float = m["wobble"]
+	var flicker: float = m["flicker"]
+	var area := Vector2(size.x, _ground_y() + 12 * PIXEL_SCALE)
+	for i in count:
+		var h := hash(i * 7919 + 17)
+		var start := Vector2(float(h % 1000) / 1000.0 * area.x, float((h / 1000) % 1000) / 1000.0 * area.y)
+		var speed := 0.6 + float((h / 1000000) % 100) / 125.0
+		var phase := float(h % 628) / 100.0
+		var p := start + drift * speed * _time
+		p.x += sin(_time * 1.3 + phase) * wobble
+		p.y += cos(_time * 0.9 + phase * 1.7) * wobble * 0.5
+		p = Vector2(fposmod(p.x, area.x), fposmod(p.y, area.y))
+		var c: Color = m["color"]
+		c.a = 1.0 - flicker * (0.5 + 0.5 * sin(_time * 3.0 + phase * 3.0))
+		var px := float(PIXEL_SCALE) * (2.0 if i % 5 == 0 else 1.0)
+		draw_rect(Rect2(p.snapped(Vector2(PIXEL_SCALE, PIXEL_SCALE)), Vector2(px, px)), c)
 
 
 func _draw_biome(layers: Dictionary, alpha: float) -> void:

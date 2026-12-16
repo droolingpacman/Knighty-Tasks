@@ -31,3 +31,11 @@ func test_for_stage() -> void:
 	assert_eq(Biomes.for_stage((second - 1) * per - 1)["id"], "keep") # last stage before it
 	assert_eq(Biomes.for_stage((second - 1) * per)["id"], Biomes.LIST[1]["id"]) # its first stage
 	assert_eq(Biomes.for_stage(500 * per)["id"], Biomes.LIST[-1]["id"]) # the last land goes on forever
+
+
+func test_every_biome_has_tint_and_motes() -> void:
+	for b in Biomes.LIST:
+		assert_true(b["tint"] is Color, b["id"])
+		var m: Dictionary = b["motes"]
+		for key in ["color", "count", "drift", "wobble", "flicker"]:
+			assert_true(m.has(key), "%s motes.%s" % [b["id"], key])
