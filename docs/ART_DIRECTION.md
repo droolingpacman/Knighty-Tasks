@@ -73,9 +73,20 @@ Keep a base style line and swap in the subject:
   32x32` + style base
 
 ## Current art
-- **Hero (sample):** drawn in code by `tools/art/hero.py`, which outputs `assets/sprites/hero_idle.png`
-  (4 frames) and `hero_run.png` (6 frames). Long black coat, crimson scarf and hem, glowing cyan blade.
-  Change the script and re-run it to tweak the hero: every frame updates together.
-- **World:** still simple shapes drawn in `scripts/battle/battle_view.gd`.
+All current art is drawn by code in `tools/art/` (requires Python 3 + Pillow). Change a script and run
+`tools/art/build_all.sh` to regenerate everything; every frame updates together.
+
+| Script | Makes |
+|---|---|
+| `pixel.py` | Shared drawing tools: canvas, lines, polygons, dithering, auto-outline |
+| `hero.py` | Hero idle (4 frames) and run (6 frames): black coat, crimson scarf, glowing cyan blade |
+| `world.py` | Parallax layers: dusk sky + moon, far castle ruins, mid arches & dead trees, fog, cobbled ground |
+| `enemies.py` | Ghoul (walk, 4 frames) and wraith (float, 4 frames), facing left |
+| `icons.py` | Resource icons: heart, gold, scroll, crystal, star (32×32) |
+
+**Contrast rule we learned:** dark characters vanish against dark backgrounds, so the far layers and the
+sky near the horizon are kept lighter and warmer (dusk red) than the characters.
 
 ![Hero sample](screenshots/hero-sample.gif)
+
+![Battle scene](screenshots/milestone-0.png)

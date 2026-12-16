@@ -35,7 +35,7 @@ func _ready() -> void:
 
 	tabs.add_child(_placeholder_tab("Today", "Your daily checklist will live here.\n\n(Milestone 1)"))
 	tabs.add_child(_placeholder_tab("Journal", "A calendar of everything you've done.\n\n(Milestone 1)"))
-	tabs.add_child(_placeholder_tab("Hero", "Upgrades, gear and skills.\n\n(Milestone 3+)"))
+	tabs.add_child(_hero_tab())
 
 
 func _placeholder_tab(tab_name: String, message: String) -> Control:
@@ -55,4 +55,44 @@ func _placeholder_tab(tab_name: String, message: String) -> Control:
 	label.add_theme_font_size_override("font_size", 30)
 	label.add_theme_color_override("font_color", TEXT_COLOR)
 	panel.add_child(label)
+	return panel
+
+
+## Placeholder Hero tab: shows the resources each task category will earn.
+func _hero_tab() -> Control:
+	var panel := _placeholder_tab("Hero", "")
+	panel.get_child(0).free()
+	var list := VBoxContainer.new()
+	list.alignment = BoxContainer.ALIGNMENT_CENTER
+	list.add_theme_constant_override("separation", 18)
+	panel.add_child(list)
+
+	var title := Label.new()
+	title.text = "Resources you'll earn from tasks"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 30)
+	title.add_theme_color_override("font_color", TEXT_COLOR)
+	list.add_child(title)
+
+	var resources := [
+		["heart", "Hearts", "Care"], ["gold", "Gold", "Chores"], ["scroll", "Scrolls", "Work"],
+		["crystal", "Crystals", "Health"], ["star", "Stars", "Personal"],
+	]
+	for r in resources:
+		var row := HBoxContainer.new()
+		row.alignment = BoxContainer.ALIGNMENT_CENTER
+		row.add_theme_constant_override("separation", 20)
+		var icon := TextureRect.new()
+		icon.texture = load("res://assets/sprites/icons/%s.png" % r[0])
+		icon.custom_minimum_size = Vector2(64, 64)
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		row.add_child(icon)
+		var label := Label.new()
+		label.text = "%s  ·  from %s tasks" % [r[1], r[2]]
+		label.custom_minimum_size = Vector2(380, 0)
+		label.add_theme_font_size_override("font_size", 28)
+		label.add_theme_color_override("font_color", TEXT_COLOR)
+		row.add_child(label)
+		list.add_child(row)
 	return panel

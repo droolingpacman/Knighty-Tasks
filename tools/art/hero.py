@@ -12,13 +12,13 @@ import math
 import sys
 from pathlib import Path
 
-from PIL import Image
+
+from pixel import Canvas as _Canvas, sheet, preview
 
 FRAME = 64          # frame size in pixels (square)
 GROUND = 59         # y of the bottom row of the feet
 
 PALETTE = {
-    "O": "#0b0c10",  # outline
     "k": "#1c1d24",  # coat
     "K": "#2f3240",  # coat highlight
     "j": "#141519",  # coat shadow (back side)
@@ -38,9 +38,11 @@ PALETTE = {
     "m": "#6b7480",  # steel
     "M": "#b4bdc9",  # steel highlight
     "d": "#454b55",  # steel shadow
-    "c": "#4fd1e0",  # blade glow
-    "C": "#c8f7fc",  # blade glint
 }
+
+
+def Canvas():
+    return _Canvas(FRAME, FRAME, PALETTE)
 
 HEAD = [  # 11 x 12, facing right. Top-left goes at (x, y) given to blit().
     "..h..h..h..",
@@ -63,90 +65,6 @@ PAULDRON = [  # front shoulder plate
     "mmmmmd",
     ".dddd.",
 ]
-
-
-class Canvas:
-    def __init__(self):
-        self.px = [[None] * FRAME for _ in range(FRAME)]
-
-    def set(self, x, y, c):
-        x, y = int(round(x)), int(round(y))
-        if 0 <= x < FRAME and 0 <= y < FRAME and c:
-            self.px[y][x] = c
-
-    def rect(self, x0, y0, x1, y1, c):
-        for y in range(y0, y1 + 1):
-            for x in range(x0, x1 + 1):
-                self.set(x, y, c)
-
-    def line(self, a, b, c, width=1):
-        """Bresenham line; width > 1 stamps a small square brush."""
-        x0, y0 = int(round(a[0])), int(round(a[1]))
-        x1, y1 = int(round(b[0])), int(round(b[1]))
-        dx, dy = abs(x1 - x0), -abs(y1 - y0)
-        sx, sy = (1 if x0 < x1 else -1), (1 if y0 < y1 else -1)
-        err = dx + dy
-        lo = -(width // 2)
-        while True:
-            for oy in range(lo, lo + width):
-                for ox in range(lo, lo + width):
-                    self.set(x0 + ox, y0 + oy, c)
-            if x0 == x1 and y0 == y1:
-                break
-            e2 = 2 * err
-            if e2 >= dy:
-                err += dy
-                x0 += sx
-            if e2 <= dx:
-                err += dx
-                y0 += sy
-
-    def polygon(self, pts, c):
-        """Fills pixels whose centers are inside the polygon."""
-        ys = [p[1] for p in pts]
-        for y in range(int(min(ys)), int(max(ys)) + 1):
-            cy = y + 0.5
-            xs = []
-            for (x0, y0), (x1, y1) in zip(pts, pts[1:] + pts[:1]):
-                if (y0 <= cy < y1) or (y1 <= cy < y0):
-                    xs.append(x0 + (cy - y0) * (x1 - x0) / (y1 - y0))
-            xs.sort()
-            for i in range(0, len(xs) - 1, 2):
-                for x in range(int(math.ceil(xs[i] - 0.5)), int(math.floor(xs[i + 1] - 0.5)) + 1):
-                    self.set(x, y, c)
-
-    def blit(self, rows, x, y):
-        for j, row in enumerate(rows):
-            for i, ch in enumerate(row):
-                if ch != ".":
-                    self.set(x + i, y + j, ch)
-
-    def outline(self):
-        """Adds a 1px dark outline around the whole silhouette."""
-        add = []
-        for y in range(FRAME):
-            for x in range(FRAME):
-                if self.px[y][x] is None:
-                    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                        nx, ny = x + dx, y + dy
-                        if 0 <= nx < FRAME and 0 <= ny < FRAME and self.px[ny][nx] not in (None, "O"):
-                            add.append((x, y))
-                            break
-        for x, y in add:
-            self.px[y][x] = "O"
-
-    def image(self):
-        img = Image.new("RGBA", (FRAME, FRAME), (0, 0, 0, 0))
-        for y in range(FRAME):
-            for x in range(FRAME):
-                c = self.px[y][x]
-                if c:
-                    img.putpixel((x, y), hex_rgba(PALETTE[c]))
-        return img
-
-
-def hex_rgba(h):
-    return (int(h[1:3], 16), int(h[3:5], 16), int(h[5:7], 16), 255)
 
 
 def knee(hip, foot, length=8.5):
@@ -302,13 +220,6 @@ def run_frames():
     return frames
 
 
-def sheet(frames):
-    img = Image.new("RGBA", (FRAME * len(frames), FRAME), (0, 0, 0, 0))
-    for i, f in enumerate(frames):
-        img.paste(f, (i * FRAME, 0))
-    return img
-
-
 def main():
     root = Path(__file__).resolve().parents[2]
     out = root / "assets" / "sprites"
@@ -319,18 +230,10 @@ def main():
     print("wrote", out / "hero_idle.png", "and", out / "hero_run.png")
 
     if "--preview" in sys.argv:
-        scale = 6
-        rows = [idle, run]
-        w = FRAME * max(len(r) for r in rows)
-        prev = Image.new("RGBA", (w, FRAME * len(rows)), hex_rgba("#2a2530"))
-        for j, r in enumerate(rows):
-            for i, f in enumerate(r):
-                prev.alpha_composite(f, (i * FRAME, j * FRAME))
-        prev = prev.resize((prev.width * scale, prev.height * scale), Image.NEAREST)
-        path = Path(sys.argv[sys.argv.index("--preview") + 1]) if len(sys.argv) > sys.argv.index("--preview") + 1 else out / "hero_preview.png"
-        prev.save(path)
+        i = sys.argv.index("--preview")
+        path = Path(sys.argv[i + 1]) if len(sys.argv) > i + 1 else out / "hero_preview.png"
+        preview([idle, run], path)
         print("wrote", path)
-
 
 if __name__ == "__main__":
     main()
