@@ -14,11 +14,7 @@ const ENEMY_ANCHOR := 32
 const ENEMY_FPS := 6.0
 const ATTACK_ANIM_SECONDS := 6.0 / 14.0
 
-const SKY := preload("res://assets/sprites/world/sky.png")
-const FAR := preload("res://assets/sprites/world/far.png")
-const MID := preload("res://assets/sprites/world/mid.png")
-const FOG := preload("res://assets/sprites/world/fog.png")
-const GROUND := preload("res://assets/sprites/world/ground.png")
+const BIOME_FADE := 1.5 ## Seconds to cross-fade into a new biome.
 const ENEMY_TEX := {
 	"ghoul": preload("res://assets/sprites/enemies/ghoul_walk.png"),
 	"wraith": preload("res://assets/sprites/enemies/wraith_float.png"),
@@ -40,6 +36,10 @@ var _time := 0.0
 var _overlay: Control
 var _fx: Control
 var _stage_label: Label
+var _biome := "" ## Biomes id now shown.
+var _layers := {} ## Its textures by layer name.
+var _old_layers := {} ## The biome fading out.
+var _fade := 1.0 ## 0 → 1 while cross-fading.
 var _boss_button: Button
 var _boss_label: Label
 var _trial_button: Button
@@ -138,6 +138,7 @@ func _process(delta: float) -> void:
 	_sync_aura()
 
 	_stage_label.text = "Stage %s" % Balance.stage_name(s.stage)
+	_sync_biome(delta)
 	_boss_button.visible = c.farming and not c.boss_active and not c.trial_active
 	_trial_button.visible = Promotion.can_attempt(s) and not c.trial_active and not c.boss_active
 	if not _trial_button.visible:
@@ -407,21 +408,45 @@ func _banner(text: String, color: Color) -> void:
 		l.queue_free())
 
 
+## Switches the background when the stage enters a new biome: a cross-fade
+## and a banner naming the land (no banner for the first one at startup).
+func _sync_biome(delta: float) -> void:
+	var b := Biomes.for_stage(Game.state.stage)
+	if b["id"] != _biome:
+		var first := _biome == ""
+		_biome = b["id"]
+		_old_layers = _layers
+		_layers = Biomes.layers(_biome)
+		_fade = 1.0 if first else 0.0
+		if not first:
+			_banner("Chapter %d · %s" % [Biomes.chapter_of(Game.state.stage), b["name"]], UITheme.GOLD)
+	_fade = minf(_fade + delta / BIOME_FADE, 1.0)
+
+
 func _draw() -> void:
+	if _layers.is_empty():
+		_layers = Biomes.layers(Biomes.for_stage(Game.state.stage)["id"])
+	if _fade < 1.0 and not _old_layers.is_empty():
+		_draw_biome(_old_layers, 1.0)
+	_draw_biome(_layers, _fade if not _old_layers.is_empty() else 1.0)
+
+
+func _draw_biome(layers: Dictionary, alpha: float) -> void:
 	var dist := Game.combat.distance * PIXEL_SCALE
-	_draw_layer(SKY, 0.0, 0, dist)
-	_draw_layer(FAR, 0.15, 0, dist)
-	_draw_layer(MID, 0.45, 0, dist)
-	_draw_layer(GROUND, 1.0, _ground_y(), dist)
-	_draw_layer(FOG, 0.8, _ground_y() - 22 * PIXEL_SCALE, dist)
+	var tint := Color(1, 1, 1, alpha)
+	_draw_layer(layers["sky"], 0.0, 0, dist, tint)
+	_draw_layer(layers["far"], 0.15, 0, dist, tint)
+	_draw_layer(layers["mid"], 0.45, 0, dist, tint)
+	_draw_layer(layers["ground"], 1.0, _ground_y(), dist, tint)
+	_draw_layer(layers["fog"], 0.8, _ground_y() - 22 * PIXEL_SCALE, dist, tint)
 
 
-func _draw_layer(texture: Texture2D, speed: float, y: float, dist: float) -> void:
+func _draw_layer(texture: Texture2D, speed: float, y: float, dist: float, tint := Color.WHITE) -> void:
 	var w := texture.get_width() * PIXEL_SCALE
 	var h := texture.get_height() * PIXEL_SCALE
 	var x := -snappedf(fposmod(dist * speed, w), PIXEL_SCALE)
 	while x < size.x:
-		draw_texture_rect(texture, Rect2(x, y, w, h), false)
+		draw_texture_rect(texture, Rect2(x, y, w, h), false, tint)
 		x += w
 
 
