@@ -143,7 +143,7 @@ Each milestone ends with something you can install and use.
 | **3** | **Game prototype** ✅ *(built early, Dec 16)* | Knight auto-runs and fights, Gold buys growth stats, gear summon/merge/enhance, stages + bosses, look customization, offline earnings. See [GEAR_AND_CUSTOMIZATION.md](GEAR_AND_CUSTOMIZATION.md). |
 | **4** | **The bridge** ✅ *(Dec 16)* | Categories/tiers → resources, Training upgrades, daily chest, Skills and Techniques paid with Scrolls. |
 | **5** | **Depth** 🟡 started | ✅ skills (12, auto-cast), techniques, 17 promotion ranks with Trial duels, 1-year pacing ([details](SKILLS_AND_PROMOTIONS.md)). ✅ late gear: 9 grades + awakening, ✅ skill fusion. Still to do: companions. |
-| **6** | **Polish** 🟡 started | ✅ daily reminders, ✅ outfits from task streaks, Settings popup. Still to do: real art + animation, sound, home-screen widget. |
+| **6** | **Polish** 🟡 started | ✅ daily reminders, ✅ outfits from task streaks, ✅ sound and music, Settings popup. Still to do: more art + animation, home-screen widget. |
 
 **Why the logger comes first:** it's useful right away, and every day you use it builds up history. By the
 time the game and suggestion engine are ready, there's real data to learn from and real rewards waiting.
@@ -171,3 +171,4 @@ time the game and suggestion engine are ready, there's real data to learn from a
 | 2026-12-16 | Next builds: **daily reminders** and **outfits unlocked by task streaks** |
 | 2026-12-16 | Reminders: an **evening check-in** and **"pack is full"**, via our own small Android plugin; the APK now builds through Gradle |
 | 2026-12-16 | Outfits: **8**, earned by best logging streak (3–365 days) or tasks logged (50–1,000) |
+| 2026-12-16 | Sound: **code-made** effects and music (`tools/audio/`), a grim march plus a boss/Trial track; volumes in Settings |
