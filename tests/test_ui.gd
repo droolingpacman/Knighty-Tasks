@@ -154,3 +154,20 @@ func test_battle_view_handles_every_event() -> void:
 	c.trial_active = false
 	c.enemies.clear()
 	_teardown()
+
+
+func test_settings_dialog_changes_reminders() -> void:
+	var s := _setup()
+	var host := _panel("res://scripts/ui/sub_tabs.gd")
+	var d: AcceptDialog = load("res://scripts/ui/settings_dialog.gd").open(host)
+	var toggles := d.find_children("*", "CheckButton", true, false)
+	var evening: Array = toggles.filter(func(t): return t.text == "Evening check-in")
+	assert_eq(evening.size(), 1)
+	assert_true(evening[0].button_pressed)
+	evening[0].button_pressed = false
+	assert_false(s.settings["remind_evening"])
+	var hour: OptionButton = d.find_children("*", "OptionButton", true, false)[0]
+	hour.select(Reminders.HOURS.find(22))
+	hour.item_selected.emit(hour.selected)
+	assert_eq(s.settings["remind_hour"], 22)
+	_teardown()

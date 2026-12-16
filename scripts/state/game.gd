@@ -55,6 +55,15 @@ func _process(delta: float) -> void:
 func _notification(what: int) -> void:
 	if what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_CLOSE_REQUEST, NOTIFICATION_APPLICATION_FOCUS_OUT]:
 		save_game()
+		schedule_reminders()
+	elif what == NOTIFICATION_APPLICATION_RESUMED:
+		Notifier.cancel_all() # Back in the app: no "pack is full" while playing.
+
+
+## Hands the phone the next week of reminders (see Reminders).
+func schedule_reminders() -> void:
+	var now := int(Time.get_unix_time_from_system())
+	Notifier.sync(Reminders.plan(state, journal, now, Time.get_datetime_dict_from_system(), DayKey.today()), now)
 
 
 ## Call after anything that changes stats (upgrades, gear).

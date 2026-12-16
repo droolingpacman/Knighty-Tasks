@@ -1,6 +1,6 @@
 class_name TopBar
 extends PanelContainer
-## Currency strip above the battle: Gold, Stars, Ingots, Scrolls and Combat Power.
+## Currency strip above the battle: Gold, Stars, Ingots, Scrolls, Combat Power and Settings.
 
 var _labels := {}
 
@@ -18,6 +18,14 @@ func _ready() -> void:
 	var power := UITheme.label("", 24, UITheme.CYAN)
 	_labels["power"] = power
 	row.add_child(power)
+	var gear := Button.new()
+	gear.text = "⚙"
+	gear.flat = true
+	gear.tooltip_text = "Settings"
+	gear.add_theme_font_size_override("font_size", 30)
+	gear.custom_minimum_size = Vector2(48, 44)
+	gear.pressed.connect(func(): SettingsDialog.open(self))
+	row.add_child(gear)
 	Game.changed.connect(refresh)
 	refresh()
 
