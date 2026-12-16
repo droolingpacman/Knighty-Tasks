@@ -8,6 +8,7 @@ const AMOUNTS := [1, 10, 100]
 
 var _amount := 1
 var _rows := {}
+var _training_rows := {}
 var _summary: Label
 var _amount_buttons: Array[Button] = []
 
@@ -41,6 +42,10 @@ func _ready() -> void:
 	scroll.add_child(list)
 	for stat in STAT_ORDER:
 		list.add_child(_make_row(stat))
+	var heading := UITheme.label("Training: paid with task rewards", 20, UITheme.CYAN)
+	list.add_child(heading)
+	for key in Balance.TRAINING:
+		list.add_child(_make_training_row(key))
 
 	Game.changed.connect(refresh)
 	_set_amount(1)
@@ -72,6 +77,36 @@ func _make_row(stat: String) -> Control:
 
 	_rows[stat] = {"title": title, "detail": detail, "buy": buy}
 	return panel
+
+
+func _make_training_row(key: String) -> Control:
+	var info: Array = Balance.TRAINING[key]
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", UITheme.box(UITheme.PANEL_LIGHT, UITheme.CYAN.darkened(0.5), 1, 6, 8))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	panel.add_child(row)
+	var text := VBoxContainer.new()
+	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text.add_theme_constant_override("separation", 0)
+	row.add_child(text)
+	var title := UITheme.label("", 26)
+	var detail := UITheme.label("", 20, UITheme.DIM)
+	text.add_child(title)
+	text.add_child(detail)
+	var buy := UITheme.button("", 22)
+	buy.custom_minimum_size = Vector2(200, 64)
+	buy.icon = load("res://assets/sprites/icons/%s.png" % ("crystal" if info[0] == "crystals" else "heart"))
+	buy.add_theme_constant_override("icon_max_width", 32)
+	buy.pressed.connect(_train.bind(key))
+	row.add_child(buy)
+	_training_rows[key] = {"title": title, "detail": detail, "buy": buy}
+	return panel
+
+
+func _train(key: String) -> void:
+	if Growth.train(Game.state, key):
+		Game.stats_changed()
 
 
 func _set_amount(a: int) -> void:
@@ -120,6 +155,15 @@ func refresh() -> void:
 		var cost: float = info[0]
 		b.text = "%s  +%d" % [Stats.short(cost), info[1]]
 		b.disabled = s.gold < Growth.cost(s, stat)
+	for key in _training_rows:
+		var tr: Dictionary = _training_rows[key]
+		var info: Array = Balance.TRAINING[key]
+		var pct: float = Balance.POWER_TRAINING_PCT if key == "power" else Balance.VITALITY_TRAINING_PCT
+		tr["title"].text = "%s Training  Lv %d" % [info[1], s.training[key]]
+		tr["detail"].text = "+%d%% %s per level · have %d %s" % [pct, info[2], s.currencies[info[0]], Journal.CURRENCY_NAMES[info[0]]]
+		var c := Growth.training_cost(s, key)
+		tr["buy"].text = "%d" % c
+		tr["buy"].disabled = s.currencies[info[0]] < c
 
 
 func _notification(what: int) -> void:

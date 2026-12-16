@@ -43,24 +43,29 @@ games like Slayer Legend). We'll use our own name, characters, art and world, no
 
 ---
 
-## 3. How tasks turn into game power (draft, needs your input)
+## 3. How tasks turn into game power (built in Milestone 1)
 
 Proposed model: **category decides *what* you earn; tier decides *how much*.**
 
 | Category (examples) | Earns | Used for |
 |---|---|---|
-| 🐕 **Care** (pets, family, kids) | Hearts ❤️ | HP / defense upgrades, healing companion |
-| 🧹 **Chores** (dishes, laundry, trash) | Gold bars 🪙 | Big gold boosts, gear upgrades |
+| 🐕 **Care** (pets, family, kids) | Hearts ❤️ | Vitality training (+5% HP per level) |
+| 🧹 **Chores** (dishes, laundry, trash) | Ingots ⛓️ | Enhancing gear |
 | 💼 **Work / Productivity** | Scrolls 📜 | Skills and skill upgrades |
-| 💪 **Health** (workout, walk, shower, water) | Strength crystals 💎 | Attack / crit upgrades |
-| 🎯 **Personal** (reading, hobbies, learning) | Stars ⭐ | Rare gear / cosmetic summons |
+| 💪 **Health** (workout, walk, shower, water) | Crystals 💎 | Power training (+5% ATK per level) |
+| 🎯 **Personal** (reading, hobbies, learning) | Stars ⭐ | Gear summons |
 
 **Tiers:** Small (1x), Medium (3x), Big (8x). "Took vitamins" = small, "Went to work" = big.
+A Small task pays 2 Hearts / 6 Ingots / 2 Scrolls / 2 Crystals / 2 Stars (`Journal.BASE_REWARD`).
 
 **Balance guards** (so it stays fun and honest):
-- Each task counts for rewards **once per day** (log it more often if you like, but it pays out once).
-- **Streak bonus:** +2% per consecutive day, capped (e.g. +50%).
-- **Daily goal chest** for hitting N tasks, which rewards consistency over volume.
+- Each task counts for rewards **once per day**. Unchecking and re-checking doesn't pay twice.
+- Logging **today or yesterday** pays ("forgot last night"). Older days can be filled in for the journal
+  but don't pay.
+- **Streak bonus:** +2% per consecutive day, capped at +50%.
+- **Daily goal chest** at 5 tasks: 8 Stars, 15 Ingots and 20 minutes' worth of Gold.
+- The journal is saved in its own file. Resetting the game never touches your history. **Copy backup**
+  (Journal tab) puts the whole journal on the clipboard as text; **Restore from clipboard** brings it back.
 - The game still progresses slowly without tasks (it's an idle game), but tasks are the fast lane.
 
 ---
@@ -120,10 +125,10 @@ Each milestone ends with something you can install and use.
 | # | Milestone | What you get |
 |---|---|---|
 | **0** | **Setup** | Repo, git workflow, Android project skeleton, GitHub Actions building an APK. "Hello Knight" on your phone. |
-| **1** | **Task Logger MVP** | Add tasks, check off today, Journal calendar, history per day. *Usable daily from here on.* |
-| **2** | **Smart Today list** | Suggestions from your history, pins/hides, streaks, backup export. |
+| **1** | **Task Logger MVP** ✅ *(Dec 16)* | Today checklist with quick add, Journal calendar with per-day history, task editor, rewards → game. *Usable daily from here on.* |
+| **2** | **Smart Today list** 🟡 mostly done | ✅ suggestions by weekday, pins/hides, streaks, clipboard backup. Still to do: time-of-day sorting, a file export. |
 | **3** | **Game prototype** ✅ *(built early, Dec 16)* | Knight auto-runs and fights, Gold buys growth stats, gear summon/merge/enhance, stages + bosses, look customization, offline earnings. See [GEAR_AND_CUSTOMIZATION.md](GEAR_AND_CUSTOMIZATION.md). |
-| **4** | **The bridge** | Task categories/tiers → resources → task-powered upgrades, daily chest. |
+| **4** | **The bridge** 🟡 mostly done | ✅ categories/tiers → resources, Training upgrades, daily chest. Still to do: Skills (Scrolls). |
 | **5** | **Depth** | Stages + bosses, skills, gear, companions, balance pass. |
 | **6** | **Polish** | Real art + animation, sound, reminders, home-screen widget. |
 
@@ -143,3 +148,5 @@ time the game and suggestion engine are ready, there's real data to learn from a
 | 2026-12-15 | Name: **Knightly Tasks** (for now) |
 | 2026-12-16 | Art: switched to **code-drawn pixel art** (`tools/art/`); Meshy skipped for now |
 | 2026-12-16 | Built the game prototype (Milestone 3) early, with Slayer Legend-style gear progression and hero customization |
+| 2026-12-16 | Grade names: **gritty** (Rusted → Abyssal). Pace: **slower** (task rewards push past the walls) |
+| 2026-12-16 | Built the task logger (Milestone 1) |

@@ -31,11 +31,13 @@ func _ready() -> void:
 	tabs.tabs_position = TabContainer.POSITION_BOTTOM
 	tabs.tab_alignment = TabBar.ALIGNMENT_CENTER
 	layout.add_child(tabs)
+	tabs.add_theme_font_size_override("font_size", 25)
+	tabs.add_child(_padded("Today", TodayPanel.new()))
+	tabs.add_child(_padded("Journal", JournalPanel.new()))
 	tabs.add_child(_padded("Hero", GrowthPanel.new()))
 	tabs.add_child(_padded("Gear", GearPanel.new()))
 	tabs.add_child(_padded("Summon", SummonPanel.new()))
 	tabs.add_child(_padded("Look", LookPanel.new()))
-	tabs.add_child(_padded("Tasks", TasksPanel.new()))
 
 	Game.offline_reward.connect(_show_offline_reward)
 

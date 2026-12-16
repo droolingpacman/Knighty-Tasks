@@ -36,6 +36,9 @@ var _boss_button: Button
 var _boss_label: Label
 
 
+var _banner_slots: Array[int] = []
+
+
 func _ready() -> void:
 	clip_contents = true
 	hero = HeroSprite.new()
@@ -69,6 +72,7 @@ func _ready() -> void:
 
 	Game.combat_events.connect(_on_events)
 	Game.look_changed.connect(_refresh_look)
+	Game.toast.connect(_banner)
 	_refresh_look()
 
 
@@ -207,18 +211,26 @@ func _float_text(text: String, at: Vector2, color: Color, font_size: int) -> voi
 	t.chain().tween_callback(l.queue_free)
 
 
+## Big centered message. Several at once stack downward instead of overlapping.
 func _banner(text: String, color: Color) -> void:
-	var l := UITheme.outlined_label(text, 34, color)
+	var slot := 0
+	while slot in _banner_slots:
+		slot += 1
+	_banner_slots.append(slot)
+	var l := UITheme.outlined_label(text, 34 if text.length() < 24 else 26, color)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.size = Vector2(size.x, 100)
-	l.position = Vector2(0, size.y * 0.30)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.size = Vector2(size.x, 44)
+	l.position = Vector2(0, size.y * 0.22 + slot * 46)
 	_fx.add_child(l)
 	l.modulate.a = 0.0
 	var t := create_tween()
 	t.tween_property(l, "modulate:a", 1.0, 0.2)
-	t.tween_interval(1.2)
+	t.tween_interval(1.6)
 	t.tween_property(l, "modulate:a", 0.0, 0.4)
-	t.tween_callback(l.queue_free)
+	t.tween_callback(func():
+		_banner_slots.erase(slot)
+		l.queue_free())
 
 
 func _draw() -> void:

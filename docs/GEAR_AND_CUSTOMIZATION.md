@@ -15,7 +15,7 @@ All numbers live in `scripts/systems/balance.gd` so they're easy to tune once we
 | ⛓️ **Ingots** | *Chores* tasks, boss first-clears | **Enhancing** gear |
 | 💎 **Crystals** | *Health* tasks | **Power training** (ATK %) |
 | ❤️ **Hearts** | *Care* tasks | **Vitality training** (HP %, Regen) |
-| 📜 **Scrolls** | *Work* tasks | **Skills** (auto-cast specials) |
+| 📜 **Scrolls** | *Work* tasks | **Skills** (auto-cast specials; not built yet, Scrolls are saved up until then) |
 
 The chores resource was "Gold" in the first plan. It's now **Ingots** (iron bars) so it isn't confused with
 the gold coins enemies drop.
