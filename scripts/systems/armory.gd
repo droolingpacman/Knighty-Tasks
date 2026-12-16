@@ -1,0 +1,119 @@
+class_name Armory
+extends RefCounted
+## Gear rules: summon, add, merge, enhance, equip. All functions change the
+## given PlayerState directly. Random numbers come from the passed-in RNG so
+## tests can be repeatable.
+
+
+## Gives one copy of an item. The first copy unlocks it; later copies are spares for merging.
+## Returns true if the item was new.
+static func add_item(state: PlayerState, slot: String, rank: int, auto_equip := true) -> bool:
+	var id := GearDB.item_id(slot, rank)
+	var is_new := not state.items.has(id)
+	if is_new:
+		state.items[id] = {"count": 0, "level": 0}
+		if auto_equip and state.settings.get("auto_equip", true) and rank > state.equipped[slot]:
+			state.equipped[slot] = rank
+	else:
+		state.items[id]["count"] += 1
+	return is_new
+
+
+## Pulls `count` items from a banner, paying Stars. Returns the list of results:
+## [{"slot", "rank", "new"}], or [] if there aren't enough Stars.
+static func summon(state: PlayerState, banner: String, count: int, rng: RandomNumberGenerator) -> Array:
+	var cost := Balance.SUMMON_COST * count
+	if state.currencies["stars"] < cost:
+		return []
+	state.currencies["stars"] -= cost
+	var info: Dictionary = state.summons[banner]
+	var results := []
+	for i in count:
+		var level := Balance.summon_level(info["pulls"])
+		var grade := roll_grade(level, rng)
+		if info["pity"] + 1 >= Balance.PITY_PULLS and grade < Balance.PITY_MIN_GRADE:
+			grade = Balance.PITY_MIN_GRADE
+		info["pulls"] += 1
+		info["pity"] = 0 if grade >= Balance.PITY_MIN_GRADE else info["pity"] + 1
+		var tier := _roll_weighted(Balance.TIER_ODDS, rng)
+		var slots: Array = GearDB.BANNERS[banner]
+		var slot: String = slots[rng.randi() % slots.size()]
+		var rank := grade * Balance.TIERS_PER_GRADE + tier
+		results.append({"slot": slot, "rank": rank, "new": add_item(state, slot, rank)})
+	return results
+
+
+static func roll_grade(level: int, rng: RandomNumberGenerator) -> int:
+	return _roll_weighted(Balance.grade_odds(level), rng)
+
+
+static func _roll_weighted(weights: Array, rng: RandomNumberGenerator) -> int:
+	var total := 0.0
+	for w in weights:
+		total += w
+	var r := rng.randf() * total
+	for i in weights.size():
+		r -= weights[i]
+		if r < 0.0:
+			return i
+	return weights.size() - 1
+
+
+static func can_merge(state: PlayerState, slot: String, rank: int) -> bool:
+	var it = state.items.get(GearDB.item_id(slot, rank))
+	return it != null and rank < Balance.RANKS - 1 and it["count"] >= Balance.MERGE_COST
+
+
+## Turns MERGE_COST spares into one copy of the next rank. Returns true on success.
+static func merge(state: PlayerState, slot: String, rank: int) -> bool:
+	if not can_merge(state, slot, rank):
+		return false
+	state.items[GearDB.item_id(slot, rank)]["count"] -= Balance.MERGE_COST
+	add_item(state, slot, rank + 1)
+	return true
+
+
+## Merges everything possible in a slot, lowest rank first (so results can cascade upward).
+## Returns how many merges happened.
+static func merge_all(state: PlayerState, slot: String) -> int:
+	var merges := 0
+	for rank in Balance.RANKS - 1:
+		while merge(state, slot, rank):
+			merges += 1
+	return merges
+
+
+static func can_enhance(state: PlayerState, slot: String, rank: int) -> bool:
+	var it = state.items.get(GearDB.item_id(slot, rank))
+	if it == null or it["level"] >= Balance.item_max_level(rank):
+		return false
+	return state.currencies["ingots"] >= Balance.enhance_cost(rank, it["level"])
+
+
+static func enhance(state: PlayerState, slot: String, rank: int) -> bool:
+	if not can_enhance(state, slot, rank):
+		return false
+	var it: Dictionary = state.items[GearDB.item_id(slot, rank)]
+	state.currencies["ingots"] -= Balance.enhance_cost(rank, it["level"])
+	it["level"] += 1
+	return true
+
+
+static func equip(state: PlayerState, slot: String, rank: int) -> bool:
+	if not state.items.has(GearDB.item_id(slot, rank)):
+		return false
+	state.equipped[slot] = rank
+	return true
+
+
+## Equips the item with the highest equipped effect in each slot.
+static func equip_best(state: PlayerState) -> void:
+	for slot in GearDB.SLOTS:
+		var best := -1
+		var best_value := -1.0
+		for rank in Balance.RANKS:
+			var it = state.items.get(GearDB.item_id(slot, rank))
+			if it != null and Balance.item_effect(rank, it["level"]) > best_value:
+				best = rank
+				best_value = Balance.item_effect(rank, it["level"])
+		state.equipped[slot] = best
