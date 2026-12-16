@@ -1,0 +1,10 @@
+Copyright (c) 2026 droolingpacman. All rights reserved.
+
+The source code, art, sound, music and name "Knightly Tasks" in this repository are
+proprietary. You may view them here on GitHub, but you may not copy, modify, distribute,
+sublicense or sell them, in whole or in part, without written permission.
+
+Third-party components keep their own licenses:
+- assets/fonts/jacquard12.ttf and assets/fonts/dotgothic16.ttf are under the
+  SIL Open Font License 1.1 (assets/fonts/OFL.txt).
+- Godot Engine, used to build the game, is under the MIT license.
