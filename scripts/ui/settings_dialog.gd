@@ -1,6 +1,7 @@
 class_name SettingsDialog
 extends AcceptDialog
-## Settings popup (the ⚙ button in the top bar): sound, game automation and reminders.
+## Settings popup (the ⚙ button in the top bar): sound, game automation, reminders,
+## updates, and developer mode (which offers the Cheats menu).
 
 var _hour := OptionButton.new()
 var _channel := OptionButton.new()
@@ -11,6 +12,7 @@ var _plan := {} ## The last Updates.plan() result, with "manifest" and "channel"
 var _stage := "check" ## Update button: "check", "download", "busy", "restart", "install".
 var _note: Label
 var _allow: Button
+var _cheats: Button
 
 
 static func open(parent: Node) -> SettingsDialog:
@@ -77,7 +79,18 @@ func _setup() -> void:
 	row.add_child(test)
 
 	_add_updates(box)
+	_add_developer(box)
 	_refresh()
+
+
+## Settings › Developer: off by default; when on, the Cheats menu is offered.
+func _add_developer(box: VBoxContainer) -> void:
+	box.add_child(UITheme.title("Developer", 30))
+	box.add_child(_toggle("Developer mode", "dev_mode", false))
+	_cheats = UITheme.button("Cheats", 22)
+	_cheats.custom_minimum_size = Vector2(0, 64)
+	_cheats.pressed.connect(func(): CheatsDialog.open(self))
+	box.add_child(_cheats)
 
 
 ## Settings › Updates: pick Stable or Test and pull new builds from GitHub.
@@ -211,11 +224,11 @@ static func _vol_text(v: float) -> String:
 	return "Off" if v <= 0 else "%d%%" % int(v)
 
 
-func _toggle(text: String, key: String) -> CheckButton:
+func _toggle(text: String, key: String, default := true) -> CheckButton:
 	var t := CheckButton.new()
 	t.text = text
 	t.add_theme_font_size_override("font_size", 22)
-	t.button_pressed = bool(Game.state.settings.get(key, true))
+	t.button_pressed = bool(Game.state.settings.get(key, default))
 	t.toggled.connect(func(on: bool):
 		_store(key, on)
 		if on and key.begins_with("remind_"):
@@ -231,6 +244,8 @@ func _store(key: String, value: Variant) -> void:
 func _refresh() -> void:
 	var s := Game.state.settings
 	_hour.disabled = not s.get("remind_evening", true)
+	if _cheats != null:
+		_cheats.visible = bool(s.get("dev_mode", false))
 	if not Notifier.available():
 		_note.text = "Reminders arrive as phone notifications in the Android app. They skip tonight once the daily chest is earned."
 		_allow.visible = false

@@ -365,6 +365,19 @@ func test_lists_scroll_from_anywhere_but_sliders_and_inner_buttons_keep_touches(
 	outside.free()
 
 
+func test_developer_mode_offers_cheats() -> void:
+	var s := _setup()
+	var d := SettingsDialog.new()
+	Engine.get_main_loop().root.add_child(d)
+	d._setup()
+	assert_false(d._cheats.visible, "no cheats until developer mode is on")
+	_buttons(d, "Developer mode")[0].button_pressed = true
+	assert_true(s.settings["dev_mode"])
+	assert_true(d._cheats.visible, "developer mode shows the Cheats button")
+	d.free()
+	_teardown()
+
+
 func test_hold_repeat_taps_once_and_repeats_while_held() -> void:
 	var b := UITheme.button("Buy")
 	Engine.get_main_loop().root.add_child(b)

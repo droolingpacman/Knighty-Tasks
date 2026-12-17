@@ -15,6 +15,9 @@ extends SceneTree
 ##   journal       open the Journal dialog
 ##   expanded      the menu takes the battle's space
 ##   skill=ID      open a skill's pop-up (Skills tab)
+##   allgear       unlock every item (the cheat)
+##   weapon=N      equip weapon rank N (after allgear)
+##   cheats        open Settings › Cheats (with developer mode on)
 ##   item=N        open the pop-up of item rank N of the shown slot (Gear tab)
 ##   editor        open the task editor
 ##   trial         start a promotion trial
@@ -103,6 +106,15 @@ func _process(_d) -> bool:
 		if frames == 3 and a.begins_with("outfit="):
 			root.get_node("Game").state.appearance["outfit"] = a.substr(7)
 			root.get_node("Game").look_changed.emit()
+		if frames == 3 and a == "allgear":
+			Cheats.unlock_all_gear(root.get_node("Game").state)
+		if frames == 4 and a.begins_with("weapon="):
+			root.get_node("Game").state.equipped["weapon"] = int(a.substr(7))
+			root.get_node("Game").gear_changed()
+		if frames == 5 and a == "cheats":
+			root.get_node("Game").state.settings["dev_mode"] = true
+			var sd = load("res://scripts/ui/settings_dialog.gd").open(root.find_children("*", "TopBar", true, false)[0])
+			load("res://scripts/ui/cheats_dialog.gd").open(sd)
 		if frames == 6 and a.begins_with("item="):
 			root.find_children("*", "GearPanel", true, false)[0]._select_rank(int(a.substr(5)))
 		if frames == 6 and a.begins_with("skill="):
