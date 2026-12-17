@@ -22,7 +22,49 @@ characters wait for a paid plan.
 - Hit and death animations aren't drawn (the hero flashes instead), and the enemies have no attack.
 - **Done when** hair styles and outfits show again, or are replaced, and `hero.py` is gone.
 
-### 2. Enemies and bosses per land
+### 2. Battle flow: quick kills and a steady run
+A clip of Slayer Legend, at a stage the player outlevels (one hit per enemy), stepped through at 10 frames a
+second:
+- **The hero never stops for weak enemies.** He runs in place about 40% across the pane while the road
+  scrolls, and only leaves the run pose to swing.
+- **One enemy every ~2.5 s.** It appears at the right edge, reaches the hero in about 0.5 s and dies; then
+  about 2 s of open road.
+- **The swing takes ~0.3 s:** one wind-up frame (sword raised), then the slash with a large arc and a hit
+  spark, with a short lunge toward the enemy. The damage lands on the slash frame. He is back in the run
+  pose about 0.2 s later.
+- **Deaths are instant and loud:** the enemy bursts into red pixel bits and spark streaks (about 0.3 s) and
+  drops a coin and an EXP orb that pop out and fly back. A loot panel at the top left adds up "+gold" and
+  "+EXP" for about 1.5 s, then fades. One-hit kills show no damage numbers.
+- **The stage bar steps up with each kill** (about 12 per stage). When it fills, a treasure chest walks in
+  as the stage's last target. A stage of weak enemies takes about 30 s.
+
+Ours today: enemies spawn at x 185 and close at 33 art px/s, so the first takes about 4.6 s to arrive. The
+hero stops while any enemy is in reach. His attack (6 frames at 14 fps) starts on the hit event, so the arc
+shows about 0.3 s after the damage, and a kill switches him straight to run, cutting it off (see Bugs).
+Killed enemies fade out under floating "+gold" text.
+
+Plan:
+- **Swing, then hit.** Combat emits a swing event and applies the damage a fixed wind-up later (about
+  0.1 s, shorter with attack speed), so the slash frame and the damage line up. The attack row becomes
+  wind-up, slash and follow-through (about 4 frames from the PixelLab attack, no new generations), plus a
+  short lunge in code. A started swing always finishes; after a kill it blends into the run.
+- **Run through weak enemies.** The road keeps scrolling during a swing that kills. The hero stops only for
+  enemies that take several hits, bosses and the Trial.
+- **Faster approach, steady gaps.** Tune `RUN_SPEED`, `ENEMY_WALK`, `SPAWN_X` and `SPACING` in
+  `combat.gd` so that an enemy crosses from the edge in about 0.5 s and single enemies come about 2.5 s
+  apart. Wave sizes (item 9) build on this; the first stages stay at single enemies, as in the clip.
+- **Death burst and loot.** A pixel-burst death effect in `fx.py`; a coin and an EXP orb that fly to the
+  top bar; a stacked loot panel at the top left of the battle pane in place of floating "+gold". Keep
+  damage numbers only for hits that don't kill.
+- **Stage bar per kill**, and consider a chest as the last target of each stage (its reward belongs to
+  item 10).
+- **Pace:** faster kills raise gold per hour, so lower gold per kill to keep income per hour, update
+  `Combat.seconds_per_kill` (offline gold uses it) and check with `/sim-year`.
+- **Done when** a screen recording of an early stage shows a kill every ~2.5 s with the slash landing on
+  the damage and never cut off, tests cover the swing timing and the new spacing, and the year sim keeps
+  the ranks on their days.
+
+### 3. Enemies and bosses per land
 Today every land uses the same two enemies (ghoul, wraith; `tools/art/characters.json`), tinted to fit
 (`Biomes.LIST[i].tint`), and bosses are a scaled, reddened regular enemy.
 - Draw 2 regular enemies and 1 boss for each of the 8 lands with PixelLab: add them to `characters.json`
@@ -33,7 +75,7 @@ Today every land uses the same two enemies (ghoul, wraith; `tools/art/characters
 - **Done when** a screenshot of each land (`screenshots.sh one … stage=N`) shows its own enemies and boss,
   tests cover the new enemy data, and ART_DIRECTION lists them.
 
-### 3. More lands (8 → about 14)
+### 4. More lands (8 → about 14)
 The year sim reaches chapter ~28, so with 8 lands each one lasts a month or more late in the year. Aim for a
 new land every 2–3 weeks.
 - Add about 6 biomes in `tools/art/biomes.py` (same five layers; keep the contrast rule) with motes and tint,
@@ -44,7 +86,7 @@ new land every 2–3 weeks.
 - **Done when** each new land has a preview and an in-game screenshot, the year sim shows a new land about
   every 2–3 weeks, and the ART_DIRECTION biome table is updated.
 
-### 4. Companions
+### 5. Companions
 The last "depth" feature: a pet or squire that fights beside the knight and grows from logged tasks.
 - Needs design choices from the user first (what kind, what it does, how it levels, which resource).
 - **Done when** the design is in a doc, the companion shows in battle, and the year sim still paces to ~1 year.
@@ -55,20 +97,20 @@ and rank, a new system opening at most ranks, multipliers over small increments,
 (here, real tasks are the dailies). The later systems of the pass are under **Later**. Every item keeps the
 ranks on the days in the year sim: new multipliers mean re-tuning the enemy curve, not a faster year.
 
-### 5. Hero level and Squire's Orders
+### 6. Hero level and Squire's Orders
 The genre has three progression tracks (level, stage, rank); the game has the last two.
 - Hero level from EXP: kills (more per stage) plus a chunk for each task logged, by tier. Each level gives a
   point to spend on a small attribute panel (e.g. Might ATK %, Fortitude HP %, Fortune Gold/EXP %). Levels
-  gate Adventure (item 6).
+  gate Adventure (item 7).
 - Squire's Orders: a one-time chain of about 30 steps (buy ATK, summon a weapon, equip a skill, log tasks,
   win the Squire trial …) that introduces each system as it opens, pays Stars and Scrolls, and ends around
   Banneret.
 - Design choices for the user first: the level curve, what a level's point buys, and where the level shows
-  (top bar, Hero page). The evening check-in (item 14) boosts XP income.
+  (top bar, Hero page). The evening check-in (item 15) boosts XP income.
 - **Done when** both are saved and shown on the Hero tab, tests cover EXP, points and the chain, the year sim
   still paces the ranks, and DESIGN describes both.
 
-### 6. Adventure (daily dungeons)
+### 7. Adventure (daily dungeons)
 - An Adventure page opening around Sergeant, with dungeons gated by hero level: Ingot Mine (Ingots) first,
   then a Scroll Archive (Scrolls) and a Boss Rush (Stars). Each has floors that get harder; the deepest
   floor cleared sets the payout.
@@ -77,14 +119,14 @@ The genre has three progression tracks (level, stage, rank); the game has the la
 - **Done when** each dungeon is playable with a screenshot, keys and floors are saved and tested, and the
   year sim runs dungeons daily and still paces to ~1 year.
 
-### 7. Rally and deepest-stage rewards
+### 8. Rally and deepest-stage rewards
 - Logging a Big task starts a **Rally**: an hour of double gold and EXP (in place of the genre's ad boosts).
   Another Big task extends it rather than stacking.
 - Offline earnings come from the deepest stage cleared, not the current one, and a stage gold multiplier
   steps up every 10 stages, so pushing deeper pays even when you farm lower.
 - **Done when** both are in with tests and the year sim still paces to ~1 year.
 
-### 8. Stage road: waves, boss ramp and a breather
+### 9. Stage road: waves, boss ramp and a breather
 - **Wave sizes per stage**: from 1 enemy on the first stage up to 18 (first reached around the end of the
   first month), holding for a few stages then changing, and varying rather than only growing late on. Big
   waves come in packs that fit the battle pane. Area skills (Cleave, Ember Wave) pay off on big waves,
@@ -96,24 +138,24 @@ The genre has three progression tracks (level, stage, rank); the game has the la
 - **Done when** the battle view spawns waves, tests cover wave size and boss multiples, and the year sim
   keeps the ranks on their days.
 
-### 9. Stage rewards: per-wave gold, per-kill materials, gear drops
-- Gold (and EXP, item 5) is a fixed budget per wave, split among its enemies, so clear speed is what matters.
+### 10. Stage rewards: per-wave gold, per-kill materials, gear drops
+- Gold (and EXP, item 6) is a fixed budget per wave, split among its enemies, so clear speed is what matters.
 - Materials (Ingots now; more as systems arrive) roll per kill, so bigger waves pay more of them.
 - **Low-grade gear drops** from kills: a small chance, a fixed grade per stage that rises up to a ceiling
   (about Steel), weapons on most stages and accessories on every 5th. A trickle that never replaces Star
   summons, so tasks stay the fast lane.
-- The deepest-stage idle income and Stage Gold ladder are item 7.
+- The deepest-stage idle income and Stage Gold ladder are item 8.
 - **Done when** rewards follow the split, drops land in the bag with a toast, tests cover both, and the year
   sim still paces.
 
-### 10. Skill loadouts and the "what's holding you back" hint
+### 11. Skill loadouts and the "what's holding you back" hint
 - Two saved skill loadouts, Farming and Bosses. Boss fights and promotion trials switch to Bosses on their
   own.
 - The Promotion page names what's holding you back, in this order: a trial waiting, then the loadout, then
   the upgrade furthest behind (gear, training, Techniques), then farming.
 - **Done when** both are in with tests and a screenshot of the hint.
 
-### 11. Orders (the class ladder)
+### 12. Orders (the class ladder)
 The genre's first big goal: a second permanent ATK/HP multiplier on top of promotions.
 - Opens at Templar (days 33–42), starting the mid game. An Orders banner paid with **Stars** (shared with
   gear summons, so the player chooses), with summon levels and pity like the other banners.
@@ -123,16 +165,16 @@ The genre's first big goal: a second permanent ATK/HP multiplier on top of promo
 - **Done when** the design is in SKILLS_AND_PROMOTIONS, banner, merge and enhance work with tests, and the
   re-tuned year sim shows the ranks on the same days and Orders climbing all year.
 
-### 12. Smart Today list: the rest
+### 13. Smart Today list: the rest
 - Time-of-day sorting ("Let the dogs out" first in the morning), learned from when tasks get checked.
 - Export the journal to a file (today it's clipboard copy/restore).
 - **Done when** both are in, with tests.
 
-### 13. Home-screen widget
+### 14. Home-screen widget
 Check off tasks without opening the app. Needs native Android work in `native/android-notify`, so it ships
 as a new APK (raise `base` in `build.json`).
 
-### 14. Evening check-in
+### 15. Evening check-in
 A short end-of-day reflection, once per day, from 5 PM until midnight.
 - **Questions.** Five multiple-choice questions, one tap each. Mood today (e.g. great / good / okay / low /
   rough), plus four alike, for example: energy, sleep last night, stress, how productive the day felt.
@@ -148,12 +190,12 @@ A short end-of-day reflection, once per day, from 5 PM until midnight.
 - Maybe: the 8 PM evening reminder mentions the check-in when it's still open.
 - **Done when** the check-in can be done once a day after 5 PM, rewards and the boost apply (with tests for
   the time window, once-per-day rule and boost expiry), past answers open from the journal, the scroll icon
-  and dialog are checked in screenshots, and DESIGN describes it. Needs item 5 for the XP part.
+  and dialog are checked in screenshots, and DESIGN describes it. Needs item 6 for the XP part.
 
 ## Later
-- Progression pass, after items 5–11, roughly in the order they open:
+- Progression pass, after items 6–12, roughly in the order they open:
   - **Land relics** (from Templar–Warden): each land's boss drops blueprints for that land's relic, a passive
-    stat crafted and levelled without failure odds. Pairs with item 3.
+    stat crafted and levelled without failure odds. Pairs with item 4.
   - **Skill mastery** (from Warden): levels past Lv 30 for skills you use, fed by spare copies.
   - **Stat rows** (from Champion): pages of rolled stats, rerolled with a scarce currency; from Abyssal Knight
     they awaken, with a safe upgrade or a gamble.
@@ -179,11 +221,8 @@ A short end-of-day reflection, once per day, from 5 PM until midnight.
 
 ## Bugs
 - **The hero's attack is cut short when a hit kills the last enemy in reach.** The attack skips or only
-  half plays. Likely cause: `BattleView._process` switches the hero to `run` as soon as combat starts
-  moving again, which can be the frame after the killing hit, so the attack never reaches its slash frames.
-  The PixelLab attack makes this worse: its slash arc is the 5th of 6 frames, so the arc shows about 0.3 s
-  after the damage. Fix: let a started attack finish before switching to run (`HeroSprite.anim == "attack"`),
-  and consider starting the attack earlier or trimming its wind-up so the arc lands on the hit.
+  half plays: `BattleView._process` switches the hero to `run` as soon as combat moves on. Fixed by item 2's
+  "swing, then hit".
 
 ## Recently done
 - Stage bar, Challenge Boss button (auto-boss now off by default), region map with a banner per land and
