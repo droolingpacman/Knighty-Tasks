@@ -117,20 +117,20 @@ reached, over 3 seeds:
 
 | Rank | Day | Rank | Day |
 |---|---|---|---|
-| Squire, Man-at-Arms | 1 | Paladin | 78–84 |
-| Sergeant | 2–3 | Champion | 93–125 |
-| Knight | 6–10 | Warlord | 108–137 |
-| Knight-Errant | 16–17 | Lord Commander | 130–165 |
-| Banneret | 28–30 | Ashen Knight | 190–240 |
-| Templar | 36–43 | Grave Knight | 215–263 |
-| Warden | 52–62 | Abyssal Knight | 304–316 |
-| | | Voidbound | 344–355 |
+| Squire, Man-at-Arms | 1 | Paladin | 71–76 |
+| Sergeant | 2–3 | Champion | 90–96 |
+| Knight | 5–12 | Warlord | 110–126 |
+| Knight-Errant | 14–24 | Lord Commander | 122–176 |
+| Banneret | 21–36 | Ashen Knight | 185–188 |
+| Templar | 33–38 | Grave Knight | 214–241 |
+| Warden | 47–52 | Abyssal Knight | 298–310 |
+| | | Voidbound | 364 (2 of 3 seeds) |
 
-The weapon reaches a new gear grade along the way too: Moonsteel ~day 14–17, Ashen ~30–32, Abyssal ~85–88,
-Hallowed ~164–172 (one seed pulled it on day 87 and skipped Abyssal), Eclipsed ~278–285, Primordial
-~344–354 (see [GEAR_AND_CUSTOMIZATION.md](GEAR_AND_CUSTOMIZATION.md)).
+The weapon reaches a new gear grade along the way too: Moonsteel ~day 13–17, Ashen ~20–32, Abyssal ~85–91,
+Hallowed ~165–175, Eclipsed ~280–288, Primordial ~347–356 (see
+[GEAR_AND_CUSTOMIZATION.md](GEAR_AND_CUSTOMIZATION.md)).
 
-Legend is past the first year on purpose: a long tail for dedicated players.
+Legend (and, on some seeds, Voidbound) is past the first year on purpose: a long tail for dedicated players.
 
 Run it yourself (takes ~30 s):
 ```

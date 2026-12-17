@@ -97,8 +97,8 @@ The genre has three progression tracks (level, stage, rank); the game has the la
   feels earned rather than gated. Place it with the year sim. The sim's dry spells to fix: on some seeds
   nothing new (rank, grade or land) comes for 10 weeks between Lord Commander and Ashen Knight, or between
   Grave Knight and Abyssal Knight.
-- **Waves and spawn timing**: `Combat` spawns one enemy every `SPAWN_GAP` (2.5 s) and `seconds_per_kill`
-  assumes it; a wave should keep that budget per wave so gold per hour holds.
+- **Waves and spawn timing**: `Combat` already sends packs of 2–3 (`PACK`), timed at `SPAWN_GAP` (2.5 s)
+  per enemy, which `seconds_per_kill` assumes; bigger waves should keep that budget so gold per hour holds.
 - **Done when** the battle view spawns waves, tests cover wave size and boss multiples, and the year sim
   keeps the ranks on their days.
 
@@ -189,12 +189,12 @@ A short end-of-day reflection, once per day, from 5 PM until midnight.
 - None known.
 
 ## Recently done
-- Battle flow: an enemy charges in from the edge every 2.5 s, the knight runs straight through those one
-  blow kills and stops only for tougher ones, and bosses and the Trial rival stride in while he waits. Each
-  swing winds up and its damage lands on the slash frame, and a started swing always plays out (this fixed
-  the cut-short attack). Kills burst into red bits and drop a coin that flies to a "+gold" tally; damage
-  numbers only show for blows that don't kill. Enemy gold went up to keep gold per hour, so the year sim
-  keeps its pace.
+- Battle flow: enemies walk in from the edge in packs of 2–3 (one every 2.5 s on average). The knight runs
+  straight through those one blow kills and stops only for tougher ones; bosses and the Trial rival stride in
+  while he waits. Each swing winds up and its damage lands on the slash frame, and a started swing always
+  plays out (this fixed the cut-short attack). Kills burst into red bits and drop a coin that flies to a
+  "+gold" tally; damage numbers only show for blows that don't kill. Enemy gold went up to keep gold per
+  hour, so the year sim keeps its pace.
 - Characters drawn by PixelLab: a chibi hero (idle, run, a slash attack with a big arc), ghoul and wraith,
   made by `tools/art/pixellab.py` from text and turned into sheets by `characters.py`. The hero still
   recolors with the Look options and gear grades (by material). Chosen over rendering free 3D models in
