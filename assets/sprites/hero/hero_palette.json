@@ -256,10 +256,10 @@
  "refs": {
   "armor": "#879fb1",
   "blade": "#6ed6e8",
-  "coat": "#262a4a",
-  "eyes": "#5eaade",
+  "coat": "#252a4a",
+  "eyes": "#5eabde",
   "hair": "#313457",
-  "scarf": "#931731",
-  "skin": "#eda086"
+  "scarf": "#941731",
+  "skin": "#eca085"
  }
 }

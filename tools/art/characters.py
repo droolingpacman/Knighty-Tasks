@@ -30,7 +30,7 @@ MAX_SLOTS = 63  # Slot 0 stays empty (transparent).
 # Frames used from each PixelLab animation (frame 0 is the start pose PixelLab keeps), and the column of
 # the body's center in the game frame (BattleView HERO_ANCHOR / ENEMY_ANCHOR).
 HERO = {
-	"rows": [("idle", [0, 1, 2, 3]), ("run", [1, 2, 3, 4, 5, 6, 7, 8]), ("attack", [3, 4, 5, 6, 7, 8])],
+	"rows": [("idle", [0, 1, 2, 3]), ("run", [1, 2, 3, 4, 5, 6, 7, 8]), ("attack", [4, 6, 7, 8, 8])],
 	"anchor": 28,
 	"cols": 9,
 }

@@ -3,9 +3,11 @@
 Run from the project root:
     python3 tools/art/fx.py [--preview out.png]
 
-Writes assets/sprites/fx/{slash,burst,aura}.png: one row of 48x48 frames
-each. They are drawn in white and greys so the game can tint them to the
-skill's grade color with `modulate`.
+Writes assets/sprites/fx/{slash,burst,aura,death,spark}.png: one row of 48x48 frames
+each. Slash, burst and aura are drawn in white and greys so the game can tint
+them to the skill's grade color with `modulate`; death (an enemy bursting into
+red bits and spark streaks) is in full color. Spark is the small flash of a
+blow that doesn't kill.
 """
 
 import math
@@ -85,7 +87,60 @@ def aura_frame(i, n=4):
     return cv.image()
 
 
-SHEETS = {"slash": (slash_frame, 5), "burst": (burst_frame, 5), "aura": (aura_frame, 4)}
+DEATH_PAL = {"R": "#ff4a3a", "r": "#c0261c", "d": "#6e1410", "Y": "#fff2b0", "y": "#ffc04a"}
+# Bits thrown out when an enemy dies: (angle in degrees, speed, size, color). Fixed, so the sheet is stable.
+BITS = [(-150, 15, 2, "R"), (-120, 19, 1, "r"), (-100, 13, 2, "R"), (-75, 20, 1, "R"), (-55, 16, 2, "r"),
+    (-30, 18, 1, "R"), (-10, 14, 2, "d"), (15, 17, 1, "r"), (165, 18, 1, "R"), (-165, 12, 2, "d"),
+    (-135, 22, 1, "R"), (-88, 23, 1, "r"), (-42, 21, 2, "R"), (190, 14, 1, "r"), (-5, 11, 1, "R"),
+    (-112, 9, 2, "r")]
+STREAKS = [-160, -115, -70, -25, 20, 160]
+
+
+def death_frame(i, n=6):
+    """An enemy bursting: a flash, spark streaks shooting out, then red bits that arc and fall."""
+    cv = Canvas(SIZE, SIZE, {**PAL, **DEATH_PAL})
+    cx, cy = 24, 26
+    t = (i + 1) / n
+    if i == 0:                           # the flash
+        cv.circle(cx, cy, 6, "Y")
+        cv.circle(cx, cy, 3, "W")
+    if i < 3:                            # spark streaks: long and fast, gone by frame 3
+        for k, a in enumerate(STREAKS):
+            r0, r1 = 4 + 9 * i, 10 + 11 * i + 2 * (k % 2)
+            c = "W" if i == 0 else ("Y" if i == 1 else "y")
+            cv.line((cx + math.cos(math.radians(a)) * r0, cy + math.sin(math.radians(a)) * r0),
+                (cx + math.cos(math.radians(a)) * r1, cy + math.sin(math.radians(a)) * r1), c)
+    for a, speed, size, c in BITS:       # bits fly out and fall under gravity
+        x = cx + math.cos(math.radians(a)) * speed * t * 1.2
+        y = cy + math.sin(math.radians(a)) * speed * t * 1.2 + 22 * t * t
+        if i >= n - 2 and (int(a) + i) % 3 == 0:
+            continue                     # some fade early
+        key = "d" if i == n - 1 else c
+        cv.rect(int(x), int(y), int(x) + size, int(y) + size, key)  # 2-3 px chunks
+    return cv.image()
+
+
+def spark_frame(i, n=3):
+    """A four-point star where a blow lands: bright, then thin, then a few specks."""
+    cv = Canvas(SIZE, SIZE, PAL)
+    c = 24
+    arm = [7, 10, 0][i]
+    if i < 2:
+        for dx, dy in ((1, 0), (0, 1)):
+            cv.line((c - dx * arm, c - dy * arm), (c + dx * arm, c + dy * arm), "W" if i == 0 else "w")
+        d = arm // 2
+        cv.line((c - d, c - d), (c + d, c + d), "w" if i == 0 else "g")
+        cv.line((c - d, c + d), (c + d, c - d), "w" if i == 0 else "g")
+        if i == 0:
+            cv.rect(c - 1, c - 1, c + 1, c + 1, "W")
+    else:
+        for x, y in ((c - 9, c - 2), (c + 8, c + 3), (c + 2, c - 9), (c - 3, c + 8)):
+            cv.set(x, y, "g")
+    return cv.image()
+
+
+SHEETS = {"slash": (slash_frame, 5), "burst": (burst_frame, 5), "aura": (aura_frame, 4), "death": (death_frame, 6),
+          "spark": (spark_frame, 3)}
 
 
 def main():
