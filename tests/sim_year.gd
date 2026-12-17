@@ -90,6 +90,7 @@ func _play_minute(day: int) -> void:
 
 func _boss() -> void:
 	var c := Combat.new(Stats.compute(s))
+	c.request_boss() # the player taps Challenge boss as soon as the kills are done
 	for i in 500:
 		for e in c.step(0.1, s, rng):
 			if e["type"] == "stage_clear":

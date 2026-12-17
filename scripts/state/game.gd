@@ -82,6 +82,15 @@ func gear_changed() -> void:
 	look_changed.emit()
 
 
+## Moves the knight to a stage already reached (the region map). Returns whether it moved.
+func go_to_stage(stage: int) -> bool:
+	if not combat.go_to_stage(state, stage):
+		return false
+	changed.emit()
+	save_game()
+	return true
+
+
 func save_game() -> void:
 	state.last_seen = int(Time.get_unix_time_from_system())
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)

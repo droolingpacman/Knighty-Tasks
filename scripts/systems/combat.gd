@@ -29,7 +29,6 @@ var running := true ## True while the hero is running (no enemy in range).
 var distance := 0.0 ## Total distance run, for scrolling the background.
 var boss_active := false
 var boss_timer := 0.0
-var farming := false ## True after a failed boss when auto-boss is off.
 var dead_timer := 0.0 ## > 0 while the hero is down.
 var trial_active := false ## Promotion trial duel in progress.
 var trial_timer := 0.0
@@ -71,9 +70,33 @@ func _cooldown(id: String) -> float:
 	return SkillDB.info(id)["cooldown"] * (1.0 - stats.get("cdr", 0.0))
 
 
-## Player tapped "Challenge boss" while farming.
+## Player tapped "Challenge boss": the boss comes once the stage's kills are done.
 func request_boss() -> void:
 	_boss_requested = true
+
+
+## True when the stage's kills are done and the boss waits for the player's
+## tap (with auto-boss on, it comes by itself).
+func can_challenge(state: PlayerState) -> bool:
+	return state.kills >= Balance.KILLS_PER_STAGE and not boss_active and not trial_active \
+		and not _boss_requested and not state.settings.get("auto_boss", false)
+
+
+## Moves the knight to any stage reached so far (cleared stages and the next
+## one). Starts the stage afresh; a boss fight in progress is dropped. Refused
+## during a promotion trial. Returns whether the knight moved.
+func go_to_stage(state: PlayerState, stage: int) -> bool:
+	if trial_active or stage < 0 or stage > state.best_stage:
+		return false
+	if stage == state.stage:
+		return true
+	state.stage = stage
+	state.kills = 0
+	enemies.clear()
+	boss_active = false
+	boss_timer = 0.0
+	_boss_requested = false
+	return true
 
 
 ## Player tapped "Begin trial": the next spawn is the rival knight.
@@ -130,12 +153,12 @@ func _spawn(state: PlayerState, rng: RandomNumberGenerator, events: Array[Dictio
 		return
 	_trial_requested = false
 	var needed := Balance.KILLS_PER_STAGE - state.kills
-	var ready_for_boss := not farming and needed <= 0
-	if ready_for_boss or (farming and _boss_requested):
-		if enemies.is_empty():
+	if needed <= 0 and (_boss_requested or state.settings.get("auto_boss", false)):
+		if enemies.is_empty(): # let the last enemies fall first
 			_spawn_boss(state, events)
 		return
-	if enemies.size() >= MAX_ALIVE or (not farming and enemies.size() >= needed):
+	# Until the kills are done, spawn just enough of them; after that keep farming.
+	if enemies.size() >= MAX_ALIVE or (needed > 0 and enemies.size() >= needed):
 		return
 	if not enemies.is_empty() and enemies[-1]["x"] > SPAWN_X - SPACING:
 		return
@@ -152,7 +175,6 @@ func _spawn_boss(state: PlayerState, events: Array[Dictionary]) -> void:
 	boss_active = true
 	boss_timer = Balance.BOSS_TIME
 	_boss_requested = false
-	farming = false
 	events.append({"type": "boss_spawned", "enemy": boss["id"]})
 
 
@@ -294,7 +316,7 @@ func _kill(enemy: Dictionary, state: PlayerState, events: Array[Dictionary]) -> 
 		state.best_stage = maxi(state.best_stage, state.stage)
 		state.kills = 0
 		events.append({"type": "stage_clear", "stage": state.stage, "reward": reward})
-	elif not farming:
+	else:
 		state.kills = mini(state.kills + 1, Balance.KILLS_PER_STAGE)
 
 
@@ -322,10 +344,9 @@ func _enemy_attacks(dt: float, enemy: Dictionary, state: PlayerState, events: Ar
 func _fail_boss(state: PlayerState, events: Array[Dictionary], reason: String) -> void:
 	boss_active = false
 	enemies = enemies.filter(func(e): return not e["boss"])
-	if state.settings.get("auto_boss", true):
+	if state.settings.get("auto_boss", false):
 		state.kills = 0 # earn another attempt
-	else:
-		farming = true
+	# Otherwise the kills stay done: keep farming and challenge again when ready.
 	events.append({"type": "boss_failed", "reason": reason})
 
 

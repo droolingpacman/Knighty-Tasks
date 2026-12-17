@@ -15,6 +15,10 @@ extends SceneTree
 ##   editor        open the task editor
 ##   trial         start a promotion trial
 ##   stage=N       jump to stage index N (picks the biome)
+##   best=N        deepest stage reached (default: the stage= value)
+##   map           open the region map
+##   boss          tap Challenge boss (with kills=10, the boss comes at once)
+##   kills=N       kills done on the current stage (10: the Challenge boss button shows)
 ##   outfit=ID     wear an outfit
 ##   sub=N         sub-page of the tab (Hero: 0 Growth, 1 Promotion, 2 Look)
 ##   burst=N       N shots, 6 frames apart (out_00.png, out_01.png, ...)
@@ -95,6 +99,8 @@ func _process(_d) -> bool:
 		if frames == 3 and a.begins_with("outfit="):
 			root.get_node("Game").state.appearance["outfit"] = a.substr(7)
 			root.get_node("Game").look_changed.emit()
+	if frames == 5 and OS.get_cmdline_user_args().has("boss"):
+		root.get_node("Game").combat.request_boss()
 	if frames == 5 and OS.get_cmdline_user_args().has("trial"):
 		root.get_node("Game").combat.request_trial()
 	if frames == 4 and OS.get_cmdline_user_args().has("editor"):
@@ -113,6 +119,14 @@ func _process(_d) -> bool:
 				var g = root.get_node("Game")
 				g.state.stage = int(a.substr(6))
 				g.state.best_stage = maxi(g.state.best_stage, g.state.stage)
+	if frames == 2:
+		for a in OS.get_cmdline_user_args():
+			if a.begins_with("best="):
+				root.get_node("Game").state.best_stage = int(a.substr(5))
+			if a.begins_with("kills="):
+				root.get_node("Game").state.kills = int(a.substr(6))
+	if frames == 4 and OS.get_cmdline_user_args().has("map"):
+		load("res://scripts/ui/region_map.gd").open(root.find_children("*", "BattleView", true, false)[0])
 	if frames == 8 and OS.get_cmdline_user_args().has("settings_end"):
 		for sc in root.find_children("*", "ScrollContainer", true, false):
 			sc.scroll_vertical = 99999

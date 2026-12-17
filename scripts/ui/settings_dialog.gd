@@ -43,7 +43,7 @@ func _setup() -> void:
 
 	box.add_child(UITheme.title("Battle", 30))
 	box.add_child(_toggle("Auto-equip better gear", "auto_equip"))
-	box.add_child(_toggle("Retry bosses automatically", "auto_boss"))
+	box.add_child(_toggle("Challenge bosses automatically", "auto_boss"))
 
 	box.add_child(UITheme.title("Reminders", 30))
 	box.add_child(_toggle("Evening check-in", "remind_evening"))

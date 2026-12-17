@@ -39,3 +39,38 @@ func test_every_biome_has_tint_and_motes() -> void:
 		var m: Dictionary = b["motes"]
 		for key in ["color", "count", "drift", "wobble", "flicker"]:
 			assert_true(m.has(key), "%s motes.%s" % [b["id"], key])
+
+
+func test_every_chapter_of_a_land_has_an_area() -> void:
+	for i in Biomes.LIST.size():
+		var b: Dictionary = Biomes.LIST[i]
+		assert_true(b["areas"].size() >= 1, b["id"])
+		if i + 1 < Biomes.LIST.size():
+			var chapters: int = Biomes.LIST[i + 1]["from"] - b["from"]
+			assert_eq(b["areas"].size(), chapters, "%s: one area per chapter" % b["id"])
+
+
+func test_place_names() -> void:
+	var per := Balance.STAGES_PER_CHAPTER
+	assert_eq(Biomes.place_name(0), Biomes.LIST[0]["areas"][0] + " I")
+	assert_eq(Biomes.place_name(per - 1), Biomes.LIST[0]["areas"][0] + " X")
+	assert_eq(Biomes.place_name(per + 2), Biomes.LIST[0]["areas"][1] + " III")
+	var last: Dictionary = Biomes.LIST[-1]
+	assert_eq(Biomes.area_name(900 * per), last["areas"][-1], "(the last land repeats its last area)")
+
+
+func test_roman() -> void:
+	var want := ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XIV", "XX"]
+	var got := []
+	for n in [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 14, 20]:
+		got.append(Biomes.roman(n))
+	assert_eq(got, want)
+
+
+func test_land_ranges() -> void:
+	assert_eq(Biomes.first_stage(0), 0)
+	for i in Biomes.LIST.size() - 1:
+		assert_eq(Biomes.end_stage(i), Biomes.first_stage(i + 1))
+		assert_eq(Biomes.index_for_stage(Biomes.first_stage(i)), i)
+		assert_eq(Biomes.index_for_stage(Biomes.end_stage(i) - 1), i)
+	assert_eq(Biomes.end_stage(Biomes.LIST.size() - 1), -1)

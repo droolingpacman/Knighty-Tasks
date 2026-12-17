@@ -171,3 +171,26 @@ func test_settings_dialog_changes_reminders() -> void:
 	hour.item_selected.emit(hour.selected)
 	assert_eq(s.settings["remind_hour"], 22)
 	_teardown()
+
+
+func test_region_map_moves_the_knight() -> void:
+	var s := _setup() # best stage 80: lands up to the Bone Wastes are open
+	s.stage = 80
+	var host := _panel("res://scripts/ui/sub_tabs.gd")
+	var d: AcceptDialog = load("res://scripts/ui/region_map.gd").open(host)
+	var banners := d.find_children("*", "LandBanner", true, false)
+	assert_eq(banners.size(), Biomes.LIST.size(), "(a banner per land)")
+	var locked := banners.filter(func(b): return b.locked).map(func(b): return b.land)
+	var open := banners.filter(func(b): return not b.locked).map(func(b): return b.land)
+	assert_true(locked.has(Biomes.LIST.size() - 1), "(the last land is still locked)")
+	assert_true(open.has(0) and open.has(Biomes.index_for_stage(80)))
+	# The current land's stages are shown; the first land's open on a tap.
+	assert_eq(_buttons(d, "● " + Biomes.zone(80)).size(), 1, "(current stage marked)")
+	banners[0].pressed.emit()
+	var third := _buttons(d, "✔ III")
+	assert_true(third.size() >= 1, "(cleared stages of the first land)")
+	third[0].pressed.emit()
+	assert_eq(s.stage, 2, "(moved to 1-3)")
+	assert_eq(s.best_stage, 80)
+	assert_true(d.is_queued_for_deletion(), "(the map closes)")
+	_teardown()
