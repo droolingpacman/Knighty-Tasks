@@ -52,6 +52,8 @@ as a new APK (raise `base` in `build.json`).
 (None known.)
 
 ## Recently done
+- Development workflow: a short CLAUDE.md, WORKFLOW.md, chat shortcuts, review and balance helpers,
+  screenshot tooling in `tools/dev`.
 - In-app updates with Stable/Test channels; game-pack updates without reinstalling, with rollback.
 - Medieval menu kit, readable fonts, 8 lands with ambient particles and tinted enemies.
 - Sound and music; daily reminders; streak outfits.
