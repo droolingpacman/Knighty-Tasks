@@ -132,9 +132,7 @@ as a new APK (raise `base` in `build.json`).
 (Unsorted. Add freely; they get sorted into the list above from time to time.)
 
 ## Bugs
-- The year table in SKILLS_AND_PROMOTIONS is out of date: seed 1 now reaches Ashen Knight on day 215
-  (table: 179–190), Grave Knight 260 (218–234) and Abyssal Knight 293 (303–309). It predates the stage bar
-  work (same results before it). Re-run `/sim-year` on 3 seeds and update the table, or re-tune.
+(None known.)
 
 ## Recently done
 - Stage bar, Challenge Boss button (auto-boss now off by default), region map with a banner per land and

@@ -121,15 +121,16 @@ reached, over 3 seeds:
 | Sergeant | 2–3 | Champion | 89–105 |
 | Knight | 6–8 | Warlord | 102–129 |
 | Knight-Errant | 13–21 | Lord Commander | 115–155 |
-| Banneret | 26–30 | Ashen Knight | 179–190 |
-| Templar | 33–42 | Grave Knight | 218–234 |
-| Warden | 55–74 | Abyssal Knight | 303–309 |
-| | | Voidbound | 350–354 (2 of 3 seeds) |
+| Banneret | 26–30 | Ashen Knight | 179–215 |
+| Templar | 33–42 | Grave Knight | 216–260 |
+| Warden | 55–74 | Abyssal Knight | 293–314 |
+| | | Voidbound | 354–364 (2 of 3 seeds) |
 
-The weapon reaches a new gear grade along the way too: Moonsteel ~day 11–17, Ashen ~18–29, Abyssal ~75–90,
-Hallowed ~165, Eclipsed ~285, Primordial ~345 (see [GEAR_AND_CUSTOMIZATION.md](GEAR_AND_CUSTOMIZATION.md)).
+The weapon reaches a new gear grade along the way too: Moonsteel ~day 11–17, Ashen ~26–29, Abyssal ~74–89,
+Hallowed ~165, Eclipsed ~285 (one seed pulled it on day 166), Primordial ~347–354 (see
+[GEAR_AND_CUSTOMIZATION.md](GEAR_AND_CUSTOMIZATION.md)).
 
-Legend (and, on most seeds, Voidbound) is past the first year on purpose: a long tail for dedicated players.
+Legend (and, on some seeds, Voidbound) is past the first year on purpose: a long tail for dedicated players.
 
 Run it yourself (takes ~30 s):
 ```

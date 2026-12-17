@@ -46,11 +46,11 @@ Nine grades, each with four tiers (★1 → ★4), for **36 ranks per slot**:
 | Iron | green | Iron Arming Sword | day 1 |
 | Steel | blue | Steel Longsword | days 2–4 |
 | Moonsteel | purple | Moonsteel Katana | days 11–17 |
-| Ashen | orange | Ashen Runeblade | days 18–29 |
-| Abyssal | crimson | Abyssal Voidglass Edge | days 75–90 |
-| Hallowed | pale gold | Hallowed Greatsword | days 165–175 |
-| Eclipsed | teal | Eclipsed Reaver | days 282–289 |
-| Primordial | magenta | Primordial Worldcleaver | days 343–350 |
+| Ashen | orange | Ashen Runeblade | days 26–29 |
+| Abyssal | crimson | Abyssal Voidglass Edge | days 74–89 |
+| Hallowed | pale gold | Hallowed Greatsword | days 164–165 |
+| Eclipsed | teal | Eclipsed Reaver | day 285 (one seed: 166) |
+| Primordial | magenta | Primordial Worldcleaver | days 347–354 |
 
 \* From `tests/sim_year.gd`: a simulated year of steady task logging, seeds 1–3, counting drops and merges.
 
@@ -137,7 +137,7 @@ Vitality training (Hearts) is +5% HP per level (Regen follows HP %).
 
 ### Pacing: a ~1 year slow burn
 `tests/sim_year.gd` simulates a year of play with typical task rewards. The ranks spread over the whole
-year, with Voidbound and Legend beyond it. Details and results are in
+year, with Voidbound at its very end and Legend beyond it. Details and results are in
 [SKILLS_AND_PROMOTIONS.md](SKILLS_AND_PROMOTIONS.md#4-the-1-year-pace).
 - **Offline earnings:** when you return you get the gold you'd have earned on your current stage while you
   were away (up to 8 hours, 12 with the Warden and Champion ranks).
