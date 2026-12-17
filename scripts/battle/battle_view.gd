@@ -186,8 +186,8 @@ func _sync_enemies() -> void:
 			_enemy_sprites.erase(id)
 
 
-## The Trial rival is a mirrored knight drawn with the hero's own layers,
-## in dark colors, wearing gear that gets better with each rank.
+## The Trial rival is a mirrored knight drawn from the hero's own sheet,
+## recolored dark, wearing gear that gets better with each rank.
 func _sync_rival(e: Dictionary) -> void:
 	var id: int = e["id"]
 	var rival: HeroSprite = _enemy_sprites.get(id)
