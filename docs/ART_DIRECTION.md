@@ -119,7 +119,7 @@ copies toward the next level or merge (gold once only fusing is left), and the n
 tile opens its details in a pop-up (`DetailDialog`): the framed icon and name, what it does, a copies bar,
 and its actions (Equip, Level up or Enhance, Merge, Awaken, Fuse). The game behind it dims, and tapping
 outside the pop-up closes it. The Gear grid has no names at all: one row of four large tiles per grade with
-a line between grades, running only up to the next item to unlock, which has a gold frame.
+a line between grades, locked items as dark silhouettes.
 
 **Red dots** mark where something can be done: a ready chest, affordable training, an open promotion trial, a
 gear merge or upgrade, a skill to level, fuse or slot, a Technique to buy, or enough for an x30 summon. They

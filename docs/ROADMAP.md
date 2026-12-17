@@ -48,6 +48,9 @@ as a new APK (raise `base` in `build.json`).
 ## Ideas
 (Unsorted. Add freely; they get sorted into the list above from time to time.)
 - A red dot on the Journal button when a task from the journal hasn't been logged in a while.
+- Artifact weapons: a "final" item per slot above the top tier, with further upgrades than the tiers below
+  and its own levelling system (not copies and merges). Shown as a single gold-framed tile under the grade
+  rows. Needs design choices first: how it's unlocked, what it levels with, and what it adds.
 - Collection tile for the summon results (show what was pulled as a grid of tiles, newest first).
 
 ## Bugs
@@ -63,7 +66,7 @@ as a new APK (raise `base` in `build.json`).
   hold to repeat on upgrade buttons, an expand button that gives the menu the battle's space, and pixel
   icons for the symbols the body font lacked.
 - Skill and gear details open in a pop-up when a tile is tapped, leaving the pages to the collection.
-- A simpler Gear page: large tiles, four to a grade row, no names, shown up to the next item to unlock.
+- A simpler Gear page: large tiles, four to a grade row, no names (they're in the pop-up).
 - Lists scroll by dragging anywhere on them (before, only the gaps between buttons and tiles worked).
 - Development workflow: a short CLAUDE.md, WORKFLOW.md, chat shortcuts, review and balance helpers,
   screenshot tooling in `tools/dev`.
