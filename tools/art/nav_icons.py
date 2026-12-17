@@ -11,6 +11,9 @@ Writes to assets/sprites/icons/nav/:
     summon.png    a gold-bound chest           (Summon tab)
     journal.png   a leather book with a clasp  (top bar: Journal)
     settings.png  an iron cog                  (top bar: Settings)
+    stat_*.png    Hero growth rows: atk (sword), hp (heart), regen (green cross),
+                  crit_rate (bullseye), crit_dmg (starburst), atk_speed (chevrons),
+                  power and vitality (the sword and heart with a cyan training arrow)
 
 16x16 so that shown at 3x they share the menus' pixel size (tools/art/ui.py SCALE).
 """
@@ -135,8 +138,112 @@ def settings():
     return cv.image()
 
 
+def stat_atk():
+    cv = Canvas(SIZE, SIZE, PALETTE)
+    cv.line((12, 2), (5, 9), "S", 2)         # blade, tip top-right
+    cv.line((13, 2), (6, 9), "s")
+    cv.line((3, 8), (8, 13), "y", 2)         # cross guard
+    cv.line((4, 11), (2, 13), "w", 2)        # grip
+    cv.set(1, 14, "Y")                       # pommel
+    cv.outline()
+    return cv.image()
+
+
+def _heart(cv, key="r", hi="R"):
+    for y in range(SIZE):
+        for x in range(SIZE):
+            u, v = (x + 0.5 - 8) / 6.2, -(y + 0.5 - 8.5) / 6.2
+            if (u * u + v * v - 1) ** 3 - u * u * v ** 3 <= 0:
+                cv.set(x, y, key)
+    cv.rect(4, 4, 5, 5, hi)
+
+
+def stat_hp():
+    cv = Canvas(SIZE, SIZE, PALETTE)
+    _heart(cv)
+    cv.outline()
+    return cv.image()
+
+
+def stat_regen():
+    cv = Canvas(SIZE, SIZE, PALETTE)
+    cv.rect(6, 2, 9, 13, "g")                # green cross
+    cv.rect(2, 6, 13, 9, "g")
+    cv.rect(6, 2, 6, 13, "P"); cv.rect(2, 6, 13, 6, "P")
+    cv.rect(9, 7, 9, 13, "G"); cv.rect(7, 9, 13, 9, "G")
+    cv.outline()
+    return cv.image()
+
+
+def stat_crit_rate():
+    cv = Canvas(SIZE, SIZE, PALETTE)
+    cv.circle(7.5, 7.5, 6.5, "r")            # bullseye
+    cv.circle(7.5, 7.5, 4.6, "P")
+    cv.circle(7.5, 7.5, 2.8, "r")
+    cv.rect(7, 7, 8, 8, "P")
+    cv.outline()
+    return cv.image()
+
+
+def stat_crit_dmg():
+    cv = Canvas(SIZE, SIZE, PALETTE)
+    pts = []
+    for n in range(16):                      # jagged starburst
+        a = n * math.pi / 8
+        r = 7 if n % 2 == 0 else 3.6
+        pts.append((7.5 + r * math.cos(a), 7.5 + r * math.sin(a)))
+    cv.polygon(pts, "y")
+    cv.circle(7.5, 7.5, 3, "R")
+    cv.circle(7, 7, 1.4, "P")
+    cv.outline()
+    return cv.image()
+
+
+def stat_atk_speed():
+    cv = Canvas(SIZE, SIZE, PALETTE)
+    for x0, k in ((1, "d"), (5, "s"), (9, "S")):  # three chevrons, faster toward the front
+        cv.line((x0, 3), (x0 + 4, 7), k, 2)
+        cv.line((x0 + 4, 8), (x0, 12), k, 2)
+    cv.outline()
+    return cv.image()
+
+
+def _train_arrow(cv):
+    cv.set(12, 1, "K")                       # cyan up-arrow in the corner
+    cv.rect(11, 2, 13, 2, "k")
+    cv.rect(10, 3, 14, 3, "k")
+    cv.rect(11, 4, 13, 7, "k")
+    cv.rect(12, 2, 12, 7, "K")
+
+
+def stat_power():
+    cv = Canvas(SIZE, SIZE, PALETTE)
+    cv.line((9, 5), (4, 10), "S", 2)
+    cv.line((2, 9), (6, 13), "y", 2)
+    cv.line((3, 12), (1, 14), "w", 2)
+    _train_arrow(cv)
+    cv.outline()
+    return cv.image()
+
+
+def stat_vitality():
+    cv = Canvas(SIZE, SIZE, PALETTE)
+    for y in range(SIZE):
+        for x in range(SIZE):
+            u, v = (x + 0.5 - 6.5) / 5.4, -(y + 0.5 - 10) / 5.4
+            if (u * u + v * v - 1) ** 3 - u * u * v ** 3 <= 0:
+                cv.set(x, y, "r")
+    cv.rect(3, 6, 4, 7, "R")
+    _train_arrow(cv)
+    cv.outline()
+    return cv.image()
+
+
 ICONS = {"today": today, "hero": hero, "gear": gear, "skills": skills, "summon": summon,
-         "journal": journal, "settings": settings}
+         "journal": journal, "settings": settings,
+         "stat_atk": stat_atk, "stat_hp": stat_hp, "stat_regen": stat_regen, "stat_crit_rate": stat_crit_rate,
+         "stat_crit_dmg": stat_crit_dmg, "stat_atk_speed": stat_atk_speed, "stat_power": stat_power,
+         "stat_vitality": stat_vitality}
 
 
 def main():
