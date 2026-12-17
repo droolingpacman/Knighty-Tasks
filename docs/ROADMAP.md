@@ -5,22 +5,11 @@ thoughts go under **Ideas**, problems under **Bugs**. The design behind each sys
 
 ## Next up
 
-### 1. Chibi enemies
-The hero is now chibi (about 22 px tall), but the ghoul and wraith are still the older, twice-as-tall style,
-so the hero looks small next to them.
-- Redraw both in `tools/art/enemies.py` at the hero's scale (see ART_DIRECTION): ghoul squat and hunched
-  with a big lumpy head, glowing red eyes, tusked underbite and a heavy rusted cleaver; wraith a round hood
-  with glowing eyes, ragged hem and bony hands on a tall scythe. Keep 64×64 frames, 4-frame walk/float.
-- Re-tune `BattleView` for small enemies: `ENEMY_LIFT`, the damage-number and skill-effect offsets in
-  `_enemy_head` / `_enemy_body`, and the spacing so waves pack closer (enemies may overlap).
-- Draw bosses at full size in the same pixel scale instead of `BOSS_SCALE` (5× vs 3×).
-- **Done when** a battle screenshot shows hero and enemies at one scale with 6 or more enemies on screen.
-
-### 2. Enemies and bosses per land
+### 1. Enemies and bosses per land
 Today every land uses the same two enemies (ghoul, wraith; `tools/art/enemies.py`), tinted to fit
 (`Biomes.LIST[i].tint`), and bosses are a scaled, reddened regular enemy.
-- Draw 2 regular enemies and 1 boss for each of the 8 lands, in the chibi style of item 1 (64×64 frames,
-  4-frame walk or float, facing left; bosses larger). Examples: Blightwood rot-stag and spore-hag; Mire drowned knight;
+- Draw 2 regular enemies and 1 boss for each of the 8 lands, in the same style (64×64 frames, 4-frame walk
+  or float, facing left; bosses larger). Examples: Blightwood rot-stag and spore-hag; Mire drowned knight;
   Frostfang frost wight; Bone Wastes ash ghoul and bone colossus; Emberhold cinder golem; Cathedral hollow
   priest; Abyss void stalker.
 - `Biomes.LIST` names each land's enemy kinds and boss; combat and the battle view use them.
@@ -28,7 +17,7 @@ Today every land uses the same two enemies (ghoul, wraith; `tools/art/enemies.py
 - **Done when** a screenshot of each land (`screenshots.sh one … stage=N`) shows its own enemies and boss,
   tests cover the new enemy data, and ART_DIRECTION lists them.
 
-### 3. More lands (8 → about 14)
+### 2. More lands (8 → about 14)
 The year sim reaches chapter ~28, so with 8 lands each one lasts a month or more late in the year. Aim for a
 new land every 2–3 weeks.
 - Add about 6 biomes in `tools/art/biomes.py` (same five layers; keep the contrast rule) with motes and tint,
@@ -39,7 +28,7 @@ new land every 2–3 weeks.
 - **Done when** each new land has a preview and an in-game screenshot, the year sim shows a new land about
   every 2–3 weeks, and the ART_DIRECTION biome table is updated.
 
-### 4. Companions
+### 3. Companions
 The last "depth" feature: a pet or squire that fights beside the knight and grows from logged tasks.
 - Needs design choices from the user first (what kind, what it does, how it levels, which resource).
 - **Done when** the design is in a doc, the companion shows in battle, and the year sim still paces to ~1 year.
@@ -50,20 +39,20 @@ and rank, a new system opening at most ranks, multipliers over small increments,
 (here, real tasks are the dailies). The later systems of the pass are under **Later**. Every item keeps the
 ranks on the days in the year sim: new multipliers mean re-tuning the enemy curve, not a faster year.
 
-### 5. Hero level and Squire's Orders
+### 4. Hero level and Squire's Orders
 The genre has three progression tracks (level, stage, rank); the game has the last two.
 - Hero level from EXP: kills (more per stage) plus a chunk for each task logged, by tier. Each level gives a
   point to spend on a small attribute panel (e.g. Might ATK %, Fortitude HP %, Fortune Gold/EXP %). Levels
-  gate Adventure (item 6).
+  gate Adventure (item 5).
 - Squire's Orders: a one-time chain of about 30 steps (buy ATK, summon a weapon, equip a skill, log tasks,
   win the Squire trial …) that introduces each system as it opens, pays Stars and Scrolls, and ends around
   Banneret.
 - Design choices for the user first: the level curve, what a level's point buys, and where the level shows
-  (top bar, Hero page). The evening check-in (item 14) boosts XP income.
+  (top bar, Hero page). The evening check-in (item 13) boosts XP income.
 - **Done when** both are saved and shown on the Hero tab, tests cover EXP, points and the chain, the year sim
   still paces the ranks, and DESIGN describes both.
 
-### 6. Adventure (daily dungeons)
+### 5. Adventure (daily dungeons)
 - An Adventure page opening around Sergeant, with dungeons gated by hero level: Ingot Mine (Ingots) first,
   then a Scroll Archive (Scrolls) and a Boss Rush (Stars). Each has floors that get harder; the deepest
   floor cleared sets the payout.
@@ -72,14 +61,14 @@ The genre has three progression tracks (level, stage, rank); the game has the la
 - **Done when** each dungeon is playable with a screenshot, keys and floors are saved and tested, and the
   year sim runs dungeons daily and still paces to ~1 year.
 
-### 7. Rally and deepest-stage rewards
+### 6. Rally and deepest-stage rewards
 - Logging a Big task starts a **Rally**: an hour of double gold and EXP (in place of the genre's ad boosts).
   Another Big task extends it rather than stacking.
 - Offline earnings come from the deepest stage cleared, not the current one, and a stage gold multiplier
   steps up every 10 stages, so pushing deeper pays even when you farm lower.
 - **Done when** both are in with tests and the year sim still paces to ~1 year.
 
-### 8. Stage road: waves, boss ramp and a breather
+### 7. Stage road: waves, boss ramp and a breather
 - **Wave sizes per stage**: from 1 enemy on the first stage up to 18 (first reached around the end of the
   first month), holding for a few stages then changing, and varying rather than only growing late on. Big
   waves come in packs that fit the battle pane. Area skills (Cleave, Ember Wave) pay off on big waves,
@@ -91,24 +80,24 @@ The genre has three progression tracks (level, stage, rank); the game has the la
 - **Done when** the battle view spawns waves, tests cover wave size and boss multiples, and the year sim
   keeps the ranks on their days.
 
-### 9. Stage rewards: per-wave gold, per-kill materials, gear drops
-- Gold (and EXP, item 5) is a fixed budget per wave, split among its enemies, so clear speed is what matters.
+### 8. Stage rewards: per-wave gold, per-kill materials, gear drops
+- Gold (and EXP, item 4) is a fixed budget per wave, split among its enemies, so clear speed is what matters.
 - Materials (Ingots now; more as systems arrive) roll per kill, so bigger waves pay more of them.
 - **Low-grade gear drops** from kills: a small chance, a fixed grade per stage that rises up to a ceiling
   (about Steel), weapons on most stages and accessories on every 5th. A trickle that never replaces Star
   summons, so tasks stay the fast lane.
-- The deepest-stage idle income and Stage Gold ladder are item 7.
+- The deepest-stage idle income and Stage Gold ladder are item 6.
 - **Done when** rewards follow the split, drops land in the bag with a toast, tests cover both, and the year
   sim still paces.
 
-### 10. Skill loadouts and the "what's holding you back" hint
+### 9. Skill loadouts and the "what's holding you back" hint
 - Two saved skill loadouts, Farming and Bosses. Boss fights and promotion trials switch to Bosses on their
   own.
 - The Promotion page names what's holding you back, in this order: a trial waiting, then the loadout, then
   the upgrade furthest behind (gear, training, Techniques), then farming.
 - **Done when** both are in with tests and a screenshot of the hint.
 
-### 11. Orders (the class ladder)
+### 10. Orders (the class ladder)
 The genre's first big goal: a second permanent ATK/HP multiplier on top of promotions.
 - Opens at Templar (days 33–42), starting the mid game. An Orders banner paid with **Stars** (shared with
   gear summons, so the player chooses), with summon levels and pity like the other banners.
@@ -118,16 +107,16 @@ The genre's first big goal: a second permanent ATK/HP multiplier on top of promo
 - **Done when** the design is in SKILLS_AND_PROMOTIONS, banner, merge and enhance work with tests, and the
   re-tuned year sim shows the ranks on the same days and Orders climbing all year.
 
-### 12. Smart Today list: the rest
+### 11. Smart Today list: the rest
 - Time-of-day sorting ("Let the dogs out" first in the morning), learned from when tasks get checked.
 - Export the journal to a file (today it's clipboard copy/restore).
 - **Done when** both are in, with tests.
 
-### 13. Home-screen widget
+### 12. Home-screen widget
 Check off tasks without opening the app. Needs native Android work in `native/android-notify`, so it ships
 as a new APK (raise `base` in `build.json`).
 
-### 14. Evening check-in
+### 13. Evening check-in
 A short end-of-day reflection, once per day, from 5 PM until midnight.
 - **Questions.** Five multiple-choice questions, one tap each. Mood today (e.g. great / good / okay / low /
   rough), plus four alike, for example: energy, sleep last night, stress, how productive the day felt.
@@ -143,12 +132,12 @@ A short end-of-day reflection, once per day, from 5 PM until midnight.
 - Maybe: the 8 PM evening reminder mentions the check-in when it's still open.
 - **Done when** the check-in can be done once a day after 5 PM, rewards and the boost apply (with tests for
   the time window, once-per-day rule and boost expiry), past answers open from the journal, the scroll icon
-  and dialog are checked in screenshots, and DESIGN describes it. Needs item 5 for the XP part.
+  and dialog are checked in screenshots, and DESIGN describes it. Needs item 4 for the XP part.
 
 ## Later
-- Progression pass, after items 5–11, roughly in the order they open:
+- Progression pass, after items 4–10, roughly in the order they open:
   - **Land relics** (from Templar–Warden): each land's boss drops blueprints for that land's relic, a passive
-    stat crafted and levelled without failure odds. Pairs with item 3.
+    stat crafted and levelled without failure odds. Pairs with item 2.
   - **Skill mastery** (from Warden): levels past Lv 30 for skills you use, fed by spare copies.
   - **Stat rows** (from Champion): pages of rolled stats, rerolled with a scarce currency; from Abyssal Knight
     they awaken, with a safe upgrade or a gamble.
@@ -176,8 +165,6 @@ A short end-of-day reflection, once per day, from 5 PM until midnight.
 (None known.)
 
 ## Recently done
-- Chibi hero: every hero layer, outfit and weapon redrawn about 22 px tall with a big head, eyes with a
-  colored iris and oversized blades, after the style of compact idle battlers.
 - Stage bar, Challenge Boss button (auto-boss now off by default), region map with a banner per land and
   free travel between reached stages, named areas and zones.
 - Fixed good updates being rolled back: a start only counted as working after 10 seconds of play, so a quick

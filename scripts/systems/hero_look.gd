@@ -29,7 +29,7 @@ const SKIN_TONES := [
 	["Deep", "#6a4028", "#45281a"],
 ]
 const EYE_COLORS := [
-	["Steel", "#6a8ab0"], ["Amber", "#e0a030"], ["Cyan", "#4fd1e0"],
+	["Steel", "#0b0c10"], ["Amber", "#e0a030"], ["Cyan", "#4fd1e0"],
 	["Crimson", "#e03a3a"], ["Violet", "#a070e0"],
 ]
 ## name, [base, highlight, shadow]

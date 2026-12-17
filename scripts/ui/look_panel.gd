@@ -4,7 +4,7 @@ extends HBoxContainer
 ## coat and scarf, plus outfits earned by logging tasks (see Outfits).
 ## Equipped weapon and armor grades show on the preview too.
 
-const PREVIEW_SCALE := 6
+const PREVIEW_SCALE := 4
 const POSES := ["idle", "run", "attack"]
 
 var _hero := HeroSprite.new()
@@ -30,7 +30,7 @@ func _ready() -> void:
 	stage.clip_contents = true
 	left.add_child(stage)
 	_hero.scale = Vector2(PREVIEW_SCALE, PREVIEW_SCALE)
-	_hero.position = Vector2(135 - 28 * PREVIEW_SCALE, 260 - 60 * PREVIEW_SCALE) # body centered, feet (row 59) near the bottom
+	_hero.position = Vector2(135 - 30 * PREVIEW_SCALE, 300 - HeroSprite.FRAME * PREVIEW_SCALE - 4)
 	stage.add_child(_hero)
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 6)

@@ -63,20 +63,20 @@ def burst_frame(i, n=5):
     return cv.image()
 
 
-SPARKS = [(11, 0.0), (16, 0.35), (22, 0.7), (28, 0.15), (35, 0.5), (13, 0.85), (32, 0.25), (25, 0.6)]
+SPARKS = [(6, 0.0), (14, 0.35), (22, 0.7), (30, 0.15), (38, 0.5), (11, 0.85), (34, 0.25), (26, 0.6)]
 
 
 def aura_frame(i, n=4):
     """A looping column of rising sparks and a ground ring, for buffs."""
     cv = Canvas(SIZE, SIZE, PAL)
-    for y in range(40, 46):              # ground ellipse, as wide as the chibi hero
-        for x in range(8, 40):
-            e = ((x + 0.5 - 24) / 15) ** 2 + ((y + 0.5 - 43) / 3) ** 2
+    for y in range(40, 46):              # ground ellipse
+        for x in range(2, 46):
+            e = ((x + 0.5 - 24) / 22) ** 2 + ((y + 0.5 - 43) / 3) ** 2
             if 0.55 <= e <= 1.0:
                 cv.set(x, y, "w" if y > 42 else "g")
     for x, phase in SPARKS:              # sparks rise and loop
         p = (phase + i / n) % 1.0
-        y = 42 - p * 28
+        y = 42 - p * 40
         key = "W" if p < 0.5 else ("w" if p < 0.8 else "g")
         cv.set(x, y, key)
         cv.set(x, y + 1, key)

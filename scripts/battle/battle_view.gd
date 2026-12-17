@@ -10,7 +10,6 @@ const GROUND_ROW := 137 ## Art row where the road starts (tools/art/world.py).
 const FRAME := 64
 const FEET_ROW := 59
 const HERO_ANCHOR := 28 ## Hero's body center column inside its frame.
-const HERO_HEAD_ROW := 39 ## Top of the chibi hero's head inside its frame (tools/art/hero.py HEAD_Y).
 const ENEMY_ANCHOR := 32
 const ENEMY_FPS := 6.0
 const ATTACK_ANIM_SECONDS := 6.0 / 14.0
@@ -309,8 +308,8 @@ func _play_fx(kind: String, at: Vector2, color: Color, flip := false) -> void:
 func _show_skill(id: String, targets: Array[Node2D]) -> void:
 	var info := SkillDB.info(id)
 	var color := SkillDB.grade_color(id)
-	_float_text(info["name"], Vector2(_hero_x() - 30, _ground_y() - 150), color.lightened(0.2), 26)
-	var hero_mid := Vector2(_hero_x(), _ground_y() - 10 * PIXEL_SCALE)
+	_float_text(info["name"], Vector2(_hero_x() - 30, _ground_y() - 210), color.lightened(0.2), 26)
+	var hero_mid := Vector2(_hero_x(), _ground_y() - 30 * PIXEL_SCALE)
 	match info["fx"]:
 		"slash", "burst":
 			if targets.is_empty():
@@ -355,7 +354,7 @@ func _on_events(events: Array) -> void:
 				Sound.play("hero_hit")
 				hero.flash(Color("ff3030"), 0.6)
 				create_tween().tween_method(func(v): hero.flash(Color("ff3030"), v), 0.6, 0.0, 0.25)
-				_float_text("-" + Stats.short(e["dmg"]), Vector2(_hero_x(), _ground_y() - 95), Color("ff6060"), 24)
+				_float_text("-" + Stats.short(e["dmg"]), Vector2(_hero_x(), _ground_y() - 150), Color("ff6060"), 24)
 			"hero_died":
 				Sound.play("hero_died")
 				_banner("Defeated...", Color("ff6060"))
@@ -370,7 +369,7 @@ func _on_events(events: Array) -> void:
 				_show_skill(e["id"], _skill_targets(events, i))
 			"heal":
 				Sound.play("heal")
-				_float_text("+" + Stats.short(e["amount"]), Vector2(_hero_x(), _ground_y() - 115), HEAL_COLOR, 28)
+				_float_text("+" + Stats.short(e["amount"]), Vector2(_hero_x(), _ground_y() - 170), HEAL_COLOR, 28)
 			"trial_spawned":
 				Sound.play("trial")
 				_banner("TRIAL: duel for %s" % Promotion.name_of(e["rank"]), UITheme.GOLD)
@@ -390,13 +389,11 @@ func _on_events(events: Array) -> void:
 
 func _enemy_head(sprite: Node2D) -> Vector2:
 	if sprite is HeroSprite:
-		return sprite.position + Vector2(-HERO_ANCHOR * PIXEL_SCALE, (HERO_HEAD_ROW - 2) * PIXEL_SCALE)
+		return sprite.position + Vector2(-HERO_ANCHOR * PIXEL_SCALE, 18 * PIXEL_SCALE)
 	return sprite.position + Vector2(ENEMY_ANCHOR * sprite.scale.x, 22 * sprite.scale.y)
 
 
 func _enemy_body(sprite: Node2D) -> Vector2:
-	if sprite is HeroSprite:
-		return _enemy_head(sprite) + Vector2(0, 12 * PIXEL_SCALE)
 	return _enemy_head(sprite) + Vector2(0, 22 * PIXEL_SCALE)
 
 
