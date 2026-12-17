@@ -20,3 +20,8 @@ func assert_true(condition: bool, message := "") -> void:
 func assert_false(condition: bool, message := "") -> void:
 	if condition:
 		failures.append("expected false %s" % message)
+
+
+func assert_near(actual: float, expected: float, tolerance: float, message := "") -> void:
+	if absf(actual - expected) > tolerance:
+		failures.append("expected %s (± %s) but got %s %s" % [str(expected), str(tolerance), str(actual), message])

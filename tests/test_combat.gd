@@ -171,3 +171,98 @@ func test_offline_gold_is_capped() -> void:
 	var hour := Combat.offline_gold(st, 0, 3600)
 	assert_true(hour > 0)
 	assert_eq(Combat.offline_gold(st, 0, 100 * 3600), Combat.offline_gold(st, 0, Balance.OFFLINE_CAP_HOURS * 3600))
+
+
+## A hero that kills any normal enemy in one hit.
+func _strong(s: PlayerState) -> Combat:
+	var st := Stats.compute(s)
+	st["atk"] = 1e9
+	return Combat.new(st)
+
+
+## Steps the simulation at 60 fps, returning [time, event] pairs.
+func _timeline(c: Combat, s: PlayerState, seconds: float, check := Callable()) -> Array:
+	var rng := _rng()
+	var out := []
+	var dt := 1.0 / 60.0
+	for i in int(seconds * 60):
+		for e in c.step(dt, s, rng):
+			out.append([(i + 1) * dt, e])
+		if check.is_valid():
+			check.call(c)
+	return out
+
+
+func _times(timeline: Array, type: String) -> Array:
+	return timeline.filter(func(p): return p[1]["type"] == type).map(func(p): return p[0])
+
+
+func test_swing_lands_after_its_windup() -> void:
+	var s := PlayerState.new()
+	var c := Combat.new(Stats.compute(s))
+	var tl := _timeline(c, s, 5)
+	var swings := tl.filter(func(p): return p[1]["type"] == "swing")
+	assert_true(swings.size() >= 2)
+	var first: Dictionary = swings[0][1]
+	assert_near(first["windup"], Combat.SWING_WINDUP, 0.001)
+	var hit: Array = tl.filter(func(p): return p[1]["type"] == "hit")[0]
+	assert_eq(hit[1]["enemy"], first["enemy"], "(the swing's target takes the hit)")
+	assert_near(hit[0] - swings[0][0], first["windup"], 1.0 / 60.0 + 0.001)
+
+
+func test_fast_attacks_shorten_the_windup() -> void:
+	var s := PlayerState.new()
+	var st := Stats.compute(s)
+	st["atk_speed"] = 5.0
+	var c := Combat.new(st)
+	var swing: Dictionary = _timeline(c, s, 3).filter(func(p): return p[1]["type"] == "swing")[0][1]
+	assert_near(swing["windup"], Combat.WINDUP_SHARE / 5.0, 0.001)
+
+
+func test_hero_runs_through_one_hit_enemies() -> void:
+	var s := PlayerState.new()
+	var c := _strong(s)
+	var stopped := [0]
+	var tl := _timeline(c, s, 12, func(cb: Combat): if not cb.running: stopped[0] += 1)
+	assert_eq(stopped[0], 0, "(never stops)")
+	assert_true(_times(tl, "kill").size() >= 4)
+	assert_eq(_times(tl, "hero_hit").size(), 0, "(they die before they can strike)")
+
+
+func test_hero_stops_for_tougher_enemies() -> void:
+	var s := PlayerState.new() # a fresh hero needs two hits on stage 1-1
+	var c := Combat.new(Stats.compute(s))
+	var stopped := [0]
+	_timeline(c, s, 6, func(cb: Combat): if not cb.running: stopped[0] += 1)
+	assert_true(stopped[0] > 0)
+
+
+func test_weak_enemies_come_one_every_spawn_gap() -> void:
+	var s := PlayerState.new()
+	var c := _strong(s)
+	var kills := _times(_timeline(c, s, 15), "kill")
+	var cross: float = (Combat.SPAWN_X - Combat.ATTACK_RANGE) / (Combat.RUN_SPEED + Combat.ENEMY_WALK)
+	assert_true(cross < 0.6, "(an enemy crosses from the edge in about half a second)")
+	assert_near(kills[0], cross, 0.1)
+	for i in range(1, kills.size()):
+		assert_near(kills[i] - kills[i - 1], Combat.SPAWN_GAP, 0.05)
+
+
+func test_boss_strides_in_while_the_hero_waits() -> void:
+	var s := _auto()
+	s.kills = Balance.KILLS_PER_STAGE
+	var c := _strong(s)
+	var runs := [0]
+	var tl := _timeline(c, s, 3, func(cb: Combat): if cb.boss_active and cb.running: runs[0] += 1)
+	assert_eq(_times(tl, "boss_spawned").size(), 1)
+	assert_eq(runs[0], 0, "(stands ready for the boss)")
+	assert_eq(_times(tl, "hit").size(), 0, "(the boss is still on its way)")
+	assert_true(c.enemies[0]["x"] > Combat.ATTACK_RANGE)
+
+
+func test_seconds_per_kill_never_beats_the_spawn_gap() -> void:
+	var st := Stats.compute(PlayerState.new())
+	st["dps"] = 1e12
+	assert_near(Combat.seconds_per_kill(st, 0), Combat.SPAWN_GAP, 0.001)
+	st["dps"] = 1.0
+	assert_true(Combat.seconds_per_kill(st, 0) > Combat.SPAWN_GAP)

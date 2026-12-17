@@ -1,8 +1,8 @@
 class_name BattleView
 extends Control
 ## Draws the battle that Game.combat simulates: scrolling world, the hero,
-## enemies, damage numbers, HP bars, the stage bar (with the boss button) and
-## the trial button. It owns no game rules; it only turns Combat state and events into visuals.
+## enemies, damage numbers, death bursts and loot, HP bars, the stage bar (with
+## the boss button) and the trial button. It owns no game rules; it only turns Combat state and events into visuals.
 
 const PIXEL_SCALE := 3 ## Each art pixel becomes a 3x3 block on screen.
 const BOSS_SCALE := 5
@@ -12,7 +12,9 @@ const FEET_ROW := 59
 const HERO_ANCHOR := 28 ## Hero's body center column inside its frame.
 const ENEMY_ANCHOR := 32
 const ENEMY_FPS := 6.0
-const ATTACK_ANIM_SECONDS := 6.0 / 14.0
+const RUN_ANIM_SCALE := 1.5 ## The run cycle plays faster to keep up with the road.
+const LUNGE := 5.0 ## Art pixels the hero steps toward the enemy mid-swing.
+const SKILL_WINDUP := 0.05 ## The swing shown for a skill, whose damage is instant.
 
 const BIOME_FADE := 1.5 ## Seconds to cross-fade into a new biome.
 const ENEMY_TEX := {
@@ -25,7 +27,10 @@ const FX_TEX := {
 	"slash": preload("res://assets/sprites/fx/slash.png"),
 	"burst": preload("res://assets/sprites/fx/burst.png"),
 	"aura": preload("res://assets/sprites/fx/aura.png"),
+	"death": preload("res://assets/sprites/fx/death.png"),
+	"spark": preload("res://assets/sprites/fx/spark.png"),
 }
+const HIT_SPARK := Color(1.0, 0.95, 0.8, 0.9)
 const BUTTON_Y := 94.0 ## The trial button and trial timer, under the stage bar.
 const FX_FRAME := 48
 const FX_SECONDS := 0.35
@@ -42,6 +47,7 @@ var _layers := {} ## Its textures by layer name.
 var _old_layers := {} ## The biome fading out.
 var _fade := 1.0 ## 0 → 1 while cross-fading.
 var _trial_label: Label
+var _loot: LootPanel
 var _trial_button: Button
 var _aura: Sprite2D ## Loops under the hero while a buff skill is active.
 var _aura_id := ""
@@ -77,6 +83,10 @@ func _ready() -> void:
 	_stage_bar.pressed.connect(func(): RegionMap.open(self))
 	_stage_bar.boss_button.pressed.connect(func(): Game.combat.request_boss())
 	add_child(_stage_bar)
+
+	_loot = LootPanel.new()
+	_loot.position = Vector2(20, BUTTON_Y)
+	add_child(_loot)
 
 	_trial_label = UITheme.outlined_label("", 24, UITheme.GOLD)
 	_trial_label.position = Vector2(20, BUTTON_Y + 6)
@@ -126,15 +136,24 @@ func _process(delta: float) -> void:
 	var c := Game.combat
 	var s := Game.state
 
-	# Hero animation follows what the simulation is doing.
-	hero.position = Vector2(_hero_x() - HERO_ANCHOR * PIXEL_SCALE, _ground_y() - (FEET_ROW + 1) * PIXEL_SCALE + 2 * PIXEL_SCALE)
+	# Hero animation follows what the simulation is doing. A swing always plays to
+	# the end, then turns into the run or the ready stance.
+	var lunge := 0.0
 	hero.modulate.a = 0.35 if c.dead_timer > 0.0 else 1.0
 	if c.dead_timer > 0.0:
+		hero.speed_scale = 1.0
 		hero.play("idle")
+	elif hero.anim == "attack":
+		hero.then_anim = "run" if c.running else "idle"
+		lunge = sin(clampf(hero.progress(), 0.0, 1.0) * PI) * LUNGE
 	elif c.running:
+		hero.speed_scale = RUN_ANIM_SCALE
 		hero.play("run")
 	elif hero.anim == "run":
+		hero.speed_scale = 1.0
 		hero.play("idle")
+	hero.position = Vector2(_hero_x() + snappedf(lunge, 1.0) * PIXEL_SCALE - HERO_ANCHOR * PIXEL_SCALE,
+		_ground_y() - (FEET_ROW + 1) * PIXEL_SCALE + 2 * PIXEL_SCALE)
 
 	_sync_enemies()
 	_sync_aura()
@@ -289,14 +308,14 @@ func _skill_targets(events: Array, index: int) -> Array[Node2D]:
 	return out
 
 
-## Plays one pass of an effect sheet centered on `at`, tinted `color`.
-func _play_fx(kind: String, at: Vector2, color: Color, flip := false) -> void:
+## Plays one pass of an effect sheet centered on `at`, tinted `color`, at `size` x the art scale.
+func _play_fx(kind: String, at: Vector2, color: Color, flip := false, size := 1.0) -> void:
 	var tex: Texture2D = FX_TEX[kind]
 	var frames := tex.get_width() / FX_FRAME
 	var fx := Sprite2D.new()
 	fx.texture = tex
 	fx.hframes = frames
-	fx.scale = Vector2(-PIXEL_SCALE if flip else PIXEL_SCALE, PIXEL_SCALE)
+	fx.scale = Vector2(-PIXEL_SCALE if flip else PIXEL_SCALE, PIXEL_SCALE) * size
 	fx.position = at
 	fx.modulate = color
 	_fx.add_child(fx)
@@ -320,23 +339,38 @@ func _show_skill(id: String, targets: Array[Node2D]) -> void:
 			_play_fx("burst", hero_mid, Color(color, 0.7))
 
 
+## True if the enemy hit at events[index] dies from it (its kill follows in the same batch).
+static func _killed_by(events: Array, index: int) -> bool:
+	var id: int = events[index]["enemy"]
+	for j in range(index + 1, events.size()):
+		var ev: Dictionary = events[j]
+		if ev["type"] == "kill" and ev["enemy"] == id:
+			return true
+		if ev["type"] == "hit" and ev["enemy"] == id:
+			return false
+	return false
+
+
 func _on_events(events: Array) -> void:
-	var st := Game.combat.stats
 	for i in events.size():
 		var e: Dictionary = events[i]
 		match e["type"]:
+			"swing":
+				hero.swing(e["windup"])
 			"hit":
-				hero.speed_scale = maxf(1.0, ATTACK_ANIM_SECONDS * st["atk_speed"] / 0.9)
-				hero.play("attack", true)
 				var sprite: Node2D = _enemy_sprites.get(e["enemy"])
-				if not e.get("skill", false):
+				var skill: bool = e.get("skill", false)
+				if not skill:
 					Sound.play("crit" if e["crit"] else "hit")
 				if sprite:
 					_flash_enemy(sprite)
-					var crit: bool = e["crit"]
-					var color := UITheme.GOLD if crit else (UITheme.CYAN if e.get("skill", false) else Color.WHITE)
-					_float_text(Stats.short(e["dmg"]) + ("!" if crit else ""), _enemy_head(sprite),
-						color, 34 if crit else 26)
+					if not _killed_by(events, i): # a kill shows the death burst and the loot instead
+						if not skill:
+							_play_fx("spark", _enemy_body(sprite) - Vector2(8 * PIXEL_SCALE, 0), HIT_SPARK)
+						var crit: bool = e["crit"]
+						var color := UITheme.GOLD if crit else (UITheme.CYAN if skill else Color.WHITE)
+						_float_text(Stats.short(e["dmg"]) + ("!" if crit else ""), _enemy_head(sprite),
+							color, 34 if crit else 26)
 			"kill":
 				Sound.play("kill")
 				if e.get("boss", false):
@@ -344,9 +378,9 @@ func _on_events(events: Array) -> void:
 				var sprite: Node2D = _enemy_sprites.get(e["enemy"])
 				if sprite:
 					_enemy_sprites.erase(e["enemy"])
-					_die(sprite)
 					if e["gold"] > 0.0:
-						_float_text("+%s gold" % Stats.short(e["gold"]), _enemy_head(sprite) + Vector2(0, 30), UITheme.GOLD, 22)
+						_drop_coins(_enemy_body(sprite), e["gold"], 4 if e.get("boss", false) else 1)
+					_die(sprite, e.get("boss", false))
 			"hero_hit":
 				var attacker: Node2D = _enemy_sprites.get(e["enemy"])
 				if attacker is HeroSprite:
@@ -365,7 +399,10 @@ func _on_events(events: Array) -> void:
 				Sound.play("boss_failed")
 				_banner("The boss escaped" if e["reason"] == "time" else "Defeated by the boss", Color("ff8a80"))
 			"skill":
-				Sound.play("skill_" + str(SkillDB.SKILLS[e["id"]]["fx"]))
+				var fx: String = SkillDB.SKILLS[e["id"]]["fx"]
+				Sound.play("skill_" + fx)
+				if fx != "aura" and hero.anim != "attack" and Game.combat.dead_timer <= 0.0:
+					hero.swing(SKILL_WINDUP)
 				_show_skill(e["id"], _skill_targets(events, i))
 			"heal":
 				Sound.play("heal")
@@ -407,11 +444,33 @@ func _flash_enemy(sprite: Node2D) -> void:
 	create_tween().tween_property(sprite, "modulate", sprite.get_meta("base"), 0.15)
 
 
-func _die(sprite: Node2D) -> void:
-	var t := create_tween().set_parallel()
-	t.tween_property(sprite, "modulate", Color(1, 0.3, 0.3, 0.0), 0.45)
-	t.tween_property(sprite, "position:y", sprite.position.y - 12, 0.45)
-	t.chain().tween_callback(sprite.queue_free)
+## Enemies burst into red bits and sparks at once; the Trial rival, a knight, fades away.
+func _die(sprite: Node2D, boss := false) -> void:
+	if sprite is HeroSprite:
+		var t := create_tween().set_parallel()
+		t.tween_property(sprite, "modulate", Color(1, 0.3, 0.3, 0.0), 0.45)
+		t.tween_property(sprite, "position:y", sprite.position.y - 12, 0.45)
+		t.chain().tween_callback(sprite.queue_free)
+		return
+	_play_fx("death", _enemy_body(sprite), Color.WHITE, false, float(BOSS_SCALE) / PIXEL_SCALE if boss else 1.0)
+	sprite.queue_free()
+
+
+## Coins pop out of a fallen enemy and fly to the loot tally, which adds `gold` when the first lands.
+func _drop_coins(at: Vector2, gold: float, count: int) -> void:
+	for k in count:
+		var coin := Sprite2D.new()
+		coin.texture = LootPanel.COIN
+		coin.position = at
+		_fx.add_child(coin)
+		var pop := at + Vector2(randf_range(-40, 40), randf_range(-90, -60))
+		var t := create_tween()
+		t.tween_property(coin, "position", pop, 0.25).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+		t.tween_interval(0.05 * k)
+		t.tween_property(coin, "position", _loot.target(), 0.35).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+		t.tween_callback(coin.queue_free)
+		if k == 0:
+			t.tween_callback(func(): _loot.add(gold))
 
 
 func _float_text(text: String, at: Vector2, color: Color, font_size: int) -> void:

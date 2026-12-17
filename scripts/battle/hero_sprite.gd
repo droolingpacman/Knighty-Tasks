@@ -5,21 +5,20 @@ extends Node2D
 ##
 ## The sheet comes from tools/art/characters.py: 9 columns x 3 rows of 64x64 frames.
 
-signal attack_hit_frame ## Emitted on the attack frame where the blade connects.
-
 const FRAME := 64
 const COLS := 9
 const ANIMS := {
 	"idle": {"row": 0, "frames": 4, "fps": 6.0, "loop": true},
 	"run": {"row": 1, "frames": 8, "fps": 12.0, "loop": true},
-	"attack": {"row": 2, "frames": 6, "fps": 14.0, "loop": false},
+	"attack": {"row": 2, "frames": 5, "fps": 20.0, "loop": false}, ## Wind-up 2, slash, follow-through 2.
 }
-const ATTACK_HIT_FRAME := 4 ## The frame with the full slash arc.
+const ATTACK_HIT_FRAME := 2 ## The frame with the full slash arc, where the blow lands.
 const SHEET := preload("res://assets/sprites/hero/hero.png")
 const SHADER := preload("res://scripts/battle/palette_swap.gdshader")
 
 var anim := "idle"
-var speed_scale := 1.0 ## Multiplies the animation fps (attack speed).
+var speed_scale := 1.0 ## Multiplies the animation fps.
+var then_anim := "idle" ## What a one-shot animation (the attack) turns into when it ends.
 var _time := 0.0
 var _frame := 0
 var _sprite := Sprite2D.new()
@@ -58,6 +57,17 @@ func play(new_anim: String, restart := false) -> void:
 	_apply_frame()
 
 
+## Plays the attack so that its slash frame shows `windup` seconds from now.
+func swing(windup: float) -> void:
+	speed_scale = ATTACK_HIT_FRAME / (ANIMS["attack"]["fps"] * maxf(windup, 0.01))
+	play("attack", true)
+
+
+## How far through the current animation it is, 0 to 1.
+func progress() -> float:
+	return _time / float(ANIMS[anim]["frames"])
+
+
 func flash(color: Color, amount: float) -> void:
 	_material.set_shader_parameter("flash_color", Color(color, amount))
 
@@ -71,12 +81,11 @@ func _process(delta: float) -> void:
 			_time = fmod(_time, a["frames"])
 			f = int(_time)
 		else:
-			play("idle")
+			speed_scale = 1.0
+			play(then_anim)
 			return
 	if f != _frame:
 		_frame = f
-		if anim == "attack" and _frame == ATTACK_HIT_FRAME:
-			attack_hit_frame.emit()
 		_apply_frame()
 
 

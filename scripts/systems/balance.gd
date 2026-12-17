@@ -165,7 +165,7 @@ const KILLS_PER_STAGE := 10
 const BOSS_TIME := 30.0 ## Seconds to beat a boss.
 const BOSS_HP_MULT := 6.0
 const BOSS_ATK_MULT := 2.0
-const BOSS_GOLD_MULT := 8.0
+const BOSS_GOLD_MULT := 4.7 ## Keeps a boss worth what it was before enemy gold went up for the slower spawns.
 const OFFLINE_CAP_HOURS := 8.0
 
 
@@ -195,7 +195,7 @@ static func enemy_atk(stage: int) -> float:
 
 
 static func enemy_gold(stage: int) -> float:
-	return 2.0 * pow(ENEMY_GOLD_GROWTH, stage)
+	return 3.4 * pow(ENEMY_GOLD_GROWTH, stage) # one enemy every Combat.SPAWN_GAP seconds
 
 
 ## Rewards for beating a stage's boss for the first time. Kept small on purpose:

@@ -6,15 +6,24 @@ extends RefCounted
 ## Positions are in art pixels, measured from the hero (hero is at x = 0,
 ## enemies approach from positive x).
 ##
-## Events: hit, kill, stage_clear, hero_hit, hero_died, hero_revived,
+## The hero's attacks are swings: a "swing" event starts one and its "hit"
+## comes a wind-up later, so the drawn slash lands with the damage. He runs
+## straight through enemies that one hit kills, and stops only for tougher
+## ones. For a boss or the Trial he stands and waits while it strides in.
+##
+## Events: swing, hit, kill, stage_clear, hero_hit, hero_died, hero_revived,
 ## boss_spawned, boss_failed, skill, heal, buff_end, trial_spawned,
 ## promoted, trial_failed.
 
-const RUN_SPEED := 25.0 ## How fast the world scrolls while the hero runs.
-const ENEMY_WALK := 8.0 ## Enemies' own walking speed toward the hero.
+const RUN_SPEED := 150.0 ## How fast the world scrolls while the hero runs.
+const ENEMY_WALK := 150.0 ## Enemies' own speed toward the hero: they charge in.
+const BOSS_WALK := 33.0 ## Bosses and the Trial rival stride in slowly while the hero stands ready.
 const SPAWN_X := 185.0 ## Where new enemies appear (just off the right edge).
 const ATTACK_RANGE := 32.0 ## Melee distance.
 const SPACING := 34.0 ## Gap between queued enemies.
+const SPAWN_GAP := 2.5 ## Seconds between new enemies.
+const SWING_WINDUP := 0.1 ## Seconds from the start of a swing to its hit.
+const WINDUP_SHARE := 0.3 ## Fast attacks shorten the wind-up to this share of the time between swings.
 const MAX_ALIVE := 3
 const ENEMY_ATTACK_INTERVAL := 1.3
 const BOSS_ATTACK_INTERVAL := 1.0
@@ -34,8 +43,10 @@ var trial_active := false ## Promotion trial duel in progress.
 var trial_timer := 0.0
 var skills: Array[Dictionary] = [] ## [{"id", "level", "cd"}] equipped skills and their cooldowns.
 var buffs: Array[Dictionary] = [] ## [{"id", "stat", "value", "time"}] active buffs.
+var swing := {} ## The swing under way: {"enemy": id, "time": seconds until it hits}, or empty.
 
 var _attack_cd := 0.0
+var _spawn_cd := 0.0
 var _next_id := 1
 var _boss_requested := false
 var _trial_requested := false
@@ -93,6 +104,7 @@ func go_to_stage(state: PlayerState, stage: int) -> bool:
 	state.stage = stage
 	state.kills = 0
 	enemies.clear()
+	swing = {}
 	boss_active = false
 	boss_timer = 0.0
 	_boss_requested = false
@@ -118,18 +130,16 @@ func step(dt: float, state: PlayerState, rng: RandomNumberGenerator) -> Array[Di
 	_tick_buffs(dt, events)
 	for sk in skills:
 		sk["cd"] -= dt # cooldowns run even while walking between fights
+	_attack_cd -= dt
+	_spawn_cd -= dt
 	_spawn(state, rng, events)
 	_move(dt)
 
-	var front: Dictionary = enemies[0] if not enemies.is_empty() else {}
-	if running:
-		_attack_cd = minf(_attack_cd, 0.15) # strike soon after reaching an enemy
-	else:
+	if not enemies.is_empty() and enemies[0]["x"] <= _reach(enemies[0]):
 		_cast_skills(state, rng, events)
-		if not enemies.is_empty() and enemies[0] == front:
-			_hero_attacks(dt, front, state, rng, events)
-		if not enemies.is_empty() and enemies[0] == front:
-			_enemy_attacks(dt, front, state, events)
+	_hero_attacks(dt, state, rng, events)
+	if not enemies.is_empty() and enemies[0]["x"] <= ATTACK_RANGE and not _runs_through(enemies[0]):
+		_enemy_attacks(dt, enemies[0], state, events)
 
 	if boss_active:
 		boss_timer -= dt
@@ -160,8 +170,9 @@ func _spawn(state: PlayerState, rng: RandomNumberGenerator, events: Array[Dictio
 	# Until the kills are done, spawn just enough of them; after that keep farming.
 	if enemies.size() >= MAX_ALIVE or (needed > 0 and enemies.size() >= needed):
 		return
-	if not enemies.is_empty() and enemies[-1]["x"] > SPAWN_X - SPACING:
+	if _spawn_cd > 0.0 or (not enemies.is_empty() and enemies[-1]["x"] > SPAWN_X - SPACING):
 		return
+	_spawn_cd = SPAWN_GAP
 	var st := state.stage
 	enemies.append(_make_enemy(KINDS[rng.randi() % KINDS.size()], Balance.enemy_hp(st),
 		Balance.enemy_atk(st), Balance.enemy_gold(st), false))
@@ -202,12 +213,13 @@ func _make_enemy(kind: String, hp: float, atk: float, gold: float, boss: bool) -
 
 
 func _move(dt: float) -> void:
-	running = enemies.is_empty() or enemies[0]["x"] > ATTACK_RANGE
+	running = not (boss_active or trial_active) and (enemies.is_empty() or enemies[0]["x"] > ATTACK_RANGE
+		or _runs_through(enemies[0]))
 	var scroll := RUN_SPEED * dt if running else 0.0
 	distance += scroll
 	for i in enemies.size():
 		var e := enemies[i]
-		e["x"] -= scroll + ENEMY_WALK * dt
+		e["x"] -= scroll + _walk(e) * dt
 		var min_x: float = ATTACK_RANGE if i == 0 else enemies[i - 1]["x"] + SPACING * 0.85
 		e["x"] = maxf(e["x"], min_x)
 
@@ -235,14 +247,58 @@ func _roll_hit(mult: float, rng: RandomNumberGenerator) -> Array:
 	return [_eff_atk() * mult * (stats["crit_dmg"] if crit else 1.0), crit]
 
 
-func _hero_attacks(dt: float, front: Dictionary, state: PlayerState, rng: RandomNumberGenerator,
+static func _walk(e: Dictionary) -> float:
+	return BOSS_WALK if e["boss"] or e["trial"] else ENEMY_WALK
+
+
+func _swing_interval() -> float:
+	return 1.0 / (stats["atk_speed"] * (1.0 + _buff_total("atk_speed")))
+
+
+## Seconds from the start of a swing to its hit.
+func _windup() -> float:
+	return minf(SWING_WINDUP, WINDUP_SHARE * _swing_interval())
+
+
+## How close an enemy must be for a swing to start: where it will be in
+## melee range by the time the blade lands.
+func _reach(e: Dictionary) -> float:
+	return ATTACK_RANGE + ((RUN_SPEED if running else 0.0) + _walk(e)) * _windup()
+
+
+## True if the hero keeps running into this enemy: an ordinary enemy that one
+## plain hit kills, with a swing at it under way or ready to start.
+func _runs_through(e: Dictionary) -> bool:
+	if e["boss"] or e["trial"] or e["hp"] > _eff_atk():
+		return false
+	return swing.get("enemy", -1) == e["id"] or (swing.is_empty() and _attack_cd <= 0.0)
+
+
+## Lands the swing under way once its wind-up is over, or starts the next one
+## when the front enemy will be in reach.
+func _hero_attacks(dt: float, state: PlayerState, rng: RandomNumberGenerator,
 		events: Array[Dictionary]) -> void:
-	_attack_cd -= dt
+	if not swing.is_empty():
+		swing["time"] -= dt
+		if swing["time"] > 0.0:
+			return
+		var id: int = swing["enemy"]
+		swing = {}
+		for e in enemies:
+			if e["id"] == id: # gone if a skill got there first
+				var hit := _roll_hit(1.0, rng)
+				_damage(e, hit[0], hit[1], false, state, events)
+				break
+		# Fall through: with long steps (the year sim) the next swing may be due already.
+	if enemies.is_empty() or enemies[0]["x"] > _reach(enemies[0]):
+		_attack_cd = maxf(_attack_cd, 0.0) # no saving up swings between fights
+		return
 	if _attack_cd > 0.0:
 		return
-	_attack_cd += 1.0 / (stats["atk_speed"] * (1.0 + _buff_total("atk_speed")))
-	var hit := _roll_hit(1.0, rng)
-	_damage(front, hit[0], hit[1], false, state, events)
+	_attack_cd += _swing_interval()
+	var w := _windup()
+	swing = {"enemy": enemies[0]["id"], "time": w}
+	events.append({"type": "swing", "enemy": enemies[0]["id"], "windup": w})
 
 
 func _damage(enemy: Dictionary, dmg: float, crit: bool, skill: bool, state: PlayerState,
@@ -333,6 +389,7 @@ func _enemy_attacks(dt: float, enemy: Dictionary, state: PlayerState, events: Ar
 		hero_hp = 0.0
 		dead_timer = RESPAWN_TIME
 		buffs.clear()
+		swing = {}
 		events.append({"type": "hero_died"})
 		if boss_active:
 			_fail_boss(state, events, "defeat")
@@ -358,11 +415,12 @@ func _fail_trial(events: Array[Dictionary], reason: String) -> void:
 
 # --- Estimates (offline earnings, pacing) --------------------------------------
 
-## Seconds to defeat one normal enemy on `stage` (including walking to it).
+## Seconds per normal enemy on `stage`: the fight and the next enemy's walk
+## up, but never less than the gap between spawns.
 static func seconds_per_kill(hero_stats: Dictionary, stage: int) -> float:
-	var swing: float = 1.0 / hero_stats["atk_speed"]
-	var fight := maxf(Balance.enemy_hp(stage) / maxf(hero_stats["dps"], 0.001), swing)
-	return fight + SPACING / (RUN_SPEED + ENEMY_WALK)
+	var interval: float = 1.0 / hero_stats["atk_speed"]
+	var fight := maxf(Balance.enemy_hp(stage) / maxf(hero_stats["dps"], 0.001), interval)
+	return maxf(SPAWN_GAP, fight + SPACING / (RUN_SPEED + ENEMY_WALK))
 
 
 ## Gold earned while away, farming the current stage, capped at `cap_hours`.
