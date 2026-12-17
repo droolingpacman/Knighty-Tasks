@@ -157,7 +157,8 @@ static func targets(look: Dictionary, weapon_grade: int, armor_grade: int) -> Di
 		"eyes": EYE_COLORS[look["eyes"]][1],
 		"coat": coat,
 		"scarf": scarf if scarf != "" else coat,
-		"armor": ARMOR_BY_GRADE[clampi(armor_grade, 0, ARMOR_BY_GRADE.size() - 1)][0],
+		"armor": ARMOR_BY_GRADE[clampi(armor_grade, 0, ARMOR_BY_GRADE.size() - 1)][0] \
+			if look.get("show_armor", true) and armor_grade >= 0 else coat, # Hidden: the coat covers it.
 		"blade": BLADE_BY_GRADE[clampi(weapon_grade, 0, BLADE_BY_GRADE.size() - 1)][1],
 	}
 
