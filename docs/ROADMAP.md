@@ -51,6 +51,8 @@ as a new APK (raise `base` in `build.json`).
 - Artifact weapons: a "final" item per slot above the top tier, with further upgrades than the tiers below
   and its own levelling system (not copies and merges). Shown as a single gold-framed tile under the grade
   rows. Needs design choices first: how it's unlocked, what it levels with, and what it adds.
+- More cheats as testing needs them (currencies, skip to a stage or rank, max a skill).
+- A look of its own for each of the 4 tiers in a grade (today the tiers share their grade's weapon and icon).
 - Collection tile for the summon results (show what was pulled as a grid of tiles, newest first).
 
 ## Bugs
@@ -67,6 +69,7 @@ as a new APK (raise `base` in `build.json`).
   icons for the symbols the body font lacked.
 - Skill and gear details open in a pop-up when a tile is tapped, leaving the pages to the collection.
 - A simpler Gear page: large tiles, four to a grade row, no names (they're in the pop-up).
+- Developer mode in Settings with a Cheats menu (Unlock all gear) for testing.
 - Lists scroll by dragging anywhere on them (before, only the gaps between buttons and tiles worked).
 - Development workflow: a short CLAUDE.md, WORKFLOW.md, chat shortcuts, review and balance helpers,
   screenshot tooling in `tools/dev`.
