@@ -178,7 +178,12 @@ A short end-of-day reflection, once per day, from 5 PM until midnight.
   the next change that needs one anyway.
 
 ## Bugs
-(None known.)
+- **The hero's attack is cut short when a hit kills the last enemy in reach.** The attack skips or only
+  half plays. Likely cause: `BattleView._process` switches the hero to `run` as soon as combat starts
+  moving again, which can be the frame after the killing hit, so the attack never reaches its slash frames.
+  The PixelLab attack makes this worse: its slash arc is the 5th of 6 frames, so the arc shows about 0.3 s
+  after the damage. Fix: let a started attack finish before switching to run (`HeroSprite.anim == "attack"`),
+  and consider starting the attack earlier or trimming its wind-up so the arc lands on the hit.
 
 ## Recently done
 - Stage bar, Challenge Boss button (auto-boss now off by default), region map with a banner per land and
