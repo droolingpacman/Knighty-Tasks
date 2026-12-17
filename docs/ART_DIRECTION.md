@@ -6,7 +6,7 @@ kill you.
 
 **Inspiration, not imitation:** the mood takes cues from Sword Art Online's "trapped in a VRMMO" feel, pushed
 darker and dirtier. None of its characters, names, locations, logos or UI are used; all art and sound in
-this project is original.
+this project is original. Names are original too, and gritty (gear runs from Rusted to Primordial).
 
 ---
 

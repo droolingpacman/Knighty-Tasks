@@ -98,7 +98,10 @@ Optional later: time of day ("Let dogs out" sorts to the top in the morning).
   Android; notifications use a small native plugin (below).
 
 ### Builds
-**GitHub Actions** runs the tests and builds an installable debug `.apk` on every push (see the README).
+**GitHub Actions** (`.github/workflows/android.yml`) runs the tests on every push, builds the Android plugin
+(`native/android-notify`, Gradle), exports the APK through Godot's Gradle build plus a game pack, stamps the
+build number into `build.json`, and publishes both to the rolling `stable` or `test` release. Every APK is
+signed with the same key (the `DEBUG_KEYSTORE_B64` secret) so updates install over each other.
 
 ### Reminders (phone notifications)
 Godot can't post notifications by itself, so `native/android-notify` is a small Android plugin (Java) that
@@ -116,11 +119,12 @@ tests. Everything stays on the phone: no server, no account.
 ### Updates
 **⚙ Settings › Updates** keeps the phone current without reinstalling.
 
-- **Channels.** CI publishes every push to a rolling GitHub Release: `stable` from `main`, `test` from work
-  branches. Each holds `version.json` (build number, channel, commit, notes, sizes), the game pack and the APK.
+- **Channels.** CI publishes every push to a rolling GitHub Release (which branch feeds which channel is in
+  [Workflow](WORKFLOW.md#channels-and-updates)). Each holds `version.json` (build number, channel, commit, notes, sizes), the game pack and the APK.
 - **Game packs.** Most updates are a `.pck` of the game's code and art. The `Boot` autoload
   (`scripts/state/boot.gd`, loaded before everything else) mounts it from `user://update/` at startup, on top of
-  what the APK shipped. Saves are untouched.
+  what the APK shipped. Saves are untouched. Boot must stay self-contained (no other game scripts), since it
+  runs before any pack is mounted.
 - **APK updates.** `build.json` has a `base` number. Raise it when a change needs a new APK: the Android
   plugin, the autoload list, project settings or `boot.gd` itself. A build with a new base downloads the APK
   and opens Android's installer (through the plugin). These only install over each other when CI signs every
@@ -149,11 +153,4 @@ Journal tab; a file export and optional cloud sync may come later.
 
 ## 7. Roadmap
 
-| Area | Status |
-|---|---|
-| **Task logger** | ✅ Today checklist with quick add, Journal calendar with per-day history, task editor, rewards |
-| **Smart Today list** | ✅ suggestions by weekday, pins and hides, streaks, journal backup · 🔜 time-of-day sorting, file export |
-| **Core game** | ✅ auto-battle, stages and bosses, Gold growth stats, gear summon/merge/enhance, offline earnings |
-| **Tasks → power** | ✅ categories and tiers → resources, Training, daily chest |
-| **Depth** | ✅ 12 auto-cast skills, Techniques tree, 17 promotion ranks with Trial duels, 9 gear grades with awakening, skill fusion · 🔜 companions |
-| **Polish** | ✅ in-app updates (Stable/Test channels), reminders, streak outfits, sound and music, medieval menu kit, 8 biomes with ambient particles · 🔜 enemies and bosses per biome, more biomes, home-screen widget |
+What's built and what's next is tracked in [ROADMAP.md](ROADMAP.md).

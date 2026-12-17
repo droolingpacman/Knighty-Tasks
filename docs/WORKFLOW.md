@@ -67,18 +67,18 @@ Sessions also use general helpers on their own for research, art drawn in parall
 | **Test** | Every push to a `claude/...` branch | Trying work in progress on the phone. |
 | **Stable** | `main`, updated with `/ship` | Builds that are ready to keep. |
 
-- Switch between them on the phone in **Settings › Updates**.
-- Most updates are small game packs that install without a reinstall. A change to the Android side
-  (the plugin, permissions, project settings) needs a new APK, and the updater offers to install it.
-- If an update crashes on start, the app rolls back to the previous version by itself.
+- Switch between them on the phone in **Settings › Updates**. How packs, APK updates and the crash
+  rollback work is in [Updates](DESIGN.md#updates).
 - Builds and downloads are on the [Releases](https://github.com/droolingpacman/Knighty-Tasks/releases)
-  page. Each build's progress is on the [Actions](https://github.com/droolingpacman/Knighty-Tasks/actions) tab.
+  page. Each build's progress is on the [Actions](https://github.com/droolingpacman/Knighty-Tasks/actions) tab,
+  or from a session: `gh api "repos/droolingpacman/Knighty-Tasks/actions/runs?branch=<branch>&per_page=1"`.
+- Cloud sessions can download release assets, but not CI artifacts.
 
 ## Where things live
 
 | Path | What's there |
 | --- | --- |
-| `CLAUDE.md` | The session briefing: commands, layout, rules and conventions. |
+| `CLAUDE.md` | The session briefing: the always-on rules, and where to find everything else. |
 | `docs/ROADMAP.md` | Next up, later, ideas, bugs, recently done. |
 | `docs/DESIGN.md` and the other docs | How the game's systems work. |
 | `.claude/skills/` | The chat shortcuts above. |

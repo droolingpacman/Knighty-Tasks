@@ -42,23 +42,26 @@ Knightly Tasks is in development. There's no store release yet.
 2. Download `KnightlyTasks.apk` on an Android phone (Android 7.0+), open it, and allow installs from unknown
    sources.
 
-After that the game updates itself: **⚙ Settings › Updates** checks GitHub, downloads new builds, and
-switches between the Stable and Test channels. Most updates are a small game pack that applies on restart,
-with no reinstall; if one fails to start, the game rolls back on its own.
+After that the game updates itself from **⚙ Settings › Updates**, with no reinstall for most updates
+(see [Channels and updates](docs/WORKFLOW.md#channels-and-updates)).
 
 ## Build from source
 
 - **Run it:** install [Godot 4.8](https://godotengine.org/download), import `project.godot`, and press F5.
   It runs in a phone-shaped window.
-- **Tests:** `godot --headless --script res://tests/run_tests.gd`
+- **Import assets** (after adding or changing any): `godot --headless --import`
+- **Tests:** `godot --headless --script res://tests/run_tests.gd`. New tests go in `tests/test_*.gd`,
+  extend `TestCase`, and are found automatically.
 - **Simulate a year of play:** `godot --headless --script res://tests/sim_year.gd -- <seed> <days>`
-- **Screenshots:** `tools/dev/screenshots.sh docs` (needs xvfb-run)
-- **Regenerate the art:** `tools/art/build_all.sh` (Python 3 + Pillow)
-- **Regenerate the sound:** `python3 tools/audio/sfx.py` and `python3 tools/audio/music.py`
+- **Screenshots** (needs xvfb-run): `tools/dev/screenshots.sh docs` for every doc screenshot, or
+  `tools/dev/screenshots.sh one OUT.png FRAMES TAB [options]` for one (options are listed in
+  `tools/dev/screenshot.gd`)
+- **Regenerate the art:** `tools/art/build_all.sh`, or one script such as `python3 tools/art/hero.py`; most
+  take `--preview out.png` (Python 3 + Pillow)
+- **Regenerate the sound:** `python3 tools/audio/sfx.py [names]` and `python3 tools/audio/music.py`
   (Python 3 + numpy, ffmpeg)
-- **APK and updates:** CI builds the Android plugin (`native/android-notify`, Gradle), exports the APK
-  through Godot's Gradle build plus a game pack, and publishes both to the rolling `stable` (from `main`)
-  or `test` release. See `.github/workflows/android.yml` and [Updates](docs/DESIGN.md#updates).
+- **APK and game pack:** built and published by CI (`.github/workflows/android.yml`), including the Android
+  plugin in `native/android-notify`. See [Builds](docs/DESIGN.md#builds) and [Updates](docs/DESIGN.md#updates).
 
 ## Documentation
 
@@ -77,9 +80,9 @@ with no reinstall; if one fails to start, the game rolls back on its own.
 scripts/
   main.gd            App root: currency bar, battle view, bottom tabs
   battle/            Battle drawing: hero layers, enemies, effects, biomes
-  systems/           Game rules: journal, rewards, balance, gear, skills, combat, outfits, reminders
-  state/             Save data and the Game and Sound autoloads
-  ui/                Menu tabs and the UI theme
+  systems/           Game rules: journal, rewards, gear, skills, combat, biomes, updates; tuning in balance.gd
+  state/             Save data and the autoloads, in load order: Boot, Game, Sound
+  ui/                Menu tabs, dialogs and the UI theme (ui_theme.gd)
   core/              Shared helpers
 assets/              Generated sprites, audio and the bundled fonts
 addons/              Export plugin that packs the Android plugin into the APK
