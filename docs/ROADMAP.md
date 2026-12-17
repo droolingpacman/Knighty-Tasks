@@ -70,6 +70,8 @@ as a new APK (raise `base` in `build.json`).
 - Skill and gear details open in a pop-up when a tile is tapped, leaving the pages to the collection.
 - A simpler Gear page: large tiles, four to a grade row, no names (they're in the pop-up).
 - Developer mode in Settings with a Cheats menu (Unlock all gear) for testing.
+- Easter egg: two cats (a tortoiseshell Maine Coon and a tuxedo) turn up by the road now and then, with six
+  little scenes, and a cheat to see one every stage.
 - Lists scroll by dragging anywhere on them (before, only the gaps between buttons and tiles worked).
 - Development workflow: a short CLAUDE.md, WORKFLOW.md, chat shortcuts, review and balance helpers,
   screenshot tooling in `tools/dev`.

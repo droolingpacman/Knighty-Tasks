@@ -56,6 +56,7 @@ All current art is drawn by code in `tools/art/` (requires Python 3 + Pillow). C
 | `world.py` | Parallax layers (sky, far, mid, fog, ground) for the first biome, the Ashen Keep: dusk sky + moon, far castle ruins, mid arches & dead trees, cobbled road. Also the shared helpers and `--preview` |
 | `biomes.py` | The seven later biomes, same five layers each (table below) |
 | `enemies.py` | Ghoul (walk, 4 frames) and wraith (float, 4 frames), facing left |
+| `cats.py` | The two roadside cats (32×24, facing left, 14 poses: sit, blink, meow, groom, sleep, startle, run, jump, stretch). Poses are drawn once as character maps; the tortoiseshell Maine Coon gets mottled patches, ear tufts and a plume tail, the tuxedo white paws, chest and chin and a stub tail |
 | `icons.py` | Resource icons: coin (Gold), heart, ingot, scroll, crystal, star (32×32) |
 | `gear_icons.py` | 36 gear icons: weapon/armor/ring/amulet × 9 grades (32×32), colors match the hero's gear |
 | `nav_icons.py` | Menu icons (16×16, shown at 3×): the five bottom tabs (task list, helm, sword and shield, rune, chest), the top bar's Journal book and Settings cog, the Hero growth stats (sword, heart, green cross, bullseye, starburst, chevrons; training adds a cyan up-arrow), the red alert dot, the expand/collapse brackets, and the symbols the body font lacks (quill for edit, red X for remove, check mark, crossed swords for power and bosses, fleur-de-lis for trials) |
@@ -156,7 +157,7 @@ beeps: the effects should sound forged, not 8-bit.
 |---|---|
 | `synth.py` | The tiny synthesizer: oscillators, envelopes, filters, echo, reverb, WAV/OGG output |
 | `sfx.py` helpers | `string` (plucked lute, Karplus-Strong), `bell`, `ring` (metal), `knock` (wood/leather), `horn`, `drum` |
-| `sfx.py` | 28 effects → `assets/audio/sfx/*.wav`: hits, crits, kills, skills, boss horn, Trial call, promotion fanfare, task check, chest, summons, upgrades, unlock… |
+| `sfx.py` | 30 effects → `assets/audio/sfx/*.wav`: hits, crits, kills, skills, boss horn, Trial call, promotion fanfare, task check, chest, summons, upgrades, unlock, and a cat's mew and startled trill… |
 | `music.py` | Two seamless loops → `assets/audio/music/*.ogg`: **march** (everyday battle, D minor, 96 BPM, 80 s) and **boss** (bosses and Trials, D Phrygian, 126 BPM, 30 s) |
 
 ```

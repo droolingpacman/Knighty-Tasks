@@ -40,6 +40,7 @@ characters, art, sound and world.
 | **Offline earnings** | When you come back, you collect the gold earned while you were away. |
 | **Task-powered upgrades** | Resources from real tasks unlock the *big* stuff: skills, gear, companions. |
 | **Daily chest** | Hit your daily goal (e.g. 5 tasks) to open a chest. |
+| **Cats by the road** | An Easter egg: about one stage in ten (and now and then while farming), a tortoiseshell Maine Coon or a tuxedo cat sits beside the road and reacts as the knight passes: sleeping, grooming and mewing, bolting, a slow blink, trotting alongside, or a stretch and a yawn (`CatCameo`). |
 
 ---
 

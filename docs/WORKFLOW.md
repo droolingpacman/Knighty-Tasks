@@ -74,7 +74,8 @@ Sessions also use general helpers on their own for research, art drawn in parall
   or from a session: `gh api "repos/droolingpacman/Knighty-Tasks/actions/runs?branch=<branch>&per_page=1"`.
 - Cloud sessions can download release assets, but not CI artifacts.
 - For testing on the phone, **Settings › Developer › Developer mode** shows a **Cheats** menu (`Cheats` in
-  `scripts/systems/cheats.gd`). Today it has **Unlock all gear**. Cheats change the save for real.
+  `scripts/systems/cheats.gd`): **Unlock all gear**, and **A cat by the road at every stage**. Cheats change
+  the save for real.
 
 ## Where things live
 
