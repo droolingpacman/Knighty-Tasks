@@ -14,6 +14,12 @@ Writes to assets/sprites/icons/nav/:
     stat_*.png    Hero growth rows: atk (sword), hp (heart), regen (green cross),
                   crit_rate (bullseye), crit_dmg (starburst), atk_speed (chevrons),
                   power and vitality (the sword and heart with a cyan training arrow)
+    alert.png     the red dot on tabs and tiles with something waiting (8x8)
+    expand.png    corner brackets pointing out (give the menu the battle's space)
+    collapse.png  corner brackets pointing in (bring the battle back)
+    edit.png, remove.png, check.png, power.png, trial.png
+                  symbols the body font lacks: a quill, a red cross, a green check,
+                  crossed swords (Combat Power, bosses) and a gold fleur-de-lis (trials)
 
 16x16 so that shown at 3x they share the menus' pixel size (tools/art/ui.py SCALE).
 """
@@ -239,11 +245,117 @@ def stat_vitality():
     return cv.image()
 
 
+def alert():
+    cv = Canvas(8, 8, PALETTE)
+    cv.blit([
+        "..OOOO..",
+        ".ORRRRO.",
+        "ORPRRRRO",
+        "ORRRRRRO",
+        "ORRRRRrO",
+        "ORRRRRrO",
+        ".OrrrrO.",
+        "..OOOO..",
+    ], 0, 0)
+    return cv.image()
+
+
+def _brackets(inward):
+    cv = Canvas(SIZE, SIZE, PALETTE)
+    for sx in (0, 1):
+        for sy in (0, 1):
+            # Elbow at the icon's corner (out) or near its middle (in).
+            ex = (1 if sx == 0 else 14) if not inward else (5 if sx == 0 else 10)
+            ey = (1 if sy == 0 else 14) if not inward else (5 if sy == 0 else 10)
+            dx = 1 if (sx == 0) != inward else -1
+            dy = 1 if (sy == 0) != inward else -1
+            for i in range(5):
+                cv.set(ex + dx * i, ey, "S")
+                cv.set(ex + dx * i, ey + dy, "s")
+                cv.set(ex, ey + dy * i, "S")
+                cv.set(ex + dx, ey + dy * i, "s")
+    cv.outline()
+    return cv.image()
+
+
+def expand():
+    return _brackets(False)
+
+
+def collapse():
+    return _brackets(True)
+
+
+def edit():
+    cv = Canvas(SIZE, SIZE, PALETTE)
+    cv.polygon([(15, 0), (8, 2), (4, 9), (6, 11), (13, 7)], "P")   # feather vane
+    cv.polygon([(15, 0), (13, 7), (6, 11), (10, 5)], "p")          # its shaded half
+    cv.line((14, 1), (4, 11), "q")                                 # shaft
+    cv.line((4, 11), (2, 13), "i", 2)                              # nib
+    cv.set(1, 14, "O")
+    cv.outline()
+    return cv.image()
+
+
+def remove():
+    cv = Canvas(SIZE, SIZE, PALETTE)
+    cv.line((3, 3), (12, 12), "R", 3)
+    cv.line((12, 3), (3, 12), "R", 3)
+    cv.line((4, 3), (12, 11), "r")
+    cv.line((11, 3), (3, 11), "r")
+    cv.outline()
+    return cv.image()
+
+
+def check():
+    cv = Canvas(SIZE, SIZE, PALETTE)
+    cv.line((2, 8), (6, 12), "g", 3)
+    cv.line((6, 12), (13, 3), "g", 3)
+    cv.line((3, 9), (6, 12), "G")
+    cv.line((6, 12), (12, 4), "G")
+    cv.outline()
+    return cv.image()
+
+
+def power():
+    cv = Canvas(SIZE, SIZE, PALETTE)
+    for flip in (False, True):               # two swords crossed, tips up
+        f = (lambda x: 15 - x) if flip else (lambda x: x)
+        cv.line((f(13), 1), (f(4), 10), "S", 2)
+        cv.line((f(2), 9), (f(6), 13), "y", 2)
+        cv.line((f(3), 12), (f(1), 14), "w", 2)
+    cv.outline()
+    return cv.image()
+
+
+def trial():
+    cv = Canvas(SIZE, SIZE, PALETTE)
+    cv.blit([                                 # a fleur-de-lis, the trial's mark
+        ".......y........",
+        "......yYy.......",
+        "......yYy.......",
+        ".....yyYyy......",
+        "..yy..yYy..yy...",
+        ".yYYy.yYy.yYYy..",
+        ".yY.yyyYyyy.Yy..",
+        "..y..yyYyy..y...",
+        ".....yyyyy......",
+        "...yyyyyyyyy....",
+        "...YYYYYYYYY....",
+        "......yYy.......",
+        ".....yy.yy......",
+        "....yy...yy.....",
+    ], 0, 1)
+    cv.outline()
+    return cv.image()
+
+
 ICONS = {"today": today, "hero": hero, "gear": gear, "skills": skills, "summon": summon,
          "journal": journal, "settings": settings,
          "stat_atk": stat_atk, "stat_hp": stat_hp, "stat_regen": stat_regen, "stat_crit_rate": stat_crit_rate,
          "stat_crit_dmg": stat_crit_dmg, "stat_atk_speed": stat_atk_speed, "stat_power": stat_power,
-         "stat_vitality": stat_vitality}
+         "stat_vitality": stat_vitality, "alert": alert, "expand": expand, "collapse": collapse,
+         "edit": edit, "remove": remove, "check": check, "power": power, "trial": trial}
 
 
 def main():
