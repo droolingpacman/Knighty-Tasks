@@ -255,9 +255,36 @@ def deny():
     return mix(knock(140, 0.1, 0.7), (knock(120, 0.12, 0.6), 0.09))
 
 
+def _voice(points, dur, bright=2400, purr=0.0):
+    """A small cat's voice: a reedy tone gliding through `points` [(t, hz)], shaped
+    by a nasal formant, with a little vibrato (and optional trill)."""
+    t = t_axis(dur)
+    f = np.interp(t, [p[0] for p in points], [p[1] for p in points])
+    f = f * (1 + 0.012 * np.sin(2 * np.pi * 6.5 * t))
+    tone = osc("saw", f, dur) * 0.6 + osc("sine", f, dur) * 0.4
+    tone = highpass(lowpass(tone, bright), 450)
+    if purr:
+        tone *= 1 - purr * (0.5 + 0.5 * np.sin(2 * np.pi * 28 * t))
+    return tone
+
+
+def meow():
+    """A cat beside the road: a small, soft "mew"."""
+    dur = 0.42
+    v = _voice([(0, 560), (0.13, 860), (0.3, 700), (dur, 520)], dur)
+    return reverb(v * env(dur, a=0.04, d=0.1, s=0.75, r=0.16) * 0.55, 0.25, 0.15)
+
+
+def mrrp():
+    """A startled cat: a quick rising trill."""
+    dur = 0.2
+    v = _voice([(0, 420), (0.12, 900), (dur, 980)], dur, bright=3000, purr=0.7)
+    return reverb(v * env(dur, a=0.01, d=0.05, s=0.8, r=0.06) * 0.6, 0.2, 0.12)
+
+
 SOUNDS = {name: fn for name, fn in list(globals().items())
           if callable(fn) and fn.__module__ == __name__ and name not in
-          ("swish", "thud", "ring", "chime", "horn", "drum", "main", "string", "bell", "knock")}
+          ("swish", "thud", "ring", "chime", "horn", "drum", "main", "string", "bell", "knock", "_voice")}
 
 
 def main():
