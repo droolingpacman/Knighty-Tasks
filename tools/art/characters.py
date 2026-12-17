@@ -1,7 +1,7 @@
 """Turns PixelLab frames (tools/art/pixellab/, made by pixellab.py) into game sprite sheets.
 
 Run from anywhere (no network, no cost):
-    python3 tools/art/characters.py [--preview out.png]
+    python3 tools/art/characters.py [--preview out.png] [--gif out.gif]
 
 Every sheet has 64x64 frames with the feet on row 59.
 
@@ -154,6 +154,24 @@ def index_hero(sheet):
 	return out, info
 
 
+def sample_gif(indexed, info, path):
+	"""The hero in his drawn colors playing idle, run and attack (docs/screenshots/hero-sample.gif)."""
+	colors = [tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) for c, _ in info["slots"]]
+	frames = []
+	for row, (_, used) in enumerate(HERO["rows"]):
+		for _ in range(2 if row < 2 else 1):
+			for col in range(len(used)):
+				cell = indexed.crop((col * FRAME, row * FRAME, (col + 1) * FRAME, (row + 1) * FRAME))
+				img = Image.new("RGB", (FRAME, FRAME), (16, 18, 22))
+				src, dst = cell.load(), img.load()
+				for y in range(FRAME):
+					for x in range(FRAME):
+						if src[x, y][3]:
+							dst[x, y] = colors[src[x, y][0] // 4 - 1]
+				frames.append(img.resize((FRAME * 3, FRAME * 3), Image.NEAREST))
+	frames[0].save(path, save_all=True, append_images=frames[1:], duration=100, loop=0)
+
+
 def save_json(obj, path):
 	with open(path, "w") as f:
 		json.dump(obj, f, indent=1)
@@ -182,6 +200,8 @@ def main():
 			prev.alpha_composite(s, (0, y))
 			y += s.height
 		prev.resize((prev.width * 3, prev.height * 3), Image.NEAREST).save(path)
+	if "--gif" in sys.argv:
+		sample_gif(indexed, info, sys.argv[sys.argv.index("--gif") + 1])
 	print("hero: %d palette slots" % len(info["slots"]))
 
 
