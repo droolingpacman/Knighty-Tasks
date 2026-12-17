@@ -23,7 +23,7 @@ const CHEAT_GAP := 6.0 ## With the cheat on: seconds after a cat leaves before t
 const FRAME_W := 32
 const FEET := 22 ## Art row the paws rest on.
 const NEAR := 150.0 ## Screen pixels from the knight at which the cat reacts.
-const RUN := 95.0 ## Art pixels a second when it bolts.
+const RUN := 200.0 ## Art pixels a second when it bolts: faster than the knight runs (Combat.RUN_SPEED).
 const TEX := {
 	"coon": preload("res://assets/sprites/cats/coon.png"),
 	"tux": preload("res://assets/sprites/cats/tux.png"),
