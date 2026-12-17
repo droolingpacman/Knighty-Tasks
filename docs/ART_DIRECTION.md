@@ -127,12 +127,10 @@ sit on the bottom tabs, the sub-tabs and the tiles themselves, and come from `Al
 **Upgrade buttons repeat when held** (Growth rows, Techniques, Enhance, skill Level up), speeding up the longer
 they're held (`UITheme.hold_repeat`).
 
-**Fonts** (`assets/fonts`, both SIL Open Font License):
-- **Jacquard 12**, a pixel blackletter, for dialog headings and section titles. It's drawn on a 12 px grid,
-  so it's used at 24 or 36 px to stay sharp.
-- **DotGothic16** for everything else, the tabs included, in a bold cut made by `tools/art/bold_font.py`
-  (the original's one-pixel dotted strokes look thin and grainy on a phone). Its slightly Japanese pixel shapes
-  suit the VRMMO mood.
+**Font** (`assets/fonts`, SIL Open Font License): **DotGothic16** for all text, in a bold cut made by
+`tools/art/bold_font.py` (the original's one-pixel dotted strokes look thin and grainy on a phone). Its
+slightly Japanese pixel shapes suit the VRMMO mood. Headings are the same font, larger, in gold with an ink
+outline; a blackletter display font was tried for them and was too hard to read on a phone.
 
 **Readability on a phone.** The game is laid out on a 720 px wide canvas, which is about 1.75 px per dp on a
 typical phone. So:

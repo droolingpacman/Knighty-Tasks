@@ -98,12 +98,11 @@ docs/                Design documents and screenshots
 ## License
 
 © 2026 droolingpacman. All rights reserved: the code, art and sound are viewable here but not licensed
-for reuse. The bundled fonts keep their own open license. See [LICENSE](LICENSE).
+for reuse. The bundled font keeps its own open license. See [LICENSE](LICENSE).
 
 ## Credits
 
-- Fonts: [Jacquard 12](https://github.com/scfried/soft-type-jacquard) and
-  [DotGothic16](https://github.com/fontworks-fonts/DotGothic16), under the SIL Open Font License
+- Font: [DotGothic16](https://github.com/fontworks-fonts/DotGothic16), under the SIL Open Font License
   (see `assets/fonts`).
 - Built with [Godot Engine](https://godotengine.org).
 - Inspired by the mood of "trapped in a VRMMO" anime and by idle auto-battlers. All characters, art and
