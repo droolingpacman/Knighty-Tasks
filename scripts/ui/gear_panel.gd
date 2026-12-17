@@ -1,17 +1,18 @@
 class_name GearPanel
 extends VBoxContainer
-## "Gear" tab: pick a slot, see what's equipped and browse the slot's 36-item
-## collection (one row per grade). Tapping an item opens its pop-up with
+## "Gear" tab: pick a slot and browse its collection, one row of tiles per grade.
+## Rows run up to the next item to unlock, so the page only shows what's in reach.
+## Names and numbers live in the pop-up that opens when an item is tapped, with
 ## Equip / Enhance / Merge / Awaken.
 
 var _slot := "weapon"
 var _rank := 0 ## The item shown in the pop-up.
 var _slot_buttons := {}
 var _cells: Array[ItemCell] = []
+const ROW_GAP := 24
 
-var _summary: Button
-var _summary_icon: TextureRect
-var _summary_text: Label
+var _rows: Array[Control] = [] ## One per grade: its tiles, with the divider above it.
+
 var _dialog: DetailDialog
 var _d_effect: Label
 var _d_owned: Label
@@ -40,32 +41,37 @@ func _ready() -> void:
 		slots.add_child(b)
 		_slot_buttons[slot] = b
 
-	add_child(_build_summary())
 
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	add_child(scroll)
-	var center := CenterContainer.new()
-	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(center)
-	var grid := GridContainer.new()
-	grid.columns = Balance.TIERS_PER_GRADE + 1
-	grid.add_theme_constant_override("h_separation", 8)
-	grid.add_theme_constant_override("v_separation", 12)
-	center.add_child(grid)
+	var rows := VBoxContainer.new()
+	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rows.add_theme_constant_override("separation", 12)
+	scroll.add_child(rows)
 	for grade in Balance.GRADES.size():
-		var gl := UITheme.outlined_label(Balance.GRADES[grade], 20, Color(Balance.GRADE_COLORS[grade]))
-		gl.add_theme_constant_override("outline_size", 6)
-		gl.custom_minimum_size = Vector2(112, 0)
-		gl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		gl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		grid.add_child(gl)
+		var group := VBoxContainer.new()
+		group.add_theme_constant_override("separation", 12)
+		rows.add_child(group)
+		if grade > 0:
+			var line := ColorRect.new()
+			line.color = UITheme.BORDER
+			line.custom_minimum_size = Vector2(0, 2)
+			line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			group.add_child(line)
+		# A full-width strip, centered, so a part-filled row keeps its tiles in the columns.
+		var row := HBoxContainer.new()
+		row.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		row.custom_minimum_size.x = Balance.TIERS_PER_GRADE * ItemCell.SIZE.x + (Balance.TIERS_PER_GRADE - 1) * ROW_GAP
+		row.add_theme_constant_override("separation", ROW_GAP)
+		group.add_child(row)
 		for tier in Balance.TIERS_PER_GRADE:
 			var cell := ItemCell.new()
 			cell.pressed.connect(_select_rank.bind(grade * Balance.TIERS_PER_GRADE + tier))
-			grid.add_child(cell)
+			row.add_child(cell)
 			_cells.append(cell)
+		_rows.append(group)
 
 	var footer := HBoxContainer.new()
 	footer.add_theme_constant_override("separation", 8)
@@ -84,32 +90,6 @@ func _ready() -> void:
 	Game.changed.connect(refresh)
 	Game.look_changed.connect(refresh)
 	_select_slot("weapon")
-
-
-## One row with the slot's equipped item; tap it for the item's pop-up.
-func _build_summary() -> Control:
-	_summary = Button.new()
-	_summary.custom_minimum_size = Vector2(0, 76)
-	_summary.pressed.connect(func(): _select_rank(maxi(Game.state.equipped[_slot], 0)))
-	var row := HBoxContainer.new()
-	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	row.offset_left = 14
-	row.offset_right = -14
-	row.add_theme_constant_override("separation", 12)
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_summary.add_child(row)
-	_summary_icon = TextureRect.new()
-	_summary_icon.custom_minimum_size = Vector2(56, 56)
-	_summary_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_summary_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_summary_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	row.add_child(_summary_icon)
-	_summary_text = UITheme.label("", 22)
-	_summary_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_summary_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_summary_text.clip_text = true
-	row.add_child(_summary_text)
-	return _summary
 
 
 ## The item pop-up: its effects, copies toward a merge, and the four actions.
@@ -190,10 +170,18 @@ func refresh() -> void:
 		b.set_pressed_no_signal(slot == _slot)
 		var eq: int = s.equipped[slot]
 		b.icon = _icon_of(slot, eq) if eq >= 0 else null
+	# Show owned items and the next one to unlock; hide the rest.
+	var top := -1
 	for i in _cells.size():
-		_cells[i].show_item(s, _slot, i)
+		if s.items.has(GearDB.item_id(_slot, i)):
+			top = i
+	var next := mini(top + 1, _cells.size() - 1)
+	for i in _cells.size():
+		_cells[i].visible = i <= next
+		_cells[i].show_item(s, _slot, i, i == next and i > top)
 		_cells[i].selected = _dialog.visible and i == _rank
-	_refresh_summary()
+	for g in _rows.size():
+		_rows[g].visible = g * Balance.TIERS_PER_GRADE <= next
 	_refresh_dialog()
 
 
@@ -203,21 +191,6 @@ func _icon_of(slot: String, rank: int) -> Texture2D:
 
 func _stat_label() -> String:
 	return GearDB.STAT_LABELS[GearDB.SLOT_STAT[_slot]]
-
-
-func _refresh_summary() -> void:
-	var s := Game.state
-	var eq: int = s.equipped[_slot]
-	if eq < 0:
-		_summary_icon.texture = null
-		_summary_text.text = "Nothing equipped: tap an item below."
-		_summary_text.add_theme_color_override("font_color", UITheme.DIM)
-		return
-	_summary_icon.texture = _icon_of(_slot, eq)
-	var it: Dictionary = s.items[GearDB.item_id(_slot, eq)]
-	_summary_text.text = "%s  Lv %d  ·  +%s%% %s" % [GearDB.item_name(_slot, eq), it["level"],
-		_pct(Armory.effect_of(s, _slot, eq)), _stat_label()]
-	_summary_text.add_theme_color_override("font_color", GearDB.grade_color(eq).lightened(0.2))
 
 
 func _refresh_dialog() -> void:
