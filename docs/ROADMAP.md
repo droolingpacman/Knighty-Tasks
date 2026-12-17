@@ -32,16 +32,76 @@ The last "depth" feature: a pet or squire that fights beside the knight and grow
 - Needs design choices from the user first (what kind, what it does, how it levels, which resource).
 - **Done when** the design is in a doc, the companion shows in battle, and the year sim still paces to ~1 year.
 
-### 4. Smart Today list: the rest
+### Progression path
+Items 4–8 are the first batch of a progression pass modelled on the genre: a hero level track beside stage
+and rank, a new system opening at most ranks, multipliers over small increments, and dailies that add up
+(here, real tasks are the dailies). The later systems of the pass are under **Later**. Every item keeps the
+ranks on the days in the year sim: new multipliers mean re-tuning the enemy curve, not a faster year.
+
+### 4. Hero level and Squire's Orders
+The genre has three progression tracks (level, stage, rank); the game has the last two.
+- Hero level from EXP: kills (more per stage) plus a chunk for each task logged, by tier. Each level gives a
+  point to spend on a small attribute panel (e.g. Might ATK %, Fortitude HP %, Fortune Gold/EXP %). Levels
+  gate Adventure (item 5).
+- Squire's Orders: a one-time chain of about 30 steps (buy ATK, summon a weapon, equip a skill, log tasks,
+  win the Squire trial …) that introduces each system as it opens, pays Stars and Scrolls, and ends around
+  Banneret.
+- **Done when** both are saved and shown on the Hero tab, tests cover EXP, points and the chain, the year sim
+  still paces the ranks, and DESIGN describes both.
+
+### 5. Adventure (daily dungeons)
+- An Adventure page opening around Sergeant, with dungeons gated by hero level: Ingot Mine (Ingots) first,
+  then a Scroll Archive (Scrolls) and a Boss Rush (Stars). Each has floors that get harder; the deepest
+  floor cleared sets the payout.
+- One free key per dungeon a day; the daily goal chest gives extra keys, so tasks stay the fast lane.
+- Short timed runs in the battle view.
+- **Done when** each dungeon is playable with a screenshot, keys and floors are saved and tested, and the
+  year sim runs dungeons daily and still paces to ~1 year.
+
+### 6. Rally and deepest-stage rewards
+- Logging a Big task starts a **Rally**: an hour of double gold and EXP (in place of the genre's ad boosts).
+  Another Big task extends it rather than stacking.
+- Offline earnings come from the deepest stage cleared, not the current one, and a stage gold multiplier
+  steps up every 10 stages, so pushing deeper pays even when you farm lower.
+- **Done when** both are in with tests and the year sim still paces to ~1 year.
+
+### 7. Skill loadouts and the "what's holding you back" hint
+- Two saved skill loadouts, Farming and Bosses. Boss fights and promotion trials switch to Bosses on their
+  own.
+- The Promotion page names what's holding you back, in this order: a trial waiting, then the loadout, then
+  the upgrade furthest behind (gear, training, Techniques), then farming.
+- **Done when** both are in with tests and a screenshot of the hint.
+
+### 8. Orders (the class ladder)
+The genre's first big goal: a second permanent ATK/HP multiplier on top of promotions.
+- Opens at Templar (days 33–42), starting the mid game. An Orders banner paid with **Stars** (shared with
+  gear summons, so the player chooses), with summon levels and pity like the other banners.
+- About 12–15 Order ranks with original names. Merge 5 → 1 of the next rank, enhance with Ingots. The
+  equipped Order multiplies ATK and HP; owned ones add a little, like gear.
+- A crest for each Order on the Hero tab; maybe a tabard color on the knight.
+- **Done when** the design is in SKILLS_AND_PROMOTIONS, banner, merge and enhance work with tests, and the
+  re-tuned year sim shows the ranks on the same days and Orders climbing all year.
+
+### 9. Smart Today list: the rest
 - Time-of-day sorting ("Let the dogs out" first in the morning), learned from when tasks get checked.
 - Export the journal to a file (today it's clipboard copy/restore).
 - **Done when** both are in, with tests.
 
-### 5. Home-screen widget
+### 10. Home-screen widget
 Check off tasks without opening the app. Needs native Android work in `native/android-notify`, so it ships
 as a new APK (raise `base` in `build.json`).
 
 ## Later
+- Progression pass, after items 4–8, roughly in the order they open:
+  - **Land relics** (from Templar–Warden): each land's boss drops blueprints for that land's relic, a passive
+    stat crafted and levelled without failure odds. Pairs with item 2.
+  - **Skill mastery** (from Warden): levels past Lv 30 for skills you use, fed by spare copies.
+  - **Stat rows** (from Champion): pages of rolled stats, rerolled with a scarce currency; from Abyssal Knight
+    they awaken, with a safe upgrade or a gamble.
+  - **Order awakenings** (from Ashen Knight): spend spare top Orders to awaken and raise the enhance cap.
+  - **War Table** (from Grave Knight): essence every few stages unlocks timed nodes that raise resource
+    gains; breakthroughs boost the promotion multipliers. One of these late systems also raises the crit and
+    attack speed caps.
 - More animation: hero hit and death frames, enemy attack frames, boss special attacks.
 - A release build signed with a private key, and a store listing.
 
