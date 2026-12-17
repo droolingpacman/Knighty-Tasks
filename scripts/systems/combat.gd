@@ -107,6 +107,7 @@ func go_to_stage(state: PlayerState, stage: int) -> bool:
 	state.kills = 0
 	enemies.clear()
 	swing = {}
+	_spawn_cd = 0.0
 	boss_active = false
 	boss_timer = 0.0
 	_boss_requested = false
@@ -125,6 +126,7 @@ func step(dt: float, state: PlayerState, rng: RandomNumberGenerator) -> Array[Di
 		dead_timer -= dt
 		if dead_timer <= 0.0:
 			hero_hp = stats["hp"]
+			_spawn_cd = 0.0 # the road was cleared: send the next pack at once
 			events.append({"type": "hero_revived"})
 		return events
 

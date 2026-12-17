@@ -269,3 +269,13 @@ func test_seconds_per_kill_never_beats_the_spawn_gap() -> void:
 	assert_near(Combat.seconds_per_kill(st, 0), Combat.SPAWN_GAP, 0.001)
 	st["dps"] = 1.0
 	assert_true(Combat.seconds_per_kill(st, 0) > Combat.SPAWN_GAP)
+
+
+func test_a_new_stage_sends_a_pack_at_once() -> void:
+	var s := PlayerState.new()
+	s.best_stage = 5
+	var c := Combat.new(Stats.compute(s))
+	c.step(0.1, s, _rng()) # first pack spawns and starts its timer
+	c.go_to_stage(s, 3)
+	c.step(0.1, s, _rng())
+	assert_false(c.enemies.is_empty(), "(no wait on an empty road)")

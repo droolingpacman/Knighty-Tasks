@@ -362,15 +362,14 @@ func _on_events(events: Array) -> void:
 				var skill: bool = e.get("skill", false)
 				if not skill:
 					Sound.play("crit" if e["crit"] else "hit")
-				if sprite:
+				if sprite and not _killed_by(events, i): # a kill shows the death burst and the loot instead
 					_flash_enemy(sprite)
-					if not _killed_by(events, i): # a kill shows the death burst and the loot instead
-						if not skill:
-							_play_fx("spark", _enemy_body(sprite) - Vector2(8 * PIXEL_SCALE, 0), HIT_SPARK)
-						var crit: bool = e["crit"]
-						var color := UITheme.GOLD if crit else (UITheme.CYAN if skill else Color.WHITE)
-						_float_text(Stats.short(e["dmg"]) + ("!" if crit else ""), _enemy_head(sprite),
-							color, 34 if crit else 26)
+					if not skill:
+						_play_fx("spark", _enemy_body(sprite) - Vector2(8 * PIXEL_SCALE, 0), HIT_SPARK)
+					var crit: bool = e["crit"]
+					var color := UITheme.GOLD if crit else (UITheme.CYAN if skill else Color.WHITE)
+					_float_text(Stats.short(e["dmg"]) + ("!" if crit else ""), _enemy_head(sprite),
+						color, 34 if crit else 26)
 			"kill":
 				Sound.play("kill")
 				if e.get("boss", false):
@@ -409,6 +408,7 @@ func _on_events(events: Array) -> void:
 				_float_text("+" + Stats.short(e["amount"]), Vector2(_hero_x(), _ground_y() - 170), HEAL_COLOR, 28)
 			"trial_spawned":
 				Sound.play("trial")
+				_loot.clear() # the trial timer takes its place
 				_banner("TRIAL: duel for %s" % Promotion.name_of(e["rank"]), UITheme.GOLD)
 			"trial_failed":
 				Sound.play("trial_failed")

@@ -34,6 +34,11 @@ func add(gold: float) -> void:
 	modulate.a = 1.0
 
 
+func clear() -> void:
+	total = 0.0
+	modulate.a = 0.0
+
+
 ## Where coins fly to: the middle of the coin icon, in the parent's coordinates.
 func target() -> Vector2:
 	return position + Vector2(18, size.y / 2.0)
