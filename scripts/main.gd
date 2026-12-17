@@ -13,6 +13,7 @@ var _strip_stage: Label
 
 func _ready() -> void:
 	theme = UITheme.build()
+	TouchScroll.install(get_tree())
 
 	var background := ColorRect.new()
 	background.color = UITheme.BG

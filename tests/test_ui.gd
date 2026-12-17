@@ -342,6 +342,30 @@ func test_skill_tiles_have_names_and_copy_bars() -> void:
 	_teardown()
 
 
+func test_lists_scroll_from_anywhere_but_sliders_and_inner_buttons_keep_touches() -> void:
+	var scroll := ScrollContainer.new()
+	var box := VBoxContainer.new()
+	scroll.add_child(box)
+	var row := Button.new()
+	var inner := Button.new()
+	row.add_child(inner)
+	var panel := PanelContainer.new()
+	var slider := HSlider.new()
+	for c in [row, panel, slider]:
+		box.add_child(c)
+	var outside := Button.new()
+	TouchScroll.prepare(scroll)
+	TouchScroll._pass_touches(outside)
+	assert_eq(row.mouse_filter, Control.MOUSE_FILTER_PASS, "a button in a list passes touches to it")
+	assert_eq(panel.mouse_filter, Control.MOUSE_FILTER_PASS, "so does a panel")
+	assert_eq(inner.mouse_filter, Control.MOUSE_FILTER_STOP, "a button inside a button keeps its touches")
+	assert_eq(slider.mouse_filter, Control.MOUSE_FILTER_STOP, "a slider keeps its drags")
+	assert_eq(outside.mouse_filter, Control.MOUSE_FILTER_STOP, "controls outside lists are left alone")
+	assert_eq(scroll.scroll_deadzone, TouchScroll.DEADZONE, "a wobbly tap is not a scroll")
+	scroll.free()
+	outside.free()
+
+
 func test_hold_repeat_taps_once_and_repeats_while_held() -> void:
 	var b := UITheme.button("Buy")
 	Engine.get_main_loop().root.add_child(b)
