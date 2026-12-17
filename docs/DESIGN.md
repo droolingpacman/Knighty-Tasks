@@ -27,7 +27,7 @@ characters, art, sound and world.
 | **Today list** | Each day opens to a checklist of suggested tasks. One tap checks one off. |
 | **Quick add** | Type any task. If it matches an existing one, it autocompletes. |
 | **Task library** | Every task you've ever entered, with its category, value tier and stats. |
-| **Journal / calendar** | Month view, where each day shows a colored dot by how much you did. Tap a day to see its log. You can also add tasks you forgot to a past day. |
+| **Journal / calendar** | The book button in the top bar. Month view, where each day shows a colored dot by how much you did. Tap a day to see its log. You can also add tasks you forgot to a past day. |
 | **Smart suggestions** | The app learns what you usually do and puts those tasks on the Today list (see §4). |
 | **Streaks** | "Fed the dogs 30 days in a row" earns bonus rewards and a little flame icon. |
 
@@ -40,6 +40,7 @@ characters, art, sound and world.
 | **Offline earnings** | When you come back, you collect the gold earned while you were away. |
 | **Task-powered upgrades** | Resources from real tasks unlock the *big* stuff: skills, gear, companions. |
 | **Daily chest** | Hit your daily goal (e.g. 5 tasks) to open a chest. |
+| **Cats by the road** | An Easter egg: about one stage in ten (and now and then while farming), a tortoiseshell Maine Coon or a tuxedo cat sits beside the road and reacts as the knight passes: sleeping, grooming and mewing, bolting, a slow blink, trotting alongside, or a stretch and a yawn (`CatCameo`). |
 
 ---
 
@@ -65,7 +66,7 @@ A Small task pays 2 Hearts / 6 Ingots / 2 Scrolls / 2 Crystals / 2 Stars (`Journ
 - **Streak bonus:** +2% per consecutive day, capped at +50%.
 - **Daily goal chest** at 5 tasks: 8 Stars, 15 Ingots and 20 minutes' worth of Gold.
 - The journal is saved in its own file. Resetting the game never touches your history. **Copy backup**
-  (Journal tab) puts the whole journal on the clipboard as text; **Restore from clipboard** brings it back.
+  (in the Journal) puts the whole journal on the clipboard as text; **Restore from clipboard** brings it back.
 - The game still progresses slowly without tasks (it's an idle game), but tasks are the fast lane.
 
 ---
@@ -90,7 +91,8 @@ Optional later: time of day ("Let dogs out" sorts to the top in the morning).
 - **Godot 4.8**: a free, open-source game engine. Great 2D tools (animation, particles, tilemaps), and it
   exports to Android.
 - **GDScript**: Godot's Python-like scripting language. All game and app logic is written in it.
-- **Portrait layout**: battle on the top ~40% of the screen, menus (Today / Journal / Hero) below.
+- **Portrait layout**: battle on the top ~40% of the screen, menus below, and a thumb-sized tab bar at the
+  bottom (Today / Hero / Gear / Skills / Summon). The Journal and Settings are buttons in the top bar.
 - **Storage**: JSON save files in the app's private storage (`user://`). A few thousand log entries a year is
   tiny, so no database is needed, and it's easy to back up and export.
 - **Tests**: a small headless test runner (`tests/`) that checks the logic (dates, rewards, suggestions).
@@ -117,7 +119,7 @@ tests. Everything stays on the phone: no server, no account.
 - Android 13+ asks for permission the first time a reminder is switched on (Settings › Allow notifications).
 
 ### Updates
-**⚙ Settings › Updates** keeps the phone current without reinstalling.
+**Settings › Updates** (the cog in the top bar) keeps the phone current without reinstalling.
 
 - **Channels.** CI publishes every push to a rolling GitHub Release (which branch feeds which channel is in
   [Workflow](WORKFLOW.md#channels-and-updates)). Each holds `version.json` (build number, channel, commit, notes, sizes), the game pack and the APK.
@@ -129,9 +131,11 @@ tests. Everything stays on the phone: no server, no account.
   plugin, the autoload list, project settings or `boot.gd` itself. A build with a new base downloads the APK
   and opens Android's installer (through the plugin). These only install over each other when CI signs every
   APK with the same key (the `DEBUG_KEYSTORE_B64` secret).
-- **Safety.** Boot flags each start with a pack and clears the flag after 10 seconds of play. A pack that
-  crashes before then is thrown away at the next start, and that build isn't offered again. A pack is also
-  dropped when a different APK gets installed.
+- **Safety.** Boot flags each start with a pack. The flag clears after 10 seconds of play, or as soon as the
+  app is left or closed (`Game.confirm_pack`), since a quick look on a phone often ends sooner. A pack that
+  never got that far is thrown away at the next start and the APK's version runs. Settings still offers that
+  build, as "Try it again", but the startup check doesn't announce it. A pack is also dropped when a
+  different APK gets installed.
 - **Checks.** Optionally at startup (a toast says an update is ready), or with the button in Settings.
   Builds made in the editor (build 0) never check on their own.
 
@@ -147,7 +151,7 @@ Gear / Skills   id, owned, level, equipped
 ```
 
 Everything is stored **locally on the phone**. The journal can be copied out and restored as JSON from the
-Journal tab; a file export and optional cloud sync may come later.
+Journal; a file export and optional cloud sync may come later.
 
 ---
 

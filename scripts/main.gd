@@ -1,12 +1,19 @@
 extends Control
-## Root of the app: currency bar, the battle on top, menu tabs on the bottom.
-## (The usual layout for portrait idle games.)
+## Root of the app: currency bar, the battle on top, the menu pages below it and the tab bar at the bottom.
+## (The usual layout for portrait idle games.) The expand button in the battle's corner hands the
+## battle's space to the menus; a slim strip then keeps the stage in view and brings the battle back.
 
-const BATTLE_HEIGHT := 520.0
+const BATTLE_HEIGHT := 460.0
+const CORNER_BUTTON := Vector2(68, 68)
+
+var _battle: BattleView
+var _strip: PanelContainer
+var _strip_stage: Label
 
 
 func _ready() -> void:
 	theme = UITheme.build()
+	TouchScroll.install(get_tree())
 
 	var background := ColorRect.new()
 	background.color = UITheme.BG
@@ -20,43 +27,90 @@ func _ready() -> void:
 
 	layout.add_child(TopBar.new())
 
-	var battle := BattleView.new()
-	battle.custom_minimum_size = Vector2(0, BATTLE_HEIGHT)
-	battle.clip_contents = true
-	layout.add_child(battle)
+	_battle = BattleView.new()
+	_battle.custom_minimum_size = Vector2(0, BATTLE_HEIGHT)
+	_battle.clip_contents = true
+	layout.add_child(_battle)
+	var expand := UITheme.icon_button("expand", "Bigger menu", CORNER_BUTTON, set_expanded.bind(true))
+	expand.position = Vector2(10, BATTLE_HEIGHT - CORNER_BUTTON.y - 10)
+	_battle.add_child(expand)
+	layout.add_child(_build_strip())
 
 	var tabs := TabContainer.new()
 	tabs.name = "Tabs"
 	tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	tabs.tabs_position = TabContainer.POSITION_BOTTOM
-	tabs.tab_alignment = TabBar.ALIGNMENT_CENTER
 	layout.add_child(tabs)
-	tabs.add_theme_font_size_override("font_size", 26)
 	tabs.add_child(_padded("Today", TodayPanel.new()))
-	tabs.add_child(_padded("Journal", JournalPanel.new()))
 	var hero := SubTabs.new()
-	hero.add_page("Growth", GrowthPanel.new())
-	hero.add_page("Promotion", PromotionPanel.new())
+	hero.add_page("Growth", GrowthPanel.new(), "growth")
+	hero.add_page("Promotion", PromotionPanel.new(), "promotion")
 	hero.add_page("Look", LookPanel.new())
 	tabs.add_child(_padded("Hero", hero))
 	tabs.add_child(_padded("Gear", GearPanel.new()))
 	var skills := SubTabs.new()
-	skills.add_page("Skills", SkillsPanel.new())
-	skills.add_page("Techniques", TechniquesPanel.new())
+	skills.add_page("Skills", SkillsPanel.new(), "skills")
+	skills.add_page("Techniques", TechniquesPanel.new(), "techniques")
 	tabs.add_child(_padded("Skills", skills))
 	tabs.add_child(_padded("Summon", SummonPanel.new()))
+
+	var nav := NavBar.new()
+	nav.name = "Nav"
+	layout.add_child(nav)
+	nav.setup(tabs, ["today", "hero", "gear", "skills", "summon"], ["today", "hero", "gear", "skills_tab", "summon"])
 
 	Game.offline_reward.connect(_show_offline_reward)
 
 
-## Wraps a tab's content in a margin so it doesn't touch the screen edges.
+## The slim bar shown in the battle's place while the menu is expanded.
+func _build_strip() -> Control:
+	_strip = PanelContainer.new()
+	_strip.name = "BattleStrip"
+	_strip.visible = false
+	_strip.add_theme_stylebox_override("panel", UITheme.piece("topbar", 6))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	_strip.add_child(row)
+	_strip_stage = UITheme.outlined_label("", 24)
+	_strip_stage.add_theme_constant_override("outline_size", 6)
+	_strip_stage.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_strip_stage.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	row.add_child(_strip_stage)
+	row.add_child(UITheme.icon_button("collapse", "Show battle", CORNER_BUTTON, set_expanded.bind(false)))
+	var timer := Timer.new()
+	timer.wait_time = 0.5
+	timer.autostart = true
+	timer.timeout.connect(_refresh_strip)
+	_strip.add_child(timer)
+	return _strip
+
+
+## true: the menus take the battle's space (the fight carries on unseen).
+func set_expanded(on: bool) -> void:
+	_battle.visible = not on
+	_strip.visible = on
+	_refresh_strip()
+
+
+func _refresh_strip() -> void:
+	if _strip.visible:
+		_strip_stage.text = "Stage %s  ·  the fight goes on" % Balance.stage_name(Game.state.stage)
+
+
+## Wraps a tab's content in a margin so it doesn't touch the screen edges, and in a
+## scroll so a page taller than a short screen scrolls instead of pushing the tab bar
+## off the bottom. Pages that fit fill the space and keep their own inner lists.
 func _padded(tab_name: String, content: Control) -> Control:
+	var scroll := ScrollContainer.new()
+	scroll.name = tab_name
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
 	var m := MarginContainer.new()
-	m.name = tab_name
+	m.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	m.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	for side in ["left", "right", "top", "bottom"]:
 		m.add_theme_constant_override("margin_" + side, 12)
 	m.add_child(content)
-	return m
+	scroll.add_child(m)
+	return scroll
 
 
 func _show_offline_reward(gold: float, seconds: float) -> void:

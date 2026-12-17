@@ -36,13 +36,13 @@ func _ready() -> void:
 	buttons.add_theme_constant_override("separation", 6)
 	left.add_child(buttons)
 	_pose_button = UITheme.button("Pose: Idle", 20)
-	_pose_button.custom_minimum_size = Vector2(0, 52)
+	_pose_button.custom_minimum_size = Vector2(0, 64)
 	_pose_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_pose_button.pressed.connect(_next_pose)
 	buttons.add_child(_pose_button)
 	var random := UITheme.button("🎲", 22)
 	random.tooltip_text = "Randomize"
-	random.custom_minimum_size = Vector2(64, 52)
+	random.custom_minimum_size = Vector2(72, 64)
 	random.pressed.connect(_randomize)
 	buttons.add_child(random)
 
@@ -51,7 +51,7 @@ func _ready() -> void:
 	orow.add_theme_constant_override("separation", 6)
 	left.add_child(orow)
 	var oprev := UITheme.button("◀", 22)
-	oprev.custom_minimum_size = Vector2(52, 48)
+	oprev.custom_minimum_size = Vector2(64, 64)
 	oprev.pressed.connect(_step_outfit.bind(-1))
 	orow.add_child(oprev)
 	_outfit_label = UITheme.label("", 19)
@@ -60,7 +60,7 @@ func _ready() -> void:
 	_outfit_label.clip_text = true
 	orow.add_child(_outfit_label)
 	var onext := UITheme.button("▶", 22)
-	onext.custom_minimum_size = Vector2(52, 48)
+	onext.custom_minimum_size = Vector2(64, 64)
 	onext.pressed.connect(_step_outfit.bind(1))
 	orow.add_child(onext)
 	_outfit_next = UITheme.label("", 16, UITheme.DIM)
@@ -92,7 +92,7 @@ func _option_row(key: String, label: String, count: int) -> Control:
 	row.add_theme_constant_override("separation", 6)
 	box.add_child(row)
 	var prev := UITheme.button("◀", 22)
-	prev.custom_minimum_size = Vector2(56, 48)
+	prev.custom_minimum_size = Vector2(64, 64)
 	prev.pressed.connect(_step.bind(key, -1, count))
 	row.add_child(prev)
 	var value := UITheme.label("", 22)
@@ -100,7 +100,7 @@ func _option_row(key: String, label: String, count: int) -> Control:
 	value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	row.add_child(value)
 	var next := UITheme.button("▶", 22)
-	next.custom_minimum_size = Vector2(56, 48)
+	next.custom_minimum_size = Vector2(64, 64)
 	next.pressed.connect(_step.bind(key, 1, count))
 	row.add_child(next)
 	_value_labels[key] = value

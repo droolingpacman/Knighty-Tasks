@@ -27,7 +27,8 @@ func _setup() -> void:
 	var frame := UITheme.frame_dialog(self, "Region Map")
 
 	if s.stage != s.best_stage:
-		var front := UITheme.accent(UITheme.button("⚔ To the front: %s" % Biomes.place_name(s.best_stage), 22))
+		var front := UITheme.accent(UITheme.button("To the front: %s" % Biomes.place_name(s.best_stage), 22))
+		front.icon = UITheme.nav_icon("power")
 		front.pressed.connect(func(): _go(s.best_stage))
 		frame.add_child(front)
 	if Game.combat.trial_active:
@@ -115,8 +116,8 @@ func _stage_button(st: int) -> Button:
 	elif st == s.stage:
 		b.text = "● " + zone
 		UITheme.accent(b)
-	elif st == s.best_stage:
-		b.text = "⚔ " + zone
+	elif st == s.best_stage: # the next boss to beat
+		b.icon = UITheme.nav_icon("power")
 		b.add_theme_color_override("font_color", UITheme.GOLD)
 	else:
 		b.text = "✔ " + zone

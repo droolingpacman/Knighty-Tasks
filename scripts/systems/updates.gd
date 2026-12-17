@@ -21,7 +21,9 @@ static func url(channel: String, file: String) -> String:
 	return "https://github.com/%s/releases/download/%s/%s" % [REPO, channel, file]
 
 
-## What to do with a published build. Returns {"action": "none" | "pack" | "apk", "text": "..."}.
+## What to do with a published build. Returns {"action": "none" | "pack" | "apk", "text": "..."},
+## plus "retry": true when it's the build that was rolled back (bad_build): still offered, since a
+## start can fail for reasons that aren't the build's fault, but never announced on its own.
 ## running: build.json of what runs now; apk: build.json shipped in the APK.
 static func plan(manifest: Dictionary, running: Dictionary, apk: Dictionary, channel: String, bad_build := -1) -> Dictionary:
 	if not manifest.has("build") or not manifest.has("base"):
@@ -32,8 +34,6 @@ static func plan(manifest: Dictionary, running: Dictionary, apk: Dictionary, cha
 		return {"action": "none", "text": "Up to date: build %d." % b}
 	if same_channel and b < int(running.get("build", 0)):
 		return {"action": "none", "text": "Up to date: you have a newer build (%d)." % int(running["build"])}
-	if b == bad_build:
-		return {"action": "none", "text": "Build %d didn't start on this phone, so it was rolled back." % b}
 	var what := "Build %d" % b
 	if not same_channel:
 		what += " (%s)" % CHANNEL_NAMES.get(channel, channel)
@@ -41,7 +41,11 @@ static func plan(manifest: Dictionary, running: Dictionary, apk: Dictionary, cha
 		var mb := float(manifest.get("apk_size", 0)) / 1048576.0
 		return {"action": "apk", "text": "%s needs a full app install (%.0f MB)." % [what, mb]}
 	var pmb := float(manifest.get("pack_size", 0)) / 1048576.0
-	return {"action": "pack", "text": "%s is ready (%.1f MB)." % [what, pmb]}
+	var plan := {"action": "pack", "text": "%s is ready (%.1f MB)." % [what, pmb]}
+	if b == bad_build:
+		plan["retry"] = true
+		plan["text"] = "Build %d didn't finish starting last time, so the game went back. Download it again to retry (%.1f MB)." % [b, pmb]
+	return plan
 
 
 ## "Build 57 · Test · a1b2c3d", or "Local build" for one made in the editor.

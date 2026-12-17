@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://du7b2lfuifnwt"
-path="res://.godot/imported/jacquard12.ttf-bd3554b95f1ebfff21b9e91b8cb836ab.fontdata"
+uid="uid://dxmll53pjgy1a"
+path="res://.godot/imported/dotgothic16_bold.ttf-53d6056ad69b85af7bd1f610d9d0c191.fontdata"
 
 [deps]
 
-source_file="res://assets/fonts/jacquard12.ttf"
-dest_files=["res://.godot/imported/jacquard12.ttf-bd3554b95f1ebfff21b9e91b8cb836ab.fontdata"]
+source_file="res://assets/fonts/dotgothic16_bold.ttf"
+dest_files=["res://.godot/imported/dotgothic16_bold.ttf-53d6056ad69b85af7bd1f610d9d0c191.fontdata"]
 
 [params]
 

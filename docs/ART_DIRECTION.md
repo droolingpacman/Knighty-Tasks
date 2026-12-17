@@ -56,8 +56,11 @@ All current art is drawn by code in `tools/art/` (requires Python 3 + Pillow). C
 | `world.py` | Parallax layers (sky, far, mid, fog, ground) for the first biome, the Ashen Keep: dusk sky + moon, far castle ruins, mid arches & dead trees, cobbled road. Also the shared helpers and `--preview` |
 | `biomes.py` | The seven later biomes, same five layers each (table below) |
 | `enemies.py` | Ghoul (walk, 4 frames) and wraith (float, 4 frames), facing left |
+| `cats.py` | The two roadside cats (32×24, facing left, 14 poses: sit, blink, meow, groom, sleep, startle, run, jump, stretch). Poses are drawn once as character maps; the tortoiseshell Maine Coon gets mottled patches, ear tufts and a plume tail, the tuxedo white paws, chest and chin and a stub tail |
 | `icons.py` | Resource icons: coin (Gold), heart, ingot, scroll, crystal, star (32×32) |
 | `gear_icons.py` | 36 gear icons: weapon/armor/ring/amulet × 9 grades (32×32), colors match the hero's gear |
+| `nav_icons.py` | Menu icons (16×16, shown at 3×): the five bottom tabs (task list, helm, sword and shield, rune, chest), the top bar's Journal book and Settings cog, the Hero growth stats (sword, heart, green cross, bullseye, starburst, chevrons; training adds a cyan up-arrow), the red alert dot, the expand/collapse brackets, and the symbols the body font lacks (quill for edit, red X for remove, check mark, crossed swords for power and bosses, fleur-de-lis for trials) |
+| `bold_font.py` | The bold body font: DotGothic16 with its dots joined and strokes thickened (needs `fontTools`) |
 | `skill_icons.py` | 12 skill icons (32×32): a dark rune tile framed in the skill's grade color, with a symbol |
 | `fx.py` | Skill effects in white (slash arc, burst ring, buff aura), tinted in game to the skill's grade color |
 | `ui.py` | The menu kit (below): iron and crimson buttons, riveted frames, banner tabs, bars, lever toggles, the shield slider grip |
@@ -105,18 +108,44 @@ so pieces stretch to any size without blurring.
 | `accent` | Crimson plate with gold rivets and trim | The one main action on a screen: Open chest, Log it, Challenge (the boss), Begin Trial, Equip Best, the x30 summon, dialog OK |
 | `panel` | Slate frame with an iron border and gold-riveted corner brackets | Dialogs and framed cards |
 | `inset` | A sunken slot | Text boxes and toggle rows |
-| `tab`, `tab_selected` | Iron banner tabs; the picked one turns crimson with a gold edge | The bottom tab bar |
+| `tab`, `tab_selected` | Iron banner tabs; the picked one turns crimson with a gold edge | The bottom tab bar: five full-width tabs, a menu icon over the label |
 | `bar_bg`, `bar_fill` | A dark groove and a light fill tinted in code | Progress bars (gold daily goal, cyan summon levels, green skill copies) |
 | `toggle_*`, `check_*`, `grabber` | A lever switch, a riveted check box, a gold heater shield | Settings |
 
 `UITheme.box(bg, border, ...)` draws the same kind of frame (ink outline, bevelled border, notched corners) in
 any colors at run time, for tiles colored by grade. Results are cached.
 
-**Fonts** (`assets/fonts`, both SIL Open Font License):
-- **Jacquard 12**, a pixel blackletter, for dialog headings and section titles. It's drawn on a 12 px grid,
-  so it's used at 24 or 36 px to stay sharp.
-- **DotGothic16** for everything else, the tabs included. It reads cleanly at small sizes, and its slightly Japanese pixel shapes
-  suit the VRMMO mood.
+**Collection tiles** (`CollectionTile`, used by the Gear and Skills grids) all read the same way: a frame in
+the grade color, the level in the top-right corner, a cyan **E** when equipped, a bar under the tile with the
+copies toward the next level or merge (gold once only fusing is left), and the name below for skills. Tapping a
+tile opens its details in a pop-up (`DetailDialog`): the framed icon and name, what it does, a copies bar,
+and its actions (Equip, Level up or Enhance, Merge, Awaken, Fuse). The game behind it dims, and tapping
+outside the pop-up closes it. The Gear grid has no names at all: one row of four large tiles per grade with
+a line between grades, locked items as dark silhouettes.
+
+**Red dots** mark where something can be done: a ready chest, affordable training, an open promotion trial, a
+gear merge or upgrade, a skill to level, fuse or slot, a Technique to buy, or enough for an x30 summon. They
+sit on the bottom tabs, the sub-tabs and the tiles themselves, and come from `Alerts` (`scripts/systems/alerts.gd`).
+
+**Upgrade buttons repeat when held** (Growth rows, Techniques, Enhance, skill Level up), speeding up the longer
+they're held (`UITheme.hold_repeat`).
+
+**Font** (`assets/fonts`, SIL Open Font License): **DotGothic16** for all text, in a bold cut made by
+`tools/art/bold_font.py` (the original's one-pixel dotted strokes look thin and grainy on a phone). Its
+slightly Japanese pixel shapes suit the VRMMO mood. Headings are the same font, larger, in gold with an ink
+outline; a blackletter display font was tried for them and was too hard to read on a phone.
+
+**Readability on a phone.** The game is laid out on a 720 px wide canvas, which is about 1.75 px per dp on a
+typical phone. So:
+- Text is never smaller than 22 px (`UITheme.MIN_FONT`, about 12.5sp); body text is 24–26 px. Secondary text
+  uses `DIM`, which still has 6:1 contrast on panels. Text over the battle or on tiles gets an ink outline.
+- Lists scroll by dragging anywhere on them, buttons and tiles included; a drag never taps what it started
+  on (`TouchScroll`).
+- Anything tapped aims for 48dp (about 84 px) of touch area: buttons are at least 64 px tall, task rows 82 px,
+  and the bottom tabs 112 px.
+- The battle keeps the top part of the screen; on taller phones the extra height goes to the menus. The expand
+  button in the battle's corner lets the menu take the battle's space too, leaving a one-line strip that
+  brings the battle back.
 
 ## Sound and music
 Like the art, every sound is **made by code** (`tools/audio/`, Python + numpy, ffmpeg for the music files),
@@ -129,7 +158,7 @@ beeps: the effects should sound forged, not 8-bit.
 |---|---|
 | `synth.py` | The tiny synthesizer: oscillators, envelopes, filters, echo, reverb, WAV/OGG output |
 | `sfx.py` helpers | `string` (plucked lute, Karplus-Strong), `bell`, `ring` (metal), `knock` (wood/leather), `horn`, `drum` |
-| `sfx.py` | 28 effects → `assets/audio/sfx/*.wav`: hits, crits, kills, skills, boss horn, Trial call, promotion fanfare, task check, chest, summons, upgrades, unlock… |
+| `sfx.py` | 30 effects → `assets/audio/sfx/*.wav`: hits, crits, kills, skills, boss horn, Trial call, promotion fanfare, task check, chest, summons, upgrades, unlock, and a cat's mew and startled trill… |
 | `music.py` | Two seamless loops → `assets/audio/music/*.ogg`: **march** (everyday battle, D minor, 96 BPM, 80 s) and **boss** (bosses and Trials, D Phrygian, 126 BPM, 30 s) |
 
 ```

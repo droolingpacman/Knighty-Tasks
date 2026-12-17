@@ -1,9 +1,9 @@
 class_name JournalPanel
 extends VBoxContainer
-## "Journal" tab: a month calendar where each day is shaded by how much you did.
+## The journal (a dialog from the top bar): a month calendar where each day is shaded by how much you did.
 ## Tap a day to see its log, add tasks you forgot, or remove mistakes.
 
-const CELL := Vector2(88, 50)
+const CELL := Vector2(84, 64)
 
 var _year := 0
 var _month := 0
@@ -27,7 +27,7 @@ func _ready() -> void:
 	var head := HBoxContainer.new()
 	add_child(head)
 	var prev := UITheme.button("◀", 22)
-	prev.custom_minimum_size = Vector2(64, 48)
+	prev.custom_minimum_size = Vector2(76, 64)
 	prev.pressed.connect(_shift_month.bind(-1))
 	head.add_child(prev)
 	_title = UITheme.label("", 26)
@@ -35,7 +35,7 @@ func _ready() -> void:
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	head.add_child(_title)
 	var next := UITheme.button("▶", 22)
-	next.custom_minimum_size = Vector2(64, 48)
+	next.custom_minimum_size = Vector2(76, 64)
 	next.pressed.connect(_shift_month.bind(1))
 	head.add_child(next)
 
@@ -69,12 +69,12 @@ func _ready() -> void:
 	dbox.add_child(add_row)
 	_add_pick = OptionButton.new()
 	_add_pick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_add_pick.custom_minimum_size = Vector2(0, 46)
+	_add_pick.custom_minimum_size = Vector2(0, 64)
 	_add_pick.fit_to_longest_item = false
 	_add_pick.clip_text = true
 	add_row.add_child(_add_pick)
 	var add := UITheme.button("+ Add to day", 18)
-	add.custom_minimum_size = Vector2(150, 46)
+	add.custom_minimum_size = Vector2(170, 64)
 	add.pressed.connect(_add_selected)
 	add_row.add_child(add)
 
@@ -83,7 +83,7 @@ func _ready() -> void:
 	add_child(backup)
 	var copy := UITheme.button("Copy backup", 18)
 	copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	copy.custom_minimum_size = Vector2(0, 44)
+	copy.custom_minimum_size = Vector2(0, 64)
 	copy.pressed.connect(_copy_backup)
 	backup.add_child(copy)
 	var paste := UITheme.button("Restore from clipboard", 18)
@@ -131,7 +131,7 @@ func _day_cell(key: String, day: int, today: String) -> Button:
 	b.custom_minimum_size = CELL
 	b.focus_mode = Control.FOCUS_NONE
 	b.text = str(day)
-	b.add_theme_font_size_override("font_size", 20)
+	b.add_theme_font_size_override("font_size", 24)
 	# Shade by how much got done: nothing, some, lots, goal met (gold border).
 	var t := clampf(float(count) / Journal.DAILY_GOAL, 0.0, 1.0)
 	var bg := UITheme.BG.lerp(UITheme.CRIMSON, t * 0.85) if count > 0 else UITheme.BG
@@ -176,9 +176,8 @@ func _refresh_day() -> void:
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		row.add_child(l)
-		var remove := UITheme.button("✕", 16)
-		remove.custom_minimum_size = Vector2(44, 36)
-		remove.pressed.connect(func(): Game.log_task(id, _selected, false))
+		var remove := UITheme.icon_button("remove", "Remove", Vector2(64, 56),
+			func(): Game.log_task(id, _selected, false))
 		row.add_child(remove)
 		_day_list.add_child(row)
 

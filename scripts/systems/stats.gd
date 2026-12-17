@@ -96,6 +96,32 @@ static func combat_power(s: Dictionary) -> float:
 	return floor(s["dps"] * 10.0 + s["hp"])
 
 
+## A stat from compute() as the player reads it: "2.07K", "8.2%", "723%", "1.00/s".
+static func text(stat: String, value: float) -> String:
+	match stat:
+		"crit_rate": return "%.1f%%" % (value * 100.0)
+		"crit_dmg": return percent(value * 100.0)
+		"atk_speed": return "%.2f/s" % value
+		"regen": return short(value) + "/s"
+		"gold_find": return "+" + percent(value * 100.0 - 100.0)
+	return short(value)
+
+
+## A whole percentage, shortened once it gets long: "854%", "150K%".
+static func percent(p: float) -> String:
+	return ("%d" % roundi(p) if absf(p) < 10000.0 else short(p)) + "%"
+
+
+## "before → after" for an upgrade preview. When the two read the same once rounded
+## (a small step on a big number), it's "before  +gain%" instead.
+static func change_text(stat: String, before: float, after: float) -> String:
+	var a := text(stat, before)
+	var b := text(stat, after)
+	if a == b and before > 0.0:
+		return "%s  +%s%%" % [a, String.num((after / before - 1.0) * 100.0, 2)]
+	return "%s → %s" % [a, b]
+
+
 ## Short, readable big numbers: 1234 -> "1.23K", 5e9 -> "5.00B".
 static func short(n: float) -> String:
 	var units := ["", "K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp", "Oc", "No", "Dc"]

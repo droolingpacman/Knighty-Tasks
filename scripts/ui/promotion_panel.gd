@@ -42,7 +42,8 @@ func _ready() -> void:
 	_estimate.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_estimate.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	bottom.add_child(_estimate)
-	_trial_button = UITheme.accent(UITheme.button("⚜ Begin Trial", 24))
+	_trial_button = UITheme.accent(UITheme.button("Begin Trial", 24))
+	_trial_button.icon = UITheme.nav_icon("trial")
 	_trial_button.custom_minimum_size = Vector2(220, 64)
 	_trial_button.pressed.connect(_begin_trial)
 	bottom.add_child(_trial_button)
@@ -132,7 +133,7 @@ func refresh() -> void:
 		elif _requested:
 			_trial_button.text = "Rival coming…"
 		else:
-			_trial_button.text = "⚜ Begin Trial"
+			_trial_button.text = "Begin Trial"
 		_trial_button.disabled = c.trial_active or _requested or c.boss_active or not Promotion.can_attempt(s)
 	for i in _ladder_rows.size():
 		var r := i + 1

@@ -10,7 +10,7 @@ const PANEL := Color("1d2026")
 const PANEL_LIGHT := Color("272b33")
 const BORDER := Color("3a3f4a")
 const TEXT := Color("d8d4c8")
-const DIM := Color("8a8678")
+const DIM := Color("a8a393") ## Secondary text; still 6:1 on PANEL, so it reads on a phone.
 const CRIMSON := Color("8e1b1b")
 const CYAN := Color("4fd1e0")
 const GOLD := Color("e0b84a")
@@ -18,6 +18,9 @@ const GOOD := Color("6fcf6a")
 
 
 const INK := Color("0b0c10")
+## Smallest text size anywhere. The 720 px wide canvas is about 1.75 px per dp on a phone,
+## so 22 px is about 12.5sp: the floor for text people need to read.
+const MIN_FONT := 22
 const UI_DIR := "res://assets/sprites/ui/%s.png"
 const PX := 3 ## Screen pixels per art pixel, as in tools/art/ui.py.
 ## Nine-patch cuts in art pixels (tools/art/ui.py MARGINS).
@@ -30,6 +33,7 @@ const MARGINS := {
 
 static var _box_cache := {}
 static var _fonts := {}
+static var _nav_icons := {}
 
 
 ## A pixel-art frame in any colors: ink outline, a beveled border (light top
@@ -86,20 +90,27 @@ static func bar_fill(color: Color) -> StyleBoxTexture:
 
 static func font(kind := "body") -> Font:
 	if not _fonts.has(kind):
-		var path: String = {"body": "res://assets/fonts/dotgothic16.ttf",
-			"title": "res://assets/fonts/jacquard12.ttf"}[kind]
-		var f: FontFile = load(path)
+		# The body font is DotGothic16 thickened for phones (tools/art/bold_font.py).
+		var f: FontFile = load("res://assets/fonts/dotgothic16_bold.ttf")
 		f.fallbacks = [ThemeDB.fallback_font] # symbols and emoji (⚔ ✦ 🔒 …)
 		var v := FontVariation.new()
 		v.base_font = f
-		if kind == "body":
-			v.spacing_space = -4 # DotGothic16's spaces are wide (it's a CJK font)
+		v.spacing_space = -4 # DotGothic16's spaces are wide (it's a CJK font)
 		_fonts[kind] = v
 	return _fonts[kind]
 
 
 static func _icon(piece_name: String) -> Texture2D:
 	return load(UI_DIR % piece_name)
+
+
+## A 16x16 menu icon (tools/art/nav_icons.py) scaled up to the menus' pixel size.
+static func nav_icon(icon_name: String) -> Texture2D:
+	if not _nav_icons.has(icon_name):
+		var img: Image = load("res://assets/sprites/icons/nav/%s.png" % icon_name).get_image()
+		img.resize(img.get_width() * PX, img.get_height() * PX, Image.INTERPOLATE_NEAREST)
+		_nav_icons[icon_name] = ImageTexture.create_from_image(img)
+	return _nav_icons[icon_name]
 
 
 static func build() -> Theme:
@@ -112,11 +123,11 @@ static func build() -> Theme:
 
 	# Buttons: forged iron plates. "AccentButton" (crimson and gold) for the main action on a screen.
 	for type in ["Button", "OptionButton", "MenuButton"]:
-		t.set_stylebox("normal", type, piece("button", 10))
-		t.set_stylebox("hover", type, piece("button_hover", 10))
-		t.set_stylebox("pressed", type, _pressed(piece("button_pressed", 10)))
-		t.set_stylebox("hover_pressed", type, _pressed(piece("button_pressed", 10)))
-		t.set_stylebox("disabled", type, piece("button_disabled", 10))
+		t.set_stylebox("normal", type, _plate("button"))
+		t.set_stylebox("hover", type, _plate("button_hover"))
+		t.set_stylebox("pressed", type, _pressed(_plate("button_pressed")))
+		t.set_stylebox("hover_pressed", type, _pressed(_plate("button_pressed")))
+		t.set_stylebox("disabled", type, _plate("button_disabled"))
 		t.set_stylebox("focus", type, StyleBoxEmpty.new())
 		t.set_color("font_color", type, TEXT)
 		t.set_color("font_hover_color", type, Color.WHITE)
@@ -126,10 +137,10 @@ static func build() -> Theme:
 		t.set_color("font_outline_color", type, INK)
 		t.set_constant("outline_size", type, 4)
 	t.set_type_variation("AccentButton", "Button")
-	t.set_stylebox("normal", "AccentButton", piece("accent", 10))
-	t.set_stylebox("hover", "AccentButton", piece("accent_hover", 10))
-	t.set_stylebox("pressed", "AccentButton", _pressed(piece("accent_pressed", 10)))
-	t.set_stylebox("hover_pressed", "AccentButton", _pressed(piece("accent_pressed", 10)))
+	t.set_stylebox("normal", "AccentButton", _plate("accent"))
+	t.set_stylebox("hover", "AccentButton", _plate("accent_hover"))
+	t.set_stylebox("pressed", "AccentButton", _pressed(_plate("accent_pressed")))
+	t.set_stylebox("hover_pressed", "AccentButton", _pressed(_plate("accent_pressed")))
 	t.set_color("font_color", "AccentButton", Color("f4ecd8"))
 	t.set_color("font_hover_color", "AccentButton", Color.WHITE)
 
@@ -143,20 +154,24 @@ static func build() -> Theme:
 	t.set_stylebox("background", "ProgressBar", piece("bar_bg", 0))
 	t.set_stylebox("fill", "ProgressBar", bar_fill(CRIMSON.lightened(0.1)))
 
-	t.set_stylebox("tab_selected", "TabContainer", _tab_pad(piece("tab_selected")))
-	t.set_stylebox("tab_unselected", "TabContainer", _tab_pad(piece("tab")))
-	t.set_stylebox("tab_hovered", "TabContainer", _tab_pad(piece("tab_hover")))
-	t.set_stylebox("tab_focus", "TabContainer", StyleBoxEmpty.new())
+	# The bottom nav (NavBar): banner buttons, the picked one a crimson banner with a gold edge.
 	t.set_stylebox("panel", "TabContainer", box(Color("16181c"), BORDER, 0, 0, 0))
-	t.set_stylebox("tabbar_background", "TabContainer", box(INK, INK, 0, 0, 0))
-	t.set_font("font", "TabContainer", font("body"))
-	t.set_color("font_selected_color", "TabContainer", Color("f4ecd8"))
-	t.set_color("font_unselected_color", "TabContainer", DIM)
-	t.set_color("font_hovered_color", "TabContainer", TEXT)
-	t.set_color("font_outline_color", "TabContainer", INK)
-	t.set_constant("outline_size", "TabContainer", 6)
-	t.set_font_size("font_size", "TabContainer", 26)
-	t.set_constant("side_margin", "TabContainer", 0)
+	t.set_type_variation("NavButton", "Button")
+	t.set_stylebox("normal", "NavButton", _tab_pad(piece("tab")))
+	t.set_stylebox("hover", "NavButton", _tab_pad(piece("tab_hover")))
+	t.set_stylebox("pressed", "NavButton", _tab_pad(piece("tab_selected")))
+	t.set_stylebox("hover_pressed", "NavButton", _tab_pad(piece("tab_selected")))
+	t.set_color("font_color", "NavButton", DIM)
+	t.set_color("font_hover_color", "NavButton", TEXT)
+	t.set_color("font_pressed_color", "NavButton", Color("f4ecd8"))
+	t.set_color("font_hover_pressed_color", "NavButton", Color("f4ecd8"))
+	t.set_color("icon_normal_color", "NavButton", Color(0.72, 0.72, 0.72))
+	t.set_color("icon_hover_color", "NavButton", Color.WHITE)
+	t.set_color("icon_pressed_color", "NavButton", Color.WHITE)
+	t.set_color("icon_hover_pressed_color", "NavButton", Color.WHITE)
+	t.set_constant("outline_size", "NavButton", 6)
+	t.set_constant("h_separation", "NavButton", 2)
+	t.set_font_size("font_size", "NavButton", 24)
 
 	t.set_icon("checked", "CheckButton", _icon("toggle_on"))
 	t.set_icon("unchecked", "CheckButton", _icon("toggle_off"))
@@ -201,7 +216,18 @@ static func build() -> Theme:
 
 	# Dialogs are borderless (see frame_dialog): the whole riveted frame is the panel.
 	t.set_stylebox("panel", "AcceptDialog", piece("panel", 20))
+	t.set_constant("buttons_min_width", "AcceptDialog", 220)
+	t.set_constant("buttons_min_height", "AcceptDialog", 68)
 	return t
+
+
+## A button plate with thumb-sized padding: taller than wide, so even short labels make a
+## target near 48dp.
+static func _plate(piece_name: String) -> StyleBoxTexture:
+	var sb := piece(piece_name, 12)
+	sb.content_margin_top = 16
+	sb.content_margin_bottom = 16
+	return sb
 
 
 ## Pressed buttons sink a pixel: the label moves down with them.
@@ -211,19 +237,19 @@ static func _pressed(sb: StyleBoxTexture) -> StyleBoxTexture:
 	return sb
 
 
-## Banner tabs: narrow sides so six of them span the phone's width.
+## Nav banners: narrow sides so five span the phone's width, room above the icon.
 static func _tab_pad(sb: StyleBoxTexture) -> StyleBoxTexture:
-	sb.content_margin_left = 10
-	sb.content_margin_right = 10
-	sb.content_margin_top = 6
-	sb.content_margin_bottom = 2
+	sb.content_margin_left = 4
+	sb.content_margin_right = 4
+	sb.content_margin_top = 12
+	sb.content_margin_bottom = 8
 	return sb
 
 
-## A title in the blackletter display font.
+## A heading: the body font, larger, in gold with an ink outline. (A blackletter
+## display font was tried here and was too hard to read on a phone.)
 static func title(text: String, size := 34, color := GOLD) -> Label:
 	var l := label(text, size, color)
-	l.add_theme_font_override("font", font("title"))
 	l.add_theme_color_override("font_outline_color", INK)
 	l.add_theme_constant_override("outline_size", 6)
 	return l
@@ -270,7 +296,7 @@ static func accent(b: Button) -> Button:
 static func outlined_label(text: String, size := 26, color := TEXT) -> Label:
 	var l := Label.new()
 	l.text = text
-	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_font_size_override("font_size", maxi(size, MIN_FONT))
 	l.add_theme_color_override("font_color", color)
 	l.add_theme_color_override("font_outline_color", INK)
 	l.add_theme_constant_override("outline_size", 8)
@@ -280,14 +306,57 @@ static func outlined_label(text: String, size := 26, color := TEXT) -> Label:
 static func label(text: String, size := 26, color := TEXT) -> Label:
 	var l := Label.new()
 	l.text = text
-	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_font_size_override("font_size", maxi(size, MIN_FONT))
 	l.add_theme_color_override("font_color", color)
 	return l
+
+
+## A square iron button showing one of the menu icons (nav_icon), named after its tooltip.
+static func icon_button(icon_name: String, tip: String, size: Vector2, action: Callable) -> Button:
+	var b := Button.new()
+	b.name = tip
+	b.icon = nav_icon(icon_name)
+	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	b.tooltip_text = tip
+	b.focus_mode = Control.FOCUS_NONE
+	b.custom_minimum_size = size
+	# Iron plates with no padding, so the icon keeps its full size.
+	for state in [["normal", "button"], ["hover", "button_hover"], ["pressed", "button_pressed"],
+			["hover_pressed", "button_pressed"]]:
+		b.add_theme_stylebox_override(state[0], piece(state[1], 0))
+	b.pressed.connect(func(): Sound.play("click"); action.call())
+	return b
+
+
+## Runs `action` on a tap, and again and again while the button is held down, faster the
+## longer it's held (upgrade buttons, as in most idle games). A hold doesn't also count
+## as a tap when it's let go, and it stops when the finger slides off or the button disables.
+static func hold_repeat(b: Button, action: Callable) -> void:
+	var timer := Timer.new()
+	timer.one_shot = true
+	b.add_child(timer)
+	b.set_meta("held", false)
+	b.pressed.connect(func():
+		if not b.get_meta("held"):
+			action.call())
+	b.button_down.connect(func():
+		b.set_meta("held", false)
+		timer.start(0.45))
+	b.button_up.connect(func():
+		timer.stop()
+		# pressed comes after button_up; clear the flag once it has seen it.
+		(func(): b.set_meta("held", false)).call_deferred())
+	timer.timeout.connect(func():
+		if b.disabled or not b.is_pressed() or not b.is_hovered():
+			return
+		b.set_meta("held", true)
+		action.call()
+		timer.start(maxf(timer.wait_time * 0.8, 0.06)))
 
 
 static func button(text: String, size := 24) -> Button:
 	var b := Button.new()
 	b.text = text
-	b.add_theme_font_size_override("font_size", size)
+	b.add_theme_font_size_override("font_size", maxi(size, MIN_FONT))
 	b.pressed.connect(func(): Sound.play("click"))
 	return b

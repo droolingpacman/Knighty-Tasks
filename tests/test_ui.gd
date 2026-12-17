@@ -69,6 +69,63 @@ func test_skills_panel_fuses_spares() -> void:
 	_buttons(p, "Fuse spares")[0].pressed.emit()
 	assert_eq(s.skills["lunge"]["count"], 2)
 	assert_true(_buttons(p, "Fuse spares")[0].disabled, "nothing left to fuse")
+	p._dialog.hide()
+	_teardown()
+
+
+func test_skill_details_pop_up_when_a_skill_is_tapped() -> void:
+	var s := _setup()
+	SkillBook.add_skill(s, "lunge")
+	var p := _panel("res://scripts/ui/skills_panel.gd")
+	p.refresh()
+	assert_false(p._dialog.visible, "no details until a skill is tapped")
+	p._grid_tiles["lunge"].pressed.emit()
+	assert_true(p._dialog.visible, "tapping a skill opens its details")
+	assert_eq(p._dialog.heading.text, SkillDB.info("lunge")["name"])
+	assert_true(p._grid_tiles["lunge"].selected)
+	s.skill_slots[0] = ""
+	p.refresh()
+	p._equip.pressed.emit()
+	assert_eq(s.skill_slots[0], "lunge")
+	assert_false(p._dialog.visible, "equipping closes the pop-up")
+	assert_false(p._grid_tiles["lunge"].selected, "and clears the selection")
+	_teardown()
+
+
+func test_tapping_outside_a_pop_up_closes_it() -> void:
+	var s := _setup()
+	SkillBook.add_skill(s, "lunge")
+	Armory.add_item(s, "weapon", 0)
+	for path in ["res://scripts/ui/skills_panel.gd", "res://scripts/ui/gear_panel.gd"]:
+		var p := _panel(path)
+		if p is SkillsPanel:
+			p._select("lunge")
+		else:
+			p._select_rank(0)
+		var d: DetailDialog = p._dialog
+		assert_true(d.visible and d.scrim.visible, "the pop-up opens over a dimmed backdrop")
+		var tap := InputEventMouseButton.new()
+		tap.button_index = MOUSE_BUTTON_LEFT
+		tap.pressed = true
+		d.scrim.gui_input.emit(tap)
+		assert_false(d.visible, "tapping the backdrop closes it")
+		assert_false(d.scrim.visible, "and hides the backdrop")
+	_teardown()
+
+
+func test_full_slots_close_the_pop_up_to_pick_one() -> void:
+	var s := _setup()
+	for id in ["lunge", "rend"]:
+		SkillBook.add_skill(s, id)
+	s.rank = 0 # One open slot.
+	SkillBook.equip(s, 0, "rend")
+	var p := _panel("res://scripts/ui/skills_panel.gd")
+	p._select("lunge")
+	p._equip.pressed.emit()
+	assert_false(p._dialog.visible, "the pop-up gets out of the way")
+	assert_true(p._choosing_slot, "and the slots wait for a tap")
+	p._on_slot(0)
+	assert_eq(s.skill_slots[0], "lunge", "the tapped slot is replaced")
 	_teardown()
 
 
@@ -91,7 +148,7 @@ func test_promotion_panel_requests_trial() -> void:
 	var s := _setup()
 	var p := _panel("res://scripts/ui/promotion_panel.gd")
 	p.refresh()
-	var begin: Array = _buttons(p, "⚜ Begin Trial")
+	var begin: Array = _buttons(p, "Begin Trial")
 	assert_eq(begin.size(), 1)
 	assert_false(begin[0].disabled, "stage requirement is met")
 	begin[0].pressed.emit()
@@ -203,19 +260,199 @@ func test_stage_bar_boss_button() -> void:
 	var bar: StageBar = _panel("res://scripts/battle/stage_bar.gd")
 	var c := Combat.new(Stats.compute(s))
 	bar.show_progress(s.stage, s.kills, c, s)
-	assert_eq(bar.boss_button.text, "⚔ 4/10")
+	assert_eq(bar.boss_button.text, "4/10")
 	assert_true(bar.boss_button.disabled, "(not before the kills are done)")
 	s.kills = Balance.KILLS_PER_STAGE
 	bar.show_progress(s.stage, s.kills, c, s)
-	assert_eq(bar.boss_button.text, "⚔ Challenge")
+	assert_eq(bar.boss_button.text, "Challenge")
 	assert_false(bar.boss_button.disabled)
 	bar.boss_button.pressed.connect(func(): c.request_boss())
 	bar.boss_button.pressed.emit()
 	bar.show_progress(s.stage, s.kills, c, s)
-	assert_eq(bar.boss_button.text, "⚔ Coming…")
+	assert_eq(bar.boss_button.text, "Coming…")
 	assert_true(bar.boss_button.disabled)
 	c.step(0.1, s, RandomNumberGenerator.new())
 	bar.show_progress(s.stage, s.kills, c, s)
 	assert_true(c.boss_active)
 	assert_true(bar.boss_button.text.begins_with("BOSS"), bar.boss_button.text)
+	_teardown()
+
+
+func test_nav_bar_switches_pages() -> void:
+	_setup()
+	var host := _panel("res://scripts/ui/sub_tabs.gd")
+	var tabs := TabContainer.new()
+	host.add_child(tabs)
+	for page in ["Today", "Hero", "Gear"]:
+		var c := Control.new()
+		c.name = page
+		tabs.add_child(c)
+	var nav = load("res://scripts/ui/nav_bar.gd").new()
+	host.add_child(nav)
+	nav.setup(tabs, ["today", "hero", "gear"])
+	assert_false(tabs.tabs_visible, "the TabContainer's own small tabs are hidden")
+	var gear: Array = _buttons(nav, "Gear")
+	assert_eq(gear.size(), 1)
+	assert_true(gear[0].icon != null, "each tab has an icon")
+	assert_true(nav.custom_minimum_size.y >= 84, "tabs are at least 48dp tall")
+	gear[0].pressed.emit()
+	assert_eq(tabs.current_tab, 2)
+	assert_true(gear[0].button_pressed)
+	assert_false(_buttons(nav, "Today")[0].button_pressed)
+	tabs.current_tab = 1 # switching from code lights the right tab too
+	assert_true(_buttons(nav, "Hero")[0].button_pressed)
+	_teardown()
+
+
+func test_top_bar_opens_the_journal() -> void:
+	_setup()
+	var bar := _panel("res://scripts/ui/top_bar.gd")
+	var journal: Button = bar.find_child("Journal", true, false)
+	assert_true(journal != null, "the Journal button sits in the top bar")
+	journal.pressed.emit()
+	var dialogs := bar.find_children("*", "JournalDialog", true, false)
+	assert_eq(dialogs.size(), 1)
+	assert_eq(dialogs[0].find_children("*", "JournalPanel", true, false).size(), 1)
+	_teardown()
+
+
+func test_text_never_goes_below_the_minimum_size() -> void:
+	var l := UITheme.label("tiny", 12)
+	var b := UITheme.button("tiny", 14)
+	assert_eq(l.get_theme_font_size("font_size"), UITheme.MIN_FONT)
+	assert_eq(b.get_theme_font_size("font_size"), UITheme.MIN_FONT)
+	l.free()
+	b.free()
+
+
+func test_growth_rows_preview_the_upgrade() -> void:
+	var s := _setup()
+	s.gold = 1e9
+	var panel := _panel("res://scripts/ui/growth_panel.gd")
+	panel.refresh()
+	var row: Dictionary = panel._rows["atk"]
+	var p := Growth.preview(s, "growth", "atk", 1, "atk")
+	assert_eq(row["preview"].text, Stats.change_text("atk", p[0], p[1]))
+	assert_eq(panel._summary["atk"].text, Stats.text("atk", Stats.compute(s)["atk"]))
+	panel._set_amount(10)
+	assert_true(row["buy"].text.ends_with("+10"), "the button shows how many levels it buys")
+	row["buy"].pressed.emit()
+	assert_eq(s.growth["atk"], 10)
+	_teardown()
+
+
+func test_gear_details_pop_up_when_an_item_is_tapped() -> void:
+	var s := _setup()
+	Armory.add_item(s, "weapon", 0)
+	Armory.add_item(s, "weapon", 1, false)
+	var p: GearPanel = _panel("res://scripts/ui/gear_panel.gd")
+	assert_false(p._dialog.visible, "no details until an item is tapped")
+	p._cells[1].pressed.emit()
+	assert_true(p._dialog.visible, "tapping an item opens its details")
+	assert_eq(p._dialog.heading.text, GearDB.item_name("weapon", 1))
+	assert_true(p._cells[1].selected)
+	p._equip.pressed.emit()
+	assert_eq(s.equipped["weapon"], 1)
+	assert_false(p._dialog.visible, "equipping closes the pop-up")
+	p._cells[2].pressed.emit()
+	assert_false(p._equip.visible, "a locked item has no actions")
+	p._dialog.hide()
+	_teardown()
+
+
+func test_gear_tile_shows_copies_level_and_dot() -> void:
+	var s := _setup()
+	Armory.add_item(s, "weapon", 0)
+	s.items[GearDB.item_id("weapon", 0)]["count"] = Balance.MERGE_COST
+	s.items[GearDB.item_id("weapon", 0)]["level"] = 3
+	var cell = load("res://scripts/ui/item_cell.gd").new()
+	_nodes.append(cell)
+	cell.show_item(s, "weapon", 0)
+	assert_eq(cell.bar_label.text, "%d/%d" % [Balance.MERGE_COST, Balance.MERGE_COST])
+	assert_eq(cell.corner.text, "+3")
+	assert_eq(cell.badge.text, "E")
+	assert_true(cell.dot.visible, "a full bar can merge")
+	cell.show_item(s, "weapon", 1)
+	assert_eq(cell.bar_label.text, "", "locked items have no bar")
+	_teardown()
+
+
+func test_skill_tiles_have_names_and_copy_bars() -> void:
+	var s := _setup()
+	SkillBook.add_skill(s, "lunge")
+	var panel := _panel("res://scripts/ui/skills_panel.gd")
+	panel.refresh()
+	var tile: CollectionTile = panel._grid_tiles["lunge"]
+	assert_eq(tile.name_label.text, SkillDB.info("lunge")["name"])
+	assert_eq(tile.corner.text, "Lv %d" % s.skills["lunge"]["level"])
+	assert_true(tile.bar_label.text.ends_with("/%d" % SkillDB.level_cost(s.skills["lunge"]["level"])))
+	_teardown()
+
+
+func test_lists_scroll_from_anywhere_but_sliders_and_inner_buttons_keep_touches() -> void:
+	var scroll := ScrollContainer.new()
+	var box := VBoxContainer.new()
+	scroll.add_child(box)
+	var row := Button.new()
+	var inner := Button.new()
+	row.add_child(inner)
+	var panel := PanelContainer.new()
+	var slider := HSlider.new()
+	for c in [row, panel, slider]:
+		box.add_child(c)
+	var outside := Button.new()
+	TouchScroll.prepare(scroll)
+	TouchScroll._pass_touches(outside)
+	assert_eq(row.mouse_filter, Control.MOUSE_FILTER_PASS, "a button in a list passes touches to it")
+	assert_eq(panel.mouse_filter, Control.MOUSE_FILTER_PASS, "so does a panel")
+	assert_eq(inner.mouse_filter, Control.MOUSE_FILTER_STOP, "a button inside a button keeps its touches")
+	assert_eq(slider.mouse_filter, Control.MOUSE_FILTER_STOP, "a slider keeps its drags")
+	assert_eq(outside.mouse_filter, Control.MOUSE_FILTER_STOP, "controls outside lists are left alone")
+	assert_eq(scroll.scroll_deadzone, TouchScroll.DEADZONE, "a wobbly tap is not a scroll")
+	scroll.free()
+	outside.free()
+
+
+func test_developer_mode_offers_cheats() -> void:
+	var s := _setup()
+	var d := SettingsDialog.new()
+	Engine.get_main_loop().root.add_child(d)
+	d._setup()
+	assert_false(d._cheats.visible, "no cheats until developer mode is on")
+	_buttons(d, "Developer mode")[0].button_pressed = true
+	assert_true(s.settings["dev_mode"])
+	assert_true(d._cheats.visible, "developer mode shows the Cheats button")
+	d.free()
+	_teardown()
+
+
+func test_hold_repeat_taps_once_and_repeats_while_held() -> void:
+	var b := UITheme.button("Buy")
+	Engine.get_main_loop().root.add_child(b)
+	_nodes.append(b)
+	var count := [0]
+	UITheme.hold_repeat(b, func(): count[0] += 1)
+	b.pressed.emit()
+	assert_eq(count[0], 1, "a tap runs once")
+	b.set_meta("held", true) # as after the hold timer has fired
+	b.pressed.emit()
+	assert_eq(count[0], 1, "letting go of a hold isn't an extra tap")
+
+
+func test_expand_gives_the_menu_the_battle_space() -> void:
+	_setup()
+	var main: Control = load("res://scenes/main.tscn").instantiate()
+	Engine.get_main_loop().root.add_child(main)
+	_nodes.append(main)
+	var battle: Control = main.find_children("*", "BattleView", true, false)[0]
+	var strip: Control = main.find_child("BattleStrip", true, false)
+	assert_true(battle.visible)
+	main.find_child("Bigger menu", true, false).pressed.emit()
+	assert_false(battle.visible)
+	assert_true(strip.visible)
+	main.find_child("Show battle", true, false).pressed.emit()
+	assert_true(battle.visible)
+	assert_false(strip.visible)
+	var nav = main.find_child("Nav", true, false)
+	assert_eq(nav._dots.size(), 5, "every tab can show a red dot")
 	_teardown()

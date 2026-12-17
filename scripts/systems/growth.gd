@@ -42,6 +42,17 @@ static func per_level_text(stat: String) -> String:
 	return ""
 
 
+## A stat's value now and after `levels` more levels of growth[key] or training[key]
+## (field "growth" or "training"), as [before, after]. For upgrade previews.
+static func preview(state: PlayerState, field: String, key: String, levels: int, stat: String) -> Array:
+	var levels_dict: Dictionary = state.get(field)
+	var before: float = Stats.compute(state)[stat]
+	levels_dict[key] += levels
+	var after: float = Stats.compute(state)[stat]
+	levels_dict[key] -= levels
+	return [before, after]
+
+
 ## Training: big % boosts bought with task currencies (Crystals -> Power, Hearts -> Vitality).
 static func training_cost(state: PlayerState, key: String) -> int:
 	return Balance.training_cost(state.training[key])

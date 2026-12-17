@@ -74,6 +74,7 @@ func _make_banner(banner: String) -> Control:
 	bar.add_theme_stylebox_override("fill", UITheme.bar_fill(UITheme.CYAN))
 	text.add_child(bar)
 	var sub := UITheme.label("", 16, UITheme.DIM)
+	sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	text.add_child(sub)
 
 	var buttons: Array[Button] = []

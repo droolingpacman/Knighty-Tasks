@@ -4,11 +4,11 @@ extends Button
 ## III"), the land and stage number, and the boss button. Tapping the bar opens
 ## the region map.
 ##
-## The boss button doubles as the stage's progress: "⚔ 7/10" (dim) while kills
-## are left, "⚔ Challenge" once the boss can be fought, then the fight's countdown.
+## The boss button (crossed swords) doubles as the stage's progress: "7/10" (dim)
+## while kills are left, "Challenge" once the boss can be fought, then the fight's countdown.
 
-const HEIGHT := 64.0
-const BOSS_SIZE := Vector2(176, 44)
+const HEIGHT := 72.0
+const BOSS_SIZE := Vector2(186, 52)
 
 var boss_button: Button ## Taps request the boss; the battle view connects it.
 
@@ -32,12 +32,13 @@ func _init() -> void:
 	_place.position = Vector2(12, 4)
 	_map = UITheme.outlined_label("▾", 20, UITheme.GOLD)
 	_land = UITheme.outlined_label("", 16, UITheme.DIM.lightened(0.25))
-	_land.position = Vector2(12, 36)
+	_land.position = Vector2(12, 38)
 	for c in [_place, _map, _land]:
 		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(c)
 
-	boss_button = UITheme.accent(UITheme.button("", 20))
+	boss_button = UITheme.accent(UITheme.button("", 22))
+	boss_button.icon = UITheme.nav_icon("power")
 	boss_button.focus_mode = Control.FOCUS_NONE
 	boss_button.size = BOSS_SIZE
 	add_child(boss_button)
@@ -57,11 +58,11 @@ func show_progress(stage: int, kills: int, c: Combat, state: PlayerState) -> voi
 	if c.boss_active:
 		text = "BOSS  %.0fs" % c.boss_timer
 	elif c.can_challenge(state):
-		text = "⚔ Challenge"
+		text = "Challenge"
 	elif kills >= need and not c.trial_active:
-		text = "⚔ Coming…" # tapped, or auto-boss: it comes once the field is clear
+		text = "Coming…" # tapped, or auto-boss: it comes once the field is clear
 	else:
-		text = "⚔ %d/%d" % [mini(kills, need), need]
+		text = "%d/%d" % [mini(kills, need), need]
 	if boss_button.text != text:
 		boss_button.text = text
 		boss_button.add_theme_color_override("font_disabled_color",

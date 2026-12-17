@@ -61,8 +61,17 @@ func _notification(what: int) -> void:
 	if what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_CLOSE_REQUEST, NOTIFICATION_APPLICATION_FOCUS_OUT]:
 		save_game()
 		schedule_reminders()
+		confirm_pack()
 	elif what in [NOTIFICATION_APPLICATION_RESUMED, NOTIFICATION_APPLICATION_FOCUS_IN]:
 		Notifier.cancel_all() # Back in the app: no "pack is full" while playing.
+
+
+## Tells Boot the mounted update pack works, so the next start keeps it. Boot also does this
+## after 10 seconds of play, but on a phone a quick look often ends sooner: leaving the app
+## shows the game got up and running, and without this a later restart would roll it back.
+func confirm_pack() -> void:
+	if Boot.pack_status == "mounted":
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(Boot.BOOTING))
 
 
 ## Hands the phone the next week of reminders (see Reminders).
@@ -157,7 +166,6 @@ func log_task(id: String, day: String, done: bool) -> void:
 	journal_changed.emit()
 
 
-## Announces outfits unlocked since last time (they're earned by logging).
 ## Settings › Updates: look for a new build in the background when the game starts.
 ## Builds made in the editor (build 0) don't check.
 func _check_for_update() -> void:
@@ -168,11 +176,12 @@ func _check_for_update() -> void:
 	client.checked.connect(func(plan: Dictionary):
 		update_plan = plan
 		client.queue_free()
-		if plan["action"] != "none":
+		if plan["action"] != "none" and not plan.get("retry", false):
 			toast.emit("Update ready: see ⚙ Settings › Updates", UITheme.CYAN))
 	client.check(state.settings.get("update_channel", "stable"))
 
 
+## Announces outfits unlocked since last time (they're earned by logging).
 func check_outfits() -> void:
 	for id in Outfits.unlocked(journal):
 		if not id in state.outfits_seen:

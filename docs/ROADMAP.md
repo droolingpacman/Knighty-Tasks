@@ -47,6 +47,8 @@ The genre has three progression tracks (level, stage, rank); the game has the la
 - Squire's Orders: a one-time chain of about 30 steps (buy ATK, summon a weapon, equip a skill, log tasks,
   win the Squire trial …) that introduces each system as it opens, pays Stars and Scrolls, and ends around
   Banneret.
+- Design choices for the user first: the level curve, what a level's point buys, and where the level shows
+  (top bar, Hero page). The evening check-in (item 13) boosts XP income.
 - **Done when** both are saved and shown on the Hero tab, tests cover EXP, points and the chain, the year sim
   still paces the ranks, and DESIGN describes both.
 
@@ -114,6 +116,24 @@ The genre's first big goal: a second permanent ATK/HP multiplier on top of promo
 Check off tasks without opening the app. Needs native Android work in `native/android-notify`, so it ships
 as a new APK (raise `base` in `build.json`).
 
+### 13. Evening check-in
+A short end-of-day reflection, once per day, from 5 PM until midnight.
+- **Questions.** Five multiple-choice questions, one tap each. Mood today (e.g. great / good / okay / low /
+  rough), plus four alike, for example: energy, sleep last night, stress, how productive the day felt.
+  Then a short free-text note on what went well or badly.
+- **Where.** A small floating scroll icon on the right side of the battle pane while the check-in is open
+  (after 5 PM and not yet done today); tapping it opens the check-in. Draw the icon in `tools/art/`.
+- **Rewards.** Some of each journal currency (start near one Medium task's worth, `Journal.BASE_REWARD` ×
+  `TIER_MULT`, and tune with `/sim-year`), plus +10% gold and +10% XP income for 2 hours. The boost shows
+  while active (timer in the top bar or over the battle) and counts toward offline earnings only for the
+  time it was running.
+- **Journal.** Answers are saved per day with the journal (not the game save). Selecting a day in the
+  journal shows the same scroll icon when that day has a check-in; tapping it shows the answers and note.
+- Maybe: the 8 PM evening reminder mentions the check-in when it's still open.
+- **Done when** the check-in can be done once a day after 5 PM, rewards and the boost apply (with tests for
+  the time window, once-per-day rule and boost expiry), past answers open from the journal, the scroll icon
+  and dialog are checked in screenshots, and DESIGN describes it. Needs item 4 for the XP part.
+
 ## Later
 - Progression pass, after items 4–10, roughly in the order they open:
   - **Land relics** (from Templar–Warden): each land's boss drops blueprints for that land's relic, a passive
@@ -130,6 +150,16 @@ as a new APK (raise `base` in `build.json`).
 
 ## Ideas
 (Unsorted. Add freely; they get sorted into the list above from time to time.)
+- A red dot on the Journal button when a task from the journal hasn't been logged in a while.
+- Artifact weapons: a "final" item per slot above the top tier, with further upgrades than the tiers below
+  and its own levelling system (not copies and merges). Shown as a single gold-framed tile under the grade
+  rows. Needs design choices first: how it's unlocked, what it levels with, and what it adds.
+- More cheats as testing needs them (currencies, skip to a stage or rank, max a skill).
+- A look of its own for each of the 4 tiers in a grade (today the tiers share their grade's weapon and icon).
+- Collection tile for the summon results (show what was pulled as a grid of tiles, newest first).
+- Update rollback on the second failed start instead of the first, so one start killed by the phone can't
+  roll a good build back. Lives in `boot.gd`, so it needs a new APK (raise `base`); worth doing alongside
+  the next change that needs one anyway.
 
 ## Bugs
 (None known.)
@@ -137,6 +167,23 @@ as a new APK (raise `base` in `build.json`).
 ## Recently done
 - Stage bar, Challenge Boss button (auto-boss now off by default), region map with a banner per land and
   free travel between reached stages, named areas and zones.
+- Fixed good updates being rolled back: a start only counted as working after 10 seconds of play, so a quick
+  look followed by a later restart threw the build away, and Settings then refused it. Leaving the app now
+  confirms the build, and a rolled-back build can be downloaded again ("Try it again").
+- Readability pass: a bold cut of the body font, 22 px minimum text, brighter secondary text, taller
+  buttons and task rows, a full-width bottom tab bar with pixel icons (Today, Hero, Gear, Skills, Summon),
+  and the Journal and Settings as icon buttons in the top bar. Pages scroll when they don't fit.
+- Hero growth rows with stat icons and a before → after preview of the real stat, and the stats as a
+  two-column list.
+- Gear and skill collection tiles (level corner, copy bar, names), red-dot alerts on tabs, sub-tabs and tiles,
+  hold to repeat on upgrade buttons, an expand button that gives the menu the battle's space, and pixel
+  icons for the symbols the body font lacked.
+- Skill and gear details open in a pop-up when a tile is tapped, leaving the pages to the collection.
+- A simpler Gear page: large tiles, four to a grade row, no names (they're in the pop-up).
+- Developer mode in Settings with a Cheats menu (Unlock all gear) for testing.
+- Easter egg: two cats (a tortoiseshell Maine Coon and a tuxedo) turn up by the road now and then, with six
+  little scenes, and a cheat to see one every stage.
+- Lists scroll by dragging anywhere on them (before, only the gaps between buttons and tiles worked).
 - Development workflow: a short CLAUDE.md, WORKFLOW.md, chat shortcuts, review and balance helpers,
   screenshot tooling in `tools/dev`.
 - In-app updates with Stable/Test channels; game-pack updates without reinstalling, with rollback.

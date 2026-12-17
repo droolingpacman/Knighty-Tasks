@@ -18,7 +18,7 @@ func setup(index: int) -> LandBanner:
 	var end := Biomes.end_stage(land)
 	locked = first > s.best_stage
 	current = Biomes.index_for_stage(s.stage) == land
-	custom_minimum_size = Vector2(0, 132)
+	custom_minimum_size = Vector2(0, 156)
 	clip_contents = true
 	focus_mode = Control.FOCUS_NONE
 	for st in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:

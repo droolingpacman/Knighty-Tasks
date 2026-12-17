@@ -4,7 +4,7 @@ extends SceneTree
 ##
 ## godot --path . --resolution 720x1280 --script res://tools/dev/screenshot.gd -- <out.png> <frames> <tab> [options]
 ##
-## tab: 0 Today, 1 Journal, 2 Hero, 3 Gear, 4 Skills, 5 Summon.
+## tab: 0 Today, 1 Hero, 2 Gear, 3 Skills, 4 Summon.
 ## Options (set up the game before the shot):
 ##   rich          currencies, gear summons and enhancements
 ##   history       five weeks of logged tasks, five done today
@@ -12,6 +12,14 @@ extends SceneTree
 ##   late          top-grade gear, some awakened
 ##   fusion        two maxed skills, one fused
 ##   settings      open the Settings dialog (settings_end: scrolled to the bottom)
+##   journal       open the Journal dialog
+##   expanded      the menu takes the battle's space
+##   skill=ID      open a skill's pop-up (Skills tab)
+##   allgear       unlock every item (the cheat)
+##   weapon=N      equip weapon rank N (after allgear)
+##   cheats        open Settings › Cheats (with developer mode on)
+##   cat=SCENE[:CAT] a cat by the road (sleep, groom, startle, watch, follow, stretch; coon or tux)
+##   item=N        open the pop-up of item rank N of the shown slot (Gear tab)
 ##   editor        open the task editor
 ##   trial         start a promotion trial
 ##   stage=N       jump to stage index N (picks the biome)
@@ -93,18 +101,40 @@ func _process(_d) -> bool:
 		var sp = root.find_children("*", "SkillsPanel", true, false)[0]
 		sp._select("lunge")
 		sp._on_fuse()
+	if frames == 4 and OS.get_cmdline_user_args().has("expanded"):
+		root.get_child(root.get_child_count() - 1).set_expanded(true)
+	if frames == 4 and OS.get_cmdline_user_args().has("journal"):
+		load("res://scripts/ui/journal_dialog.gd").open(root.find_children("*", "TopBar", true, false)[0])
 	if frames == 4 and OS.get_cmdline_user_args().has("settings"):
 		load("res://scripts/ui/settings_dialog.gd").open(root.find_children("*", "TopBar", true, false)[0])
 	for a in OS.get_cmdline_user_args():
 		if frames == 3 and a.begins_with("outfit="):
 			root.get_node("Game").state.appearance["outfit"] = a.substr(7)
 			root.get_node("Game").look_changed.emit()
+		if frames == 5 and a.begins_with("cat="):
+			var bits: PackedStringArray = a.substr(4).split(":")
+			var bv = root.find_children("*", "BattleView", true, false)[0]
+			var c = bv.spawn_cat(bits[1] if bits.size() > 1 else "coon", bits[0])
+			c.world_x = root.get_node("Game").combat.distance + (bv.size.x * 0.55 - bv._hero_x()) / 3.0
+		if frames == 3 and a == "allgear":
+			Cheats.unlock_all_gear(root.get_node("Game").state)
+		if frames == 4 and a.begins_with("weapon="):
+			root.get_node("Game").state.equipped["weapon"] = int(a.substr(7))
+			root.get_node("Game").gear_changed()
+		if frames == 5 and a == "cheats":
+			root.get_node("Game").state.settings["dev_mode"] = true
+			var sd = load("res://scripts/ui/settings_dialog.gd").open(root.find_children("*", "TopBar", true, false)[0])
+			load("res://scripts/ui/cheats_dialog.gd").open(sd)
+		if frames == 6 and a.begins_with("item="):
+			root.find_children("*", "GearPanel", true, false)[0]._select_rank(int(a.substr(5)))
+		if frames == 6 and a.begins_with("skill="):
+			root.find_children("*", "SkillsPanel", true, false)[0]._select(a.substr(6))
 	if frames == 5 and OS.get_cmdline_user_args().has("boss"):
 		root.get_node("Game").combat.request_boss()
 	if frames == 5 and OS.get_cmdline_user_args().has("trial"):
 		root.get_node("Game").combat.request_trial()
 	if frames == 4 and OS.get_cmdline_user_args().has("editor"):
-		var tp = root.find_children("Today", "", true, false)[0].get_child(0)
+		var tp = root.find_children("*", "TodayPanel", true, false)[0]
 		load("res://scripts/ui/task_editor.gd").open(tp, "", "Walked the dogs", DayKey.today())
 	if frames == 3 and tab >= 0:
 		var tcs = root.find_children("*", "TabContainer", true, false)

@@ -104,13 +104,17 @@ Hallowed on, armor gets a towering crested **Aegis** pauldron.
 | Crit DMG | +1% | — |
 | Attack Speed | +0.5% | +150% |
 
-Costs grow exponentially per level, so levels get gradually more expensive.
+Costs grow exponentially per level, so levels get gradually more expensive. On the Hero tab each row has
+the stat's icon and previews the hero's real stat before and after the purchase (for example
+`2.14K → 2.99K`), at the x1 / x10 / x100 amount picked beside the two-column stat summary. When a step is
+too small to change the rounded number, the row shows the gain as a percentage instead.
 
 **Training** (task resources) multiplies everything: Power training (Crystals) is +5% ATK per level, and
-Vitality training (Hearts) is +5% HP per level (Regen follows HP %).
+Vitality training (Hearts) is +5% HP and Regen per level.
 
 **Final stat formula:**
-`ATK = (10 + growth ATK) × (1 + weapon % + owned ATK % + training %)`. HP works the same way.
+`ATK = (10 + growth ATK) × (1 + weapon % + owned ATK % + training % + Technique %) × rank multiplier`.
+HP works the same way.
 
 ---
 
@@ -119,8 +123,8 @@ Vitality training (Hearts) is +5% HP per level (Regen follows HP %).
 - Chapters of **10 stages**. Each chapter is a named area of its land and each stage a zone in it, so stage
   6-3 is "Rotwood Hollow III".
 - The **stage bar** across the top of the battle shows the area and zone, the land and stage number, and
-  the boss button, which counts the stage's kills ("⚔ 7/10").
-- Each stage: defeat **10 enemies**, then tap **⚔ Challenge** on the stage bar. The boss has a **30-second
+  the boss button (crossed swords), which counts the stage's kills ("7/10").
+- Each stage: defeat **10 enemies**, then tap **Challenge** on the stage bar. The boss has a **30-second
   timer**, counting down on the same button. Until you tap, the knight keeps farming the stage. With *Challenge bosses automatically* (Settings, off by
   default) the boss comes by itself, and after a loss it comes again after another 10 kills.
 - Win: advance to the next stage, plus first-clear rewards (Stars, Ingots) the first time.
