@@ -47,14 +47,8 @@ as a new APK (raise `base` in `build.json`).
 
 ## Ideas
 (Unsorted. Add freely; they get sorted into the list above from time to time.)
-- An expand button (⤢) that lets the menu panel cover the battle view, for room on short screens.
-- Collection tiles: skill names under the skill icons; gear tiles with the copy count as a progress bar
-  under the tile and the enhance level in the corner.
-- Red-dot badges on the bottom tabs and the Journal button when something is waiting (chest ready, a
-  promotion trial open, enough copies to level a skill).
-- Hold to repeat on upgrade buttons (Growth, Enhance, Level up), as most idle games do.
-- Draw pixel icons for the symbols the body font lacks (✎ ✕ ⚔ ⛏ ⚜ ✓) so they match the menus instead of
-  coming from the phone's system font.
+- A red dot on the Journal button when a task from the journal hasn't been logged in a while.
+- Collection tile for the summon results (show what was pulled as a grid of tiles, newest first).
 
 ## Bugs
 (None known.)
@@ -65,6 +59,9 @@ as a new APK (raise `base` in `build.json`).
   and the Journal and Settings as icon buttons in the top bar. Pages scroll when they don't fit.
 - Hero growth rows with stat icons and a before → after preview of the real stat, and the stats as a
   two-column list.
+- Gear and skill collection tiles (level corner, copy bar, names), red-dot alerts on tabs, sub-tabs and tiles,
+  hold to repeat on upgrade buttons, an expand button that gives the menu the battle's space, and pixel
+  icons for the symbols the body font lacked.
 - Development workflow: a short CLAUDE.md, WORKFLOW.md, chat shortcuts, review and balance helpers,
   screenshot tooling in `tools/dev`.
 - In-app updates with Stable/Test channels; game-pack updates without reinstalling, with rollback.

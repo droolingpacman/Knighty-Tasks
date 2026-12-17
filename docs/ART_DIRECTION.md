@@ -58,7 +58,7 @@ All current art is drawn by code in `tools/art/` (requires Python 3 + Pillow). C
 | `enemies.py` | Ghoul (walk, 4 frames) and wraith (float, 4 frames), facing left |
 | `icons.py` | Resource icons: coin (Gold), heart, ingot, scroll, crystal, star (32×32) |
 | `gear_icons.py` | 36 gear icons: weapon/armor/ring/amulet × 9 grades (32×32), colors match the hero's gear |
-| `nav_icons.py` | Menu icons (16×16, shown at 3×): the five bottom tabs (task list, helm, sword and shield, rune, chest), the top bar's Journal book and Settings cog, and the Hero growth stats (sword, heart, green cross, bullseye, starburst, chevrons; training adds a cyan up-arrow) |
+| `nav_icons.py` | Menu icons (16×16, shown at 3×): the five bottom tabs (task list, helm, sword and shield, rune, chest), the top bar's Journal book and Settings cog, the Hero growth stats (sword, heart, green cross, bullseye, starburst, chevrons; training adds a cyan up-arrow), the red alert dot, the expand/collapse brackets, and the symbols the body font lacks (quill for edit, red X for remove, check mark, crossed swords for power and bosses, fleur-de-lis for trials) |
 | `bold_font.py` | The bold body font: DotGothic16 with its dots joined and strokes thickened (needs `fontTools`) |
 | `skill_icons.py` | 12 skill icons (32×32): a dark rune tile framed in the skill's grade color, with a symbol |
 | `fx.py` | Skill effects in white (slash arc, burst ring, buff aura), tinted in game to the skill's grade color |
@@ -113,6 +113,17 @@ so pieces stretch to any size without blurring.
 `UITheme.box(bg, border, ...)` draws the same kind of frame (ink outline, bevelled border, notched corners) in
 any colors at run time, for tiles colored by grade. Results are cached.
 
+**Collection tiles** (`CollectionTile`, used by the Gear and Skills grids) all read the same way: a frame in
+the grade color, the level in the top-right corner, a cyan **E** when equipped, a bar under the tile with the
+copies toward the next level or merge (gold once only fusing is left), and the name below for skills.
+
+**Red dots** mark where something can be done: a ready chest, affordable training, an open promotion trial, a
+gear merge or upgrade, a skill to level, fuse or slot, a Technique to buy, or enough for an x30 summon. They
+sit on the bottom tabs, the sub-tabs and the tiles themselves, and come from `Alerts` (`scripts/systems/alerts.gd`).
+
+**Upgrade buttons repeat when held** (Growth rows, Techniques, Enhance, skill Level up), speeding up the longer
+they're held (`UITheme.hold_repeat`).
+
 **Fonts** (`assets/fonts`, both SIL Open Font License):
 - **Jacquard 12**, a pixel blackletter, for dialog headings and section titles. It's drawn on a 12 px grid,
   so it's used at 24 or 36 px to stay sharp.
@@ -126,7 +137,9 @@ typical phone. So:
   uses `DIM`, which still has 6:1 contrast on panels. Text over the battle or on tiles gets an ink outline.
 - Anything tapped aims for 48dp (about 84 px) of touch area: buttons are at least 64 px tall, task rows 82 px,
   and the bottom tabs 112 px.
-- The battle keeps the top part of the screen; on taller phones the extra height goes to the menus.
+- The battle keeps the top part of the screen; on taller phones the extra height goes to the menus. The expand
+  button in the battle's corner lets the menu take the battle's space too, leaving a one-line strip that
+  brings the battle back.
 
 ## Sound and music
 Like the art, every sound is **made by code** (`tools/audio/`, Python + numpy, ffmpeg for the music files),
