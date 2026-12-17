@@ -136,6 +136,8 @@ outline; a blackletter display font was tried for them and was too hard to read 
 typical phone. So:
 - Text is never smaller than 22 px (`UITheme.MIN_FONT`, about 12.5sp); body text is 24–26 px. Secondary text
   uses `DIM`, which still has 6:1 contrast on panels. Text over the battle or on tiles gets an ink outline.
+- Lists scroll by dragging anywhere on them, buttons and tiles included; a drag never taps what it started
+  on (`TouchScroll`).
 - Anything tapped aims for 48dp (about 84 px) of touch area: buttons are at least 64 px tall, task rows 82 px,
   and the bottom tabs 112 px.
 - The battle keeps the top part of the screen; on taller phones the extra height goes to the menus. The expand

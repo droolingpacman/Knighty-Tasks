@@ -63,6 +63,7 @@ as a new APK (raise `base` in `build.json`).
   hold to repeat on upgrade buttons, an expand button that gives the menu the battle's space, and pixel
   icons for the symbols the body font lacked.
 - Skill and gear details open in a pop-up when a tile is tapped, leaving the pages to the collection.
+- Lists scroll by dragging anywhere on them (before, only the gaps between buttons and tiles worked).
 - Development workflow: a short CLAUDE.md, WORKFLOW.md, chat shortcuts, review and balance helpers,
   screenshot tooling in `tools/dev`.
 - In-app updates with Stable/Test channels; game-pack updates without reinstalling, with rollback.
