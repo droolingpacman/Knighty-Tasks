@@ -37,11 +37,24 @@ func _init() -> void:
 		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(c)
 
+	# Slimmer plates and a smaller icon than ordinary buttons, so it fits inside the bar.
 	boss_button = UITheme.accent(UITheme.button("", 22))
 	boss_button.icon = UITheme.nav_icon("power")
+	boss_button.expand_icon = true
+	boss_button.add_theme_constant_override("icon_max_width", 32)
+	for st in [["normal", "accent"], ["hover", "accent_hover"], ["pressed", "accent_pressed"],
+			["hover_pressed", "accent_pressed"], ["disabled", "button_disabled"]]:
+		boss_button.add_theme_stylebox_override(st[0], _slim(st[1], st[0].ends_with("pressed")))
 	boss_button.focus_mode = Control.FOCUS_NONE
 	boss_button.size = BOSS_SIZE
 	add_child(boss_button)
+
+
+static func _slim(piece_name: String, pressed: bool) -> StyleBoxTexture:
+	var sb := UITheme.piece(piece_name, 10)
+	sb.content_margin_top = 6 + (UITheme.PX if pressed else 0)
+	sb.content_margin_bottom = 6 - (UITheme.PX if pressed else 0)
+	return sb
 
 
 ## Called every frame by the battle view.

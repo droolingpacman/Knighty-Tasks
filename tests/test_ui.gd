@@ -456,3 +456,16 @@ func test_expand_gives_the_menu_the_battle_space() -> void:
 	var nav = main.find_child("Nav", true, false)
 	assert_eq(nav._dots.size(), 5, "every tab can show a red dot")
 	_teardown()
+
+
+func test_boss_button_fits_inside_the_stage_bar() -> void:
+	var s := _setup()
+	var bar: StageBar = _panel("res://scripts/battle/stage_bar.gd")
+	bar.theme = UITheme.build() # the game's real button plates and font
+	var c := Combat.new(Stats.compute(s))
+	for kills in [0, Balance.KILLS_PER_STAGE]: # dim and lit plates
+		s.kills = kills
+		bar.show_progress(s.stage, s.kills, c, s)
+		var h: float = bar.boss_button.get_combined_minimum_size().y
+		assert_true(h <= StageBar.BOSS_SIZE.y, "boss button %d px tall, room for %d" % [h, StageBar.BOSS_SIZE.y])
+	_teardown()
