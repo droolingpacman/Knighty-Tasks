@@ -17,6 +17,9 @@ Grim · weathered · lonely · determined · cold neon against rust and ash · a
 1. **Two worlds collide.** A muted, desaturated fantasy world (ash, rust, stone) overlaid with crisp, glowing
    cyan "system" UI: HP bars, damage numbers, level-up popups, the task checklist.
 2. **Readable silhouettes.** Characters must read at small sizes: long coats, big swords, sharp hair shapes.
+   They are drawn **chibi**, a head about as big as the body, so faces read in a crowded battle: big eyes with
+   a dark lash and a colored iris, hair as one big shape with a light band, weapons oversized and glowing.
+   Gritty chibi, not cute: narrowed eyes, worn and muted gear.
 3. **Wear and tear.** Chipped armor, torn cloth, cracked stone. Nothing looks new.
 4. **Light is precious.** Mostly dark scenes; light comes from the moon, torches, glowing blades and the UI.
 
@@ -35,9 +38,9 @@ Grim · weathered · lonely · determined · cold neon against rust and ash · a
 ## Technical specs (so the art drops straight into Godot)
 | Asset | Size | Notes |
 |---|---|---|
-| Hero sprite | 64×64 px frame | Facing right. Animations: idle (4), run (6–8), attack (4–6), hit (2), death (6) |
-| Regular enemies | 48×48 or 64×64 | Same animation set, facing left |
-| Bosses | 128×128 | Plus a special attack |
+| Hero sprite | 64×64 px frame | Chibi, about 22 px tall: an 18×11 head, feet on row 59, body centered on column 28. Facing right. Animations: idle (4), run (6–8), attack (4–6), hit (2), death (6) |
+| Regular enemies | 64×64 px frame | Chibi at the hero's scale (about 16–28 px tall) so waves of 8 or more fit on the road. Same animation set, facing left |
+| Bosses | 128×128 | Drawn at full size in the same pixel scale (not a regular enemy scaled up). Plus a special attack |
 | Background layers | 360 px tall, tileable horizontally | 3–4 parallax layers: sky, far ruins, near ruins, ground |
 | UI icons | 32×32 | Resources (Hearts, Gold, Scrolls, Crystals, Stars), task categories |
 
@@ -52,7 +55,7 @@ All current art is drawn by code in `tools/art/` (requires Python 3 + Pillow). C
 | Script | Makes |
 |---|---|
 | `pixel.py` | Shared drawing tools: canvas, lines, polygons, dithering, auto-outline |
-| `hero.py` | Layered hero (body, 4 hair styles, coat, scarf, 3 pauldrons (plate, spiked, crested aegis), 9 weapons, outfit headgear and a cape) with idle/run/attack. Layers are *indexed*: the red channel stores a color slot, and the game recolors through a palette texture (`palette.json` lists the slots) |
+| `hero.py` | Layered chibi hero (body, 4 hair styles, coat, scarf, 3 pauldrons (plate, spiked, crested aegis), 9 weapons, outfit headgear and a cape) with idle/run/attack. Layers are *indexed*: the red channel stores a color slot, and the game recolors through a palette texture (`palette.json` lists the slots) |
 | `world.py` | Parallax layers (sky, far, mid, fog, ground) for the first biome, the Ashen Keep: dusk sky + moon, far castle ruins, mid arches & dead trees, cobbled road. Also the shared helpers and `--preview` |
 | `biomes.py` | The seven later biomes, same five layers each (table below) |
 | `enemies.py` | Ghoul (walk, 4 frames) and wraith (float, 4 frames), facing left |
