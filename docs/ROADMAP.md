@@ -54,11 +54,17 @@ as a new APK (raise `base` in `build.json`).
 - More cheats as testing needs them (currencies, skip to a stage or rank, max a skill).
 - A look of its own for each of the 4 tiers in a grade (today the tiers share their grade's weapon and icon).
 - Collection tile for the summon results (show what was pulled as a grid of tiles, newest first).
+- Update rollback on the second failed start instead of the first, so one start killed by the phone can't
+  roll a good build back. Lives in `boot.gd`, so it needs a new APK (raise `base`); worth doing alongside
+  the next change that needs one anyway.
 
 ## Bugs
 (None known.)
 
 ## Recently done
+- Fixed good updates being rolled back: a start only counted as working after 10 seconds of play, so a quick
+  look followed by a later restart threw the build away, and Settings then refused it. Leaving the app now
+  confirms the build, and a rolled-back build can be downloaded again ("Try it again").
 - Readability pass: a bold cut of the body font, 22 px minimum text, brighter secondary text, taller
   buttons and task rows, a full-width bottom tab bar with pixel icons (Today, Hero, Gear, Skills, Summon),
   and the Journal and Settings as icon buttons in the top bar. Pages scroll when they don't fit.

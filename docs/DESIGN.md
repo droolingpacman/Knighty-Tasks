@@ -131,9 +131,11 @@ tests. Everything stays on the phone: no server, no account.
   plugin, the autoload list, project settings or `boot.gd` itself. A build with a new base downloads the APK
   and opens Android's installer (through the plugin). These only install over each other when CI signs every
   APK with the same key (the `DEBUG_KEYSTORE_B64` secret).
-- **Safety.** Boot flags each start with a pack and clears the flag after 10 seconds of play. A pack that
-  crashes before then is thrown away at the next start, and that build isn't offered again. A pack is also
-  dropped when a different APK gets installed.
+- **Safety.** Boot flags each start with a pack. The flag clears after 10 seconds of play, or as soon as the
+  app is left or closed (`Game.confirm_pack`), since a quick look on a phone often ends sooner. A pack that
+  never got that far is thrown away at the next start and the APK's version runs. Settings still offers that
+  build, as "Try it again", but the startup check doesn't announce it. A pack is also dropped when a
+  different APK gets installed.
 - **Checks.** Optionally at startup (a toast says an update is ready), or with the button in Settings.
   Builds made in the editor (build 0) never check on their own.
 
