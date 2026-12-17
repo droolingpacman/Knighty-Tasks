@@ -52,6 +52,7 @@ with no reinstall; if one fails to start, the game rolls back on its own.
   It runs in a phone-shaped window.
 - **Tests:** `godot --headless --script res://tests/run_tests.gd`
 - **Simulate a year of play:** `godot --headless --script res://tests/sim_year.gd -- <seed> <days>`
+- **Screenshots:** `tools/dev/screenshots.sh docs` (needs xvfb-run)
 - **Regenerate the art:** `tools/art/build_all.sh` (Python 3 + Pillow)
 - **Regenerate the sound:** `python3 tools/audio/sfx.py` and `python3 tools/audio/music.py`
   (Python 3 + numpy, ffmpeg)
@@ -61,7 +62,8 @@ with no reinstall; if one fails to start, the game rolls back on its own.
 
 ## Documentation
 
-- [Design overview](docs/DESIGN.md): how tasks feed the game, suggestions, tech stack, roadmap
+- [Design overview](docs/DESIGN.md): how tasks feed the game, suggestions, tech stack, updates
+- [Roadmap](docs/ROADMAP.md): what's next
 - [Gear & customization](docs/GEAR_AND_CUSTOMIZATION.md): currencies, grades, summon, merge, enhance,
   awakening, outfits
 - [Skills & promotions](docs/SKILLS_AND_PROMOTIONS.md): skills, Techniques, ranks, the 1-year pace
@@ -84,6 +86,7 @@ native/              Android plugin (Java): reminders and the update installer
 build.json           Build number, channel and APK "base" (CI fills it in)
 tools/art/           Python scripts that draw all the pixel art
 tools/audio/         Python scripts that make all the sound effects and music
+tools/dev/           Screenshot tooling
 tests/               Headless tests and the year simulation
 docs/                Design documents and screenshots
 ```

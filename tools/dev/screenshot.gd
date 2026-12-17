@@ -1,0 +1,129 @@
+extends SceneTree
+## Takes a screenshot of the running game after a set number of frames.
+## Usually run through tools/dev/screenshots.sh, which sets up the virtual display.
+##
+## godot --path . --resolution 720x1280 --script res://tools/dev/screenshot.gd -- <out.png> <frames> <tab> [options]
+##
+## tab: 0 Today, 1 Journal, 2 Hero, 3 Gear, 4 Skills, 5 Summon.
+## Options (set up the game before the shot):
+##   rich          currencies, gear summons and enhancements
+##   history       five weeks of logged tasks, five done today
+##   skilled       rank 4, skills summoned/levelled/equipped, techniques bought
+##   late          top-grade gear, some awakened
+##   fusion        two maxed skills, one fused
+##   settings      open the Settings dialog (settings_end: scrolled to the bottom)
+##   editor        open the task editor
+##   trial         start a promotion trial
+##   stage=N       jump to stage index N (picks the biome)
+##   outfit=ID     wear an outfit
+##   sub=N         sub-page of the tab (Hero: 0 Growth, 1 Promotion, 2 Look)
+##   burst=N       N shots, 6 frames apart (out_00.png, out_01.png, ...)
+var frames := 0
+var target := 90
+var out := "screenshot.png"
+var tab := -1
+func _initialize():
+	var args := OS.get_cmdline_user_args()
+	if args.size() > 0: out = args[0]
+	if args.size() > 1: target = int(args[1])
+	if args.size() > 2: tab = int(args[2])
+	root.add_child(load("res://scenes/main.tscn").instantiate())
+func _process(_d) -> bool:
+	frames += 1
+	if frames == 2 and OS.get_cmdline_user_args().has("rich"):
+		var g = root.get_node("Game")
+		g.state.currencies["stars"] += 400
+		g.state.currencies["ingots"] += 300
+		g.state.gold += 5000
+		for b in ["weapon", "armor", "accessory"]:
+			Armory.summon(g.state, b, 120, g.rng)
+		for i in 6:
+			Armory.enhance(g.state, "weapon", g.state.equipped["weapon"])
+		g.gear_changed()
+	if frames == 2 and OS.get_cmdline_user_args().has("history"):
+		var g = root.get_node("Game")
+		var j = g.journal
+		var today := DayKey.today()
+		for id in j.tasks: j.tasks[id]["created"] = DayKey.shift(today, -40)
+		var r := RandomNumberGenerator.new(); r.seed = 7
+		for back in range(1, 35):
+			var d := DayKey.shift(today, -back)
+			for id in j.tasks:
+				var t = j.tasks[id]
+				var p := 0.9
+				if t["name"] == "Went to work": p = 0.95 if DayKey.weekday(d) in [1,2,3,4,5] else 0.0
+				if t["name"] == "Worked out": p = 0.3
+				if t["name"] == "Read": p = 0.5
+				if r.randf() < p: j.set_done(id, d, true, "2000-01-01")
+		for n in ["Let the dogs out", "Went to work", "Took a shower", "Fed the dogs dinner", "Did the dishes"]:
+			g.log_task(j.find_by_name(n), today, true)
+		j.tasks[j.find_by_name("Read")]["pinned"] = true
+		g.journal_changed.emit()
+	if frames == 2 and OS.get_cmdline_user_args().has("skilled"):
+		var g = root.get_node("Game")
+		g.state.rank = 4
+		g.state.best_stage = 64
+		g.state.currencies["scrolls"] += 900
+		SkillBook.summon(g.state, 160, g.rng)
+		SkillBook.level_all(g.state)
+		SkillBook.equip_best(g.state)
+		for i in 12:
+			for id in ["sharpen", "iron_hide", "plunder", "keen_eye", "focus"]:
+				Techniques.buy(g.state, id)
+		g.stats_changed()
+	if frames == 2 and OS.get_cmdline_user_args().has("late"):
+		var g = root.get_node("Game")
+		for slot in GearDB.SLOTS:
+			for rk in [20, 24, 27, 30, 33, 35]:
+				g.state.items[GearDB.item_id(slot, rk)] = {"level": 12, "count": 3, "awaken": (rk % 4)}
+			g.state.equipped[slot] = 33
+		g.state.items[GearDB.item_id("weapon", 35)]["awaken"] = 3
+		g.state.equipped["weapon"] = 35
+		g.gear_changed()
+	if frames == 4 and OS.get_cmdline_user_args().has("fusion"):
+		var g = root.get_node("Game")
+		for id in ["lunge", "cleave"]:
+			SkillBook.add_skill(g.state, id)
+			g.state.skills[id]["level"] = SkillDB.MAX_LEVEL
+			g.state.skills[id]["count"] = 23
+		var sp = root.find_children("*", "SkillsPanel", true, false)[0]
+		sp._select("lunge")
+		sp._on_fuse()
+	if frames == 4 and OS.get_cmdline_user_args().has("settings"):
+		load("res://scripts/ui/settings_dialog.gd").open(root.find_children("*", "TopBar", true, false)[0])
+	for a in OS.get_cmdline_user_args():
+		if frames == 3 and a.begins_with("outfit="):
+			root.get_node("Game").state.appearance["outfit"] = a.substr(7)
+			root.get_node("Game").look_changed.emit()
+	if frames == 5 and OS.get_cmdline_user_args().has("trial"):
+		root.get_node("Game").combat.request_trial()
+	if frames == 4 and OS.get_cmdline_user_args().has("editor"):
+		var tp = root.find_children("Today", "", true, false)[0].get_child(0)
+		load("res://scripts/ui/task_editor.gd").open(tp, "", "Walked the dogs", DayKey.today())
+	if frames == 3 and tab >= 0:
+		var tcs = root.find_children("*", "TabContainer", true, false)
+		if tcs.size() > 0: tcs[0].current_tab = tab
+		for a in OS.get_cmdline_user_args():
+			if a.begins_with("sub="):
+				var subs = tcs[0].get_current_tab_control().find_children("*", "SubTabs", true, false)
+				if subs.size() > 0: subs[0].show_page(int(a.substr(4)))
+	if frames == 2:
+		for a in OS.get_cmdline_user_args():
+			if a.begins_with("stage="):
+				var g = root.get_node("Game")
+				g.state.stage = int(a.substr(6))
+				g.state.best_stage = maxi(g.state.best_stage, g.state.stage)
+	if frames == 8 and OS.get_cmdline_user_args().has("settings_end"):
+		for sc in root.find_children("*", "ScrollContainer", true, false):
+			sc.scroll_vertical = 99999
+	var burst := 0
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("burst="): burst = int(a.substr(6))
+	if burst > 0 and frames >= target and (frames - target) % 6 == 0:
+		root.get_texture().get_image().save_png(out.replace(".png", "_%02d.png" % ((frames - target) / 6)))
+		if (frames - target) / 6 >= burst - 1: quit()
+		return false
+	if frames == target:
+		root.get_texture().get_image().save_png(out)
+		quit()
+	return false
