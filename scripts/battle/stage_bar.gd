@@ -1,17 +1,20 @@
 class_name StageBar
 extends Button
 ## The bar across the top of the battle: where the knight is ("Rotwood Hollow
-## III"), the land and stage number, and kill progress toward the boss. Tapping
-## it opens the region map.
+## III"), the land and stage number, and the boss button. Tapping the bar opens
+## the region map.
+##
+## The boss button doubles as the stage's progress: "⚔ 7/10" (dim) while kills
+## are left, "⚔ Challenge" once the boss can be fought, then the fight's countdown.
 
-const PIP := Vector2(14, 8)
-const PIP_GAP := 4.0
+const HEIGHT := 64.0
+const BOSS_SIZE := Vector2(176, 44)
+
+var boss_button: Button ## Taps request the boss; the battle view connects it.
 
 var _place: Label
 var _land: Label
-var _pips: Control
-var _kills := 0
-var _boss := false
+var _map: Label
 
 
 func _init() -> void:
@@ -25,37 +28,42 @@ func _init() -> void:
 	add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	pressed.connect(func(): Sound.play("click"))
 
-	_place = UITheme.outlined_label("", 28, Color("f4ecd8"))
-	_place.position = Vector2(14, 6)
-	_land = UITheme.outlined_label("", 18, UITheme.DIM.lightened(0.25))
-	_land.position = Vector2(14, 44)
-	var map := UITheme.outlined_label("Map ▾", 20, UITheme.GOLD)
-	map.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	map.position = Vector2(-86, 10)
-	_pips = Control.new()
-	_pips.draw.connect(_draw_pips)
-	for c in [_place, _land, map, _pips]:
+	_place = UITheme.outlined_label("", 24, Color("f4ecd8"))
+	_place.position = Vector2(12, 4)
+	_map = UITheme.outlined_label("▾", 20, UITheme.GOLD)
+	_land = UITheme.outlined_label("", 16, UITheme.DIM.lightened(0.25))
+	_land.position = Vector2(12, 36)
+	for c in [_place, _map, _land]:
 		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(c)
 
+	boss_button = UITheme.accent(UITheme.button("", 20))
+	boss_button.focus_mode = Control.FOCUS_NONE
+	boss_button.size = BOSS_SIZE
+	add_child(boss_button)
+
 
 ## Called every frame by the battle view.
-func show_progress(stage: int, kills: int, boss: bool) -> void:
+func show_progress(stage: int, kills: int, c: Combat, state: PlayerState) -> void:
 	var place := Biomes.place_name(stage)
 	if _place.text != place:
 		_place.text = place
 		_land.text = "%s · Stage %s" % [Biomes.for_stage(stage)["name"], Balance.stage_name(stage)]
-	var n := Balance.KILLS_PER_STAGE
-	_pips.position = Vector2(size.x - 14 - n * (PIP.x + PIP_GAP) + PIP_GAP, 52)
-	if kills != _kills or boss != _boss:
-		_kills = kills
-		_boss = boss
-		_pips.queue_redraw()
+		_map.position = Vector2(_place.position.x + _place.get_minimum_size().x + 4, 8)
+	boss_button.position = Vector2(size.x - BOSS_SIZE.x - 10, (HEIGHT - BOSS_SIZE.y) / 2.0)
 
-
-func _draw_pips() -> void:
-	for i in Balance.KILLS_PER_STAGE:
-		var filled := i < _kills or _boss
-		var r := Rect2(Vector2(i * (PIP.x + PIP_GAP), 0), PIP)
-		_pips.draw_rect(r.grow(1), UITheme.INK)
-		_pips.draw_rect(r, UITheme.CRIMSON.lightened(0.15) if filled else Color(1, 1, 1, 0.12))
+	var need := Balance.KILLS_PER_STAGE
+	var text := ""
+	if c.boss_active:
+		text = "BOSS  %.0fs" % c.boss_timer
+	elif c.can_challenge(state):
+		text = "⚔ Challenge"
+	elif kills >= need and not c.trial_active:
+		text = "⚔ Coming…" # tapped, or auto-boss: it comes once the field is clear
+	else:
+		text = "⚔ %d/%d" % [mini(kills, need), need]
+	if boss_button.text != text:
+		boss_button.text = text
+		boss_button.add_theme_color_override("font_disabled_color",
+			Color("ff8a80") if c.boss_active else UITheme.DIM.lightened(0.1))
+	boss_button.disabled = not c.can_challenge(state)

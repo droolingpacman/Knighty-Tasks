@@ -1,8 +1,8 @@
 class_name BattleView
 extends Control
 ## Draws the battle that Game.combat simulates: scrolling world, the hero,
-## enemies, damage numbers, HP bars, and the stage bar with the boss and trial
-## buttons. It owns no game rules; it only turns Combat state and events into visuals.
+## enemies, damage numbers, HP bars, the stage bar (with the boss button) and
+## the trial button. It owns no game rules; it only turns Combat state and events into visuals.
 
 const PIXEL_SCALE := 3 ## Each art pixel becomes a 3x3 block on screen.
 const BOSS_SCALE := 5
@@ -26,8 +26,7 @@ const FX_TEX := {
 	"burst": preload("res://assets/sprites/fx/burst.png"),
 	"aura": preload("res://assets/sprites/fx/aura.png"),
 }
-const BAR_HEIGHT := 82.0 ## The stage bar across the top.
-const BUTTON_Y := 104.0 ## Challenge boss and trial buttons, under the bar.
+const BUTTON_Y := 84.0 ## The trial button and trial timer, under the stage bar.
 const FX_FRAME := 48
 const FX_SECONDS := 0.35
 const HEAL_COLOR := Color("6fe07a")
@@ -42,8 +41,7 @@ var _biome := "" ## Biomes id now shown.
 var _layers := {} ## Its textures by layer name.
 var _old_layers := {} ## The biome fading out.
 var _fade := 1.0 ## 0 → 1 while cross-fading.
-var _boss_button: Button
-var _boss_label: Label
+var _trial_label: Label
 var _trial_button: Button
 var _aura: Sprite2D ## Loops under the hero while a buff skill is active.
 var _aura_id := ""
@@ -72,17 +70,12 @@ func _ready() -> void:
 	_stage_bar = StageBar.new()
 	_stage_bar.position = Vector2(12, 10)
 	_stage_bar.pressed.connect(func(): RegionMap.open(self))
+	_stage_bar.boss_button.pressed.connect(func(): Game.combat.request_boss())
 	add_child(_stage_bar)
 
-	_boss_label = UITheme.outlined_label("", 24, Color("ff8a80"))
-	_boss_label.position = Vector2(20, BUTTON_Y + 4)
-	add_child(_boss_label)
-
-	_boss_button = UITheme.accent(UITheme.button("⚔ Challenge Boss", 24))
-	_boss_button.position = Vector2(20, BUTTON_Y)
-	_boss_button.visible = false
-	_boss_button.pressed.connect(func(): Game.combat.request_boss())
-	add_child(_boss_button)
+	_trial_label = UITheme.outlined_label("", 24, UITheme.GOLD)
+	_trial_label.position = Vector2(20, BUTTON_Y + 6)
+	add_child(_trial_label)
 
 	_trial_button = UITheme.accent(UITheme.button("⚜ Promotion Trial", 24))
 	_trial_button.visible = false
@@ -140,20 +133,14 @@ func _process(delta: float) -> void:
 	_sync_enemies()
 	_sync_aura()
 
-	_stage_bar.size = Vector2(size.x - 24, BAR_HEIGHT)
-	_stage_bar.show_progress(s.stage, s.kills, c.boss_active)
+	_stage_bar.size = Vector2(size.x - 24, StageBar.HEIGHT)
+	_stage_bar.show_progress(s.stage, s.kills, c, s)
 	_sync_biome(delta)
-	_boss_button.visible = c.can_challenge(s)
 	_trial_button.visible = Promotion.can_attempt(s) and not c.trial_active and not c.boss_active
 	if not _trial_button.visible:
 		_trial_button.disabled = false
 	_trial_button.position = Vector2(size.x - _trial_button.size.x - 20, BUTTON_Y)
-	if c.trial_active:
-		_boss_label.text = "TRIAL  %.0fs" % c.trial_timer
-	elif c.boss_active:
-		_boss_label.text = "BOSS  %.0fs" % c.boss_timer
-	else:
-		_boss_label.text = ""
+	_trial_label.text = "TRIAL  %.0fs" % c.trial_timer if c.trial_active else ""
 	queue_redraw()
 	_overlay.queue_redraw()
 
@@ -400,7 +387,7 @@ func _banner(text: String, color: Color) -> void:
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.size = Vector2(size.x, 44)
-	l.position = Vector2(0, BUTTON_Y + 66 + slot * 46) # under the stage bar and its buttons
+	l.position = Vector2(0, BUTTON_Y + 66 + slot * 46) # under the stage bar and the trial button
 	_fx.add_child(l)
 	l.modulate.a = 0.0
 	var t := create_tween()
@@ -487,9 +474,9 @@ func _draw_overlay() -> void:
 		if sprite == null:
 			continue
 		if e["trial"]:
-			_bar(Rect2(size.x * 0.25, 148, size.x * 0.5, 14), e["hp"] / e["max_hp"], UITheme.GOLD)
+			_bar(Rect2(size.x * 0.25, BUTTON_Y + 42, size.x * 0.5, 14), e["hp"] / e["max_hp"], UITheme.GOLD)
 		elif e["boss"]:
-			_bar(Rect2(size.x * 0.25, 148, size.x * 0.5, 14), e["hp"] / e["max_hp"], Color("c0392b"))
+			_bar(Rect2(size.x * 0.25, BUTTON_Y + 42, size.x * 0.5, 14), e["hp"] / e["max_hp"], Color("c0392b"))
 		elif e["hp"] < e["max_hp"]:
 			var head := _enemy_head(sprite)
 			_bar(Rect2(head.x - 30, head.y - 16, 60, 7), e["hp"] / e["max_hp"], Color("c0392b"))

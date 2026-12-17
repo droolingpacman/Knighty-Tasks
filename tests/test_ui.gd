@@ -194,3 +194,28 @@ func test_region_map_moves_the_knight() -> void:
 	assert_eq(s.best_stage, 80)
 	assert_true(d.is_queued_for_deletion(), "(the map closes)")
 	_teardown()
+
+
+func test_stage_bar_boss_button() -> void:
+	var s := _setup()
+	s.stage = 3
+	s.kills = 4
+	var bar: StageBar = _panel("res://scripts/battle/stage_bar.gd")
+	var c := Combat.new(Stats.compute(s))
+	bar.show_progress(s.stage, s.kills, c, s)
+	assert_eq(bar.boss_button.text, "⚔ 4/10")
+	assert_true(bar.boss_button.disabled, "(not before the kills are done)")
+	s.kills = Balance.KILLS_PER_STAGE
+	bar.show_progress(s.stage, s.kills, c, s)
+	assert_eq(bar.boss_button.text, "⚔ Challenge")
+	assert_false(bar.boss_button.disabled)
+	bar.boss_button.pressed.connect(func(): c.request_boss())
+	bar.boss_button.pressed.emit()
+	bar.show_progress(s.stage, s.kills, c, s)
+	assert_eq(bar.boss_button.text, "⚔ Coming…")
+	assert_true(bar.boss_button.disabled)
+	c.step(0.1, s, RandomNumberGenerator.new())
+	bar.show_progress(s.stage, s.kills, c, s)
+	assert_true(c.boss_active)
+	assert_true(bar.boss_button.text.begins_with("BOSS"), bar.boss_button.text)
+	_teardown()

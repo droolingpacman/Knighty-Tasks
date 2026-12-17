@@ -18,7 +18,7 @@ extends SceneTree
 ##   best=N        deepest stage reached (default: the stage= value)
 ##   map           open the region map
 ##   boss          tap Challenge boss (with kills=10, the boss comes at once)
-##   kills=N       kills done on the current stage (10: the Challenge boss button shows)
+##   kills=N       kills done on the current stage (10: the boss button reads Challenge)
 ##   outfit=ID     wear an outfit
 ##   sub=N         sub-page of the tab (Hero: 0 Growth, 1 Promotion, 2 Look)
 ##   burst=N       N shots, 6 frames apart (out_00.png, out_01.png, ...)
