@@ -40,7 +40,7 @@ PALETTE = {
     "g": "#7a1717",  # coat lining (follows scarf color)
     "s": "#e3bb9c", "S": "#b78468",  # skin
     "h": "#262a3a", "H": "#4a5372",  # hair
-    "e": "#0b0c10",  # eyes
+    "e": "#6a8ab0",  # eyes (iris)
     "p": "#2a2c36", "P": "#1f2028",  # trousers (front / back leg)
     "t": "#3a2c24", "T": "#2a201b",  # boots
     "b": "#4a3222",  # leather: belt, grip, hair tie
@@ -53,172 +53,165 @@ PALETTE = {
 }
 SLOTS = {key: i + 1 for i, key in enumerate(PALETTE)}
 
-HEAD = [  # 11 x 12 face and skull, facing right; hair layers sit on top
-    "...........",
-    "...........",
-    "...sssss...",
-    ".sssssssss.",
-    "sssssssssss",
-    "sssssssssss",
-    "sssssssssss",
-    "Sssssssssss",
-    "SSsssssesss",
-    ".SSssssssS.",
-    "..SSSsssS..",
-    "....SSS....",
+# The hero is drawn chibi: about 22 px tall with a head as big as the body, so the face and eye color
+# read in battle. Feet stand on GROUND; the body is centered on column 28 (the game's HERO_ANCHOR).
+HEAD_Y = 39  # top row of the head maps
+
+HEAD = [  # 18 x 11 skull and face, facing right; hair layers sit on top. O = lash, e = iris (eye color)
+    "..................",
+    "......ssssss......",
+    "....ssssssssss....",
+    "...ssssssssssss...",
+    "..ssssssssssssss..",
+    "..sssssssssssssss.",
+    "..ssssssssssssssss",
+    "..ssssSssOessssOes",
+    "..ssssSsssessssseS",
+    "....sssSssssssssS.",
+    "........SSsssSSS..",
 ]
 
+# Hair is drawn over the face. "s" pixels are skin showing between the bangs.
 HAIR = {
     "spiky": [
-        "..h..h..h..",
-        "..hh.hhhh..",
-        ".hhhhhhhhh.",
-        "hhhHHHHhhhh",
-        "hhHHhhhhhhh",
-        "hhhhhhhhhhh",
-        "hhhhhh.hh.h",
-        "hhhh.......",
-        "hhhh.......",
-        ".hhh.......",
-        ".h.hh......",
-        "...........",
+        ".........h.h......",
+        "....h..hhhhhh.....",
+        "...hhhhHHHHhhh....",
+        ".hhhhHHhhhhhhhh...",
+        "hhhhhhhhhhhhhhhh..",
+        ".hhhhhhhhhshhhshh.",
+        "hhhhhhhh..........",
+        ".hhhhhh...........",
+        "hhhhh.............",
+        ".hhh..............",
+        "..h...............",
     ],
     "swept": [
-        "...........",
-        "...hhhhh...",
-        ".hhhHHHHhh.",
-        "hhhHHhhhhhh",
-        "hhhhhhhhhhh",
-        "hhhhhhhhhh.",
-        "hhhhhh.....",
-        "hhhhh......",
-        "hhhh.......",
-        "hhhh.......",
-        ".hhh.......",
-        "..h........",
+        "..................",
+        "......hhhhhh......",
+        "...hhhHHHHHHhh....",
+        ".hhhHHhhhhhhhhhh..",
+        "hhhhhhhhhhhhhhhhh.",
+        "hhhhhhhhhhhhhhhhhh",
+        "hhhhhhhh....shhh..",
+        "hhhhhhh...........",
+        ".hhhhhh...........",
+        "..hhhh............",
+        "...hh.............",
     ],
     "long": [
-        "...........",
-        "...hhhhh...",
-        ".hhhhhhhhh.",
-        "hhhHHHhhhhh",
-        "hhHHhhhhhhh",
-        "hhhhhhhhhhh",
-        "hhhhh.hh.h.",
-        "hhhh.......",
-        "hhh........",
-        "hhb........",
-        ".hh........",
-        "...........",
+        "..................",
+        "......hhhhh.......",
+        "....hhHHHHHhh.....",
+        "..hhHHhhhhhhhhh...",
+        ".hhhhhhhhhhhhhhh..",
+        ".hhhhhhhhshhhhshh.",
+        "bhhhhhhh..........",
+        "bhhhhhh...........",
+        "..hhhhh...........",
+        "...hhh............",
+        "..................",
     ],
     "hood": [
-        "...........",
-        "...kkkkk...",
-        ".kkkKKKkkk.",
-        "kkKKkkkkkkk",
-        "kKkkkkkkkkk",
-        "kkkkkkhhhh.",
-        "kkkkkh.h...",
-        "kkkkk......",
-        "kkkkk......",
-        "kkkkk......",
-        "jkkkk......",
-        "jjkkkk.....",
+        "......kkkkk.......",
+        "....kkkKKKkkk.....",
+        "...kkKKkkkkkkk....",
+        "..kKkkkkkkkkkkk...",
+        ".kkkkkkkkkkkkkkk..",
+        ".kkkkkkkhhhhhhkkk.",
+        "kkkkkkkkh.........",
+        "kkkkkkk...........",
+        "kkkkkkk...........",
+        "jkkkkkk...........",
+        "jjkkkkkk..........",
     ],
 }
 HAIR_STYLES = ["spiky", "swept", "long", "hood"]  # order matches the game's HeroLook.HAIR_STYLES
+FACE = {(x, y) for y, row in enumerate(HEAD) for x, ch in enumerate(row) if ch != "." and y >= 5}
 
-PAULDRONS = {
-    "plate": [
-        ".mmmm.",
-        "mnnnmm",
+PAULDRONS = {  # on the back shoulder, (pattern, x, y) from the body's left edge and the head top
+    "plate": ([
+        "mmnmm",
+        "dmmmd",
+    ], 5, 13),
+    "spiked": ([  # wider, layered plates with jagged lames
+        "n..n..",
+        "mnnmm.",
         "mmmmmd",
-        ".dddd.",
-    ],
-    "spiked": [  # wider, layered plates with jagged lames
-        ".mmmmm.",
-        "mnnnnmm",
-        "mmmmmmd",
-        "dmdmdmd",
-        ".d.d.d.",
-    ],
-    "aegis": [  # late-game: towering crested plate over layered lames
-        "...n...",
-        "..nmn..",
-        ".mmnmm.",
-        "mnnnnmm",
-        "mmmmmmd",
-        "dmdmdmd",
-        "mdmdmdm",
-        ".d.d.d.",
-    ],
+        "dmdmdm",
+        ".d.d.d",
+    ], 4, 12),
+    "aegis": ([  # late-game: a towering crest over layered lames
+        "..n...",
+        ".nmn..",
+        "mmnmm.",
+        "mnnnmm",
+        "dmdmdm",
+        "mdmdmd",
+        ".d.d.d",
+    ], 4, 10),
 }
 ARMOR_SHAPES = ["plate", "spiked", "aegis"]
-ARMOR_OFFSET = {"plate": (7, 28), "spiked": (6, 28), "aegis": (6, 26)}
 
 
 # Outfit headgear, in head coordinates: (pattern, x offset, y offset) from the
 # HEAD's top-left. "e" pixels take the eye color (eyes glowing through a visor).
 HEADGEAR = {
-    "hood": ([  # deep cowl with a brim; x = trim around the face
-        ".....uuuu...",
-        "...uuUUUuu..",
-        "..uUUuuuuuu.",
-        ".uuUuuuuuuuu",
-        "uuuuuuuuuuxx",
-        "uuuuuuxvvvv.",
-        "uuuuux......",
-        "uuuuux......",
-        "uuuux.......",
-        "uuuux.......",
-        "vuuuux......",
-        "vvuuuux.....",
-        ".vvuuuux....",
+    "hood": ([  # deep cowl; x = trim around the face, v = shadow inside it
+        ".......uuuuu........",
+        ".....uuUUUUuu.......",
+        "....uUUuuuuuuuu.....",
+        "...uUuuuuuuuuuuu....",
+        "..uuuuuuuuuuuuuuu...",
+        "..uuuuuuuuuuuuuuuux.",
+        ".uuuuuuuuxvvvvvvvx..",
+        ".uuuuuuux...........",
+        "uuuuuuuux...........",
+        "uuuuuuux............",
+        "vuuuuuux............",
+        "vvuuuuuux...........",
     ], -1, -1),
-    "helm": ([  # nasal helm with cheek guards
-        ".....uuu....",
-        "...uuUUuuu..",
-        "..uuUUuuuuu.",
-        ".uuUuuuuuuuu",
-        ".uuuuuuuuuuu",
-        ".vvvvvvvvvvvv",
-        ".uuuu....u..",
-        ".uuuu....u..",
-        ".uuu.....u..",
-        ".vuu........",
-        "..vu........",
-    ], -1, -1),
-    "greathelm": ([  # full great helm with a plume; the eye glows in the visor
-        ".......xx...",
-        ".....xxxxx..",
-        "...xxxx.....",
-        "..xx........",
-        "...uuUUuuu..",
-        "..uuUUuuuuu.",
-        ".uuUuuuuuuuu",
-        ".uuuuuuuuuuuu",
-        ".uuuuuuUuuuuu",
-        ".uuuuuvvvvvvv",
-        ".uuuuvvvevvv.",
-        ".uuuuuvvvvvv.",
-        ".uuuuuuuUuuu.",
-        ".vuuuuuuuuvu.",
-        "..vuuuuuuuv..",
-    ], -1, -4),
+    "helm": ([  # nasal helm with a cheek guard
+        "......uuuu........",
+        "....uuUUUuuu......",
+        "...uUUuuuuuuu.....",
+        "..uUuuuuuuuuuu....",
+        ".uuuuuuuuuuuuuu...",
+        ".uuuuuuuuuuuuuuu..",
+        ".vvvvvvvvvvvvvvvv.",
+        ".uuuuu......u.....",
+        ".uuuuu......u.....",
+        "..uuu.............",
+    ], 0, 0),
+    "greathelm": ([  # full great helm with a plume; the eyes glow in the visor
+        ".....xx...........",
+        "...xxxxx..........",
+        "..xx..............",
+        ".....uuUUuuu......",
+        "...uuUUuuuuuuu....",
+        "..uUUuuuuuuuuuu...",
+        ".uuuuuuuuuuuuuuu..",
+        ".uuuuuuuuuuuuuuuu.",
+        ".uuuuuuuuuUuuuuuu.",
+        ".uuuuuuuvvvvvvvvv.",
+        ".uuuuuuuvveevvvev.",
+        ".uuuuuuuvvvvvvvvv.",
+        ".uuuuuuuuuUuuuuuu.",
+        "..vuuuuuuuuuuuuv..",
+    ], 0, -3),
     "crown": ([  # tarnished crown with one gem
-        "..u..u..u..",
-        "..uu.uu.uu.",
-        "..uuuuuuuu.",
-        "..vUUxUUvv.",
-    ], 0, -1),
-    "mask": ([  # half skull mask over the face, eye socket open
-        ".....uuuuu.",
-        "....uUUUUuu",
-        "bbbbuuvuuuu",
-        "....uvvevu.",
-        "....uuuvuu.",
-        ".....uvuvu.",
-        "......uuu..",
+        "u..u..u.",
+        "uu.uu.uu",
+        "uuuuuuuu",
+        "vUUxUUvv",
+    ], 6, -2),
+    "mask": ([  # half skull mask over the face, eye sockets open
+        "........uuuuuuuuu.",
+        "bbbbbbbuuUUUUuuuuu",
+        "........uveuuuuveu",
+        "........uuuuuuuuu.",
+        ".........uvuvuvu..",
+        "..........uuuuu...",
     ], 0, 5),
 }
 OUTFIT_FRONT = list(HEADGEAR) + ["mantle"]
@@ -228,19 +221,6 @@ def blank():
     return Canvas(FRAME, FRAME, PALETTE)
 
 
-def knee(hip, foot, length=8.5):
-    """Two-bone IK: where the knee goes so it bends forward (toward +x)."""
-    vx, vy = foot[0] - hip[0], foot[1] - hip[1]
-    d = min(math.hypot(vx, vy), 2 * length - 0.01)
-    mx, my = (hip[0] + foot[0]) / 2, (hip[1] + foot[1]) / 2
-    h = math.sqrt(max(length ** 2 - (d / 2) ** 2, 0))
-    n = math.hypot(vx, vy) or 1
-    px, py = -vy / n, vx / n
-    if px < 0:
-        px, py = -px, -py
-    return (mx + px * h, my + py * h)
-
-
 def unit(angle_deg):
     """Direction for an angle in degrees, 0 = right, 90 = up (screen y grows down)."""
     a = math.radians(angle_deg)
@@ -248,14 +228,15 @@ def unit(angle_deg):
 
 
 # --- Poses -------------------------------------------------------------------
+# Feet are x offsets from the body's left edge; lift raises a foot off the road.
 
 def idle_pose(i):
     return {
         "bob": -1 if i in (1, 2) else 0, "lean": 0,
-        "back_foot": (24, GROUND), "front_foot": (32, GROUND),
+        "back_foot": (7, 0), "front_foot": (13, 0),
         "flare": 0, "flutter": (0, 1, 1, 0)[i],
-        "elbow": (1, 6), "hand": (3, 3), "angle": -45, "glint": (2, 6, 10, 14)[i],
-        "scarf": (1 + (i in (1, 2)), 9, 0, 0), "tail": (5, 11, 0.5, i * 0.8),
+        "elbow": (1, 2), "hand": (2, -1), "angle": 50, "glint": (2, 5, 8, 11)[i],
+        "scarf": (4, 3, 0.5, i * 0.8), "tail": (4, 5, 0.5, i * 0.8),
     }
 
 
@@ -263,25 +244,24 @@ def run_pose(i):
     th = 2 * math.pi * i / 6
 
     def foot(hip_x, phase):
-        lift = 5 * max(0.0, -math.sin(phase))
-        return (hip_x + 7 * math.cos(phase), GROUND - lift)
+        return (hip_x + 3 * math.cos(phase), round(2 * max(0.0, -math.sin(phase))))
 
     return {
         "bob": -1 if abs(math.cos(th)) <= 0.5 else 0, "lean": 1,
-        "front_foot": foot(30, th), "back_foot": foot(26, th + math.pi),
-        "flare": 6, "flutter": (0, 1, 0, -1, 0, 1)[i],
-        "elbow": (-4, 5), "hand": (-4, 2), "angle": 209,
-        "scarf": (11, 1, 1.6, i * math.pi / 3), "tail": (9, 4, 1.2, i * math.pi / 3 + 1),
+        "front_foot": foot(12, th), "back_foot": foot(8, th + math.pi),
+        "flare": 3, "flutter": (0, 1, 0, -1, 0, 1)[i],
+        "elbow": (-2, 2), "hand": (-2, 1), "angle": 190,
+        "scarf": (7, 0, 1.0, i * math.pi / 3), "tail": (6, 2, 0.8, i * math.pi / 3 + 1),
     }
 
 
 ATTACK = [  # elbow, hand, sword angle, lean, bob, smear (from, to) angles or None
-    ((-2, -3), (-2, -3), 125, 0, 0, None),
-    ((0, -5), (2, -3), 85, 0, -1, None),
-    ((3, -2), (4, 0), 15, 2, 0, (95, 15)),
-    ((3, 1), (4, 2), -40, 2, 0, (40, -40)),
-    ((2, 4), (3, 2), -55, 1, 0, None),
-    ((1, 6), (3, 3), -45, 0, 0, None),
+    ((-1, -2), (-1, -2), 125, 0, 0, None),
+    ((0, -3), (1, -1), 85, 0, -1, None),
+    ((2, -1), (2, 0), 30, 1, 0, (110, 30)),
+    ((2, 1), (2, 0), -10, 1, 0, (40, -10)),
+    ((1, 2), (2, 0), -20, 1, 0, None),
+    ((1, 2), (2, -1), 25, 0, 0, None),
 ]
 
 
@@ -290,10 +270,10 @@ def attack_pose(i):
     lunge = i >= 2
     return {
         "bob": bob, "lean": lean,
-        "back_foot": (22 if lunge else 24, GROUND), "front_foot": (36 if lunge else 32, GROUND),
-        "flare": 3 if lunge else 1, "flutter": (0, 1, 2, 1, 0, 0)[i],
+        "back_foot": (6 if lunge else 7, 0), "front_foot": (15 if lunge else 13, 0),
+        "flare": 2 if lunge else 0, "flutter": (0, 1, 1, 1, 0, 0)[i],
         "elbow": elbow, "hand": hand, "angle": angle, "smear": smear,
-        "scarf": (4 + 2 * lunge, 6 - 3 * lunge, 0.8, i), "tail": (4 + 3 * lunge, 9 - 4 * lunge, 0.6, i),
+        "scarf": (3 + 2 * lunge, 3 - 2 * lunge, 0.6, i), "tail": (3 + 2 * lunge, 5 - 3 * lunge, 0.5, i),
     }
 
 
@@ -301,84 +281,89 @@ ANIMS = [("idle", 4, idle_pose), ("run", 6, run_pose), ("attack", 6, attack_pose
 
 
 def frame_geometry(pose):
-    """Shared anchor points derived from a pose."""
+    """Shared anchor points derived from a pose: body left edge, head top, shoulder, elbow, hand."""
     b, lean = pose["bob"], pose["lean"]
-    x0 = 23 + lean
-    sh = (x0 + 9, 31 + b)
+    x0 = 19 + lean
+    top = HEAD_Y + b
+    sh = (x0 + 14, top + 13)
     el = (sh[0] + pose["elbow"][0], sh[1] + pose["elbow"][1])
     hand = (el[0] + pose["hand"][0], el[1] + pose["hand"][1])
-    return x0, b, sh, el, hand
+    return x0, top, sh, el, hand
 
 
 # --- Layer painters (each draws one layer for one pose) --------------------------
 
-def draw_leg(cv, hip, foot, back):
-    k = knee(hip, foot)
+def draw_leg(cv, x0, hip, foot, back):
+    fx, lift = foot
     pants, boot = ("P", "T") if back else ("p", "t")
-    mid = ((k[0] + foot[0]) / 2, (k[1] + foot[1]) / 2)
-    cv.line(hip, k, pants, width=3)
-    cv.line(k, mid, pants, width=3)
-    cv.line(mid, foot, boot, width=3)
-    fx, fy = int(round(foot[0])), int(round(foot[1]))
-    cv.rect(fx - 1, fy, fx + 3, fy + 1 if fy < GROUND else fy, boot)
+    mid = int(round(x0 + (hip + fx) / 2))
+    cv.rect(mid - 1, GROUND - 2, mid + 1, GROUND - 2, pants)
+    f = int(round(x0 + fx))
+    cv.rect(f - 1, GROUND - 1 - lift, f + 1, GROUND - 1 - lift, boot)
+    cv.rect(f - 1, GROUND - lift, f + 2, GROUND - lift, "T")
 
 
 def paint_legs_back(cv, pose):
-    draw_leg(cv, (26, 43), pose["back_foot"], back=True)
+    draw_leg(cv, 19 + pose["lean"], 8, pose["back_foot"], back=True)
 
 
 def paint_legs_front(cv, pose):
-    draw_leg(cv, (30, 43), pose["front_foot"], back=False)
+    draw_leg(cv, 19 + pose["lean"], 13, pose["front_foot"], back=False)
 
 
 def paint_coat_back(cv, pose):
-    b, lean = pose["bob"], pose["lean"]
+    """The coat's skirt behind the legs; it flares back while running."""
+    x0, top, *_ = frame_geometry(pose)
     flare, flutter = pose["flare"], pose["flutter"]
-    hem = [(34 + lean, 49), (32 + lean, 51), (30, 50 + flutter), (28, 52), (26 - flare // 2, 50 - flutter),
-           (23 - flare, 52 - flare // 3), (20 - flare, 50 - flare // 2 + flutter), (18 - flare, 51 - flare // 2)]
-    cv.polygon([(22 + lean, 29 + b), (34 + lean, 29 + b), (34 + lean, 43 + b)] + hem + [(21 - flare // 3, 36 + b)], "k")
+    hem = [(x0 + 17, 56), (x0 + 14, 57), (x0 + 10, 57 + max(0, flutter)), (x0 + 6, 57),
+           (x0 + 4 - flare, 57 - flare // 2 + flutter), (x0 + 4 - flare, 55 - flare // 2)]
+    cv.polygon([(x0 + 6, top + 13), (x0 + 15, top + 13), (x0 + 17, 55)] + hem + [(x0 + 5, top + 15)], "k")
     for x in range(FRAME):  # crimson lining shows at the hem
         col = [y for y in range(FRAME) if cv.px[y][x] == "k"]
-        if col and col[-1] > 44:
+        if col and col[-1] >= 56:
             cv.set(x, col[-1], "g")
-    for y in range(36 + b, 53):  # back edge in shadow
-        for x in range(10, 24):
+    for y in range(top + 14, 58):  # back edge in shadow
+        for x in range(FRAME):
             if cv.px[y][x] == "k":
                 cv.set(x, y, "j")
                 break
-    x0 = 23 + lean
-    cv.line((x0 + 3, 44 + b), (x0 + 1, 50), "K")
-    cv.line((x0 - 2, 42 + b), (x0 - 5 - flare // 2, 49), "K")
 
 
 def paint_torso(cv, pose):
-    x0, b, *_ = frame_geometry(pose)
-    cv.rect(x0, 29 + b, x0 + 10, 43 + b, "k")
-    cv.rect(x0 + 8, 30 + b, x0 + 9, 39 + b, "K")
-    cv.rect(x0 - 1, 25 + b, x0 + 1, 29 + b, "k")  # upturned collar
-    cv.rect(x0 + 7, 27 + b, x0 + 9, 29 + b, "K")
-    cv.rect(x0, 40 + b, x0 + 10, 41 + b, "b")  # belt
-    cv.set(x0 + 9, 40 + b, "y")
-    cv.set(x0 + 9, 41 + b, "y")
+    x0, top, *_ = frame_geometry(pose)
+    y = top + 13
+    cv.rect(x0 + 6, y, x0 + 15, y + 1, "k")
+    cv.set(x0 + 11, y, "K")
+    cv.set(x0 + 12, y + 1, "K")
+    cv.rect(x0 + 6, y + 2, x0 + 16, y + 2, "b")  # belt
+    cv.rect(x0 + 12, y + 2, x0 + 13, y + 2, "y")
+    cv.rect(x0 + 5, y + 3, x0 + 16, y + 3, "k")
+    cv.set(x0 + 5, y + 3, "j")
+    cv.set(x0 + 11, y + 3, "K")
 
 
 def paint_head(cv, pose):
-    x0, b, *_ = frame_geometry(pose)
-    cv.blit(HEAD, x0, 16 + b)
+    x0, top, *_ = frame_geometry(pose)
+    cv.blit(HEAD, x0, top)
 
 
 def paint_hair(style):
     def paint(cv, pose):
-        x0, b, *_ = frame_geometry(pose)
-        cv.blit(HAIR[style], x0, 16 + b)
+        x0, top, *_ = frame_geometry(pose)
+        cv.blit(HAIR[style], x0, top)
+        cv.outline()
+        for fx, fy in FACE:  # no ink line where the bangs meet the face
+            if cv.get(x0 + fx, top + fy) == "O":
+                cv.set(x0 + fx, top + fy, None)
+    paint.outlined = True
     return paint
 
 
-def wave_strip(cv, start, params, base, shade, width=2):
+def wave_strip(cv, start, params, base, shade, width=1):
     """A flowing strip (scarf tail, ponytail) trailing back from `start`."""
     length, droop, amp, phase = params
     prev = start
-    steps = 6
+    steps = 5
     for n in range(1, steps + 1):
         t = n / steps
         pt = (start[0] - length * t, start[1] + droop * t + amp * t * math.sin(3 * math.pi * t + phase))
@@ -392,59 +377,59 @@ def paint_hair_back(style):
     def paint(cv, pose):
         if style != "long":
             return
-        x0, b, *_ = frame_geometry(pose)
-        wave_strip(cv, (x0 + 1, 25 + b), pose["tail"], "h", "H")
+        x0, top, *_ = frame_geometry(pose)
+        wave_strip(cv, (x0, top + 6), pose["tail"], "h", "H")
     return paint
 
 
 def paint_armor(shape):
     def paint(cv, pose):
-        x0, b, *_ = frame_geometry(pose)
-        ox, oy = ARMOR_OFFSET[shape]
-        cv.blit(PAULDRONS[shape], x0 + ox, oy + b)
+        x0, top, *_ = frame_geometry(pose)
+        rows, ox, oy = PAULDRONS[shape]
+        cv.blit(rows, x0 + ox, top + oy)
     return paint
 
 
 def paint_scarf(cv, pose):
-    x0, b, *_ = frame_geometry(pose)
-    cv.rect(x0, 27 + b, x0 + 7, 28 + b, "r")
-    cv.rect(x0, 29 + b, x0 + 5, 29 + b, "R")
-    wave_strip(cv, (x0 - 1, 28 + b), pose["scarf"], "r", "R")
+    x0, top, *_ = frame_geometry(pose)
+    y = top + 11
+    cv.rect(x0 + 7, y, x0 + 15, y, "r")
+    cv.set(x0 + 6, y, "R")
+    cv.rect(x0 + 5, y + 1, x0 + 15, y + 1, "r")
+    wave_strip(cv, (x0 + 5, y + 1), pose["scarf"], "r", "R")
 
 
 def paint_headgear(piece):
     def paint(cv, pose):
-        x0, b, *_ = frame_geometry(pose)
+        x0, top, *_ = frame_geometry(pose)
         rows, ox, oy = HEADGEAR[piece]
-        cv.blit(rows, x0 + ox, 16 + b + oy)
+        cv.blit(rows, x0 + ox, top + oy)
     return paint
 
 
 def paint_mantle(cv, pose):
     """Shoulder drape and clasp at the collar (front half of a cape)."""
-    x0, b, *_ = frame_geometry(pose)
-    cv.rect(x0 - 2, 26 + b, x0 + 2, 31 + b, "u")
-    cv.rect(x0 - 2, 31 + b, x0 + 1, 33 + b, "v")
-    cv.rect(x0 + 3, 26 + b, x0 + 8, 27 + b, "u")
-    cv.rect(x0 + 1, 26 + b, x0 + 6, 26 + b, "U")
-    cv.rect(x0 + 8, 27 + b, x0 + 9, 28 + b, "x")
+    x0, top, *_ = frame_geometry(pose)
+    y = top + 11
+    cv.rect(x0 + 3, y, x0 + 9, y + 2, "u")
+    cv.rect(x0 + 4, y, x0 + 8, y, "U")
+    cv.rect(x0 + 3, y + 3, x0 + 7, y + 3, "v")
+    cv.rect(x0 + 10, y, x0 + 11, y + 1, "x")
 
 
 def paint_cape(cv, pose):
     """A long cape behind the body that flares with the run."""
-    b, lean = pose["bob"], pose["lean"]
+    x0, top, *_ = frame_geometry(pose)
     flare, flutter = pose["flare"], pose["flutter"]
-    x0 = 23 + lean
-    hem = [(x0 + 4, 56), (x0 - 1, 57 + flutter // 2), (x0 - 6 - flare // 2, 56 - flutter),
-           (x0 - 11 - flare, 54 - flare // 2 + flutter), (x0 - 13 - flare, 51 - flare)]
-    cv.polygon([(x0 - 1, 26 + b), (x0 + 6, 26 + b), (x0 + 6, 38 + b)] + hem + [(x0 - 6 - flare // 2, 36 + b)], "u")
-    for y in range(26 + b, 58):  # back edge in shadow
-        for x in range(0, FRAME):
+    hem = [(x0 + 9, 58), (x0 + 6, 58 + max(0, flutter) // 2), (x0 + 3 - flare, 57 - flutter),
+           (x0 - 1 - 2 * flare, 56 - flare + flutter), (x0 - 2 - 2 * flare, 53 - flare)]
+    cv.polygon([(x0 + 4, top + 11), (x0 + 11, top + 11), (x0 + 11, top + 15)] + hem + [(x0 + 1, top + 13)], "u")
+    for y in range(top + 11, 60):  # back edge in shadow
+        for x in range(FRAME):
             if cv.px[y][x] == "u":
                 cv.set(x, y, "v")
                 break
-    cv.line((x0 + 1, 32 + b), (x0 - 3 - flare // 2, 54), "U")
-    cv.line((x0 - 3, 34 + b), (x0 - 9 - flare, 52 - flare // 3), "v")
+    cv.line((x0 + 6, top + 14), (x0 + 3 - flare, 56), "U")
 
 
 def paint_arm(cv, pose):
@@ -458,20 +443,20 @@ def paint_fist(cv, pose):
     cv.rect(int(hand[0]), int(hand[1]), int(hand[0]) + 1, int(hand[1]) + 1, "s")
 
 
-# Weapons: one look per gear grade (Common .. Mythic).
+# Weapons: one look per gear grade (Common .. Mythic). Big for the body, chibi style.
 WEAPONS = [
-    {"name": "rusted", "length": 12, "width": 1, "curve": 0.0, "guard": 3, "guard_key": "w", "chips": True},
-    {"name": "iron", "length": 15, "width": 1, "curve": 0.0, "guard": 5, "guard_key": "w"},
-    {"name": "longsword", "length": 18, "width": 1, "curve": 0.0, "guard": 7, "guard_key": "y", "long_grip": True},
-    {"name": "katana", "length": 19, "width": 1, "curve": 0.012, "guard": 0, "tsuba": True},
-    {"name": "runeblade", "length": 20, "width": 2, "curve": 0.0, "guard": 7, "guard_key": "y", "runes": True},
-    {"name": "voidglass", "length": 21, "width": 2, "curve": 0.0, "guard": 5, "guard_key": "w", "jagged": True},
+    {"name": "rusted", "length": 8, "width": 1, "curve": 0.0, "guard": 2, "guard_key": "w", "chips": True},
+    {"name": "iron", "length": 10, "width": 2, "curve": 0.0, "guard": 3, "guard_key": "w"},
+    {"name": "longsword", "length": 12, "width": 2, "curve": 0.0, "guard": 4, "guard_key": "y", "long_grip": True},
+    {"name": "katana", "length": 12, "width": 1, "curve": 0.015, "guard": 0, "tsuba": True},
+    {"name": "runeblade", "length": 13, "width": 2, "curve": 0.0, "guard": 4, "guard_key": "y", "runes": True},
+    {"name": "voidglass", "length": 14, "width": 2, "curve": 0.0, "guard": 3, "guard_key": "w", "jagged": True},
     # Late-game grades
-    {"name": "greatsword", "length": 22, "width": 3, "curve": 0.0, "guard": 11, "guard_key": "y",
+    {"name": "greatsword", "length": 15, "width": 3, "curve": 0.0, "guard": 6, "guard_key": "y",
      "long_grip": True},
-    {"name": "reaver", "length": 20, "width": 2, "curve": 0.016, "guard": 3, "guard_key": "w", "hook": True,
+    {"name": "reaver", "length": 13, "width": 2, "curve": 0.02, "guard": 2, "guard_key": "w", "hook": True,
      "runes": True},
-    {"name": "worldcleaver", "length": 23, "width": 3, "curve": 0.0, "guard": 7, "guard_key": "y",
+    {"name": "worldcleaver", "length": 16, "width": 3, "curve": 0.0, "guard": 4, "guard_key": "y",
      "runes": True, "shards": True},
 ]
 
@@ -479,6 +464,7 @@ WEAPONS = [
 def paint_weapon(spec):
     def paint(cv, pose):
         *_, hand = frame_geometry(pose)
+        hand = (hand[0] + 0.5, hand[1] + 0.5)
         dx, dy = unit(pose["angle"])
         px, py = -dy, dx  # perpendicular (toward the blade's "back")
         L, curve = spec["length"], spec["curve"]
@@ -496,17 +482,17 @@ def paint_weapon(spec):
                 f = n / steps
                 a = a0 + (a1 - a0) * f
                 ux, uy = unit(a)
-                thick = 1 + round(4 * math.sin(math.pi * f ** 0.8))  # crescent: thick in the middle
+                thick = 1 + round(3 * math.sin(math.pi * f ** 0.8))  # crescent: thick in the middle
                 for w in range(thick):
                     key = "C" if w == 0 else "c"
                     cv.set(hand[0] + ux * (r - w), hand[1] + uy * (r - w), key)
 
-        grip_len = 4 if spec.get("long_grip") else 3
+        grip_len = 3 if spec.get("long_grip") else 2
         cv.line(at(-grip_len), at(1), "b")
         cv.set(*at(-grip_len - 1), "y" if spec.get("guard_key") == "y" else "w")
         if spec.get("tsuba"):
             gx, gy = at(2)
-            cv.rect(int(gx) - 1, int(gy) - 1, int(gx) + 1, int(gy) + 1, "y")
+            cv.rect(int(gx), int(gy), int(gx) + 1, int(gy) + 1, "y")
         elif spec["guard"]:
             g = spec["guard"] / 2
             cv.line(at(2, -g), at(2, g), spec["guard_key"])
@@ -527,29 +513,29 @@ def paint_weapon(spec):
                 cv.set(*at(t, 0), "M")
                 if spec["width"] > 1 and not taper:
                     cv.set(*at(t, -1), "M")
-                if spec["width"] > 2 and t < 3 + L - 4:
+                if spec["width"] > 2 and t < 3 + L - 3:
                     cv.set(*at(t, -2), "M")
                 if not taper or n == n_steps:
                     cv.set(*at(t, 1), "c")
                 if spec.get("runes") and int(t) % 3 == 0 and not taper:
                     cv.set(*at(t, 0), "C")
         if spec.get("chips"):  # notches knocked out of the edge
-            for t in (7, 11):
+            for t in (5, 8):
                 x, y = (int(round(v)) for v in at(t, 1))
                 if 0 <= x < FRAME and 0 <= y < FRAME:
                     cv.px[y][x] = None
         if spec.get("hook"):  # a back-swept hook at the tip
-            for k in range(1, 4):
+            for k in range(1, 3):
                 cv.set(*at(L + 3 - k, -1 - k), "M")
-            cv.set(*at(L, -4), "c")
+            cv.set(*at(L, -3), "c")
         if spec.get("jagged") or spec.get("shards"):  # floating shards
-            for t, off in ((L + 1, 3), (L - 4, -4)):
+            for t, off in ((L + 1, 3), (L - 3, -3)):
                 cv.set(*at(t, off), "c")
             if spec.get("shards"):
-                for t, off in ((L - 9, 4), (L + 3, -2)):
+                for t, off in ((L - 7, 3), (L + 3, -2)):
                     cv.set(*at(t, off), "C")
         if pose.get("glint") is not None and not spec.get("chips"):
-            cv.set(*at(3 + pose["glint"] * L / 17, 1), "C")
+            cv.set(*at(3 + pose["glint"] * L / 12, 0), "C")
     return paint
 
 
@@ -563,7 +549,7 @@ def build_layer(painter, outline=True, glow_keys=()):
         for col in range(count):
             cv = blank()
             painter(cv, pose_fn(col))
-            if outline:
+            if outline and not getattr(painter, "outlined", False):
                 cv.outline(skip=glow_keys)
             sheet.paste(indexed_image(cv), (col * FRAME, row * FRAME))
     return sheet
@@ -660,6 +646,21 @@ def outfit_stack(outfit, style="spiky", armor="spiked", weapon=4):
     return names
 
 
+def save_gif(sheet, path, crop=(6, 30, 58, 63), scale=8):
+    """Idle (row 0) beside run (row 1), 12 frames so both loops line up."""
+    x0, y0, x1, y1 = crop
+    w, h = x1 - x0, y1 - y0
+    frames = []
+    for n in range(12):
+        f = Image.new("RGBA", (w * 2, h), hex_rgba("#2a2530"))
+        for slot, (row, count) in enumerate(((0, 4), (1, 6))):
+            c = n % count
+            f.alpha_composite(sheet.crop((c * FRAME + x0, row * FRAME + y0, c * FRAME + x1, row * FRAME + y1)), (slot * w, 0))
+        frames.append(f.resize((f.width * scale, f.height * scale), Image.NEAREST).convert("RGB"))
+    frames[0].save(path, save_all=True, append_images=frames[1:], duration=100, loop=0)
+    print("wrote", path)
+
+
 def main():
     root = Path(__file__).resolve().parents[2]
     out = root / "assets" / "sprites" / "hero"
@@ -683,6 +684,10 @@ def main():
             prev.alpha_composite(r, (0, j * FRAME * ROWS))
         prev.resize((prev.width * 3, prev.height * 3), Image.NEAREST).save(path)
         print("wrote", path)
+
+    if "--gif" in sys.argv:  # the docs' hero sample: idle and run side by side, looping
+        i = sys.argv.index("--gif")
+        save_gif(to_color(compose(sheets, stack("spiky", "plate", 2, True))), Path(sys.argv[i + 1]))
 
     if "--preview" in sys.argv:
         i = sys.argv.index("--preview")
