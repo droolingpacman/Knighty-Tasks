@@ -57,8 +57,9 @@ After that the game updates itself from **Settings › Updates** (the cog in the
 - **Screenshots** (needs xvfb-run): `tools/dev/screenshots.sh docs` for every doc screenshot, or
   `tools/dev/screenshots.sh one OUT.png FRAMES TAB [options]` for one (options are listed in
   `tools/dev/screenshot.gd`)
-- **Regenerate the art:** `tools/art/build_all.sh`, or one script such as `python3 tools/art/hero.py`; most
-  take `--preview out.png` (Python 3 + Pillow)
+- **Regenerate the art:** `tools/art/build_all.sh`, or one script such as `python3 tools/art/characters.py`;
+  most take `--preview out.png` (Python 3 + Pillow). New characters: `python3 tools/art/pixellab.py` (see
+  [How the art is made](docs/ART_DIRECTION.md#how-the-art-is-made))
 - **Regenerate the sound:** `python3 tools/audio/sfx.py [names]` and `python3 tools/audio/music.py`
   (Python 3 + numpy, ffmpeg)
 - **APK and game pack:** built and published by CI (`.github/workflows/android.yml`), including the Android
@@ -80,7 +81,7 @@ After that the game updates itself from **Settings › Updates** (the cog in the
 ```
 scripts/
   main.gd            App root: top bar, battle view, menu pages and the bottom tab bar
-  battle/            Battle drawing: hero layers, enemies, effects, biomes
+  battle/            Battle drawing: hero, enemies, effects, biomes
   systems/           Game rules: journal, rewards, gear, skills, combat, biomes, updates; tuning in balance.gd
   state/             Save data and the autoloads, in load order: Boot, Game, Sound
   ui/                Menu tabs, dialogs and the UI theme (ui_theme.gd)

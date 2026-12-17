@@ -35,8 +35,8 @@ Grim · weathered · lonely · determined · cold neon against rust and ash · a
 ## Technical specs (so the art drops straight into Godot)
 | Asset | Size | Notes |
 |---|---|---|
-| Hero sprite | 64×64 px frame | Facing right. Animations: idle (4), run (6–8), attack (4–6), hit (2), death (6) |
-| Regular enemies | 48×48 or 64×64 | Same animation set, facing left |
+| Hero sprite | 64×64 px frame | Facing right, about 38 px tall (chibi), feet on row 59. Animations: idle (4), run (8), attack (6) |
+| Regular enemies | 64×64 | About the hero's height. Walk (4), facing left |
 | Bosses | 128×128 | Plus a special attack |
 | Background layers | 360 px tall, tileable horizontally | 3–4 parallax layers: sky, far ruins, near ruins, ground |
 | UI icons | 32×32 | Resources (Hearts, Gold, Scrolls, Crystals, Stars), task categories |
@@ -46,16 +46,25 @@ Grim · weathered · lonely · determined · cold neon against rust and ash · a
 - Godot is already set to "nearest" filtering, so pixels stay sharp when scaled up.
 
 ## How the art is made
-All current art is drawn by code in `tools/art/` (requires Python 3 + Pillow). Change a script and run
-`tools/art/build_all.sh` to regenerate everything; every frame updates together.
+Characters are drawn by [PixelLab](https://www.pixellab.ai) (AI pixel art) through its API; everything else
+is drawn by code. All of it lives in `tools/art/` (requires Python 3 + Pillow). Change a script and run
+`tools/art/build_all.sh` to regenerate everything; every frame updates together. That never calls PixelLab:
+its raw frames are kept in `tools/art/pixellab/`.
+
+**Characters:** `characters.json` describes each one in words (looks, size, facing, and each animation's
+action and frame count). `pixellab.py` draws the new ones and keeps their frames. It needs the PixelLab key,
+saved as a network secret for `api.pixellab.ai`, and costs about 2 generations per character plus 1 per
+animation. `characters.py` turns the frames into sheets. At about 40 px PixelLab leaves weapons out, so a
+spec can name a sword: it is painted into the hand of the first frame and the animations start from it.
 
 | Script | Makes |
 |---|---|
 | `pixel.py` | Shared drawing tools: canvas, lines, polygons, dithering, auto-outline |
-| `hero.py` | Layered hero (body, 4 hair styles, coat, scarf, 3 pauldrons (plate, spiked, crested aegis), 9 weapons, outfit headgear and a cape) with idle/run/attack. Layers are *indexed*: the red channel stores a color slot, and the game recolors through a palette texture (`palette.json` lists the slots) |
+| `pixellab.py` | Draws and animates the characters in `characters.json` with PixelLab (only those not drawn yet; `--redo-anims` redraws a character's animations) |
+| `characters.py` | Sheets from PixelLab's frames: the hero (`hero.png`, 9×3 frames) and the ghoul and wraith (4 frames each, facing left). The hero is *indexed*: the red channel stores a color slot, and each slot belongs to a material (hair, skin, eyes, coat, scarf, armor, blade) or keeps its color (`hero_palette.json`). The game recolors him through a palette texture. `--gif` makes the hero sample below |
+| `hero.py` | The code-drawn layered hero, now used only for the weapon icons' blades and the outfit headgear (see the roadmap) |
 | `world.py` | Parallax layers (sky, far, mid, fog, ground) for the first biome, the Ashen Keep: dusk sky + moon, far castle ruins, mid arches & dead trees, cobbled road. Also the shared helpers and `--preview` |
 | `biomes.py` | The seven later biomes, same five layers each (table below) |
-| `enemies.py` | Ghoul (walk, 4 frames) and wraith (float, 4 frames), facing left |
 | `cats.py` | The two roadside cats (32×24, facing left, 14 poses: sit, blink, meow, groom, sleep, startle, run, jump, stretch). Poses are drawn once as character maps; the tortoiseshell Maine Coon gets mottled patches, ear tufts and a plume tail, the tuxedo white paws, chest and chin and a stub tail |
 | `icons.py` | Resource icons: coin (Gold), heart, ingot, scroll, crystal, star (32×32) |
 | `gear_icons.py` | 36 gear icons: weapon/armor/ring/amulet × 9 grades (32×32), colors match the hero's gear |
@@ -86,7 +95,7 @@ Hollow III"), also set there. The region map shows every land as a banner cut fr
 | 24–26 | The Hollow Cathedral | Inside: a stained-glass rose window, light shafts, lancet windows, banners, candelabra, checkered marble |
 | 27+ | The Abyssal Spire | A black sun with a cyan corona, rifts in the sky, floating islands, crystal shards, rune-lit obsidian |
 
-The **Trial rival** needs no new art: it's the hero's own layers, mirrored, with a hood, crimson eyes and a
+The **Trial rival** needs no new art: it's the hero, mirrored and recolored, with crimson eyes and a
 blood-red coat, wearing better gear at higher ranks.
 
 **Contrast rule:** dark characters vanish against dark backgrounds, so the far layers and the

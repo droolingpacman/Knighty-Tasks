@@ -5,34 +5,30 @@ thoughts go under **Ideas**, problems under **Bugs**. The design behind each sys
 
 ## Next up
 
-### 1. Character art pipeline
-Code-drawn sprites (`tools/art/hero.py`, `enemies.py`) can't reach hand-pixelled quality, so characters and
-enemies move to a scripted pipeline that regenerates every sheet without hand work. Two were tried on the
-hero, ghoul and wraith on the same battle road (KayKit has no ghoul or wraith, so skeletons stood in):
-- **PixelLab** (AI pixel art, REST API at `api.pixellab.ai/v2`; key saved as a network secret). Characters from
-  text (`/create-character-v3`, side view, 48 px, 2 generations), animations per direction
-  (`/animate-character`, `mode=pixminimax`, 4 or 8 frames, 1 generation each), exported as a ZIP of frames.
-  A character with idle, run and attack costs about 5 generations. Real pixel art in our design; about
-  40 px tall, so not chibi. The free trial allows one job at a time.
-- **KayKit** (free CC0 3D chibi characters on GitHub, rigged, ~90 animations each) rendered side-on by
-  Blender (`pip install bpy`, Cycles on CPU, orthographic, no filtering), atlas cells recolored to our palette,
-  then quantized to a shared palette with an ink outline. Free and fully consistent, but it looks like small
-  3D, and the roster is knights, rogues, mages and skeletons.
-- **Next:** pick one, then put its scripts in `tools/art/`, export sheets in the hero's 8×3 grid
-  (or give characters whole-character sheets and drop the layered recoloring), anchor feet on row 59, and
-  re-tune `BattleView` offsets. Weapon grades and outfits need a plan in either pipeline: PixelLab can draw
-  each as a character state or equipment item; KayKit attaches weapon meshes to the hand bone.
-- **Done when** the hero and both enemies come from the chosen pipeline in the game, by one command.
+### 1. Character art: finish the move to PixelLab
+The hero, ghoul and wraith now come from PixelLab ([How the art is made](ART_DIRECTION.md#how-the-art-is-made)).
+It beat rendering free 3D models (KayKit, through Blender), which looked like small 3D and had no ghoul or
+wraith. The account is on the free trial: 12 of 40 generations are left, so decide on a plan before
+spending them on a larger batch.
+- **Hair styles and outfits show nothing yet.** The Look tab still offers 4 hair styles and the 8 earned
+  outfits (headgear and the Crimson Mantle cape), but the hero is a single drawing. Ways to bring them back:
+  draw each as a PixelLab variant of the hero with its own animations (about 4 generations each, so 11
+  variants need a paid plan); turn outfits into color schemes and drop hair styles; or draw headgear on top
+  in code, placed on the head in each frame. `hero.py` still draws the old outfit layers, and
+  `test_outfits.gd` still checks them.
+- The weapon icons still use `hero.py`'s nine blade shapes, while the hero holds one sword shape whose glow
+  follows the grade. A sword per grade would need a start frame and animations per grade.
+- Hit and death animations aren't drawn (the hero flashes instead), and the enemies have no attack.
+- **Done when** hair styles and outfits show again, or are replaced, and `hero.py` is gone.
 
 ### 2. Enemies and bosses per land
-Today every land uses the same two enemies (ghoul, wraith; `tools/art/enemies.py`), tinted to fit
+Today every land uses the same two enemies (ghoul, wraith; `tools/art/characters.json`), tinted to fit
 (`Biomes.LIST[i].tint`), and bosses are a scaled, reddened regular enemy.
-- Draw 2 regular enemies and 1 boss for each of the 8 lands, from item 1's pipeline (64×64 frames, 4-frame walk
-  or float, facing left; bosses larger). Examples: Blightwood rot-stag and spore-hag; Mire drowned knight;
+- Draw 2 regular enemies and 1 boss for each of the 8 lands with PixelLab: add them to `characters.json`
+  (about 3 generations each, so this needs a paid plan) and list their sheets in `characters.py`. Examples: Blightwood rot-stag and spore-hag; Mire drowned knight;
   Frostfang frost wight; Bone Wastes ash ghoul and bone colossus; Emberhold cinder golem; Cathedral hollow
   priest; Abyss void stalker.
 - `Biomes.LIST` names each land's enemy kinds and boss; combat and the battle view use them.
-- The lands' art is independent, so it can be drawn by parallel subagents, one land each.
 - **Done when** a screenshot of each land (`screenshots.sh one … stage=N`) shows its own enemies and boss,
   tests cover the new enemy data, and ART_DIRECTION lists them.
 

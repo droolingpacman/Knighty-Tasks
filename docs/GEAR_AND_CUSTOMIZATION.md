@@ -150,8 +150,10 @@ year, with Voidbound at its very end and Legend beyond it. Details and results a
 
 ## 5. Character customization
 
-The knight is drawn in **layers** (legs, coat, head, hair, scarf, shoulder armor, weapon), and each layer
-is **palette-swappable**. Any piece can change shape or color without redrawing the animations.
+The knight's sprite sheet stores a **material** per pixel (hair, skin, eyes, coat, scarf, shoulder armor,
+blade), so each can change color without redrawing the animations. A recolor moves the drawn shades of a
+material together, so the shading survives (`HeroLook.shift`). Hair styles and outfits change shape, which
+the current sheet can't show yet (see the roadmap).
 
 | Option | Choices (first pass) |
 |---|---|
@@ -161,10 +163,10 @@ is **palette-swappable**. Any piece can change shape or color without redrawing 
 | Eye color | Steel, Amber, Cyan, Crimson, Violet |
 | Coat color | Black, Ash grey, Midnight blue, Blood red, Forest, Bone white |
 | Scarf | Crimson, Ash, Royal blue, Gold, None |
-| Show shoulder armor | On / Off (its look follows your Armor grade) |
+| Show shoulder armor | On / Off (its color follows your Armor grade; off, it takes the coat's color) |
 
-**Gear shows on the character:** the weapon's shape and glow follow the equipped weapon's grade, and the
-shoulder plate follows armor grade.
+**Gear shows on the character:** the blade's glow and the attack's slash arc follow the equipped weapon's
+grade, and the shoulder plate's color follows armor grade.
 
 ### Outfits (earned by logging, never bought)
 Headgear and capes unlocked by your **best logging streak** (days in a row with at least one task logged)
