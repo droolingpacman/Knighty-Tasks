@@ -29,3 +29,10 @@ func _setup() -> void:
 		note.text = "Unlocked %d items. Equip them from the Gear tab." % n if n > 0 else "You already have every item.")
 	box.add_child(gear)
 	box.add_child(note)
+
+	var cats := CheckButton.new()
+	cats.text = "A cat by the road at every stage"
+	cats.add_theme_font_size_override("font_size", 22)
+	cats.button_pressed = bool(Game.state.settings.get("dev_cats", false))
+	cats.toggled.connect(func(on: bool): Game.state.settings["dev_cats"] = on)
+	box.add_child(cats)

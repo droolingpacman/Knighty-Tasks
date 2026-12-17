@@ -18,6 +18,7 @@ extends SceneTree
 ##   allgear       unlock every item (the cheat)
 ##   weapon=N      equip weapon rank N (after allgear)
 ##   cheats        open Settings › Cheats (with developer mode on)
+##   cat=SCENE[:CAT] a cat by the road (sleep, groom, startle, watch, follow, stretch; coon or tux)
 ##   item=N        open the pop-up of item rank N of the shown slot (Gear tab)
 ##   editor        open the task editor
 ##   trial         start a promotion trial
@@ -106,6 +107,11 @@ func _process(_d) -> bool:
 		if frames == 3 and a.begins_with("outfit="):
 			root.get_node("Game").state.appearance["outfit"] = a.substr(7)
 			root.get_node("Game").look_changed.emit()
+		if frames == 5 and a.begins_with("cat="):
+			var bits: PackedStringArray = a.substr(4).split(":")
+			var bv = root.find_children("*", "BattleView", true, false)[0]
+			var c = bv.spawn_cat(bits[1] if bits.size() > 1 else "coon", bits[0])
+			c.world_x = root.get_node("Game").combat.distance + (bv.size.x * 0.55 - bv._hero_x()) / 3.0
 		if frames == 3 and a == "allgear":
 			Cheats.unlock_all_gear(root.get_node("Game").state)
 		if frames == 4 and a.begins_with("weapon="):

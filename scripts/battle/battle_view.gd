@@ -48,10 +48,15 @@ var _aura_id := ""
 
 
 var _banner_slots: Array[int] = []
+var _cat: CatCameo ## The Easter-egg cat, while one is by the road.
+var _cat_stage := -1 ## The stage the last chance of a cat was rolled for.
+var _cat_wait := 0.0 ## Seconds since the last chance (or the last cat leaving).
+var _cat_rng := RandomNumberGenerator.new()
 
 
 func _ready() -> void:
 	clip_contents = true
+	_cat_rng.randomize()
 	hero = HeroSprite.new()
 	hero.scale = Vector2(PIXEL_SCALE, PIXEL_SCALE)
 	add_child(hero)
@@ -138,6 +143,7 @@ func _process(delta: float) -> void:
 
 	_sync_enemies()
 	_sync_aura()
+	_sync_cat(delta)
 
 	_stage_label.text = "Stage %s" % Balance.stage_name(s.stage)
 	_sync_biome(delta)
@@ -215,6 +221,46 @@ func _sync_rival(e: Dictionary) -> void:
 	rival.position = Vector2(
 		snappedf(_hero_x() + x * PIXEL_SCALE + HERO_ANCHOR * PIXEL_SCALE, PIXEL_SCALE),
 		_ground_y() - (FEET_ROW + 1) * PIXEL_SCALE + 2 * PIXEL_SCALE)
+
+
+## Now and then a cat by the road (CatCameo): a chance at the start of each stage
+## and every so often while staying on one. The developer cheat makes it every time.
+func _sync_cat(delta: float) -> void:
+	var cheat := bool(Game.state.settings.get("dev_cats", false))
+	if _cat != null:
+		_cat.step(delta, Game.combat.distance, _hero_x(), _ground_y(), size.x, PIXEL_SCALE)
+		if _cat.gone:
+			_cat.queue_free()
+			_cat = null
+			_cat_wait = 0.0
+		return
+	_cat_wait += delta
+	var stage: int = Game.state.stage
+	var roll := false
+	if stage != _cat_stage:
+		_cat_stage = stage
+		roll = true
+	elif _cat_wait >= (CatCameo.CHEAT_GAP if cheat else CatCameo.FARM_ROLL):
+		roll = true
+	if roll:
+		_cat_wait = 0.0
+		if CatCameo.roll(_cat_rng, cheat):
+			spawn_cat()
+
+
+## Puts a cat just off the right edge of the road (a random one, or the given cat and scene).
+func spawn_cat(which := "", what := "") -> CatCameo:
+	if _cat != null:
+		_cat.queue_free()
+	_cat = CatCameo.make(_cat_rng, which, what)
+	_cat.scale = Vector2(PIXEL_SCALE, PIXEL_SCALE)
+	_cat.say = _float_text
+	_cat.modulate = Color.WHITE.lerp(Biomes.for_stage(Game.state.stage)["tint"], 0.4)
+	_cat.world_x = Game.combat.distance + (size.x - _hero_x()) / PIXEL_SCALE + 4
+	add_child(_cat)
+	move_child(_cat, 0) # behind the knight and the enemies
+	_cat.step(0.0, Game.combat.distance, _hero_x(), _ground_y(), size.x, PIXEL_SCALE)
+	return _cat
 
 
 static func rival_look() -> Dictionary:
