@@ -123,7 +123,7 @@ The genre has three progression tracks (level, stage, rank); the game has the la
 
 ### 11. Orders (the class ladder)
 The genre's first big goal: a second permanent ATK/HP multiplier on top of promotions.
-- Opens at Templar (days 33–42), starting the mid game. An Orders banner paid with **Stars** (shared with
+- Opens at Templar (days 33–38), starting the mid game. An Orders banner paid with **Stars** (shared with
   gear summons, so the player chooses), with summon levels and pity like the other banners.
 - About 12–15 Order ranks with original names. Merge 5 → 1 of the next rank, enhance with Ingots. The
   equipped Order multiplies ATK and HP; owned ones add a little, like gear.
@@ -159,7 +159,7 @@ A short end-of-day reflection, once per day, from 5 PM until midnight.
   and dialog are checked in screenshots, and DESIGN describes it. Needs item 5 for the XP part.
 
 ## Later
-- Progression pass, after items 6–12, roughly in the order they open:
+- Progression pass, after items 5–11, roughly in the order they open:
   - **Land relics** (from Templar–Warden): each land's boss drops blueprints for that land's relic, a passive
     stat crafted and levelled without failure odds. Pairs with item 3.
   - **Skill mastery** (from Warden): levels past Lv 30 for skills you use, fed by spare copies.
