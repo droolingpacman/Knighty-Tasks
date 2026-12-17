@@ -1,0 +1,158 @@
+"""Draws the 16x16 menu icons: the bottom tabs and the top-bar buttons.
+
+Run from the project root:
+    python3 tools/art/nav_icons.py [--preview out.png]
+
+Writes to assets/sprites/icons/nav/:
+    today.png     a task list with a check     (Today tab)
+    hero.png      a great helm with a plume    (Hero tab)
+    gear.png      a sword over a shield        (Gear tab)
+    skills.png    a cyan lightning rune        (Skills tab)
+    summon.png    a gold-bound chest           (Summon tab)
+    journal.png   a leather book with a clasp  (top bar: Journal)
+    settings.png  an iron cog                  (top bar: Settings)
+
+16x16 so that shown at 3x they share the menus' pixel size (tools/art/ui.py SCALE).
+"""
+
+import math
+import sys
+from pathlib import Path
+
+from pixel import Canvas, preview
+
+SIZE = 16
+
+PALETTE = {
+    "P": "#e6dbbd", "p": "#b4a27a", "q": "#8a7650", "i": "#4a3a2a",   # parchment, ink
+    "g": "#6fcf6a", "G": "#3f8a3c",                                   # check
+    "s": "#9aa4b2", "S": "#d4dbe4", "d": "#5a6272",                   # steel
+    "r": "#b3242a", "R": "#e0484a",                                   # crimson
+    "y": "#e0b84a", "Y": "#a07a30",                                   # gold
+    "k": "#4fd1e0", "K": "#c8f7fc", "l": "#16707f",                   # rune cyan
+    "w": "#6a4022", "W": "#9a6436",                                   # wood
+    "b": "#5a2a1c", "B": "#7e3e28",                                   # leather
+}
+
+
+def today():
+    cv = Canvas(SIZE, SIZE, PALETTE)
+    cv.rect(2, 2, 11, 13, "P")               # page
+    cv.rect(2, 2, 2, 13, "p")
+    cv.rect(1, 1, 12, 2, "q")                # top roll
+    cv.rect(1, 1, 12, 1, "p")
+    for y in (5, 8, 11):
+        cv.line((4, y), (9 - (y == 11) * 2, y), "i")
+    cv.outline()
+    cv.line((5, 9), (8, 12), "g", 2)         # big check over the corner, outlined in dark green
+    cv.line((8, 12), (13, 5), "g", 2)
+    cv.outline("G", skip=("O",))
+    return cv.image()
+
+
+def hero():
+    cv = Canvas(SIZE, SIZE, PALETTE)
+    cv.polygon([(4, 4), (12, 4), (13, 7), (13, 14), (3, 14), (3, 7)], "s")   # helm
+    cv.rect(3, 4, 4, 14, "S")                                                # lit side
+    cv.rect(12, 6, 12, 14, "d")                                              # dark side
+    cv.rect(8, 4, 8, 14, "d")                                                # ridge
+    cv.rect(4, 7, 12, 8, "O")                                                # eye slit
+    cv.rect(8, 10, 8, 12, "O")                                               # breaths
+    cv.rect(6, 11, 6, 12, "O"); cv.rect(10, 11, 10, 12, "O")
+    cv.rect(6, 1, 10, 3, "r")                                                # plume
+    cv.rect(7, 1, 8, 1, "R")
+    cv.outline()
+    return cv.image()
+
+
+def gear():
+    cv = Canvas(SIZE, SIZE, PALETTE)
+    cv.line((2, 2), (11, 11), "S", 2)        # blade
+    cv.line((3, 2), (11, 10), "s")
+    cv.line((9, 13), (13, 9), "Y", 2)        # cross guard
+    cv.line((12, 12), (14, 14), "w", 2)      # grip
+    # small heater shield behind, bottom-left
+    cv.polygon([(1, 8), (8, 8), (8, 11), (4.5, 15), (1, 11)], "r")
+    cv.rect(1, 8, 8, 8, "y")
+    cv.rect(4, 9, 5, 13, "y")
+    cv.rect(1, 9, 2, 11, "R")
+    cv.outline()
+    return cv.image()
+
+
+def skills():
+    cv = Canvas(SIZE, SIZE, PALETTE)
+    cv.polygon([(9, 1), (3, 9), (7, 9), (5, 15), (13, 6), (9, 6), (11, 1)], "k")
+    cv.polygon([(9, 1), (4.5, 7.5), (6.5, 7.5), (10, 2)], "K")
+    cv.polygon([(13, 6), (6, 14), (11, 7)], "l")
+    cv.outline()
+    return cv.image()
+
+
+def summon():
+    cv = Canvas(SIZE, SIZE, PALETTE)
+    cv.polygon([(2, 6), (4, 3), (12, 3), (14, 6)], "W")   # lid
+    cv.rect(2, 6, 14, 7, "w")
+    cv.rect(2, 8, 14, 14, "W")                            # body
+    cv.rect(2, 11, 14, 14, "w")
+    cv.rect(2, 7, 14, 8, "y")                             # gold band
+    for x in (2, 14):
+        cv.rect(x, 4, x, 14, "Y")
+    cv.rect(7, 7, 9, 10, "y")                             # lock
+    cv.set(8, 9, "O")
+    cv.set(6, 4, "K"); cv.set(10, 1, "K"); cv.set(13, 2, "K"); cv.set(3, 1, "K")  # glints
+    cv.outline(skip=("K",))
+    return cv.image()
+
+
+def journal():
+    cv = Canvas(SIZE, SIZE, PALETTE)
+    cv.rect(3, 2, 13, 14, "b")               # cover
+    cv.rect(3, 2, 4, 14, "B")                # spine
+    cv.rect(12, 3, 13, 13, "P")              # page edges
+    cv.rect(13, 3, 13, 13, "p")
+    cv.rect(6, 5, 10, 7, "B")                # title plate
+    cv.rect(7, 6, 9, 6, "y")
+    cv.rect(11, 8, 14, 10, "y")              # clasp
+    cv.set(14, 9, "Y")
+    cv.rect(3, 14, 13, 14, "B")
+    cv.outline()
+    return cv.image()
+
+
+def settings():
+    cv = Canvas(SIZE, SIZE, PALETTE)
+    cx = cy = 7.5
+    for n in range(8):                       # teeth
+        a = n * math.pi / 4
+        x, y = cx + 5.6 * math.cos(a), cy + 5.6 * math.sin(a)
+        cv.rect(round(x - 1.2), round(y - 1.2), round(x + 0.6), round(y + 0.6), "s")
+    cv.circle(cx, cy, 5, "s")
+    cv.recolor_where(lambda x, y, k: "S" if x + y < 12 else ("d" if x + y > 17 else None))
+    cv.circle(cx, cy, 2, "O")        # axle hole
+    cv.circle(cx, cy, 1.2, "d")
+    cv.outline()
+    return cv.image()
+
+
+ICONS = {"today": today, "hero": hero, "gear": gear, "skills": skills, "summon": summon,
+         "journal": journal, "settings": settings}
+
+
+def main():
+    root = Path(__file__).resolve().parents[2]
+    out = root / "assets" / "sprites" / "icons" / "nav"
+    out.mkdir(parents=True, exist_ok=True)
+    images = {name: fn() for name, fn in ICONS.items()}
+    for name, img in images.items():
+        img.save(out / f"{name}.png")
+    print("wrote", ", ".join(images), "to", out)
+    if "--preview" in sys.argv:
+        i = sys.argv.index("--preview")
+        path = sys.argv[i + 1] if len(sys.argv) > i + 1 else out / "preview.png"
+        preview([list(images.values())], path, scale=10)
+        print("wrote", path)
+
+
+if __name__ == "__main__":
+    main()
