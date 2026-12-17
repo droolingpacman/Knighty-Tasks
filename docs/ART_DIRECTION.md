@@ -115,7 +115,8 @@ any colors at run time, for tiles colored by grade. Results are cached.
 
 **Collection tiles** (`CollectionTile`, used by the Gear and Skills grids) all read the same way: a frame in
 the grade color, the level in the top-right corner, a cyan **E** when equipped, a bar under the tile with the
-copies toward the next level or merge (gold once only fusing is left), and the name below for skills.
+copies toward the next level or merge (gold once only fusing is left), and the name below for skills. Tapping a
+skill tile opens its details in a pop-up (what it does, copies to the next level, Equip and Level up).
 
 **Red dots** mark where something can be done: a ready chest, affordable training, an open promotion trial, a
 gear merge or upgrade, a skill to level, fuse or slot, a Technique to buy, or enough for an x30 summon. They

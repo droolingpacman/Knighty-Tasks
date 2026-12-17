@@ -48,6 +48,7 @@ as a new APK (raise `base` in `build.json`).
 ## Ideas
 (Unsorted. Add freely; they get sorted into the list above from time to time.)
 - A red dot on the Journal button when a task from the journal hasn't been logged in a while.
+- The same tap-for-details pop-up for gear, so the Gear page shows only the slots and the collection.
 - Collection tile for the summon results (show what was pulled as a grid of tiles, newest first).
 
 ## Bugs
@@ -62,6 +63,7 @@ as a new APK (raise `base` in `build.json`).
 - Gear and skill collection tiles (level corner, copy bar, names), red-dot alerts on tabs, sub-tabs and tiles,
   hold to repeat on upgrade buttons, an expand button that gives the menu the battle's space, and pixel
   icons for the symbols the body font lacked.
+- Skill details open in a pop-up when a skill is tapped, leaving the Skills page to the slots and collection.
 - Development workflow: a short CLAUDE.md, WORKFLOW.md, chat shortcuts, review and balance helpers,
   screenshot tooling in `tools/dev`.
 - In-app updates with Stable/Test channels; game-pack updates without reinstalling, with rollback.
