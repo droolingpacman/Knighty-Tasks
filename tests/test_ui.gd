@@ -92,6 +92,27 @@ func test_skill_details_pop_up_when_a_skill_is_tapped() -> void:
 	_teardown()
 
 
+func test_tapping_outside_a_pop_up_closes_it() -> void:
+	var s := _setup()
+	SkillBook.add_skill(s, "lunge")
+	Armory.add_item(s, "weapon", 0)
+	for path in ["res://scripts/ui/skills_panel.gd", "res://scripts/ui/gear_panel.gd"]:
+		var p := _panel(path)
+		if p is SkillsPanel:
+			p._select("lunge")
+		else:
+			p._select_rank(0)
+		var d: DetailDialog = p._dialog
+		assert_true(d.visible and d.scrim.visible, "the pop-up opens over a dimmed backdrop")
+		var tap := InputEventMouseButton.new()
+		tap.button_index = MOUSE_BUTTON_LEFT
+		tap.pressed = true
+		d.scrim.gui_input.emit(tap)
+		assert_false(d.visible, "tapping the backdrop closes it")
+		assert_false(d.scrim.visible, "and hides the backdrop")
+	_teardown()
+
+
 func test_full_slots_close_the_pop_up_to_pick_one() -> void:
 	var s := _setup()
 	for id in ["lunge", "rend"]:

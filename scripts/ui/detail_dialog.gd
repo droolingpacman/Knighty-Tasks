@@ -6,9 +6,14 @@ extends AcceptDialog
 ##
 ## Build it once, add text and actions, then call show_for() each time a tile
 ## is tapped and refresh the contents while it's open.
+##
+## A dimmed backdrop covers the game behind it: tapping it closes the pop-up and
+## keeps that tap from reaching the buttons underneath.
 
 const WIDTH := 660
 const TEXT_WIDTH := 580
+const SCRIM := Color(0, 0, 0, 0.5)
+const SCRIM_LAYER := 100 ## Above the game, below pop-ups (subwindows draw on top).
 
 var icon: TextureRect
 var heading: Label
@@ -18,6 +23,16 @@ var bar_label: Label
 var _icon_frame: PanelContainer
 var _body: VBoxContainer
 var _actions: GridContainer
+var _scrim_layer: CanvasLayer
+var scrim: ColorRect
+
+
+func _ready() -> void:
+	# Not exclusive, so taps outside reach the backdrop instead of being swallowed.
+	exclusive = false
+	transient = true
+	visibility_changed.connect(func(): if scrim != null: scrim.visible = visible)
+	tree_exiting.connect(func(): if _scrim_layer != null: _scrim_layer.queue_free())
 
 
 func _init() -> void:
@@ -123,5 +138,29 @@ func add_action(text: String, action: Callable, accent := false, repeat := false
 func show_for() -> void:
 	if visible:
 		return
+	_ensure_scrim()
+	scrim.visible = true
 	reset_size()
 	popup_centered(Vector2i(WIDTH, 0))
+
+
+## The backdrop lives in the game's viewport, outside any scrolling page.
+func _ensure_scrim() -> void:
+	if _scrim_layer != null:
+		return
+	_scrim_layer = CanvasLayer.new()
+	_scrim_layer.layer = SCRIM_LAYER
+	get_parent().get_viewport().add_child(_scrim_layer)
+	scrim = ColorRect.new()
+	scrim.color = SCRIM
+	scrim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	scrim.mouse_filter = Control.MOUSE_FILTER_STOP
+	scrim.gui_input.connect(_on_scrim_input)
+	_scrim_layer.add_child(scrim)
+
+
+func _on_scrim_input(event: InputEvent) -> void:
+	var tap: bool = (event is InputEventMouseButton and event.pressed) or (event is InputEventScreenTouch and event.pressed)
+	if tap:
+		scrim.accept_event()
+		hide()
