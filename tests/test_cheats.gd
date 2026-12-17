@@ -16,3 +16,12 @@ func test_unlock_all_gear_adds_every_item_once() -> void:
 	assert_eq(s.items[GearDB.item_id("weapon", 0)]["count"], 3, "owned items keep their copies")
 	assert_eq(s.equipped["weapon"], before, "nothing is equipped for you")
 	assert_eq(Cheats.unlock_all_gear(s), 0, "a second press adds nothing")
+
+
+func test_developer_settings_survive_a_save() -> void:
+	var s := PlayerState.new_game()
+	s.settings["dev_mode"] = true
+	s.settings["dev_cats"] = true
+	var back := PlayerState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	assert_true(back.settings["dev_mode"], "(developer mode kept)")
+	assert_true(back.settings["dev_cats"], "(cat cheat kept)")

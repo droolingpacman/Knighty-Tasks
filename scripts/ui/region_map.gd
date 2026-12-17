@@ -29,6 +29,7 @@ func _setup() -> void:
 	if s.stage != s.best_stage:
 		var front := UITheme.accent(UITheme.button("To the front: %s" % Biomes.place_name(s.best_stage), 22))
 		front.icon = UITheme.nav_icon("power")
+		front.disabled = Game.combat.trial_active
 		front.pressed.connect(func(): _go(s.best_stage))
 		frame.add_child(front)
 	if Game.combat.trial_active:
