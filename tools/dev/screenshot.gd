@@ -4,7 +4,7 @@ extends SceneTree
 ##
 ## godot --path . --resolution 720x1280 --script res://tools/dev/screenshot.gd -- <out.png> <frames> <tab> [options]
 ##
-## tab: 0 Today, 1 Journal, 2 Hero, 3 Gear, 4 Skills, 5 Summon.
+## tab: 0 Today, 1 Hero, 2 Gear, 3 Skills, 4 Summon.
 ## Options (set up the game before the shot):
 ##   rich          currencies, gear summons and enhancements
 ##   history       five weeks of logged tasks, five done today
@@ -12,6 +12,7 @@ extends SceneTree
 ##   late          top-grade gear, some awakened
 ##   fusion        two maxed skills, one fused
 ##   settings      open the Settings dialog (settings_end: scrolled to the bottom)
+##   journal       open the Journal dialog
 ##   editor        open the task editor
 ##   trial         start a promotion trial
 ##   stage=N       jump to stage index N (picks the biome)
@@ -89,6 +90,8 @@ func _process(_d) -> bool:
 		var sp = root.find_children("*", "SkillsPanel", true, false)[0]
 		sp._select("lunge")
 		sp._on_fuse()
+	if frames == 4 and OS.get_cmdline_user_args().has("journal"):
+		load("res://scripts/ui/journal_dialog.gd").open(root.find_children("*", "TopBar", true, false)[0])
 	if frames == 4 and OS.get_cmdline_user_args().has("settings"):
 		load("res://scripts/ui/settings_dialog.gd").open(root.find_children("*", "TopBar", true, false)[0])
 	for a in OS.get_cmdline_user_args():
@@ -98,7 +101,7 @@ func _process(_d) -> bool:
 	if frames == 5 and OS.get_cmdline_user_args().has("trial"):
 		root.get_node("Game").combat.request_trial()
 	if frames == 4 and OS.get_cmdline_user_args().has("editor"):
-		var tp = root.find_children("Today", "", true, false)[0].get_child(0)
+		var tp = root.find_children("*", "TodayPanel", true, false)[0]
 		load("res://scripts/ui/task_editor.gd").open(tp, "", "Walked the dogs", DayKey.today())
 	if frames == 3 and tab >= 0:
 		var tcs = root.find_children("*", "TabContainer", true, false)

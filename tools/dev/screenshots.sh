@@ -24,15 +24,17 @@ case "${1:-docs}" in
   docs)
     D=docs/screenshots
     shot $D/today.png 40 0 rich history
-    shot $D/journal.png 40 1 rich history
-    shot $D/gear.png 40 3 rich skilled
-    shot $D/skills.png 40 4 rich skilled
-    shot $D/summon.png 40 5 rich skilled
+    shot $D/journal.png 40 0 rich history journal
+    shot $D/gear.png 40 2 rich skilled
+    shot $D/skills.png 40 3 rich skilled
+    shot $D/summon.png 40 4 rich skilled
     shot $D/settings.png 40 0 rich settings
-    shot $D/promotion.png 40 2 rich skilled sub=1
-    shot $D/outfits.png 40 2 rich history outfit=ashen_hood sub=2
+    shot $D/promotion.png 40 1 rich skilled sub=1
+    shot $D/outfits.png 40 1 rich history outfit=ashen_hood sub=2
+    shot /tmp/kt_trial.png 90 1 rich skilled trial
+    python3 -c "from PIL import Image; Image.open('/tmp/kt_trial.png').convert('RGB').crop((0,0,720,548)).save('$D/trial.png')"
     shot /tmp/kt_battle.png 60 0
-    python3 -c "from PIL import Image; Image.open('/tmp/kt_battle.png').convert('RGB').crop((0,70,720,590)).save('$D/battle.png')"
+    python3 -c "from PIL import Image; Image.open('/tmp/kt_battle.png').convert('RGB').crop((0,88,720,548)).save('$D/battle.png')"
     echo "Updated $D"
     ;;
   *)
