@@ -58,6 +58,8 @@ All current art is drawn by code in `tools/art/` (requires Python 3 + Pillow). C
 | `enemies.py` | Ghoul (walk, 4 frames) and wraith (float, 4 frames), facing left |
 | `icons.py` | Resource icons: coin (Gold), heart, ingot, scroll, crystal, star (32×32) |
 | `gear_icons.py` | 36 gear icons: weapon/armor/ring/amulet × 9 grades (32×32), colors match the hero's gear |
+| `nav_icons.py` | Menu icons (16×16, shown at 3×): the five bottom tabs (task list, helm, sword and shield, rune, chest) and the top bar's Journal book and Settings cog |
+| `bold_font.py` | The bold body font: DotGothic16 with its dots joined and strokes thickened (needs `fontTools`) |
 | `skill_icons.py` | 12 skill icons (32×32): a dark rune tile framed in the skill's grade color, with a symbol |
 | `fx.py` | Skill effects in white (slash arc, burst ring, buff aura), tinted in game to the skill's grade color |
 | `ui.py` | The menu kit (below): iron and crimson buttons, riveted frames, banner tabs, bars, lever toggles, the shield slider grip |
@@ -104,7 +106,7 @@ so pieces stretch to any size without blurring.
 | `accent` | Crimson plate with gold rivets and trim | The one main action on a screen: Open chest, Log it, Challenge Boss, Begin Trial, Equip Best, the x30 summon, dialog OK |
 | `panel` | Slate frame with an iron border and gold-riveted corner brackets | Dialogs and framed cards |
 | `inset` | A sunken slot | Text boxes and toggle rows |
-| `tab`, `tab_selected` | Iron banner tabs; the picked one turns crimson with a gold edge | The bottom tab bar |
+| `tab`, `tab_selected` | Iron banner tabs; the picked one turns crimson with a gold edge | The bottom tab bar: five full-width tabs, a menu icon over the label |
 | `bar_bg`, `bar_fill` | A dark groove and a light fill tinted in code | Progress bars (gold daily goal, cyan summon levels, green skill copies) |
 | `toggle_*`, `check_*`, `grabber` | A lever switch, a riveted check box, a gold heater shield | Settings |
 
@@ -114,8 +116,17 @@ any colors at run time, for tiles colored by grade. Results are cached.
 **Fonts** (`assets/fonts`, both SIL Open Font License):
 - **Jacquard 12**, a pixel blackletter, for dialog headings and section titles. It's drawn on a 12 px grid,
   so it's used at 24 or 36 px to stay sharp.
-- **DotGothic16** for everything else, the tabs included. It reads cleanly at small sizes, and its slightly Japanese pixel shapes
+- **DotGothic16** for everything else, the tabs included, in a bold cut made by `tools/art/bold_font.py`
+  (the original's one-pixel dotted strokes look thin and grainy on a phone). Its slightly Japanese pixel shapes
   suit the VRMMO mood.
+
+**Readability on a phone.** The game is laid out on a 720 px wide canvas, which is about 1.75 px per dp on a
+typical phone. So:
+- Text is never smaller than 22 px (`UITheme.MIN_FONT`, about 12.5sp); body text is 24–26 px. Secondary text
+  uses `DIM`, which still has 6:1 contrast on panels. Text over the battle or on tiles gets an ink outline.
+- Anything tapped aims for 48dp (about 84 px) of touch area: buttons are at least 64 px tall, task rows 82 px,
+  and the bottom tabs 112 px.
+- The battle keeps the top part of the screen; on taller phones the extra height goes to the menus.
 
 ## Sound and music
 Like the art, every sound is **made by code** (`tools/audio/`, Python + numpy, ffmpeg for the music files),

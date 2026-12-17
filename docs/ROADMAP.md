@@ -47,11 +47,21 @@ as a new APK (raise `base` in `build.json`).
 
 ## Ideas
 (Unsorted. Add freely; they get sorted into the list above from time to time.)
+- Red-dot badges on the bottom tabs and the Journal button when something is waiting (chest ready, a
+  promotion trial open, enough copies to level a skill).
+- Hold to repeat on upgrade buttons (Growth, Enhance, Level up), as most idle games do.
+- On short 16:9 phones the Gear and Skills collections only show a row or two under their detail cards. A
+  collapsible detail card, or a smaller battle view on short screens, would give them room.
+- Draw pixel icons for the symbols the body font lacks (✎ ✕ ⚔ ⛏ ⚜ ✓) so they match the menus instead of
+  coming from the phone's system font.
 
 ## Bugs
 (None known.)
 
 ## Recently done
+- Readability pass: a bold cut of the body font, 22 px minimum text, brighter secondary text, taller
+  buttons and task rows, a full-width bottom tab bar with pixel icons (Today, Hero, Gear, Skills, Summon),
+  and the Journal and Settings as icon buttons in the top bar. Pages scroll when they don't fit.
 - Development workflow: a short CLAUDE.md, WORKFLOW.md, chat shortcuts, review and balance helpers,
   screenshot tooling in `tools/dev`.
 - In-app updates with Stable/Test channels; game-pack updates without reinstalling, with rollback.
