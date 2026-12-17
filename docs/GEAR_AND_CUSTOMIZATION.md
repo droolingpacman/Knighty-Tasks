@@ -104,13 +104,17 @@ Hallowed on, armor gets a towering crested **Aegis** pauldron.
 | Crit DMG | +1% | — |
 | Attack Speed | +0.5% | +150% |
 
-Costs grow exponentially per level, so levels get gradually more expensive.
+Costs grow exponentially per level, so levels get gradually more expensive. On the Hero tab each row has
+the stat's icon and previews the hero's real stat before and after the purchase (for example
+`2.14K → 2.99K`), at the x1 / x10 / x100 amount picked beside the two-column stat summary. When a step is
+too small to change the rounded number, the row shows the gain as a percentage instead.
 
-**Training** (task resources) multiplies everything: Power training (Crystals) is +2% ATK per level, and
-Vitality training (Hearts) is +2% HP and +1% Regen per level.
+**Training** (task resources) multiplies everything: Power training (Crystals) is +5% ATK per level, and
+Vitality training (Hearts) is +5% HP and Regen per level.
 
 **Final stat formula:**
-`ATK = (10 + growth ATK) × (1 + weapon % + owned ATK % + training %)`. HP works the same way.
+`ATK = (10 + growth ATK) × (1 + weapon % + owned ATK % + training % + Technique %) × rank multiplier`.
+HP works the same way.
 
 ---
 
