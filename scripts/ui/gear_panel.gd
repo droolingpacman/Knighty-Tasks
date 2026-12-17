@@ -1,8 +1,7 @@
 class_name GearPanel
 extends VBoxContainer
-## "Gear" tab: pick a slot and browse its collection, one row of tiles per grade.
-## Rows run up to the next item to unlock, so the page only shows what's in reach.
-## Names and numbers live in the pop-up that opens when an item is tapped, with
+## "Gear" tab: pick a slot and browse its collection, one row of tiles per grade,
+## locked items as dark silhouettes. Names and numbers live in the pop-up that opens when an item is tapped, with
 ## Equip / Enhance / Merge / Awaken.
 
 var _slot := "weapon"
@@ -11,7 +10,6 @@ var _slot_buttons := {}
 var _cells: Array[ItemCell] = []
 const ROW_GAP := 24
 
-var _rows: Array[Control] = [] ## One per grade: its tiles, with the divider above it.
 
 var _dialog: DetailDialog
 var _d_effect: Label
@@ -71,7 +69,6 @@ func _ready() -> void:
 			cell.pressed.connect(_select_rank.bind(grade * Balance.TIERS_PER_GRADE + tier))
 			row.add_child(cell)
 			_cells.append(cell)
-		_rows.append(group)
 
 	var footer := HBoxContainer.new()
 	footer.add_theme_constant_override("separation", 8)
@@ -170,18 +167,9 @@ func refresh() -> void:
 		b.set_pressed_no_signal(slot == _slot)
 		var eq: int = s.equipped[slot]
 		b.icon = _icon_of(slot, eq) if eq >= 0 else null
-	# Show owned items and the next one to unlock; hide the rest.
-	var top := -1
 	for i in _cells.size():
-		if s.items.has(GearDB.item_id(_slot, i)):
-			top = i
-	var next := mini(top + 1, _cells.size() - 1)
-	for i in _cells.size():
-		_cells[i].visible = i <= next
-		_cells[i].show_item(s, _slot, i, i == next and i > top)
+		_cells[i].show_item(s, _slot, i)
 		_cells[i].selected = _dialog.visible and i == _rank
-	for g in _rows.size():
-		_rows[g].visible = g * Balance.TIERS_PER_GRADE <= next
 	_refresh_dialog()
 
 
