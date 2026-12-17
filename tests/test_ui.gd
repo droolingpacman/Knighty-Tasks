@@ -218,3 +218,19 @@ func test_text_never_goes_below_the_minimum_size() -> void:
 	assert_eq(b.get_theme_font_size("font_size"), UITheme.MIN_FONT)
 	l.free()
 	b.free()
+
+
+func test_growth_rows_preview_the_upgrade() -> void:
+	var s := _setup()
+	s.gold = 1e9
+	var panel := _panel("res://scripts/ui/growth_panel.gd")
+	panel.refresh()
+	var row: Dictionary = panel._rows["atk"]
+	var p := Growth.preview(s, "growth", "atk", 1, "atk")
+	assert_eq(row["preview"].text, Stats.change_text("atk", p[0], p[1]))
+	assert_eq(panel._summary["atk"].text, Stats.text("atk", Stats.compute(s)["atk"]))
+	panel._set_amount(10)
+	assert_true(row["buy"].text.ends_with("+10"), "the button shows how many levels it buys")
+	row["buy"].pressed.emit()
+	assert_eq(s.growth["atk"], 10)
+	_teardown()
