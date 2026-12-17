@@ -145,7 +145,7 @@ func _set_plan(plan: Dictionary) -> void:
 			text += "\n" + notes
 		if plan["action"] == "pack":
 			_stage = "download"
-			_update_button.text = "Download update"
+			_update_button.text = "Try it again" if plan.get("retry", false) else "Download update"
 		elif plan["action"] == "apk":
 			_stage = "download"
 			_update_button.text = "Download app update"

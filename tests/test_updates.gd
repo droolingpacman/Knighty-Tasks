@@ -32,9 +32,13 @@ func test_switching_channel_offers_the_other_build_even_if_older() -> void:
 	assert_true("Stable" in p["text"])
 
 
-func test_a_build_that_crashed_is_not_offered_again() -> void:
-	assert_eq(Updates.plan(_manifest(52), APK, APK, "test", 52)["action"], "none")
-	assert_eq(Updates.plan(_manifest(53), APK, APK, "test", 52)["action"], "pack")
+func test_a_build_that_was_rolled_back_can_be_retried() -> void:
+	var p := Updates.plan(_manifest(52), APK, APK, "test", 52)
+	assert_eq(p["action"], "pack")
+	assert_true(p.get("retry", false))
+	var q := Updates.plan(_manifest(53), APK, APK, "test", 52)
+	assert_eq(q["action"], "pack")
+	assert_false(q.get("retry", false))
 
 
 func test_missing_manifest() -> void:
