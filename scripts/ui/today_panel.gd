@@ -175,10 +175,11 @@ func _task_row(id: String) -> Control:
 	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(h)
 
-	var check := UITheme.label("✓" if done else "", 34, UITheme.GOOD)
+	var check := TextureRect.new()
+	check.texture = UITheme.nav_icon("check") if done else null
 	check.custom_minimum_size = Vector2(50, 50)
-	check.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	check.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	check.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	check.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var check_box := PanelContainer.new()
 	check_box.add_theme_stylebox_override("panel", UITheme.box(Color("0b0c10"), UITheme.GOOD if done else UITheme.DIM, 2, 6, 0))
 	check_box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -215,11 +216,9 @@ func _task_row(id: String) -> Control:
 	icon.modulate.a = 0.5 if paid else 1.0
 	h.add_child(icon)
 
-	var edit := UITheme.button("✎", 22)
-	edit.custom_minimum_size = Vector2(68, 68)
+	var edit := UITheme.icon_button("edit", "Edit", Vector2(68, 68), func(): TaskEditor.open(self, id))
 	edit.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	edit.mouse_filter = Control.MOUSE_FILTER_STOP
-	edit.pressed.connect(func(): TaskEditor.open(self, id))
 	h.add_child(edit)
 	return row
 

@@ -13,6 +13,7 @@ extends SceneTree
 ##   fusion        two maxed skills, one fused
 ##   settings      open the Settings dialog (settings_end: scrolled to the bottom)
 ##   journal       open the Journal dialog
+##   expanded      the menu takes the battle's space
 ##   editor        open the task editor
 ##   trial         start a promotion trial
 ##   stage=N       jump to stage index N (picks the biome)
@@ -90,6 +91,8 @@ func _process(_d) -> bool:
 		var sp = root.find_children("*", "SkillsPanel", true, false)[0]
 		sp._select("lunge")
 		sp._on_fuse()
+	if frames == 4 and OS.get_cmdline_user_args().has("expanded"):
+		root.get_child(root.get_child_count() - 1).set_expanded(true)
 	if frames == 4 and OS.get_cmdline_user_args().has("journal"):
 		load("res://scripts/ui/journal_dialog.gd").open(root.find_children("*", "TopBar", true, false)[0])
 	if frames == 4 and OS.get_cmdline_user_args().has("settings"):

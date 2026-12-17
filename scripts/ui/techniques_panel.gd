@@ -53,7 +53,7 @@ func _card(id: String) -> Control:
 	buy.custom_minimum_size = Vector2(0, 64)
 	buy.icon = load("res://assets/sprites/icons/scroll.png")
 	buy.add_theme_constant_override("icon_max_width", 28)
-	buy.pressed.connect(_buy.bind(id))
+	UITheme.hold_repeat(buy, _buy.bind(id))
 	box.add_child(buy)
 	_cards[id] = {"panel": panel, "title": title, "detail": detail, "buy": buy}
 	return panel

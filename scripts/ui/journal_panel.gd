@@ -176,9 +176,8 @@ func _refresh_day() -> void:
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		row.add_child(l)
-		var remove := UITheme.button("✕", 16)
-		remove.custom_minimum_size = Vector2(64, 56)
-		remove.pressed.connect(func(): Game.log_task(id, _selected, false))
+		var remove := UITheme.icon_button("remove", "Remove", Vector2(64, 56),
+			func(): Game.log_task(id, _selected, false))
 		row.add_child(remove)
 		_day_list.add_child(row)
 

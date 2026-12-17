@@ -91,7 +91,7 @@ func test_promotion_panel_requests_trial() -> void:
 	var s := _setup()
 	var p := _panel("res://scripts/ui/promotion_panel.gd")
 	p.refresh()
-	var begin: Array = _buttons(p, "⚜ Begin Trial")
+	var begin: Array = _buttons(p, "Begin Trial")
 	assert_eq(begin.size(), 1)
 	assert_false(begin[0].disabled, "stage requirement is met")
 	begin[0].pressed.emit()
@@ -233,4 +233,65 @@ func test_growth_rows_preview_the_upgrade() -> void:
 	assert_true(row["buy"].text.ends_with("+10"), "the button shows how many levels it buys")
 	row["buy"].pressed.emit()
 	assert_eq(s.growth["atk"], 10)
+	_teardown()
+
+
+func test_gear_tile_shows_copies_level_and_dot() -> void:
+	var s := _setup()
+	Armory.add_item(s, "weapon", 0)
+	s.items[GearDB.item_id("weapon", 0)]["count"] = Balance.MERGE_COST
+	s.items[GearDB.item_id("weapon", 0)]["level"] = 3
+	var cell = load("res://scripts/ui/item_cell.gd").new()
+	_nodes.append(cell)
+	cell.show_item(s, "weapon", 0)
+	assert_eq(cell.bar_label.text, "%d/%d" % [Balance.MERGE_COST, Balance.MERGE_COST])
+	assert_eq(cell.corner.text, "+3")
+	assert_eq(cell.badge.text, "E")
+	assert_true(cell.dot.visible, "a full bar can merge")
+	cell.show_item(s, "weapon", 1)
+	assert_eq(cell.bar_label.text, "", "locked items have no bar")
+	_teardown()
+
+
+func test_skill_tiles_have_names_and_copy_bars() -> void:
+	var s := _setup()
+	SkillBook.add_skill(s, "lunge")
+	var panel := _panel("res://scripts/ui/skills_panel.gd")
+	panel.refresh()
+	var tile: CollectionTile = panel._grid_tiles["lunge"]
+	assert_eq(tile.name_label.text, SkillDB.info("lunge")["name"])
+	assert_eq(tile.corner.text, "Lv %d" % s.skills["lunge"]["level"])
+	assert_true(tile.bar_label.text.ends_with("/%d" % SkillDB.level_cost(s.skills["lunge"]["level"])))
+	_teardown()
+
+
+func test_hold_repeat_taps_once_and_repeats_while_held() -> void:
+	var b := UITheme.button("Buy")
+	Engine.get_main_loop().root.add_child(b)
+	_nodes.append(b)
+	var count := [0]
+	UITheme.hold_repeat(b, func(): count[0] += 1)
+	b.pressed.emit()
+	assert_eq(count[0], 1, "a tap runs once")
+	b.set_meta("held", true) # as after the hold timer has fired
+	b.pressed.emit()
+	assert_eq(count[0], 1, "letting go of a hold isn't an extra tap")
+
+
+func test_expand_gives_the_menu_the_battle_space() -> void:
+	_setup()
+	var main: Control = load("res://scenes/main.tscn").instantiate()
+	Engine.get_main_loop().root.add_child(main)
+	_nodes.append(main)
+	var battle: Control = main.find_children("*", "BattleView", true, false)[0]
+	var strip: Control = main.find_child("BattleStrip", true, false)
+	assert_true(battle.visible)
+	main.find_child("Bigger menu", true, false).pressed.emit()
+	assert_false(battle.visible)
+	assert_true(strip.visible)
+	main.find_child("Show battle", true, false).pressed.emit()
+	assert_true(battle.visible)
+	assert_false(strip.visible)
+	var nav = main.find_child("Nav", true, false)
+	assert_eq(nav._dots.size(), 5, "every tab can show a red dot")
 	_teardown()

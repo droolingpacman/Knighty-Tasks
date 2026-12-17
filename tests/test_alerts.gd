@@ -1,0 +1,62 @@
+extends TestCase
+## The red dots: each one lights only for a choice the player hasn't made yet.
+
+const TODAY := "2026-12-16"
+
+
+func test_a_new_game_has_nothing_waiting() -> void:
+	var a := Alerts.all(PlayerState.new(), Journal.new(), TODAY)
+	for key in ["today", "hero", "gear", "skills_tab", "summon"]:
+		assert_false(a[key], key)
+
+
+func test_chest_lights_today() -> void:
+	var j := Journal.new()
+	for i in Journal.DAILY_GOAL:
+		j.set_done(j.add_task("Task %d" % i, "chores", 0, TODAY), TODAY, true, TODAY)
+	assert_true(Alerts.all(PlayerState.new(), j, TODAY)["today"])
+	j.chests[TODAY] = true
+	assert_false(Alerts.all(PlayerState.new(), j, TODAY)["today"], "claimed: no dot")
+
+
+func test_training_and_trial_light_hero() -> void:
+	var s := PlayerState.new()
+	s.currencies["crystals"] = Growth.training_cost(s, "power")
+	assert_true(Alerts.training_ready(s))
+	var t := PlayerState.new()
+	t.best_stage = Promotion.required_stage(t.rank + 1)
+	var a := Alerts.all(t, Journal.new(), TODAY)
+	assert_true(a["promotion"])
+	assert_true(a["hero"])
+
+
+func test_gear_dot_for_merges_and_better_items() -> void:
+	var s := PlayerState.new()
+	Armory.add_item(s, "weapon", 3)
+	assert_false(Alerts.gear_ready(s), "the best item is already equipped")
+	Armory.add_item(s, "weapon", 5, false)
+	assert_true(Alerts.gear_ready(s), "a stronger item sits unequipped")
+	Armory.equip(s, "weapon", 5)
+	assert_false(Alerts.gear_ready(s))
+	s.items[GearDB.item_id("weapon", 3)]["count"] = Balance.MERGE_COST
+	assert_true(Alerts.gear_ready(s), "enough spares to merge")
+
+
+func test_skill_dot_for_levels_and_empty_slots() -> void:
+	var s := PlayerState.new()
+	SkillBook.add_skill(s, "lunge")
+	SkillBook.equip_best(s)
+	assert_false(Alerts.skills_ready(s))
+	s.skills["lunge"]["count"] = SkillDB.level_cost(s.skills["lunge"]["level"])
+	assert_true(Alerts.skills_ready(s), "enough copies to level up")
+	s.skills["lunge"]["count"] = 0
+	SkillBook.unequip(s, 0)
+	assert_true(Alerts.skills_ready(s), "an open slot is empty")
+
+
+func test_summon_dot_needs_the_big_pull() -> void:
+	var s := PlayerState.new()
+	s.currencies["stars"] = Alerts.SUMMON_PULL * Balance.SUMMON_COST - 1
+	assert_false(Alerts.summon_ready(s))
+	s.currencies["stars"] += 1
+	assert_true(Alerts.summon_ready(s))

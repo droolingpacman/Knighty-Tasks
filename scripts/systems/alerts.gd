@@ -1,0 +1,66 @@
+class_name Alerts
+extends RefCounted
+## What's waiting for the player, for the red dots on the tab bar and sub-tabs.
+## A dot means "there's something worth tapping here", so each check is about a
+## choice the player hasn't made yet, not about Gold they could always spend.
+
+const SUMMON_PULL := 30 ## A dot on Summon once the big pull is affordable.
+
+
+## Dots for the bottom tabs and the pages inside them.
+static func all(state: PlayerState, journal: Journal, today: String) -> Dictionary:
+	var a := {
+		"chest": journal.can_claim_chest(today),
+		"growth": training_ready(state),
+		"promotion": Promotion.can_attempt(state),
+		"gear": gear_ready(state),
+		"skills": skills_ready(state),
+		"techniques": techniques_ready(state),
+		"summon": summon_ready(state),
+	}
+	a["today"] = a["chest"]
+	a["hero"] = a["growth"] or a["promotion"]
+	a["skills_tab"] = a["skills"] or a["techniques"]
+	return a
+
+
+## Task rewards are enough for a Power or Vitality training level.
+static func training_ready(state: PlayerState) -> bool:
+	for key in Balance.TRAINING:
+		if state.currencies[Balance.TRAINING[key][0]] >= Growth.training_cost(state, key):
+			return true
+	return false
+
+
+## Something can be merged, or an owned item beats the one equipped in its slot.
+static func gear_ready(state: PlayerState) -> bool:
+	for slot in GearDB.SLOTS:
+		var equipped: int = state.equipped[slot]
+		var current := Armory.effect_of(state, slot, equipped) if equipped >= 0 else -1.0
+		for rank in Balance.RANKS:
+			if not state.items.has(GearDB.item_id(slot, rank)):
+				continue
+			if Armory.can_merge(state, slot, rank) or Armory.effect_of(state, slot, rank) > current:
+				return true
+	return false
+
+
+## A skill can level up or fuse, or an open slot is empty while a skill sits unused.
+static func skills_ready(state: PlayerState) -> bool:
+	for id in state.skills:
+		if SkillBook.can_level(state, id) or SkillBook.can_fuse(state, id):
+			return true
+	var active := SkillBook.active(state)
+	return active.size() < Promotion.skill_slots(state.rank) and active.size() < state.skills.size()
+
+
+static func techniques_ready(state: PlayerState) -> bool:
+	for id in Techniques.LIST:
+		if Techniques.can_buy(state, id):
+			return true
+	return false
+
+
+static func summon_ready(state: PlayerState) -> bool:
+	return state.currencies["stars"] >= SUMMON_PULL * Balance.SUMMON_COST \
+		or state.currencies["scrolls"] >= SUMMON_PULL * SkillBook.SUMMON_COST

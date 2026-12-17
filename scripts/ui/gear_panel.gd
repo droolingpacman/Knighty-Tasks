@@ -46,13 +46,14 @@ func _ready() -> void:
 	scroll.add_child(center)
 	var grid := GridContainer.new()
 	grid.columns = Balance.TIERS_PER_GRADE + 1
-	grid.add_theme_constant_override("h_separation", 10)
-	grid.add_theme_constant_override("v_separation", 10)
+	grid.add_theme_constant_override("h_separation", 8)
+	grid.add_theme_constant_override("v_separation", 12)
 	center.add_child(grid)
 	for grade in Balance.GRADES.size():
 		var gl := UITheme.outlined_label(Balance.GRADES[grade], 20, Color(Balance.GRADE_COLORS[grade]))
 		gl.add_theme_constant_override("outline_size", 6)
-		gl.custom_minimum_size = Vector2(124, 0)
+		gl.custom_minimum_size = Vector2(112, 0)
+		gl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		gl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		grid.add_child(gl)
 		for tier in Balance.TIERS_PER_GRADE:
@@ -114,7 +115,9 @@ func _build_detail() -> Control:
 	buttons.add_theme_constant_override("separation", 6)
 	column.add_child(buttons)
 	_equip = _detail_button("Equip", _do_equip)
-	_enhance = _detail_button("Enhance", _do_enhance)
+	_enhance = _detail_button("Enhance", _do_enhance, true)
+	_enhance.icon = load("res://assets/sprites/icons/ingot.png") # paid with Ingots
+	_enhance.add_theme_constant_override("icon_max_width", 28)
 	_merge = _detail_button("Merge 5→1", _do_merge)
 	_awaken = _detail_button("Awaken", _do_awaken)
 	for b in [_equip, _enhance, _merge, _awaken]:
@@ -122,11 +125,14 @@ func _build_detail() -> Control:
 	return panel
 
 
-func _detail_button(text: String, action: Callable) -> Button:
+func _detail_button(text: String, action: Callable, repeat := false) -> Button:
 	var b := UITheme.button(text, 22)
 	b.custom_minimum_size = Vector2(0, 64)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	b.pressed.connect(action)
+	if repeat:
+		UITheme.hold_repeat(b, action)
+	else:
+		b.pressed.connect(action)
 	return b
 
 
@@ -223,7 +229,7 @@ func refresh() -> void:
 	if lvl >= max_lvl:
 		_enhance.text = "Max level"
 	else:
-		_enhance.text = "Enhance ⛏%d" % Balance.enhance_cost(_rank, lvl)
+		_enhance.text = "Enhance %d" % Balance.enhance_cost(_rank, lvl)
 	_enhance.disabled = not Armory.can_enhance(s, _slot, _rank)
 	_merge.disabled = not Armory.can_merge(s, _slot, _rank)
 	if aw >= Balance.AWAKEN_MAX:

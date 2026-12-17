@@ -12,7 +12,7 @@ const TILE := 100
 var _selected := ""
 var _choosing_slot := false
 var _slot_tiles: Array[Dictionary] = []
-var _grid_tiles := {} ## id -> {"panel", "icon", "level", "bar", "mark"}
+var _grid_tiles := {} ## id -> CollectionTile
 var _detail_icon: TextureRect
 var _detail_name: Label
 var _detail_text: Label
@@ -65,7 +65,7 @@ func _ready() -> void:
 	dbuttons.add_child(_equip)
 	_level_up = UITheme.button("Level up", 21)
 	_level_up.custom_minimum_size = Vector2(150, 60)
-	_level_up.pressed.connect(_on_level_up)
+	UITheme.hold_repeat(_level_up, _on_level_up)
 	dbuttons.add_child(_level_up)
 	_fuse = UITheme.button("Fuse", 19)
 	_fuse.custom_minimum_size = Vector2(150, 60)
@@ -95,12 +95,14 @@ func _ready() -> void:
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	add_child(scroll)
+	var center := CenterContainer.new()
+	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(center)
 	var grid := GridContainer.new()
-	grid.columns = 6
-	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	grid.add_theme_constant_override("h_separation", 8)
-	grid.add_theme_constant_override("v_separation", 8)
-	scroll.add_child(grid)
+	grid.columns = 4
+	grid.add_theme_constant_override("h_separation", 56)
+	grid.add_theme_constant_override("v_separation", 12)
+	center.add_child(grid)
 	for id in SkillDB.ids_by_grade():
 		grid.add_child(_grid_tile(id))
 
@@ -140,33 +142,12 @@ func _slot_tile(i: int) -> Control:
 
 
 func _grid_tile(id: String) -> Control:
-	var b := Button.new()
-	b.custom_minimum_size = Vector2(TILE, TILE + 12)
-	b.pressed.connect(_select.bind(id))
-	var icon := _icon_rect(64)
-	icon.texture = _icon_of(id)
-	icon.position = Vector2(18, 6)
-	icon.size = Vector2(64, 64)
-	b.add_child(icon)
-	var level := UITheme.outlined_label("", 16)
-	level.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	level.position = Vector2(0, 68)
-	level.size = Vector2(TILE, 22)
-	level.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	b.add_child(level)
-	var bar := ProgressBar.new()
-	bar.show_percentage = false
-	bar.position = Vector2(10, 96)
-	bar.size = Vector2(TILE - 20, 8)
-	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bar.add_theme_stylebox_override("fill", UITheme.bar_fill(UITheme.GOOD))
-	b.add_child(bar)
-	var mark := UITheme.outlined_label("", 15, UITheme.CYAN)
-	mark.position = Vector2(6, 0)
-	mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	b.add_child(mark)
-	_grid_tiles[id] = {"button": b, "icon": icon, "level": level, "bar": bar, "mark": mark}
-	return b
+	var t := CollectionTile.new(Vector2(112, 104), true)
+	t.icon_rect.texture = _icon_of(id)
+	t.name_label.text = SkillDB.info(id)["name"]
+	t.pressed.connect(_select.bind(id))
+	_grid_tiles[id] = t
+	return t
 
 
 func _select(id: String) -> void:
@@ -293,28 +274,31 @@ func refresh() -> void:
 		t["label"].text = ("Lv %d" % s.skills[id]["level"]) if id != "" else "empty"
 
 	for id in _grid_tiles:
-		var t: Dictionary = _grid_tiles[id]
-		var b: Button = t["button"]
+		var t: CollectionTile = _grid_tiles[id]
 		var owned: bool = s.skills.has(id)
 		var color := SkillDB.grade_color(id)
-		var border := UITheme.GOLD if id == _selected else (color if owned else UITheme.BORDER)
-		b.add_theme_stylebox_override("normal", UITheme.box(color.darkened(0.8) if owned else Color("101216"), border, 3 if id == _selected else 1, 6, 0))
-		t["icon"].modulate = Color.WHITE if owned else Color(0.25, 0.25, 0.28)
-		var bar: ProgressBar = t["bar"]
+		t.selected = id == _selected
+		t.icon_rect.modulate = Color.WHITE if owned else Color(0.25, 0.25, 0.28)
+		t.name_label.add_theme_color_override("font_color", UITheme.TEXT if owned else UITheme.DIM.darkened(0.3))
 		if owned:
+			t.set_frame(color.darkened(0.8), color, 3)
 			var sk: Dictionary = s.skills[id]
-			var maxed: bool = sk["level"] >= SkillDB.MAX_LEVEL
-			t["level"].text = "MAX" if maxed else "Lv %d" % sk["level"]
-			bar.visible = not maxed
-			bar.max_value = SkillDB.level_cost(sk["level"])
-			bar.value = mini(sk["count"], bar.max_value)
-			t["mark"].text = "E" if s.skill_slots.find(id) in range(open) else ""
-			if SkillBook.can_level(s, id) or SkillBook.can_fuse(s, id):
-				t["mark"].text += " ▲"
+			if sk["level"] >= SkillDB.MAX_LEVEL:
+				t.corner.text = "MAX"
+				var spare := SkillBook.spare(s, id)
+				t.set_bar(float(spare) / SkillBook.FUSE_COST, "%d/%d" % [spare, SkillBook.FUSE_COST], UITheme.GOLD)
+			else:
+				t.corner.text = "Lv %d" % sk["level"]
+				var need := SkillDB.level_cost(sk["level"])
+				t.set_bar(float(sk["count"]) / need, "%d/%d" % [sk["count"], need])
+			t.badge.text = "E" if s.skill_slots.find(id) in range(open) else ""
+			t.dot.visible = SkillBook.can_level(s, id) or SkillBook.can_fuse(s, id)
 		else:
-			t["level"].text = "?"
-			bar.visible = false
-			t["mark"].text = ""
+			t.set_frame(Color("101216"), UITheme.BORDER, 1)
+			t.corner.text = ""
+			t.badge.text = ""
+			t.set_bar(-1.0)
+			t.dot.visible = false
 
 	_refresh_detail()
 

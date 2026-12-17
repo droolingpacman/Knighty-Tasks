@@ -126,7 +126,7 @@ func _make_row(key: String, icon_name: String, border: Color, action: Callable, 
 	buy.icon = load("res://assets/sprites/icons/%s.png" % currency)
 	buy.expand_icon = false
 	buy.add_theme_constant_override("icon_max_width", 32)
-	buy.pressed.connect(action)
+	UITheme.hold_repeat(buy, action)
 	row.add_child(buy)
 
 	var entry := {"title": title, "level": level, "preview": preview, "buy": buy}

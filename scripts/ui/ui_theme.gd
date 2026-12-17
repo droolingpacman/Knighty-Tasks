@@ -314,6 +314,49 @@ static func label(text: String, size := 26, color := TEXT) -> Label:
 	return l
 
 
+## A square iron button showing one of the menu icons (nav_icon), named after its tooltip.
+static func icon_button(icon_name: String, tip: String, size: Vector2, action: Callable) -> Button:
+	var b := Button.new()
+	b.name = tip
+	b.icon = nav_icon(icon_name)
+	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	b.tooltip_text = tip
+	b.focus_mode = Control.FOCUS_NONE
+	b.custom_minimum_size = size
+	# Iron plates with no padding, so the icon keeps its full size.
+	for state in [["normal", "button"], ["hover", "button_hover"], ["pressed", "button_pressed"],
+			["hover_pressed", "button_pressed"]]:
+		b.add_theme_stylebox_override(state[0], piece(state[1], 0))
+	b.pressed.connect(func(): Sound.play("click"); action.call())
+	return b
+
+
+## Runs `action` on a tap, and again and again while the button is held down, faster the
+## longer it's held (upgrade buttons, as in most idle games). A hold doesn't also count
+## as a tap when it's let go, and it stops when the finger slides off or the button disables.
+static func hold_repeat(b: Button, action: Callable) -> void:
+	var timer := Timer.new()
+	timer.one_shot = true
+	b.add_child(timer)
+	b.set_meta("held", false)
+	b.pressed.connect(func():
+		if not b.get_meta("held"):
+			action.call())
+	b.button_down.connect(func():
+		b.set_meta("held", false)
+		timer.start(0.45))
+	b.button_up.connect(func():
+		timer.stop()
+		# pressed comes after button_up; clear the flag once it has seen it.
+		(func(): b.set_meta("held", false)).call_deferred())
+	timer.timeout.connect(func():
+		if b.disabled or not b.is_pressed() or not b.is_hovered():
+			return
+		b.set_meta("held", true)
+		action.call()
+		timer.start(maxf(timer.wait_time * 0.8, 0.06)))
+
+
 static func button(text: String, size := 24) -> Button:
 	var b := Button.new()
 	b.text = text
