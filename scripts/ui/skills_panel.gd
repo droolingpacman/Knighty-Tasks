@@ -14,14 +14,9 @@ var _selected := ""
 var _choosing_slot := false
 var _slot_tiles: Array[Dictionary] = []
 var _grid_tiles := {} ## id -> CollectionTile
-var _dialog: AcceptDialog
-var _detail_icon: TextureRect
-var _detail_name: Label
-var _detail_grade: Label
+var _dialog: DetailDialog
 var _detail_text: Label
 var _detail_stats: Label
-var _copies_bar: ProgressBar
-var _copies_label: Label
 var _detail_next: Label
 var _detail_news: Label
 var _equip: Button
@@ -86,81 +81,20 @@ func _ready() -> void:
 	refresh()
 
 
-## The skill pop-up: icon and name, what it does, copies toward the next
-## level, and the Equip / Level up / Fuse buttons.
+## The skill pop-up: what it does, copies toward the next level, and the
+## Equip / Level up / Fuse buttons.
 func _build_dialog() -> void:
-	_dialog = AcceptDialog.new()
-	_dialog.ok_button_text = "Close"
+	_dialog = DetailDialog.new()
 	_dialog.visibility_changed.connect(_on_dialog_visibility)
 	add_child(_dialog)
-	var box := UITheme.frame_dialog(_dialog)
-	box.add_theme_constant_override("separation", 12)
-	_dialog.get_ok_button().theme_type_variation = "" # Close is not the main action here.
-
-	var head := HBoxContainer.new()
-	head.add_theme_constant_override("separation", 14)
-	box.add_child(head)
-	var icon_frame := PanelContainer.new()
-	icon_frame.add_theme_stylebox_override("panel", UITheme.box(UITheme.PANEL_LIGHT, UITheme.BORDER, 3, 6, 6))
-	head.add_child(icon_frame)
-	_detail_icon = _icon_rect(96)
-	icon_frame.add_child(_detail_icon)
-	var names := VBoxContainer.new()
-	names.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	names.alignment = BoxContainer.ALIGNMENT_CENTER
-	names.add_theme_constant_override("separation", 2)
-	head.add_child(names)
-	_detail_name = UITheme.title("", 36)
-	names.add_child(_detail_name)
-	_detail_grade = UITheme.label("", 24, UITheme.DIM)
-	names.add_child(_detail_grade)
-	box.add_child(UITheme.divider())
-
-	_detail_text = UITheme.label("", 24)
-	_detail_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_detail_text.custom_minimum_size = Vector2(580, 0)
-	box.add_child(_detail_text)
-	_detail_stats = UITheme.label("", 22, UITheme.DIM)
-	_detail_stats.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_detail_stats.custom_minimum_size = Vector2(580, 0)
-	box.add_child(_detail_stats)
-
-	var copies := VBoxContainer.new()
-	copies.add_theme_constant_override("separation", 4)
-	box.add_child(copies)
-	_copies_label = UITheme.label("", 22)
-	copies.add_child(_copies_label)
-	_copies_bar = ProgressBar.new()
-	_copies_bar.custom_minimum_size = Vector2(0, 16)
-	_copies_bar.show_percentage = false
-	copies.add_child(_copies_bar)
-	_detail_next = UITheme.label("", 22, UITheme.GOOD)
-	_detail_next.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_detail_next.custom_minimum_size = Vector2(580, 0)
-	box.add_child(_detail_next)
-	_detail_news = UITheme.label("", 22, UITheme.GOLD)
-	_detail_news.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_detail_news.custom_minimum_size = Vector2(580, 0)
-	box.add_child(_detail_news)
-
-	var buttons := HBoxContainer.new()
-	buttons.add_theme_constant_override("separation", 10)
-	box.add_child(buttons)
-	_equip = UITheme.button("Equip", 24)
-	_equip.custom_minimum_size = Vector2(0, 72)
-	_equip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_equip.pressed.connect(_on_equip)
-	buttons.add_child(_equip)
-	_level_up = UITheme.accent(UITheme.button("Level up", 24))
-	_level_up.custom_minimum_size = Vector2(0, 72)
-	_level_up.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	UITheme.hold_repeat(_level_up, _on_level_up)
-	buttons.add_child(_level_up)
-	_fuse = UITheme.accent(UITheme.button("Fuse", 24))
-	_fuse.custom_minimum_size = Vector2(0, 72)
-	_fuse.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_fuse.pressed.connect(_on_fuse)
-	buttons.add_child(_fuse)
+	_detail_text = _dialog.add_text(24, UITheme.TEXT)
+	_detail_stats = _dialog.add_text()
+	_dialog.add_bar()
+	_detail_next = _dialog.add_text(22, UITheme.GOOD)
+	_detail_news = _dialog.add_text(22, UITheme.GOLD)
+	_equip = _dialog.add_action("Equip", _on_equip)
+	_level_up = _dialog.add_action("Level up", _on_level_up, true, true)
+	_fuse = _dialog.add_action("Fuse", _on_fuse, true)
 
 
 static func _icon_rect(px: int) -> TextureRect:
@@ -209,9 +143,7 @@ func _select(id: String) -> void:
 	_choosing_slot = false
 	_news = ""
 	refresh()
-	if not _dialog.visible:
-		_dialog.reset_size() # Fit this skill's text, not the last one's.
-		_dialog.popup_centered(Vector2i(660, 0))
+	_dialog.show_for()
 
 
 func _on_dialog_visibility() -> void:
@@ -382,15 +314,11 @@ func _refresh_detail() -> void:
 	var info := SkillDB.info(_selected)
 	var sk: Dictionary = s.skills[_selected]
 	var lvl: int = sk["level"]
-	var color := SkillDB.grade_color(_selected)
-	_detail_icon.texture = _icon_of(_selected)
-	_detail_icon.get_parent().add_theme_stylebox_override("panel", UITheme.box(color.darkened(0.8), color, 3, 6, 6))
-	_detail_name.text = info["name"]
-	_detail_name.add_theme_color_override("font_color", color.lightened(0.15))
 	var open := Promotion.skill_slots(s.rank)
 	var at := s.skill_slots.find(_selected)
 	var equipped := at >= 0 and at < open
-	_detail_grade.text = "%s  ·  Lv %d%s" % [Balance.GRADES[info["grade"]], lvl, "  ·  Equipped" if equipped else ""]
+	_dialog.set_head(_icon_of(_selected), info["name"], SkillDB.grade_color(_selected),
+		"%s  ·  Lv %d%s" % [Balance.GRADES[info["grade"]], lvl, "  ·  Equipped" if equipped else ""])
 	_detail_text.text = SkillDB.description(_selected, lvl)
 	var cd: float = info["cooldown"] * (1.0 - Stats.compute(s)["cdr"])
 	_detail_stats.text = "Cooldown %.1fs  ·  Owned: +%s%% ATK" % [cd, _num(SkillDB.owned_atk_pct(_selected, lvl))]
@@ -399,23 +327,14 @@ func _refresh_detail() -> void:
 	var can_fuse_up: bool = maxed and info["grade"] < SkillDB.MAX_GRADE
 	if not maxed:
 		var need := SkillDB.level_cost(lvl)
-		_copies_label.text = "Copies %d/%d to level up" % [sk["count"], need]
-		_copies_bar.max_value = need
-		_copies_bar.value = sk["count"]
-		_copies_bar.add_theme_stylebox_override("fill", UITheme.bar_fill(UITheme.GOOD))
+		_dialog.set_bar(sk["count"], need, "Copies %d/%d to level up" % [sk["count"], need])
 		_detail_next.text = "Next level: " + SkillDB.description(_selected, lvl + 1)
 	elif can_fuse_up:
-		_copies_label.text = "Spare copies %d/%d to fuse into 1 random %s skill" % [sk["count"],
-			SkillBook.FUSE_COST, Balance.GRADES[info["grade"] + 1]]
-		_copies_bar.max_value = SkillBook.FUSE_COST
-		_copies_bar.value = sk["count"]
-		_copies_bar.add_theme_stylebox_override("fill", UITheme.bar_fill(UITheme.GOLD))
+		_dialog.set_bar(sk["count"], SkillBook.FUSE_COST, "Spare copies %d/%d to fuse into 1 random %s skill" % [
+			sk["count"], SkillBook.FUSE_COST, Balance.GRADES[info["grade"] + 1]], UITheme.GOLD)
 		_detail_next.text = ""
 	else:
-		_copies_label.text = "Max level"
-		_copies_bar.max_value = 1
-		_copies_bar.value = 1
-		_copies_bar.add_theme_stylebox_override("fill", UITheme.bar_fill(UITheme.GOLD))
+		_dialog.set_bar(1, 1, "Max level", UITheme.GOLD)
 		_detail_next.text = ""
 	_detail_next.visible = _detail_next.text != ""
 	_detail_news.text = _news

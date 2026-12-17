@@ -81,7 +81,7 @@ func test_skill_details_pop_up_when_a_skill_is_tapped() -> void:
 	assert_false(p._dialog.visible, "no details until a skill is tapped")
 	p._grid_tiles["lunge"].pressed.emit()
 	assert_true(p._dialog.visible, "tapping a skill opens its details")
-	assert_eq(p._detail_name.text, SkillDB.info("lunge")["name"])
+	assert_eq(p._dialog.heading.text, SkillDB.info("lunge")["name"])
 	assert_true(p._grid_tiles["lunge"].selected)
 	s.skill_slots[0] = ""
 	p.refresh()
@@ -269,6 +269,26 @@ func test_growth_rows_preview_the_upgrade() -> void:
 	assert_true(row["buy"].text.ends_with("+10"), "the button shows how many levels it buys")
 	row["buy"].pressed.emit()
 	assert_eq(s.growth["atk"], 10)
+	_teardown()
+
+
+func test_gear_details_pop_up_when_an_item_is_tapped() -> void:
+	var s := _setup()
+	Armory.add_item(s, "weapon", 0)
+	Armory.add_item(s, "weapon", 1, false)
+	var p: GearPanel = _panel("res://scripts/ui/gear_panel.gd")
+	assert_false(p._dialog.visible, "no details until an item is tapped")
+	assert_true(p._summary_text.text.begins_with(GearDB.item_name("weapon", 0)), "the equipped item is summed up")
+	p._cells[1].pressed.emit()
+	assert_true(p._dialog.visible, "tapping an item opens its details")
+	assert_eq(p._dialog.heading.text, GearDB.item_name("weapon", 1))
+	assert_true(p._cells[1].selected)
+	p._equip.pressed.emit()
+	assert_eq(s.equipped["weapon"], 1)
+	assert_false(p._dialog.visible, "equipping closes the pop-up")
+	p._cells[5].pressed.emit()
+	assert_false(p._equip.visible, "a locked item has no actions")
+	p._dialog.hide()
 	_teardown()
 
 
