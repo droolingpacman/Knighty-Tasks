@@ -1,0 +1,187 @@
+"""Generates characters with the PixelLab API from characters.json and keeps the raw frames.
+
+Usage: python3 tools/art/pixellab.py [--redo-anims] [name ...]
+  --redo-anims  delete the named characters' animations on PixelLab and draw them again
+
+Each character is drawn from its text description, then animated facing one way. Results go to
+tools/art/pixellab/<name>/ (frames as exported by PixelLab, plus job.json). A character whose folder
+already holds its frames is skipped, so reruns spend nothing; characters.py turns the frames into
+game sheets. Costs about 2 generations per character and 1 per animation (up to 64 px).
+
+The API key is never stored here: requests carry a placeholder that the session's network proxy
+replaces with the saved key (or set PIXELLAB_API_KEY when running elsewhere).
+"""
+import base64
+import io
+import json
+import math
+import os
+import shutil
+import sys
+import time
+import urllib.error
+import urllib.request
+import zipfile
+
+from PIL import Image
+
+API = "https://api.pixellab.ai/v2"
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(HERE, "pixellab")
+DONE_STATES = ("completed", "complete", "succeeded", "success", "failed", "error", "cancelled")
+
+
+def call(method, path, body=None, raw=False):
+	headers = {"Authorization": "Bearer " + os.environ.get("PIXELLAB_API_KEY", "proxy-injected"),
+		"Content-Type": "application/json"}
+	data = json.dumps(body).encode() if body is not None else None
+	while True:
+		req = urllib.request.Request(API + path, method=method, headers=headers, data=data)
+		try:
+			with urllib.request.urlopen(req, timeout=180) as r:
+				payload = r.read()
+				return payload if raw or not payload else json.loads(payload)
+		except urllib.error.HTTPError as e:
+			if e.code == 429:  # One job at a time on the free tier.
+				time.sleep(20)
+				continue
+			raise SystemExit("PixelLab %s %s: HTTP %d %s" % (method, path, e.code, e.read().decode()[:600]))
+
+
+def wait(job_id):
+	while True:
+		r = call("GET", "/background-jobs/" + job_id)
+		if str(r.get("status", "")).lower() in DONE_STATES:
+			if str(r.get("status")).lower() not in ("completed", "complete", "succeeded", "success"):
+				raise SystemExit("PixelLab job %s ended %s" % (job_id, r.get("status")))
+			return r
+		time.sleep(10)
+
+
+def add_sword(im, hand, tip):
+	"""Paints a sword from the fist at `hand` to `tip`: a 2-px glowing blade, a cross guard and a grip, inked.
+	PixelLab leaves weapons out of characters this small; animating from a frame that holds one keeps it."""
+	blade = ((226, 252, 255, 255), (110, 214, 232, 255))
+	grip, guard = (70, 50, 40, 255), (176, 146, 92, 255)
+	hx, hy = hand
+	length = math.hypot(tip[0] - hx, tip[1] - hy)
+	ux, uy = (tip[0] - hx) / length, (tip[1] - hy) / length
+	px = im.load()
+	painted = set()
+	for y in range(im.height):
+		for x in range(im.width):
+			vx, vy = x - hx, y - hy
+			t, s = vx * ux + vy * uy, vx * -uy + vy * ux  # Along the blade, and across it.
+			color = None
+			if 2.0 <= t <= length + 0.5 and abs(s) < 1.0 - max(0.0, t - length + 1.2) and -1.0 <= s:
+				color = blade[0] if s < 0 or t > length - 2 else blade[1]
+			elif 0.6 <= t < 2.0 and abs(s) <= 2.6:
+				color = guard
+			elif -2.6 <= t < 0.6 and abs(s) < 0.8 and px[x, y][3] == 0:
+				color = grip
+			if color:
+				px[x, y] = color
+				painted.add((x, y))
+	for x, y in painted:
+		for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+			if 0 <= q[0] < im.width and 0 <= q[1] < im.height and px[q][3] == 0:
+				px[q] = (11, 12, 16, 255)
+	return im
+
+
+def start_frame(folder, spec):
+	"""The character's base frame padded to the animation canvas, with its sword painted in (start.png)."""
+	base = Image.open(os.path.join(folder, "Idle", "rotations", spec["facing"] + ".png")).convert("RGBA")
+	pad = spec["sword"]["pad"]
+	frame = Image.new("RGBA", (base.width + 2 * pad, base.height + 2 * pad))
+	frame.alpha_composite(base, (pad, pad))
+	hand, tip = spec["sword"]["hand"], spec["sword"]["tip"]
+	add_sword(frame, (hand[0] + pad, hand[1] + pad), (tip[0] + pad, tip[1] + pad))
+	frame.save(os.path.join(folder, "start.png"))
+	buf = io.BytesIO()
+	frame.save(buf, "PNG")
+	return {"type": "base64", "base64": base64.b64encode(buf.getvalue()).decode()}
+
+
+def export(folder, character_id):
+	data = call("GET", "/characters/%s/zip" % character_id, raw=True)
+	with zipfile.ZipFile(io.BytesIO(data)) as z:
+		for info in z.infolist():
+			if info.filename.endswith(".png"):
+				target = os.path.join(folder, info.filename)
+				os.makedirs(os.path.dirname(target), exist_ok=True)
+				open(target, "wb").write(z.read(info))
+
+
+def log(*parts):
+	print(time.strftime("%H:%M:%S"), *parts, flush=True)
+
+
+def generate(name, spec):
+	folder = os.path.join(OUT, name)
+	job_path = os.path.join(folder, "job.json")
+	os.makedirs(folder, exist_ok=True)
+	job = json.load(open(job_path)) if os.path.exists(job_path) else {}
+	def save():
+		json.dump(job, open(job_path, "w"), indent=1, sort_keys=True)
+	if "character_id" not in job:
+		r = call("POST", "/create-character-v3", {"description": spec["description"], "view": "side",
+			"image_size": {"width": spec["size"], "height": spec["size"]}, "name": "kt-" + name})
+		job.update(character_id=r["character_id"], create_job=r["background_job_id"])
+		save()
+		log(name, "drawing")
+	if not job.get("created"):
+		wait(job["create_job"])
+		job["created"] = True
+		save()
+	extra = {}
+	if "sword" in spec:
+		export(folder, job["character_id"])
+		extra["custom_start_frame"] = start_frame(folder, spec)
+	for anim, (action, frames) in spec["anims"].items():
+		key = "anim_" + anim
+		if key not in job:
+			r = call("POST", "/animate-character", {"character_id": job["character_id"], "mode": "pixminimax",
+				"animation_name": anim, "action_description": action, "frame_count": frames,
+				"directions": [spec["facing"]], **extra})
+			job[key] = r.get("background_job_ids") or [r["background_job_id"]]
+			save()
+			log(name, "animating", anim)
+		for j in job[key]:
+			wait(j)
+	export(folder, job["character_id"])
+	job["exported"] = True
+	save()
+	log(name, "saved")
+
+
+def redo_anims(name):
+	"""Deletes a character's animations, on PixelLab and here, so the next run draws them again."""
+	folder = os.path.join(OUT, name)
+	job_path = os.path.join(folder, "job.json")
+	job = json.load(open(job_path))
+	for anim in call("GET", "/characters/" + job["character_id"]).get("animations", []):
+		call("DELETE", "/characters/%s/animations/%s" % (job["character_id"], anim["animation_group_id"]))
+	for key in [k for k in job if k.startswith("anim_")] + ["exported"]:
+		job.pop(key, None)
+	json.dump(job, open(job_path, "w"), indent=1, sort_keys=True)
+	shutil.rmtree(os.path.join(folder, "Idle", "animations"), ignore_errors=True)
+
+
+def main():
+	specs = {k: v for k, v in json.load(open(os.path.join(HERE, "characters.json"))).items() if not k.startswith("_")}
+	args = [a for a in sys.argv[1:] if not a.startswith("--")]
+	names = args or list(specs)
+	if "--redo-anims" in sys.argv:
+		for name in names:
+			redo_anims(name)
+	for name in names:
+		job_path = os.path.join(OUT, name, "job.json")
+		if os.path.exists(job_path) and json.load(open(job_path)).get("exported"):
+			continue
+		generate(name, specs[name])
+	log("generations left:", json.dumps(call("GET", "/balance"))[:200])
+
+
+if __name__ == "__main__":
+	main()

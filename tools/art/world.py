@@ -15,6 +15,7 @@ biomes.py. All layers tile seamlessly left-to-right and the game draws them
 at 3x. scripts/systems/biomes.gd says which chapters show which biome.
 """
 
+import json
 import math
 import random
 import sys
@@ -251,13 +252,16 @@ def scene(layers, hero_x=40):
         img.alpha_composite(layers[name].crop((0, 0, 240, SKY_H)), (0, 0))
     for x in range(0, 240, GROUND_TILE_W):
         img.alpha_composite(layers["ground"], (x, SKY_H))
-    # The knight as the game tints him by default: near-black with a crimson scarf.
-    for layer, color in (("coat_back", "#14141a"), ("legs_back", "#101015"), ("legs_front", "#14141a"),
-                         ("torso", "#18181f"), ("head", "#c9a88a"), ("hair_spiky", "#101015"), ("scarf", "#8e1b1b")):
-        mask = Image.open(root / "assets" / "sprites" / "hero" / f"{layer}.png").convert("RGBA").crop((0, 0, 64, 64))
-        solid = Image.new("RGBA", mask.size, color)
-        solid.putalpha(mask.getchannel("A"))
-        img.alpha_composite(solid, (hero_x, SKY_H - 60 + 2))
+    # The hero in the colors PixelLab drew him (the game recolors him by look).
+    hero_dir = root / "assets" / "sprites" / "hero"
+    slots = json.load(open(hero_dir / "hero_palette.json"))["slots"]
+    hero = Image.open(hero_dir / "hero.png").convert("RGBA").crop((0, 0, 64, 64))
+    px = hero.load()
+    for y in range(64):
+        for x in range(64):
+            if px[x, y][3]:
+                px[x, y] = tuple(int(slots[px[x, y][0] // 4 - 1][0][i:i + 2], 16) for i in (1, 3, 5)) + (255,)
+    img.alpha_composite(hero, (hero_x, SKY_H - 60 + 2))
     ghoul = Image.open(root / "assets" / "sprites" / "enemies" / "ghoul_walk.png").convert("RGBA").crop((0, 0, 64, 64))
     img.alpha_composite(ghoul, (160, SKY_H - 60 + 2))
     img.alpha_composite(layers["fog"].crop((0, 0, 240, 30)), (0, SKY_H - 22))

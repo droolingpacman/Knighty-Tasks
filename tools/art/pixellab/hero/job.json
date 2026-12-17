@@ -1,0 +1,15 @@
+{
+ "anim_attack": [
+  "19778dd3-d3c6-431f-a109-b0bf8b39bc3b"
+ ],
+ "anim_idle": [
+  "44f40679-93e0-4bb1-90b7-1707ac6e3f78"
+ ],
+ "anim_run": [
+  "5b1ee262-6489-4703-8faf-88f6607e0110"
+ ],
+ "character_id": "d9103344-0cd0-42d8-9c7d-68533f2e8d3c",
+ "create_job": "890ad0bc-f5fa-482b-9c49-c52a41a01a22",
+ "created": true,
+ "exported": true
+}

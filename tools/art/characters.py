@@ -1,0 +1,189 @@
+"""Turns PixelLab frames (tools/art/pixellab/, made by pixellab.py) into game sprite sheets.
+
+Run from anywhere (no network, no cost):
+    python3 tools/art/characters.py [--preview out.png]
+
+Every sheet has 64x64 frames with the feet on row 59.
+
+assets/sprites/hero/hero.png      Rows idle, run and attack, 9 columns, facing right. The frames are indexed:
+                                  the red channel holds palette slot x 4, so the shader can recolor the hero.
+assets/sprites/hero/hero_palette.json  {"slots": [[color, material], ...], "refs": {material: color}}. HeroLook
+                                  shifts each material's colors so that its ref lands on the chosen color.
+assets/sprites/enemies/ghoul_walk.png, wraith_float.png  4 frames, facing left, in full color.
+"""
+
+import colorsys
+import json
+import os
+import sys
+
+from PIL import Image
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+RAW = os.path.join(HERE, "pixellab")
+FRAME = 64
+FEET_ROW = 59
+INK = (11, 12, 16)
+MAX_SLOTS = 63  # Slot 0 stays empty (transparent).
+
+# Frames used from each PixelLab animation (frame 0 is the start pose PixelLab keeps), and the column of
+# the body's center in the game frame (BattleView HERO_ANCHOR / ENEMY_ANCHOR).
+HERO = {
+	"rows": [("idle", [0, 1, 2, 3]), ("run", [1, 2, 3, 4, 5, 6, 7, 8]), ("attack", [3, 4, 5, 6, 7, 8])],
+	"anchor": 28,
+	"cols": 9,
+}
+ENEMIES = {"ghoul": {"anim": "walk", "frames": [1, 2, 3, 4], "anchor": 32, "sheet": "ghoul_walk"},
+	"wraith": {"anim": "walk", "frames": [1, 2, 3, 4], "anchor": 32, "sheet": "wraith_float"}}
+# A material's ref is the color HeroLook moves onto the chosen one: the weighted mean of its colors, or for
+# the blade its commonest color, the glow, since the white core would hide it.
+REF_IS_COMMONEST = ("blade",)
+HEAD_ROWS = 18  # Navy pixels this close to the top of the frame are hair; below, the coat.
+
+
+def load(name, anim):
+	spec = json.load(open(os.path.join(HERE, "characters.json")))[name]
+	folder = os.path.join(RAW, name, "Idle", "animations", anim, spec["facing"])
+	frames = []
+	for f in sorted(os.listdir(folder)):
+		im = Image.open(os.path.join(folder, f)).convert("RGBA")
+		px = im.load()
+		for y in range(im.height):
+			for x in range(im.width):
+				r, g, b, a = px[x, y]
+				px[x, y] = (r, g, b, 255) if a > 110 else (0, 0, 0, 0)
+		frames.append(im)
+	return frames
+
+
+def placement(frames, anchor):
+	"""Offset that puts the feet on FEET_ROW and the center of the feet on `anchor`, from the row's first frame."""
+	first = frames[0]
+	bottom = first.getbbox()[3] - 1
+	cols = [x for x in range(first.width) for y in range(bottom - 5, bottom + 1) if first.getpixel((x, y))[3]]
+	return anchor - (min(cols) + max(cols)) // 2, FEET_ROW - bottom
+
+
+def build_sheet(rows, anchor, cols):
+	sheet = Image.new("RGBA", (cols * FRAME, len(rows) * FRAME))
+	for r, frames in enumerate(rows):
+		dx, dy = placement(frames, anchor)
+		for c, im in enumerate(frames):
+			cell = Image.new("RGBA", (FRAME, FRAME))
+			cell.paste(im, (dx, dy), im)
+			sheet.alpha_composite(cell, (c * FRAME, r * FRAME))
+	return sheet
+
+
+def material(rgb, y, top):
+	"""Which recolorable part a hero pixel belongs to, or "" to keep its color."""
+	h, s, v = colorsys.rgb_to_hsv(*[c / 255 for c in rgb])
+	h *= 360
+	if v < 0.14:
+		return "ink"
+	if (h >= 320 or h < 5) and s > 0.75:
+		return "scarf"
+	if 200 <= h <= 225 and s > 0.5 and v > 0.55:
+		return "eyes"
+	if 160 <= h <= 200 and v > 0.85:
+		return "blade"
+	if 180 <= h <= 215 and s < 0.32 and v > 0.5:
+		return "armor"
+	if 215 <= h <= 242 and v < 0.7:
+		return "hair" if y < top + HEAD_ROWS else "coat"
+	if h < 40 and v > 0.7 and s < 0.66:
+		return "skin"
+	return ""
+
+
+def index_hero(sheet):
+	"""Indexes the hero sheet: each (color, material) pair becomes a palette slot, merging the closest
+	colors of a material until they fit. Returns the indexed image and the palette description."""
+	px = sheet.load()
+	tops = {}
+	for cy in range(sheet.height // FRAME):
+		for cx in range(sheet.width // FRAME):
+			box = sheet.crop((cx * FRAME, cy * FRAME, (cx + 1) * FRAME, (cy + 1) * FRAME)).getbbox()
+			tops[(cx, cy)] = (box[1] + cy * FRAME) if box else 0
+	counts, where = {}, {}
+	for y in range(sheet.height):
+		for x in range(sheet.width):
+			p = px[x, y]
+			if not p[3]:
+				continue
+			key = (p[:3], material(p[:3], y, tops[(x // FRAME, y // FRAME)]))
+			if key[1] == "ink":
+				key = (INK, "ink")
+			counts[key] = counts.get(key, 0) + 1
+			where[(x, y)] = key
+	merged = {k: k for k in counts}
+	live = dict(counts)
+	while len(live) > MAX_SLOTS:
+		best = None
+		keys = list(live)
+		for i, a in enumerate(keys):
+			for b in keys[i + 1:]:
+				if a[1] != b[1]:
+					continue
+				d = sum((p - q) ** 2 for p, q in zip(a[0], b[0]))
+				if best is None or d < best[0]:
+					best = (d, a, b)
+		_, a, b = best
+		keep, drop = (a, b) if live[a] >= live[b] else (b, a)
+		live[keep] += live.pop(drop)
+		for k, v in merged.items():
+			if v == drop:
+				merged[k] = keep
+	slots = sorted(live, key=lambda k: (k[1], sum(k[0])))
+	index = {k: i + 1 for i, k in enumerate(slots)}
+	out = Image.new("RGBA", sheet.size)
+	opx = out.load()
+	for (x, y), key in where.items():
+		opx[x, y] = (index[merged[key]] * 4, 0, 0, 255)
+	refs = {}
+	for mat in sorted({k[1] for k in slots if k[1] not in ("", "ink")}):
+		members = [(k, n) for k, n in live.items() if k[1] == mat]
+		total = sum(n for _, n in members)
+		if mat in REF_IS_COMMONEST:
+			rgb = max(members, key=lambda m: m[1])[0][0]
+		else:
+			rgb = tuple(round(sum(k[0][i] * n for k, n in members) / total) for i in range(3))
+		refs[mat] = "#%02x%02x%02x" % rgb
+	info = {"slots": [["#%02x%02x%02x" % k[0], k[1]] for k in slots], "refs": refs}
+	return out, info
+
+
+def save_json(obj, path):
+	with open(path, "w") as f:
+		json.dump(obj, f, indent=1)
+		f.write("\n")
+
+
+def main():
+	hero_rows = [[load("hero", anim)[i] for i in frames] for anim, frames in HERO["rows"]]
+	hero = build_sheet(hero_rows, HERO["anchor"], HERO["cols"])
+	indexed, info = index_hero(hero)
+	out = os.path.join(ROOT, "assets", "sprites", "hero")
+	indexed.save(os.path.join(out, "hero.png"))
+	save_json(info, os.path.join(out, "hero_palette.json"))
+	sheets = [hero]
+	for name, e in ENEMIES.items():
+		frames = [load(name, e["anim"])[i] for i in e["frames"]]
+		sheet = build_sheet([frames], e["anchor"], len(frames))
+		sheet.save(os.path.join(ROOT, "assets", "sprites", "enemies", e["sheet"] + ".png"))
+		sheets.append(sheet)
+	if "--preview" in sys.argv:
+		path = sys.argv[sys.argv.index("--preview") + 1]
+		w = max(s.width for s in sheets)
+		prev = Image.new("RGBA", (w, sum(s.height for s in sheets)), (42, 37, 48, 255))
+		y = 0
+		for s in sheets:
+			prev.alpha_composite(s, (0, y))
+			y += s.height
+		prev.resize((prev.width * 3, prev.height * 3), Image.NEAREST).save(path)
+	print("hero: %d palette slots" % len(info["slots"]))
+
+
+if __name__ == "__main__":
+	main()

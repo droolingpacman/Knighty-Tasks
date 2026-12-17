@@ -1,0 +1,55 @@
+{
+ "_doc": "Character specs for pixellab.py. Changing a description or animation and deleting that character's folder in tools/art/pixellab/ regenerates it (costs PixelLab generations).",
+ "hero": {
+  "description": "tiny chibi swordsman, very big head, short stubby body, spiky dark navy hair, steel-blue eyes, long black coat with crimson lining, long crimson scarf, steel shoulder pauldron, brown leather belt, holding a glowing cyan longsword, gritty dark fantasy",
+  "size": 40,
+  "facing": "east",
+  "anims": {
+   "idle": [
+    "standing ready, breathing, glowing sword held forward",
+    4
+   ],
+   "run": [
+    "running forward holding the glowing sword, coat and scarf flowing",
+    8
+   ],
+   "attack": [
+    "swinging the glowing sword in a fast, wide overhead slash forward",
+    8
+   ]
+  },
+  "sword": {
+   "pad": 8,
+   "hand": [
+    25,
+    28
+   ],
+   "tip": [
+    40,
+    12
+   ]
+  }
+ },
+ "ghoul": {
+  "description": "tiny chibi hunched undead ghoul, big head, grey-green rotting skin, glowing red eyes, jagged teeth, torn brown rags, holding a rusty cleaver, gritty dark fantasy",
+  "size": 40,
+  "facing": "west",
+  "anims": {
+   "walk": [
+    "shambling walk forward, dragging the cleaver",
+    4
+   ]
+  }
+ },
+ "wraith": {
+  "description": "tiny chibi hooded wraith, big hood, tattered dark purple cloak, glowing cyan eyes inside a black hood, bony hands holding a tall scythe with a curved steel blade, floating, gritty dark fantasy",
+  "size": 40,
+  "facing": "west",
+  "anims": {
+   "walk": [
+    "floating forward and bobbing, cloak trailing, scythe held up",
+    4
+   ]
+  }
+ }
+}
