@@ -11,7 +11,8 @@ Stages should play like the genre: you choose where to fight and when to take on
   kill progress. It's a button that opens the region map.
 - **Challenge boss button**: appears once the stage's kills are done. Winning moves you to the next stage
   (and unlocks it the first time); losing keeps you farming the same stage at no cost. The existing auto-boss
-  setting stays, so idle play still pushes, and defaults on for new players.
+  setting stays but defaults **off** (today it defaults on): the player chooses when to push. Existing saves
+  keep their setting.
 - **Region map**: one banner per land, each a cropped strip of that land's background in its tint, with its
   name and stage range. Locked lands are dimmed with the stage that opens them. Tapping an unlocked land opens
   its stages (cleared ✔, current, deepest). Any cleared stage and the next one can be picked freely; moving
@@ -19,7 +20,8 @@ Stages should play like the genre: you choose where to fight and when to take on
 - **Areas and zones**: each land gets a few named areas, and each stage a Roman-numeral zone ("Rotwood Hollow
   III"), shown on the stage bar and in the map. Names only, from `Biomes.LIST`.
 - **Done when** screenshots show the stage bar, the boss button and the map (unlocked and locked lands),
-  moving between stages is saved and tested, the year sim still paces to ~1 year with auto-boss on, and
+  moving between stages is saved and tested, the year sim (which taps Challenge boss whenever
+  the stage is done) still paces to ~1 year, and
   DESIGN's battle loop section describes it.
 
 ### 2. Enemies and bosses per land
@@ -83,9 +85,10 @@ The genre has three progression tracks (level, stage, rank); the game has the la
 - **Done when** both are in with tests and the year sim still paces to ~1 year.
 
 ### 8. Stage road: waves, boss ramp and a breather
-- **Wave sizes per stage**: from 1 enemy on the first stage up to about 12, holding for a few stages then
-  changing, and varying rather than only growing late on. Area skills (Cleave, Ember Wave) pay off on big
-  waves, single-target skills (Rend, Void Rend) on small ones.
+- **Wave sizes per stage**: from 1 enemy on the first stage up to 18 (first reached around the end of the
+  first month), holding for a few stages then changing, and varying rather than only growing late on. Big
+  waves come in packs that fit the battle pane. Area skills (Cleave, Ember Wave) pay off on big waves,
+  single-target skills (Rend, Void Rend) on small ones.
 - **Boss HP multiple that ramps**: about 6× early, rising through the mid game to something like 50–100× by
   late chapters, so late bosses test burst damage rather than staying power.
 - **A breather in the curve**: a flatter stretch of enemy growth in the middle of the year, so progress there
