@@ -225,6 +225,10 @@ A short end-of-day reflection, once per day, from 5 PM until midnight.
   "swing, then hit".
 
 ## Recently done
+- Characters drawn by PixelLab: a chibi hero (idle, run, a slash attack with a big arc), ghoul and wraith,
+  made by `tools/art/pixellab.py` from text and turned into sheets by `characters.py`. The hero still
+  recolors with the Look options and gear grades (by material). Chosen over rendering free 3D models in
+  Blender after a side-by-side test.
 - Stage bar, Challenge Boss button (auto-boss now off by default), region map with a banner per land and
   free travel between reached stages, named areas and zones.
 - Fixed good updates being rolled back: a start only counted as working after 10 seconds of play, so a quick

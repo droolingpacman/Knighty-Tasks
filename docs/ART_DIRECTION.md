@@ -41,7 +41,8 @@ Grim · weathered · lonely · determined · cold neon against rust and ash · a
 | Background layers | 360 px tall, tileable horizontally | 3–4 parallax layers: sky, far ruins, near ruins, ground |
 | UI icons | 32×32 | Resources (Hearts, Gold, Scrolls, Crystals, Stars), task categories |
 
-- PNG with transparent background, **no anti-aliasing / no blur**, limited palette (≈16–32 colors).
+- PNG with transparent background, **no anti-aliasing / no blur**, limited palette (≈16–32 colors for code-drawn
+  art; up to 63 for a PixelLab character, the most the hero's palette texture holds).
 - Sprite sheets laid out as a single horizontal row per animation.
 - Godot is already set to "nearest" filtering, so pixels stay sharp when scaled up.
 
