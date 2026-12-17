@@ -28,7 +28,7 @@ func _ready() -> void:
 		var b := UITheme.button(GearDB.SLOT_NAMES[slot], 20)
 		b.toggle_mode = true
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.custom_minimum_size = Vector2(0, 58)
+		b.custom_minimum_size = Vector2(0, 64)
 		b.expand_icon = false
 		b.add_theme_constant_override("icon_max_width", 40)
 		b.pressed.connect(_select_slot.bind(slot))
@@ -50,8 +50,9 @@ func _ready() -> void:
 	grid.add_theme_constant_override("v_separation", 10)
 	center.add_child(grid)
 	for grade in Balance.GRADES.size():
-		var gl := UITheme.label(Balance.GRADES[grade], 16, Color(Balance.GRADE_COLORS[grade]))
-		gl.custom_minimum_size = Vector2(104, 0)
+		var gl := UITheme.outlined_label(Balance.GRADES[grade], 20, Color(Balance.GRADE_COLORS[grade]))
+		gl.add_theme_constant_override("outline_size", 6)
+		gl.custom_minimum_size = Vector2(124, 0)
 		gl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		grid.add_child(gl)
 		for tier in Balance.TIERS_PER_GRADE:
@@ -65,7 +66,7 @@ func _ready() -> void:
 	add_child(footer)
 	var merge_all := UITheme.button("Merge All", 22)
 	merge_all.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	merge_all.custom_minimum_size = Vector2(0, 56)
+	merge_all.custom_minimum_size = Vector2(0, 64)
 	merge_all.pressed.connect(_merge_all)
 	footer.add_child(merge_all)
 	var best := UITheme.accent(UITheme.button("Equip Best", 22))
@@ -88,9 +89,12 @@ func _follow_equipped() -> void:
 func _build_detail() -> Control:
 	var panel := PanelContainer.new()
 	panel.add_theme_stylebox_override("panel", UITheme.box(UITheme.PANEL_LIGHT, UITheme.BORDER, 1, 6, 10))
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 8)
+	panel.add_child(column)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
-	panel.add_child(row)
+	column.add_child(row)
 	_d_icon = TextureRect.new()
 	_d_icon.custom_minimum_size = Vector2(96, 96)
 	_d_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -101,12 +105,14 @@ func _build_detail() -> Control:
 	text.add_theme_constant_override("separation", 2)
 	row.add_child(text)
 	_d_name = UITheme.label("", 24)
-	_d_info = UITheme.label("", 19, UITheme.DIM)
+	_d_info = UITheme.label("", 22, UITheme.DIM)
 	text.add_child(_d_name)
 	text.add_child(_d_info)
-	var buttons := VBoxContainer.new()
-	buttons.add_theme_constant_override("separation", 4)
-	row.add_child(buttons)
+	# The four actions in one row under the text, so the card stays short and the
+	# collection below keeps room on short screens.
+	var buttons := HBoxContainer.new()
+	buttons.add_theme_constant_override("separation", 6)
+	column.add_child(buttons)
 	_equip = _detail_button("Equip", _do_equip)
 	_enhance = _detail_button("Enhance", _do_enhance)
 	_merge = _detail_button("Merge 5→1", _do_merge)
@@ -117,8 +123,9 @@ func _build_detail() -> Control:
 
 
 func _detail_button(text: String, action: Callable) -> Button:
-	var b := UITheme.button(text, 19)
-	b.custom_minimum_size = Vector2(172, 36)
+	var b := UITheme.button(text, 22)
+	b.custom_minimum_size = Vector2(0, 64)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.pressed.connect(action)
 	return b
 

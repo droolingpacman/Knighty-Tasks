@@ -171,3 +171,50 @@ func test_settings_dialog_changes_reminders() -> void:
 	hour.item_selected.emit(hour.selected)
 	assert_eq(s.settings["remind_hour"], 22)
 	_teardown()
+
+
+func test_nav_bar_switches_pages() -> void:
+	_setup()
+	var host := _panel("res://scripts/ui/sub_tabs.gd")
+	var tabs := TabContainer.new()
+	host.add_child(tabs)
+	for page in ["Today", "Hero", "Gear"]:
+		var c := Control.new()
+		c.name = page
+		tabs.add_child(c)
+	var nav = load("res://scripts/ui/nav_bar.gd").new()
+	host.add_child(nav)
+	nav.setup(tabs, ["today", "hero", "gear"])
+	assert_false(tabs.tabs_visible, "the TabContainer's own small tabs are hidden")
+	var gear: Array = _buttons(nav, "Gear")
+	assert_eq(gear.size(), 1)
+	assert_true(gear[0].icon != null, "each tab has an icon")
+	assert_true(nav.custom_minimum_size.y >= 84, "tabs are at least 48dp tall")
+	gear[0].pressed.emit()
+	assert_eq(tabs.current_tab, 2)
+	assert_true(gear[0].button_pressed)
+	assert_false(_buttons(nav, "Today")[0].button_pressed)
+	tabs.current_tab = 1 # switching from code lights the right tab too
+	assert_true(_buttons(nav, "Hero")[0].button_pressed)
+	_teardown()
+
+
+func test_top_bar_opens_the_journal() -> void:
+	_setup()
+	var bar := _panel("res://scripts/ui/top_bar.gd")
+	var journal: Button = bar.find_child("Journal", true, false)
+	assert_true(journal != null, "the Journal button sits in the top bar")
+	journal.pressed.emit()
+	var dialogs := bar.find_children("*", "JournalDialog", true, false)
+	assert_eq(dialogs.size(), 1)
+	assert_eq(dialogs[0].find_children("*", "JournalPanel", true, false).size(), 1)
+	_teardown()
+
+
+func test_text_never_goes_below_the_minimum_size() -> void:
+	var l := UITheme.label("tiny", 12)
+	var b := UITheme.button("tiny", 14)
+	assert_eq(l.get_theme_font_size("font_size"), UITheme.MIN_FONT)
+	assert_eq(b.get_theme_font_size("font_size"), UITheme.MIN_FONT)
+	l.free()
+	b.free()

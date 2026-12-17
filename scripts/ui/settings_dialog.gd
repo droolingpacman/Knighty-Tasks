@@ -53,7 +53,7 @@ func _setup() -> void:
 		_hour.add_item(_hour_text(h))
 	_hour.selected = maxi(Reminders.HOURS.find(int(s.get("remind_hour", 20))), 0)
 	_hour.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_hour.custom_minimum_size = Vector2(0, 52)
+	_hour.custom_minimum_size = Vector2(0, 64)
 	_hour.item_selected.connect(func(i): _store("remind_hour", Reminders.HOURS[i]))
 	hour_row.add_child(_hour)
 	box.add_child(hour_row)
@@ -97,7 +97,7 @@ func _add_updates(box: VBoxContainer) -> void:
 		_channel.add_item(Updates.CHANNEL_NAMES[c])
 	_channel.selected = maxi(Updates.CHANNELS.find(s.get("update_channel", "stable")), 0)
 	_channel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_channel.custom_minimum_size = Vector2(0, 52)
+	_channel.custom_minimum_size = Vector2(0, 64)
 	_channel.item_selected.connect(func(i):
 		_store("update_channel", Updates.CHANNELS[i])
 		_set_plan({}))
@@ -192,7 +192,7 @@ func _slider(text: String, key: String) -> Control:
 	slider.value = float(Game.state.settings.get(key, 70))
 	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	slider.custom_minimum_size = Vector2(0, 40)
+	slider.custom_minimum_size = Vector2(0, 56)
 	var value := UITheme.label("", 20, UITheme.DIM)
 	value.custom_minimum_size = Vector2(70, 0)
 	value.text = _vol_text(slider.value)

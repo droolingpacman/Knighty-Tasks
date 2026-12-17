@@ -53,13 +53,13 @@ func _ready() -> void:
 	_input = LineEdit.new()
 	_input.placeholder_text = "Did something else? Type it…"
 	_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_input.custom_minimum_size = Vector2(0, 58)
-	_input.add_theme_font_size_override("font_size", 22)
+	_input.custom_minimum_size = Vector2(0, 64)
+	_input.add_theme_font_size_override("font_size", 24)
 	_input.text_changed.connect(_on_typing)
 	_input.text_submitted.connect(_on_submit)
 	add_row.add_child(_input)
 	var add := UITheme.accent(UITheme.button("Log it", 22))
-	add.custom_minimum_size = Vector2(110, 58)
+	add.custom_minimum_size = Vector2(120, 64)
 	add.pressed.connect(func(): _on_submit(_input.text))
 	add_row.add_child(add)
 	_matches = HBoxContainer.new()
@@ -81,7 +81,7 @@ func _ready() -> void:
 	add_child(footer)
 	_show_all = UITheme.button("", 20)
 	_show_all.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_show_all.custom_minimum_size = Vector2(0, 50)
+	_show_all.custom_minimum_size = Vector2(0, 64)
 	_show_all.pressed.connect(func(): _all = not _all; refresh())
 	footer.add_child(_show_all)
 	var new_task := UITheme.button("+ New task", 20)
@@ -159,7 +159,7 @@ func _task_row(id: String) -> Control:
 	var info: Array = Journal.CATEGORIES[t["category"]]
 
 	var row := Button.new()
-	row.custom_minimum_size = Vector2(0, 66)
+	row.custom_minimum_size = Vector2(0, 82)
 	row.focus_mode = Control.FOCUS_NONE
 	var bg := UITheme.PANEL_LIGHT.darkened(0.25) if done else UITheme.PANEL_LIGHT
 	row.add_theme_stylebox_override("normal", UITheme.box(bg, UITheme.GOOD.darkened(0.4) if done else UITheme.BORDER, 1, 6))
@@ -176,7 +176,7 @@ func _task_row(id: String) -> Control:
 	row.add_child(h)
 
 	var check := UITheme.label("✓" if done else "", 34, UITheme.GOOD)
-	check.custom_minimum_size = Vector2(44, 44)
+	check.custom_minimum_size = Vector2(50, 50)
 	check.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	check.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	var check_box := PanelContainer.new()
@@ -216,7 +216,7 @@ func _task_row(id: String) -> Control:
 	h.add_child(icon)
 
 	var edit := UITheme.button("✎", 22)
-	edit.custom_minimum_size = Vector2(52, 52)
+	edit.custom_minimum_size = Vector2(68, 68)
 	edit.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	edit.mouse_filter = Control.MOUSE_FILTER_STOP
 	edit.pressed.connect(func(): TaskEditor.open(self, id))
@@ -230,7 +230,7 @@ func _on_typing(text: String) -> void:
 	for id in Game.journal.search(text).slice(0, 3):
 		var b := UITheme.button(Game.journal.task_name(id), 18)
 		b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		b.custom_minimum_size = Vector2(0, 46)
+		b.custom_minimum_size = Vector2(0, 60)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.pressed.connect(func(): _log_and_clear(id))
 		_matches.add_child(b)

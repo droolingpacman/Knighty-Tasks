@@ -60,15 +60,15 @@ func _ready() -> void:
 	dbuttons.add_theme_constant_override("separation", 6)
 	drow.add_child(dbuttons)
 	_equip = UITheme.button("Equip", 21)
-	_equip.custom_minimum_size = Vector2(150, 50)
+	_equip.custom_minimum_size = Vector2(150, 60)
 	_equip.pressed.connect(_on_equip)
 	dbuttons.add_child(_equip)
 	_level_up = UITheme.button("Level up", 21)
-	_level_up.custom_minimum_size = Vector2(150, 50)
+	_level_up.custom_minimum_size = Vector2(150, 60)
 	_level_up.pressed.connect(_on_level_up)
 	dbuttons.add_child(_level_up)
 	_fuse = UITheme.button("Fuse", 19)
-	_fuse.custom_minimum_size = Vector2(150, 50)
+	_fuse.custom_minimum_size = Vector2(150, 60)
 	_fuse.pressed.connect(_on_fuse)
 	dbuttons.add_child(_fuse)
 
@@ -77,17 +77,17 @@ func _ready() -> void:
 	add_child(actions)
 	var level_all := UITheme.button("Level all", 21)
 	level_all.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	level_all.custom_minimum_size = Vector2(0, 50)
+	level_all.custom_minimum_size = Vector2(0, 64)
 	level_all.pressed.connect(_on_level_all)
 	actions.add_child(level_all)
 	var best := UITheme.button("Equip best", 21)
 	best.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	best.custom_minimum_size = Vector2(0, 50)
+	best.custom_minimum_size = Vector2(0, 64)
 	best.pressed.connect(_on_equip_best)
 	actions.add_child(best)
 	_fuse_all = UITheme.button("Fuse spares", 21)
 	_fuse_all.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_fuse_all.custom_minimum_size = Vector2(0, 50)
+	_fuse_all.custom_minimum_size = Vector2(0, 64)
 	_fuse_all.pressed.connect(_on_fuse_all)
 	actions.add_child(_fuse_all)
 
@@ -273,12 +273,20 @@ func refresh() -> void:
 		var b: Button = t["button"]
 		var id: String = s.skill_slots[i]
 		if i >= open:
+			# Locked: the lock and the rank that opens it, filling the tile.
 			t["icon"].texture = null
-			t["label"].text = "🔒 " + Promotion.name_of(Promotion.SLOT_RANKS[i])
-			t["label"].add_theme_font_size_override("font_size", 13)
+			t["label"].text = "🔒\n" + Promotion.name_of(Promotion.SLOT_RANKS[i])
+			t["label"].autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			t["label"].position = Vector2(2, 4)
+			t["label"].add_theme_constant_override("line_spacing", -6)
+			t["label"].size = Vector2(TILE - 4, TILE - 12)
+			t["label"].add_theme_font_size_override("font_size", 20)
 			b.add_theme_stylebox_override("normal", UITheme.box(Color("101216"), UITheme.BORDER, 1, 6, 0))
 			continue
-		t["label"].add_theme_font_size_override("font_size", 16)
+		t["label"].autowrap_mode = TextServer.AUTOWRAP_OFF
+		t["label"].position = Vector2(0, 68)
+		t["label"].size = Vector2(TILE, 28)
+		t["label"].add_theme_font_size_override("font_size", UITheme.MIN_FONT)
 		var border := UITheme.CYAN if _choosing_slot else (SkillDB.grade_color(id) if id != "" else UITheme.BORDER)
 		b.add_theme_stylebox_override("normal", UITheme.box(UITheme.PANEL_LIGHT, border, 2, 6, 0))
 		t["icon"].texture = _icon_of(id) if id != "" else null

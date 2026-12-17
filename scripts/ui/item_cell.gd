@@ -31,14 +31,16 @@ func _init() -> void:
 	_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_label_style(_stars, 13, UITheme.GOLD)
-	_stars.position = Vector2(6, 2)
-	_label_style(_level, 16, UITheme.TEXT)
-	_level.position = Vector2(6, 84)
-	_label_style(_count, 16, UITheme.DIM)
-	_count.position = Vector2(64, 84)
-	_label_style(_badge, 16, UITheme.CYAN)
-	_badge.position = Vector2(84, 2)
+	_label_style(_stars, 18, UITheme.GOLD)
+	_stars.position = Vector2(5, 0)
+	_label_style(_level, 20, UITheme.TEXT)
+	_level.position = Vector2(5, 80)
+	_label_style(_count, 20, UITheme.DIM)
+	_count.position = Vector2(5, 80)
+	_count.size = Vector2(SIZE.x - 10, 28)
+	_count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_label_style(_badge, 22, UITheme.CYAN)
+	_badge.position = Vector2(SIZE.x - 22, 0)
 
 
 func _label_style(l: Label, font_size: int, color: Color) -> void:

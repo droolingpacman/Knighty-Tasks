@@ -16,9 +16,9 @@ func _init() -> void:
 
 
 func add_page(title: String, page: Control) -> void:
-	var b := UITheme.button(title, 22)
+	var b := UITheme.button(title, 24)
 	b.toggle_mode = true
-	b.custom_minimum_size = Vector2(0, 50)
+	b.custom_minimum_size = Vector2(0, 64)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var index := _pages.size()
 	b.pressed.connect(show_page.bind(index))

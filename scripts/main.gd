@@ -1,8 +1,8 @@
 extends Control
-## Root of the app: currency bar, the battle on top, menu tabs on the bottom.
+## Root of the app: currency bar, the battle on top, the menu pages below it and the tab bar at the bottom.
 ## (The usual layout for portrait idle games.)
 
-const BATTLE_HEIGHT := 520.0
+const BATTLE_HEIGHT := 460.0
 
 
 func _ready() -> void:
@@ -28,12 +28,8 @@ func _ready() -> void:
 	var tabs := TabContainer.new()
 	tabs.name = "Tabs"
 	tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	tabs.tabs_position = TabContainer.POSITION_BOTTOM
-	tabs.tab_alignment = TabBar.ALIGNMENT_CENTER
 	layout.add_child(tabs)
-	tabs.add_theme_font_size_override("font_size", 26)
 	tabs.add_child(_padded("Today", TodayPanel.new()))
-	tabs.add_child(_padded("Journal", JournalPanel.new()))
 	var hero := SubTabs.new()
 	hero.add_page("Growth", GrowthPanel.new())
 	hero.add_page("Promotion", PromotionPanel.new())
@@ -46,17 +42,29 @@ func _ready() -> void:
 	tabs.add_child(_padded("Skills", skills))
 	tabs.add_child(_padded("Summon", SummonPanel.new()))
 
+	var nav := NavBar.new()
+	nav.name = "Nav"
+	layout.add_child(nav)
+	nav.setup(tabs, ["today", "hero", "gear", "skills", "summon"])
+
 	Game.offline_reward.connect(_show_offline_reward)
 
 
-## Wraps a tab's content in a margin so it doesn't touch the screen edges.
+## Wraps a tab's content in a margin so it doesn't touch the screen edges, and in a
+## scroll so a page taller than a short screen scrolls instead of pushing the tab bar
+## off the bottom. Pages that fit fill the space and keep their own inner lists.
 func _padded(tab_name: String, content: Control) -> Control:
+	var scroll := ScrollContainer.new()
+	scroll.name = tab_name
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
 	var m := MarginContainer.new()
-	m.name = tab_name
+	m.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	m.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	for side in ["left", "right", "top", "bottom"]:
 		m.add_theme_constant_override("margin_" + side, 12)
 	m.add_child(content)
-	return m
+	scroll.add_child(m)
+	return scroll
 
 
 func _show_offline_reward(gold: float, seconds: float) -> void:
