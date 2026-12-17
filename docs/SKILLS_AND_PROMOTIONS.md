@@ -64,7 +64,7 @@ Scrolls are shared with skill summons, so the player chooses how to split them.
 ## 3. Promotions (Hero › Promotion)
 
 Reach a rank's stage, then tap **Begin Trial** (on the Promotion page or over the battle). A rival knight
-appears (a hooded, mirrored knight whose gear improves with your rank) and you have **45 seconds** to beat
+appears (a mirrored knight in a blood-red coat whose gear improves with your rank) and you have **45 seconds** to beat
 it. The rival has 12× the HP and 2.5× the damage of a normal enemy at that stage. Losing costs nothing;
 try again when you're stronger. The Promotion page shows a forecast ("Looks winnable", "Close fight",
 "Not yet") from your current damage and toughness.

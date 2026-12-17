@@ -170,7 +170,8 @@ grade, and the shoulder plate's color follows armor grade.
 
 ### Outfits (earned by logging, never bought)
 Headgear and capes unlocked by your **best logging streak** (days in a row with at least one task logged)
-or by **tasks logged overall**. Pick one on Hero › Look; the knight wears it in battle too. A banner
+or by **tasks logged overall**. Pick one on Hero › Look (it doesn't show on the knight yet; see the
+roadmap). A banner
 announces each new one, and the Look page shows progress toward the next.
 
 | Outfit | Earned by | Look |
@@ -194,6 +195,6 @@ Streaks count your **best ever** run, so a missed day never takes an outfit away
 |---|---|
 | Growth stats, summon, merge, enhance, equip, owned effects | Companions / pets |
 | Combat, stages, bosses, offline gold | More outfits (seasonal, milestone) |
-| Layered, recolorable hero + 9 weapon looks, 8 outfits | |
+| Hero recolorable by material, a blade glow per weapon grade, 8 outfits earned (not drawn yet) | |
 | Appearance editor, Training upgrades | |
 | Skills, Techniques, Promotions ([details](SKILLS_AND_PROMOTIONS.md)) | |
