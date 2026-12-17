@@ -8,10 +8,11 @@ thoughts go under **Ideas**, problems under **Bugs**. The design behind each sys
 ### 1. Character art: finish the move to PixelLab
 The hero, ghoul and wraith now come from PixelLab ([How the art is made](ART_DIRECTION.md#how-the-art-is-made)).
 It beat rendering free 3D models (KayKit, through Blender), which looked like small 3D and had no ghoul or
-wraith. The account is on the free trial: 12 of 40 generations are left, so decide on a plan before
-spending them on a larger batch.
-- **Hair styles and outfits show nothing yet.** The Look tab still offers 4 hair styles and the 8 earned
-  outfits (headgear and the Crimson Mantle cape), but the hero is a single drawing. Ways to bring them back:
+wraith. The account is on the free trial: the last 12 of 40 generations are kept for fixes, so new
+characters wait for a paid plan.
+- **Hair styles and outfits show nothing yet.** The hero stays the base drawing for now; the Look tab keeps
+  its 4 hair styles and the 8 earned outfits (headgear and the Crimson Mantle cape) as placeholders, and
+  outfits still unlock. Ways to bring them back later:
   draw each as a PixelLab variant of the hero with its own animations (about 4 generations each, so 11
   variants need a paid plan); turn outfits into color schemes and drop hair styles; or draw headgear on top
   in code, placed on the head in each frame. `hero.py` still draws the old outfit layers, and
