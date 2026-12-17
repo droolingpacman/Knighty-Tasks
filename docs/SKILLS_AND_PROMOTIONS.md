@@ -45,7 +45,7 @@ ticking while the knight walks. *Second Wind* waits until HP is under 60%. Recas
 
 **Slots:** 1 to start, then more with promotions (Squire, Sergeant, Knight-Errant, Templar, Warlord: 6 max).
 
-**In battle:** the skill's name floats up in its grade color and an effect plays: a slash arc on the
+**In battle:** the knight swings, the skill's name floats up in its grade color and an effect plays: a slash arc on the
 target, a burst ring, or a rising aura under the knight while a buff lasts. Skill damage numbers are cyan.
 
 ## 2. Techniques (Skills › Techniques)
@@ -117,20 +117,20 @@ reached, over 3 seeds:
 
 | Rank | Day | Rank | Day |
 |---|---|---|---|
-| Squire, Man-at-Arms | 1 | Paladin | 66–91 |
-| Sergeant | 2–3 | Champion | 89–105 |
-| Knight | 6–8 | Warlord | 102–129 |
-| Knight-Errant | 13–21 | Lord Commander | 115–155 |
-| Banneret | 26–30 | Ashen Knight | 179–215 |
-| Templar | 33–42 | Grave Knight | 216–260 |
-| Warden | 55–74 | Abyssal Knight | 293–314 |
-| | | Voidbound | 354–364 (2 of 3 seeds) |
+| Squire, Man-at-Arms | 1 | Paladin | 78–84 |
+| Sergeant | 2–3 | Champion | 93–125 |
+| Knight | 6–10 | Warlord | 108–137 |
+| Knight-Errant | 16–17 | Lord Commander | 130–165 |
+| Banneret | 28–30 | Ashen Knight | 190–240 |
+| Templar | 36–43 | Grave Knight | 215–263 |
+| Warden | 52–62 | Abyssal Knight | 304–316 |
+| | | Voidbound | 344–355 |
 
-The weapon reaches a new gear grade along the way too: Moonsteel ~day 11–17, Ashen ~26–29, Abyssal ~74–89,
-Hallowed ~165, Eclipsed ~285 (one seed pulled it on day 166), Primordial ~347–354 (see
-[GEAR_AND_CUSTOMIZATION.md](GEAR_AND_CUSTOMIZATION.md)).
+The weapon reaches a new gear grade along the way too: Moonsteel ~day 14–17, Ashen ~30–32, Abyssal ~85–88,
+Hallowed ~164–172 (one seed pulled it on day 87 and skipped Abyssal), Eclipsed ~278–285, Primordial
+~344–354 (see [GEAR_AND_CUSTOMIZATION.md](GEAR_AND_CUSTOMIZATION.md)).
 
-Legend (and, on some seeds, Voidbound) is past the first year on purpose: a long tail for dedicated players.
+Legend is past the first year on purpose: a long tail for dedicated players.
 
 Run it yourself (takes ~30 s):
 ```
