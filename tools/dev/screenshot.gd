@@ -14,6 +14,7 @@ extends SceneTree
 ##   settings      open the Settings dialog (settings_end: scrolled to the bottom)
 ##   journal       open the Journal dialog
 ##   expanded      the menu takes the battle's space
+##   skill=ID      open a skill's pop-up (Skills tab)
 ##   editor        open the task editor
 ##   trial         start a promotion trial
 ##   stage=N       jump to stage index N (picks the biome)
@@ -101,6 +102,8 @@ func _process(_d) -> bool:
 		if frames == 3 and a.begins_with("outfit="):
 			root.get_node("Game").state.appearance["outfit"] = a.substr(7)
 			root.get_node("Game").look_changed.emit()
+		if frames == 6 and a.begins_with("skill="):
+			root.find_children("*", "SkillsPanel", true, false)[0]._select(a.substr(6))
 	if frames == 5 and OS.get_cmdline_user_args().has("trial"):
 		root.get_node("Game").combat.request_trial()
 	if frames == 4 and OS.get_cmdline_user_args().has("editor"):

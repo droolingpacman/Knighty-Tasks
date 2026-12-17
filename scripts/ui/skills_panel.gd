@@ -1,11 +1,12 @@
 class_name SkillsPanel
 extends VBoxContainer
-## Skills › Skills: the equipped slots, details of the selected skill and the
-## whole collection. Skills auto-cast in battle from the equipped slots.
+## Skills › Skills: the equipped slots and the whole collection. Skills
+## auto-cast in battle from the equipped slots.
 ##
-## Tap a skill to select it. "Equip" puts it in a free slot, or asks you to
-## tap the slot to replace when all are full. Spare copies of a maxed skill
-## fuse into a random skill one grade up.
+## Tap a skill (in the collection or a slot) to open its details in a pop-up.
+## "Equip" puts it in a free slot, or closes the pop-up and asks you to tap the
+## slot to replace when all are full. Spare copies of a maxed skill fuse into a
+## random skill one grade up.
 
 const TILE := 100
 
@@ -13,9 +14,16 @@ var _selected := ""
 var _choosing_slot := false
 var _slot_tiles: Array[Dictionary] = []
 var _grid_tiles := {} ## id -> CollectionTile
+var _dialog: AcceptDialog
 var _detail_icon: TextureRect
 var _detail_name: Label
+var _detail_grade: Label
 var _detail_text: Label
+var _detail_stats: Label
+var _copies_bar: ProgressBar
+var _copies_label: Label
+var _detail_next: Label
+var _detail_news: Label
 var _equip: Button
 var _level_up: Button
 var _fuse: Button
@@ -34,43 +42,10 @@ func _ready() -> void:
 	for i in Promotion.SLOT_RANKS.size():
 		slots.add_child(_slot_tile(i))
 
-	_hint = UITheme.label("", 18, UITheme.DIM)
+	_hint = UITheme.label("", 22, UITheme.DIM)
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(_hint)
-
-	var detail := PanelContainer.new()
-	detail.add_theme_stylebox_override("panel", UITheme.box(UITheme.PANEL_LIGHT, UITheme.BORDER, 1, 6, 8))
-	add_child(detail)
-	var drow := HBoxContainer.new()
-	drow.add_theme_constant_override("separation", 10)
-	detail.add_child(drow)
-	_detail_icon = _icon_rect(72)
-	drow.add_child(_detail_icon)
-	var dtext := VBoxContainer.new()
-	dtext.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	dtext.add_theme_constant_override("separation", 0)
-	drow.add_child(dtext)
-	_detail_name = UITheme.label("", 24)
-	dtext.add_child(_detail_name)
-	_detail_text = UITheme.label("", 18, UITheme.DIM)
-	_detail_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	dtext.add_child(_detail_text)
-	var dbuttons := VBoxContainer.new()
-	dbuttons.add_theme_constant_override("separation", 6)
-	drow.add_child(dbuttons)
-	_equip = UITheme.button("Equip", 21)
-	_equip.custom_minimum_size = Vector2(150, 60)
-	_equip.pressed.connect(_on_equip)
-	dbuttons.add_child(_equip)
-	_level_up = UITheme.button("Level up", 21)
-	_level_up.custom_minimum_size = Vector2(150, 60)
-	UITheme.hold_repeat(_level_up, _on_level_up)
-	dbuttons.add_child(_level_up)
-	_fuse = UITheme.button("Fuse", 19)
-	_fuse.custom_minimum_size = Vector2(150, 60)
-	_fuse.pressed.connect(_on_fuse)
-	dbuttons.add_child(_fuse)
 
 	var actions := HBoxContainer.new()
 	actions.add_theme_constant_override("separation", 8)
@@ -106,8 +81,86 @@ func _ready() -> void:
 	for id in SkillDB.ids_by_grade():
 		grid.add_child(_grid_tile(id))
 
+	_build_dialog()
 	Game.changed.connect(refresh)
 	refresh()
+
+
+## The skill pop-up: icon and name, what it does, copies toward the next
+## level, and the Equip / Level up / Fuse buttons.
+func _build_dialog() -> void:
+	_dialog = AcceptDialog.new()
+	_dialog.ok_button_text = "Close"
+	_dialog.visibility_changed.connect(_on_dialog_visibility)
+	add_child(_dialog)
+	var box := UITheme.frame_dialog(_dialog)
+	box.add_theme_constant_override("separation", 12)
+	_dialog.get_ok_button().theme_type_variation = "" # Close is not the main action here.
+
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 14)
+	box.add_child(head)
+	var icon_frame := PanelContainer.new()
+	icon_frame.add_theme_stylebox_override("panel", UITheme.box(UITheme.PANEL_LIGHT, UITheme.BORDER, 3, 6, 6))
+	head.add_child(icon_frame)
+	_detail_icon = _icon_rect(96)
+	icon_frame.add_child(_detail_icon)
+	var names := VBoxContainer.new()
+	names.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	names.alignment = BoxContainer.ALIGNMENT_CENTER
+	names.add_theme_constant_override("separation", 2)
+	head.add_child(names)
+	_detail_name = UITheme.title("", 36)
+	names.add_child(_detail_name)
+	_detail_grade = UITheme.label("", 24, UITheme.DIM)
+	names.add_child(_detail_grade)
+	box.add_child(UITheme.divider())
+
+	_detail_text = UITheme.label("", 24)
+	_detail_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_detail_text.custom_minimum_size = Vector2(580, 0)
+	box.add_child(_detail_text)
+	_detail_stats = UITheme.label("", 22, UITheme.DIM)
+	_detail_stats.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_detail_stats.custom_minimum_size = Vector2(580, 0)
+	box.add_child(_detail_stats)
+
+	var copies := VBoxContainer.new()
+	copies.add_theme_constant_override("separation", 4)
+	box.add_child(copies)
+	_copies_label = UITheme.label("", 22)
+	copies.add_child(_copies_label)
+	_copies_bar = ProgressBar.new()
+	_copies_bar.custom_minimum_size = Vector2(0, 16)
+	_copies_bar.show_percentage = false
+	copies.add_child(_copies_bar)
+	_detail_next = UITheme.label("", 22, UITheme.GOOD)
+	_detail_next.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_detail_next.custom_minimum_size = Vector2(580, 0)
+	box.add_child(_detail_next)
+	_detail_news = UITheme.label("", 22, UITheme.GOLD)
+	_detail_news.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_detail_news.custom_minimum_size = Vector2(580, 0)
+	box.add_child(_detail_news)
+
+	var buttons := HBoxContainer.new()
+	buttons.add_theme_constant_override("separation", 10)
+	box.add_child(buttons)
+	_equip = UITheme.button("Equip", 24)
+	_equip.custom_minimum_size = Vector2(0, 72)
+	_equip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_equip.pressed.connect(_on_equip)
+	buttons.add_child(_equip)
+	_level_up = UITheme.accent(UITheme.button("Level up", 24))
+	_level_up.custom_minimum_size = Vector2(0, 72)
+	_level_up.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	UITheme.hold_repeat(_level_up, _on_level_up)
+	buttons.add_child(_level_up)
+	_fuse = UITheme.accent(UITheme.button("Fuse", 24))
+	_fuse.custom_minimum_size = Vector2(0, 72)
+	_fuse.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_fuse.pressed.connect(_on_fuse)
+	buttons.add_child(_fuse)
 
 
 static func _icon_rect(px: int) -> TextureRect:
@@ -150,11 +203,22 @@ func _grid_tile(id: String) -> Control:
 	return t
 
 
+## Opens the pop-up for a skill.
 func _select(id: String) -> void:
 	_selected = id
 	_choosing_slot = false
 	_news = ""
 	refresh()
+	if not _dialog.visible:
+		_dialog.reset_size() # Fit this skill's text, not the last one's.
+		_dialog.popup_centered(Vector2i(660, 0))
+
+
+func _on_dialog_visibility() -> void:
+	if not _dialog.visible and not _choosing_slot:
+		_selected = ""
+		_news = ""
+		refresh()
 
 
 func _on_slot(i: int) -> void:
@@ -164,6 +228,7 @@ func _on_slot(i: int) -> void:
 	if _choosing_slot and _selected != "":
 		SkillBook.equip(s, i, _selected)
 		_choosing_slot = false
+		_selected = ""
 		Game.stats_changed()
 		return
 	if s.skill_slots[i] != "":
@@ -175,14 +240,18 @@ func _on_equip() -> void:
 	var at := s.skill_slots.find(_selected)
 	if at >= 0 and at < Promotion.skill_slots(s.rank):
 		SkillBook.unequip(s, at)
+		_dialog.hide()
 		Game.stats_changed()
 		return
 	var free := s.skill_slots.find("")
 	if free >= 0 and free < Promotion.skill_slots(s.rank):
 		SkillBook.equip(s, free, _selected)
+		_dialog.hide()
 		Game.stats_changed()
 	else:
-		_choosing_slot = not _choosing_slot
+		# All slots full: close the pop-up so the slots can be tapped.
+		_choosing_slot = true
+		_dialog.hide()
 		refresh()
 
 
@@ -236,17 +305,19 @@ static func _result_text(results: Array) -> String:
 func _on_equip_best() -> void:
 	SkillBook.equip_best(Game.state)
 	_choosing_slot = false
+	_selected = ""
 	Game.stats_changed()
 
 
 func refresh() -> void:
-	if _detail_name == null:
+	if _dialog == null:
 		return
 	var s := Game.state
 	_fuse_all.disabled = not SkillBook.can_fuse_any(s)
-	if _selected == "" or not s.skills.has(_selected):
-		var first := SkillBook.active(s)
-		_selected = first[0] if not first.is_empty() else (s.skills.keys()[0] if not s.skills.is_empty() else "")
+	if _selected != "" and not s.skills.has(_selected):
+		_selected = ""
+		_choosing_slot = false
+		_dialog.hide()
 	var open := Promotion.skill_slots(s.rank)
 
 	for i in _slot_tiles.size():
@@ -305,50 +376,73 @@ func refresh() -> void:
 
 func _refresh_detail() -> void:
 	var s := Game.state
+	_refresh_hint()
 	if _selected == "":
-		_detail_icon.texture = null
-		_detail_name.text = "No skills yet"
-		_detail_text.text = "Summon skills with Scrolls on the Summon tab."
-		_equip.disabled = true
-		_level_up.disabled = true
-		_fuse.visible = false
-		_hint.text = ""
 		return
 	var info := SkillDB.info(_selected)
 	var sk: Dictionary = s.skills[_selected]
 	var lvl: int = sk["level"]
+	var color := SkillDB.grade_color(_selected)
 	_detail_icon.texture = _icon_of(_selected)
-	_detail_name.text = "%s  ·  %s  Lv %d" % [info["name"], Balance.GRADES[info["grade"]], lvl]
-	_detail_name.add_theme_color_override("font_color", SkillDB.grade_color(_selected).lightened(0.15))
-	var lines := [SkillDB.description(_selected, lvl)]
-	var cd: float = info["cooldown"] * (1.0 - Stats.compute(s)["cdr"])
-	lines.append("Cooldown %.1fs · Owned: +%s%% ATK" % [cd, _num(SkillDB.owned_atk_pct(_selected, lvl))])
-	if lvl < SkillDB.MAX_LEVEL:
-		lines.append("Copies %d/%d to level up · next: %s" % [sk["count"], SkillDB.level_cost(lvl),
-			SkillDB.description(_selected, lvl + 1)])
-	elif info["grade"] < SkillDB.MAX_GRADE:
-		lines.append("Spare copies %d · fuse %d → 1 random %s skill" % [sk["count"], SkillBook.FUSE_COST,
-			Balance.GRADES[info["grade"] + 1]])
-	_detail_text.text = "\n".join(lines)
+	_detail_icon.get_parent().add_theme_stylebox_override("panel", UITheme.box(color.darkened(0.8), color, 3, 6, 6))
+	_detail_name.text = info["name"]
+	_detail_name.add_theme_color_override("font_color", color.lightened(0.15))
 	var open := Promotion.skill_slots(s.rank)
 	var at := s.skill_slots.find(_selected)
 	var equipped := at >= 0 and at < open
-	_equip.text = "Unequip" if equipped else ("Cancel" if _choosing_slot else "Equip")
-	_equip.disabled = false
+	_detail_grade.text = "%s  ·  Lv %d%s" % [Balance.GRADES[info["grade"]], lvl, "  ·  Equipped" if equipped else ""]
+	_detail_text.text = SkillDB.description(_selected, lvl)
+	var cd: float = info["cooldown"] * (1.0 - Stats.compute(s)["cdr"])
+	_detail_stats.text = "Cooldown %.1fs  ·  Owned: +%s%% ATK" % [cd, _num(SkillDB.owned_atk_pct(_selected, lvl))]
+
+	var maxed := lvl >= SkillDB.MAX_LEVEL
+	var can_fuse_up: bool = maxed and info["grade"] < SkillDB.MAX_GRADE
+	if not maxed:
+		var need := SkillDB.level_cost(lvl)
+		_copies_label.text = "Copies %d/%d to level up" % [sk["count"], need]
+		_copies_bar.max_value = need
+		_copies_bar.value = sk["count"]
+		_copies_bar.add_theme_stylebox_override("fill", UITheme.bar_fill(UITheme.GOOD))
+		_detail_next.text = "Next level: " + SkillDB.description(_selected, lvl + 1)
+	elif can_fuse_up:
+		_copies_label.text = "Spare copies %d/%d to fuse into 1 random %s skill" % [sk["count"],
+			SkillBook.FUSE_COST, Balance.GRADES[info["grade"] + 1]]
+		_copies_bar.max_value = SkillBook.FUSE_COST
+		_copies_bar.value = sk["count"]
+		_copies_bar.add_theme_stylebox_override("fill", UITheme.bar_fill(UITheme.GOLD))
+		_detail_next.text = ""
+	else:
+		_copies_label.text = "Max level"
+		_copies_bar.max_value = 1
+		_copies_bar.value = 1
+		_copies_bar.add_theme_stylebox_override("fill", UITheme.bar_fill(UITheme.GOLD))
+		_detail_next.text = ""
+	_detail_next.visible = _detail_next.text != ""
+	_detail_news.text = _news
+	_detail_news.visible = _news != ""
+
+	_equip.text = "Unequip" if equipped else "Equip"
 	_level_up.disabled = not SkillBook.can_level(s, _selected)
-	var maxed: bool = lvl >= SkillDB.MAX_LEVEL and info["grade"] < SkillDB.MAX_GRADE
-	_level_up.visible = not maxed
-	_fuse.visible = maxed
-	_fuse.text = ("Fuse %d → %s" % [SkillBook.FUSE_COST, Balance.GRADES[info["grade"] + 1]]) if maxed else "Fuse"
+	_level_up.visible = not can_fuse_up
+	_fuse.visible = can_fuse_up
+	_fuse.text = ("Fuse %d → %s" % [SkillBook.FUSE_COST, Balance.GRADES[info["grade"] + 1]]) if can_fuse_up else "Fuse"
 	_fuse.disabled = not SkillBook.can_fuse(s, _selected)
-	if _news != "":
+
+
+func _refresh_hint() -> void:
+	var s := Game.state
+	var open := Promotion.skill_slots(s.rank)
+	if _news != "" and not _dialog.visible:
 		_hint.text = _news
 		_hint.add_theme_color_override("font_color", UITheme.GOLD)
 	elif _choosing_slot:
 		_hint.text = "All slots are full: tap the slot to replace."
 		_hint.add_theme_color_override("font_color", UITheme.CYAN)
+	elif s.skills.is_empty():
+		_hint.text = "No skills yet: summon them with Scrolls on the Summon tab."
+		_hint.add_theme_color_override("font_color", UITheme.DIM)
 	else:
-		var auto := "Equipped skills cast on their own when an enemy is in reach."
+		var auto := "Tap a skill for details. Equipped skills cast on their own."
 		_hint.text = "%d/%d slots open · %s" % [open, Promotion.SLOT_RANKS.size(), auto] if open < 3 else auto
 		_hint.add_theme_color_override("font_color", UITheme.DIM)
 

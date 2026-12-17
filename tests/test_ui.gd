@@ -69,6 +69,42 @@ func test_skills_panel_fuses_spares() -> void:
 	_buttons(p, "Fuse spares")[0].pressed.emit()
 	assert_eq(s.skills["lunge"]["count"], 2)
 	assert_true(_buttons(p, "Fuse spares")[0].disabled, "nothing left to fuse")
+	p._dialog.hide()
+	_teardown()
+
+
+func test_skill_details_pop_up_when_a_skill_is_tapped() -> void:
+	var s := _setup()
+	SkillBook.add_skill(s, "lunge")
+	var p := _panel("res://scripts/ui/skills_panel.gd")
+	p.refresh()
+	assert_false(p._dialog.visible, "no details until a skill is tapped")
+	p._grid_tiles["lunge"].pressed.emit()
+	assert_true(p._dialog.visible, "tapping a skill opens its details")
+	assert_eq(p._detail_name.text, SkillDB.info("lunge")["name"])
+	assert_true(p._grid_tiles["lunge"].selected)
+	s.skill_slots[0] = ""
+	p.refresh()
+	p._equip.pressed.emit()
+	assert_eq(s.skill_slots[0], "lunge")
+	assert_false(p._dialog.visible, "equipping closes the pop-up")
+	assert_false(p._grid_tiles["lunge"].selected, "and clears the selection")
+	_teardown()
+
+
+func test_full_slots_close_the_pop_up_to_pick_one() -> void:
+	var s := _setup()
+	for id in ["lunge", "rend"]:
+		SkillBook.add_skill(s, id)
+	s.rank = 0 # One open slot.
+	SkillBook.equip(s, 0, "rend")
+	var p := _panel("res://scripts/ui/skills_panel.gd")
+	p._select("lunge")
+	p._equip.pressed.emit()
+	assert_false(p._dialog.visible, "the pop-up gets out of the way")
+	assert_true(p._choosing_slot, "and the slots wait for a tap")
+	p._on_slot(0)
+	assert_eq(s.skill_slots[0], "lunge", "the tapped slot is replaced")
 	_teardown()
 
 
