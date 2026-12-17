@@ -2,10 +2,13 @@ class_name HeroLook
 extends RefCounted
 ## Appearance options for the hero, and how they become a color palette.
 ##
-## The hero's sprites are "indexed": each pixel stores a palette slot number
-## instead of a color (see tools/art/hero.py and assets/sprites/hero/palette.json).
-## A shader looks up the real color, so recoloring is just building a new palette.
+## The hero's sheet is "indexed": each pixel stores a palette slot number instead of a color
+## (see tools/art/characters.py and assets/sprites/hero/hero_palette.json). Each slot belongs to a
+## material (hair, skin, eyes, coat, scarf, armor, blade) or keeps its color. A shader looks up the
+## real color, so recoloring is just building a new palette.
 
+const HERO_PALETTE_JSON := "res://assets/sprites/hero/hero_palette.json"
+## Slot keys of the outfit layers drawn by tools/art/hero.py.
 const PALETTE_JSON := "res://assets/sprites/hero/palette.json"
 const PALETTE_SIZE := 64
 
@@ -29,7 +32,7 @@ const SKIN_TONES := [
 	["Deep", "#6a4028", "#45281a"],
 ]
 const EYE_COLORS := [
-	["Steel", "#0b0c10"], ["Amber", "#e0a030"], ["Cyan", "#4fd1e0"],
+	["Steel", "#5f8fc8"], ["Amber", "#e0a030"], ["Cyan", "#4fd1e0"],
 	["Crimson", "#e03a3a"], ["Violet", "#a070e0"],
 ]
 ## name, [base, highlight, shadow]
@@ -134,12 +137,51 @@ static func colors(look: Dictionary, weapon_grade: int, armor_grade: int) -> Dic
 	return c
 
 
-## Builds the palette texture the hero shader reads (one pixel per palette slot).
+static var _hero_palette := {}
+
+
+## {"slots": [[color, material], ...], "refs": {material: color}} exported by tools/art/characters.py.
+static func hero_palette() -> Dictionary:
+	if _hero_palette.is_empty():
+		_hero_palette = JSON.parse_string(FileAccess.get_file_as_string(HERO_PALETTE_JSON))
+	return _hero_palette
+
+
+## The color each recolorable material should take for a look and the equipped gear grades.
+static func targets(look: Dictionary, weapon_grade: int, armor_grade: int) -> Dictionary:
+	var coat: String = COATS[look["coat"]][1]
+	var scarf: String = SCARVES[look["scarf"]][1]
+	return {
+		"hair": HAIR_COLORS[look["hair_color"]][1],
+		"skin": SKIN_TONES[look["skin"]][1],
+		"eyes": EYE_COLORS[look["eyes"]][1],
+		"coat": coat,
+		"scarf": scarf if scarf != "" else coat,
+		"armor": ARMOR_BY_GRADE[clampi(armor_grade, 0, ARMOR_BY_GRADE.size() - 1)][0],
+		"blade": BLADE_BY_GRADE[clampi(weapon_grade, 0, BLADE_BY_GRADE.size() - 1)][1],
+	}
+
+
+## Moves `color` the way `ref` moves onto `target`: same hue turn and value step, saturation scaled.
+## Applied to every shade of a material, it keeps the artist's shading in the new color.
+static func shift(color: Color, ref: Color, target: Color) -> Color:
+	var h := fposmod(color.h + target.h - ref.h, 1.0)
+	var s := clampf(color.s * target.s / maxf(ref.s, 0.05), 0.0, 1.0)
+	var v := clampf(color.v + target.v - ref.v, 0.0, 1.0)
+	return Color.from_hsv(h, s, v)
+
+
+## Builds the palette texture the hero shader reads (one pixel per palette slot; slot 0 is empty).
 static func palette_texture(look: Dictionary, weapon_grade: int, armor_grade: int) -> ImageTexture:
 	var img := Image.create(PALETTE_SIZE, 1, false, Image.FORMAT_RGBA8)
-	var keys: Dictionary = palette_info()["keys"]
-	var c := colors(look, weapon_grade, armor_grade)
-	for key in keys:
-		if c.has(key):
-			img.set_pixel(int(keys[key]), 0, Color(c[key]))
+	var info := hero_palette()
+	var refs: Dictionary = info["refs"]
+	var to := targets(look, weapon_grade, armor_grade)
+	var slots: Array = info["slots"]
+	for i in slots.size():
+		var color := Color(slots[i][0])
+		var mat: String = slots[i][1]
+		if to.has(mat):
+			color = shift(color, Color(refs[mat]), Color(to[mat]))
+		img.set_pixel(i + 1, 0, color)
 	return ImageTexture.create_from_image(img)
