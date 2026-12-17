@@ -67,7 +67,8 @@ The knight crosses a new land every few chapters (`scripts/systems/biomes.gd`). 
 around day 0, 7, 25, 70, 105, 180, 240 and 330: quick changes early, slower ones later. On arrival the
 background cross-fades and a gold banner names it. Each land also has drifting particles (ash, fireflies,
 will-o'-wisps, snow, blowing sand, embers, dust in the light, void sparks) and tints the enemies to match,
-both set in `biomes.gd`.
+both set in `biomes.gd`. Each chapter of a land is a named area, and each stage a zone in it ("Rotwood
+Hollow III"), also set there. The region map shows every land as a banner cut from its background.
 
 ![The eight biomes](screenshots/biomes.png)
 

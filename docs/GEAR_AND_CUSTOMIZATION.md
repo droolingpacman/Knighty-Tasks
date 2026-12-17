@@ -116,11 +116,19 @@ Vitality training (Hearts) is +5% HP per level (Regen follows HP %).
 
 ## 4. Battle loop
 
-- Chapters of **10 stages**. Each stage: defeat **10 enemies**, then a **boss** appears with a **30-second
-  timer**.
-- Win: advance to the next stage, plus first-clear rewards (Stars, Ingots).
-- Lose (timer runs out or the knight falls): stay on the stage and keep farming, then retry the boss
-  automatically or with a tap.
+- Chapters of **10 stages**. Each chapter is a named area of its land and each stage a zone in it, so stage
+  6-3 is "Rotwood Hollow III".
+- The **stage bar** across the top of the battle shows the area and zone, the land and stage number, and
+  kills toward the boss.
+- Each stage: defeat **10 enemies**, then tap **Challenge Boss**. The boss has a **30-second timer**. Until
+  you tap, the knight keeps farming the stage. With *Challenge bosses automatically* (Settings, off by
+  default) the boss comes by itself, and after a loss it comes again after another 10 kills.
+- Win: advance to the next stage, plus first-clear rewards (Stars, Ingots) the first time.
+- Lose (timer runs out or the knight falls): stay on the stage and keep farming, and challenge again
+  whenever you like.
+- **Region map** (tap the stage bar): a banner for each land, cut from its background, with locked lands
+  dimmed until their first stage is reached. Tap a land for its stages and tap a stage to go there: any
+  cleared stage and the next one. Moving starts the stage afresh; travel waits while a promotion Trial is on.
 - Enemy HP grows ~35% per stage early, settling to ~7% per stage late; damage grows more slowly; gold 9%.
   Bosses have 6× HP.
 - First clear of a boss: a few Ingots. At a chapter's end, also 5 Stars and 3 Scrolls.

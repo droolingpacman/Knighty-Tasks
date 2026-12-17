@@ -33,6 +33,7 @@ becomes a journal of your days.
 <img src="docs/screenshots/today.png" width="240" alt="Today tab: daily checklist with rewards and streaks"> <img src="docs/screenshots/journal.png" width="240" alt="Journal tab: month calendar shaded by tasks done"> <img src="docs/screenshots/gear.png" width="240" alt="Gear tab: a grid of weapons sorted by grade">
 <img src="docs/screenshots/skills.png" width="240" alt="Skills tab: equipped skill slots, skill details and the collection"> <img src="docs/screenshots/promotion.png" width="240" alt="Promotion page: current rank, next rank requirements and the rank ladder"> <img src="docs/screenshots/summon.png" width="240" alt="Summon tab: weapon, armor, accessory and skill banners">
 <img src="docs/screenshots/outfits.png" width="240" alt="Look page: the knight in the Ashen Hood outfit"> <img src="docs/screenshots/trial.png" width="240" alt="A promotion trial: the knight duels a hooded rival knight"> <img src="docs/screenshots/settings.png" width="240" alt="Settings: sound, battle and reminder options">
+<img src="docs/screenshots/region_map.png" width="240" alt="Region map: a banner for each land and the stages of the Blightwood, cleared, current and locked">
 
 ## Install
 
