@@ -6,6 +6,7 @@ extends RefCounted
 ## Positions are in art pixels, measured from the hero (hero is at x = 0,
 ## enemies approach from positive x).
 ##
+## Enemies come in packs of 2-3, one enemy every SPAWN_GAP seconds on average.
 ## The hero's attacks are swings: a "swing" event starts one and its "hit"
 ## comes a wind-up later, so the drawn slash lands with the damage. He runs
 ## straight through enemies that one hit kills, and stops only for tougher
@@ -15,13 +16,14 @@ extends RefCounted
 ## boss_spawned, boss_failed, skill, heal, buff_end, trial_spawned,
 ## promoted, trial_failed.
 
-const RUN_SPEED := 150.0 ## How fast the world scrolls while the hero runs.
-const ENEMY_WALK := 150.0 ## Enemies' own speed toward the hero: they charge in.
+const RUN_SPEED := 60.0 ## How fast the world scrolls while the hero runs.
+const ENEMY_WALK := 40.0 ## Enemies' own speed toward the hero.
 const BOSS_WALK := 33.0 ## Bosses and the Trial rival stride in slowly while the hero stands ready.
 const SPAWN_X := 185.0 ## Where new enemies appear (just off the right edge).
 const ATTACK_RANGE := 32.0 ## Melee distance.
 const SPACING := 34.0 ## Gap between queued enemies.
-const SPAWN_GAP := 2.5 ## Seconds between new enemies.
+const SPAWN_GAP := 2.5 ## Average seconds per new enemy: a pack of N comes N x this after the last.
+const PACK := [2, 3] ## Fewest and most enemies in a pack.
 const SWING_WINDUP := 0.1 ## Seconds from the start of a swing to its hit.
 const WINDUP_SHARE := 0.3 ## Fast attacks shorten the wind-up to this share of the time between swings.
 const MAX_ALIVE := 3
@@ -172,10 +174,17 @@ func _spawn(state: PlayerState, rng: RandomNumberGenerator, events: Array[Dictio
 		return
 	if _spawn_cd > 0.0 or (not enemies.is_empty() and enemies[-1]["x"] > SPAWN_X - SPACING):
 		return
-	_spawn_cd = SPAWN_GAP
+	# A pack, lined up from the edge outward; smaller if the field or the stage has no room for it.
+	var count := mini(rng.randi_range(PACK[0], PACK[1]), MAX_ALIVE - enemies.size())
+	if needed > 0:
+		count = mini(count, needed - enemies.size())
+	_spawn_cd = SPAWN_GAP * count
 	var st := state.stage
-	enemies.append(_make_enemy(KINDS[rng.randi() % KINDS.size()], Balance.enemy_hp(st),
-		Balance.enemy_atk(st), Balance.enemy_gold(st), false))
+	for i in count:
+		var e := _make_enemy(KINDS[rng.randi() % KINDS.size()], Balance.enemy_hp(st),
+			Balance.enemy_atk(st), Balance.enemy_gold(st), false)
+		e["x"] = SPAWN_X + i * SPACING
+		enemies.append(e)
 
 
 func _spawn_boss(state: PlayerState, events: Array[Dictionary]) -> void:

@@ -12,7 +12,7 @@ const FEET_ROW := 59
 const HERO_ANCHOR := 28 ## Hero's body center column inside its frame.
 const ENEMY_ANCHOR := 32
 const ENEMY_FPS := 6.0
-const RUN_ANIM_SCALE := 1.5 ## The run cycle plays faster to keep up with the road.
+const RUN_ANIM_SCALE := 1.2 ## The run cycle plays a little faster to keep up with the road.
 const LUNGE := 5.0 ## Art pixels the hero steps toward the enemy mid-swing.
 const SKILL_WINDUP := 0.05 ## The swing shown for a skill, whose damage is instant.
 

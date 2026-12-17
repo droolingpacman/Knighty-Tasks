@@ -222,6 +222,7 @@ func test_fast_attacks_shorten_the_windup() -> void:
 func test_hero_runs_through_one_hit_enemies() -> void:
 	var s := PlayerState.new()
 	var c := _strong(s)
+	c.stats["atk_speed"] = 5.0 # quick enough for a whole pack
 	var stopped := [0]
 	var tl := _timeline(c, s, 12, func(cb: Combat): if not cb.running: stopped[0] += 1)
 	assert_eq(stopped[0], 0, "(never stops)")
@@ -237,15 +238,17 @@ func test_hero_stops_for_tougher_enemies() -> void:
 	assert_true(stopped[0] > 0)
 
 
-func test_weak_enemies_come_one_every_spawn_gap() -> void:
+func test_enemies_come_in_packs_at_one_per_spawn_gap() -> void:
 	var s := PlayerState.new()
+	s.kills = Balance.KILLS_PER_STAGE # farming: no cap from the stage's kills
 	var c := _strong(s)
-	var kills := _times(_timeline(c, s, 15), "kill")
+	var most := [0]
+	var kills := _times(_timeline(c, s, 60, func(cb: Combat): most[0] = maxi(most[0], cb.enemies.size())), "kill")
 	var cross: float = (Combat.SPAWN_X - Combat.ATTACK_RANGE) / (Combat.RUN_SPEED + Combat.ENEMY_WALK)
-	assert_true(cross < 0.6, "(an enemy crosses from the edge in about half a second)")
+	assert_true(cross > 1.0 and cross < 2.5, "(an enemy is on screen for a moment before it arrives)")
 	assert_near(kills[0], cross, 0.1)
-	for i in range(1, kills.size()):
-		assert_near(kills[i] - kills[i - 1], Combat.SPAWN_GAP, 0.05)
+	assert_true(most[0] >= Combat.PACK[0], "(several on the field at once)")
+	assert_near(kills.size(), 60.0 / Combat.SPAWN_GAP, 3.0)
 
 
 func test_boss_strides_in_while_the_hero_waits() -> void:
