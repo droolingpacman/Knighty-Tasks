@@ -1,0 +1,86 @@
+# Development workflow
+
+This page covers how Knightly Tasks is developed and released: who does what in a work session, what the
+chat shortcuts do, and how builds reach the phone. It also has a quick reference for which session or
+chat to use.
+
+Development is done with Claude Code in cloud sessions. Each session gets a fresh copy of the repository
+and its own `claude/...` branch. `CLAUDE.md` is the briefing every session reads first, and
+[ROADMAP.md](ROADMAP.md) is the shared to-do list that carries work from one session to the next.
+
+## Starting a session
+
+1. Start a new Claude Code session on this repository.
+2. Give it one roadmap item, for example:
+   > Read the roadmap and start on "Enemies and bosses per land".
+3. The session works on its own, and asks short multiple-choice questions when a choice is yours
+   (style, direction, scope).
+4. Every push publishes to the **test** channel, so you can try the work on the phone right away.
+
+One feature per session works best. Start a new session when a feature is done, or when a chat gets long
+and starts to lose track. Nothing is lost, because finished work is in git and unfinished work is written
+to the roadmap.
+
+## Ideas and bugs
+
+Anything that comes up mid-chat goes into [ROADMAP.md](ROADMAP.md):
+
+- **Ideas**: features or tweaks for later.
+- **Bugs**: anything broken, with where it was seen.
+- **Next up**: the ordered list sessions work from. Reorder it to change priorities.
+
+A small fix can be done on the spot. Anything bigger is written down so a later session picks it up.
+Before a session ends, it ticks off what's done and notes anything half-finished.
+
+## Chat shortcuts
+
+Type these in a Claude Code chat on this repository.
+
+| Shortcut | What it does |
+| --- | --- |
+| `/screenshots` | Takes screenshots of the game to check UI or art changes, or refreshes the screenshots in the docs. |
+| `/sim-year` | Runs the year-long pacing simulation on a few seeds and reports when ranks, gear grades and lands are reached. Use it after balance changes. |
+| `/ship` | Publishes the current work to **stable**: runs the tests, has the reviewer check the changes, checks CI, updates `main`, confirms the new stable build and updates the roadmap. It only runs when you type it. |
+
+Built-in commands that help:
+
+| Command | What it does |
+| --- | --- |
+| `/compact` | Shrinks a long chat into a summary so the session can keep going. |
+| `/clear` | Starts over in the same session with an empty chat. |
+
+## Helpers
+
+Sessions can hand side jobs to helpers. Each one runs in its own context, so the main chat stays short.
+
+| Helper | Job |
+| --- | --- |
+| `reviewer` | A read-only check of everything that would go to stable. `/ship` uses it, or ask for "a review". |
+| `balance-tester` | The long year-simulation runs behind `/sim-year`. |
+
+Sessions also use general helpers on their own for research, art drawn in parallel, and other noisy jobs.
+
+## Channels and updates
+
+| Channel | Comes from | Who it's for |
+| --- | --- | --- |
+| **Test** | Every push to a `claude/...` branch | Trying work in progress on the phone. |
+| **Stable** | `main`, updated with `/ship` | Builds that are ready to keep. |
+
+- Switch between them on the phone in **Settings › Updates**.
+- Most updates are small game packs that install without a reinstall. A change to the Android side
+  (the plugin, permissions, project settings) needs a new APK, and the updater offers to install it.
+- If an update crashes on start, the app rolls back to the previous version by itself.
+- Builds and downloads are on the [Releases](https://github.com/droolingpacman/Knighty-Tasks/releases)
+  page. Each build's progress is on the [Actions](https://github.com/droolingpacman/Knighty-Tasks/actions) tab.
+
+## Where things live
+
+| Path | What's there |
+| --- | --- |
+| `CLAUDE.md` | The session briefing: commands, layout, rules and conventions. |
+| `docs/ROADMAP.md` | Next up, later, ideas, bugs, recently done. |
+| `docs/DESIGN.md` and the other docs | How the game's systems work. |
+| `.claude/skills/` | The chat shortcuts above. |
+| `.claude/agents/` | The helpers above. |
+| `tools/` | Scripts that draw the art, make the sound and take screenshots. |

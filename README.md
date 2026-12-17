@@ -64,6 +64,7 @@ with no reinstall; if one fails to start, the game rolls back on its own.
 
 - [Design overview](docs/DESIGN.md): how tasks feed the game, suggestions, tech stack, updates
 - [Roadmap](docs/ROADMAP.md): what's next
+- [Development workflow](docs/WORKFLOW.md): sessions, chat shortcuts, test and stable channels
 - [Gear & customization](docs/GEAR_AND_CUSTOMIZATION.md): currencies, grades, summon, merge, enhance,
   awakening, outfits
 - [Skills & promotions](docs/SKILLS_AND_PROMOTIONS.md): skills, Techniques, ranks, the 1-year pace

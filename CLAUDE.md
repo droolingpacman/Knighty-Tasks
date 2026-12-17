@@ -1,7 +1,8 @@
 # Knightly Tasks: notes for Claude
 
 An idle pixel-art auto-battler for Android (Godot 4.8, GDScript, portrait 720×1280) where real-life tasks
-logged in the app power the knight. Read `docs/ROADMAP.md` for what's next; `docs/DESIGN.md` and the other
+logged in the app power the knight. Read `docs/ROADMAP.md` for what's next and `docs/WORKFLOW.md` for how
+sessions and releases work (keep it in step when adding skills or agents); `docs/DESIGN.md` and the other
 docs explain the systems.
 
 ## Commands
