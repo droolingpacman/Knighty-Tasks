@@ -106,8 +106,8 @@ Hallowed on, armor gets a towering crested **Aegis** pauldron.
 
 Costs grow exponentially per level, so levels get gradually more expensive.
 
-**Training** (task resources) multiplies everything: Power training (Crystals) is +2% ATK per level, and
-Vitality training (Hearts) is +2% HP and +1% Regen per level.
+**Training** (task resources) multiplies everything: Power training (Crystals) is +5% ATK per level, and
+Vitality training (Hearts) is +5% HP per level (Regen follows HP %).
 
 **Final stat formula:**
 `ATK = (10 + growth ATK) × (1 + weapon % + owned ATK % + training %)`. HP works the same way.
