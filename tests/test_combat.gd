@@ -251,16 +251,44 @@ func test_enemies_come_in_packs_at_one_per_spawn_gap() -> void:
 	assert_near(kills.size(), 60.0 / Combat.SPAWN_GAP, 3.0)
 
 
-func test_boss_strides_in_while_the_hero_waits() -> void:
+## Standing ready for the whole walk-in would take this long; charging is much quicker.
+const STAND_AND_WAIT := (Combat.SPAWN_X - Combat.ATTACK_RANGE) / Combat.BOSS_WALK
+
+
+## Counts frames where the hero stands still with a boss or the Trial rival out of reach.
+func _stood_still(cb: Combat, stood: Array) -> void:
+	if (cb.boss_active or cb.trial_active) and not cb.enemies.is_empty() and not cb.running \
+			and cb.enemies[0]["x"] > Combat.ATTACK_RANGE:
+		stood[0] += 1
+
+
+func test_hero_charges_to_meet_the_boss() -> void:
 	var s := _auto()
 	s.kills = Balance.KILLS_PER_STAGE
 	var c := _strong(s)
-	var runs := [0]
-	var tl := _timeline(c, s, 3, func(cb: Combat): if cb.boss_active and cb.running: runs[0] += 1)
-	assert_eq(_times(tl, "boss_spawned").size(), 1)
-	assert_eq(runs[0], 0, "(stands ready for the boss)")
-	assert_eq(_times(tl, "hit").size(), 0, "(the boss is still on its way)")
-	assert_true(c.enemies[0]["x"] > Combat.ATTACK_RANGE)
+	var stood := [0]
+	var tl := _timeline(c, s, 4, _stood_still.bind(stood))
+	var spawned: Array = _times(tl, "boss_spawned")
+	assert_eq(spawned.size(), 1)
+	assert_eq(stood[0], 0, "(never stands still while the boss is out of reach)")
+	var hits: Array = _times(tl, "hit")
+	assert_true(hits.size() > 0)
+	assert_true(hits[0] - spawned[0] < STAND_AND_WAIT * 0.5, "(meets it well before it could stride in)")
+
+
+func test_hero_charges_to_meet_the_trial_rival() -> void:
+	var s := _auto()
+	s.best_stage = Promotion.required_stage(s.rank + 1)
+	var c := _strong(s)
+	c.request_trial()
+	var stood := [0]
+	var tl := _timeline(c, s, 4, _stood_still.bind(stood))
+	var spawned: Array = _times(tl, "trial_spawned")
+	assert_eq(spawned.size(), 1)
+	assert_eq(stood[0], 0, "(runs at the rival rather than waiting)")
+	var hits: Array = _times(tl, "hit")
+	assert_true(hits.size() > 0)
+	assert_true(hits[0] - spawned[0] < STAND_AND_WAIT * 0.5)
 
 
 func test_seconds_per_kill_never_beats_the_spawn_gap() -> void:
