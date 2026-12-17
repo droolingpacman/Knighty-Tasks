@@ -41,6 +41,31 @@ The last "depth" feature: a pet or squire that fights beside the knight and grow
 Check off tasks without opening the app. Needs native Android work in `native/android-notify`, so it ships
 as a new APK (raise `base` in `build.json`).
 
+### 6. Hero XP and levels
+There's no XP or hero level yet; the daily check-in (7) boosts XP income, so this comes first.
+- Needs design choices from the user first: what earns XP (kills, stages, logged tasks), what a level gives
+  (stats, unlocks, a currency), the level curve, and where the level shows (top bar, Hero page).
+- **Done when** the design is in SKILLS_AND_PROMOTIONS, XP and level are saved and shown, tests cover the
+  curve, and the year sim still paces to ~1 year.
+
+### 7. Evening check-in
+A short end-of-day reflection, once per day, from 5 PM until midnight.
+- **Questions.** Five multiple-choice questions, one tap each. Mood today (e.g. great / good / okay / low /
+  rough), plus four alike, for example: energy, sleep last night, stress, how productive the day felt.
+  Then a short free-text note on what went well or badly.
+- **Where.** A small floating scroll icon on the right side of the battle pane while the check-in is open
+  (after 5 PM and not yet done today); tapping it opens the check-in. Draw the icon in `tools/art/`.
+- **Rewards.** Some of each journal currency (start near one Medium task's worth, `Journal.BASE_REWARD` ×
+  `TIER_MULT`, and tune with `/sim-year`), plus +10% gold and +10% XP income for 2 hours. The boost shows
+  while active (timer in the top bar or over the battle) and counts toward offline earnings only for the
+  time it was running.
+- **Journal.** Answers are saved per day with the journal (not the game save). Selecting a day in the
+  journal shows the same scroll icon when that day has a check-in; tapping it shows the answers and note.
+- Maybe: the 8 PM evening reminder mentions the check-in when it's still open.
+- **Done when** the check-in can be done once a day after 5 PM, rewards and the boost apply (with tests for
+  the time window, once-per-day rule and boost expiry), past answers open from the journal, the scroll icon
+  and dialog are checked in screenshots, and DESIGN describes it. Needs item 6 for the XP part.
+
 ## Later
 - More animation: hero hit and death frames, enemy attack frames, boss special attacks.
 - A release build signed with a private key, and a store listing.
