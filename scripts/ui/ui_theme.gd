@@ -91,14 +91,11 @@ static func bar_fill(color: Color) -> StyleBoxTexture:
 static func font(kind := "body") -> Font:
 	if not _fonts.has(kind):
 		# The body font is DotGothic16 thickened for phones (tools/art/bold_font.py).
-		var path: String = {"body": "res://assets/fonts/dotgothic16_bold.ttf",
-			"title": "res://assets/fonts/jacquard12.ttf"}[kind]
-		var f: FontFile = load(path)
+		var f: FontFile = load("res://assets/fonts/dotgothic16_bold.ttf")
 		f.fallbacks = [ThemeDB.fallback_font] # symbols and emoji (⚔ ✦ 🔒 …)
 		var v := FontVariation.new()
 		v.base_font = f
-		if kind == "body":
-			v.spacing_space = -4 # DotGothic16's spaces are wide (it's a CJK font)
+		v.spacing_space = -4 # DotGothic16's spaces are wide (it's a CJK font)
 		_fonts[kind] = v
 	return _fonts[kind]
 
@@ -249,10 +246,10 @@ static func _tab_pad(sb: StyleBoxTexture) -> StyleBoxTexture:
 	return sb
 
 
-## A title in the blackletter display font.
+## A heading: the body font, larger, in gold with an ink outline. (A blackletter
+## display font was tried here and was too hard to read on a phone.)
 static func title(text: String, size := 34, color := GOLD) -> Label:
 	var l := label(text, size, color)
-	l.add_theme_font_override("font", font("title"))
 	l.add_theme_color_override("font_outline_color", INK)
 	l.add_theme_constant_override("outline_size", 6)
 	return l
