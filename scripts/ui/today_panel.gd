@@ -1,15 +1,13 @@
 class_name TodayPanel
 extends VBoxContainer
 ## "Today" tab: the daily checklist. Suggested tasks (learned from your history),
-## a quick-add box, the daily-goal chest, and your task-currency balances.
+## the daily-goal chest, and your task-currency balances.
 
 var _date: Label
 var _goal_bar: ProgressBar
 var _goal_label: Label
 var _chest: Button
 var _wallet: Label
-var _input: LineEdit
-var _matches: HBoxContainer
 var _list: VBoxContainer
 var _show_all: Button
 var _all := false
@@ -46,26 +44,6 @@ func _ready() -> void:
 	_wallet = UITheme.label("", 18, UITheme.DIM)
 	add_child(_wallet)
 
-	# Quick add.
-	var add_row := HBoxContainer.new()
-	add_row.add_theme_constant_override("separation", 8)
-	add_child(add_row)
-	_input = LineEdit.new()
-	_input.placeholder_text = "Did something else? Type it…"
-	_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_input.custom_minimum_size = Vector2(0, 64)
-	_input.add_theme_font_size_override("font_size", 24)
-	_input.text_changed.connect(_on_typing)
-	_input.text_submitted.connect(_on_submit)
-	add_row.add_child(_input)
-	var add := UITheme.accent(UITheme.button("Log it", 22))
-	add.custom_minimum_size = Vector2(120, 64)
-	add.pressed.connect(func(): _on_submit(_input.text))
-	add_row.add_child(add)
-	_matches = HBoxContainer.new()
-	_matches.add_theme_constant_override("separation", 6)
-	add_child(_matches)
-
 	# Checklist.
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -84,8 +62,9 @@ func _ready() -> void:
 	_show_all.custom_minimum_size = Vector2(0, 64)
 	_show_all.pressed.connect(func(): _all = not _all; refresh())
 	footer.add_child(_show_all)
-	var new_task := UITheme.button("+ New task", 20)
+	var new_task := UITheme.accent(UITheme.button("+ New task", 20))
 	new_task.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	new_task.custom_minimum_size = Vector2(0, 64)
 	new_task.pressed.connect(func(): TaskEditor.open(self, "", "", DayKey.today()))
 	footer.add_child(new_task)
 
@@ -138,7 +117,7 @@ func refresh() -> void:
 	for id in todo + done:
 		_list.add_child(_task_row(id))
 	if ids.is_empty():
-		var empty := UITheme.label("Nothing suggested yet. Tap \"Show all tasks\" or add one above.", 20, UITheme.DIM)
+		var empty := UITheme.label("Nothing suggested yet. Tap \"Show all tasks\" or add a new one.", 20, UITheme.DIM)
 		empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_list.add_child(empty)
 	_show_all.text = "Show suggested only" if _all else "Show all tasks (%d)" % j.active_ids().size()
@@ -221,42 +200,6 @@ func _task_row(id: String) -> Control:
 	edit.mouse_filter = Control.MOUSE_FILTER_STOP
 	h.add_child(edit)
 	return row
-
-
-func _on_typing(text: String) -> void:
-	for c in _matches.get_children():
-		c.queue_free()
-	for id in Game.journal.search(text).slice(0, 3):
-		var b := UITheme.button(Game.journal.task_name(id), 18)
-		b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		b.custom_minimum_size = Vector2(0, 60)
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.pressed.connect(func(): _log_and_clear(id))
-		_matches.add_child(b)
-
-
-## Enter/"Log it": check off a matching task, or create a new one.
-func _on_submit(text: String) -> void:
-	if text.strip_edges() == "":
-		return
-	var id := Game.journal.find_by_name(text)
-	if id != "":
-		_log_and_clear(id)
-	else:
-		TaskEditor.open(self, "", text, DayKey.today())
-		_clear_input()
-
-
-func _log_and_clear(id: String) -> void:
-	if not Game.journal.is_done(id, DayKey.today()):
-		Game.log_task(id, DayKey.today(), true)
-	_clear_input()
-
-
-func _clear_input() -> void:
-	_input.text = ""
-	_on_typing("")
-	_input.release_focus()
 
 
 static func _weekday_name(i: int) -> String:
