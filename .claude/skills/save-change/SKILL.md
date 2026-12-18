@@ -11,11 +11,15 @@ saying why.
    added, renamed, removed or reshaped, and every stored id renamed. The journal is real-life history:
    the change there must lose nothing.
 2. **Keep save keys and ids stable.** Rename the variable, not the key (`hero_exp` is saved as `"exp"`).
-   Renaming a stored id is a data change: `from_dict` drops skill, technique, skill-slot and outfit ids
-   it doesn't know, so old saves would lose them. Map old ids to new in `from_dict` instead.
+   Renaming a stored id is a data change. `from_dict` silently drops skill, technique, skill-slot and
+   `outfits_seen` ids it doesn't know, and keys of the fixed dicts it doesn't already have (currencies,
+   growth, training, equipped, attributes, appearance, settings, summons). Gear `items` ids and
+   `appearance["outfit"]` are kept unchecked, so a renamed one stays in the save pointing at nothing.
+   Map old ids to new in `from_dict` either way.
 3. **Load old saves.** `from_dict` reads each key with `d.get(key, default)`, so a missing key must give
-   the same result as a new game, and the default goes in `new_game()` or the field's initial value too
-   (the reset cheat's test compares against `new_game()`). JSON loads every number as a float: wrap
+   the same result as a new game. `from_dict` starts from `PlayerState.new()`, so the default is the
+   field's initial value; `new_game()` only adds the starting kit on top. In the journal, read each
+   task's fields with `.get(key, default)` too: older entries won't have a new field. JSON loads every number as a float: wrap
    with `int()` or `_merge_ints`. Clamp values a broken or hand-edited save could push out of range.
    When a key's shape or meaning changes, raise `VERSION` and convert older shapes in `from_dict`,
    keyed on `d.get("version", 1)`; keep every conversion.
@@ -28,8 +32,8 @@ saying why.
    - an old save: a dict without the new key, or with the old key or id, loads as intended;
    - a broken value is clamped, if the field can break something.
 6. **Update the docs.** The key list in DESIGN.md (Data model) and the system's own doc.
-7. **APK or pack.** Save changes ship in a game pack. Raise `base` in `build.json` only if `boot.gd`,
-   the autoload list or `native/` changed too.
+7. **APK or pack.** Save changes ship in a game pack. Raise `base` in `build.json` only if the change
+   also touches something the APK holds ([Updates](../../../docs/DESIGN.md#updates) lists what).
 
 For general patterns (atomic writes, backups, migration chains), see the `save-systems` skill. Note that
 `save_game()` writes `save.json` in place, while `save_journal()` writes a temp file and renames it.

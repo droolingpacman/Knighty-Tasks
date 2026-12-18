@@ -7,7 +7,7 @@ Run `tools/dev/screenshots.sh capture <out.gif> <frames> <seconds> <tab> [option
 - `frames` is when recording starts (60 = one second in, after the battle settles); `seconds`
   is how long. Tabs and options are the same as `/screenshots` (listed at the top of
   `tools/dev/screenshot.gd`); add `crop=battle` for battle work. `FPS=30` before the command
-  raises the frame rate from 20 (it must divide 60).
+  raises the frame rate from 20 (it must divide 60, at most 30). A capture holds at most 999 frames.
 - It writes the GIF and `<out>_sheet.png`, a grid of up to 24 evenly spaced frames, each
   labelled with its frame number and time. Read the sheet: the Read tool shows only one frame
   of a GIF. Describe what happens across the frames, and check timing against the labels.
