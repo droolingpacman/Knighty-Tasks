@@ -39,6 +39,9 @@ Type these in a Claude Code chat on this repository.
 | Shortcut | What it does |
 | --- | --- |
 | `/screenshots` | Takes screenshots of the game to check UI or art changes, or refreshes the screenshots in the docs. |
+| `/capture` | Records a few seconds of play as a GIF, plus a sheet of its frames, to check animation and effects or to show a change in motion. |
+| `/save-change` | A checklist for any change to what the game saves, so old saves and rolled-back updates keep working. |
+| `/retro` | After a feature: reviews the session and suggests changes to CLAUDE.md, the helpers, the shortcuts or the tests. |
 | `/sim-year` | Runs the year-long pacing simulation on a few seeds and reports when ranks, gear grades and lands are reached. Use it after balance changes. |
 | `/ship` | Publishes the current work to **stable**: runs the tests, has the reviewer check the changes, checks CI, updates `main`, confirms the new stable build and updates the roadmap. It only runs when you type it. |
 
@@ -48,6 +51,23 @@ Built-in commands that help:
 | --- | --- |
 | `/compact` | Shrinks a long chat into a summary so the session can keep going. |
 | `/clear` | Starts over in the same session with an empty chat. |
+
+## Skills from other projects
+
+Sessions also load skills written elsewhere, kept as copies in `.claude/skills/` so every cloud session has
+them. `skills-lock.json` records where each came from; `npx skills update` refreshes them (read the changes
+before committing).
+
+| Skill | Used for |
+| --- | --- |
+| `game-feel` | Screen shake, hit-stop, squash and other juice on hits and effects |
+| `game-ui-ux`, `godot-ui-control` | Layout that holds at phone sizes, containers, themes |
+| `save-systems` | General save patterns behind `/save-change` |
+| `godot-gdscript` | Typed GDScript, and a check that every script compiles |
+| `systematic-debugging` | Finding a bug's root cause before fixing it |
+| `test-driven-development` | Writing the failing test first |
+| `verification-before-completion` | Running the checks before calling work done |
+| `retro`, `writing-for-agents` | `/retro`, and how to write CLAUDE.md and skills |
 
 ## Helpers
 
@@ -87,6 +107,7 @@ Sessions also use general helpers on their own for research, art drawn in parall
 | `CLAUDE.md` | The session briefing: the always-on rules, and where to find everything else. |
 | `docs/ROADMAP.md` | Next up, later, ideas, bugs, recently done. |
 | `docs/DESIGN.md` and the other docs | How the game's systems work. |
-| `.claude/skills/` | The chat shortcuts above. |
+| `.claude/skills/` | The chat shortcuts and skills above. |
+| `skills-lock.json` | Where each skill from another project came from. |
 | `.claude/agents/` | The helpers above. |
-| `tools/` | Scripts that draw the art, make the sound and take screenshots. |
+| `tools/` | Scripts that draw the art, make the sound and take screenshots and captures. |

@@ -9,7 +9,8 @@ Each fact lives in one document; this file holds only the always-on rules and po
   "ObjectDB instances leaked" at exit is harmless.
 - Work and push on the session's `claude/...` branch. Never update `main` (stable) unless the user says so.
 - Never hand-edit generated files in `assets/`: change the script in `tools/` and regenerate.
-- Look at every UI or art change in a screenshot (`/screenshots`). Check balance changes with `/sim-year`.
+- Look at every UI or art change in a screenshot (`/screenshots`), and motion in a capture (`/capture`). Check
+  balance changes with `/sim-year`, and any change to what the game saves with `/save-change`.
 - Raise `build.json` "base" when a change needs a new APK ([Updates](docs/DESIGN.md#updates)). If you change
   `native/`, check it compiles with `javac`; it's only built in CI.
 - Small logical commits split by kind (art / code / docs), with a body explaining why. No pull requests unless asked.
@@ -27,7 +28,7 @@ Each fact lives in one document; this file holds only the always-on rules and po
 
 ## Where to look
 - What's next: `docs/ROADMAP.md`
-- Sessions, shortcuts, helpers, channels, checking CI: `docs/WORKFLOW.md`
+- Sessions, shortcuts, skills, helpers, channels, checking CI: `docs/WORKFLOW.md`
 - Commands and project layout: `README.md` (Build from source, Project layout)
 - How the systems work, updates and builds: `docs/DESIGN.md`; gear: `docs/GEAR_AND_CUSTOMIZATION.md`;
   skills, ranks and pacing: `docs/SKILLS_AND_PROMOTIONS.md`

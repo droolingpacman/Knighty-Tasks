@@ -59,7 +59,8 @@ After that the game updates itself from **Settings › Updates** (in the top bar
 - **Simulate a year of play:** `godot --headless --script res://tests/sim_year.gd -- <seed> <days>`
 - **Screenshots** (needs xvfb-run): `tools/dev/screenshots.sh docs` for every doc screenshot, or
   `tools/dev/screenshots.sh one OUT.png FRAMES TAB [options]` for one (options are listed in
-  `tools/dev/screenshot.gd`)
+  `tools/dev/screenshot.gd`), or `tools/dev/screenshots.sh capture OUT.gif FRAMES SECONDS TAB [options]`
+  for a GIF of play and a sheet of its frames (Python 3 + Pillow)
 - **Regenerate the art:** `tools/art/build_all.sh`, or one script such as `python3 tools/art/characters.py`;
   most take `--preview out.png` (Python 3 + Pillow). New characters: `python3 tools/art/pixellab.py` (see
   [How the art is made](docs/ART_DIRECTION.md#how-the-art-is-made))
@@ -95,7 +96,7 @@ native/              Android plugin (Java): reminders and the update installer
 build.json           Build number, channel and APK "base" (CI fills it in)
 tools/art/           Python scripts that draw all the pixel art
 tools/audio/         Python scripts that make all the sound effects and music
-tools/dev/           Screenshot tooling
+tools/dev/           Screenshot and capture tooling
 tests/               Headless tests and the year simulation
 docs/                Design documents and screenshots
 ```

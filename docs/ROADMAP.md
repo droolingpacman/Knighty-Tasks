@@ -286,16 +286,9 @@ A short end-of-day reflection, once per day, from 5 PM until midnight. The 8 PM 
 
 ## Ideas
 (Unsorted. Add freely; they get sorted into the list above from time to time.)
-- Third-party agent skills for sessions, pending the user's pick: game-feel, game-ui-ux, godot-ui-control,
-  save-systems and godot-gdscript (`gamedev-skills/awesome-gamedev-agent-skills`); systematic-debugging,
-  verification-before-completion and test-driven-development (`obra/superpowers`, these three only, not the
-  plugin); retro and writing-for-agents (`mattpocock/skills`). Install into `.claude/skills/` with
-  `npx skills add <repo> --skill <name> --agent claude-code --copy -y` so every cloud session has them, read
-  each before adding, and keep the count small.
-- Project skills worth writing: `/capture` (a few seconds of battle as a GIF from `tools/dev/screenshot.gd`,
-  for animation checks), `/new-character` (the PixelLab pipeline, logging generations used), `/save-change`
-  (a checklist for save keys, migrations and rollback safety), `/skill-table` (damage per second of cooldown
-  for every skill) and `/playtest-notes` (notes from the phone into Bugs and Ideas).
+- Project skills still worth writing: `/new-character` (the PixelLab pipeline, logging generations used),
+  `/skill-table` (damage per second of cooldown for every skill) and `/playtest-notes` (notes from the phone
+  into Bugs and Ideas).
 - Fortune's Gold % adds to the amulet's, which runs into the thousands late in the year, so for Gold it fades
   to almost nothing; its EXP half keeps its value. Maybe a separate Gold multiplier, if players notice.
 - Level points are a small power source late in the year (about +250% next to gear in the thousands); a
@@ -344,6 +337,10 @@ A short end-of-day reflection, once per day, from 5 PM until midnight. The 8 PM 
     and the year sim still paces.
 
 ## Recently done
+- Session tooling: `/capture` records play as a GIF with a sheet of its frames (`tools/dev/screenshots.sh
+  capture`, `tools/dev/gif.py`); `/save-change` is a checklist for changes to the saves; ten skills from other
+  projects are kept in `.claude/skills/` (game feel, phone UI layout, saves, GDScript, debugging, TDD,
+  verification, retros), listed in WORKFLOW.
 - Top bar in the genre's layout: the hero's portrait (their current look) with the level hanging under it,
   opening Hero › Level; a thin EXP bar with the percentage under the currencies; the Journal and Settings in
   a menu behind a button at the right. The level badge over the battle is gone.
