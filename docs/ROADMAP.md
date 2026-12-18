@@ -286,6 +286,16 @@ A short end-of-day reflection, once per day, from 5 PM until midnight. The 8 PM 
 
 ## Ideas
 (Unsorted. Add freely; they get sorted into the list above from time to time.)
+- Third-party agent skills for sessions, pending the user's pick: game-feel, game-ui-ux, godot-ui-control,
+  save-systems and godot-gdscript (`gamedev-skills/awesome-gamedev-agent-skills`); systematic-debugging,
+  verification-before-completion and test-driven-development (`obra/superpowers`, these three only, not the
+  plugin); retro and writing-for-agents (`mattpocock/skills`). Install into `.claude/skills/` with
+  `npx skills add <repo> --skill <name> --agent claude-code --copy -y` so every cloud session has them, read
+  each before adding, and keep the count small.
+- Project skills worth writing: `/capture` (a few seconds of battle as a GIF from `tools/dev/screenshot.gd`,
+  for animation checks), `/new-character` (the PixelLab pipeline, logging generations used), `/save-change`
+  (a checklist for save keys, migrations and rollback safety), `/skill-table` (damage per second of cooldown
+  for every skill) and `/playtest-notes` (notes from the phone into Bugs and Ideas).
 - Fortune's Gold % adds to the amulet's, which runs into the thousands late in the year, so for Gold it fades
   to almost nothing; its EXP half keeps its value. Maybe a separate Gold multiplier, if players notice.
 - Level points are a small power source late in the year (about +250% next to gear in the thousands); a
