@@ -24,20 +24,25 @@ capture() {
   local out=$1 start=$2 seconds=$3 tab=$4
   shift 4
   local fps=${FPS:-20}
+  case "$fps" in
+    1|2|3|4|5|6|10|12|15|20|30) ;;
+    *) echo "capture: FPS must divide 60 and be at most 30 (got $fps)" >&2; exit 1 ;;
+  esac
   local every=$((60 / fps))
   local count
-  count=$(python3 -c "print(max(1, round($seconds * $fps)))")
-  local tmp
+  count=$(python3 -c "print(min(999, max(1, round(float('$seconds') * $fps))))")
   tmp=$(mktemp -d)
+  trap 'rm -rf "$tmp"' EXIT
   GODOT_FLAGS="--fixed-fps 60" SHOT_TIMEOUT=$((90 + count)) \
     shot "$tmp/f.png" "$start" "$tab" burst="$count" every="$every" "$@"
-  if ! ls "$tmp"/f_*.png >/dev/null 2>&1; then
+  local got
+  got=$(find "$tmp" -name 'f_*.png' | wc -l)
+  if [ "$got" -eq 0 ]; then
     echo "capture: no frames were written" >&2
-    rm -rf "$tmp"
     exit 1
   fi
-  python3 tools/dev/gif.py "$out" "$((60 / every))" "$tmp"/f_*.png
-  rm -rf "$tmp"
+  [ "$got" -lt "$count" ] && echo "capture: only $got of $count frames were written" >&2
+  python3 tools/dev/gif.py "$out" "$fps" "$tmp"/f_*.png
 }
 
 case "${1:-docs}" in
