@@ -313,7 +313,11 @@ A short end-of-day reflection, once per day, from 5 PM until midnight. The 8 PM 
   farming pay more than playing does then. The estimate could count the stops for tough enemies.
 
 ## Bugs
-(None open.)
+- **APK updates time out.** `UpdateClient` sets `HTTPRequest.timeout` to 30 s, which caps the whole
+  request, so the 72 MB APK fails with "Download failed (error 13)" (`RESULT_TIMEOUT`) unless the phone
+  holds about 19 Mbit/s. Fix: no total timeout for downloads (keep it for the version check), cancel
+  instead when no bytes arrive for 30 s, and say "timed out" rather than the error number. The fix ships
+  in a pack, so phones still on an older build need the APK from the release page once.
 
 ## Recently done
 - Three bugs: a build keeps the save keys and ids it doesn't know and writes them back, so an update rolling
