@@ -123,7 +123,7 @@ Reset points is free, so there's no wrong choice. A red dot on Hero › Level sh
 2, Banneret 6 and 4: 49 Stars and 42 Scrolls in all) and a little EXP. The rewards and the points are kept small
 because more of either made the first ranks come days early in the year sim. The goals are read from the save and the journal, never counted from
 events, so none can be missed and an older save claims what it has already done. The current errand shows
-under the level badge over the battle (it pulses gold when done; tap to claim) and as a card on Hero › Level.
+at the right of the battle (it pulses gold when done; tap to claim) and as a card on Hero › Level.
 In the year sim the chain ends on days 25–30, with Banneret.
 
 ## 5. The 1-year pace

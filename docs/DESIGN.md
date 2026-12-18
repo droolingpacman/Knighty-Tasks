@@ -26,7 +26,7 @@ characters, art, sound and world.
 |---|---|
 | **Today list** | Each day opens to a checklist of suggested tasks. One tap anywhere on a row checks it off; only the check box unchecks it. |
 | **Task library** | Every task you've ever entered, with its category, value tier and stats. |
-| **Journal / calendar** | The book button in the top bar. Month view, where each day shows a colored dot by how much you did. Tap a day to see its log. You can also add tasks you forgot to a past day. |
+| **Journal / calendar** | In the top bar's menu. Month view, where each day shows a colored dot by how much you did. Tap a day to see its log. You can also add tasks you forgot to a past day. |
 | **Smart suggestions** | The app learns what you usually do and puts those tasks on the Today list (see §4). |
 | **Streaks** | "Fed the dogs 30 days in a row" earns bonus rewards and a little flame icon. |
 
@@ -35,7 +35,7 @@ characters, art, sound and world.
 |---|---|
 | **Auto-combat** | The knight runs right and fights on his own. Enemies walk in from the edge in packs of 2–3, one enemy every 2.5 s on average; one he can kill in a single blow he cuts down without breaking stride (as long as his next swing is ready), and he only stops for tougher ones. Bosses and the Trial rival stride in slowly, and he charges to meet them, stopping only once they're in reach. Each swing winds up for about 0.1 s and the damage lands on the slash frame (`Combat`). Damage numbers show only for blows that don't kill; a kill bursts the enemy into red bits, and its coin flies to a "+gold" tally at the top left. |
 | **Hero level** | Kills, offline time, logged tasks and the daily chest give EXP; each level gives a point for Might, Fortitude or Fortune (Hero › Level). Kills drop a violet EXP orb beside their coin, which flies to a "+EXP" line under "+gold". A "Lv" badge with an EXP bar sits under the stage bar. See [Skills & promotions](SKILLS_AND_PROMOTIONS.md#4-hero-level-and-squires-errands). |
-| **Squire's Errands** | A one-time chain of 34 small goals that introduces each system as it opens and ends at Banneret, paying Stars and Scrolls. The current one shows under the level badge and glows when it can be claimed. |
+| **Squire's Errands** | A one-time chain of 34 small goals that introduces each system as it opens and ends at Banneret, paying Stars and Scrolls. The current one shows at the right of the battle and glows when it can be claimed. |
 | **Stages & bosses** | Stage 1-1 … 1-10 (boss) → 2-1 … You can't pass a boss until you're strong enough. |
 | **Gold upgrades** | Gold from kills buys basic stats: Attack, HP, Attack Speed, Crit. |
 | **Offline earnings** | When you come back, you collect the Gold and EXP earned while you were away. |
@@ -99,8 +99,10 @@ Optional later: time of day ("Let dogs out" sorts to the top in the morning).
   exports to Android.
 - **GDScript**: Godot's Python-like scripting language. All game and app logic is written in it.
 - **Portrait layout**: battle on the top ~40% of the screen, menus below, and a thumb-sized tab bar at the
-  bottom (Today / Hero / Gear / Skills / Summon). The top bar shows Gold and the five task currencies beside
-  the Journal and Settings buttons; Combat Power heads the Hero tab's stats.
+  bottom (Today / Hero / Gear / Skills / Summon). The top bar, as in most idle games, has the hero's portrait with
+  their level at the left (tap it for Hero › Level), Gold and the five task currencies with a thin EXP bar
+  under them, and a menu button at the right holding the Journal and Settings. Combat Power heads the Hero
+  tab's stats.
 - **Storage**: JSON save files in the app's private storage (`user://`). A few thousand log entries a year is
   tiny, so no database is needed, and it's easy to back up and export.
 - **Tests**: a small headless test runner (`tests/`) that checks the logic (dates, rewards, suggestions).
@@ -127,7 +129,7 @@ tests. Everything stays on the phone: no server, no account.
 - Android 13+ asks for permission the first time a reminder is switched on (Settings › Allow notifications).
 
 ### Updates
-**Settings › Updates** (the cog in the top bar) keeps the phone current without reinstalling.
+**Settings › Updates** (in the top bar's menu) keeps the phone current without reinstalling.
 
 - **Channels.** CI publishes every push to a rolling GitHub Release (which branch feeds which channel is in
   [Workflow](WORKFLOW.md#channels-and-updates)). Each holds `version.json` (build number, channel, commit, notes, sizes), the game pack and the APK.

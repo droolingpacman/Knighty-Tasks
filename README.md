@@ -46,7 +46,7 @@ Knightly Tasks is in development. There's no store release yet.
 2. Download `KnightlyTasks.apk` on an Android phone (Android 7.0+), open it, and allow installs from unknown
    sources.
 
-After that the game updates itself from **Settings › Updates** (the cog in the top bar), with no reinstall for most updates
+After that the game updates itself from **Settings › Updates** (in the top bar's menu), with no reinstall for most updates
 (see [Channels and updates](docs/WORKFLOW.md#channels-and-updates)).
 
 ## Build from source

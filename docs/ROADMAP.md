@@ -245,7 +245,7 @@ A short end-of-day reflection, once per day, from 5 PM until midnight.
   errands pay again. `PlayerState.from_dict` could keep unknown keys and write them back out.
 - `docs/audio/sfx-demo.ogg` has no generator and lacks the newer effects (level up and others); a small
   script in `tools/audio/` could rebuild it from every effect.
-- A red dot on the Journal button when a task from the journal hasn't been logged in a while.
+- A red dot on the top bar's menu and its Journal entry when a task from the journal hasn't been logged in a while.
 - Artifact weapons: a "final" item per slot above the top tier, with further upgrades than the tiers below
   and its own levelling system (not copies and merges). Shown as a single gold-framed tile under the grade
   rows. Needs design choices first: how it's unlocked, what it levels with, and what it adds.
@@ -280,11 +280,14 @@ A short end-of-day reflection, once per day, from 5 PM until midnight.
     and the year sim still paces.
 
 ## Recently done
+- Top bar in the genre's layout: the hero's portrait (their current look) with the level hanging under it,
+  opening Hero › Level; a thin EXP bar with the percentage under the currencies; the Journal and Settings in
+  a menu behind a button at the right. The level badge over the battle is gone.
 - Hero level (item 5): EXP from kills, offline time, tasks (about 63% of a day's EXP) and the daily chest;
-  a point per level for Might, Fortitude or Fortune with a free reset (Hero › Level); a Lv badge and EXP bar
+  a point per level for Might, Fortitude or Fortune with a free reset (Hero › Level); the level and an EXP bar
   over the battle; EXP orbs flying to a "+EXP" line in the loot tally; a recommended level per rank on the
   Promotion page. **Squire's Errands** (renamed from Squire's Orders, since item 11 is Orders): 34 one-time
-  goals up to Banneret, paying a Star and a Scroll each (trials more), shown under the level badge. The year sim earns EXP and
+  goals up to Banneret, paying a Star and a Scroll each (trials more), shown over the battle. The year sim earns EXP and
   claims errands, and the ranks keep their days.
 - Quick fixes: a done task unchecks only from its check box (a stray tap or scroll can't undo it); "+ New
   task" is the one way to add a task (the type-it bar is gone); all six currencies sit on the top bar with
