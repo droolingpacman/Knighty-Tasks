@@ -159,7 +159,7 @@ func step(dt: float, state: PlayerState, rng: RandomNumberGenerator) -> Array[Di
 	_spawn(state, rng, events)
 	_move(dt)
 
-	if not enemies.is_empty() and not enemies[0]["chest"] and enemies[0]["x"] <= _reach(enemies[0]):
+	if not enemies.is_empty() and not enemies[0]["chest"] and not _run_over and enemies[0]["x"] <= _reach(enemies[0]):
 		_cast_skills(state, rng, events)
 	_hero_attacks(dt, state, rng, events)
 	if not enemies.is_empty() and enemies[0]["x"] <= ATTACK_RANGE and not _runs_through(enemies[0]) \
@@ -192,9 +192,13 @@ func _spawn(state: PlayerState, rng: RandomNumberGenerator, events: Array[Dictio
 	var boss: bool = not trial and state.kills >= Balance.KILLS_PER_STAGE \
 		and (_boss_requested or state.settings.get("auto_boss", false))
 	if trial or boss:
-		if not _fresh:
+		if not _fresh and fade_timer > 0.0:
+			enemies.clear() # still fading in: the new run's pack goes, and the fight comes in its place
+			swing = {}
+		elif not _fresh:
 			_end_run(0.0) # cut the run short: the fight starts once the screen is black
-		elif trial:
+			return
+		if trial:
 			_spawn_trial(state, events)
 		else:
 			_spawn_boss(state, events)

@@ -482,3 +482,33 @@ func test_offline_estimate_matches_the_live_runs() -> void:
 		var tl := _timeline(c, s, 300)
 		var paid: float = _times(tl, "kill").size() + _times(tl, "chest_opened").size() * Balance.CHEST_KILLS
 		assert_near(paid / 300.0, Combat.farm_rate(st, 0), Combat.farm_rate(st, 0) * 0.08)
+
+
+func test_challenge_while_fading_in_starts_the_fight_without_a_second_fade() -> void:
+	var s := PlayerState.new()
+	s.kills = Balance.KILLS_PER_STAGE # the boss is open
+	var c := _strong(s)
+	var rng := _rng()
+	var reset := false
+	for i in 40 * 60:
+		for e in c.step(1.0 / 60.0, s, rng):
+			reset = reset or e["type"] == "run_reset"
+		if reset:
+			break
+	c.step(1.0 / 60.0, s, rng) # the new run's pack comes behind the black
+	assert_true(c.fade_alpha() > 0.5)
+	c.request_boss()
+	var last := c.fade_alpha()
+	var brightened := false
+	var resets := 0
+	var boss := false
+	for i in 60:
+		for e in c.step(1.0 / 60.0, s, rng):
+			resets += int(e["type"] == "run_reset")
+			boss = boss or e["type"] == "boss_spawned"
+		brightened = brightened or c.fade_alpha() > last + 0.001
+		last = c.fade_alpha()
+	assert_true(boss, "(the boss comes)")
+	assert_eq(resets, 0, "(no second fade)")
+	assert_false(brightened, "(the fade keeps clearing)")
+	assert_true(c.boss_active and c.enemies.size() == 1, "(the run's pack made way for it)")
