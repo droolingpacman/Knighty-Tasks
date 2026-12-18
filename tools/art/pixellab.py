@@ -1,4 +1,5 @@
-"""Generates characters with the PixelLab API from characters.json and keeps the raw frames.
+"""Generates characters and props with the PixelLab API from characters.json and props.json, and keeps
+the raw frames.
 
 Usage: python3 tools/art/pixellab.py [--redo-anims] [name ...]
   --redo-anims  delete the named characters' animations on PixelLab and draw them again
@@ -7,6 +8,10 @@ Each character is drawn from its text description, then animated facing one way.
 tools/art/pixellab/<name>/ (frames as exported by PixelLab, plus job.json). A character whose folder
 already holds its frames is skipped, so reruns spend nothing; characters.py turns the frames into
 game sheets. Costs about 2 generations per character and 1 per animation (up to 64 px).
+
+A prop is drawn as a map object, one image per state (closed, open...), each costing 1 generation; the
+states after the first take their colors from the first so they match. They go to
+tools/art/pixellab/<name>/<state>.png, and chest.py and the like build sheets from them.
 
 The API key is never stored here: requests carry a placeholder that the session's network proxy
 replaces with the saved key (or set PIXELLAB_API_KEY when running elsewhere).
@@ -155,6 +160,35 @@ def generate(name, spec):
 	log(name, "saved")
 
 
+def image_of(job_id):
+	"""The PNG a finished map-object job made."""
+	img = wait(job_id)["last_response"]["image"]
+	return base64.b64decode(img if isinstance(img, str) else img["base64"])
+
+
+def generate_prop(name, spec):
+	folder = os.path.join(OUT, name)
+	job_path = os.path.join(folder, "job.json")
+	os.makedirs(folder, exist_ok=True)
+	job = json.load(open(job_path)) if os.path.exists(job_path) else {}
+	first = None
+	for state, description in spec["states"].items():
+		path = os.path.join(folder, state + ".png")
+		if not os.path.exists(path):
+			body = {"description": description, "view": spec["view"],
+				"image_size": {"width": spec["size"], "height": spec["size"]}}
+			if first:
+				body["color_image"] = {"type": "base64",
+					"base64": base64.b64encode(open(first, "rb").read()).decode()}
+			r = call("POST", "/map-objects", body)
+			job[state] = r["background_job_id"]
+			json.dump(job, open(job_path, "w"), indent=1, sort_keys=True)
+			log(name, "drawing", state)
+			open(path, "wb").write(image_of(job[state]))
+		first = first or path
+	log(name, "saved")
+
+
 def redo_anims(name):
 	"""Deletes a character's animations, on PixelLab and here, so the next run draws them again."""
 	folder = os.path.join(OUT, name)
@@ -170,12 +204,15 @@ def redo_anims(name):
 
 def main():
 	specs = {k: v for k, v in json.load(open(os.path.join(HERE, "characters.json"))).items() if not k.startswith("_")}
+	props = {k: v for k, v in json.load(open(os.path.join(HERE, "props.json"))).items() if not k.startswith("_")}
 	args = [a for a in sys.argv[1:] if not a.startswith("--")]
-	names = args or list(specs)
+	names = args or list(specs) + list(props)
 	if "--redo-anims" in sys.argv:
 		for name in names:
 			redo_anims(name)
-	for name in names:
+	for name in [n for n in names if n in props]:
+		generate_prop(name, props[name])
+	for name in [n for n in names if n in specs]:
 		job_path = os.path.join(OUT, name, "job.json")
 		if os.path.exists(job_path) and json.load(open(job_path)).get("exported"):
 			continue

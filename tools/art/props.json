@@ -1,0 +1,11 @@
+{
+ "_doc": "Prop specs for pixellab.py: each state is drawn as a PixelLab map object (view and size as given). States after the first take their colors from the first, so they match. Deleting a prop's folder in tools/art/pixellab/ redraws it (1 generation per state).",
+ "chest": {
+  "size": 64,
+  "view": "side",
+  "states": {
+   "closed": "large wooden treasure chest, closed, dark oak planks with iron bands and a gold lock, rounded lid, seen from the side at a slight three-quarter angle with its front and lock facing left, sitting flat on the ground, dark fantasy",
+   "open": "large wooden treasure chest standing open, its rounded lid swung all the way up and back on its hinges, the chest full of shining gold coins, dark oak planks with iron bands and a gold lock, seen from the side at a slight three-quarter angle with its front and lock facing left, sitting flat on the ground, dark fantasy"
+  }
+ }
+}
