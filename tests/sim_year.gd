@@ -22,6 +22,7 @@ const REPORT_DAYS := [1, 2, 3, 5, 7, 10, 14, 21, 30, 45, 60, 90, 120, 150, 180, 
 
 var s := PlayerState.new_game()
 var rng := RandomNumberGenerator.new()
+var run_seed := 1
 var spent_tech := 0
 var spent_skill := 0
 var last_fail_power := 0.0
@@ -42,7 +43,8 @@ const WEEKEND_TIERS := [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1]
 
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
-	rng.seed = int(args[0]) if args.size() > 0 else 1
+	run_seed = int(args[0]) if args.size() > 0 else 1
+	rng.seed = run_seed
 	var days: int = int(args[1]) if args.size() > 1 else 365
 	var t0 := Time.get_ticks_msec()
 	for day in range(1, days + 1):
@@ -258,7 +260,7 @@ func _live_fights(day: int) -> void:
 	var st := Stats.compute(copy)
 	var c := Combat.new(st)
 	var fight_rng := RandomNumberGenerator.new()
-	fight_rng.seed = day # its own stream, so the year itself is unchanged
+	fight_rng.seed = day + 1000 * run_seed # its own stream, so the year itself is unchanged
 	var kills := 0
 	var blows := 0
 	var deaths := 0
