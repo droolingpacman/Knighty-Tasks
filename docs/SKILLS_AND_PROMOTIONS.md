@@ -150,23 +150,23 @@ one Fortitude, and every errand claimed. Days each rank was reached, over 4 seed
 
 | Rank | Day | Rank | Day |
 |---|---|---|---|
-| Squire, Man-at-Arms | 1 | Paladin | 80–87 |
-| Sergeant | 1–2 | Champion | 93–115 |
-| Knight | 3–7 | Warlord | 112–141 |
-| Knight-Errant | 12–16 | Lord Commander | 151–187 |
-| Banneret | 24–32 | Ashen Knight | 220–263 |
-| Templar | 40–44 | Grave Knight | 317–341 |
-| Warden | 45–69 | Abyssal Knight | not in the first year |
+| Squire, Man-at-Arms | 1 | Paladin | 80–86 |
+| Sergeant | 1–2 | Champion | 90–99 |
+| Knight | 2–6 | Warlord | 120–141 |
+| Knight-Errant | 12–15 | Lord Commander | 173–192 |
+| Banneret | 26–31 | Ashen Knight | 215–293 |
+| Templar | 33–48 | Grave Knight | 317–334 |
+| Warden | 42–68 | Abyssal Knight | 356 (1 of 4 seeds) |
 
-The hero level reaches 30–33 on day 1, 59–66 in week 1, 94–100 on day 30, 148–152 on day 90, 197–207 on
-day 180 and 244–248 on day 365. Tasks and the daily chest give 60% of the EXP.
+The hero level reaches 29–33 on day 1, 60–67 in week 1, 94–99 on day 30, 151–152 on day 90, 197–204 on
+day 180 and 244–250 on day 365. Tasks and the daily chest give 60–61% of the EXP.
 
 The weapon reaches a new gear grade along the way too (days in
 [GEAR_AND_CUSTOMIZATION.md](GEAR_AND_CUSTOMIZATION.md#grades-and-tiers)).
 
 Abyssal Knight, Voidbound and Legend are past the first year on purpose: a long tail for dedicated players.
 The sim still shows dry spells with no new rank for 8 weeks or more on most seeds: Lord Commander to Ashen
-Knight (up to 12 weeks) and Ashen Knight to Grave Knight (11 to 15 weeks, with only the Eclipsed weapon and
+Knight (up to 17 weeks) and Ashen Knight to Grave Knight (up to 15 weeks, with only the Eclipsed weapon and
 the Hollow Cathedral in between), and on one seed Warlord to Lord Commander. Roadmap item 8's breather is meant to fix them.
 
 Run it yourself (takes ~30 s):

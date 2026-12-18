@@ -38,7 +38,7 @@ Grim · weathered · lonely · determined · cold neon against rust and ash · a
 | Hero sprite | 64×64 px frame | Facing right, about 38 px tall (chibi), feet on row 59. Animations: idle (4), run (8), attack (5: two wind-up frames, the slash, the follow-through held for two) |
 | Regular enemies | 64×64 | About the hero's height. Walk (4), facing left; a ghoul's first frame doubles as its standing pose (wraiths keep floating), and a blow is a lunge drawn in code until attack animations exist |
 | Bosses | 128×128 | Plus a special attack (planned, roadmap item 2; today a boss is a scaled, reddened regular enemy) |
-| Treasure chest | 40×36 | The chest ending each run, seen from the side: closed, lid lifting, thrown open in a burst of light, open (4 frames) |
+| Treasure chest | 44×44 | The chest ending each run, turned at three-quarters so its front faces the knight coming from the left: closed, lid lifting, thrown open in a burst of light, open (4 frames) |
 | Background layers | 360 px tall, tileable horizontally | 3–4 parallax layers: sky, far ruins, near ruins, ground |
 | UI icons | 32×32 | Resources (Gold, Stars, Ingots, Scrolls, Hearts, Crystals) and the EXP orb |
 
@@ -73,7 +73,7 @@ spec can name a sword: it is painted into the hand of the first frame and the an
 | `nav_icons.py` | Menu icons (16×16, shown at 3×): the five bottom tabs (task list, helm, sword and shield, rune, chest), the top bar's menu bars and its Journal book and Settings cog, the Hero growth stats (sword, heart, green cross, bullseye, starburst, chevrons; training adds a cyan up-arrow), the hero level attributes (war hammer for Might, kite shield for Fortitude, coin pouch for Fortune), the red alert dot, the expand/collapse brackets, and the symbols the body font lacks (quill for edit, red X for remove, check mark, crossed swords for power and bosses, fleur-de-lis for trials) |
 | `bold_font.py` | The bold body font: DotGothic16 with its dots joined and strokes thickened (needs `fontTools`) |
 | `skill_icons.py` | 12 skill icons (32×32): a dark rune tile framed in the skill's grade color, with a symbol |
-| `chest.py` | The large treasure chest at the end of each run: oak with iron bands and a gold lock, opening onto a heap of gold |
+| `chest.py` | The large treasure chest at the end of each run: oak with iron bands and a gold lock, opening onto a heap of gold. Modelled as a box with a rounded lid and projected at an angle, so the lid swings back on its hinge |
 | `fx.py` | Skill effects in white (slash arc, burst ring, buff aura), tinted in game to the skill's grade color; a white star spark for blows that don't kill; and, in full color, the death burst (a flash, spark streaks, red bits that arc and fall) |
 | `ui.py` | The menu kit (below): iron and crimson buttons, riveted frames, banner tabs, bars, lever toggles, the shield slider grip |
 

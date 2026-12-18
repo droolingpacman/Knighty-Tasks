@@ -41,13 +41,13 @@ Nine grades, each with four tiers (★1 → ★4), for **36 ranks per slot**:
 |---|---|---|---|
 | Rusted | grey | Rusted Shortsword | day 1 |
 | Iron | green | Iron Arming Sword | day 1 |
-| Steel | blue | Steel Longsword | days 1–7 (some seeds skip it) |
-| Moonsteel | purple | Moonsteel Katana | days 7–14 |
-| Ashen | orange | Ashen Runeblade | days 12–29 |
-| Abyssal | crimson | Abyssal Voidglass Edge | days 39–85 |
+| Steel | blue | Steel Longsword | days 4–6 (some seeds skip it) |
+| Moonsteel | purple | Moonsteel Katana | days 6–14 |
+| Ashen | orange | Ashen Runeblade | days 23–29 |
+| Abyssal | crimson | Abyssal Voidglass Edge | days 81–88 |
 | Hallowed | pale gold | Hallowed Greatsword | days 159–172 |
-| Eclipsed | teal | Eclipsed Reaver | days 257–285 |
-| Primordial | magenta | Primordial Worldcleaver | days 341–354 |
+| Eclipsed | teal | Eclipsed Reaver | days 278–287 |
+| Primordial | magenta | Primordial Worldcleaver | days 340–345 |
 
 \* From `tests/sim_year.gd`: a simulated year of steady task logging, seeds 1–4, counting drops and merges.
 
@@ -121,8 +121,8 @@ Vitality training (Hearts) is +5% HP and Regen per level.
   6-3 is "Rotwood Hollow III".
 - The **stage bar** across the top of the battle shows the area and zone, the land and stage number, and
   the boss button (crossed swords), which counts the kills toward the boss ("7/10").
-- **Runs:** a stage is played in runs of **10 enemies**. After the last one a large treasure chest drops
-  onto the road and the knight opens it for 2 kills' worth of Gold and EXP (`Balance.CHEST_KILLS`). The
+- **Runs:** a stage is played in runs of **10 enemies**. After the last one the road brings a large
+  treasure chest into view, its front turned toward the knight, and he opens it for 2 kills' worth of Gold and EXP (`Balance.CHEST_KILLS`). The
   screen then fades to black and the run starts again at full HP; skill cooldowns and buffs carry over.
 - The first full run on a stage opens its boss: tap **Challenge** on the stage bar. The run under way ends
   in a quick fade and the boss comes at once, with a **30-second timer** counting down on the same button.
