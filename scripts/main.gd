@@ -7,6 +7,8 @@ const BATTLE_HEIGHT := 460.0
 const CORNER_BUTTON := Vector2(68, 68)
 
 var _battle: BattleView
+var _offline_dialog: AcceptDialog ## The Welcome back screen while it's open.
+var _offline_shown: Array[float] = [0.0, 0.0, 0.0] ## Gold, EXP and seconds it shows.
 var _strip: PanelContainer
 var _strip_stage: Label
 
@@ -119,13 +121,21 @@ func _padded(tab_name: String, content: Control) -> Control:
 	return scroll
 
 
+## The Welcome back screen. Earnings paid while it's still open (away again before tapping Collect)
+## are added to the one on screen rather than stacking a second.
 func _show_offline_reward(gold: float, exp_gain: float, seconds: float) -> void:
+	if is_instance_valid(_offline_dialog):
+		_offline_dialog.queue_free()
+	else:
+		_offline_shown = [0.0, 0.0, 0.0]
+	_offline_shown = [_offline_shown[0] + gold, _offline_shown[1] + exp_gain, _offline_shown[2] + seconds]
 	var d := AcceptDialog.new()
-	var h := int(seconds) / 3600
-	var m := (int(seconds) % 3600) / 60
+	_offline_dialog = d
+	var h := int(_offline_shown[2]) / 3600
+	var m := (int(_offline_shown[2]) % 3600) / 60
 	UITheme.frame_dialog(d, "Welcome back",
-		"Your knight fought on while you were away (%dh %dm).\n\n+%s Gold\n+%s EXP" % [h, m, Stats.short(gold),
-		Stats.short(exp_gain)])
+		"Your knight fought on while you were away (%dh %dm).\n\n+%s Gold\n+%s EXP" % [h, m,
+		Stats.short(_offline_shown[0]), Stats.short(_offline_shown[1])])
 	d.ok_button_text = "Collect"
 	d.confirmed.connect(d.queue_free)
 	d.canceled.connect(d.queue_free)

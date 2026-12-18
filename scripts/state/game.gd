@@ -5,13 +5,14 @@ extends Node
 signal changed ## Currencies, upgrades or gear changed: refresh UI.
 signal look_changed ## Appearance or equipped gear look changed: rebuild hero palette.
 signal combat_events(events: Array) ## Fired every frame with Combat events.
-signal offline_reward(gold: float, exp: float, seconds: float) ## Shown once after loading.
+signal offline_reward(gold: float, exp: float, seconds: float) ## Earnings paid for time away: show them.
 signal journal_changed ## A task was added, edited or logged.
 signal toast(text: String, color: Color) ## Short message shown over the battle.
 
 const SAVE_PATH := "user://save.json"
 const JOURNAL_PATH := "user://journal.json" ## Real-life history: kept apart from game progress.
 const AUTOSAVE_SECONDS := 20.0
+const MAX_STEP := 0.25 ## Longest frame the battle plays; a longer gap is paid as offline time.
 
 var state := PlayerState.new_game()
 var journal: Journal
@@ -22,6 +23,7 @@ var update_plan := {} ## The last update check (Updates.plan), shared with Setti
 
 var _autosave_timer := 0.0
 var _pending_offline := {}
+var _offline := Offline.new()
 
 
 func _ready() -> void:
@@ -35,7 +37,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	var events := combat.step(delta, state, rng)
+	_catch_up()
+	var events := combat.step(minf(delta, MAX_STEP), state, rng)
 	if not events.is_empty():
 		combat_events.emit(events)
 		for e in events:
@@ -68,6 +71,18 @@ func _notification(what: int) -> void:
 		confirm_pack()
 	elif what in [NOTIFICATION_APPLICATION_RESUMED, NOTIFICATION_APPLICATION_FOCUS_IN]:
 		Notifier.cancel_all() # Back in the app: no "pack is full" while playing.
+
+
+## Pays for time the game didn't run while it stayed open: Android freezes a game in the background
+## without closing it, and coming back resumes it where it was. (A game the phone closed instead is
+## paid at the next start, in load_game.)
+func _catch_up() -> void:
+	var paid := Offline.collect(state, _offline.gap(Time.get_unix_time_from_system()))
+	if paid.is_empty():
+		return
+	_pending_offline = paid
+	stats_changed()
+	save_game()
 
 
 ## Tells Boot the mounted update pack works, so the next start keeps it. Boot also does this
@@ -119,18 +134,8 @@ func load_game() -> void:
 		push_warning("Save file unreadable; starting fresh.")
 		return
 	state = PlayerState.from_dict(data)
-	var away := Time.get_unix_time_from_system() - state.last_seen
-	if state.last_seen > 0 and away > 60:
-		var cap := Promotion.offline_hours(state.rank)
-		var stats := Stats.compute(state)
-		var gold := Combat.offline_gold(stats, state.stage, away, cap)
-		if gold > 0:
-			var exp_gain := Combat.offline_exp(stats, state.stage, away, cap)
-			var from_level := state.hero_level
-			state.gold += gold
-			HeroLevel.add_exp(state, exp_gain)
-			_pending_offline = {"gold": gold, "exp": exp_gain, "seconds": minf(away, cap * 3600),
-				"from_level": from_level}
+	if state.last_seen > 0:
+		_pending_offline = Offline.collect(state, Time.get_unix_time_from_system() - state.last_seen)
 
 
 # --- Journal -------------------------------------------------------------------
