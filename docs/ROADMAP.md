@@ -5,34 +5,6 @@ thoughts go under **Ideas**, problems under **Bugs**. The design behind each sys
 
 ## Next up
 
-### Quick fixes
-Small Today-tab and testing fixes, together about one session.
-- **Completed tasks uncheck too easily.** A tap anywhere on a done task row unchecks it
-  (`TodayPanel._task_row`: the whole row is one button that toggles). Checking stays one tap on the row;
-  unchecking only from the check box, or with a hold or a short undo toast. **Done when** a stray tap or a
-  scroll that ends on a done row leaves it checked, with a test of the rule if it lives outside the UI.
-- **One way to enter tasks, not two.** Today there's the "Did something else? Type it…" bar at the top
-  (typing offers matching tasks to check off; an unknown name opens the task editor) and the "+ New task"
-  button in the footer (opens an empty editor). Keep one. Choice for the user first: keep the bar (it also
-  finds and logs existing tasks) and drop the button, or keep the button and drop the bar. **Done when**
-  only one remains and a screenshot of the Today tab shows it.
-- **Begin Trial button is too large.** The Promotion page's trial button (`PromotionPanel`, 220 × 64 with an
-  icon, accent style) is out of scale with the page; rework it to fit the kit (size, icon, maybe its place).
-  **Done when** a screenshot shows the reworked button in each state (Begin Trial, Rival coming…, Trial
-  underway).
-- **Resource counters shown twice.** The top bar shows Gold, Stars, Ingots and Scrolls with icons, and
-  the Today tab repeats the task currencies as a plain-text line above the tasks (`TodayPanel._wallet`).
-  Remove that line; counters live only on the top bar, with icons. The line is also the only place Hearts and
-  Crystals (the Training currencies) show, so add them to the top bar (`TopBar`), all six counters.
-  Six won't fit one row beside Combat Power and the Journal and Settings buttons at 720 px, so slim the
-  counters (smaller icon and text, short numbers) or move Combat Power to the Hero tab. **Done when** the
-  line is gone and a screenshot shows all six counters readable on the top bar.
-- **Reset cheat.** A "Reset to a fresh install" button in the Cheats menu (`CheatsDialog`): deletes
-  `save.json` and `journal.json` (game progress, tasks, history and settings) behind a confirm, then
-  restarts into the first-run state. The downloaded game pack in `user://update` stays, so the build doesn't
-  fall back to the APK's version. **Done when** it's in, with a test that a reset leaves a fresh
-  `PlayerState` and an empty journal.
-
 ### 1. Character art: finish the move to PixelLab
 The hero, ghoul and wraith now come from PixelLab ([How the art is made](ART_DIRECTION.md#how-the-art-is-made)).
 It beat rendering free 3D models (KayKit, through Blender), which looked like small 3D and had no ghoul or
@@ -218,6 +190,12 @@ A short end-of-day reflection, once per day, from 5 PM until midnight.
   and its own levelling system (not copies and merges). Shown as a single gold-framed tile under the grade
   rows. Needs design choices first: how it's unlocked, what it levels with, and what it adds.
 - More cheats as testing needs them (currencies, skip to a rank, max a skill).
+- Combat Power shows only on the Hero tab's Growth page; a header above the Growth / Promotion / Look tabs
+  would keep it in view on all three.
+- The six top-bar counters drop to 22 px and nearly touch when every one reaches five characters ("38.8K");
+  a shorter number format or a second row would give them room late in the year.
+- The slim trial buttons are 56 px tall (about 32 dp), under the 48 dp touch target; check on the phone
+  whether they're easy enough to hit.
 - A look of its own for each of the 4 tiers in a grade (today the tiers share their grade's weapon and icon).
 - Collection tile for the summon results (show what was pulled as a grid of tiles, newest first).
 - Update rollback on the second failed start instead of the first, so one start killed by the phone can't
@@ -241,6 +219,10 @@ A short end-of-day reflection, once per day, from 5 PM until midnight.
     and the year sim still paces.
 
 ## Recently done
+- Quick fixes: a done task unchecks only from its check box (a stray tap or scroll can't undo it); "+ New
+  task" is the one way to add a task (the type-it bar is gone); all six currencies sit on the top bar with
+  icons and Combat Power moved to the Hero tab; both trial buttons use a slim accent style like Challenge;
+  a "Reset to a fresh install" cheat (keeps the update channel, developer mode and the update pack).
 - Battle flow: enemies walk in from the edge in packs of 2–3 (one every 2.5 s on average). The knight runs
   straight through those one blow kills and stops only for tougher ones; bosses and the Trial rival stride in
   while he charges to meet them, instead of standing still through their walk-in. Each swing winds up and
@@ -266,7 +248,8 @@ A short end-of-day reflection, once per day, from 5 PM until midnight.
   icons for the symbols the body font lacked.
 - Skill and gear details open in a pop-up when a tile is tapped, leaving the pages to the collection.
 - A simpler Gear page: large tiles, four to a grade row, no names (they're in the pop-up).
-- Developer mode in Settings with a Cheats menu (Unlock all gear, Unlock all regions and stages) for testing.
+- Developer mode in Settings with a Cheats menu (Unlock all gear, Unlock all regions and stages, Reset to a
+  fresh install) for testing.
 - Easter egg: two cats (a tortoiseshell Maine Coon and a tuxedo) turn up by the road now and then, with six
   little scenes, and a cheat to see one every stage.
 - Lists scroll by dragging anywhere on them (before, only the gaps between buttons and tiles worked).
