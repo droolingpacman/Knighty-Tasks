@@ -2,6 +2,8 @@ class_name CheatsDialog
 extends AcceptDialog
 ## Settings › Developer › Cheats: shortcuts for testing on a phone.
 
+const DANGER := Color("e05a4f") ## The reset button: red text, unlike the other cheats.
+
 
 static func open(parent: Node) -> CheatsDialog:
 	var d := CheatsDialog.new()
@@ -36,3 +38,37 @@ func _setup() -> void:
 	cats.button_pressed = bool(Game.state.settings.get("dev_cats", false))
 	cats.toggled.connect(func(on: bool): Game.state.settings["dev_cats"] = on)
 	box.add_child(cats)
+
+	# Last, set apart and in red: the one that can't be undone.
+	var gap := Control.new()
+	gap.custom_minimum_size = Vector2(0, 16)
+	box.add_child(gap)
+	box.add_child(UITheme.divider())
+	var reset := UITheme.button("Reset to a fresh install", 24)
+	reset.custom_minimum_size = Vector2(0, 72)
+	reset.add_theme_color_override("font_color", DANGER)
+	reset.add_theme_color_override("font_hover_color", DANGER.lightened(0.25))
+	reset.pressed.connect(confirm_reset)
+	box.add_child(reset)
+	var warn := UITheme.label("Deletes all progress, tasks and history. Keeps the update channel and developer mode.", 20, UITheme.DIM)
+	warn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	warn.custom_minimum_size = Vector2(520, 0)
+	box.add_child(warn)
+
+
+## Asks before wiping everything; on yes, Game starts over as a new install.
+func confirm_reset() -> ConfirmationDialog:
+	var d := ConfirmationDialog.new()
+	var box := UITheme.frame_dialog(d, "Reset everything?",
+		"This deletes your game progress, tasks, journal history and settings, as if the game were just installed. It can't be undone.")
+	var keep := UITheme.label("Kept: the update channel and developer mode.", 22, UITheme.GOOD)
+	keep.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	keep.custom_minimum_size = Vector2(520, 0)
+	box.add_child(keep)
+	d.ok_button_text = "Reset"
+	d.cancel_button_text = "Keep my save"
+	d.confirmed.connect(Game.reset_to_fresh_install)
+	d.canceled.connect(d.queue_free)
+	add_child(d)
+	d.popup_centered(Vector2i(600, 0))
+	return d

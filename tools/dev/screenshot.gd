@@ -18,6 +18,8 @@ extends SceneTree
 ##   allgear       unlock every item (the cheat)
 ##   weapon=N      equip weapon rank N (after allgear)
 ##   cheats        open Settings › Cheats (with developer mode on)
+##   reset_ask     with cheats: tap Reset to a fresh install (the confirm dialog)
+##   reset         reset to a fresh install for real at frame 20 (after rich, history, stage=...)
 ##   cat=SCENE[:CAT] a cat by the road (sleep, groom, startle, watch, follow, stretch; coon or tux)
 ##   item=N        open the pop-up of item rank N of the shown slot (Gear tab)
 ##   editor        open the task editor
@@ -39,7 +41,9 @@ func _initialize():
 	if args.size() > 0: out = args[0]
 	if args.size() > 1: target = int(args[1])
 	if args.size() > 2: tab = int(args[2])
-	root.add_child(load("res://scenes/main.tscn").instantiate())
+	var main = load("res://scenes/main.tscn").instantiate()
+	root.add_child(main)
+	current_scene = main # so the reset cheat can reload it
 func _process(_d) -> bool:
 	frames += 1
 	if frames == 2 and OS.get_cmdline_user_args().has("rich"):
@@ -124,11 +128,17 @@ func _process(_d) -> bool:
 		if frames == 5 and a == "cheats":
 			root.get_node("Game").state.settings["dev_mode"] = true
 			var sd = load("res://scripts/ui/settings_dialog.gd").open(root.find_children("*", "TopBar", true, false)[0])
-			load("res://scripts/ui/cheats_dialog.gd").open(sd)
+			var cd = load("res://scripts/ui/cheats_dialog.gd").open(sd)
+			if OS.get_cmdline_user_args().has("reset_ask"):
+				cd.confirm_reset()
 		if frames == 6 and a.begins_with("item="):
 			root.find_children("*", "GearPanel", true, false)[0]._select_rank(int(a.substr(5)))
 		if frames == 6 and a.begins_with("skill="):
 			root.find_children("*", "SkillsPanel", true, false)[0]._select(a.substr(6))
+	if frames == 20 and OS.get_cmdline_user_args().has("reset"):
+		root.get_node("Game").state.settings["update_channel"] = "test"
+		root.get_node("Game").state.settings["dev_mode"] = true
+		root.get_node("Game").reset_to_fresh_install()
 	if frames == 5 and OS.get_cmdline_user_args().has("boss"):
 		root.get_node("Game").combat.request_boss()
 	if frames == 5 and OS.get_cmdline_user_args().has("trial"):

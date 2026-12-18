@@ -236,3 +236,21 @@ func reset_game() -> void:
 	combat = Combat.new(Stats.compute(state))
 	save_game()
 	gear_changed()
+
+
+## Cheats › Reset to a fresh install: deletes the save and the journal and starts over
+## as a new install would (the update pack in user://update is left alone, so the build
+## stays the same). Keeps Cheats.KEPT_SETTINGS. Reloads the main scene so every panel,
+## the battle and the fight start fresh.
+func reset_to_fresh_install() -> void:
+	Cheats.delete_files([SAVE_PATH, JOURNAL_PATH])
+	var fresh := Cheats.fresh_install(state, DayKey.today())
+	state = fresh["state"]
+	journal = fresh["journal"]
+	combat = Combat.new(Stats.compute(state))
+	_pending_offline = {} # no "Welcome back" gold from the old save
+	_autosave_timer = 0.0
+	save_game()
+	save_journal()
+	if get_tree().current_scene:
+		get_tree().reload_current_scene()
