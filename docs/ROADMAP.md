@@ -235,10 +235,11 @@ A short end-of-day reflection, once per day, from 5 PM until midnight.
 - Fortune's Gold % adds to the amulet's, which runs into the thousands late in the year, so for Gold it fades
   to almost nothing; its EXP half keeps its value. Maybe a separate Gold multiplier, if players notice.
 - Level gates for later content (Adventure first), now that the level tracks the stage.
-- The hero level and errands made Knight through Banneret come about 3–6 days sooner in the year sim (from
-  Templar on, the ranks keep their days). A steeper early enemy curve didn't help, because each promotion's
-  multiplier grows with it. If the first weeks feel too quick, trim the early errand Stars or the points'
-  % (`SquireErrands.STEPS`, `Balance.ATTRIBUTE_PCT`).
+- Knight-Errant comes about 4 days sooner than before the hero level (days 12–16 against 15–21 over 6
+  seeds); Knight, Banneret and Templar are back on their days after trimming the errand rewards and the
+  points to +1%. A steeper early enemy curve doesn't help, because each promotion's multiplier grows with
+  it. Level points are now a small power source late in the year (about +250% next to gear in the
+  thousands); if they feel pointless, a later system could raise them once the early ranks are safe.
 - A save written by an older build loses fields it doesn't know (this happens when a broken update pack
   rolls back to the APK's build). For the hero level that means back to Lv 1 and errand 1, and finished
   errands pay again. `PlayerState.from_dict` could keep unknown keys and write them back out.
@@ -283,7 +284,7 @@ A short end-of-day reflection, once per day, from 5 PM until midnight.
   a point per level for Might, Fortitude or Fortune with a free reset (Hero › Level); a Lv badge and EXP bar
   over the battle; EXP orbs flying to a "+EXP" line in the loot tally; a recommended level per rank on the
   Promotion page. **Squire's Errands** (renamed from Squire's Orders, since item 11 is Orders): 34 one-time
-  goals up to Banneret, paying Stars and Scrolls, shown under the level badge. The year sim earns EXP and
+  goals up to Banneret, paying a Star and a Scroll each (trials more), shown under the level badge. The year sim earns EXP and
   claims errands, and the ranks keep their days.
 - Quick fixes: a done task unchecks only from its check box (a stray tap or scroll can't undo it); "+ New
   task" is the one way to add a task (the type-it bar is gone); all six currencies sit on the top bar with

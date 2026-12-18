@@ -112,18 +112,19 @@ There's no cap. A level up glows on the knight with a sound and a banner.
 
 | Attribute | Per point | Adds to |
 |---|---|---|
-| Might | +2% ATK | the same % pool as gear and Power training |
-| Fortitude | +2% HP | the same % pool as armor and Vitality training |
+| Might | +1% ATK | the same % pool as gear and Power training |
+| Fortitude | +1% HP | the same % pool as armor and Vitality training |
 | Fortune | +1% Gold and +1% EXP | Gold found (with the amulet), and EXP from every source |
 
 Reset points is free, so there's no wrong choice. A red dot on Hero › Level shows unspent points.
 
 **Squire's Errands** (`SquireErrands`) is a one-time chain of 34 small goals, from "Buy ATK 5 times" and
-"Log your first task" through each trial to "Become a Banneret". Each pays a few Stars or Scrolls (119 Stars
-and 66 Scrolls in all) and a little EXP. The goals are read from the save and the journal, never counted from
+"Log your first task" through each trial to "Become a Banneret". Each pays a Star and a Scroll (a trial 3 and
+2, Banneret 6 and 4: 49 Stars and 42 Scrolls in all) and a little EXP. The rewards and the points are kept small
+because more of either made the first ranks come days early in the year sim. The goals are read from the save and the journal, never counted from
 events, so none can be missed and an older save claims what it has already done. The current errand shows
 under the level badge over the battle (it pulses gold when done; tap to claim) and as a card on Hero › Level.
-In the year sim the chain ends on days 20–26, with Banneret.
+In the year sim the chain ends on days 25–30, with Banneret.
 
 ## 5. The 1-year pace
 
@@ -151,16 +152,16 @@ one Fortitude, and every errand claimed. Days each rank was reached, over 4 seed
 
 | Rank | Day | Rank | Day |
 |---|---|---|---|
-| Squire, Man-at-Arms, Sergeant | 1 | Paladin | 82–88 |
-| Knight | 3–5 | Champion | 94–113 |
-| Knight-Errant | 9–14 | Warlord | 121–167 |
-| Banneret | 20–26 | Lord Commander | 162–182 |
-| Templar | 31–38 | Ashen Knight | 201–249 |
-| Warden | 55–64 | Grave Knight | 288–344 |
-| | | Abyssal Knight | 356 (1 of 4 seeds) |
+| Squire, Man-at-Arms | 1 | Paladin | 74–85 |
+| Sergeant | 1–3 | Champion | 88–95 |
+| Knight | 3–10 | Warlord | 110–148 |
+| Knight-Errant | 12–16 | Lord Commander | 162–184 |
+| Banneret | 25–30 | Ashen Knight | 192–260 |
+| Templar | 34–43 | Grave Knight | 316–346 |
+| Warden | 49–70 | Abyssal Knight | 359 (1 of 4 seeds) |
 
-The hero level reaches 32–38 on day 1, 63–67 in week 1, 99–104 on day 30, 148–151 on day 90, 195–205 on
-day 180 and 246–251 on day 365. Tasks and the chest give 62–63% of the EXP.
+The hero level reaches 29–35 on day 1, 57–66 in week 1, 90–97 on day 30, 148–160 on day 90, 197–205 on
+day 180 and 245–250 on day 365. Tasks and the chest give 62–63% of the EXP.
 
 The weapon reaches a new gear grade along the way too (days in
 [GEAR_AND_CUSTOMIZATION.md](GEAR_AND_CUSTOMIZATION.md#grades-and-tiers)).
