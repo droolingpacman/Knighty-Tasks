@@ -39,7 +39,7 @@ const BOSS_ATTACK_INTERVAL := 1.0
 const RESPAWN_TIME := 2.0
 const KINDS := ["ghoul", "wraith"]
 const HEAL_BELOW := 0.6 ## Healing skills wait until HP drops below this fraction.
-const CHEST_X := 140.0 ## Where the run's treasure chest lands, on screen.
+const CHEST_X := SPAWN_X + 4.0 ## Where the run's treasure chest appears: just off the right edge, so the road brings it in.
 const RUN_LINGER := 0.6 ## Seconds from a run's end (chest opened, boss beaten) to the start of the fade.
 const FADE_TIME := 1.0 ## The fade between runs: half out to black, then the reset, then half back in.
 
@@ -257,7 +257,7 @@ func _make_enemy(kind: String, hp: float, atk: float, gold: float, boss: bool) -
 	return e
 
 
-## The run's treasure chest drops onto the road ahead, for the knight to open as he passes.
+## The run's treasure chest stands on the road ahead, for the knight to open as he comes up to it.
 func _spawn_chest(events: Array[Dictionary]) -> void:
 	var chest := _make_enemy("chest", 0.0, 0.0, 0.0, false)
 	chest["chest"] = true

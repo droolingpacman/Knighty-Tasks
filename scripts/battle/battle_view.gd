@@ -24,9 +24,8 @@ const ENEMY_TEX := {
 }
 const ENEMY_LIFT := {"ghoul": 0, "wraith": 6} ## Wraiths float above the road.
 const CHEST_TEX := preload("res://assets/sprites/props/chest.png") ## tools/art/chest.py: closed, opening, open.
-const CHEST_W := 40
-const CHEST_FLOOR := 35 ## Rows from the chest frame's top to the road.
-const CHEST_DROP := 70.0 ## Art pixels the chest falls from as it drops onto the road.
+const CHEST_ANCHOR := 10 ## The column of the chest's frame at its place on the road: the near part of its front.
+const CHEST_FLOOR := 42 ## Rows from the chest frame's top to the road, under its nearest corner.
 const CHEST_COINS := 6
 ## The frame an enemy holds while standing (between its blows); kinds not listed keep animating (wraiths float).
 const ENEMY_STAND_FRAME := {"ghoul": 0}
@@ -243,7 +242,7 @@ func _sync_enemies() -> void:
 			_enemy_sprites.erase(id)
 
 
-## The run's treasure chest: it drops onto the road ahead and sits there as the knight runs up.
+## The run's treasure chest: it stands on the road, turned toward the knight, and the road brings it in.
 func _sync_chest(e: Dictionary) -> void:
 	var id: int = e["id"]
 	var chest: Sprite2D = _enemy_sprites.get(id)
@@ -256,20 +255,12 @@ func _sync_chest(e: Dictionary) -> void:
 		chest.modulate = Color.WHITE.lerp(Biomes.for_stage(Game.state.stage)["tint"], 0.4)
 		chest.set_meta("base", chest.modulate)
 		chest.set_meta("chest", true)
-		chest.set_meta("drop", CHEST_DROP)
 		add_child(chest)
 		move_child(chest, hero.get_index())
 		_enemy_sprites[id] = chest
-		var fall := chest.create_tween()
-		fall.tween_method(func(v: float): chest.set_meta("drop", v), CHEST_DROP, 0.0, 0.45) \
-			.set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
-	_place_chest(chest, e["x"])
-
-
-func _place_chest(chest: Sprite2D, x: float) -> void:
 	chest.position = Vector2(
-		snappedf(_hero_x() + x * PIXEL_SCALE - CHEST_W / 2.0 * PIXEL_SCALE, PIXEL_SCALE),
-		snappedf(_ground_y() - (CHEST_FLOOR + float(chest.get_meta("drop"))) * PIXEL_SCALE + 2 * PIXEL_SCALE, PIXEL_SCALE))
+		snappedf(_hero_x() + (e["x"] - CHEST_ANCHOR) * PIXEL_SCALE, PIXEL_SCALE),
+		_ground_y() - CHEST_FLOOR * PIXEL_SCALE + 2 * PIXEL_SCALE)
 
 
 ## The lid flies open in a burst of light, and coins and an EXP orb fly to the loot tally.
@@ -537,7 +528,7 @@ func _knock_back_hero() -> void:
 
 func _enemy_head(sprite: Node2D) -> Vector2:
 	if sprite.has_meta("chest"):
-		return sprite.position + Vector2(CHEST_W / 2.0, 8) * PIXEL_SCALE
+		return sprite.position + Vector2(14, 14) * PIXEL_SCALE
 	if sprite is HeroSprite:
 		return sprite.position + Vector2(-HERO_ANCHOR * PIXEL_SCALE, 18 * PIXEL_SCALE)
 	return sprite.position + Vector2(ENEMY_ANCHOR * sprite.scale.x, 22 * sprite.scale.y)
