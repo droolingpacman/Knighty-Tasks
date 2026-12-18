@@ -47,8 +47,13 @@ var outfits_seen: Array = [] ## Outfit ids already announced as unlocked.
 
 ## What the loaded save held that this build doesn't know, in the save's own shape: keys and ids a newer
 ## build wrote before an update rolled back to this one. Kept out of the live state and written back by
-## to_dict, so the newer build gets them back. Slots holding an unknown skill are kept by index.
+## to_dict, so the newer build gets them back. Slots holding an unknown skill, or past this build's
+## slot count, are kept by index.
 var unknown := {}
+## Saved values above this build's own limits, clamped on load (a newer build may allow more): "errand"
+## -> the saved step, "awaken" -> {item id: saved level}. to_dict writes each back while the live value
+## still sits at the limit, so a rollback can't pull them down and pay their rewards again.
+var over_limit := {}
 var save_version := VERSION ## The newest VERSION that wrote this save, kept so a newer build won't convert twice.
 
 
@@ -87,14 +92,21 @@ func to_dict() -> Dictionary:
 		"outfits_seen": outfits_seen,
 		"last_seen": last_seen,
 	}
-	if unknown.is_empty():
+	if unknown.is_empty() and over_limit.is_empty():
 		return d
-	d = d.duplicate(true) # the kept keys must not leak into the live dicts
+	d = d.duplicate(true) # the kept values must not leak into the live dicts
+	if over_limit.has("errand") and errand == SquireErrands.count():
+		d["errand"] = over_limit["errand"]
+	for id in over_limit.get("awaken", {}):
+		if d["items"].has(id) and d["items"][id]["awaken"] == Balance.AWAKEN_MAX:
+			d["items"][id]["awaken"] = over_limit["awaken"][id]
 	for key in unknown:
 		var kept = unknown[key]
 		if key == "skill_slots":
-			for i in mini(kept.size(), d[key].size()):
-				if d[key][i] == "" and kept[i] != "":
+			for i in kept.size():
+				if i >= d[key].size():
+					d[key].append(kept[i])
+				elif d[key][i] == "" and kept[i] != "":
 					d[key][i] = kept[i]
 		elif key == "outfits_seen":
 			for id in kept:
@@ -153,6 +165,12 @@ static func from_dict(d: Dictionary) -> PlayerState:
 		if not Outfits.find(str(id)).is_empty():
 			s.outfits_seen.append(str(id))
 	s.save_version = maxi(int(d.get("version", VERSION)), VERSION)
+	if int(d.get("errand", 0)) > SquireErrands.count():
+		s.over_limit["errand"] = int(d["errand"])
+	for id in d.get("items", {}):
+		var saved_awaken := int(d["items"][id].get("awaken", 0))
+		if saved_awaken > Balance.AWAKEN_MAX:
+			s.over_limit.get_or_add("awaken", {})[id] = saved_awaken
 	s.unknown = _find_unknown(d, s)
 	return s
 
@@ -165,9 +183,17 @@ static func _find_unknown(d: Dictionary, s: PlayerState) -> Dictionary:
 		out.erase(key)
 	out.erase("skill_slots")
 	out.erase("outfits_seen")
+	# Slots holding a skill this build doesn't know, or past its slot count; broken entries are dropped.
 	var slots = d.get("skill_slots", [])
-	if slots is Array and slots.any(func(id): return str(id) != "" and not SkillDB.SKILLS.has(str(id))):
-		out["skill_slots"] = slots.map(func(id): return "" if SkillDB.SKILLS.has(str(id)) else str(id))
+	if slots is Array:
+		var kept := []
+		for i in slots.size():
+			var id = slots[i]
+			var keep: bool = id is String and id != "" \
+				and (i >= s.skill_slots.size() or not SkillDB.SKILLS.has(id))
+			kept.append(id if keep else "")
+		if kept.any(func(id): return id != ""):
+			out["skill_slots"] = kept
 	var seen = d.get("outfits_seen", [])
 	if seen is Array:
 		var lost: Array = seen.filter(func(id): return not known["outfits_seen"].has(str(id)))

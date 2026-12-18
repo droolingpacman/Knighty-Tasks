@@ -98,3 +98,33 @@ func test_journal_keeps_unknown_keys() -> void:
 	var out := Journal.from_dict(d).to_dict()
 	assert_eq(out["future_notes"]["2026-01-01"], "a good day")
 	assert_eq(int(out["version"]), Journal.VERSION + 1)
+
+
+func test_values_over_this_builds_limits_survive() -> void:
+	var d := _newer_save()
+	d["errand"] = SquireErrands.count() + 3
+	d["items"]["weapon_0"]["awaken"] = Balance.AWAKEN_MAX + 2
+	d["skill_slots"] = ["lunge", "", "", "", "", "", "future_skill", "lunge"]
+	var s := PlayerState.from_dict(d)
+	assert_eq(s.errand, SquireErrands.count(), "(this build sees every errand done)")
+	assert_eq(s.items["weapon_0"]["awaken"], Balance.AWAKEN_MAX)
+	assert_eq(s.skill_slots.size(), 6)
+	var out: Dictionary = JSON.parse_string(JSON.stringify(_reload(s).to_dict()))
+	assert_eq(int(out["errand"]), SquireErrands.count() + 3, "(a rollback can't pay errands again)")
+	assert_eq(int(out["items"]["weapon_0"]["awaken"]), Balance.AWAKEN_MAX + 2)
+	assert_eq(out["skill_slots"].slice(6), ["future_skill", "lunge"], "(slots past this build's count)")
+
+
+func test_a_value_changed_below_the_limit_is_saved() -> void:
+	var d := _newer_save()
+	d["items"]["weapon_0"]["awaken"] = Balance.AWAKEN_MAX + 2
+	var s := PlayerState.from_dict(d)
+	s.items["weapon_0"]["awaken"] = 1 # changed on this build (none can lower it today, but if one does)
+	assert_eq(int(s.to_dict()["items"]["weapon_0"]["awaken"]), 1)
+
+
+func test_broken_slot_entries_are_not_kept() -> void:
+	var d := _newer_save()
+	d["skill_slots"] = ["lunge", null, 5, ""]
+	var out := PlayerState.from_dict(d).to_dict()
+	assert_eq(out["skill_slots"], ["lunge", "", "", "", "", ""])
