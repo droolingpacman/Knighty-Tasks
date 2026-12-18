@@ -5,7 +5,7 @@ extends Node
 signal changed ## Currencies, upgrades or gear changed: refresh UI.
 signal look_changed ## Appearance or equipped gear look changed: rebuild hero palette.
 signal combat_events(events: Array) ## Fired every frame with Combat events.
-signal offline_reward(gold: float, seconds: float) ## Shown once after loading.
+signal offline_reward(gold: float, exp: float, seconds: float) ## Shown once after loading.
 signal journal_changed ## A task was added, edited or logged.
 signal toast(text: String, color: Color) ## Short message shown over the battle.
 
@@ -44,6 +44,8 @@ func _process(delta: float) -> void:
 				look_changed.emit()
 				save_game()
 				toast.emit("Promoted to %s!" % Promotion.name_of(e["rank"]), UITheme.GOLD)
+			elif e["type"] == "level_up":
+				announce_level(e["from"], e["level"])
 		for e in events:
 			if e["type"] in ["kill", "stage_clear", "trial_failed"]:
 				changed.emit()
@@ -53,7 +55,9 @@ func _process(delta: float) -> void:
 		_autosave_timer = 0.0
 		save_game()
 	if not _pending_offline.is_empty() and is_inside_tree():
-		offline_reward.emit(_pending_offline["gold"], _pending_offline["seconds"])
+		offline_reward.emit(_pending_offline["gold"], _pending_offline["exp"], _pending_offline["seconds"])
+		if _pending_offline["from_level"] < state.hero_level:
+			announce_level(_pending_offline["from_level"], state.hero_level)
 		_pending_offline = {}
 
 
@@ -118,10 +122,15 @@ func load_game() -> void:
 	var away := Time.get_unix_time_from_system() - state.last_seen
 	if state.last_seen > 0 and away > 60:
 		var cap := Promotion.offline_hours(state.rank)
-		var gold := Combat.offline_gold(Stats.compute(state), state.stage, away, cap)
+		var stats := Stats.compute(state)
+		var gold := Combat.offline_gold(stats, state.stage, away, cap)
 		if gold > 0:
+			var exp_gain := Combat.offline_exp(stats, state.stage, away, cap)
+			var from_level := state.hero_level
 			state.gold += gold
-			_pending_offline = {"gold": gold, "seconds": minf(away, cap * 3600)}
+			HeroLevel.add_exp(state, exp_gain)
+			_pending_offline = {"gold": gold, "exp": exp_gain, "seconds": minf(away, cap * 3600),
+				"from_level": from_level}
 
 
 # --- Journal -------------------------------------------------------------------
@@ -160,8 +169,9 @@ func log_task(id: String, day: String, done: bool) -> void:
 	Sound.play("task_check" if done else "task_uncheck")
 	save_journal()
 	if not reward.is_empty():
+		var exp_gain := grant_exp(HeroLevel.task_exp(state, journal.tasks[id]["tier"]))
 		grant(reward)
-		toast.emit("%s  %s" % [journal.task_name(id), reward_text(reward)], UITheme.GOLD)
+		toast.emit("%s  %s  +%s EXP" % [journal.task_name(id), reward_text(reward), Stats.short(exp_gain)], UITheme.GOLD)
 	check_outfits()
 	journal_changed.emit()
 
@@ -200,9 +210,28 @@ func claim_chest() -> void:
 	var stats := Stats.compute(state)
 	var gold := Combat.offline_gold(stats, state.stage, Journal.CHEST_GOLD_MINUTES * 60.0)
 	state.gold += gold
+	var exp_gain := grant_exp(HeroLevel.chest_exp(state))
 	grant(reward)
-	toast.emit("Daily chest!  %s  +%s Gold" % [reward_text(reward), Stats.short(gold)], UITheme.CYAN)
+	toast.emit("Daily chest!  %s  +%s Gold  +%s EXP" % [reward_text(reward), Stats.short(gold), Stats.short(exp_gain)],
+		UITheme.CYAN)
 	journal_changed.emit()
+
+
+## Adds EXP (Fortune applied), announcing any level up. Returns the EXP given.
+func grant_exp(base: float) -> float:
+	var amount: float = base * Stats.compute(state)["exp_find"]
+	var from_level := state.hero_level
+	if HeroLevel.add_exp(state, amount) > 0:
+		announce_level(from_level, state.hero_level)
+	return amount
+
+
+## A toast and a sound for reaching a new hero level (several at once read "Level 3 → 9!").
+func announce_level(from_level: int, level: int) -> void:
+	var text := "Level %d!" % level if level == from_level + 1 else "Level %d → %d!" % [from_level, level]
+	toast.emit(text, UITheme.GOLD)
+	Sound.play("level_up")
+	changed.emit()
 
 
 func grant(reward: Dictionary) -> void:

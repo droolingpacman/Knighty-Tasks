@@ -113,12 +113,13 @@ func _padded(tab_name: String, content: Control) -> Control:
 	return scroll
 
 
-func _show_offline_reward(gold: float, seconds: float) -> void:
+func _show_offline_reward(gold: float, exp_gain: float, seconds: float) -> void:
 	var d := AcceptDialog.new()
 	var h := int(seconds) / 3600
 	var m := (int(seconds) % 3600) / 60
 	UITheme.frame_dialog(d, "Welcome back",
-		"Your knight fought on while you were away (%dh %dm).\n\n+%s Gold" % [h, m, Stats.short(gold)])
+		"Your knight fought on while you were away (%dh %dm).\n\n+%s Gold\n+%s EXP" % [h, m, Stats.short(gold),
+		Stats.short(exp_gain)])
 	d.ok_button_text = "Collect"
 	d.confirmed.connect(d.queue_free)
 	d.canceled.connect(d.queue_free)

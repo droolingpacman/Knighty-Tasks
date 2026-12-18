@@ -20,9 +20,9 @@ static func compute(state: PlayerState) -> Dictionary:
 	var g := state.growth
 	var rank_mult := Promotion.multiplier(state.rank)
 	var atk_pct: float = gear_pct(state, "weapon") + Balance.POWER_TRAINING_PCT * state.training["power"] \
-		+ Techniques.total(state, "atk_pct") + skill_owned_pct(state)
+		+ Techniques.total(state, "atk_pct") + skill_owned_pct(state) + HeroLevel.pct(state, "might")
 	var hp_pct: float = gear_pct(state, "armor") + Balance.VITALITY_TRAINING_PCT * state.training["vitality"] \
-		+ Techniques.total(state, "hp_pct")
+		+ Techniques.total(state, "hp_pct") + HeroLevel.pct(state, "fortitude")
 
 	var s := {}
 	s["atk"] = (Balance.BASE_ATK + Balance.ATK_PER_LEVEL * g["atk"]) * (1.0 + atk_pct / 100.0) * rank_mult
@@ -35,7 +35,9 @@ static func compute(state: PlayerState) -> Dictionary:
 		+ (gear_pct(state, "ring") + Techniques.total(state, "crit_dmg_pct")) / 100.0
 	s["atk_speed"] = Balance.BASE_ATK_SPEED * (1.0 + Balance.ATK_SPEED_PER_LEVEL * g["atk_speed"]) \
 		* (1.0 + Techniques.total(state, "atk_speed_pct") / 100.0)
-	s["gold_find"] = 1.0 + (gear_pct(state, "amulet") + Techniques.total(state, "gold_pct")) / 100.0
+	s["gold_find"] = 1.0 + (gear_pct(state, "amulet") + Techniques.total(state, "gold_pct")
+		+ HeroLevel.pct(state, "fortune")) / 100.0
+	s["exp_find"] = 1.0 + HeroLevel.pct(state, "fortune") / 100.0
 	s["skill_dmg"] = 1.0 + Techniques.total(state, "skill_pct") / 100.0
 	s["cdr"] = minf(Techniques.total(state, "cdr") / 100.0, 0.5) ## Fraction cooldowns are shortened by.
 	s["skills"] = loadout(state)
@@ -103,7 +105,7 @@ static func text(stat: String, value: float) -> String:
 		"crit_dmg": return percent(value * 100.0)
 		"atk_speed": return "%.2f/s" % value
 		"regen": return short(value) + "/s"
-		"gold_find": return "+" + percent(value * 100.0 - 100.0)
+		"gold_find", "exp_find": return "+" + percent(value * 100.0 - 100.0)
 	return short(value)
 
 

@@ -27,6 +27,10 @@ var skill_slots: Array = ["", "", "", "", "", ""]
 ## technique id -> level
 var techniques := {}
 var rank := 0 ## Promotion rank (0 = Recruit).
+var hero_level := 1
+var exp := 0.0 ## EXP toward the next hero level.
+## Hero level points spent per attribute (HeroLevel). Unspent points = level - 1 - these.
+var attributes := {"might": 0, "fortitude": 0, "fortune": 0}
 
 var stage := 0 ## Current stage index (0 = 1-1).
 var best_stage := 0 ## Highest stage index reached.
@@ -62,6 +66,9 @@ func to_dict() -> Dictionary:
 		"skill_slots": skill_slots,
 		"techniques": techniques,
 		"rank": rank,
+		"hero_level": hero_level,
+		"exp": exp,
+		"attributes": attributes,
 		"stage": stage,
 		"best_stage": best_stage,
 		"kills": kills,
@@ -97,6 +104,11 @@ static func from_dict(d: Dictionary) -> PlayerState:
 		if Techniques.LIST.has(id):
 			s.techniques[id] = int(d["techniques"][id])
 	s.rank = int(d.get("rank", 0))
+	s.hero_level = maxi(int(d.get("hero_level", 1)), 1)
+	s.exp = maxf(float(d.get("exp", 0.0)), 0.0)
+	_merge_ints(s.attributes, d.get("attributes", {}))
+	if HeroLevel.points_spent(s) > HeroLevel.points_total(s): # a hand-edited or broken save
+		HeroLevel.reset(s)
 	s.stage = int(d.get("stage", 0))
 	s.best_stage = int(d.get("best_stage", 0))
 	s.kills = int(d.get("kills", 0))

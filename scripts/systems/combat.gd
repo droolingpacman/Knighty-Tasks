@@ -15,7 +15,7 @@ extends RefCounted
 ##
 ## Events: swing, hit, kill, stage_clear, hero_hit, hero_died, hero_revived,
 ## boss_spawned, boss_failed, skill, heal, buff_end, trial_spawned,
-## promoted, trial_failed.
+## promoted, trial_failed, level_up.
 
 const RUN_SPEED := 60.0 ## How fast the world scrolls while the hero runs.
 const ENEMY_WALK := 40.0 ## Enemies' own speed toward the hero.
@@ -371,7 +371,12 @@ func _kill(enemy: Dictionary, state: PlayerState, events: Array[Dictionary]) -> 
 		return
 	var gold: float = enemy["gold"] * stats["gold_find"]
 	state.gold += gold
-	events.append({"type": "kill", "enemy": enemy["id"], "gold": gold, "boss": enemy["boss"]})
+	var exp_gain: float = Balance.kill_exp(state.stage) * (Balance.BOSS_EXP_MULT if enemy["boss"] else 1.0) \
+		* stats.get("exp_find", 1.0)
+	events.append({"type": "kill", "enemy": enemy["id"], "gold": gold, "exp": exp_gain, "boss": enemy["boss"]})
+	var from_level := state.hero_level
+	if HeroLevel.add_exp(state, exp_gain) > 0:
+		events.append({"type": "level_up", "from": from_level, "level": state.hero_level})
 	if enemy["boss"]:
 		boss_active = false
 		var reward := {}
@@ -434,9 +439,20 @@ static func seconds_per_kill(hero_stats: Dictionary, stage: int) -> float:
 	return maxf(SPAWN_GAP, fight + SPACING / (RUN_SPEED + ENEMY_WALK))
 
 
+## Normal kills made while away, farming the current stage, capped at `cap_hours`.
+static func offline_kills(hero_stats: Dictionary, stage: int, seconds: float,
+		cap_hours := Balance.OFFLINE_CAP_HOURS) -> float:
+	var t := clampf(seconds, 0.0, cap_hours * 3600.0)
+	return t / seconds_per_kill(hero_stats, stage)
+
+
 ## Gold earned while away, farming the current stage, capped at `cap_hours`.
 static func offline_gold(hero_stats: Dictionary, stage: int, seconds: float,
 		cap_hours := Balance.OFFLINE_CAP_HOURS) -> float:
-	var t := clampf(seconds, 0.0, cap_hours * 3600.0)
-	var per_kill: float = Balance.enemy_gold(stage) * hero_stats["gold_find"]
-	return floor(t / seconds_per_kill(hero_stats, stage) * per_kill)
+	return floor(offline_kills(hero_stats, stage, seconds, cap_hours) * Balance.enemy_gold(stage) * hero_stats["gold_find"])
+
+
+## EXP earned while away, the same way as offline_gold.
+static func offline_exp(hero_stats: Dictionary, stage: int, seconds: float,
+		cap_hours := Balance.OFFLINE_CAP_HOURS) -> float:
+	return floor(offline_kills(hero_stats, stage, seconds, cap_hours) * Balance.kill_exp(stage) * hero_stats["exp_find"])

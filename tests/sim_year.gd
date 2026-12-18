@@ -25,6 +25,12 @@ var promoted_day := {}
 var grade_day := {} ## gear grade name -> first day the weapon reached it
 var day_now := 1
 var fails := {}
+var exp_from := {"tasks": 0.0, "kills": 0.0} ## EXP by source, for the task share.
+var level_day := {} ## report day -> hero level
+var rank_level := {} ## rank name -> hero level when it was won (for Promotion.RECOMMENDED_LEVEL)
+## The typical task log's tiers (0 Small, 1 Medium, 2 Big), matching the currencies in _task_income.
+const WEEKDAY_TIERS := [0, 0, 0, 0, 0, 0, 1, 1, 2]
+const WEEKEND_TIERS := [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1]
 
 
 func _initialize() -> void:
@@ -43,11 +49,17 @@ func _initialize() -> void:
 		var st := Stats.compute(s)
 		for gap in OFFLINE_GAPS_HOURS:
 			s.gold += Combat.offline_gold(st, s.stage, gap * 3600.0, Promotion.offline_hours(s.rank))
+			_gain(Combat.offline_exp(st, s.stage, gap * 3600.0, Promotion.offline_hours(s.rank)), "kills")
+		level_day[day] = s.hero_level
 		if day in REPORT_DAYS:
 			_report(day)
 	print("ranks reached on day: ", promoted_day)
 	print("weapon grades on day: ", grade_day)
 	print("failures: ", fails)
+	print("hero level on day: ", level_day)
+	print("hero level at promotion: ", rank_level)
+	var total: float = exp_from["tasks"] + exp_from["kills"]
+	print("EXP from tasks: %.0f%%" % (100.0 * exp_from["tasks"] / maxf(total, 1.0)))
 	print("(simulated in %.1fs)" % ((Time.get_ticks_msec() - t0) / 1000.0))
 	quit()
 
@@ -63,10 +75,18 @@ func _task_income(day: int) -> void:
 		inc["stars"] += 6
 	for k in inc:
 		s.currencies[k] += int(round(inc[k] * streak))
+	for tier in (WEEKDAY_TIERS if weekday in [1, 2, 3, 4, 5] else WEEKEND_TIERS):
+		_gain(HeroLevel.task_exp(s, tier) * Stats.compute(s)["exp_find"], "tasks")
 	# Daily chest.
 	for k in Journal.CHEST_REWARD:
 		s.currencies[k] += Journal.CHEST_REWARD[k]
 	s.gold += Combat.offline_gold(Stats.compute(s), s.stage, Journal.CHEST_GOLD_MINUTES * 60.0)
+	_gain(HeroLevel.chest_exp(s) * Stats.compute(s)["exp_find"], "tasks")
+
+
+func _gain(amount: float, source: String) -> void:
+	exp_from[source] += amount
+	HeroLevel.add_exp(s, amount)
 
 
 func _play_minute(day: int) -> void:
@@ -78,6 +98,7 @@ func _play_minute(day: int) -> void:
 		var spk := Combat.seconds_per_kill(st, s.stage)
 		var kills := 60.0 / spk
 		s.gold += kills * Balance.enemy_gold(s.stage) * st["gold_find"]
+		_gain(kills * Balance.kill_exp(s.stage) * st["exp_find"], "kills")
 		s.kills = mini(Balance.KILLS_PER_STAGE, s.kills + int(ceil(kills)))
 		return
 	if st["power"] > last_fail_power * 1.03:
@@ -86,6 +107,7 @@ func _play_minute(day: int) -> void:
 		# Stuck: farm the stage for gold.
 		var spk := Combat.seconds_per_kill(st, s.stage)
 		s.gold += 60.0 / spk * Balance.enemy_gold(s.stage) * st["gold_find"]
+		_gain(60.0 / spk * Balance.kill_exp(s.stage) * st["exp_find"], "kills")
 
 
 func _boss() -> void:
@@ -93,6 +115,8 @@ func _boss() -> void:
 	c.request_boss() # the player taps Challenge boss as soon as the kills are done
 	for i in 500:
 		for e in c.step(0.1, s, rng):
+			if e["type"] == "kill":
+				exp_from["kills"] += e.get("exp", 0.0) # Combat already added it to the save
 			if e["type"] == "stage_clear":
 				last_fail_power = 0.0
 				return
@@ -111,6 +135,7 @@ func _trial(day: int) -> void:
 		for e in c.step(0.1, s, rng):
 			if e["type"] == "promoted":
 				promoted_day[Promotion.name_of(s.rank)] = day
+				rank_level[Promotion.name_of(s.rank)] = s.hero_level
 				last_trial_fail_power = 0.0
 				return
 			if e["type"] == "trial_failed":
@@ -182,6 +207,9 @@ func _spend() -> void:
 	SkillBook.level_all(s)
 	SkillBook.fuse_all(s, rng)
 	SkillBook.equip_best(s)
+	# Hero level points: two in Might for each in Fortitude.
+	while HeroLevel.points_free(s) > 0:
+		HeroLevel.spend(s, "fortitude" if s.attributes["might"] >= 2 * (s.attributes["fortitude"] + 1) else "might")
 	# Hearts and Crystals: training.
 	while Growth.train(s, "vitality"):
 		pass
@@ -212,7 +240,7 @@ func _report(day: int) -> void:
 	var tech := 0
 	for id in s.techniques:
 		tech += s.techniques[id]
-	print("day %3d | stage %-6s | %-14s | weapon %-26s | skill %-18s | tech %3d | train %d/%d | power %s" % [
-		day, Balance.stage_name(s.stage), Promotion.name_of(s.rank),
+	print("day %3d | stage %-6s | Lv %-4d | %-14s | weapon %-26s | skill %-18s | tech %3d | train %d/%d | power %s" % [
+		day, Balance.stage_name(s.stage), s.hero_level, Promotion.name_of(s.rank),
 		GearDB.full_name("weapon", s.equipped["weapon"]), best_skill, tech,
 		s.training["power"], s.training["vitality"], Stats.short(st["power"])])

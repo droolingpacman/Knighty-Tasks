@@ -158,6 +158,35 @@ const TRAINING := {"power": ["crystals", "Power", "ATK"], "vitality": ["hearts",
 static func training_cost(level: int) -> int:
 	return int(ceil(4.0 * pow(1.08, level)))
 
+# --- Hero level (EXP from kills and tasks) -----------------------------------
+
+## EXP per normal kill at `stage` grows like enemy gold, so a level costs about the same
+## farming time at any point of the year. Bosses pay BOSS_EXP_MULT kills' worth.
+const EXP_BASE := 2.0
+const EXP_GROWTH := 1.09
+const BOSS_EXP_MULT := 4.7
+## A level costs kill_exp(level) x (KILLS_PER_LEVEL_BASE + KILLS_PER_LEVEL_SQ x level^2) EXP:
+## kills at the stage matching the level, more of them each level. Since EXP comes from the
+## stage you're on, the level keeps pace with the stage on its own and lags it a little.
+const KILLS_PER_LEVEL_BASE := 10.0
+const KILLS_PER_LEVEL_SQ := 5.0
+## EXP for a paid task (Small, Medium, Big), in kills' worth at the deepest stage reached.
+## Tasks are meant to give about 60-65% of a typical day's EXP (checked with the year sim).
+const TASK_EXP_KILLS := [2500.0, 7500.0, 20000.0]
+const CHEST_EXP_KILLS := 5000.0 ## The daily goal chest's EXP, in the same units.
+## What one level point adds, in % (Might: ATK, Fortitude: HP, Fortune: Gold and EXP).
+const ATTRIBUTE_PCT := {"might": 2.0, "fortitude": 2.0, "fortune": 1.0}
+
+
+static func kill_exp(stage: int) -> float:
+	return EXP_BASE * pow(EXP_GROWTH, stage)
+
+
+## EXP needed to go from `level` to `level + 1`.
+static func exp_to_next(level: int) -> float:
+	return kill_exp(level) * (KILLS_PER_LEVEL_BASE + KILLS_PER_LEVEL_SQ * level * level)
+
+
 # --- Stages & enemies --------------------------------------------------------
 
 const STAGES_PER_CHAPTER := 10

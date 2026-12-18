@@ -26,6 +26,9 @@ const RANKS := [
 	["Voidbound", 260, ""],
 	["Legend", 280, ""],
 ]
+## Hero level a typical player has when winning each rank (from the year sim, rounded down;
+## the last three are extrapolated). Shown on the Promotion page as a hint, never a gate.
+const RECOMMENDED_LEVEL := [1, 15, 20, 35, 50, 70, 90, 100, 120, 140, 150, 170, 195, 210, 235, 250, 265, 280]
 ## Rank that unlocks each skill slot (slot 1 is free).
 const SLOT_RANKS := [0, 1, 3, 5, 7, 11]
 const OFFLINE_RANKS := [8, 10] ## Each adds 2 hours of offline earnings.
@@ -70,6 +73,10 @@ static func multiplier(rank: int) -> float:
 	for i in range(1, rank + 1):
 		m *= rank_multiplier(i)
 	return m
+
+
+static func recommended_level(rank: int) -> int:
+	return RECOMMENDED_LEVEL[clampi(rank, 0, RECOMMENDED_LEVEL.size() - 1)]
 
 
 static func required_stage(rank: int) -> int:
