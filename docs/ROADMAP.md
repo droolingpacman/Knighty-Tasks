@@ -63,6 +63,60 @@ the shops in idle RPGs of the genre (Slayer Legend's, for example): the keeper a
 - **Done when** the tab reads Shop everywhere, old saves keep their summon progress (tested), the keeper shows
   with her lines in screenshots of each section and a pull result, and ART_DIRECTION describes her.
 
+### Rank crests
+A crest for each of the 18 ranks, as the genre shows beside the portrait (Slayer Legend's dark emblem next
+to the level).
+- Draw the crests in `tools/art` (or PixelLab), growing grander up the ranks: plain iron for Squire, then
+  colors and trim that follow the gear grades, up to an ornate one for Legend.
+- Show the current crest in the top bar beside the portrait (tap for Hero › Promotion), and on the
+  Promotion page next to each rank. It needs room in the top bar, so it pairs with **Leaner screen**
+  (moving counters off the bar).
+- **Done when** every rank has a crest, it shows in the top bar and on the Promotion page (checked in
+  screenshots), and ART_DIRECTION lists the crests.
+
+### Leaner screen: a taller battle and fewer top-bar counters
+Give the battle more of the screen and trim what sits around it.
+- **Counters where they're spent.** The top bar shows six counters. Keep Gold and Stars (or whichever few
+  are used everywhere) and show the others on the pages that spend them, as the genre does: Scrolls on the
+  skill banner, Ingots on Gear (enhancing), Hearts and Crystals beside Power and Vitality training. The
+  Today rows already show what each task pays.
+- **A taller battle.** Try raising `BATTLE_HEIGHT` (`scripts/main.gd`, 460 today) by slimming what's below:
+  the sub-tab row, the Today header, row heights and the tab bar, without going under 48dp touch targets or
+  `UITheme.MIN_FONT`. Compare a few heights in screenshots before choosing.
+- **A smaller expand button.** The corner brackets (`expand`/`collapse` in `tools/art/nav_icons.py`, 68 px in
+  the battle's corner) take a lot of the battle. Try a smaller or subtler button (a thin tab on the
+  battle's bottom edge, or a small chevron) that still has a 48dp touch area.
+- **An icon on the daily chest button.** Today's "Chest 0/5" / "Open chest!" button gets a chest icon
+  (closed while filling, glowing when ready), drawn in `tools/art`.
+- **Done when** each change is checked in screenshots on the main pages, the counters moved off the top bar
+  show where they're spent, and the docs describe the new layout.
+
+### Tasks rework
+Item 12 (smart Today list) covers sorting and export; this is about the list itself.
+- **A fresh save starts empty.** No sample tasks: the Today page shows a short message inviting the player
+  to add their first task, with the "+ New task" button beside it. Check the first-run flow, Squire's
+  Errands' "Log your first task" step and the tests that expect the sample tasks.
+- **A lighter edit control.** The quill button on each row (`TodayPanel`, 68 px) is large and crowds the
+  row. Options to try: a small pencil in the row's corner, a long press on the row, or a swipe that shows
+  edit and delete. Keep editing as easy to find.
+- Other rough edges in the task list as they come up while reworking it.
+- **Done when** a fresh save shows the empty-list message, the new edit control is checked in screenshots,
+  tests cover the empty start, and DESIGN describes the Today page.
+
+### Tutorial: Squire's Errands becomes a fuller guide
+- **A new name.** Squire's Errands works but isn't loved; pick a new one with the user (it can't be
+  "Orders", which is item 11).
+- **Better looks.** The battle card and the Hero › Level card are plain text in a box. Give the tracker a
+  parchment look, a clear "ready" state and a small reward preview, and a claim effect (reward icons flying
+  to the top bar).
+- **A real tutorial.** Steps that point at what they ask for: highlight the button or tab to tap (a pulsing
+  outline or a pointing hand), a line of explanation the first time each system opens, and steps for
+  logging tasks and the journal. Later chains for systems opening after Banneret (Orders, Adventure,
+  relics) reuse the same goal kinds.
+- **Done when** the guide has its new name everywhere (keep the `errand` save key or migrate it with a
+  test), highlights work for each step's target, it's checked in screenshots, and DESIGN and
+  SKILLS_AND_PROMOTIONS describe it.
+
 ### 1. Character art: finish the move to PixelLab
 The hero, ghoul and wraith now come from PixelLab ([How the art is made](ART_DIRECTION.md#how-the-art-is-made)).
 It beat rendering free 3D models (KayKit, through Blender), which looked like small 3D and had no ghoul or
@@ -230,8 +284,6 @@ A short end-of-day reflection, once per day, from 5 PM until midnight.
 
 ## Ideas
 (Unsorted. Add freely; they get sorted into the list above from time to time.)
-- More errand chains after Banneret (one per later system as it opens: Orders, Adventure, relics), reusing
-  `SquireErrands`' goal kinds.
 - Fortune's Gold % adds to the amulet's, which runs into the thousands late in the year, so for Gold it fades
   to almost nothing; its EXP half keeps its value. Maybe a separate Gold multiplier, if players notice.
 - Level gates for later content (Adventure first), now that the level tracks the stage.
@@ -264,6 +316,10 @@ A short end-of-day reflection, once per day, from 5 PM until midnight.
   the next change that needs one anyway.
 
 ## Bugs
+- **The top bar's menu flickers when tapped while open.** A tap anywhere else closes it, but tapping the
+  menu button again closes it and opens it straight away, so it flickers instead of closing. The popup
+  closes on the press outside it, then the button's `pressed` reopens it (`TopBar._open_menu`). Fix: skip
+  the reopen when the menu closed a moment ago (note the time in `popup_hide`), and add a test.
 - **Enemies seem not to attack.** Partly by design, partly missing animation:
   - Damage works: an enemy in melee range hits every 1.3 s (bosses on their own interval,
     `Combat._enemy_attacks`), and the knight flashes red with a "-N" number.
