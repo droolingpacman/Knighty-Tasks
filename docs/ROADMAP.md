@@ -308,9 +308,6 @@ A short end-of-day reflection, once per day, from 5 PM until midnight. The 8 PM 
 - The slim Begin Trial button is 56 px tall (about 32 dp), under the 48 dp touch target; check on the phone
   whether it's easy enough to hit.
 - A look of its own for each of the 4 tiers in a grade (today the tiers share their grade's weapon and icon).
-- Update rollback on the second failed start instead of the first, so one start killed by the phone can't
-  roll a good build back. Lives in `boot.gd`, so it needs a new APK (raise `base`); worth doing alongside
-  the next change that needs one anyway.
 - Live fights kill slower than `Combat.seconds_per_kill` estimates in the first two months (the year sim's
   `live:` lines: 8–17 kills a minute against an estimate of 15–24), so offline time and the sim's own
   farming pay more than playing does then. The estimate could count the stops for tough enemies.
@@ -322,7 +319,7 @@ A short end-of-day reflection, once per day, from 5 PM until midnight. The 8 PM 
 - Three bugs: a build keeps the save keys and ids it doesn't know and writes them back, so an update rolling
   back to an older build no longer resets the hero level or pays errands twice (`PlayerState.unknown`, also
   the journal; `base` 2 makes phones install an APK that has it, since a rollback lands on the APK's own
-  build); tapping the top bar's menu button while the menu is open closes it instead of flickering;
+  build, and the same APK rolls a pack back only after two failed starts in a row, not one); tapping the top bar's menu button while the menu is open closes it instead of flickering;
   enemies stand still between blows and lunge at the knight on each one, who rocks back, and strike
   0.5 s after reaching him instead of 1.3 s, so one that takes two blows gets a hit in. The year sim's new
   `live:` lines run real fights on each report day to check how hard regular enemies hit.
