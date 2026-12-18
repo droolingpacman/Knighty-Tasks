@@ -1,13 +1,12 @@
 class_name TodayPanel
 extends VBoxContainer
 ## "Today" tab: the daily checklist. Suggested tasks (learned from your history),
-## a quick-add box, the daily-goal chest, and your task-currency balances.
+## a quick-add box and the daily-goal chest. Balances show in the top bar.
 
 var _date: Label
 var _goal_bar: ProgressBar
 var _goal_label: Label
 var _chest: Button
-var _wallet: Label
 var _input: LineEdit
 var _matches: HBoxContainer
 var _list: VBoxContainer
@@ -42,9 +41,6 @@ func _ready() -> void:
 	_chest.custom_minimum_size = Vector2(150, 74)
 	_chest.pressed.connect(Game.claim_chest)
 	header.add_child(_chest)
-
-	_wallet = UITheme.label("", 18, UITheme.DIM)
-	add_child(_wallet)
 
 	# Quick add.
 	var add_row := HBoxContainer.new()
@@ -90,7 +86,6 @@ func _ready() -> void:
 	footer.add_child(new_task)
 
 	Game.journal_changed.connect(refresh)
-	Game.changed.connect(_refresh_wallet)
 	refresh()
 
 
@@ -122,7 +117,6 @@ func refresh() -> void:
 		_chest.disabled = true
 	if _chest.disabled:
 		_chest.theme_type_variation = ""
-	_refresh_wallet()
 
 	for c in _list.get_children():
 		c.queue_free()
@@ -142,14 +136,6 @@ func refresh() -> void:
 		empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_list.add_child(empty)
 	_show_all.text = "Show suggested only" if _all else "Show all tasks (%d)" % j.active_ids().size()
-
-
-func _refresh_wallet() -> void:
-	var parts := []
-	for cat in Journal.CATEGORY_ORDER:
-		var currency: String = Journal.CATEGORIES[cat][1]
-		parts.append("%s %s" % [Journal.CURRENCY_NAMES[currency], Stats.short(Game.state.currencies[currency])])
-	_wallet.text = " · ".join(parts)
 
 
 func _task_row(id: String) -> Control:
