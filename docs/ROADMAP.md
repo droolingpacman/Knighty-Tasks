@@ -323,6 +323,9 @@ A short end-of-day reflection, once per day, from 5 PM until midnight. The 8 PM 
 (None open.)
 
 ## Recently done
+- Errand tracker over the battle: the goal and its count shared one clipped label, so the count ("3/10")
+  was cut off at the card's right edge. The count has its own label now, long goals wrap to two lines,
+  and a test checks every step fits.
 - Offline earnings on coming back to the game: the Welcome back screen used to show only after the phone
   had closed the game, since away time was only paid at a cold start. A game Android froze in the
   background now pays the gap between frames too (`Offline.gap`), once, and a second payout before tapping
