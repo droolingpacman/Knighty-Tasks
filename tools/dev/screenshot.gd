@@ -40,6 +40,7 @@ extends SceneTree
 ##   errand=N      Squire's Errands at step N (errand_ready: its goal is met, so it reads Claim)
 ##   burst=N       N shots, 6 frames apart (out_00.png, out_01.png, ...)
 ##   every=K       frames between burst shots (default 6); screenshots.sh capture sets it
+##   away=N        N two-hour freezes in the background, from frame 30, 10 frames apart (Welcome back)
 ##   crop=battle   keep only the battle (crop=top: the top bar and the battle)
 var frames := 0
 var target := 90
@@ -205,6 +206,9 @@ func _process(_d) -> bool:
 				root.get_node("Game").state.kills = int(a.substr(6))
 		if OS.get_cmdline_user_args().has("runend"):
 			root.get_node("Game").combat.run_kills = Balance.KILLS_PER_STAGE - 1
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("away=") and frames >= 30 and frames < 30 + 10 * int(a.substr(5)) and frames % 10 == 0:
+			root.get_node("Game")._offline._last_frame -= 7200.0 # as if Android froze the game
 	if frames == 4 and OS.get_cmdline_user_args().has("map"):
 		load("res://scripts/ui/region_map.gd").open(root.find_children("*", "BattleView", true, false)[0])
 	if frames == 8 and OS.get_cmdline_user_args().has("settings_end"):
