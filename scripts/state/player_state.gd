@@ -28,7 +28,7 @@ var skill_slots: Array = ["", "", "", "", "", ""]
 var techniques := {}
 var rank := 0 ## Promotion rank (0 = Recruit).
 var hero_level := 1
-var exp := 0.0 ## EXP toward the next hero level.
+var hero_exp := 0.0 ## EXP toward the next hero level (saved as "exp").
 ## Hero level points spent per attribute (HeroLevel). Unspent points = level - 1 - these.
 var attributes := {"might": 0, "fortitude": 0, "fortune": 0}
 var errand := 0 ## Squire's Errands: index of the current step (SquireErrands.count() = all done).
@@ -68,7 +68,7 @@ func to_dict() -> Dictionary:
 		"techniques": techniques,
 		"rank": rank,
 		"hero_level": hero_level,
-		"exp": exp,
+		"exp": hero_exp,
 		"attributes": attributes,
 		"errand": errand,
 		"stage": stage,
@@ -107,7 +107,7 @@ static func from_dict(d: Dictionary) -> PlayerState:
 			s.techniques[id] = int(d["techniques"][id])
 	s.rank = int(d.get("rank", 0))
 	s.hero_level = maxi(int(d.get("hero_level", 1)), 1)
-	s.exp = maxf(float(d.get("exp", 0.0)), 0.0)
+	s.hero_exp = maxf(float(d.get("exp", 0.0)), 0.0)
 	_merge_ints(s.attributes, d.get("attributes", {}))
 	s.errand = clampi(int(d.get("errand", 0)), 0, SquireErrands.count())
 	if HeroLevel.points_spent(s) > HeroLevel.points_total(s): # a hand-edited or broken save

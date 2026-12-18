@@ -60,3 +60,17 @@ func test_summon_dot_needs_the_big_pull() -> void:
 	assert_false(Alerts.summon_ready(s))
 	s.currencies["stars"] += 1
 	assert_true(Alerts.summon_ready(s))
+
+
+func test_level_dot_for_points_or_a_ready_errand() -> void:
+	var s := PlayerState.new_game()
+	var j := Journal.new()
+	var today := "2026-03-04"
+	assert_false(Alerts.all(s, j, today)["level"])
+	s.hero_level = 2
+	assert_true(Alerts.all(s, j, today)["level"], "a free point")
+	assert_true(Alerts.all(s, j, today)["hero"])
+	HeroLevel.spend(s, "might")
+	assert_false(Alerts.all(s, j, today)["level"])
+	s.growth["atk"] = 5 # the first errand is done
+	assert_true(Alerts.all(s, j, today)["level"], "an errand to claim")

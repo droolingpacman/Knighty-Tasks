@@ -6,7 +6,7 @@ extends VBoxContainer
 
 ## Attribute -> the Stats.compute key its preview shows.
 const PREVIEW_STAT := {"might": "atk", "fortitude": "hp", "fortune": "exp_find"}
-const PREVIEW_NAME := {"might": "ATK", "fortitude": "HP", "fortune": "Gold & EXP"}
+const PREVIEW_NAME := {"might": "ATK", "fortitude": "HP", "fortune": "EXP"} ## Fortune's Gold adds to the amulet's
 
 var _level: Label
 var _exp_text: Label
@@ -41,6 +41,7 @@ func _ready() -> void:
 	add_child(errands)
 
 	Game.changed.connect(refresh)
+	Game.journal_changed.connect(refresh) # task goals of the errand card
 	refresh()
 
 
@@ -130,7 +131,7 @@ func refresh() -> void:
 		return
 	var s := Game.state
 	_level.text = "Hero Level %d" % s.hero_level
-	_exp_text.text = "%s / %s EXP" % [Stats.short(s.exp), Stats.short(Balance.exp_to_next(s.hero_level))]
+	_exp_text.text = "%s / %s EXP" % [Stats.short(s.hero_exp), Stats.short(Balance.exp_to_next(s.hero_level))]
 	_bar.value = HeroLevel.progress(s)
 	var free := HeroLevel.points_free(s)
 	_points.text = "Points to spend: %d" % free

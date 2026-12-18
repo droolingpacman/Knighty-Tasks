@@ -67,6 +67,8 @@ func _show() -> void:
 func clear() -> void:
 	total = 0.0
 	exp_total = 0.0
+	_label.text = ""
+	_exp_label.text = ""
 	modulate.a = 0.0
 
 

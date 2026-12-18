@@ -10,8 +10,8 @@ extends RefCounted
 ## [kind, key, target, stars, scrolls]. Kinds: growth (growth[key] levels), stage (deepest
 ## stage index), rank, level (hero level), points (level points spent), gear_pulls,
 ## skill_pulls, skills (skills equipped), train (training[key] levels), enhance (the
-## highest enhance level on any owned gear, so merging up doesn't undo it), techniques (points bought), tasks (logged in the
-## journal, all time), chests (daily chests opened).
+## highest enhance level on any owned gear, so merging up doesn't undo it), techniques (points bought), tasks (paid task logs in
+## the journal, all time: old days filled in later don't count), chests (daily chests opened).
 const STEPS := [
 	["growth", "atk", 5, 3, 0],
 	["growth", "hp", 5, 3, 0],
@@ -147,6 +147,6 @@ static func _amount(step: Array, state: PlayerState, journal: Journal) -> int:
 			for id in state.techniques:
 				t += state.techniques[id]
 			return t
-		"tasks": return journal.total_logged() if journal else 0
+		"tasks": return journal.total_paid() if journal else 0
 		"chests": return journal.chests.size() if journal else 0
 	return 0

@@ -16,7 +16,7 @@ func test_one_big_gain_gives_several_levels() -> void:
 	var three := Balance.exp_to_next(1) + Balance.exp_to_next(2) + Balance.exp_to_next(3)
 	assert_eq(HeroLevel.add_exp(s, three + 1.0), 3)
 	assert_eq(s.hero_level, 4)
-	assert_near(s.exp, 1.0, 0.001, "the rest carries over")
+	assert_near(s.hero_exp, 1.0, 0.001, "the rest carries over")
 	assert_eq(HeroLevel.add_exp(s, 0.0), 0)
 
 
@@ -51,7 +51,7 @@ func test_attributes_raise_stats() -> void:
 func test_kills_give_exp_and_level_up() -> void:
 	var s := PlayerState.new()
 	s.stage = 3
-	s.exp = Balance.exp_to_next(1) - 1.0 # one kill away from level 2
+	s.hero_exp = Balance.exp_to_next(1) - 1.0 # one kill away from level 2
 	var c := Combat.new(Stats.compute(s))
 	var rng := RandomNumberGenerator.new()
 	var events: Array[Dictionary] = []
@@ -84,11 +84,11 @@ func test_offline_exp_is_capped() -> void:
 func test_save_round_trip() -> void:
 	var s := PlayerState.new_game()
 	s.hero_level = 12
-	s.exp = 345.5
+	s.hero_exp = 345.5
 	HeroLevel.spend(s, "fortitude", 4)
 	var back := PlayerState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
 	assert_eq(back.hero_level, 12)
-	assert_near(back.exp, 345.5, 0.001)
+	assert_near(back.hero_exp, 345.5, 0.001)
 	assert_eq(back.attributes["fortitude"], 4)
 
 
@@ -99,7 +99,7 @@ func test_old_save_starts_at_level_one() -> void:
 	d.erase("attributes")
 	var s := PlayerState.from_dict(d)
 	assert_eq(s.hero_level, 1)
-	assert_eq(s.exp, 0.0)
+	assert_eq(s.hero_exp, 0.0)
 	assert_eq(HeroLevel.points_spent(s), 0)
 
 

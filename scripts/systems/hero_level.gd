@@ -16,11 +16,11 @@ const ORDER := ["might", "fortitude", "fortune"]
 static func add_exp(state: PlayerState, amount: float) -> int:
 	if amount <= 0.0:
 		return 0
-	state.exp += amount
+	state.hero_exp += amount
 	var gained := 0
 	var need := Balance.exp_to_next(state.hero_level)
-	while state.exp >= need:
-		state.exp -= need
+	while state.hero_exp >= need:
+		state.hero_exp -= need
 		state.hero_level += 1
 		gained += 1
 		need = Balance.exp_to_next(state.hero_level)
@@ -29,7 +29,7 @@ static func add_exp(state: PlayerState, amount: float) -> int:
 
 ## Share of the way to the next level, 0..1.
 static func progress(state: PlayerState) -> float:
-	return clampf(state.exp / Balance.exp_to_next(state.hero_level), 0.0, 1.0)
+	return clampf(state.hero_exp / Balance.exp_to_next(state.hero_level), 0.0, 1.0)
 
 
 static func points_total(state: PlayerState) -> int:

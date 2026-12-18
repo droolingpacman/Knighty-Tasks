@@ -93,3 +93,33 @@ func test_saved_and_clamped() -> void:
 	var d := s.to_dict()
 	d["errand"] = 999
 	assert_eq(PlayerState.from_dict(d).errand, SquireErrands.count())
+
+
+func test_growth_skills_and_chest_goals() -> void:
+	var s := PlayerState.new_game()
+	var j := _journal()
+	var growth := ["growth", "crit_rate", 10, 1, 0]
+	s.growth["crit_rate"] = 9
+	assert_eq(SquireErrands.progress(growth, s, j), 9)
+	s.growth["crit_rate"] = 10
+	assert_true(SquireErrands.is_done(growth, s, j))
+	var skills := ["skills", "", 2, 1, 0]
+	assert_eq(SquireErrands.progress(skills, s, j), 1, "a new game has Lunge equipped")
+	s.rank = 1
+	SkillBook.add_skill(s, "cleave")
+	SkillBook.equip_best(s)
+	assert_true(SquireErrands.is_done(skills, s, j))
+	var chest := ["chests", "", 1, 1, 0]
+	assert_false(SquireErrands.is_done(chest, s, j))
+	for i in Journal.DAILY_GOAL:
+		j.set_done(j.add_task("Task %d" % i, "chores", 0, TODAY), TODAY, true, TODAY)
+	assert_true(j.claim_chest(TODAY))
+	assert_true(SquireErrands.is_done(chest, s, j))
+
+
+func test_old_days_filled_in_dont_count_as_logged() -> void:
+	var s := PlayerState.new_game()
+	var j := _journal()
+	var id := j.add_task("Dishes", "chores", 0, TODAY)
+	j.set_done(id, "2026-02-01", true, TODAY) # a month ago: saved, but it doesn't pay
+	assert_eq(SquireErrands.progress(["tasks", "", 1, 1, 0], s, j), 0)

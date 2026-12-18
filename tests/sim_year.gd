@@ -82,6 +82,7 @@ func _task_income(day: int) -> void:
 	for tier in tiers:
 		_gain(HeroLevel.task_exp(s, tier) * Stats.compute(s)["exp_find"], "tasks")
 	journal.logs["day%d" % day] = range(tiers.size())
+	journal.paid["day%d" % day] = range(tiers.size())
 	journal.chests["day%d" % day] = true
 	# Daily chest.
 	for k in Journal.CHEST_REWARD:

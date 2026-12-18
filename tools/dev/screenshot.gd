@@ -181,7 +181,7 @@ func _process(_d) -> bool:
 			if a.begins_with("level="):
 				var g = root.get_node("Game")
 				g.state.hero_level = int(a.substr(6))
-				g.state.exp = Balance.exp_to_next(g.state.hero_level) * 0.62
+				g.state.hero_exp = Balance.exp_to_next(g.state.hero_level) * 0.62
 				HeroLevel.spend(g.state, "might", g.state.hero_level / 2)
 				HeroLevel.spend(g.state, "fortitude", g.state.hero_level / 4)
 				g.stats_changed()
