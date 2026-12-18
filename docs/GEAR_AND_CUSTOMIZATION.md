@@ -10,7 +10,7 @@ All numbers live in `scripts/systems/balance.gd` so they're easy to tune.
 
 | Currency | Source | Spent on |
 |---|---|---|
-| 🪙 **Gold** | Killing enemies (also earned offline), the daily chest | **Growth stats** (ATK, HP, Regen, Crit, Crit DMG, Attack Speed) |
+| 🪙 **Gold** | Killing enemies and the chest ending each run (also earned offline), the daily chest | **Growth stats** (ATK, HP, Regen, Crit, Crit DMG, Attack Speed) |
 | ⭐ **Stars** | *Personal* tasks, chapter clears, the daily chest, Squire's Errands | **Summoning** gear |
 | ⛓️ **Ingots** | *Chores* tasks, boss first-clears, the daily chest | **Enhancing** gear |
 | 💎 **Crystals** | *Health* tasks | **Power training** (ATK %) |
@@ -41,13 +41,13 @@ Nine grades, each with four tiers (★1 → ★4), for **36 ranks per slot**:
 |---|---|---|---|
 | Rusted | grey | Rusted Shortsword | day 1 |
 | Iron | green | Iron Arming Sword | day 1 |
-| Steel | blue | Steel Longsword | days 1–12 (some seeds skip it) |
-| Moonsteel | purple | Moonsteel Katana | days 7–15 |
-| Ashen | orange | Ashen Runeblade | days 19–34 |
-| Abyssal | crimson | Abyssal Voidglass Edge | days 71–80 |
-| Hallowed | pale gold | Hallowed Greatsword | days 119–173 |
-| Eclipsed | teal | Eclipsed Reaver | days 279–283 |
-| Primordial | magenta | Primordial Worldcleaver | days 340–346 |
+| Steel | blue | Steel Longsword | days 1–7 (some seeds skip it) |
+| Moonsteel | purple | Moonsteel Katana | days 7–14 |
+| Ashen | orange | Ashen Runeblade | days 12–29 |
+| Abyssal | crimson | Abyssal Voidglass Edge | days 39–85 |
+| Hallowed | pale gold | Hallowed Greatsword | days 159–172 |
+| Eclipsed | teal | Eclipsed Reaver | days 257–285 |
+| Primordial | magenta | Primordial Worldcleaver | days 341–354 |
 
 \* From `tests/sim_year.gd`: a simulated year of steady task logging, seeds 1–4, counting drops and merges.
 
@@ -120,12 +120,17 @@ Vitality training (Hearts) is +5% HP and Regen per level.
 - Chapters of **10 stages**. Each chapter is a named area of its land and each stage a zone in it, so stage
   6-3 is "Rotwood Hollow III".
 - The **stage bar** across the top of the battle shows the area and zone, the land and stage number, and
-  the boss button (crossed swords), which counts the stage's kills ("7/10").
-- Each stage: defeat **10 enemies**, then tap **Challenge** on the stage bar. The boss has a **30-second
-  timer**, counting down on the same button. Until you tap, the knight keeps farming the stage. With *Challenge bosses automatically* (Settings, off by
-  default) the boss comes by itself, and after a loss it comes again after another 10 kills.
-- Win: advance to the next stage, plus first-clear rewards the first time (below).
-- Lose (timer runs out or the knight falls): stay on the stage and keep farming, and challenge again
+  the boss button (crossed swords), which counts the kills toward the boss ("7/10").
+- **Runs:** a stage is played in runs of **10 enemies**. After the last one a large treasure chest drops
+  onto the road and the knight opens it for 2 kills' worth of Gold and EXP (`Balance.CHEST_KILLS`). The
+  screen then fades to black and the run starts again at full HP; skill cooldowns and buffs carry over.
+- The first full run on a stage opens its boss: tap **Challenge** on the stage bar. The run under way ends
+  in a quick fade and the boss comes at once, with a **30-second timer** counting down on the same button.
+  Until you tap, the knight keeps farming runs. With *Challenge bosses automatically* (Settings, off by
+  default) the boss comes by itself after the run's chest, and after a loss it comes again after another
+  full run.
+- Win: a fade into the next stage, plus first-clear rewards the first time (below). Boss fights have no chest.
+- Lose (timer runs out or the knight falls): a fade back into the same stage's runs; challenge again
   whenever you like.
 - **Region map** (tap the stage bar): a banner for each land, cut from its background, with locked lands
   dimmed until their first stage is reached. Tap a land for its stages and tap a stage to go there: any
@@ -141,7 +146,7 @@ Vitality training (Hearts) is +5% HP and Regen per level.
 year, with Grave Knight in its last quarter and the last ranks beyond it. Details and results are in
 [SKILLS_AND_PROMOTIONS.md](SKILLS_AND_PROMOTIONS.md#5-the-1-year-pace).
 - **Offline earnings:** when you return you get the Gold and EXP you'd have earned on your current stage
-  while you were away (up to 8 hours, 12 with the Warden and Champion ranks).
+  while you were away, run chests included (`Combat.farm_rate`) (up to 8 hours, 12 with the Warden and Champion ranks).
 
 ---
 

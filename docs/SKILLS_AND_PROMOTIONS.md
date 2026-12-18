@@ -99,7 +99,7 @@ directly; it mostly marks progress and, later, opens content (Adventure is plann
 **EXP.** Each normal kill gives `kill_exp(stage)` = 2 × 1.09^stage (bosses 4.7×), growing like enemy gold.
 Offline time pays EXP the same way it pays Gold. A paid task gives 2,500 / 7,500 / 20,000 kills' worth at
 the deepest stage reached (Small / Medium / Big), the daily chest 5,000, and each errand 500. On a typical
-day tasks and the chest give about 63% of the EXP.
+day tasks and the daily chest give about 60% of the EXP.
 
 **Levels.** Going from level L to L+1 costs `kill_exp(L) × (10 + 5L²)`: kills at the stage matching the
 level, more of them each level. Because EXP follows the stage you're on, the level keeps pace with the stage
@@ -150,24 +150,24 @@ one Fortitude, and every errand claimed. Days each rank was reached, over 4 seed
 
 | Rank | Day | Rank | Day |
 |---|---|---|---|
-| Squire, Man-at-Arms | 1 | Paladin | 74–85 |
-| Sergeant | 1–3 | Champion | 88–95 |
-| Knight | 3–10 | Warlord | 110–148 |
-| Knight-Errant | 12–16 | Lord Commander | 162–184 |
-| Banneret | 25–30 | Ashen Knight | 192–260 |
-| Templar | 34–43 | Grave Knight | 316–346 |
-| Warden | 49–70 | Abyssal Knight | 359 (1 of 4 seeds) |
+| Squire, Man-at-Arms | 1 | Paladin | 80–87 |
+| Sergeant | 1–2 | Champion | 93–115 |
+| Knight | 3–7 | Warlord | 112–141 |
+| Knight-Errant | 12–16 | Lord Commander | 151–187 |
+| Banneret | 24–32 | Ashen Knight | 220–263 |
+| Templar | 40–44 | Grave Knight | 317–341 |
+| Warden | 45–69 | Abyssal Knight | not in the first year |
 
-The hero level reaches 29–35 on day 1, 57–66 in week 1, 90–97 on day 30, 148–160 on day 90, 197–205 on
-day 180 and 245–250 on day 365. Tasks and the chest give 62–63% of the EXP.
+The hero level reaches 30–33 on day 1, 59–66 in week 1, 94–100 on day 30, 148–152 on day 90, 197–207 on
+day 180 and 244–248 on day 365. Tasks and the daily chest give 60% of the EXP.
 
 The weapon reaches a new gear grade along the way too (days in
 [GEAR_AND_CUSTOMIZATION.md](GEAR_AND_CUSTOMIZATION.md#grades-and-tiers)).
 
 Abyssal Knight, Voidbound and Legend are past the first year on purpose: a long tail for dedicated players.
 The sim still shows dry spells with no new rank for 8 weeks or more on most seeds: Lord Commander to Ashen
-Knight (up to 13 weeks) and Ashen Knight to Grave Knight (11 to 22 weeks, with only the Eclipsed weapon and
-the Hollow Cathedral in between), and on one seed Champion to Warlord. Roadmap item 8's breather is meant to fix them.
+Knight (up to 12 weeks) and Ashen Knight to Grave Knight (11 to 15 weeks, with only the Eclipsed weapon and
+the Hollow Cathedral in between), and on one seed Warlord to Lord Commander. Roadmap item 8's breather is meant to fix them.
 
 Run it yourself (takes ~30 s):
 ```

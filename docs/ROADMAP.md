@@ -119,28 +119,6 @@ Item 12 (smart Today list) covers sorting and export; this is about the list its
   test), highlights work for each step's target, it's checked in screenshots, and DESIGN and
   SKILLS_AND_PROMOTIONS describe it.
 
-### Stage runs: a chest, a fade and a fresh start
-Today a stage never ends unless its boss falls: once the 10 kills are in (`Balance.KILLS_PER_STAGE`),
-`Combat._spawn` keeps sending packs, and the hero keeps whatever HP he has left. Make each stage a run that
-finishes:
-- **A run ends when its enemies are cleared.** The stage's kills, then no more spawns.
-- **A large treasure chest closes the run.** It walks or drops in after the last kill. The knight opens it
-  for a small bonus of gold and EXP, sized as a few kills' worth at that stage (`Balance.enemy_gold`,
-  `Balance.kill_exp`), with coins and an EXP orb flying to the top bar like a kill's. This takes the place
-  of item 9's "maybe a treasure chest" line; item 9 can later add materials to it.
-- **Then the screen fades out and the stage resets.** Fade to black and start the stage's run again. The
-  hero comes back at full HP, but skill cooldowns (`Combat.skills`) and buffs carry over, so a skill nearly
-  ready stays nearly ready.
-- **Boss fights have no chest.** "Challenge boss" (and auto-boss) starts the fight at once, cutting the
-  current run short. A won fight fades into the next stage's run; a lost one (time or death) fades back
-  into the same stage's run. Both reset HP and keep cooldowns, like any run's end.
-- **Keep the pacing.** The chest and the fade add seconds to each run, so `Combat.seconds_per_kill` and the
-  offline earnings should count them, with the chest's bonus making up for the lost time. Check with the
-  year sim.
-- **Done when** stages end and reset with the chest and fade, tests cover the reset (HP refilled,
-  cooldowns kept, chest reward paid once, no chest after a boss), a capture shows the chest and the fade, DESIGN's Stages & bosses
-  row describes it, and the year sim still paces.
-
 ### 1. Character art: finish the move to PixelLab
 The hero, ghoul and wraith now come from PixelLab ([How the art is made](ART_DIRECTION.md#how-the-art-is-made)).
 It beat rendering free 3D models (KayKit, through Blender), which looked like small 3D and had no ghoul or
@@ -241,7 +219,7 @@ ranks on the days in the year sim: new multipliers mean re-tuning the enemy curv
 - **Low-grade gear drops** from kills: a small chance, a fixed grade per stage that rises up to a ceiling
   (about Steel), weapons on most stages and accessories on every 5th. A trickle that never replaces Star
   summons, so tasks stay the fast lane.
-- The stage-end chest ("Stage runs" above) can hold the stage's materials too.
+- The treasure chest ending each run (`Combat._open_chest`) can hold the stage's materials too.
 - The deepest-stage idle income and Stage Gold ladder are item 7.
 - **Done when** rewards follow the split, drops land in the bag with a toast, tests cover both, and the year
   sim still paces.
@@ -331,12 +309,26 @@ A short end-of-day reflection, once per day, from 5 PM until midnight. The 8 PM 
 - A look of its own for each of the 4 tiers in a grade (today the tiers share their grade's weapon and icon).
 - Live fights kill slower than `Combat.seconds_per_kill` estimates in the first two months (the year sim's
   `live:` lines: 8–17 kills a minute against an estimate of 15–24), so offline time and the sim's own
-  farming pay more than playing does then. The estimate could count the stops for tough enemies.
+  farming pay more than playing does then. The estimate could count the stops for tough enemies. From
+  about day 90 live runs go up to 12% faster than `Combat.seconds_per_run`, whose `run_break` is a rough
+  guess at the chest and fade's time; measuring it from live runs would tighten both ends.
+- Tapping Challenge while a run's chest is out waits for the knight to open it and the fade (about 3 s);
+  if that feels slow, the chest could be skipped (or opened at once) when a fight is asked for.
+
+- The boss button counts the kills that open the boss, so once it reads Challenge the run's own progress
+  toward its chest isn't shown anywhere; a small "4/10" beside it, or a row of pips, could show it.
+- Traveling on the region map jumps to the new stage at once; it could use the runs' fade.
 
 ## Bugs
 (None open.)
 
 ## Recently done
+- Stage runs: each stage is played in runs of 10 enemies that end with a large treasure chest (2 kills'
+  worth of Gold and EXP, `Balance.CHEST_KILLS`), then a fade to black and a fresh run at full HP, with
+  skill cooldowns and buffs carried over. Challenge (and the Trial) cut the run short with a quick fade and
+  the fight starts at once; boss fights have no chest and fade into the next stage or back into the same
+  one. Offline earnings and the year sim count the chests and the time they take (`Combat.farm_rate`). Art
+  in `tools/art/chest.py`; the `runend` screenshot option shows the end of a run.
 - Three bugs: a build keeps the save keys and ids it doesn't know and writes them back, so an update rolling
   back to an older build no longer resets the hero level or pays errands twice (`PlayerState.unknown`, also
   the journal; `base` 2 makes phones install an APK that has it, since a rollback lands on the APK's own
