@@ -8,8 +8,10 @@ state, kept in tools/art/pixellab/chest/. It stands at a slight three-quarter an
 and lock turned to the left, toward the knight coming up the road. This script adds the light and
 writes assets/sprites/props/chest.png: one row of 4 frames, 64x72 each. Frame 0 is closed; 1 the
 lid thrown back in a burst of light; 2 the light fading; 3 open, a soft glow over the gold.
-PixelLab drew it looking slightly down, so its base is a V; each frame is sunk until its front left
+PixelLab drew it looking slightly down, so its base is a V; the closed chest is sunk until its front left
 corner rests on the knight's line (row 57), the nearer base sitting on the cobbles, with a shadow under it.
+The open chest's base is flatter, so its frames are lined up with the closed one by the base's lowest
+corner: the body stays put when the lid opens.
 """
 
 import sys
@@ -60,13 +62,18 @@ def bottom(im, x):
     return max(ys) if ys else None
 
 
-def grounded(im):
-    """Sinks the chest into the road: its front left corner (the one the knight walks up to) comes down
-    onto his line, so the nearer part of its base rests on the cobbles in front of it, and a shadow
-    fills in under the base."""
-    cols = [x for x in range(im.width) if bottom(im, x) is not None]
-    left = min(bottom(im, x) for x in cols[:4])
-    drop = LINE - left
+def columns(im):
+    return [x for x in range(im.width) if bottom(im, x) is not None]
+
+
+def lowest(im):
+    """The row of the base's nearest corner, the lowest point of the chest."""
+    return max(bottom(im, x) for x in columns(im))
+
+
+def grounded(im, drop):
+    """The chest moved down `drop` rows into the road, with a shadow filling in under its base."""
+    cols = columns(im)
     out = Image.new("RGBA", (im.width, FH))
     sh = out.load()
     base = {x: bottom(im, x) + drop for x in cols}
@@ -85,9 +92,15 @@ def grounded(im):
 
 
 def frames():
-    closed = grounded(Image.open(RAW / "closed.png").convert("RGBA"))
+    """The closed chest sinks until its front left corner (the one the knight walks up to) rests on his
+    line, so the nearer part of its base sits on the cobbles. The open chest's base is flatter, so it
+    is lined up with the closed one by the base's nearest corner instead: the body stays put as the lid
+    flies open."""
+    closed = Image.open(RAW / "closed.png").convert("RGBA")
     opened = Image.open(RAW / "open.png").convert("RGBA")
-    return [closed] + [grounded(with_light(opened, k)) for k in (1.2, 0.7, 0.3)]
+    drop = LINE - min(bottom(closed, x) for x in columns(closed)[:4])
+    open_drop = lowest(closed) + drop - lowest(opened)
+    return [grounded(closed, drop)] + [grounded(with_light(opened, k), open_drop) for k in (1.2, 0.7, 0.3)]
 
 
 def main():
