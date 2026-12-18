@@ -21,7 +21,7 @@ const INK := Color("0b0c10")
 ## Smallest text size anywhere. The 720 px wide canvas is about 1.75 px per dp on a phone,
 ## so 22 px is about 12.5sp: the floor for text people need to read.
 const MIN_FONT := 22
-const SLIM_HEIGHT := 56 ## Height of a slim_accent button standing on its own (the trial buttons).
+const SLIM_HEIGHT := 56 ## Height of a slim_accent button standing on its own (Begin Trial).
 const UI_DIR := "res://assets/sprites/ui/%s.png"
 const PX := 3 ## Screen pixels per art pixel, as in tools/art/ui.py.
 ## Nine-patch cuts in art pixels (tools/art/ui.py MARGINS).

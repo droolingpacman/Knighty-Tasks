@@ -2,7 +2,8 @@ class_name BattleView
 extends Control
 ## Draws the battle that Game.combat simulates: scrolling world, the hero,
 ## enemies, damage numbers, death bursts and loot, HP bars, the stage bar (with
-## the boss button) and the trial button. It owns no game rules; it only turns Combat state and events into visuals.
+## the boss button) and the trial timer. It owns no game rules; it only turns Combat state and events into visuals.
+## The trial itself starts from Hero › Promotion (a red dot shows when one is open).
 
 const PIXEL_SCALE := 3 ## Each art pixel becomes a 3x3 block on screen.
 const BOSS_SCALE := 5
@@ -31,7 +32,7 @@ const FX_TEX := {
 	"spark": preload("res://assets/sprites/fx/spark.png"),
 }
 const HIT_SPARK := Color(1.0, 0.95, 0.8, 0.9)
-const BUTTON_Y := 94.0 ## The trial button and trial timer, under the stage bar.
+const BUTTON_Y := 94.0 ## The loot tally and trial timer, under the stage bar.
 const FX_FRAME := 48
 const FX_SECONDS := 0.35
 const HEAL_COLOR := Color("6fe07a")
@@ -48,7 +49,6 @@ var _old_layers := {} ## The biome fading out.
 var _fade := 1.0 ## 0 → 1 while cross-fading.
 var _trial_label: Label
 var _loot: LootPanel
-var _trial_button: Button
 var _aura: Sprite2D ## Loops under the hero while a buff skill is active.
 var _aura_id := ""
 
@@ -92,13 +92,6 @@ func _ready() -> void:
 	_trial_label.position = Vector2(20, BUTTON_Y + 6)
 	add_child(_trial_label)
 
-	_trial_button = UITheme.slim_accent("Promotion Trial", "trial")
-	_trial_button.custom_minimum_size = Vector2(0, UITheme.SLIM_HEIGHT)
-	_trial_button.visible = false
-	_trial_button.pressed.connect(func():
-		Game.combat.request_trial()
-		_trial_button.disabled = true)
-	add_child(_trial_button)
 
 	_aura = Sprite2D.new()
 	_aura.texture = FX_TEX["aura"]
@@ -162,10 +155,6 @@ func _process(delta: float) -> void:
 	_stage_bar.size = Vector2(size.x - 24, StageBar.HEIGHT)
 	_stage_bar.show_progress(s.stage, s.kills, c, s)
 	_sync_biome(delta)
-	_trial_button.visible = Promotion.can_attempt(s) and not c.trial_active and not c.boss_active
-	if not _trial_button.visible:
-		_trial_button.disabled = false
-	_trial_button.position = Vector2(size.x - _trial_button.size.x - 20, BUTTON_Y)
 	_trial_label.text = "TRIAL  %.0fs" % c.trial_timer if c.trial_active else ""
 	queue_redraw()
 	_overlay.queue_redraw()
@@ -493,7 +482,7 @@ func _banner(text: String, color: Color) -> void:
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.size = Vector2(size.x, 44)
-	l.position = Vector2(0, BUTTON_Y + 66 + slot * 46) # under the stage bar and the trial button
+	l.position = Vector2(0, BUTTON_Y + 66 + slot * 46) # under the stage bar and the loot tally
 	_fx.add_child(l)
 	l.modulate.a = 0.0
 	var t := create_tween()
