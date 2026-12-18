@@ -1,0 +1,85 @@
+{
+  "skills": {
+    "game-feel": {
+      "commit": "47ad654288b1dfa9056d8109af64e0e337e9e4d9",
+      "computedHash": "46e1d4adef01ae2b63aa69ca6faa41d1830da3088a04f6655eeb1bc29e6c7cb2",
+      "installMode": "copy",
+      "skillPath": "skills/disciplines/game-feel/SKILL.md",
+      "source": "gamedev-skills/awesome-gamedev-agent-skills",
+      "sourceType": "github"
+    },
+    "game-ui-ux": {
+      "commit": "47ad654288b1dfa9056d8109af64e0e337e9e4d9",
+      "computedHash": "0fb4cfd34e6781c2c87e1756f2ddf6e6374d498edffb288cbb195fea04fee39f",
+      "installMode": "copy",
+      "skillPath": "skills/disciplines/game-ui-ux/SKILL.md",
+      "source": "gamedev-skills/awesome-gamedev-agent-skills",
+      "sourceType": "github"
+    },
+    "godot-gdscript": {
+      "commit": "47ad654288b1dfa9056d8109af64e0e337e9e4d9",
+      "computedHash": "ceef46876e8a080866d1207f52c4311c3e0982a89ad302d3135563465f90a81b",
+      "installMode": "copy",
+      "skillPath": "skills/godot/godot-gdscript/SKILL.md",
+      "source": "gamedev-skills/awesome-gamedev-agent-skills",
+      "sourceType": "github"
+    },
+    "godot-ui-control": {
+      "commit": "47ad654288b1dfa9056d8109af64e0e337e9e4d9",
+      "computedHash": "3c389606b5f71e0bf5c639c156a7a53fb1c3ce958eb30ed8939e656273192f01",
+      "installMode": "copy",
+      "skillPath": "skills/godot/godot-ui-control/SKILL.md",
+      "source": "gamedev-skills/awesome-gamedev-agent-skills",
+      "sourceType": "github"
+    },
+    "retro": {
+      "commit": "61703f8f71d668e40369940cc95e0d758d02e67b",
+      "computedHash": "b8a9784599cae6ee8fcb214ae02ed857a1b36503ea1bc82bbe9fd8c149a87aaf",
+      "installMode": "copy",
+      "skillPath": "skills/engineering/retro/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github"
+    },
+    "save-systems": {
+      "commit": "47ad654288b1dfa9056d8109af64e0e337e9e4d9",
+      "computedHash": "3ec5ef2052ef8b189a7c4ba8e16c807430a2cf8ece9b1de2a4ffce3a0239f43f",
+      "installMode": "copy",
+      "skillPath": "skills/disciplines/save-systems/SKILL.md",
+      "source": "gamedev-skills/awesome-gamedev-agent-skills",
+      "sourceType": "github"
+    },
+    "systematic-debugging": {
+      "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "computedHash": "14693affd1af7c3c480d49856f25f3315dd19c418d9ec554da4890f533825153",
+      "installMode": "copy",
+      "skillPath": "skills/systematic-debugging/SKILL.md",
+      "source": "obra/superpowers",
+      "sourceType": "github"
+    },
+    "test-driven-development": {
+      "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "computedHash": "2782702b2cf69ace085ed30d067b6f8bfd2d777ad51770fc5bdae9cb5c1b5c04",
+      "installMode": "copy",
+      "skillPath": "skills/test-driven-development/SKILL.md",
+      "source": "obra/superpowers",
+      "sourceType": "github"
+    },
+    "verification-before-completion": {
+      "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "computedHash": "09b0e3a4689c1c38a3b8fc6ef57a1d4165aa33c0013d546dbde9dd348941a319",
+      "installMode": "copy",
+      "skillPath": "skills/verification-before-completion/SKILL.md",
+      "source": "obra/superpowers",
+      "sourceType": "github"
+    },
+    "writing-for-agents": {
+      "commit": "61703f8f71d668e40369940cc95e0d758d02e67b",
+      "computedHash": "e79a2476b2417b228922453478d9505a6b9af19f3a412e560728ce62ed3555ca",
+      "installMode": "copy",
+      "skillPath": "skills/productivity/writing-for-agents/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
