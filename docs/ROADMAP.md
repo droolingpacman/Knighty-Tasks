@@ -42,6 +42,27 @@ Plan:
   short capture), tests cover the casting rules and balance table, SKILLS_AND_PROMOTIONS describes the new
   skills, and the year sim still paces to ~1 year.
 
+### The Shop (the Summon tab becomes a shop with a shopkeeper)
+Rename the Summon tab and system to the **Shop**, and rebuild the page around a shopkeeper, laid out like
+the shops in idle RPGs of the genre (Slayer Legend's, for example): the keeper at the top, the wares below.
+- **Rename.** The tab label and nav icon (`tools/art/nav_icons.py`), `SummonPanel` (`scripts/ui/summon_panel.gd`)
+  → a shop panel, the alert key, screenshot options and every doc (DESIGN, GEAR_AND_CUSTOMIZATION,
+  SKILLS_AND_PROMOTIONS, ART_DIRECTION, README). Keep the `summons` save key, or migrate it with a test, so
+  old saves keep their banner levels and pity.
+- **The shopkeeper.** An original mascot: a cute medieval goth girl (dark dress and lace, pale skin, black hair
+  with a ribbon or veil, a candle or lantern; her name is the user's choice). A bust portrait at the top of
+  the page with a small idle animation (blink, sway, candle flicker), drawn in PixelLab (paid plan) or in
+  `tools/art`, in the game's pixel style. A speech bubble with short lines that react: a welcome, a big pull,
+  a rare pull, not enough Stars, nothing new today.
+- **The wares.** Sections as sub-tabs or cards: gear banners (Stars), the skill banner (Scrolls), later the
+  Orders banner (item 11). Each banner card shows its art, summon level and progress, pity, and the x1 / x10 /
+  x30 buttons with their costs. Pull results reveal as a grid of tiles, newest first, with a glow for rare
+  grades (this replaces the Ideas entry for a results collection tile).
+- Choices for the user first: her name and look; whether the shop also sells things beyond summons (a free
+  daily pull, deals paid with task currencies); whether "summon" stays as the word for a pull inside the shop.
+- **Done when** the tab reads Shop everywhere, old saves keep their summon progress (tested), the keeper shows
+  with her lines in screenshots of each section and a pull result, and ART_DIRECTION describes her.
+
 ### 1. Character art: finish the move to PixelLab
 The hero, ghoul and wraith now come from PixelLab ([How the art is made](ART_DIRECTION.md#how-the-art-is-made)).
 It beat rendering free 3D models (KayKit, through Blender), which looked like small 3D and had no ghoul or
@@ -234,7 +255,6 @@ A short end-of-day reflection, once per day, from 5 PM until midnight.
 - The slim Begin Trial button is 56 px tall (about 32 dp), under the 48 dp touch target; check on the phone
   whether it's easy enough to hit.
 - A look of its own for each of the 4 tiers in a grade (today the tiers share their grade's weapon and icon).
-- Collection tile for the summon results (show what was pulled as a grid of tiles, newest first).
 - Update rollback on the second failed start instead of the first, so one start killed by the phone can't
   roll a good build back. Lives in `boot.gd`, so it needs a new APK (raise `base`); worth doing alongside
   the next change that needs one anyway.
