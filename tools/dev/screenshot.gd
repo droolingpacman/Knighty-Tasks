@@ -7,6 +7,7 @@ extends SceneTree
 ## tab: 0 Today, 1 Hero, 2 Gear, 3 Skills, 4 Summon.
 ## Options (set up the game before the shot):
 ##   rich          currencies, gear summons and enhancements
+##   wealthy       every top-bar counter in the tens of thousands
 ##   history       five weeks of logged tasks, five done today
 ##   skilled       rank 4, skills summoned/levelled/equipped, techniques bought
 ##   late          top-grade gear, some awakened
@@ -52,6 +53,12 @@ func _process(_d) -> bool:
 		for i in 6:
 			Armory.enhance(g.state, "weapon", g.state.equipped["weapon"])
 		g.gear_changed()
+	if frames == 2 and OS.get_cmdline_user_args().has("wealthy"):
+		var g = root.get_node("Game")
+		g.state.gold += 48800
+		for c in ["stars", "ingots", "scrolls", "hearts", "crystals"]:
+			g.state.currencies[c] += 38800
+		g.changed.emit()
 	if frames == 2 and OS.get_cmdline_user_args().has("history"):
 		var g = root.get_node("Game")
 		var j = g.journal
