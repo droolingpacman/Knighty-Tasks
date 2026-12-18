@@ -8,3 +8,9 @@ Third-party components keep their own licenses:
 - assets/fonts/dotgothic16.ttf (and its bold cut) is under the
   SIL Open Font License 1.1 (assets/fonts/OFL.txt).
 - Godot Engine, used to build the game, is under the MIT license.
+- The agent skills in .claude/skills/ listed in skills-lock.json are copies from other
+  projects and keep their licenses (.claude/licenses/): game-feel, game-ui-ux,
+  godot-ui-control, save-systems and godot-gdscript from awesome-gamedev-agent-skills under
+  the Apache License 2.0; systematic-debugging, test-driven-development and
+  verification-before-completion from superpowers, and retro and writing-for-agents from
+  mattpocock/skills, under the MIT license.
