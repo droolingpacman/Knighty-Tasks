@@ -49,8 +49,7 @@ var _old_layers := {} ## The biome fading out.
 var _fade := 1.0 ## 0 → 1 while cross-fading.
 var _trial_label: Label
 var _loot: LootPanel
-var level_badge: LevelBadge ## Hero level and EXP, at the right under the stage bar.
-var _errand: ErrandsCard ## The Squire's Errands tracker, under the level badge.
+var _errand: ErrandsCard ## The Squire's Errands tracker, at the right under the stage bar.
 var _aura: Sprite2D ## Loops under the hero while a buff skill is active.
 var _aura_id := ""
 
@@ -90,8 +89,6 @@ func _ready() -> void:
 	_loot.position = Vector2(20, BUTTON_Y)
 	add_child(_loot)
 
-	level_badge = LevelBadge.new()
-	add_child(level_badge)
 	_errand = ErrandsCard.new(true)
 	add_child(_errand)
 	Game.changed.connect(_errand.refresh)
@@ -164,9 +161,7 @@ func _process(delta: float) -> void:
 
 	_stage_bar.size = Vector2(size.x - 24, StageBar.HEIGHT)
 	_stage_bar.show_progress(s.stage, s.kills, c, s)
-	level_badge.position = Vector2(size.x - 12 - level_badge.size.x, BUTTON_Y - 4)
-	level_badge.show_level(s)
-	_errand.position = Vector2(size.x - 12 - _errand.size.x, level_badge.position.y + level_badge.size.y + 6)
+	_errand.position = Vector2(size.x - 12 - _errand.size.x, BUTTON_Y - 4)
 	if c.trial_active and _errand.visible:
 		_errand.visible = false # the duel gets the screen; Game.changed brings it back
 	_sync_biome(delta)

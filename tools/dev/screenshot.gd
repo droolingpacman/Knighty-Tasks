@@ -14,6 +14,7 @@ extends SceneTree
 ##   fusion        two maxed skills, one fused
 ##   settings      open the Settings dialog (settings_end: scrolled to the bottom)
 ##   journal       open the Journal dialog
+##   menu          open the top bar's menu
 ##   expanded      the menu takes the battle's space
 ##   skill=ID      open a skill's pop-up (Skills tab)
 ##   allgear       unlock every item (the cheat)
@@ -120,6 +121,8 @@ func _process(_d) -> bool:
 		root.get_child(root.get_child_count() - 1).set_expanded(true)
 	if frames == 4 and OS.get_cmdline_user_args().has("journal"):
 		load("res://scripts/ui/journal_dialog.gd").open(root.find_children("*", "TopBar", true, false)[0])
+	if frames == 4 and OS.get_cmdline_user_args().has("menu"):
+		root.find_children("*", "TopBar", true, false)[0]._open_menu()
 	if frames == 4 and OS.get_cmdline_user_args().has("settings"):
 		load("res://scripts/ui/settings_dialog.gd").open(root.find_children("*", "TopBar", true, false)[0])
 	for a in OS.get_cmdline_user_args():

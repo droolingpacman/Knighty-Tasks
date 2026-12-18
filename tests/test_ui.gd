@@ -304,15 +304,41 @@ func test_nav_bar_switches_pages() -> void:
 	_teardown()
 
 
-func test_top_bar_opens_the_journal() -> void:
+func test_top_bar_menu_opens_the_journal_and_settings() -> void:
 	_setup()
 	var bar := _panel("res://scripts/ui/top_bar.gd")
-	var journal: Button = bar.find_child("Journal", true, false)
-	assert_true(journal != null, "the Journal button sits in the top bar")
-	journal.pressed.emit()
+	var button: Button = bar.find_child("Menu", true, false)
+	assert_true(button != null, "the menu button sits in the top bar")
+	button.pressed.emit()
+	assert_true(bar.menu.visible, "the menu opens")
+	assert_eq(bar.menu.item_count, 2)
+	bar.menu.id_pressed.emit(0)
 	var dialogs := bar.find_children("*", "JournalDialog", true, false)
 	assert_eq(dialogs.size(), 1)
 	assert_eq(dialogs[0].find_children("*", "JournalPanel", true, false).size(), 1)
+	dialogs[0].free()
+	bar.menu.id_pressed.emit(1)
+	assert_eq(bar.find_children("*", "SettingsDialog", true, false).size(), 1)
+	_teardown()
+
+
+func test_top_bar_shows_the_hero_level() -> void:
+	var s := _setup()
+	s.hero_level = 42
+	s.hero_exp = Balance.exp_to_next(42) * 0.25
+	var bar := _panel("res://scripts/ui/top_bar.gd")
+	bar._process(0.0)
+	assert_eq(bar.find_children("*", "Label", true, false).filter(
+		func(l): return l.text == "Lv 42").size(), 1, "the portrait shows the level")
+	var exp_bar: ProgressBar = bar.find_child("ExpBar", true, false)
+	assert_near(exp_bar.value, 0.25, 0.001)
+	var opened := [false]
+	bar.portrait_pressed.connect(func(): opened[0] = true)
+	var tap := InputEventMouseButton.new()
+	tap.button_index = MOUSE_BUTTON_LEFT
+	tap.pressed = true
+	bar.portrait._gui_input(tap)
+	assert_true(opened[0], "tapping the portrait asks for Hero › Level")
 	_teardown()
 
 

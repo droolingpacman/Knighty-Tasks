@@ -1,8 +1,11 @@
 class_name TopBar
 extends PanelContainer
-## Currency strip above the battle: Gold, then the task currencies (Stars, Ingots,
-## Scrolls, Hearts, Crystals), and the Journal and Settings buttons.
-## Combat Power shows on the Hero tab.
+## The strip above the battle, laid out as in most idle games: the hero's portrait with their
+## level at the left, Gold and the task currencies (Stars, Ingots, Scrolls, Hearts, Crystals)
+## with a thin EXP bar under them, and a menu button at the right that holds the Journal and
+## Settings. Combat Power shows on the Hero tab.
+
+signal portrait_pressed
 
 const BUTTON := Vector2(76, 76) ## About 43dp drawn; the bar's padding brings the touch area to 48dp.
 ## [icon, currency key]; "gold" is PlayerState.gold, the rest live in PlayerState.currencies.
@@ -11,27 +14,107 @@ const COUNTERS := [["coin", "gold"], ["star", "stars"], ["ingot", "ingots"], ["s
 const ICON := 32
 const FONT := 24
 const FONT_TIGHT := 22 ## When long numbers wouldn't fit at FONT (the readability minimum).
+const EXP_BAR := 10.0 ## Height of the EXP bar.
+## The menu's entries: [id, icon, text].
+const MENU := [[0, "journal", "Journal"], [1, "settings", "Settings"]]
 
+var portrait: HeroPortrait
+var menu: PopupMenu
 var _row: HBoxContainer
 var _chips: HBoxContainer
 var _labels := {}
+var _exp_bar: ProgressBar
+var _exp_label: Label
+var _exp_shown := -1.0
 
 
 func _ready() -> void:
 	add_theme_stylebox_override("panel", UITheme.piece("topbar", 6))
 	_row = HBoxContainer.new()
-	_row.add_theme_constant_override("separation", 4)
+	_row.add_theme_constant_override("separation", 8)
 	add_child(_row)
+	portrait = HeroPortrait.new()
+	portrait.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	portrait.pressed.connect(portrait_pressed.emit)
+	_row.add_child(portrait)
+
+	var middle := VBoxContainer.new()
+	middle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	middle.alignment = BoxContainer.ALIGNMENT_CENTER
+	middle.add_theme_constant_override("separation", 2)
+	_row.add_child(middle)
 	_chips = HBoxContainer.new()
-	_chips.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_row.add_child(_chips)
+	middle.add_child(_chips)
 	for entry in COUNTERS:
 		_chips.add_child(_chip(entry[0], entry[1]))
-	_row.add_child(UITheme.icon_button("journal", "Journal", BUTTON, func(): JournalDialog.open(self)))
-	_row.add_child(UITheme.icon_button("settings", "Settings", BUTTON, func(): SettingsDialog.open(self)))
+	middle.add_child(_build_exp())
+
+	var menu_button := UITheme.icon_button("menu", "Menu", BUTTON, _open_menu)
+	menu_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_row.add_child(menu_button)
+	menu = PopupMenu.new()
+	menu.name = "MenuPopup"
+	menu.add_theme_font_size_override("font_size", 26)
+	menu.add_theme_constant_override("v_separation", 18)
+	menu.add_theme_constant_override("h_separation", 14)
+	for entry in MENU:
+		menu.add_icon_item(UITheme.nav_icon(entry[1]), entry[2], entry[0])
+	menu.id_pressed.connect(_on_menu)
+	add_child(menu)
+
 	Game.changed.connect(refresh)
 	resized.connect(_fit)
 	refresh()
+
+
+## The thin EXP bar toward the next level, with the percentage at its end.
+func _build_exp() -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	_exp_bar = ProgressBar.new()
+	_exp_bar.name = "ExpBar"
+	_exp_bar.show_percentage = false
+	_exp_bar.custom_minimum_size = Vector2(0, EXP_BAR)
+	_exp_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_exp_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_exp_bar.max_value = 1.0
+	_exp_bar.step = 0.0
+	_exp_bar.add_theme_stylebox_override("fill", UITheme.bar_fill(UITheme.EXP))
+	_exp_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(_exp_bar)
+	_exp_label = UITheme.outlined_label("0.0%", 22, UITheme.EXP.lightened(0.45))
+	_exp_label.add_theme_constant_override("outline_size", 6)
+	_exp_label.custom_minimum_size = Vector2(76, 0)
+	_exp_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	row.add_child(_exp_label)
+	return row
+
+
+## Kills add EXP many times a second, so the level and bar follow the state every frame.
+func _process(_delta: float) -> void:
+	var s := Game.state
+	portrait.show_level(s.hero_level)
+	var p := HeroLevel.progress(s)
+	if p != _exp_shown:
+		_exp_shown = p
+		_exp_bar.value = p
+		_exp_label.text = "%.1f%%" % (floorf(p * 1000.0) / 10.0)
+
+
+func _open_menu() -> void:
+	var button: Control = _row.get_child(_row.get_child_count() - 1)
+	menu.reset_size()
+	var at := button.get_screen_position() + Vector2(button.size.x - menu.size.x, button.size.y + 4)
+	menu.popup(Rect2i(Vector2i(at), Vector2i.ZERO))
+
+
+func _on_menu(id: int) -> void:
+	Sound.play("click")
+	match id:
+		0:
+			JournalDialog.open(self)
+		1:
+			SettingsDialog.open(self)
 
 
 func _chip(icon_name: String, key: String) -> Control:
@@ -59,12 +142,12 @@ func refresh() -> void:
 	_fit()
 
 
-## Spreads the counters over the room beside the buttons, and drops the numbers to
-## FONT_TIGHT when they wouldn't all fit at FONT.
+## Spreads the counters over the room between the portrait and the menu button, and drops
+## the numbers to FONT_TIGHT when they wouldn't all fit at FONT.
 func _fit() -> void:
 	var width := size.x if size.x > 0 else get_viewport_rect().size.x
 	var room := width - get_theme_stylebox("panel").get_minimum_size().x
-	room -= 2 * BUTTON.x + 3 * _row.get_theme_constant("separation")
+	room -= BUTTON.x + HeroPortrait.SIZE.x + 2 * _row.get_theme_constant("separation")
 	var px := FONT
 	var needed := _needed(px)
 	if needed > room:

@@ -25,7 +25,8 @@ func _ready() -> void:
 	layout.add_theme_constant_override("separation", 0)
 	add_child(layout)
 
-	layout.add_child(TopBar.new())
+	var top := TopBar.new()
+	layout.add_child(top)
 
 	_battle = BattleView.new()
 	_battle.custom_minimum_size = Vector2(0, BATTLE_HEIGHT)
@@ -60,8 +61,8 @@ func _ready() -> void:
 	nav.setup(tabs, ["today", "hero", "gear", "skills", "summon"], ["today", "hero", "gear", "skills_tab", "summon"])
 
 	Game.offline_reward.connect(_show_offline_reward)
-	# The level badge over the battle opens Hero › Level.
-	_battle.level_badge.pressed.connect(func():
+	# The hero's portrait in the top bar opens Hero › Level.
+	top.portrait_pressed.connect(func():
 		nav._pick(1)
 		hero.show_page(1))
 
