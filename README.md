@@ -10,7 +10,7 @@ becomes a journal of your days.
 
 ## Features
 
-- **Task journal:** a daily checklist that learns which tasks you usually do on each weekday, quick add,
+- **Task journal:** a daily checklist that learns which tasks you usually do on each weekday,
   streaks, and a calendar of everything you've logged.
 - **Tasks become power:** each category earns its own resource (Care → Hearts, Chores → Ingots,
   Work → Scrolls, Health → Crystals, Personal → Stars), and bigger tasks pay more. Hit the daily goal to

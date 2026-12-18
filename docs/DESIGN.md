@@ -25,7 +25,6 @@ characters, art, sound and world.
 | Feature | Description |
 |---|---|
 | **Today list** | Each day opens to a checklist of suggested tasks. One tap anywhere on a row checks it off; only the check box unchecks it. |
-| **Quick add** | Type any task. If it matches an existing one, it autocompletes. |
 | **Task library** | Every task you've ever entered, with its category, value tier and stats. |
 | **Journal / calendar** | The book button in the top bar. Month view, where each day shows a colored dot by how much you did. Tap a day to see its log. You can also add tasks you forgot to a past day. |
 | **Smart suggestions** | The app learns what you usually do and puts those tasks on the Today list (see §4). |
@@ -65,8 +64,9 @@ A Small task pays 2 Hearts / 6 Ingots / 2 Scrolls / 2 Crystals / 2 Stars (`Journ
   but don't pay.
 - **Streak bonus:** +2% per consecutive day, capped at +50%.
 - **Daily goal chest** at 5 tasks: 8 Stars, 15 Ingots and 20 minutes' worth of Gold.
-- The journal is saved in its own file. Resetting the game never touches your history. **Copy backup**
-  (in the Journal) puts the whole journal on the clipboard as text; **Restore from clipboard** brings it back.
+- The journal is saved in its own file. Settings' game reset never touches your history (the developer
+  cheat *Reset to a fresh install* does delete it). **Copy backup** (in the Journal) puts the whole journal
+  on the clipboard as text; **Restore from clipboard** brings it back.
 - The game still progresses slowly without tasks (it's an idle game), but tasks are the fast lane.
 
 ---

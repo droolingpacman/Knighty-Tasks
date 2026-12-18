@@ -252,6 +252,8 @@ A short end-of-day reflection, once per day, from 5 PM until midnight.
   would keep it in view on all three.
 - The six top-bar counters drop to 22 px and nearly touch when every one reaches five characters ("38.8K");
   a shorter number format or a second row would give them room late in the year.
+- A drag that starts on a Today row's check box doesn't scroll the list (the box keeps its touch so it
+  can uncheck). If it gets in the way, let the box pass touches on and find its tap in the row's handler.
 - The slim Begin Trial button is 56 px tall (about 32 dp), under the 48 dp touch target; check on the phone
   whether it's easy enough to hit.
 - A look of its own for each of the 4 tiers in a grade (today the tiers share their grade's weapon and icon).
