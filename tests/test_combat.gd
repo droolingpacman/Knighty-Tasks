@@ -453,6 +453,29 @@ func test_auto_boss_comes_after_the_first_runs_chest() -> void:
 	assert_true(opened[0] < boss[0], "(the run's chest first, then the boss)")
 
 
+## The boss's kills are saved but a run starts afresh on each launch: with auto-boss on, a boss due
+## partway through a run still waits for that run's chest.
+func test_auto_boss_waits_for_the_chest_of_a_run_under_way() -> void:
+	var s := _auto()
+	s.kills = Balance.KILLS_PER_STAGE - 3 # carried over from the last launch
+	var c := _strong(s)
+	var tl := _timeline(c, s, 40)
+	var opened: Array = _first(tl, "chest_opened")
+	var boss: Array = _first(tl, "boss_spawned")
+	assert_false(opened.is_empty())
+	assert_false(boss.is_empty())
+	assert_true(opened[0] < boss[0], "(the run's chest first, then the boss)")
+
+
+func test_travel_keeps_the_knights_hp() -> void:
+	var s := PlayerState.new()
+	s.best_stage = 5
+	var c := Combat.new(Stats.compute(s))
+	c.hero_hp = 1.0
+	assert_true(c.go_to_stage(s, 3))
+	assert_eq(c.hero_hp, 1.0, "(no healing by travelling)")
+
+
 func test_a_lost_boss_fades_back_into_a_run() -> void:
 	var s := PlayerState.new()
 	s.stage = 40 # far too hard for a fresh hero

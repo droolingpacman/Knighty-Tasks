@@ -124,7 +124,9 @@ func go_to_stage(state: PlayerState, stage: int) -> bool:
 	boss_timer = 0.0
 	_boss_requested = false
 	fade_timer = 0.0
+	var hp := hero_hp
 	_reset_run([])
+	hero_hp = hp # travel doesn't heal: only a run's end does
 	return true
 
 
@@ -189,8 +191,10 @@ func _spawn(state: PlayerState, rng: RandomNumberGenerator, events: Array[Dictio
 	var trial := _trial_requested and Promotion.can_attempt(state)
 	if not trial:
 		_trial_requested = false
+	# Auto-boss waits for a run's chest (the boss's kills are saved, a run's are not);
+	# a tap on Challenge cuts the run short.
 	var boss: bool = not trial and state.kills >= Balance.KILLS_PER_STAGE \
-		and (_boss_requested or state.settings.get("auto_boss", false))
+		and (_boss_requested or (_fresh and state.settings.get("auto_boss", false)))
 	if trial or boss:
 		if not _fresh and fade_timer > 0.0:
 			enemies.clear() # still fading in: the new run's pack goes, and the fight comes in its place
