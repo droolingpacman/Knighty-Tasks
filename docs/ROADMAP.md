@@ -5,6 +5,27 @@ thoughts go under **Ideas**, problems under **Bugs**. The design behind each sys
 
 ## Next up
 
+### Quick fixes
+Small Today-tab and testing fixes, together about one session.
+- **Completed tasks uncheck too easily.** A tap anywhere on a done task row unchecks it
+  (`TodayPanel._task_row`: the whole row is one button that toggles). Checking stays one tap on the row;
+  unchecking only from the check box, or with a hold or a short undo toast. **Done when** a stray tap or a
+  scroll that ends on a done row leaves it checked, with a test of the rule if it lives outside the UI.
+- **One way to enter tasks, not two.** Today there's the "Did something else? Type it…" bar at the top
+  (typing offers matching tasks to check off; an unknown name opens the task editor) and the "+ New task"
+  button in the footer (opens an empty editor). Keep one. Choice for the user first: keep the bar (it also
+  finds and logs existing tasks) and drop the button, or keep the button and drop the bar. **Done when**
+  only one remains and a screenshot of the Today tab shows it.
+- **Begin Trial button is too large.** The Promotion page's trial button (`PromotionPanel`, 220 × 64 with an
+  icon, accent style) is out of scale with the page; rework it to fit the kit (size, icon, maybe its place).
+  **Done when** a screenshot shows the reworked button in each state (Begin Trial, Rival coming…, Trial
+  underway).
+- **Reset cheat.** A "Reset to a fresh install" button in the Cheats menu (`CheatsDialog`): deletes
+  `save.json` and `journal.json` (game progress, tasks, history and settings) behind a confirm, then
+  restarts into the first-run state. The downloaded game pack in `user://update` stays, so the build doesn't
+  fall back to the APK's version. **Done when** it's in, with a test that a reset leaves a fresh
+  `PlayerState` and an empty journal.
+
 ### 1. Character art: finish the move to PixelLab
 The hero, ghoul and wraith now come from PixelLab ([How the art is made](ART_DIRECTION.md#how-the-art-is-made)).
 It beat rendering free 3D models (KayKit, through Blender), which looked like small 3D and had no ghoul or
@@ -19,7 +40,8 @@ characters wait for a paid plan.
   `test_outfits.gd` still checks them.
 - The weapon icons still use `hero.py`'s nine blade shapes, while the hero holds one sword shape whose glow
   follows the grade. A sword per grade would need a start frame and animations per grade.
-- Hit and death animations aren't drawn (the hero flashes instead), and the enemies have no attack.
+- Hit and death animations aren't drawn (the hero flashes instead), and the enemies have no attack
+  animation (see **Bugs**).
 - **Done when** hair styles and outfits show again, or are replaced, and `hero.py` is gone.
 
 ### 2. Enemies and bosses per land
@@ -30,8 +52,13 @@ Today every land uses the same two enemies (ghoul, wraith; `tools/art/characters
   Frostfang frost wight; Bone Wastes ash ghoul and bone colossus; Emberhold cinder golem; Cathedral hollow
   priest; Abyss void stalker.
 - `Biomes.LIST` names each land's enemy kinds and boss; combat and the battle view use them.
+- **A unique boss for each promotion trial.** Today the trial rival is the hero sprite, recolored
+  (`BattleView`, `rival_look()`). Give each of the 17 trials (Squire to Legend, `Promotion.RANKS`) its own
+  champion with a name and an attack animation, growing grimmer up the ranks; also a paid-plan PixelLab job
+  (about 3 generations each). Their names show on the Promotion page and in the trial banner.
 - **Done when** a screenshot of each land (`screenshots.sh one … stage=N`) shows its own enemies and boss,
-  tests cover the new enemy data, and ART_DIRECTION lists them.
+  a screenshot of a few trials shows their champions, tests cover the new enemy and trial data, and
+  ART_DIRECTION lists them.
 
 ### 3. More lands (8 → about 14)
 The year sim reaches chapter ~28, so with 8 lands each one lasts a month or more late in the year. Aim for a
@@ -186,7 +213,20 @@ A short end-of-day reflection, once per day, from 5 PM until midnight.
   the next change that needs one anyway.
 
 ## Bugs
-- None known.
+- **Enemies seem not to attack.** Partly by design, partly missing animation:
+  - Damage works: an enemy in melee range hits every 1.3 s (bosses on their own interval,
+    `Combat._enemy_attacks`), and the knight flashes red with a "-N" number.
+  - But the first blow only comes a full interval after reaching melee, and the knight runs straight
+    through enemies he kills in one blow (`Combat._runs_through`), so on most stages regular enemies die
+    before they ever swing. Only tough enemies, bosses and the Trial rival land hits.
+  - Ghoul and wraith sheets have only a 4-frame walk (`tools/art/characters.json`). The battle view plays an
+    attack animation on a hit only for the Trial rival (`BattleView`, `hero_hit`); enemies keep walking in
+    place while they hit.
+  - Fix in code now: stand still between blows, and lunge or bump toward the knight on each hit. With art
+    (paid PixelLab plan, alongside item 2): an attack animation for each enemy. Maybe give regular enemies
+    a quicker first strike so they feel dangerous; check that with `/sim-year`.
+  - **Done when** each enemy visibly attacks when it deals damage, checked in a screenshot or short capture,
+    and the year sim still paces.
 
 ## Recently done
 - Battle flow: enemies walk in from the edge in packs of 2–3 (one every 2.5 s on average). The knight runs
