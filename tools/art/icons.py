@@ -7,6 +7,7 @@ Writes to assets/sprites/icons/:
     heart.png    Care      (pets, family)
     ingot.png    Chores (iron ingots, used to enhance gear)
     coin.png     Gold coins dropped by enemies
+    exp.png      EXP orbs dropped by enemies (a violet glow, like the EXP bar)
     scroll.png   Work / productivity
     crystal.png  Health
     star.png     Personal
@@ -27,6 +28,7 @@ PALETTE = {
     "p": "#d8c9a3", "P": "#f0e4c4", "q": "#a89670", "r": "#8e1b1b", "i": "#4a3a2a",  # scroll
     "k": "#2aa8c0", "K": "#7fe6f2", "l": "#16707f", "L": "#e6fdff",   # crystal
     "s": "#d9b84a", "S": "#ffe98a", "t": "#9a7a24",                    # star
+    "e": "#7a5ce0", "E": "#b8a4ff", "f": "#4a3290", "F": "#f2eeff",   # EXP orb
 }
 
 
@@ -75,6 +77,19 @@ def coin():
     cv.line((11, 16), (16, 10), "v")
     cv.recolor_where(lambda x, y, k: "u" if k == "o" and x + y > 38 else None)  # lower-right shade
     cv.outline()
+    return cv.image()
+
+
+def exp_orb():
+    cv = Canvas(SIZE, SIZE, PALETTE)
+    cv.circle(16, 16, 10, "f")                 # dark rim
+    cv.circle(15.5, 15.5, 8.5, "e")            # glow
+    cv.circle(13.5, 13, 5, "E")                # inner light, up-left
+    cv.rect(11, 10, 13, 11, "F")               # highlight
+    cv.recolor_where(lambda x, y, k: "f" if k == "e" and x + y > 39 else None)
+    for x, y in ((5, 6), (26, 5), (27, 25)):   # sparkles
+        cv.set(x, y, "F"); cv.set(x - 1, y, "E"); cv.set(x + 1, y, "E"); cv.set(x, y - 1, "E"); cv.set(x, y + 1, "E")
+    cv.outline(skip=("F", "E"))
     return cv.image()
 
 
@@ -129,7 +144,7 @@ def main():
     out = root / "assets" / "sprites" / "icons"
     out.mkdir(parents=True, exist_ok=True)
     icons = {"heart": heart(), "ingot": ingot(), "scroll": scroll(), "crystal": crystal(), "star": star(),
-             "coin": coin()}
+             "coin": coin(), "exp": exp_orb()}
     for name, img in icons.items():
         img.save(out / f"{name}.png")
     print("wrote", ", ".join(icons), "to", out)

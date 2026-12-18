@@ -14,6 +14,8 @@ Writes to assets/sprites/icons/nav/:
     stat_*.png    Hero growth rows: atk (sword), hp (heart), regen (green cross),
                   crit_rate (bullseye), crit_dmg (starburst), atk_speed (chevrons),
                   power and vitality (the sword and heart with a cyan training arrow)
+                  Hero level points: might (war hammer), fortitude (kite shield),
+                  fortune (coin pouch)
     alert.png     the red dot on tabs and tiles with something waiting (8x8)
     expand.png    corner brackets pointing out (give the menu the battle's space)
     collapse.png  corner brackets pointing in (bring the battle back)
@@ -317,6 +319,42 @@ def check():
     return cv.image()
 
 
+def stat_might():
+    cv = Canvas(SIZE, SIZE, PALETTE)
+    cv.line((2, 14), (10, 6), "w", 2)        # haft, from bottom-left
+    cv.line((3, 14), (10, 7), "W")
+    cv.polygon([(7, 4), (11, 0), (15, 4), (11, 8)], "s")  # square hammer head, turned 45 degrees
+    cv.line((8, 4), (11, 1), "S")
+    cv.line((11, 7), (14, 4), "d")
+    cv.set(1, 15, "Y")                       # butt cap
+    cv.outline()
+    return cv.image()
+
+
+def stat_fortitude():
+    cv = Canvas(SIZE, SIZE, PALETTE)
+    cv.polygon([(2, 2), (13, 2), (13, 8), (7.5, 14.5), (2, 8)], "s")  # kite shield
+    cv.polygon([(2, 2), (7, 2), (7, 13), (2, 8)], "S")                 # lit left half
+    cv.rect(7, 3, 8, 12, "r")                                          # crimson cross
+    cv.rect(3, 6, 12, 7, "r")
+    cv.rect(7, 3, 7, 12, "R"); cv.rect(3, 6, 12, 6, "R")
+    cv.outline()
+    return cv.image()
+
+
+def stat_fortune():
+    cv = Canvas(SIZE, SIZE, PALETTE)
+    cv.circle(7.5, 10, 5.2, "B")             # leather pouch
+    cv.circle(6, 9, 2.2, "W")
+    cv.rect(5, 4, 10, 5, "b")                # gathered neck and tie
+    cv.rect(4, 2, 11, 3, "B")
+    cv.set(12, 3, "b"); cv.set(13, 4, "b")   # string end
+    cv.circle(11.5, 12.5, 2.6, "y")          # a coin spilling out
+    cv.set(11, 12, "P"); cv.set(12, 14, "Y"); cv.set(13, 13, "Y")
+    cv.outline()
+    return cv.image()
+
+
 def power():
     cv = Canvas(SIZE, SIZE, PALETTE)
     for flip in (False, True):               # two swords crossed, tips up
@@ -354,7 +392,8 @@ ICONS = {"today": today, "hero": hero, "gear": gear, "skills": skills, "summon":
          "journal": journal, "settings": settings,
          "stat_atk": stat_atk, "stat_hp": stat_hp, "stat_regen": stat_regen, "stat_crit_rate": stat_crit_rate,
          "stat_crit_dmg": stat_crit_dmg, "stat_atk_speed": stat_atk_speed, "stat_power": stat_power,
-         "stat_vitality": stat_vitality, "alert": alert, "expand": expand, "collapse": collapse,
+         "stat_vitality": stat_vitality, "stat_might": stat_might, "stat_fortitude": stat_fortitude,
+         "stat_fortune": stat_fortune, "alert": alert, "expand": expand, "collapse": collapse,
          "edit": edit, "remove": remove, "check": check, "power": power, "trial": trial}
 
 
