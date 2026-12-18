@@ -22,6 +22,7 @@ extends SceneTree
 ##   item=N        open the pop-up of item rank N of the shown slot (Gear tab)
 ##   editor        open the task editor
 ##   trial         start a promotion trial
+##   trialwait     the Promotion page's trial button waiting for the rival ("Rival coming…"; it stays waiting)
 ##   stage=N       jump to stage index N (picks the biome)
 ##   best=N        deepest stage reached (default: the stage= value)
 ##   map           open the region map
@@ -133,6 +134,10 @@ func _process(_d) -> bool:
 		root.get_node("Game").combat.request_boss()
 	if frames == 5 and OS.get_cmdline_user_args().has("trial"):
 		root.get_node("Game").combat.request_trial()
+	if frames == 5 and OS.get_cmdline_user_args().has("trialwait"):
+		# The rival usually comes on the next frame; hold back the request so the wait shows.
+		root.find_children("*", "PromotionPanel", true, false)[0]._begin_trial()
+		root.get_node("Game").combat._trial_requested = false
 	if frames == 4 and OS.get_cmdline_user_args().has("editor"):
 		var tp = root.find_children("*", "TodayPanel", true, false)[0]
 		load("res://scripts/ui/task_editor.gd").open(tp, "", "Walked the dogs", DayKey.today())
