@@ -9,8 +9,9 @@ Writes to assets/sprites/icons/nav/:
     gear.png      a sword over a shield        (Gear tab)
     skills.png    a cyan lightning rune        (Skills tab)
     summon.png    a gold-bound chest           (Summon tab)
-    journal.png   a leather book with a clasp  (top bar: Journal)
-    settings.png  an iron cog                  (top bar: Settings)
+    journal.png   a leather book with a clasp  (top bar menu: Journal)
+    settings.png  an iron cog                  (top bar menu: Settings)
+    menu.png      three steel bars             (top bar: the menu button)
     stat_*.png    Hero growth rows: atk (sword), hp (heart), regen (green cross),
                   crit_rate (bullseye), crit_dmg (starburst), atk_speed (chevrons),
                   power and vitality (the sword and heart with a cyan training arrow)
@@ -388,8 +389,18 @@ def trial():
     return cv.image()
 
 
+def menu():
+    cv = Canvas(SIZE, SIZE, PALETTE)
+    for y in (3, 7, 11):                     # three bars, lit along the top
+        cv.rect(2, y, 13, y + 1, "s")
+        cv.rect(2, y, 13, y, "S")
+        cv.set(13, y + 1, "d")
+    cv.outline()
+    return cv.image()
+
+
 ICONS = {"today": today, "hero": hero, "gear": gear, "skills": skills, "summon": summon,
-         "journal": journal, "settings": settings,
+         "journal": journal, "settings": settings, "menu": menu,
          "stat_atk": stat_atk, "stat_hp": stat_hp, "stat_regen": stat_regen, "stat_crit_rate": stat_crit_rate,
          "stat_crit_dmg": stat_crit_dmg, "stat_atk_speed": stat_atk_speed, "stat_power": stat_power,
          "stat_vitality": stat_vitality, "stat_might": stat_might, "stat_fortitude": stat_fortitude,
