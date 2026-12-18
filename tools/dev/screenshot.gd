@@ -31,7 +31,8 @@ extends SceneTree
 ##   stage=N       jump to stage index N (picks the biome)
 ##   best=N        deepest stage reached (default: the stage= value)
 ##   map           open the region map
-##   boss          tap Challenge boss (with kills=10, the boss comes at once)
+##   boss          tap Challenge boss (with kills=10, the boss comes after a quick fade)
+##   runend        the run's last enemy is next: its kill brings the treasure chest, then the fade
 ##   kills=N       kills done on the current stage (10: the boss button reads Challenge)
 ##   outfit=ID     wear an outfit
 ##   sub=N         sub-page of the tab (Hero: 0 Growth, 1 Level, 2 Promotion, 3 Look)
@@ -202,6 +203,8 @@ func _process(_d) -> bool:
 				root.get_node("Game").state.best_stage = int(a.substr(5))
 			if a.begins_with("kills="):
 				root.get_node("Game").state.kills = int(a.substr(6))
+		if OS.get_cmdline_user_args().has("runend"):
+			root.get_node("Game").combat.run_kills = Balance.KILLS_PER_STAGE - 1
 	if frames == 4 and OS.get_cmdline_user_args().has("map"):
 		load("res://scripts/ui/region_map.gd").open(root.find_children("*", "BattleView", true, false)[0])
 	if frames == 8 and OS.get_cmdline_user_args().has("settings_end"):

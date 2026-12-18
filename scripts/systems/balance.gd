@@ -190,7 +190,8 @@ static func exp_to_next(level: int) -> float:
 # --- Stages & enemies --------------------------------------------------------
 
 const STAGES_PER_CHAPTER := 10
-const KILLS_PER_STAGE := 10
+const KILLS_PER_STAGE := 10 ## Enemies in a run of a stage; the first full run opens the boss.
+const CHEST_KILLS := 2.0 ## The treasure chest ending each run holds this many kills' worth of gold and EXP.
 const BOSS_TIME := 30.0 ## Seconds to beat a boss.
 const BOSS_HP_MULT := 6.0
 const BOSS_ATK_MULT := 2.0

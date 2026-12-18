@@ -47,7 +47,7 @@ func _process(delta: float) -> void:
 			elif e["type"] == "level_up":
 				announce_level(e["from"], e["level"])
 		for e in events:
-			if e["type"] in ["kill", "stage_clear", "trial_failed"]:
+			if e["type"] in ["kill", "chest_opened", "stage_clear", "trial_failed"]:
 				changed.emit()
 				break
 	_autosave_timer += delta

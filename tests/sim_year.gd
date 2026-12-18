@@ -8,7 +8,7 @@ extends SceneTree
 ## - logs a typical set of ~7 real-life tasks a day (work on weekdays only)
 ##   and opens the daily chest
 ## - spends everything sensibly; boss fights and promotion trials run on the
-##   real combat engine, normal kills use the DPS estimate (for speed)
+##   real combat engine, normal kills and run chests use the DPS estimate (for speed)
 ##
 ## Each report day also runs LIVE_SECONDS of ordinary fighting on the real engine,
 ## on a copy of the player at their stage (it changes nothing in the year): how
@@ -110,19 +110,21 @@ func _play_minute(day: int) -> void:
 		_trial(day)
 		return
 	if s.kills < Balance.KILLS_PER_STAGE:
-		var spk := Combat.seconds_per_kill(st, s.stage)
-		var kills := 60.0 / spk
-		s.gold += kills * Balance.enemy_gold(s.stage) * st["gold_find"]
-		_gain(kills * Balance.kill_exp(s.stage) * st["exp_find"], "kills")
+		_farm_minute(st)
+		var kills := 60.0 * Balance.KILLS_PER_STAGE / Combat.seconds_per_run(st, s.stage)
 		s.kills = mini(Balance.KILLS_PER_STAGE, s.kills + int(ceil(kills)))
 		return
 	if st["power"] > last_fail_power * 1.03:
 		_boss()
 	else:
-		# Stuck: farm the stage for gold.
-		var spk := Combat.seconds_per_kill(st, s.stage)
-		s.gold += 60.0 / spk * Balance.enemy_gold(s.stage) * st["gold_find"]
-		_gain(60.0 / spk * Balance.kill_exp(s.stage) * st["exp_find"], "kills")
+		_farm_minute(st) # stuck: farm the stage for gold
+
+
+## A minute of runs on the current stage: kills and their chests.
+func _farm_minute(st: Dictionary) -> void:
+	var paid := 60.0 * Combat.farm_rate(st, s.stage)
+	s.gold += paid * Balance.enemy_gold(s.stage) * st["gold_find"]
+	_gain(paid * Balance.kill_exp(s.stage) * st["exp_find"], "kills")
 
 
 func _boss() -> void:
@@ -274,7 +276,7 @@ func _live_fights(day: int) -> void:
 				"hero_died": deaths += 1
 		if c.dead_timer <= 0.0:
 			low = minf(low, c.hero_hp / st["hp"])
-	var est := 60.0 / Combat.seconds_per_kill(st, copy.stage)
+	var est := 60.0 * Balance.KILLS_PER_STAGE / Combat.seconds_per_run(st, copy.stage)
 	print("        live: %.1f kills/min (estimate %.1f) | %.2f blows taken per kill | lowest HP %d%% | fell %d times" % [
 		kills * 60.0 / LIVE_SECONDS, est, float(blows) / maxi(kills, 1), roundi(low * 100.0), deaths])
 

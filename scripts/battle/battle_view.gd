@@ -1,8 +1,8 @@
 class_name BattleView
 extends Control
 ## Draws the battle that Game.combat simulates: scrolling world, the hero,
-## enemies, damage numbers, death bursts and loot, HP bars, the stage bar (with
-## the boss button) and the trial timer. It owns no game rules; it only turns Combat state and events into visuals.
+## enemies, damage numbers, death bursts and loot, the treasure chest and the
+## fade that end each run, HP bars, the stage bar (with the boss button) and the trial timer. It owns no game rules; it only turns Combat state and events into visuals.
 ## The trial itself starts from Hero › Promotion (a red dot shows when one is open).
 
 const PIXEL_SCALE := 3 ## Each art pixel becomes a 3x3 block on screen.
@@ -23,6 +23,11 @@ const ENEMY_TEX := {
 	"wraith": preload("res://assets/sprites/enemies/wraith_float.png"),
 }
 const ENEMY_LIFT := {"ghoul": 0, "wraith": 6} ## Wraiths float above the road.
+const CHEST_TEX := preload("res://assets/sprites/props/chest.png") ## tools/art/chest.py: closed, opening, open.
+const CHEST_W := 40
+const CHEST_FLOOR := 35 ## Rows from the chest frame's top to the road.
+const CHEST_DROP := 70.0 ## Art pixels the chest falls from as it drops onto the road.
+const CHEST_COINS := 6
 ## The frame an enemy holds while standing (between its blows); kinds not listed keep animating (wraiths float).
 const ENEMY_STAND_FRAME := {"ghoul": 0}
 const ENEMY_LUNGE := 7.0 ## Art pixels an enemy lunges at the knight with each blow.
@@ -47,6 +52,7 @@ var hero: HeroSprite
 var _enemy_sprites := {} ## enemy id -> Sprite2D, or a HeroSprite for the Trial rival
 var _time := 0.0
 var _overlay: Control
+var _curtain: ColorRect ## Black over the world while one run fades into the next.
 var _fx: Control
 var _stage_bar: StageBar
 var _biome := "" ## Biomes id now shown.
@@ -59,6 +65,8 @@ var _errand: ErrandsCard ## The Squire's Errands tracker, at the right under the
 var _aura: Sprite2D ## Loops under the hero while a buff skill is active.
 var _aura_id := ""
 var _recoil := 0.0 ## Art pixels the knight is knocked back just now (tweened back to 0).
+var _opened: Array[Node2D] = [] ## Opened chests, left on the road until the run resets.
+var _run := 0 ## Combat.runs when the opened chests were left.
 
 
 var _banner_slots: Array[int] = []
@@ -80,6 +88,13 @@ func _ready() -> void:
 	_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_overlay.draw.connect(_draw_overlay)
 	add_child(_overlay)
+
+	# Over the world, under the damage numbers, coins and banners, so a reward still reads in the dark.
+	_curtain = ColorRect.new()
+	_curtain.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_curtain.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_curtain.color = Color(0, 0, 0, 0)
+	add_child(_curtain)
 
 	_fx = Control.new()
 	_fx.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -162,6 +177,11 @@ func _process(delta: float) -> void:
 	hero.position = Vector2(_hero_x() + snappedf(lunge - _recoil, 1.0) * PIXEL_SCALE - HERO_ANCHOR * PIXEL_SCALE,
 		_ground_y() - (FEET_ROW + 1) * PIXEL_SCALE + 2 * PIXEL_SCALE)
 
+	if c.runs != _run: # a new run (or another stage): clear the road of opened chests
+		_run = c.runs
+		for chest in _opened:
+			chest.queue_free()
+		_opened.clear()
 	_sync_enemies()
 	_sync_aura()
 	_sync_cat(delta)
@@ -173,6 +193,7 @@ func _process(delta: float) -> void:
 		_errand.visible = false # the duel gets the screen; Game.changed brings it back
 	_sync_biome(delta)
 	_trial_label.text = "TRIAL  %.0fs" % c.trial_timer if c.trial_active else ""
+	_curtain.color.a = c.fade_alpha()
 	queue_redraw()
 	_overlay.queue_redraw()
 
@@ -184,6 +205,9 @@ func _sync_enemies() -> void:
 		alive[id] = true
 		if e["kind"] == "rival":
 			_sync_rival(e)
+			continue
+		if e["chest"]:
+			_sync_chest(e)
 			continue
 		var sprite: Sprite2D = _enemy_sprites.get(id)
 		if sprite == null:
@@ -217,6 +241,52 @@ func _sync_enemies() -> void:
 		if not alive.has(id):
 			_enemy_sprites[id].queue_free()
 			_enemy_sprites.erase(id)
+
+
+## The run's treasure chest: it drops onto the road ahead and sits there as the knight runs up.
+func _sync_chest(e: Dictionary) -> void:
+	var id: int = e["id"]
+	var chest: Sprite2D = _enemy_sprites.get(id)
+	if chest == null:
+		chest = Sprite2D.new()
+		chest.texture = CHEST_TEX
+		chest.hframes = 4
+		chest.centered = false
+		chest.scale = Vector2(PIXEL_SCALE, PIXEL_SCALE)
+		chest.modulate = Color.WHITE.lerp(Biomes.for_stage(Game.state.stage)["tint"], 0.4)
+		chest.set_meta("base", chest.modulate)
+		chest.set_meta("chest", true)
+		chest.set_meta("drop", CHEST_DROP)
+		add_child(chest)
+		move_child(chest, hero.get_index())
+		_enemy_sprites[id] = chest
+		var fall := chest.create_tween()
+		fall.tween_method(func(v: float): chest.set_meta("drop", v), CHEST_DROP, 0.0, 0.45) \
+			.set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	_place_chest(chest, e["x"])
+
+
+func _place_chest(chest: Sprite2D, x: float) -> void:
+	chest.position = Vector2(
+		snappedf(_hero_x() + x * PIXEL_SCALE - CHEST_W / 2.0 * PIXEL_SCALE, PIXEL_SCALE),
+		snappedf(_ground_y() - (CHEST_FLOOR + float(chest.get_meta("drop"))) * PIXEL_SCALE + 2 * PIXEL_SCALE, PIXEL_SCALE))
+
+
+## The lid flies open in a burst of light, and coins and an EXP orb fly to the loot tally.
+## The open chest stays where it is until the fade.
+func _open_chest(e: Dictionary) -> void:
+	Sound.play("chest")
+	var chest: Sprite2D = _enemy_sprites.get(e["enemy"])
+	if chest == null:
+		return
+	_enemy_sprites.erase(e["enemy"])
+	_opened.append(chest)
+	var t := chest.create_tween()
+	t.tween_method(func(f: float): chest.frame = int(f), 1.0, 3.99, 0.4)
+	var at := _enemy_body(chest)
+	_drop_coins(at, e["gold"], CHEST_COINS)
+	_drop_orb(at, e["exp"])
+	_float_text("Treasure!", _enemy_head(chest), UITheme.GOLD, 30)
 
 
 ## The Trial rival is a mirrored knight drawn from the hero's own sheet,
@@ -294,7 +364,7 @@ static func rival_look() -> Dictionary:
 ## Shows a looping aura under the hero while any buff skill is active.
 func _sync_aura() -> void:
 	var buffs := Game.combat.buffs
-	_aura.visible = not buffs.is_empty() and Game.combat.dead_timer <= 0.0
+	_aura.visible = not buffs.is_empty() and Game.combat.dead_timer <= 0.0 and Game.combat.fade_alpha() <= 0.0
 	if not _aura.visible:
 		return
 	var id: String = buffs[buffs.size() - 1]["id"]
@@ -407,6 +477,8 @@ func _on_events(events: Array) -> void:
 				hero.flash(Color("ff3030"), 0.6)
 				create_tween().tween_method(func(v): hero.flash(Color("ff3030"), v), 0.6, 0.0, 0.25)
 				_float_text("-" + Stats.short(e["dmg"]), Vector2(_hero_x(), _ground_y() - 150), Color("ff6060"), 24)
+			"chest_opened":
+				_open_chest(e)
 			"hero_died":
 				Sound.play("hero_died")
 				_banner("Defeated...", Color("ff6060"))
@@ -464,6 +536,8 @@ func _knock_back_hero() -> void:
 
 
 func _enemy_head(sprite: Node2D) -> Vector2:
+	if sprite.has_meta("chest"):
+		return sprite.position + Vector2(CHEST_W / 2.0, 8) * PIXEL_SCALE
 	if sprite is HeroSprite:
 		return sprite.position + Vector2(-HERO_ANCHOR * PIXEL_SCALE, 18 * PIXEL_SCALE)
 	return sprite.position + Vector2(ENEMY_ANCHOR * sprite.scale.x, 22 * sprite.scale.y)

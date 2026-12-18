@@ -213,11 +213,17 @@ func test_battle_view_handles_every_event() -> void:
 	var c: Combat = _game.combat
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 3
-	# Bring a normal enemy and the rival on screen so hit/kill events have sprites.
+	# Bring the rival and a run's chest on screen so hit, kill and chest events have sprites.
 	c.request_trial()
-	c.step(0.05, s, rng)
-	view._sync_enemies()
+	for i in 60: # the run under way fades out first
+		if c.trial_active:
+			break
+		c.step(0.05, s, rng)
 	var rival_id: int = c.enemies[0]["id"]
+	c._spawn_chest([])
+	var chest_id: int = c.enemies[-1]["id"]
+	view._sync_enemies()
+	view._process(0.05)
 	view._on_events([
 		{"type": "skill", "id": "rend"},
 		{"type": "hit", "enemy": rival_id, "dmg": 10.0, "crit": false, "skill": true},
@@ -238,7 +244,14 @@ func test_battle_view_handles_every_event() -> void:
 		{"type": "boss_failed", "reason": "time"},
 		{"type": "hero_died"},
 		{"type": "hero_revived"},
+		{"type": "chest_spawned", "enemy": chest_id},
+		{"type": "chest_opened", "enemy": chest_id, "gold": 12.0, "exp": 6.0},
+		{"type": "run_reset"},
 	])
+	assert_eq(view._opened.size(), 1, "(the open chest stays on the road)")
+	c.runs += 1
+	view._process(0.05)
+	assert_true(view._opened.is_empty(), "(and goes with the next run)")
 	c.trial_active = false
 	c.enemies.clear()
 	_teardown()

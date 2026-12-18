@@ -263,7 +263,9 @@ func test_enemies_come_in_packs_at_one_per_spawn_gap() -> void:
 	assert_true(cross > 1.0 and cross < 2.5, "(an enemy is on screen for a moment before it arrives)")
 	assert_near(kills[0], cross, 0.1)
 	assert_true(most[0] >= Combat.PACK[0], "(several on the field at once)")
-	assert_near(kills.size(), 60.0 / Combat.SPAWN_GAP, 3.0)
+	var st := Stats.compute(s)
+	assert_near(kills.size(), 60.0 * Balance.KILLS_PER_STAGE / Combat.seconds_per_run(st, 0), 2.0,
+		"(a run's kills at one per spawn gap, then its chest and the fade)")
 
 
 ## Standing ready for the whole walk-in would take this long; charging is much quicker.
@@ -322,3 +324,161 @@ func test_a_new_stage_sends_a_pack_at_once() -> void:
 	c.go_to_stage(s, 3)
 	c.step(0.1, s, _rng())
 	assert_false(c.enemies.is_empty(), "(no wait on an empty road)")
+
+
+# --- Runs: a chest, a fade and a fresh start ------------------------------------
+
+func _first(tl: Array, type: String) -> Array:
+	for p in tl:
+		if p[1]["type"] == type:
+			return p
+	return []
+
+
+func test_a_run_ends_with_a_chest_then_resets() -> void:
+	var s := PlayerState.new()
+	var c := _strong(s)
+	var tl := _timeline(c, s, 40)
+	var kills: Array = _times(tl, "kill")
+	var spawned: Array = _first(tl, "chest_spawned")
+	var opened: Array = _first(tl, "chest_opened")
+	var reset: Array = _first(tl, "run_reset")
+	assert_false(spawned.is_empty(), "(a chest after the run's kills)")
+	assert_true(kills.filter(func(t): return t < spawned[0]).size() == Balance.KILLS_PER_STAGE)
+	assert_false(opened.is_empty(), "(the knight opens it)")
+	assert_near(opened[1]["gold"], Balance.enemy_gold(0) * Balance.CHEST_KILLS * c.stats["gold_find"], 0.001)
+	assert_near(opened[1]["exp"], Balance.kill_exp(0) * Balance.CHEST_KILLS * c.stats["exp_find"], 0.001)
+	assert_false(reset.is_empty())
+	assert_near(reset[0] - opened[0], Combat.RUN_LINGER + Combat.FADE_TIME * 0.5, 0.05, "(then the fade)")
+	assert_eq(kills.filter(func(t): return t > opened[0] and t < reset[0]).size(), 0, "(no fighting meanwhile)")
+	assert_true(kills.filter(func(t): return t > reset[0]).size() > 0, "(the next run starts)")
+	var gap: int = _times(tl, "chest_spawned").size() - _times(tl, "chest_opened").size()
+	assert_true(gap == 0 or gap == 1, "(each chest is opened once; the last may still be on the road)")
+	assert_eq(s.stage, 0, "(farming the same stage)")
+
+
+func test_chest_gold_is_paid_once() -> void:
+	var s := PlayerState.new()
+	var c := _strong(s)
+	var gold_at_open := [-1.0]
+	var tl := _timeline(c, s, 40, func(cb: Combat):
+		if gold_at_open[0] < 0.0 and cb.fade_timer > 0.0:
+			gold_at_open[0] = s.gold)
+	var paid := 0.0
+	for p in tl:
+		if p[1]["type"] in ["kill", "chest_opened"] and p[0] <= _first(tl, "chest_opened")[0]:
+			paid += p[1]["gold"]
+	assert_near(gold_at_open[0], paid, 0.001)
+
+
+func test_reset_refills_hp_and_keeps_cooldowns() -> void:
+	var s := PlayerState.new()
+	var c := _strong(s)
+	c.skills = [{"id": "rend", "level": 1, "cd": 100.0}]
+	c.buffs = [{"id": "battle_cry", "stat": "atk", "value": 0.1, "time": 100.0}]
+	var rng := _rng()
+	var t := 0.0
+	var reset := false
+	while t < 40.0 and not reset:
+		if c.fade_timer > 0.0:
+			c.hero_hp = 1.0 # hurt just before the reset
+		for e in c.step(1.0 / 60.0, s, rng):
+			reset = reset or e["type"] == "run_reset"
+		t += 1.0 / 60.0
+	assert_true(reset)
+	assert_eq(c.hero_hp, c.stats["hp"], "(full HP)")
+	assert_near(c.skills[0]["cd"], 100.0 - t, 0.05, "(the cooldown kept running)")
+	assert_eq(c.buffs.size(), 1, "(buffs carry over)")
+
+
+func test_fade_goes_to_black_at_the_reset() -> void:
+	var s := PlayerState.new()
+	var c := _strong(s)
+	var darkest := [0.0]
+	var at_reset := [-1.0]
+	var rng := _rng()
+	for i in 40 * 60:
+		var before := c.fade_alpha()
+		for e in c.step(1.0 / 60.0, s, rng):
+			if e["type"] == "run_reset":
+				at_reset[0] = maxf(before, c.fade_alpha())
+		darkest[0] = maxf(darkest[0], c.fade_alpha())
+		if at_reset[0] >= 0.0 and c.fade_timer <= 0.0:
+			break
+	assert_near(at_reset[0], 1.0, 0.05, "(black when the road is cleared)")
+	assert_near(darkest[0], 1.0, 0.05)
+	assert_eq(c.fade_alpha(), 0.0, "(and back)")
+
+
+func test_no_chest_after_a_boss() -> void:
+	var s := _auto()
+	s.kills = Balance.KILLS_PER_STAGE
+	var c := _strong(s)
+	var tl := _timeline(c, s, 6)
+	var clear: Array = _first(tl, "stage_clear")
+	assert_false(clear.is_empty())
+	var reset: Array = _first(tl, "run_reset")
+	assert_false(reset.is_empty(), "(the win fades into a run)")
+	assert_near(reset[0] - clear[0], Combat.RUN_LINGER + Combat.FADE_TIME * 0.5, 0.05)
+	assert_eq(_times(tl, "chest_spawned").size(), 0)
+	assert_eq(s.stage, 1, "(on the next stage)")
+
+
+func test_challenge_cuts_the_run_short() -> void:
+	var s := PlayerState.new() # auto-boss off
+	s.kills = Balance.KILLS_PER_STAGE # the boss is open
+	var c := Combat.new(Stats.compute(s))
+	_run(c, s, 4) # mid-run, enemies on the road
+	assert_false(c.enemies.is_empty())
+	assert_true(c.can_challenge(s))
+	c.request_boss()
+	var tl := _timeline(c, s, 2)
+	var reset: Array = _first(tl, "run_reset")
+	var boss: Array = _first(tl, "boss_spawned")
+	assert_false(boss.is_empty(), "(the boss comes at once)")
+	assert_near(reset[0], Combat.FADE_TIME * 0.5, 0.05, "(after a quick fade)")
+	assert_true(boss[0] >= reset[0])
+	assert_eq(_times(tl, "chest_spawned").size(), 0, "(no chest for a run cut short)")
+	assert_eq(c.hero_hp, c.stats["hp"], "(the fight starts at full HP)")
+
+
+func test_auto_boss_comes_after_the_first_runs_chest() -> void:
+	var s := _auto()
+	var c := _strong(s)
+	var tl := _timeline(c, s, 40)
+	var opened: Array = _first(tl, "chest_opened")
+	var boss: Array = _first(tl, "boss_spawned")
+	assert_false(opened.is_empty())
+	assert_false(boss.is_empty())
+	assert_true(opened[0] < boss[0], "(the run's chest first, then the boss)")
+
+
+func test_a_lost_boss_fades_back_into_a_run() -> void:
+	var s := PlayerState.new()
+	s.stage = 40 # far too hard for a fresh hero
+	s.best_stage = 40
+	s.kills = Balance.KILLS_PER_STAGE
+	var c := Combat.new(Stats.compute(s))
+	c.request_boss()
+	var tl := _timeline(c, s, 40)
+	var failed: Array = _first(tl, "boss_failed")
+	assert_false(failed.is_empty())
+	var resets: Array = _times(tl, "run_reset").filter(func(t): return t >= failed[0])
+	assert_false(resets.is_empty(), "(a fade after the loss)")
+	var revived: Array = _times(tl, "hero_revived").filter(func(t): return t >= failed[0])
+	if failed[1]["reason"] == "defeat":
+		assert_near(resets[0], revived[0], 0.05, "(black just as the knight gets up)")
+	assert_eq(_times(tl, "chest_spawned").size(), 0)
+
+
+func test_offline_estimate_matches_the_live_runs() -> void:
+	for strong in [true, false]:
+		var s := PlayerState.new()
+		var st := Stats.compute(s)
+		if strong:
+			st["atk"] = 1e9
+			st["dps"] = 1e9
+		var c := Combat.new(st)
+		var tl := _timeline(c, s, 300)
+		var paid: float = _times(tl, "kill").size() + _times(tl, "chest_opened").size() * Balance.CHEST_KILLS
+		assert_near(paid / 300.0, Combat.farm_rate(st, 0), Combat.farm_rate(st, 0) * 0.08)
