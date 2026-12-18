@@ -46,3 +46,47 @@ func test_unlock_all_stages_never_moves_the_deepest_stage_back() -> void:
 	s.best_stage = Cheats.last_named_stage() + 40
 	assert_eq(Cheats.unlock_all_stages(s), 0)
 	assert_eq(s.best_stage, Cheats.last_named_stage() + 40)
+
+
+func test_fresh_install_starts_over_but_keeps_channel_and_dev_mode() -> void:
+	var old := PlayerState.new_game()
+	old.gold = 12345.0
+	old.stage = 40
+	old.best_stage = 55
+	old.rank = 3
+	old.currencies["stars"] = 99
+	Cheats.unlock_all_gear(old)
+	old.settings["update_channel"] = "test"
+	old.settings["dev_mode"] = true
+	old.settings["dev_cats"] = true
+	old.settings["music_vol"] = 5
+	old.last_seen = 1000
+	var fresh := Cheats.fresh_install(old, "2026-03-02")
+	var s: PlayerState = fresh["state"]
+	assert_eq(s.settings["update_channel"], "test", "update channel kept")
+	assert_true(s.settings["dev_mode"], "developer mode kept")
+	var expected := PlayerState.new_game()
+	expected.settings["update_channel"] = "test"
+	expected.settings["dev_mode"] = true
+	assert_eq(JSON.stringify(s.to_dict()), JSON.stringify(expected.to_dict()), "everything else as a new game")
+	var j: Journal = fresh["journal"]
+	assert_eq(JSON.stringify(j.to_dict()), JSON.stringify(Journal.with_starter_tasks("2026-03-02").to_dict()),
+		"the starter tasks, as a first run")
+	assert_true(j.tasks.size() > 0, "(starter tasks present)")
+	assert_true(j.logs.is_empty(), "no history")
+	assert_true(j.chests.is_empty(), "no chests claimed")
+
+
+func test_delete_files_removes_files_and_tmp_leftovers() -> void:
+	var paths := ["user://test_reset_a.json", "user://test_reset_b.json"]
+	for p in paths + ["user://test_reset_a.json.tmp"]:
+		var f := FileAccess.open(p, FileAccess.WRITE)
+		f.store_string("{}")
+		f.close()
+	var keep := "user://test_reset_keep.json"
+	FileAccess.open(keep, FileAccess.WRITE).store_string("{}")
+	Cheats.delete_files(paths + ["user://test_reset_missing.json"])
+	for p in paths + ["user://test_reset_a.json.tmp"]:
+		assert_false(FileAccess.file_exists(p), p + " deleted")
+	assert_true(FileAccess.file_exists(keep), "other files left alone")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(keep))
