@@ -34,7 +34,7 @@ characters, art, sound and world.
 ### B. The game (the idle half)
 | Feature | Description |
 |---|---|
-| **Auto-combat** | The knight runs right and fights on his own. Enemies walk in from the edge in packs of 2–3, one enemy every 2.5 s on average; one he can kill in a single blow he cuts down without breaking stride (as long as his next swing is ready), and he only stops for tougher ones. Bosses and the Trial rival stride in slowly while he stands ready. Each swing winds up for about 0.1 s and the damage lands on the slash frame (`Combat`). Damage numbers show only for blows that don't kill; a kill bursts the enemy into red bits, and its coin flies to a "+gold" tally at the top left. |
+| **Auto-combat** | The knight runs right and fights on his own. Enemies walk in from the edge in packs of 2–3, one enemy every 2.5 s on average; one he can kill in a single blow he cuts down without breaking stride (as long as his next swing is ready), and he only stops for tougher ones. Bosses and the Trial rival stride in slowly, and he charges to meet them, stopping only once they're in reach. Each swing winds up for about 0.1 s and the damage lands on the slash frame (`Combat`). Damage numbers show only for blows that don't kill; a kill bursts the enemy into red bits, and its coin flies to a "+gold" tally at the top left. |
 | **Stages & bosses** | Stage 1-1 … 1-10 (boss) → 2-1 … You can't pass a boss until you're strong enough. |
 | **Gold upgrades** | Gold from kills buys basic stats: Attack, HP, Attack Speed, Crit. |
 | **Offline earnings** | When you come back, you collect the gold earned while you were away. |

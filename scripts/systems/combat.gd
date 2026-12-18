@@ -10,7 +10,8 @@ extends RefCounted
 ## The hero's attacks are swings: a "swing" event starts one and its "hit"
 ## comes a wind-up later, so the drawn slash lands with the damage. He runs
 ## straight through enemies that one hit kills, and stops only for tougher
-## ones. For a boss or the Trial he stands and waits while it strides in.
+## ones. A boss or the Trial rival he charges to meet, and stops only when it
+## is in reach.
 ##
 ## Events: swing, hit, kill, stage_clear, hero_hit, hero_died, hero_revived,
 ## boss_spawned, boss_failed, skill, heal, buff_end, trial_spawned,
@@ -18,7 +19,7 @@ extends RefCounted
 
 const RUN_SPEED := 60.0 ## How fast the world scrolls while the hero runs.
 const ENEMY_WALK := 40.0 ## Enemies' own speed toward the hero.
-const BOSS_WALK := 33.0 ## Bosses and the Trial rival stride in slowly while the hero stands ready.
+const BOSS_WALK := 33.0 ## Bosses and the Trial rival stride in slowly while the hero charges to meet them.
 const SPAWN_X := 185.0 ## Where new enemies appear (just off the right edge).
 const ATTACK_RANGE := 32.0 ## Melee distance.
 const SPACING := 34.0 ## Gap between queued enemies.
@@ -224,8 +225,7 @@ func _make_enemy(kind: String, hp: float, atk: float, gold: float, boss: bool) -
 
 
 func _move(dt: float) -> void:
-	running = not (boss_active or trial_active) and (enemies.is_empty() or enemies[0]["x"] > ATTACK_RANGE
-		or _runs_through(enemies[0]))
+	running = enemies.is_empty() or enemies[0]["x"] > ATTACK_RANGE or _runs_through(enemies[0])
 	var scroll := RUN_SPEED * dt if running else 0.0
 	distance += scroll
 	for i in enemies.size():
