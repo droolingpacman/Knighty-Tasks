@@ -11,8 +11,8 @@ a result:
 - **When they fire.** A skill only casts once an enemy is in reach, and the knight kills regular enemies in
   one blow while running through them (`Combat._runs_through`). So on most stages a skill lands on an enemy
   the normal swing would have killed anyway.
-- **Heal and buffs.** Second Wind waits for HP under 60% (`HEAL_BELOW`), which regular enemies rarely cause
-  (most die before their first blow, 1.3 s after reaching the knight), so it almost never casts. The buffs (Battle Cry, Frenzy, Bloodrite, Abyssal Pact) change
+- **Heal and buffs.** Second Wind waits for HP under 60% (`HEAL_BELOW`), which regular enemies cause
+  mostly at the furthest stage the player has reached, so it seldom casts elsewhere. The buffs (Battle Cry, Frenzy, Bloodrite, Abyssal Pact) change
   nothing you can see when every enemy already dies in one blow.
 - **Looks.** 12 skills share 3 effects (`slash`, `burst`, `aura` from `tools/art/fx.py`). Attack skills reuse
   the knight's normal swing, and a cast is only marked by its name floating up.
@@ -311,9 +311,9 @@ A short end-of-day reflection, once per day, from 5 PM until midnight. The 8 PM 
 - Update rollback on the second failed start instead of the first, so one start killed by the phone can't
   roll a good build back. Lives in `boot.gd`, so it needs a new APK (raise `base`); worth doing alongside
   the next change that needs one anyway.
-- Regular enemies the knight kills in one blow never strike (he runs through them), and tougher ones first
-  strike 1.3 s after reaching him. A quicker first strike would make them feel more dangerous. The year sim
-  can't show its effect (it estimates regular kills), so it needs a sim of live fights or a playtest.
+- Live fights kill slower than `Combat.seconds_per_kill` estimates in the first two months (the year sim's
+  `live:` lines: 8–17 kills a minute against an estimate of 15–24), so offline time and the sim's own
+  farming pay more than playing does then. The estimate could count the stops for tough enemies.
 - Only builds that keep unknown save keys protect a save from a rollback: one to an APK built before that
   still drops newer fields. Raising `base` makes every phone install an APK that has it; pair it with the
   update-rollback idea above.
@@ -325,7 +325,9 @@ A short end-of-day reflection, once per day, from 5 PM until midnight. The 8 PM 
 - Three bugs: a build keeps the save keys and ids it doesn't know and writes them back, so an update rolling
   back to an older build no longer resets the hero level or pays errands twice (`PlayerState.unknown`, also
   the journal); tapping the top bar's menu button while the menu is open closes it instead of flickering;
-  enemies stand still between blows and lunge at the knight on each one, who rocks back.
+  enemies stand still between blows and lunge at the knight on each one, who rocks back, and strike
+  0.5 s after reaching him instead of 1.3 s, so one that takes two blows gets a hit in. The year sim's new
+  `live:` lines run real fights on each report day to check how hard regular enemies hit.
 - Session tooling: `/capture` records play as a GIF with a sheet of its frames (`tools/dev/screenshots.sh
   capture`, `tools/dev/gif.py`); `/save-change` is a checklist for changes to the saves; ten skills from other
   projects are kept in `.claude/skills/` (game feel, phone UI layout, saves, GDScript, debugging, TDD,
