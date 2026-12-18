@@ -5,6 +5,43 @@ thoughts go under **Ideas**, problems under **Bugs**. The design behind each sys
 
 ## Next up
 
+### Skills overhaul
+Skills feel like they do nothing. The code casts them (`Combat._cast_skills`), but in play most never show
+a result:
+- **When they fire.** A skill only casts once an enemy is in reach, and the knight kills regular enemies in
+  one blow while running through them (`Combat._runs_through`). So on most stages a skill lands on an enemy
+  his normal swing would have killed anyway.
+- **Heal and buffs.** Second Wind waits for HP under 60% (`HEAL_BELOW`), which regular enemies rarely cause
+  (see **Bugs**), so it almost never casts. The buffs (Battle Cry, Frenzy, Bloodrite, Abyssal Pact) change
+  nothing you can see when every enemy already dies in one blow.
+- **Looks.** 12 skills share 3 effects (`slash`, `burst`, `aura` from `tools/art/fx.py`). Attack skills reuse
+  the knight's normal swing, and a cast is only marked by its name floating up.
+- **Balance.** Each skill's power and cooldown were set by grade and never compared with the others (damage
+  per cooldown, single target against area, buffs against strikes). Skills also add little next to gear,
+  growth and promotions, apart from the owned-effect ATK.
+- **Menu.** The equipped slots show only an icon and a level: no name, no cooldown, and nothing says what a
+  skill is doing in battle. Nothing in the battle shows which skills are ready.
+
+Plan:
+- **Every skill does something visible and useful.** Decide when each kind casts: strikes on the toughest
+  enemy in reach or the boss; area skills when 2+ enemies are on screen (they pay off with item 8's bigger
+  waves); heals when hurt and also as a small shield or regen otherwise; buffs held for bosses, the Trial
+  and tough enemies. Some skills could gain a second effect (a stun, bleed, knockback, lifesteal or a
+  pull) so they differ beyond their numbers.
+- **An effect for each skill.** Its own effect sheet in `tools/art/fx.py` (or PixelLab), a cast pose or flash
+  on the knight, screen shake or hit-stop on the big ones, and a sound per skill in `tools/audio/sfx.py`.
+- **Balance pass.** Compare damage per second of cooldown by grade and kind so each grade is a clear step up
+  and each kind has a reason to be equipped; check the year sim with `/sim-year` so the ranks stay on their
+  days.
+- **Menu.** Slots show the name and the cooldown; the details pop-up states what the skill does in plain
+  numbers (damage, targets, duration, cooldown) and when it casts; a row of skill icons with cooldown sweeps
+  in the battle pane. Pairs with item 10 (skill loadouts).
+- Choices for the user first: which second effects, whether to add more skills per grade (today 2 each),
+  and whether to allow tapping a skill to cast it by hand.
+- **Done when** each skill casts in normal play with its own effect and sound (checked in screenshots or a
+  short capture), tests cover the casting rules and balance table, SKILLS_AND_PROMOTIONS describes the new
+  skills, and the year sim still paces to ~1 year.
+
 ### 1. Character art: finish the move to PixelLab
 The hero, ghoul and wraith now come from PixelLab ([How the art is made](ART_DIRECTION.md#how-the-art-is-made)).
 It beat rendering free 3D models (KayKit, through Blender), which looked like small 3D and had no ghoul or
