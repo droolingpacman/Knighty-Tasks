@@ -271,14 +271,6 @@ func restore_journal(text: String) -> bool:
 	return true
 
 
-## Wipes game progress (not the journal).
-func reset_game() -> void:
-	state = PlayerState.new_game()
-	combat = Combat.new(Stats.compute(state))
-	save_game()
-	gear_changed()
-
-
 ## Cheats › Reset to a fresh install: deletes the save and the journal and starts over
 ## as a new install would (the update pack in user://update is left alone, so the build
 ## stays the same). Keeps Cheats.KEPT_SETTINGS. Reloads the main scene so every panel,

@@ -32,11 +32,9 @@ case "${1:-docs}" in
     shot $D/level.png 40 1 rich skilled level=34 errand=11 sub=1
     shot $D/promotion.png 40 1 rich skilled level=56 sub=2
     shot $D/outfits.png 40 1 rich history outfit=ashen_hood sub=3
-    shot /tmp/kt_trial.png 90 1 rich skilled trial
-    python3 -c "from PIL import Image; Image.open('/tmp/kt_trial.png').convert('RGB').crop((0,0,720,548)).save('$D/trial.png')"
+    shot $D/trial.png 90 1 rich skilled trial crop=top
     shot $D/region_map.png 40 0 stage=62 best=75 map
-    shot /tmp/kt_battle.png 60 0
-    python3 -c "from PIL import Image; Image.open('/tmp/kt_battle.png').convert('RGB').crop((0,88,720,548)).save('$D/battle.png')"
+    shot $D/battle.png 60 0 crop=battle
     echo "Updated $D"
     ;;
   *)

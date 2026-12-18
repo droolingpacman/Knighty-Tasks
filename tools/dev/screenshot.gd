@@ -38,6 +38,7 @@ extends SceneTree
 ##   level=N       hero level N, partway to the next, with some points spent
 ##   errand=N      Squire's Errands at step N (errand_ready: its goal is met, so it reads Claim)
 ##   burst=N       N shots, 6 frames apart (out_00.png, out_01.png, ...)
+##   crop=battle   keep only the battle (crop=top: the top bar and the battle)
 var frames := 0
 var target := 90
 var out := "screenshot.png"
@@ -209,10 +210,23 @@ func _process(_d) -> bool:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("burst="): burst = int(a.substr(6))
 	if burst > 0 and frames >= target and (frames - target) % 6 == 0:
-		root.get_texture().get_image().save_png(out.replace(".png", "_%02d.png" % ((frames - target) / 6)))
+		_shot().save_png(out.replace(".png", "_%02d.png" % ((frames - target) / 6)))
 		if (frames - target) / 6 >= burst - 1: quit()
 		return false
 	if frames == target:
-		root.get_texture().get_image().save_png(out)
+		_shot().save_png(out)
 		quit()
 	return false
+
+
+## The screen, or the part named by crop= (read from the layout, so it follows size changes).
+func _shot() -> Image:
+	var img := root.get_texture().get_image()
+	for a in OS.get_cmdline_user_args():
+		if a == "crop=battle" or a == "crop=top":
+			var battle: Control = root.find_children("*", "BattleView", true, false)[0]
+			var r := battle.get_global_rect()
+			if a == "crop=top":
+				r = Rect2(0, 0, r.end.x, r.end.y)
+			img = img.get_region(Rect2i(r))
+	return img

@@ -1,7 +1,6 @@
 class_name Biomes
-## Which background the battle shows. On the year-long pace (tests/sim_year.gd)
-## the knight reaches each land around day 0, 7, 25, 70, 105, 180, 240 and 330:
-## quick changes early, slower ones later. The art is drawn by
+## Which background the battle shows. When the year sim reaches each land is in
+## docs/ART_DIRECTION.md (Biomes): quick changes early, slower ones later. The art is drawn by
 ## tools/art/world.py and tools/art/biomes.py.
 
 ## areas: one named place per chapter of the land, shown with the stage's zone
