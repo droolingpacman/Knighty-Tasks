@@ -1,0 +1,100 @@
+extends TestCase
+## Saves survive a rollback: a build keeps what a newer build saved and it doesn't know.
+
+
+func _reload(s: PlayerState) -> PlayerState:
+	return PlayerState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+
+
+## A save as a newer build would write it: this build's keys plus some it doesn't know.
+func _newer_save() -> Dictionary:
+	var d: Dictionary = JSON.parse_string(JSON.stringify(PlayerState.new_game().to_dict()))
+	d["version"] = PlayerState.VERSION + 1
+	d["future_level"] = 7
+	d["future_book"] = {"pages": [1, 2, 3]}
+	d["currencies"]["future_coins"] = 40
+	d["settings"]["future_toggle"] = true
+	d["summons"]["future_banner"] = {"pulls": 12, "pity": 3}
+	d["items"]["weapon_0"]["future_field"] = 2
+	d["skills"]["future_skill"] = {"count": 1, "level": 3}
+	d["skills"]["lunge"]["future_field"] = "x"
+	d["techniques"]["future_tech"] = 4
+	d["skill_slots"][1] = "future_skill"
+	d["outfits_seen"] = ["future_outfit"]
+	return d
+
+
+func test_unknown_keys_survive_a_save() -> void:
+	var s := PlayerState.from_dict(_newer_save())
+	s.gold = 99.0 # play on the older build a little
+	var out: Dictionary = JSON.parse_string(JSON.stringify(s.to_dict()))
+	assert_eq(int(out["future_level"]), 7, "top-level key")
+	assert_eq(out["future_book"]["pages"].size(), 3, "nested top-level value")
+	assert_eq(int(out["currencies"]["future_coins"]), 40, "currency")
+	assert_eq(out["settings"]["future_toggle"], true, "setting")
+	assert_eq(int(out["summons"]["future_banner"]["pulls"]), 12, "banner")
+	assert_eq(int(out["items"]["weapon_0"]["future_field"]), 2, "item field")
+	assert_eq(int(out["skills"]["future_skill"]["level"]), 3, "unknown skill")
+	assert_eq(out["skills"]["lunge"]["future_field"], "x", "skill field")
+	assert_eq(int(out["techniques"]["future_tech"]), 4, "unknown technique")
+	assert_eq(out["skill_slots"][1], "future_skill", "slot holding an unknown skill")
+	assert_true(out["outfits_seen"].has("future_outfit"), "unknown outfit seen")
+	assert_eq(int(out["version"]), PlayerState.VERSION + 1, "keeps the newer version")
+	assert_near(float(out["gold"]), 99.0, 0.001, "known values still save")
+
+
+func test_unknown_keys_stay_out_of_the_live_state() -> void:
+	var s := PlayerState.from_dict(_newer_save())
+	assert_false(s.currencies.has("future_coins"))
+	assert_false(s.settings.has("future_toggle"))
+	assert_false(s.summons.has("future_banner"))
+	assert_false(s.skills.has("future_skill"))
+	assert_false(s.techniques.has("future_tech"))
+	assert_eq(s.skill_slots[1], "")
+	assert_false(s.items["weapon_0"].has("future_field"))
+	s.to_dict()
+	assert_false(s.currencies.has("future_coins"), "saving doesn't leak them in")
+	assert_false(s.items["weapon_0"].has("future_field"))
+
+
+func test_a_slot_refilled_on_the_older_build_keeps_the_new_choice() -> void:
+	var s := PlayerState.from_dict(_newer_save())
+	s.skill_slots[1] = "lunge"
+	assert_eq(s.to_dict()["skill_slots"][1], "lunge")
+
+
+func test_unknown_keys_survive_many_saves() -> void:
+	var s := _reload(_reload(PlayerState.from_dict(_newer_save())))
+	var out := s.to_dict()
+	assert_eq(int(out["future_level"]), 7)
+	assert_eq(int(out["currencies"]["future_coins"]), 40)
+	assert_eq(out["outfits_seen"].count("future_outfit"), 1, "no duplicates")
+
+
+func test_a_known_value_wins_over_a_kept_one() -> void:
+	var d := _newer_save()
+	var s := PlayerState.from_dict(d)
+	s.currencies["stars"] = 5
+	assert_eq(int(s.to_dict()["currencies"]["stars"]), 5)
+
+
+func test_retired_keys_are_not_kept() -> void:
+	for key in PlayerState.RETIRED_KEYS:
+		var d := _newer_save()
+		d[key] = 1
+		assert_false(PlayerState.from_dict(d).to_dict().has(key), key)
+
+
+func test_a_plain_save_keeps_nothing_extra() -> void:
+	var s := PlayerState.new_game()
+	assert_eq(_reload(s).to_dict().keys(), s.to_dict().keys())
+
+
+func test_journal_keeps_unknown_keys() -> void:
+	var j := Journal.with_starter_tasks("2026-01-01")
+	var d: Dictionary = JSON.parse_string(JSON.stringify(j.to_dict()))
+	d["version"] = Journal.VERSION + 1
+	d["future_notes"] = {"2026-01-01": "a good day"}
+	var out := Journal.from_dict(d).to_dict()
+	assert_eq(out["future_notes"]["2026-01-01"], "a good day")
+	assert_eq(int(out["version"]), Journal.VERSION + 1)

@@ -48,6 +48,9 @@ var paid := {}
 ## day key -> true once that day's chest was claimed.
 var chests := {}
 var next_id := 1
+## Top-level keys a newer build saved that this one doesn't know, written back unchanged (see PlayerState.unknown).
+var unknown := {}
+var save_version := VERSION
 
 
 ## A fresh journal with a few starter tasks (edit or archive them freely).
@@ -267,7 +270,12 @@ static func _days_between(from_day: String, to_day: String) -> int:
 # --- Saving ------------------------------------------------------------------
 
 func to_dict() -> Dictionary:
-	return {"version": VERSION, "tasks": tasks, "logs": logs, "paid": paid, "chests": chests, "next_id": next_id}
+	var d := {"version": maxi(VERSION, save_version), "tasks": tasks, "logs": logs, "paid": paid,
+		"chests": chests, "next_id": next_id}
+	for key in unknown:
+		if not d.has(key):
+			d[key] = unknown[key]
+	return d
 
 
 static func from_dict(d: Dictionary) -> Journal:
@@ -279,4 +287,9 @@ static func from_dict(d: Dictionary) -> Journal:
 	j.paid = d.get("paid", {})
 	j.chests = d.get("chests", {})
 	j.next_id = int(d.get("next_id", j.tasks.size() + 1))
+	j.save_version = maxi(int(d.get("version", VERSION)), VERSION)
+	var known := j.to_dict()
+	for key in d:
+		if not known.has(key):
+			j.unknown[key] = d[key]
 	return j

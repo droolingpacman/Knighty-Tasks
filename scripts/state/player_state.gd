@@ -4,6 +4,8 @@ extends RefCounted
 ## Plain data only. Rules live in scripts/systems/.
 
 const VERSION := 1
+## Top-level save keys this build reads only to convert them (renamed or removed): never kept in `unknown`.
+const RETIRED_KEYS: Array = []
 
 var gold := 0.0
 var currencies := {"stars": 0, "ingots": 0, "crystals": 0, "hearts": 0, "scrolls": 0}
@@ -43,6 +45,12 @@ var settings := {"update_channel": "stable", "update_check": true, "auto_equip":
 var last_seen := 0 ## Unix time of the last save.
 var outfits_seen: Array = [] ## Outfit ids already announced as unlocked.
 
+## What the loaded save held that this build doesn't know, in the save's own shape: keys and ids a newer
+## build wrote before an update rolled back to this one. Kept out of the live state and written back by
+## to_dict, so the newer build gets them back. Slots holding an unknown skill are kept by index.
+var unknown := {}
+var save_version := VERSION ## The newest VERSION that wrote this save, kept so a newer build won't convert twice.
+
 
 ## A brand-new save: the knight starts with a rusty blade and a tattered coat.
 static func new_game() -> PlayerState:
@@ -54,8 +62,8 @@ static func new_game() -> PlayerState:
 
 
 func to_dict() -> Dictionary:
-	return {
-		"version": VERSION,
+	var d := {
+		"version": maxi(VERSION, save_version),
 		"gold": gold,
 		"currencies": currencies,
 		"growth": growth,
@@ -79,6 +87,22 @@ func to_dict() -> Dictionary:
 		"outfits_seen": outfits_seen,
 		"last_seen": last_seen,
 	}
+	if unknown.is_empty():
+		return d
+	d = d.duplicate(true) # the kept keys must not leak into the live dicts
+	for key in unknown:
+		var kept = unknown[key]
+		if key == "skill_slots":
+			for i in mini(kept.size(), d[key].size()):
+				if d[key][i] == "" and kept[i] != "":
+					d[key][i] = kept[i]
+		elif key == "outfits_seen":
+			for id in kept:
+				if not d[key].has(id):
+					d[key].append(id)
+		else:
+			_merge_kept(d, key, kept)
+	return d
 
 
 static func from_dict(d: Dictionary) -> PlayerState:
@@ -128,7 +152,50 @@ static func from_dict(d: Dictionary) -> PlayerState:
 	for id in d.get("outfits_seen", []):
 		if not Outfits.find(str(id)).is_empty():
 			s.outfits_seen.append(str(id))
+	s.save_version = maxi(int(d.get("version", VERSION)), VERSION)
+	s.unknown = _find_unknown(d, s)
 	return s
+
+
+## The parts of save `d` that loading it into `s` dropped (see `unknown`).
+static func _find_unknown(d: Dictionary, s: PlayerState) -> Dictionary:
+	var known := s.to_dict()
+	var out := _dict_diff(d, known)
+	for key in RETIRED_KEYS:
+		out.erase(key)
+	out.erase("skill_slots")
+	out.erase("outfits_seen")
+	var slots = d.get("skill_slots", [])
+	if slots is Array and slots.any(func(id): return str(id) != "" and not SkillDB.SKILLS.has(str(id))):
+		out["skill_slots"] = slots.map(func(id): return "" if SkillDB.SKILLS.has(str(id)) else str(id))
+	var seen = d.get("outfits_seen", [])
+	if seen is Array:
+		var lost: Array = seen.filter(func(id): return not known["outfits_seen"].has(str(id)))
+		if not lost.is_empty():
+			out["outfits_seen"] = lost
+	return out
+
+
+## Keys of `saved` missing from `known`, searched through dictionaries nested in both.
+static func _dict_diff(saved: Dictionary, known: Dictionary) -> Dictionary:
+	var out := {}
+	for key in saved:
+		if not known.has(key):
+			out[key] = saved[key]
+		elif saved[key] is Dictionary and known[key] is Dictionary:
+			var sub := _dict_diff(saved[key], known[key])
+			if not sub.is_empty():
+				out[key] = sub
+	return out
+
+
+## Puts a kept value back under `key` of `d`, below whatever `d` already holds there.
+static func _merge_kept(d: Dictionary, key: Variant, kept: Variant) -> void:
+	if not d.has(key):
+		d[key] = kept.duplicate(true) if kept is Dictionary or kept is Array else kept
+	elif d[key] is Dictionary and kept is Dictionary:
+		for sub in kept:
+			_merge_kept(d[key], sub, kept[sub])
 
 
 ## Copies known keys from `src` into `dst` as ints (JSON turns ints into floats).
