@@ -320,15 +320,13 @@ A short end-of-day reflection, once per day, from 5 PM until midnight. The 8 PM 
 - Traveling on the region map jumps to the new stage at once; it could use the runs' fade.
 
 ## Bugs
-- **The "Welcome back" screen only shows sometimes.** To look into. Likely cause: offline earnings are only
-  worked out in `Game.load_game()`, which runs at a cold start. Leaving the app and coming back while Android
-  still has it in memory runs `NOTIFICATION_APPLICATION_RESUMED` (`Game._notification`), which pays nothing,
-  so the screen shows only when the phone had closed the game in the meantime. Check whether the battle
-  keeps running in the background (if not, those hours earn nothing at all), then pay the away time on
-  resume as well, from `last_seen` (saved on pause), with the same over-60-seconds rule and rank cap
-  (`Promotion.offline_hours`). Test both paths, and that a quick switch away and back doesn't pay twice.
+(None open.)
 
 ## Recently done
+- Offline earnings on coming back to the game: the Welcome back screen used to show only after the phone
+  had closed the game, since away time was only paid at a cold start. A game Android froze in the
+  background now pays the gap between frames too (`Offline.gap`), once, and a second payout before tapping
+  Collect adds to the open window. Screenshot option `away=N` fakes the freezes.
 - Stage runs: each stage is played in runs of 10 enemies that end with a large treasure chest (2 kills'
   worth of Gold and EXP, `Balance.CHEST_KILLS`), then a fade to black and a fresh run at full HP, with
   skill cooldowns and buffs carried over. Challenge (and the Trial) cut the run short with a quick fade and

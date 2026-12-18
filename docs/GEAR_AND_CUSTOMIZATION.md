@@ -146,7 +146,8 @@ Vitality training (Hearts) is +5% HP and Regen per level.
 year, with Grave Knight in its last quarter and the last ranks beyond it. Details and results are in
 [SKILLS_AND_PROMOTIONS.md](SKILLS_AND_PROMOTIONS.md#5-the-1-year-pace).
 - **Offline earnings:** when you return you get the Gold and EXP you'd have earned on your current stage
-  while you were away, run chests included (`Combat.farm_rate`) (up to 8 hours, 12 with the Warden and Champion ranks).
+  while you were away (`Offline`; whether the phone closed the game or kept it frozen in the background,
+  and only for absences over a minute), run chests included (`Combat.farm_rate`) (up to 8 hours, 12 with the Warden and Champion ranks).
 
 ---
 
