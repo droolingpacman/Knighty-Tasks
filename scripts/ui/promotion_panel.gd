@@ -127,6 +127,8 @@ func refresh() -> void:
 		var reached := s.best_stage >= need
 		_next_info.text = "%s Reach stage %s (best so far: %s)\nThen beat the rival knight in a %ds duel. Lose, and you can try again any time." % [
 			"✔" if reached else "✘", Balance.stage_name(need), Balance.stage_name(s.best_stage), int(Promotion.TRIAL_TIME)]
+		# A hint, not a gate: the level a typical player has when winning this rank.
+		_next_info.text += "\nRecommended hero level: %d (yours: %d)" % [Promotion.recommended_level(next), s.hero_level]
 		_estimate.text = _estimate_text(next) if reached else ""
 		_trial_button.visible = true
 		if c.trial_active:
