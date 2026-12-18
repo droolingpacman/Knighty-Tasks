@@ -6,8 +6,10 @@ Run from the project root:
 The chest itself is drawn by PixelLab (props.json, through pixellab.py): a closed and an open
 state, kept in tools/art/pixellab/chest/. It stands at a slight three-quarter angle with its front
 and lock turned to the left, toward the knight coming up the road. This script adds the light and
-writes assets/sprites/props/chest.png: one row of 4 frames, 64x64 each. Frame 0 is closed; 1 the
+writes assets/sprites/props/chest.png: one row of 4 frames, 64x72 each. Frame 0 is closed; 1 the
 lid thrown back in a burst of light; 2 the light fading; 3 open, a soft glow over the gold.
+PixelLab drew it looking slightly down, so its base is a V; each frame is sunk until its front left
+corner rests on the knight's line (row 57), the nearer base sitting on the cobbles, with a shadow under it.
 """
 
 import sys
@@ -49,10 +51,43 @@ def with_light(base, strength):
     return im
 
 
+LINE = 57       # the row the knight's feet stand on, in the sheet's frames
+FH = 72         # frames are taller than PixelLab's 64 px, so the base can sink into the road
+
+
+def bottom(im, x):
+    ys = [y for y in range(im.height) if im.getpixel((x, y))[3] > 0]
+    return max(ys) if ys else None
+
+
+def grounded(im):
+    """Sinks the chest into the road: its front left corner (the one the knight walks up to) comes down
+    onto his line, so the nearer part of its base rests on the cobbles in front of it, and a shadow
+    fills in under the base."""
+    cols = [x for x in range(im.width) if bottom(im, x) is not None]
+    left = min(bottom(im, x) for x in cols[:4])
+    drop = LINE - left
+    out = Image.new("RGBA", (im.width, FH))
+    sh = out.load()
+    base = {x: bottom(im, x) + drop for x in cols}
+    cx = (cols[0] + cols[-1]) / 2
+    rx = (cols[-1] - cols[0]) / 2 + 2
+    for x in range(im.width):
+        for y in range(FH):
+            u = (x + 0.5 - cx) / rx
+            if abs(u) >= 1:
+                continue
+            b = base.get(min(max(x, cols[0]), cols[-1]))
+            if LINE - 1 <= y <= b + 2 - 2 * abs(u) ** 2:
+                sh[x, y] = (8, 6, 10, 120)
+    out.alpha_composite(im, (0, drop))
+    return out
+
+
 def frames():
-    closed = Image.open(RAW / "closed.png").convert("RGBA")
+    closed = grounded(Image.open(RAW / "closed.png").convert("RGBA"))
     opened = Image.open(RAW / "open.png").convert("RGBA")
-    return [closed, with_light(opened, 1.2), with_light(opened, 0.7), with_light(opened, 0.3)]
+    return [closed] + [grounded(with_light(opened, k)) for k in (1.2, 0.7, 0.3)]
 
 
 def main():
