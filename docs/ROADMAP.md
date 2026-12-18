@@ -52,12 +52,17 @@ Today every land uses the same two enemies (ghoul, wraith; `tools/art/characters
   Frostfang frost wight; Bone Wastes ash ghoul and bone colossus; Emberhold cinder golem; Cathedral hollow
   priest; Abyss void stalker.
 - `Biomes.LIST` names each land's enemy kinds and boss; combat and the battle view use them.
-- **A unique boss for each promotion trial.** Today the trial rival is the hero sprite, recolored
-  (`BattleView`, `rival_look()`). Give each of the 17 trials (Squire to Legend, `Promotion.RANKS`) its own
-  champion with a name and an attack animation, growing grimmer up the ranks; also a paid-plan PixelLab job
-  (about 3 generations each). Their names show on the Promotion page and in the trial banner.
+- **A monster for each promotion trial.** Today the trial rival is the hero sprite, recolored
+  (`BattleView`, `rival_look()`). Replace it with a monster for each of the 17 trials (Squire to Legend,
+  `Promotion.RANKS`), growing in size and menace up the ranks: early ones a little bigger than a regular
+  enemy, mid ones twice the knight's height, the last few looming over the battle pane (drawn larger in
+  PixelLab, within its size limit, and scaled to fit). Each has a name, an idle, an attack animation and an
+  entrance that suits it; the late ones maybe a special attack too. A possible ladder: giant rat king, bog
+  troll, dire wolf, ogre, wyvern, stone golem, basilisk, elder treant, chimera, hydra, frost giant, lich,
+  ash dragon, bone dragon, abyssal horror, void titan, world-eater. Also a paid-plan PixelLab job (about
+  3 generations each, more for the big ones). Names show on the Promotion page and in the trial banner.
 - **Done when** a screenshot of each land (`screenshots.sh one … stage=N`) shows its own enemies and boss,
-  a screenshot of a few trials shows their champions, tests cover the new enemy and trial data, and
+  a screenshot of a few trials shows their monsters at their sizes, tests cover the new enemy and trial data, and
   ART_DIRECTION lists them.
 
 ### 3. More lands (8 → about 14)
