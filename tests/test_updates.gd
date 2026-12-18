@@ -72,3 +72,78 @@ func test_boot_reads_the_shipped_build() -> void:
 	var boot: Node = Engine.get_main_loop().root.get_node("Boot")
 	assert_true(boot.apk.has("base"))
 	assert_eq(boot.pack_status, "")
+
+
+## A real (tiny) game pack in a test folder, with its info for the APK `boot` runs under.
+func _fake_pack(boot: Node, dir: String, build := 60) -> void:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(dir))
+	var src := dir.path_join("note.txt")
+	var f := FileAccess.open(src, FileAccess.WRITE)
+	f.store_string("boot test")
+	f.close()
+	var packer := PCKPacker.new()
+	packer.pck_start(dir.path_join("game.pck"))
+	packer.add_file("res://tests/boot_test_note.txt", src)
+	packer.flush()
+	Boot.write_json(dir.path_join("info.json"), {"build": build, "base": boot.apk["base"], "apk_build": boot.apk["build"]})
+
+
+func _clear(dir: String) -> void:
+	for file in DirAccess.get_files_at(dir):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(dir.path_join(file)))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(dir))
+
+
+func _test_boot() -> Node:
+	var boot: Node = load("res://scripts/state/boot.gd").new()
+	boot.apk = {"build": 50, "base": 2}
+	return boot
+
+
+func test_one_failed_start_keeps_the_pack() -> void:
+	var dir := "user://test_boot_once"
+	var boot := _test_boot()
+	_fake_pack(boot, dir)
+	assert_eq(boot._mount(dir), "mounted")
+	assert_eq(Boot.failed_starts(dir.path_join("booting")), 1)
+	assert_eq(boot._mount(dir), "mounted", "(a start killed by the phone gets another try)")
+	assert_eq(Boot.failed_starts(dir.path_join("booting")), 2)
+	assert_eq(boot._mount(dir), "rolled_back", "(the second failed start rolls back)")
+	assert_false(FileAccess.file_exists(dir.path_join("game.pck")))
+	assert_eq(int(Boot.read_json(dir.path_join("bad.json"))["build"]), 60)
+	boot.free()
+	_clear(dir)
+
+
+func test_a_confirmed_start_resets_the_count() -> void:
+	var dir := "user://test_boot_confirmed"
+	var boot := _test_boot()
+	_fake_pack(boot, dir)
+	assert_eq(boot._mount(dir), "mounted")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(dir.path_join("booting"))) # Game.confirm_pack
+	assert_eq(boot._mount(dir), "mounted")
+	assert_eq(boot._mount(dir), "mounted")
+	assert_eq(Boot.failed_starts(dir.path_join("booting")), 2)
+	boot.free()
+	_clear(dir)
+
+
+func test_an_older_apks_flag_counts_as_one_failed_start() -> void:
+	var dir := "user://test_boot_old_flag"
+	var boot := _test_boot()
+	_fake_pack(boot, dir)
+	var f := FileAccess.open(dir.path_join("booting"), FileAccess.WRITE)
+	f.store_string("1")
+	f.close()
+	assert_eq(boot._mount(dir), "mounted")
+	assert_eq(boot._mount(dir), "rolled_back")
+	boot.free()
+	_clear(dir)
+
+
+func test_no_pack_mounts_nothing() -> void:
+	var dir := "user://test_boot_empty"
+	var boot := _test_boot()
+	assert_eq(boot._mount(dir), "")
+	assert_eq(Boot.failed_starts(dir.path_join("booting")), 0)
+	boot.free()
