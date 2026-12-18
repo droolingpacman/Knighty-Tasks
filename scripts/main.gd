@@ -43,6 +43,7 @@ func _ready() -> void:
 	tabs.add_child(_padded("Today", TodayPanel.new()))
 	var hero := SubTabs.new()
 	hero.add_page("Growth", GrowthPanel.new(), "growth")
+	hero.add_page("Level", LevelPanel.new(), "level")
 	hero.add_page("Promotion", PromotionPanel.new(), "promotion")
 	hero.add_page("Look", LookPanel.new())
 	tabs.add_child(_padded("Hero", hero))
@@ -59,6 +60,10 @@ func _ready() -> void:
 	nav.setup(tabs, ["today", "hero", "gear", "skills", "summon"], ["today", "hero", "gear", "skills_tab", "summon"])
 
 	Game.offline_reward.connect(_show_offline_reward)
+	# The level badge over the battle opens Hero › Level.
+	_battle.level_badge.pressed.connect(func():
+		nav._pick(1)
+		hero.show_page(1))
 
 
 ## The slim bar shown in the battle's place while the menu is expanded.

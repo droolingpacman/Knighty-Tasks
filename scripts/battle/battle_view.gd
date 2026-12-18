@@ -49,6 +49,8 @@ var _old_layers := {} ## The biome fading out.
 var _fade := 1.0 ## 0 → 1 while cross-fading.
 var _trial_label: Label
 var _loot: LootPanel
+var level_badge: LevelBadge ## Hero level and EXP, at the right under the stage bar.
+var _errand: ErrandsCard ## The Squire's Errands tracker, under the level badge.
 var _aura: Sprite2D ## Loops under the hero while a buff skill is active.
 var _aura_id := ""
 
@@ -87,6 +89,14 @@ func _ready() -> void:
 	_loot = LootPanel.new()
 	_loot.position = Vector2(20, BUTTON_Y)
 	add_child(_loot)
+
+	level_badge = LevelBadge.new()
+	add_child(level_badge)
+	_errand = ErrandsCard.new(true)
+	add_child(_errand)
+	Game.changed.connect(_errand.refresh)
+	Game.journal_changed.connect(_errand.refresh)
+	_errand.refresh()
 
 	_trial_label = UITheme.outlined_label("", 24, UITheme.GOLD)
 	_trial_label.position = Vector2(20, BUTTON_Y + 6)
@@ -154,6 +164,11 @@ func _process(delta: float) -> void:
 
 	_stage_bar.size = Vector2(size.x - 24, StageBar.HEIGHT)
 	_stage_bar.show_progress(s.stage, s.kills, c, s)
+	level_badge.position = Vector2(size.x - 12 - level_badge.size.x, BUTTON_Y - 4)
+	level_badge.show_level(s)
+	_errand.position = Vector2(size.x - 12 - _errand.size.x, level_badge.position.y + level_badge.size.y + 6)
+	if c.trial_active and _errand.visible:
+		_errand.visible = false # the duel gets the screen; Game.changed brings it back
 	_sync_biome(delta)
 	_trial_label.text = "TRIAL  %.0fs" % c.trial_timer if c.trial_active else ""
 	queue_redraw()
@@ -368,6 +383,8 @@ func _on_events(events: Array) -> void:
 					_enemy_sprites.erase(e["enemy"])
 					if e["gold"] > 0.0:
 						_drop_coins(_enemy_body(sprite), e["gold"], 4 if e.get("boss", false) else 1)
+					if e.get("exp", 0.0) > 0.0:
+						_drop_orb(_enemy_body(sprite), e["exp"])
 					_die(sprite, e.get("boss", false))
 			"hero_hit":
 				var attacker: Node2D = _enemy_sprites.get(e["enemy"])
@@ -404,6 +421,11 @@ func _on_events(events: Array) -> void:
 				_banner("Trial lost: out of time" if e["reason"] == "time" else "Trial lost", Color("ff8a80"))
 			"promoted":
 				Sound.play("promoted")
+			"level_up":
+				# A violet glow on the knight; the game shows the "Level N!" banner and plays the sound.
+				create_tween().tween_method(func(v): hero.flash(UITheme.EXP.lightened(0.3), v), 0.9, 0.0, 0.6)
+				_play_fx("burst", Vector2(_hero_x(), _ground_y() - 30 * PIXEL_SCALE),
+					UITheme.EXP.lightened(0.2))
 			"stage_clear":
 				Sound.play("stage_clear")
 				var text := Biomes.place_name(e["stage"])
@@ -462,6 +484,21 @@ func _drop_coins(at: Vector2, gold: float, count: int) -> void:
 			t.tween_callback(func(): _loot.add(gold))
 
 
+## An EXP orb pops out beside the coin and flies to the "+EXP" line of the loot tally.
+func _drop_orb(at: Vector2, amount: float) -> void:
+	var orb := Sprite2D.new()
+	orb.texture = LootPanel.ORB
+	orb.scale = Vector2(0.8, 0.8)
+	orb.position = at
+	_fx.add_child(orb)
+	var pop := at + Vector2(randf_range(-50, 30), randf_range(-110, -70))
+	var t := create_tween()
+	t.tween_property(orb, "position", pop, 0.3).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	t.tween_property(orb, "position", _loot.exp_target(), 0.4).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	t.tween_callback(orb.queue_free)
+	t.tween_callback(func(): _loot.add_exp(amount))
+
+
 func _float_text(text: String, at: Vector2, color: Color, font_size: int) -> void:
 	var l := UITheme.outlined_label(text, font_size, color)
 	l.position = at - Vector2(40, 0)
@@ -482,7 +519,7 @@ func _banner(text: String, color: Color) -> void:
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.size = Vector2(size.x, 44)
-	l.position = Vector2(0, BUTTON_Y + 66 + slot * 46) # under the stage bar and the loot tally
+	l.position = Vector2(0, BUTTON_Y + 96 + slot * 46) # under the loot tally, the level badge and the errand
 	_fx.add_child(l)
 	l.modulate.a = 0.0
 	var t := create_tween()

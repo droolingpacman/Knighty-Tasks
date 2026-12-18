@@ -15,6 +15,7 @@ const CRIMSON := Color("8e1b1b")
 const CYAN := Color("4fd1e0")
 const GOLD := Color("e0b84a")
 const GOOD := Color("6fcf6a")
+const EXP := Color("a890ff") ## EXP and the hero level: the violet of the EXP orb.
 
 
 const INK := Color("0b0c10")

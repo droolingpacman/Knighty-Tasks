@@ -69,7 +69,8 @@ static func pct(state: PlayerState, id: String) -> float:
 
 ## "+2% ATK" per point.
 static func per_point_text(id: String) -> String:
-	return "+%s%% %s" % [String.num(Balance.ATTRIBUTE_PCT[id]), ATTRIBUTES[id][2]]
+	var v: float = Balance.ATTRIBUTE_PCT[id]
+	return "+%s%% %s" % ["%d" % v if v == floorf(v) else str(v), ATTRIBUTES[id][2]]
 
 
 ## EXP for a paid task of `tier` (0 Small, 1 Medium, 2 Big), before Fortune.

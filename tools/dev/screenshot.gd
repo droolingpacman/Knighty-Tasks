@@ -33,7 +33,9 @@ extends SceneTree
 ##   boss          tap Challenge boss (with kills=10, the boss comes at once)
 ##   kills=N       kills done on the current stage (10: the boss button reads Challenge)
 ##   outfit=ID     wear an outfit
-##   sub=N         sub-page of the tab (Hero: 0 Growth, 1 Promotion, 2 Look)
+##   sub=N         sub-page of the tab (Hero: 0 Growth, 1 Level, 2 Promotion, 3 Look)
+##   level=N       hero level N, partway to the next, with some points spent
+##   errand=N      Squire's Errands at step N (errand_ready: its goal is met, so it reads Claim)
 ##   burst=N       N shots, 6 frames apart (out_00.png, out_01.png, ...)
 var frames := 0
 var target := 90
@@ -176,6 +178,21 @@ func _process(_d) -> bool:
 				g.state.best_stage = maxi(g.state.best_stage, g.state.stage)
 	if frames == 2:
 		for a in OS.get_cmdline_user_args():
+			if a.begins_with("level="):
+				var g = root.get_node("Game")
+				g.state.hero_level = int(a.substr(6))
+				g.state.exp = Balance.exp_to_next(g.state.hero_level) * 0.62
+				HeroLevel.spend(g.state, "might", g.state.hero_level / 2)
+				HeroLevel.spend(g.state, "fortitude", g.state.hero_level / 4)
+				g.stats_changed()
+			if a.begins_with("errand="):
+				var g = root.get_node("Game")
+				g.state.errand = int(a.substr(7))
+				if OS.get_cmdline_user_args().has("errand_ready"):
+					var step: Array = SquireErrands.current(g.state)
+					if step[0] == "growth":
+						g.state.growth[step[1]] = step[2]
+				g.changed.emit()
 			if a.begins_with("best="):
 				root.get_node("Game").state.best_stage = int(a.substr(5))
 			if a.begins_with("kills="):

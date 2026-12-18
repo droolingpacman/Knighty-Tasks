@@ -469,3 +469,22 @@ func test_boss_button_fits_inside_the_stage_bar() -> void:
 		var h: float = bar.boss_button.get_combined_minimum_size().y
 		assert_true(h <= StageBar.BOSS_SIZE.y, "boss button %d px tall, room for %d" % [h, StageBar.BOSS_SIZE.y])
 	_teardown()
+
+
+func test_level_panel_spends_resets_and_claims() -> void:
+	var s := _setup()
+	s.hero_level = 4
+	s.growth["atk"] = 5 # the first errand is done
+	var p := _panel("res://scripts/ui/level_panel.gd")
+	p.refresh()
+	var plus := _buttons(p, "+1")
+	assert_eq(plus.size(), 3)
+	plus[0].pressed.emit()
+	assert_eq(s.attributes["might"], 1)
+	_buttons(p, "Reset points")[0].pressed.emit()
+	assert_eq(HeroLevel.points_spent(s), 0)
+	var stars: int = s.currencies["stars"]
+	_buttons(p, "Claim")[0].pressed.emit()
+	assert_eq(s.errand, 1)
+	assert_true(s.currencies["stars"] > stars)
+	_teardown()

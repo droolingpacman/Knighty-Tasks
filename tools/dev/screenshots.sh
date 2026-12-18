@@ -29,8 +29,9 @@ case "${1:-docs}" in
     shot $D/skills.png 40 3 rich skilled
     shot $D/summon.png 40 4 rich skilled
     shot $D/settings.png 40 0 rich settings
-    shot $D/promotion.png 40 1 rich skilled sub=1
-    shot $D/outfits.png 40 1 rich history outfit=ashen_hood sub=2
+    shot $D/level.png 40 1 rich skilled level=34 errand=11 sub=1
+    shot $D/promotion.png 40 1 rich skilled sub=2
+    shot $D/outfits.png 40 1 rich history outfit=ashen_hood sub=3
     shot /tmp/kt_trial.png 90 1 rich skilled trial
     python3 -c "from PIL import Image; Image.open('/tmp/kt_trial.png').convert('RGB').crop((0,0,720,548)).save('$D/trial.png')"
     shot $D/region_map.png 40 0 stage=62 best=75 map
