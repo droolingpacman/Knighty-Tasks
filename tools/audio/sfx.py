@@ -181,6 +181,12 @@ def stage_clear():
     return reverb(chime(["D3", "A3", "D4", "F4", "A4"], 0.06, 0.9, "string", 0.45, 3), 0.5, 0.3)
 
 
+def level_up():
+    """Hero level up: a quick rising arpeggio with a bright bell on top, lighter than a promotion."""
+    run = chime(["G4", "B4", "D5", "G5"], 0.06, 0.7, "string", 0.4, 3)
+    return reverb(mix(run, (bell(1568, 0.9, 3.5, 0.3), 0.2), (ring(2349, 0.6, 6, 0.12), 0.22)), 0.6, 0.3)
+
+
 def coin():
     """Coins: two small metal clinks."""
     return mix(ring(2600, 0.18, 22, 0.3), (ring(3300, 0.25, 18, 0.25), 0.05))
