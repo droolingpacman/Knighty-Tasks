@@ -110,6 +110,15 @@ func test_overspent_save_is_reset() -> void:
 	assert_eq(HeroLevel.points_free(PlayerState.from_dict(d)), 2)
 
 
+func test_negative_points_in_a_save_are_reset() -> void:
+	var d := PlayerState.new_game().to_dict()
+	d["hero_level"] = 3
+	d["attributes"] = {"might": -50}
+	var s := PlayerState.from_dict(d)
+	assert_eq(s.attributes["might"], 0)
+	assert_eq(HeroLevel.points_free(s), 2, "no free points from a negative attribute")
+
+
 func test_recommended_level_for_every_rank() -> void:
 	assert_eq(Promotion.RECOMMENDED_LEVEL.size(), Promotion.RANKS.size())
 	for r in range(1, Promotion.RANKS.size()):

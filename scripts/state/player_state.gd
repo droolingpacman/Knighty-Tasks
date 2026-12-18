@@ -110,7 +110,8 @@ static func from_dict(d: Dictionary) -> PlayerState:
 	s.hero_exp = maxf(float(d.get("exp", 0.0)), 0.0)
 	_merge_ints(s.attributes, d.get("attributes", {}))
 	s.errand = clampi(int(d.get("errand", 0)), 0, SquireErrands.count())
-	if HeroLevel.points_spent(s) > HeroLevel.points_total(s): # a hand-edited or broken save
+	if HeroLevel.points_spent(s) > HeroLevel.points_total(s) \
+			or s.attributes.values().any(func(v): return v < 0): # a hand-edited or broken save
 		HeroLevel.reset(s)
 	s.stage = int(d.get("stage", 0))
 	s.best_stage = int(d.get("best_stage", 0))

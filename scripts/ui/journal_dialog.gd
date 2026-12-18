@@ -1,6 +1,6 @@
 class_name JournalDialog
 extends AcceptDialog
-## The journal (the book button in the top bar): the month calendar, each day's log and backups.
+## The journal (in the top bar's menu): the month calendar, each day's log and backups.
 
 
 static func open(parent: Node) -> JournalDialog:

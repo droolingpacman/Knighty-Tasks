@@ -514,7 +514,7 @@ func _banner(text: String, color: Color) -> void:
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.size = Vector2(size.x, 44)
-	l.position = Vector2(0, BUTTON_Y + 96 + slot * 46) # under the loot tally, the level badge and the errand
+	l.position = Vector2(0, BUTTON_Y + 96 + slot * 46) # under the loot tally and the errand
 	_fx.add_child(l)
 	l.modulate.a = 0.0
 	var t := create_tween()

@@ -188,7 +188,6 @@ func best_day_streak() -> int:
 	return best
 
 
-## Every task ever checked off, counting each task once per day.
 ## Task logs that paid out, all time (old days filled in later don't count).
 func total_paid() -> int:
 	var n := 0
@@ -197,6 +196,7 @@ func total_paid() -> int:
 	return n
 
 
+## Every task ever checked off, counting each task once per day.
 func total_logged() -> int:
 	var n := 0
 	for d in logs:

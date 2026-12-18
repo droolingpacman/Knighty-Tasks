@@ -1,6 +1,6 @@
 class_name SettingsDialog
 extends AcceptDialog
-## Settings popup (the ⚙ button in the top bar): sound, game automation, reminders,
+## Settings popup (in the top bar's menu): sound, game automation, reminders,
 ## updates, and developer mode (which offers the Cheats menu).
 
 var _hour := OptionButton.new()
