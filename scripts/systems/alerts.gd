@@ -12,6 +12,7 @@ static func all(state: PlayerState, journal: Journal, today: String) -> Dictiona
 	var a := {
 		"chest": journal.can_claim_chest(today),
 		"growth": training_ready(state),
+		"level": HeroLevel.points_free(state) > 0 or SquireErrands.can_claim(state, journal),
 		"promotion": Promotion.can_attempt(state),
 		"gear": gear_ready(state),
 		"skills": skills_ready(state),
@@ -19,7 +20,7 @@ static func all(state: PlayerState, journal: Journal, today: String) -> Dictiona
 		"summon": summon_ready(state),
 	}
 	a["today"] = a["chest"]
-	a["hero"] = a["growth"] or a["promotion"]
+	a["hero"] = a["growth"] or a["level"] or a["promotion"]
 	a["skills_tab"] = a["skills"] or a["techniques"]
 	return a
 

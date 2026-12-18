@@ -1,0 +1,95 @@
+extends TestCase
+
+const TODAY := "2026-03-04"
+
+
+func _journal() -> Journal:
+	return Journal.new()
+
+
+func test_first_step_claims_once_when_done() -> void:
+	var s := PlayerState.new_game()
+	var j := _journal()
+	assert_false(SquireErrands.can_claim(s, j))
+	assert_true(SquireErrands.claim(s, j).is_empty(), "not done yet")
+	s.growth["atk"] = 5
+	var stars: int = s.currencies["stars"]
+	var reward := SquireErrands.claim(s, j)
+	assert_eq(reward["stars"], SquireErrands.STEPS[0][3])
+	assert_eq(s.currencies["stars"], stars + SquireErrands.STEPS[0][3])
+	assert_true(reward["exp"] > 0.0)
+	assert_eq(s.errand, 1)
+	assert_true(SquireErrands.claim(s, j).is_empty(), "the next step isn't done")
+
+
+func test_every_step_has_text_and_a_target() -> void:
+	for step in SquireErrands.STEPS:
+		assert_true(SquireErrands.text(step) != "", str(step))
+		assert_true(step[2] > 0, str(step))
+		assert_true(step[3] + step[4] > 0, "each step pays something: %s" % str(step))
+
+
+func test_progress_reads_the_save_and_journal() -> void:
+	var s := PlayerState.new_game()
+	var j := _journal()
+	var cases := {
+		"stage": func(): s.best_stage = 4,
+		"rank": func(): s.rank = 1,
+		"level": func(): s.hero_level = 5,
+		"gear_pulls": func():
+			s.summons["weapon"]["pulls"] = 6
+			s.summons["armor"]["pulls"] = 4,
+		"skill_pulls": func(): s.summons["skill"]["pulls"] = 5,
+		"train": func(): s.training["power"] = 1,
+		"techniques": func(): s.techniques["sharpen"] = 1,
+	}
+	var targets := {"stage": 4, "rank": 1, "level": 5, "gear_pulls": 10, "skill_pulls": 5, "train": 1, "techniques": 1}
+	for kind in cases:
+		var step := [kind, "power" if kind == "train" else "", targets[kind], 1, 0]
+		assert_false(SquireErrands.is_done(step, s, j), kind)
+		cases[kind].call()
+		assert_true(SquireErrands.is_done(step, s, j), kind)
+	var tasks := ["tasks", "", 2, 1, 0]
+	var id := j.add_task("Dishes", "chores", 0, TODAY)
+	j.set_done(id, TODAY, true, TODAY)
+	assert_eq(SquireErrands.progress(tasks, s, j), 1)
+	j.set_done(j.add_task("Walk", "health", 0, TODAY), TODAY, true, TODAY)
+	assert_true(SquireErrands.is_done(tasks, s, j))
+	var points := ["points", "", 1, 1, 0]
+	s.hero_level = 2
+	HeroLevel.spend(s, "might")
+	assert_true(SquireErrands.is_done(points, s, j))
+	var enhance := ["enhance", "", 1, 1, 0]
+	assert_false(SquireErrands.is_done(enhance, s, j))
+	s.items[GearDB.item_id("weapon", s.equipped["weapon"])]["level"] = 1
+	assert_true(SquireErrands.is_done(enhance, s, j))
+
+
+func test_an_old_save_steps_through_what_it_has_done() -> void:
+	var s := PlayerState.new_game()
+	var j := _journal()
+	s.growth["atk"] = 50
+	s.growth["hp"] = 50
+	s.best_stage = 40
+	var claimed := 0
+	while not SquireErrands.claim(s, j).is_empty():
+		claimed += 1
+	assert_eq(claimed, 2, "ATK and HP are done; logging a task isn't")
+	assert_eq(SquireErrands.current(s)[0], "tasks")
+
+
+func test_the_chain_ends() -> void:
+	var s := PlayerState.new_game()
+	s.errand = SquireErrands.count()
+	assert_true(SquireErrands.is_finished(s))
+	assert_eq(SquireErrands.current(s), [])
+	assert_false(SquireErrands.can_claim(s, _journal()))
+
+
+func test_saved_and_clamped() -> void:
+	var s := PlayerState.new_game()
+	s.errand = 7
+	assert_eq(PlayerState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict()))).errand, 7)
+	var d := s.to_dict()
+	d["errand"] = 999
+	assert_eq(PlayerState.from_dict(d).errand, SquireErrands.count())

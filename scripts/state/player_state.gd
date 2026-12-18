@@ -31,6 +31,7 @@ var hero_level := 1
 var exp := 0.0 ## EXP toward the next hero level.
 ## Hero level points spent per attribute (HeroLevel). Unspent points = level - 1 - these.
 var attributes := {"might": 0, "fortitude": 0, "fortune": 0}
+var errand := 0 ## Squire's Errands: index of the current step (SquireErrands.count() = all done).
 
 var stage := 0 ## Current stage index (0 = 1-1).
 var best_stage := 0 ## Highest stage index reached.
@@ -69,6 +70,7 @@ func to_dict() -> Dictionary:
 		"hero_level": hero_level,
 		"exp": exp,
 		"attributes": attributes,
+		"errand": errand,
 		"stage": stage,
 		"best_stage": best_stage,
 		"kills": kills,
@@ -107,6 +109,7 @@ static func from_dict(d: Dictionary) -> PlayerState:
 	s.hero_level = maxi(int(d.get("hero_level", 1)), 1)
 	s.exp = maxf(float(d.get("exp", 0.0)), 0.0)
 	_merge_ints(s.attributes, d.get("attributes", {}))
+	s.errand = clampi(int(d.get("errand", 0)), 0, SquireErrands.count())
 	if HeroLevel.points_spent(s) > HeroLevel.points_total(s): # a hand-edited or broken save
 		HeroLevel.reset(s)
 	s.stage = int(d.get("stage", 0))

@@ -234,6 +234,18 @@ func announce_level(from_level: int, level: int) -> void:
 	changed.emit()
 
 
+## Claims the current Squire's Errand when it's done: Stars, Scrolls and EXP, with a toast.
+func claim_errand() -> void:
+	var reward := SquireErrands.claim(state, journal)
+	if reward.is_empty():
+		return
+	var exp_gain := grant_exp(reward["exp"])
+	reward.erase("exp")
+	Sound.play("unlock")
+	toast.emit("Errand done!  %s  +%s EXP" % [reward_text(reward), Stats.short(exp_gain)], UITheme.GOLD)
+	changed.emit() # saved by the autosave or on leaving the app, like other battle progress
+
+
 func grant(reward: Dictionary) -> void:
 	for key in reward:
 		state.currencies[key] += reward[key]

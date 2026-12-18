@@ -25,7 +25,9 @@ var promoted_day := {}
 var grade_day := {} ## gear grade name -> first day the weapon reached it
 var day_now := 1
 var fails := {}
-var exp_from := {"tasks": 0.0, "kills": 0.0} ## EXP by source, for the task share.
+var exp_from := {"tasks": 0.0, "kills": 0.0, "errands": 0.0} ## EXP by source, for the task share.
+var journal := Journal.new() ## Only counts logged tasks and chests, for Squire's Errands.
+var errands_done_day := 0
 var level_day := {} ## report day -> hero level
 var rank_level := {} ## rank name -> hero level when it was won (for Promotion.RECOMMENDED_LEVEL)
 ## The typical task log's tiers (0 Small, 1 Medium, 2 Big), matching the currencies in _task_income.
@@ -58,7 +60,8 @@ func _initialize() -> void:
 	print("failures: ", fails)
 	print("hero level on day: ", level_day)
 	print("hero level at promotion: ", rank_level)
-	var total: float = exp_from["tasks"] + exp_from["kills"]
+	print("Squire's Errands finished on day: ", errands_done_day)
+	var total: float = exp_from["tasks"] + exp_from["kills"] + exp_from["errands"]
 	print("EXP from tasks: %.0f%%" % (100.0 * exp_from["tasks"] / maxf(total, 1.0)))
 	print("(simulated in %.1fs)" % ((Time.get_ticks_msec() - t0) / 1000.0))
 	quit()
@@ -75,8 +78,11 @@ func _task_income(day: int) -> void:
 		inc["stars"] += 6
 	for k in inc:
 		s.currencies[k] += int(round(inc[k] * streak))
-	for tier in (WEEKDAY_TIERS if weekday in [1, 2, 3, 4, 5] else WEEKEND_TIERS):
+	var tiers: Array = WEEKDAY_TIERS if weekday in [1, 2, 3, 4, 5] else WEEKEND_TIERS
+	for tier in tiers:
 		_gain(HeroLevel.task_exp(s, tier) * Stats.compute(s)["exp_find"], "tasks")
+	journal.logs["day%d" % day] = range(tiers.size())
+	journal.chests["day%d" % day] = true
 	# Daily chest.
 	for k in Journal.CHEST_REWARD:
 		s.currencies[k] += Journal.CHEST_REWARD[k]
@@ -146,6 +152,13 @@ func _trial(day: int) -> void:
 
 
 func _spend() -> void:
+	# Squire's Errands: claim every step that's done.
+	var reward := SquireErrands.claim(s, journal)
+	while not reward.is_empty():
+		_gain(reward["exp"] * Stats.compute(s)["exp_find"], "errands")
+		if SquireErrands.is_finished(s):
+			errands_done_day = day_now
+		reward = SquireErrands.claim(s, journal)
 	# Gold: growth stats, cheapest first (ATK/HP weighted as more useful).
 	var bought := true
 	while bought:
