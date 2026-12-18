@@ -92,7 +92,8 @@ Optional later: time of day ("Let dogs out" sorts to the top in the morning).
   exports to Android.
 - **GDScript**: Godot's Python-like scripting language. All game and app logic is written in it.
 - **Portrait layout**: battle on the top ~40% of the screen, menus below, and a thumb-sized tab bar at the
-  bottom (Today / Hero / Gear / Skills / Summon). The Journal and Settings are buttons in the top bar.
+  bottom (Today / Hero / Gear / Skills / Summon). The top bar shows Gold and the five task currencies beside
+  the Journal and Settings buttons; Combat Power heads the Hero tab's stats.
 - **Storage**: JSON save files in the app's private storage (`user://`). A few thousand log entries a year is
   tiny, so no database is needed, and it's easy to back up and export.
 - **Tests**: a small headless test runner (`tests/`) that checks the logic (dates, rewards, suggestions).
