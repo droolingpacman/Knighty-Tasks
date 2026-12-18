@@ -123,22 +123,22 @@ Item 12 (smart Today list) covers sorting and export; this is about the list its
 Today a stage never ends unless its boss falls: once the 10 kills are in (`Balance.KILLS_PER_STAGE`),
 `Combat._spawn` keeps sending packs, and the hero keeps whatever HP he has left. Make each stage a run that
 finishes:
-- **A run ends when its enemies are cleared.** The stage's kills, plus its boss on a boss stage, then no
-  more spawns.
+- **A run ends when its enemies are cleared.** The stage's kills, then no more spawns.
 - **A large treasure chest closes the run.** It walks or drops in after the last kill. The knight opens it
   for a small bonus of gold and EXP, sized as a few kills' worth at that stage (`Balance.enemy_gold`,
   `Balance.kill_exp`), with coins and an EXP orb flying to the top bar like a kill's. This takes the place
   of item 9's "maybe a treasure chest" line; item 9 can later add materials to it.
-- **Then the screen fades out and the stage resets.** Fade to black, start the run again: the same stage
-  when farming, the next one after a boss falls. The hero comes back at full HP, but skill cooldowns
-  (`Combat.skills`) and buffs carry over, so a skill nearly ready stays nearly ready.
+- **Then the screen fades out and the stage resets.** Fade to black and start the stage's run again. The
+  hero comes back at full HP, but skill cooldowns (`Combat.skills`) and buffs carry over, so a skill nearly
+  ready stays nearly ready.
+- **Boss fights have no chest.** "Challenge boss" (and auto-boss) starts the fight at once, cutting the
+  current run short. A won fight fades into the next stage's run; a lost one (time or death) fades back
+  into the same stage's run. Both reset HP and keep cooldowns, like any run's end.
 - **Keep the pacing.** The chest and the fade add seconds to each run, so `Combat.seconds_per_kill` and the
   offline earnings should count them, with the chest's bonus making up for the lost time. Check with the
   year sim.
-- **Open questions:** whether a failed boss (time or death) also ends the run with a fade but no chest, and
-  whether "Challenge boss" waits for the current run to end or starts at once.
 - **Done when** stages end and reset with the chest and fade, tests cover the reset (HP refilled,
-  cooldowns kept, chest reward paid once), a capture shows the chest and the fade, DESIGN's Stages & bosses
+  cooldowns kept, chest reward paid once, no chest after a boss), a capture shows the chest and the fade, DESIGN's Stages & bosses
   row describes it, and the year sim still paces.
 
 ### 1. Character art: finish the move to PixelLab
