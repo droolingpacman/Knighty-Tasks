@@ -584,3 +584,27 @@ func test_level_panel_spends_resets_and_claims() -> void:
 	assert_eq(s.errand, 1)
 	assert_true(s.currencies["stars"] > stars)
 	_teardown()
+
+
+func test_errand_tracker_fits_every_goal_and_count() -> void:
+	# The battle's tracker is a fixed width: each goal fits in two lines beside its count, which
+	# has its own label so a long goal can't push it out of the card.
+	var s := _setup()
+	var card := ErrandsCard.new(true)
+	Engine.get_main_loop().root.add_child(card)
+	_nodes.append(card)
+	card.theme = UITheme.build()
+	for i in SquireErrands.count():
+		s.errand = i
+		card.refresh()
+		card.reset_size()
+		card.size.x = ErrandsCard.COMPACT_WIDTH
+		for c in [card] + card.find_children("*", "Container", true, false): # lay out now, not next frame
+			c.notification(Container.NOTIFICATION_SORT_CHILDREN)
+		var goal: Label = card._goal
+		var w: float = card.get_combined_minimum_size().x
+		assert_true(w <= ErrandsCard.COMPACT_WIDTH, "errand %d needs %d px" % [i, w])
+		assert_true(goal.get_line_count() <= 2, "errand %d goal takes %d lines" % [i, goal.get_line_count()])
+		assert_false(goal.text.contains("/"), "the count isn't part of the goal")
+		assert_true(card._count.text == "Claim" or card._count.text.contains("/"))
+	_teardown()

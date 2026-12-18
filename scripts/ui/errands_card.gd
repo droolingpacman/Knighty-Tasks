@@ -4,11 +4,12 @@ extends PanelContainer
 ## Claim button once it's done. `compact` is the small tracker over the battle, where the
 ## whole card is the button; the full card sits on Hero › Level. Hidden once the chain ends.
 
-const COMPACT_WIDTH := 330.0
+const COMPACT_WIDTH := 350.0
 
 var compact := false
 var _title: Label
 var _goal: Label
+var _count: Label ## Compact only: "3/10" or "Claim", beside the goal so it's never cut off.
 var _reward: Label
 var _bar: ProgressBar
 var _claim: Button
@@ -24,7 +25,7 @@ func _init(is_compact := false) -> void:
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(box)
 	var top := HBoxContainer.new()
-	top.add_theme_constant_override("separation", 8)
+	top.add_theme_constant_override("separation", 12 if compact else 8)
 	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(top)
 	var icon := TextureRect.new()
@@ -34,16 +35,20 @@ func _init(is_compact := false) -> void:
 	icon.custom_minimum_size = Vector2(28, 28) if compact else Vector2(36, 36)
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	top.add_child(icon)
-	# Compact: one line, the goal beside the icon. Full: a title line, then the goal.
+	# Compact: the goal beside the icon (wrapping to a second line if long), then the count.
+	# Full: a title line, then the goal.
 	_title = _text(top, "", 24, UITheme.GOLD)
 	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_title.visible = not compact
 	_goal = _text(top if compact else box, "", 22, UITheme.TEXT)
+	_goal.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	if compact:
 		_goal.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		_goal.clip_text = true
-	else:
-		_goal.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_goal.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		_goal.max_lines_visible = 2
+		_goal.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		_count = _text(top, "", 22, UITheme.TEXT)
+		_count.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_bar = ProgressBar.new()
 	_bar.show_percentage = false
 	_bar.custom_minimum_size = Vector2(0, 10 if compact else 16)
@@ -86,7 +91,9 @@ func refresh() -> void:
 	_title.text = "Squire's Errand %d/%d" % [s.errand + 1, SquireErrands.count()]
 	_goal.text = SquireErrands.text(step)
 	if compact:
-		_goal.text += "  ✓ Claim" if _ready else "  %d/%d" % [have, step[2]]
+		_count.text = "Claim" if _ready else "%d/%d" % [have, step[2]]
+		_count.add_theme_color_override("font_color", UITheme.GOLD if _ready else UITheme.TEXT)
+		reset_size.call_deferred() # shrink back to one line after a long goal
 	_bar.value = float(have) / float(step[2])
 	var border := UITheme.GOLD if _ready else UITheme.BORDER
 	var bg := Color(0.03, 0.03, 0.05, 0.72) if compact else UITheme.PANEL_LIGHT
