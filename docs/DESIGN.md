@@ -34,9 +34,11 @@ characters, art, sound and world.
 | Feature | Description |
 |---|---|
 | **Auto-combat** | The knight runs right and fights on his own. Enemies walk in from the edge in packs of 2–3, one enemy every 2.5 s on average; one he can kill in a single blow he cuts down without breaking stride (as long as his next swing is ready), and he only stops for tougher ones. Bosses and the Trial rival stride in slowly, and he charges to meet them, stopping only once they're in reach. Each swing winds up for about 0.1 s and the damage lands on the slash frame (`Combat`). Damage numbers show only for blows that don't kill; a kill bursts the enemy into red bits, and its coin flies to a "+gold" tally at the top left. |
+| **Hero level** | Kills, offline time, logged tasks and the daily chest give EXP; each level gives a point for Might, Fortitude or Fortune (Hero › Level). Kills drop a violet EXP orb beside their coin, which flies to a "+EXP" line under "+gold". A "Lv" badge with an EXP bar sits under the stage bar. See [Skills & promotions](SKILLS_AND_PROMOTIONS.md#4-hero-level-and-squires-errands). |
+| **Squire's Errands** | A one-time chain of 34 small goals that introduces each system as it opens and ends at Banneret, paying Stars and Scrolls. The current one shows under the level badge and glows when it can be claimed. |
 | **Stages & bosses** | Stage 1-1 … 1-10 (boss) → 2-1 … You can't pass a boss until you're strong enough. |
 | **Gold upgrades** | Gold from kills buys basic stats: Attack, HP, Attack Speed, Crit. |
-| **Offline earnings** | When you come back, you collect the gold earned while you were away. |
+| **Offline earnings** | When you come back, you collect the Gold and EXP earned while you were away. |
 | **Task-powered upgrades** | Resources from real tasks unlock the *big* stuff: skills, gear, companions. |
 | **Daily chest** | Hit your daily goal (e.g. 5 tasks) to open a chest. |
 | **Cats by the road** | An Easter egg: about one stage in ten (and now and then while farming), a tortoiseshell Maine Coon or a tuxedo cat sits beside the road and reacts as the knight passes: sleeping, grooming and mewing, bolting, a slow blink, trotting alongside, or a stretch and a yawn (`CatCameo`). |
@@ -58,12 +60,17 @@ characters, art, sound and world.
 **Tiers:** Small (1x), Medium (3x), Big (8x). "Took vitamins" = small, "Went to work" = big.
 A Small task pays 2 Hearts / 6 Ingots / 2 Scrolls / 2 Crystals / 2 Stars (`Journal.BASE_REWARD`).
 
+Every paid task also gives **EXP** toward the hero level, whatever its category: Small, Medium and Big are
+worth 2,500, 7,500 and 20,000 kills' EXP at the deepest stage reached (`Balance.TASK_EXP_KILLS`), so tasks
+keep their weight all year and give about 63% of a typical day's EXP.
+
 **Balance guards** (so it stays fun and honest):
 - Each task counts for rewards **once per day**. Unchecking and re-checking doesn't pay twice.
 - Logging **today or yesterday** pays ("forgot last night"). Older days can be filled in for the journal
   but don't pay.
 - **Streak bonus:** +2% per consecutive day, capped at +50%.
-- **Daily goal chest** at 5 tasks: 8 Stars, 15 Ingots and 20 minutes' worth of Gold.
+- **Daily goal chest** at 5 tasks: 8 Stars, 15 Ingots, 20 minutes' worth of Gold and 5,000 kills' worth of
+  EXP.
 - The journal is saved in its own file. Settings' game reset never touches your history (the developer
   cheat *Reset to a fresh install* does delete it). **Copy backup** (in the Journal) puts the whole journal
   on the clipboard as text; **Restore from clipboard** brings it back.
@@ -146,7 +153,7 @@ tests. Everything stays on the phone: no server, no account.
 Task            id, name, category, tier, pinned, hidden, createdAt
 TaskLog         id, taskId, date (YYYY-MM-DD), timestamp, note?
 DailySummary    date, tasksDone, goalMet, chestClaimed          (derived/cached)
-PlayerState     gold, hearts, scrolls, crystals, stars, stage, lastSeenAt
+PlayerState     gold, hearts, scrolls, crystals, stars, stage, heroLevel, exp, attributes, errand, lastSeenAt
 Upgrades        statId, level
 Gear / Skills   id, owned, level, equipped
 ```

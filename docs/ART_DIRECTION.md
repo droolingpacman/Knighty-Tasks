@@ -39,7 +39,7 @@ Grim · weathered · lonely · determined · cold neon against rust and ash · a
 | Regular enemies | 64×64 | About the hero's height. Walk (4), facing left |
 | Bosses | 128×128 | Plus a special attack |
 | Background layers | 360 px tall, tileable horizontally | 3–4 parallax layers: sky, far ruins, near ruins, ground |
-| UI icons | 32×32 | Resources (Hearts, Gold, Scrolls, Crystals, Stars), task categories |
+| UI icons | 32×32 | Resources (Hearts, Gold, Scrolls, Crystals, Stars), the EXP orb, task categories |
 
 - PNG with transparent background, **no anti-aliasing / no blur**, limited palette (≈16–32 colors for code-drawn
   art; up to 63 for a PixelLab character, the most the hero's palette texture holds).
@@ -67,9 +67,9 @@ spec can name a sword: it is painted into the hand of the first frame and the an
 | `world.py` | Parallax layers (sky, far, mid, fog, ground) for the first biome, the Ashen Keep: dusk sky + moon, far castle ruins, mid arches & dead trees, cobbled road. Also the shared helpers and `--preview` |
 | `biomes.py` | The seven later biomes, same five layers each (table below) |
 | `cats.py` | The two roadside cats (32×24, facing left, 14 poses: sit, blink, meow, groom, sleep, startle, run, jump, stretch). Poses are drawn once as character maps; the tortoiseshell Maine Coon gets mottled patches, ear tufts and a plume tail, the tuxedo white paws, chest and chin and a stub tail |
-| `icons.py` | Resource icons: coin (Gold), heart, ingot, scroll, crystal, star (32×32) |
+| `icons.py` | Resource icons: coin (Gold), heart, ingot, scroll, crystal, star, and the violet EXP orb kills drop (32×32) |
 | `gear_icons.py` | 36 gear icons: weapon/armor/ring/amulet × 9 grades (32×32), colors match the hero's gear |
-| `nav_icons.py` | Menu icons (16×16, shown at 3×): the five bottom tabs (task list, helm, sword and shield, rune, chest), the top bar's Journal book and Settings cog, the Hero growth stats (sword, heart, green cross, bullseye, starburst, chevrons; training adds a cyan up-arrow), the red alert dot, the expand/collapse brackets, and the symbols the body font lacks (quill for edit, red X for remove, check mark, crossed swords for power and bosses, fleur-de-lis for trials) |
+| `nav_icons.py` | Menu icons (16×16, shown at 3×): the five bottom tabs (task list, helm, sword and shield, rune, chest), the top bar's Journal book and Settings cog, the Hero growth stats (sword, heart, green cross, bullseye, starburst, chevrons; training adds a cyan up-arrow), the hero level attributes (war hammer for Might, kite shield for Fortitude, coin pouch for Fortune), the red alert dot, the expand/collapse brackets, and the symbols the body font lacks (quill for edit, red X for remove, check mark, crossed swords for power and bosses, fleur-de-lis for trials) |
 | `bold_font.py` | The bold body font: DotGothic16 with its dots joined and strokes thickened (needs `fontTools`) |
 | `skill_icons.py` | 12 skill icons (32×32): a dark rune tile framed in the skill's grade color, with a symbol |
 | `fx.py` | Skill effects in white (slash arc, burst ring, buff aura), tinted in game to the skill's grade color; a white star spark for blows that don't kill; and, in full color, the death burst (a flash, spark streaks, red bits that arc and fall) |
@@ -119,7 +119,7 @@ so pieces stretch to any size without blurring.
 | `panel` | Slate frame with an iron border and gold-riveted corner brackets | Dialogs and framed cards |
 | `inset` | A sunken slot | Text boxes and toggle rows |
 | `tab`, `tab_selected` | Iron banner tabs; the picked one turns crimson with a gold edge | The bottom tab bar: five full-width tabs, a menu icon over the label |
-| `bar_bg`, `bar_fill` | A dark groove and a light fill tinted in code | Progress bars (gold daily goal, cyan summon levels, green skill copies) |
+| `bar_bg`, `bar_fill` | A dark groove and a light fill tinted in code | Progress bars (gold daily goal and errands, cyan summon levels, green skill copies, violet EXP) |
 | `toggle_*`, `check_*`, `grabber` | A lever switch, a riveted check box, a gold heater shield | Settings |
 
 `UITheme.box(bg, border, ...)` draws the same kind of frame (ink outline, bevelled border, notched corners) in
@@ -168,7 +168,7 @@ beeps: the effects should sound forged, not 8-bit.
 |---|---|
 | `synth.py` | The tiny synthesizer: oscillators, envelopes, filters, echo, reverb, WAV/OGG output |
 | `sfx.py` helpers | `string` (plucked lute, Karplus-Strong), `bell`, `ring` (metal), `knock` (wood/leather), `horn`, `drum` |
-| `sfx.py` | 30 effects → `assets/audio/sfx/*.wav`: hits, crits, kills, skills, boss horn, Trial call, promotion fanfare, task check, chest, summons, upgrades, unlock, and a cat's mew and startled trill… |
+| `sfx.py` | 31 effects → `assets/audio/sfx/*.wav`: hits, crits, kills, skills, boss horn, Trial call, promotion fanfare, level up, task check, chest, summons, upgrades, unlock, and a cat's mew and startled trill… |
 | `music.py` | Two seamless loops → `assets/audio/music/*.ogg`: **march** (everyday battle, D minor, 96 BPM, 80 s) and **boss** (bosses and Trials, D Phrygian, 126 BPM, 30 s) |
 
 ```

@@ -1,8 +1,9 @@
-# Skills, Techniques & Promotions (and the 1-year pace)
+# Skills, Techniques, Promotions & Hero Level (and the 1-year pace)
 
-Three power sources on top of gear and growth stats. Skills and Techniques are paid with **Scrolls**
-(from *Work* tasks). Promotions are earned in battle. All numbers live in
-`scripts/systems/skill_db.gd`, `techniques.gd`, `promotion.gd` and `balance.gd`.
+Four power sources on top of gear and growth stats. Skills and Techniques are paid with **Scrolls**
+(from *Work* tasks). Promotions are earned in battle. The hero level grows from EXP, which kills and every
+logged task give. All numbers live in `scripts/systems/skill_db.gd`, `techniques.gd`, `promotion.gd`,
+`hero_level.gd`, `squire_errands.gd` and `balance.gd`.
 
 Skills come **two ways** (summons plus a Scroll-bought passive tree), **auto-cast** in battle, and sit
 alongside **promotions**, all paced for a **~1 year** slow burn.
@@ -67,7 +68,8 @@ Reach a rank's stage, then tap **Begin Trial** on the Hero tab's Promotion page 
 when one is open). A rival knight appears (a mirrored knight in a blood-red coat whose gear improves with your rank) and you have **45 seconds** to beat
 it. The rival has 12× the HP and 2.5× the damage of a normal enemy at that stage. Losing costs nothing;
 try again when you're stronger. The Promotion page shows a forecast ("Looks winnable", "Close fight",
-"Not yet") from your current damage and toughness.
+"Not yet") from your current damage and toughness, and a recommended hero level: the level a typical player
+has when winning that rank in the year sim (`Promotion.RECOMMENDED_LEVEL`). It's a hint, never a gate.
 
 Every rank multiplies ATK and HP **for good**:
 
@@ -91,7 +93,39 @@ Every rank multiplies ATK and HP **for good**:
 | Voidbound | 27-1 | ×1.6 | ×7.7K | |
 | Legend | 29-1 | ×1.7 | ×13K | |
 
-## 4. The 1-year pace
+## 4. Hero level and Squire's Errands
+
+The genre's third progression track, beside stage and rank. Like there, the level adds a little power
+directly; it mostly marks progress and, later, opens content (Adventure is planned to be gated by it).
+
+**EXP.** Each normal kill gives `kill_exp(stage)` = 2 × 1.09^stage (bosses 4.7×), growing like enemy gold.
+Offline time pays EXP the same way it pays Gold. A paid task gives 2,500 / 7,500 / 20,000 kills' worth at
+the deepest stage reached (Small / Medium / Big), the daily chest 5,000, and each errand 500. On a typical
+day tasks and the chest give about 63% of the EXP.
+
+**Levels.** Going from level L to L+1 costs `kill_exp(L) × (10 + 5L²)`: kills at the stage matching the
+level, more of them each level. Because EXP follows the stage you're on, the level keeps pace with the stage
+on its own and trails it a little; an old save starts at Lv 1 and quickly climbs to where its stage puts it.
+There's no cap. A level up glows on the knight with a sound and a banner.
+
+**Points.** Each level gives one point for Hero › Level:
+
+| Attribute | Per point | Adds to |
+|---|---|---|
+| Might | +2% ATK | the same % pool as gear and Power training |
+| Fortitude | +2% HP | the same % pool as armor and Vitality training |
+| Fortune | +1% Gold and +1% EXP | Gold found (with the amulet), and EXP from every source |
+
+Reset points is free, so there's no wrong choice. A red dot on Hero › Level shows unspent points.
+
+**Squire's Errands** (`SquireErrands`) is a one-time chain of 34 small goals, from "Buy ATK 5 times" and
+"Log your first task" through each trial to "Become a Banneret". Each pays a few Stars or Scrolls (119 Stars
+and 66 Scrolls in all) and a little EXP. The goals are read from the save and the journal, never counted from
+events, so none can be missed and an older save claims what it has already done. The current errand shows
+under the level badge over the battle (it pulses gold when done; tap to claim) and as a card on Hero › Level.
+In the year sim the chain ends on days 20–26, with Banneret.
+
+## 5. The 1-year pace
 
 ### Genre reference
 Slayer Legend has ~2,000 stages and 24 promotion ranks. Each rank multiplies stats permanently (Bronze ×2,
@@ -112,24 +146,28 @@ Sources: [Slayer Legend Wiki](https://slayerlegend.wiki/), [Promotions](https://
 
 ### Simulated year
 `tests/sim_year.gd` plays a year with a simple, sensible strategy: 90 minutes of active play a day,
-offline the rest, and a typical task log (work on weekdays, chores and care daily). Days each rank was
-reached, over 3 seeds:
+offline the rest, a typical task log (work on weekdays, chores and care daily), points split two Might to
+one Fortitude, and every errand claimed. Days each rank was reached, over 4 seeds:
 
 | Rank | Day | Rank | Day |
 |---|---|---|---|
-| Squire, Man-at-Arms | 1 | Paladin | 71–76 |
-| Sergeant | 2–3 | Champion | 90–96 |
-| Knight | 5–12 | Warlord | 110–126 |
-| Knight-Errant | 14–24 | Lord Commander | 122–176 |
-| Banneret | 21–36 | Ashen Knight | 185–188 |
-| Templar | 33–38 | Grave Knight | 214–241 |
-| Warden | 47–52 | Abyssal Knight | 298–310 |
-| | | Voidbound | 364 (2 of 3 seeds) |
+| Squire, Man-at-Arms, Sergeant | 1 | Paladin | 82–88 |
+| Knight | 3–5 | Champion | 94–113 |
+| Knight-Errant | 9–14 | Warlord | 121–167 |
+| Banneret | 20–26 | Lord Commander | 162–182 |
+| Templar | 31–38 | Ashen Knight | 201–249 |
+| Warden | 55–64 | Grave Knight | 288–344 |
+| | | Abyssal Knight | 356 (1 of 4 seeds) |
+
+The hero level reaches 32–38 on day 1, 63–67 in week 1, 99–104 on day 30, 148–151 on day 90, 195–205 on
+day 180 and 246–251 on day 365. Tasks and the chest give 62–63% of the EXP.
 
 The weapon reaches a new gear grade along the way too (days in
 [GEAR_AND_CUSTOMIZATION.md](GEAR_AND_CUSTOMIZATION.md#grades-and-tiers)).
 
-Legend (and, on some seeds, Voidbound) is past the first year on purpose: a long tail for dedicated players.
+Abyssal Knight, Voidbound and Legend are past the first year on purpose: a long tail for dedicated players.
+The sim still shows dry spells with nothing new for 8 weeks or more on some seeds (between Champion and
+Warlord, or Ashen Knight and Grave Knight); roadmap item 8's breather is meant to fix them.
 
 Run it yourself (takes ~30 s):
 ```
@@ -141,7 +179,7 @@ Three top grades (Hallowed, Eclipsed, Primordial) only appear at high summon lev
 summon level, and **awakening** spends spare copies. A new grade lands every few months and awakening fills
 the gaps between them, so visible upgrades never dry up.
 
-## 5. Tuning knobs
+## 6. Tuning knobs
 | Want | Change |
 |---|---|
 | Faster/slower overall | `Balance.ENEMY_HP_RATE_LATE` (late growth per stage) |
@@ -149,3 +187,7 @@ the gaps between them, so visible upgrades never dry up.
 | Bigger promotion jumps | `Promotion.COVER_EARLY/LATE` |
 | Easier trials | `Promotion.TRIAL_HP_MULT`, `TRIAL_ATK_MULT`, `TRIAL_TIME` |
 | More skill copies | `SkillBook.SUMMON_COST`, `SkillDB.level_cost()`, `SkillBook.FUSE_COST` |
+| Faster/slower hero levels | `Balance.KILLS_PER_LEVEL_BASE`, `KILLS_PER_LEVEL_SQ` |
+| More or less EXP from tasks | `Balance.TASK_EXP_KILLS`, `CHEST_EXP_KILLS` |
+| Stronger level points | `Balance.ATTRIBUTE_PCT` |
+| Errand goals and rewards | `SquireErrands.STEPS` |

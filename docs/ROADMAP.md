@@ -119,28 +119,14 @@ The last "depth" feature: a pet or squire that fights beside the knight and grow
 - **Done when** the design is in a doc, the companion shows in battle, and the year sim still paces to ~1 year.
 
 ### Progression path
-Items 3–9 are the first batch of a progression pass modelled on the genre: a hero level track beside stage
+Items 3–9 (item 5, the hero level, is done) are the first batch of a progression pass modelled on the genre: a hero level track beside stage
 and rank, a new system opening at most ranks, multipliers over small increments, and dailies that add up
 (here, real tasks are the dailies). The later systems of the pass are under **Later**. Every item keeps the
 ranks on the days in the year sim: new multipliers mean re-tuning the enemy curve, not a faster year.
 
-### 5. Hero level and Squire's Orders
-The genre has three progression tracks (level, stage, rank); the game has the last two.
-- Hero level from EXP: kills (more per stage) plus a chunk for each task logged, by tier. Each level gives a
-  point to spend on a small attribute panel (e.g. Might ATK %, Fortitude HP %, Fortune Gold/EXP %). Levels
-  gate Adventure (item 6).
-- Squire's Orders: a one-time chain of about 30 steps (buy ATK, summon a weapon, equip a skill, log tasks,
-  win the Squire trial …) that introduces each system as it opens, pays Stars and Scrolls, and ends around
-  Banneret.
-- Design choices for the user first: the level curve, what a level's point buys, and where the level shows
-  (top bar, Hero page). The evening check-in (item 14) boosts XP income.
-- In battle, kills drop an EXP orb beside the coin, flying to the loot tally, which then adds up "+EXP"
-  under "+gold" (`BattleView._drop_coins`, `LootPanel`).
-- **Done when** both are saved and shown on the Hero tab, tests cover EXP, points and the chain, the year sim
-  still paces the ranks, and DESIGN describes both.
-
 ### 6. Adventure (daily dungeons)
-- An Adventure page opening around Sergeant, with dungeons gated by hero level: Ingot Mine (Ingots) first,
+- An Adventure page opening around Sergeant, with dungeons gated by hero level (`Promotion.RECOMMENDED_LEVEL`
+  shows what level a player has at each rank): Ingot Mine (Ingots) first,
   then a Scroll Archive (Scrolls) and a Boss Rush (Stars). Each has floors that get harder; the deepest
   floor cleared sets the payout.
 - One free key per dungeon a day; the daily goal chest gives extra keys, so tasks stay the fast lane.
@@ -149,7 +135,8 @@ The genre has three progression tracks (level, stage, rank); the game has the la
   year sim runs dungeons daily and still paces to ~1 year.
 
 ### 7. Rally and deepest-stage rewards
-- Logging a Big task starts a **Rally**: an hour of double gold and EXP (in place of the genre's ad boosts).
+- Logging a Big task starts a **Rally**: an hour of double gold and EXP (in place of the genre's ad boosts;
+  the EXP side multiplies the `exp_find` stat in `Stats.compute`).
   Another Big task extends it rather than stacking.
 - Offline earnings come from the deepest stage cleared, not the current one, and a stage gold multiplier
   steps up every 10 stages, so pushing deeper pays even when you farm lower.
@@ -172,7 +159,7 @@ The genre has three progression tracks (level, stage, rank); the game has the la
   keeps the ranks on their days.
 
 ### 9. Stage rewards: per-wave gold, per-kill materials, gear drops
-- Gold (and EXP, item 5) is a fixed budget per wave, split among its enemies, so clear speed is what matters.
+- Gold (and EXP, `Balance.kill_exp`) is a fixed budget per wave, split among its enemies, so clear speed is what matters.
 - Materials (Ingots now; more as systems arrive) roll per kill, so bigger waves pay more of them.
 - **Low-grade gear drops** from kills: a small chance, a fixed grade per stage that rises up to a ceiling
   (about Steel), weapons on most stages and accessories on every 5th. A trickle that never replaces Star
@@ -217,7 +204,7 @@ A short end-of-day reflection, once per day, from 5 PM until midnight.
 - **Where.** A small floating scroll icon on the right side of the battle pane while the check-in is open
   (after 5 PM and not yet done today); tapping it opens the check-in. Draw the icon in `tools/art/`.
 - **Rewards.** Some of each journal currency (start near one Medium task's worth, `Journal.BASE_REWARD` ×
-  `TIER_MULT`, and tune with `/sim-year`), plus +10% gold and +10% XP income for 2 hours. The boost shows
+  `TIER_MULT`, and tune with `/sim-year`), plus +10% gold and +10% EXP income for 2 hours (EXP through `exp_find` in `Stats.compute`). The boost shows
   while active (timer in the top bar or over the battle) and counts toward offline earnings only for the
   time it was running.
 - **Journal.** Answers are saved per day with the journal (not the game save). Selecting a day in the
@@ -225,10 +212,10 @@ A short end-of-day reflection, once per day, from 5 PM until midnight.
 - Maybe: the 8 PM evening reminder mentions the check-in when it's still open.
 - **Done when** the check-in can be done once a day after 5 PM, rewards and the boost apply (with tests for
   the time window, once-per-day rule and boost expiry), past answers open from the journal, the scroll icon
-  and dialog are checked in screenshots, and DESIGN describes it. Needs item 5 for the XP part.
+  and dialog are checked in screenshots, and DESIGN describes it.
 
 ## Later
-- Progression pass, after items 5–11, roughly in the order they open:
+- Progression pass, after items 6–11, roughly in the order they open:
   - **Land relics** (from Templar–Warden): each land's boss drops blueprints for that land's relic, a passive
     stat crafted and levelled without failure odds. Pairs with item 3.
   - **Skill mastery** (from Warden): levels past Lv 30 for skills you use, fed by spare copies.
@@ -243,6 +230,20 @@ A short end-of-day reflection, once per day, from 5 PM until midnight.
 
 ## Ideas
 (Unsorted. Add freely; they get sorted into the list above from time to time.)
+- More errand chains after Banneret (one per later system as it opens: Orders, Adventure, relics), reusing
+  `SquireErrands`' goal kinds.
+- Fortune's Gold % adds to the amulet's, which runs into the thousands late in the year, so for Gold it fades
+  to almost nothing; its EXP half keeps its value. Maybe a separate Gold multiplier, if players notice.
+- Level gates for later content (Adventure first), now that the level tracks the stage.
+- The hero level and errands made Knight through Banneret come about 3–6 days sooner in the year sim (from
+  Templar on, the ranks keep their days). A steeper early enemy curve didn't help, because each promotion's
+  multiplier grows with it. If the first weeks feel too quick, trim the early errand Stars or the points'
+  % (`SquireErrands.STEPS`, `Balance.ATTRIBUTE_PCT`).
+- A save written by an older build loses fields it doesn't know (this happens when a broken update pack
+  rolls back to the APK's build). For the hero level that means back to Lv 1 and errand 1, and finished
+  errands pay again. `PlayerState.from_dict` could keep unknown keys and write them back out.
+- `docs/audio/sfx-demo.ogg` has no generator and lacks the newer effects (level up and others); a small
+  script in `tools/audio/` could rebuild it from every effect.
 - A red dot on the Journal button when a task from the journal hasn't been logged in a while.
 - Artifact weapons: a "final" item per slot above the top tier, with further upgrades than the tiers below
   and its own levelling system (not copies and merges). Shown as a single gold-framed tile under the grade
@@ -278,6 +279,12 @@ A short end-of-day reflection, once per day, from 5 PM until midnight.
     and the year sim still paces.
 
 ## Recently done
+- Hero level (item 5): EXP from kills, offline time, tasks (about 63% of a day's EXP) and the daily chest;
+  a point per level for Might, Fortitude or Fortune with a free reset (Hero › Level); a Lv badge and EXP bar
+  over the battle; EXP orbs flying to a "+EXP" line in the loot tally; a recommended level per rank on the
+  Promotion page. **Squire's Errands** (renamed from Squire's Orders, since item 11 is Orders): 34 one-time
+  goals up to Banneret, paying Stars and Scrolls, shown under the level badge. The year sim earns EXP and
+  claims errands, and the ranks keep their days.
 - Quick fixes: a done task unchecks only from its check box (a stray tap or scroll can't undo it); "+ New
   task" is the one way to add a task (the type-it bar is gone); all six currencies sit on the top bar with
   icons and Combat Power moved to the Hero tab; both trial buttons use a slim accent style like Challenge;

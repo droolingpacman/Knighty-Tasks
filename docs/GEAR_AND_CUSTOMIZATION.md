@@ -44,15 +44,15 @@ Nine grades, each with four tiers (★1 → ★4), for **36 ranks per slot**:
 |---|---|---|---|
 | Rusted | grey | Rusted Shortsword | day 1 |
 | Iron | green | Iron Arming Sword | day 1 |
-| Steel | blue | Steel Longsword | days 5–11 |
-| Moonsteel | purple | Moonsteel Katana | days 13–17 |
-| Ashen | orange | Ashen Runeblade | days 20–32 |
-| Abyssal | crimson | Abyssal Voidglass Edge | days 85–91 |
-| Hallowed | pale gold | Hallowed Greatsword | days 165–175 |
-| Eclipsed | teal | Eclipsed Reaver | days 280–288 |
-| Primordial | magenta | Primordial Worldcleaver | days 347–356 |
+| Steel | blue | Steel Longsword | days 1–4 (some seeds skip it) |
+| Moonsteel | purple | Moonsteel Katana | days 5–11 |
+| Ashen | orange | Ashen Runeblade | days 21–26 |
+| Abyssal | crimson | Abyssal Voidglass Edge | days 77–86 |
+| Hallowed | pale gold | Hallowed Greatsword | days 160–167 |
+| Eclipsed | teal | Eclipsed Reaver | days 273–284 |
+| Primordial | magenta | Primordial Worldcleaver | days 343–350 |
 
-\* From `tests/sim_year.gd`: a simulated year of steady task logging, seeds 1–3, counting drops and merges.
+\* From `tests/sim_year.gd`: a simulated year of steady task logging, seeds 1–4, counting drops and merges.
 
 The grade name doubles as the item's material. The last three grades exist so the year never runs out of
 new gear to chase.
@@ -141,8 +141,8 @@ HP works the same way.
 
 ### Pacing: a ~1 year slow burn
 `tests/sim_year.gd` simulates a year of play with typical task rewards. The ranks spread over the whole
-year, with Voidbound at its very end and Legend beyond it. Details and results are in
-[SKILLS_AND_PROMOTIONS.md](SKILLS_AND_PROMOTIONS.md#4-the-1-year-pace).
+year, with Grave Knight in its last quarter and the last ranks beyond it. Details and results are in
+[SKILLS_AND_PROMOTIONS.md](SKILLS_AND_PROMOTIONS.md#5-the-1-year-pace).
 - **Offline earnings:** when you return you get the gold you'd have earned on your current stage while you
   were away (up to 8 hours, 12 with the Warden and Champion ranks).
 
