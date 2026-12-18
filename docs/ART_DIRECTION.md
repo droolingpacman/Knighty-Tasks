@@ -62,6 +62,9 @@ spec can name a sword: it is painted into the hand of the first frame and the an
 **Props:** `props.json` describes each state of a prop in words (the chest closed and open). `pixellab.py`
 draws each state as a PixelLab map object, 1 generation each, the later states taking their colors from the
 first so they match. Map objects at 64 px came out far better than smaller ones, which lost their outline.
+PixelLab draws them looking slightly down, so a box's base is a V; asking for a level side view in words
+doesn't change that, and an edit that shut the open chest's lid levelled the base but lost the lock and
+detail. So the art script sinks each prop into the road instead (see `chest.py`).
 
 | Script | Makes |
 |---|---|
