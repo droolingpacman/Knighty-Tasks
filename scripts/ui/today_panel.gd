@@ -1,13 +1,12 @@
 class_name TodayPanel
 extends VBoxContainer
-## "Today" tab: the daily checklist. Suggested tasks (learned from your history),
-## the daily-goal chest, and your task-currency balances.
+## "Today" tab: the daily checklist of suggested tasks (learned from your history)
+## and the daily-goal chest. Balances show in the top bar.
 
 var _date: Label
 var _goal_bar: ProgressBar
 var _goal_label: Label
 var _chest: Button
-var _wallet: Label
 var _list: VBoxContainer
 var _show_all: Button
 var _all := false
@@ -41,9 +40,6 @@ func _ready() -> void:
 	_chest.pressed.connect(Game.claim_chest)
 	header.add_child(_chest)
 
-	_wallet = UITheme.label("", 18, UITheme.DIM)
-	add_child(_wallet)
-
 	# Checklist.
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -69,7 +65,6 @@ func _ready() -> void:
 	footer.add_child(new_task)
 
 	Game.journal_changed.connect(refresh)
-	Game.changed.connect(_refresh_wallet)
 	refresh()
 
 
@@ -101,7 +96,6 @@ func refresh() -> void:
 		_chest.disabled = true
 	if _chest.disabled:
 		_chest.theme_type_variation = ""
-	_refresh_wallet()
 
 	for c in _list.get_children():
 		c.queue_free()
@@ -121,14 +115,6 @@ func refresh() -> void:
 		empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_list.add_child(empty)
 	_show_all.text = "Show suggested only" if _all else "Show all tasks (%d)" % j.active_ids().size()
-
-
-func _refresh_wallet() -> void:
-	var parts := []
-	for cat in Journal.CATEGORY_ORDER:
-		var currency: String = Journal.CATEGORIES[cat][1]
-		parts.append("%s %s" % [Journal.CURRENCY_NAMES[currency], Stats.short(Game.state.currencies[currency])])
-	_wallet.text = " · ".join(parts)
 
 
 ## What a tap does to a task's checked state. Checking works from anywhere on the

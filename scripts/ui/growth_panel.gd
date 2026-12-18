@@ -1,6 +1,6 @@
 class_name GrowthPanel
 extends VBoxContainer
-## "Hero" tab: the hero's stats in two columns, then the Gold-bought growth stats
+## "Hero" tab: Combat Power and the hero's stats in two columns, then the Gold-bought growth stats
 ## and task-paid training. Each row previews the real stat before and after the
 ## purchase, at the x1 / x10 / x100 amount picked beside the stats.
 
@@ -15,6 +15,7 @@ var _amount := 1
 var _rows := {}
 var _training_rows := {}
 var _summary := {}
+var _power: Label
 var _amount_buttons: Array[Button] = []
 
 
@@ -62,10 +63,27 @@ func _build_summary() -> Control:
 	var panel := PanelContainer.new()
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	panel.add_theme_stylebox_override("panel", UITheme.box(UITheme.PANEL_LIGHT, UITheme.BORDER, 1, 6, 10))
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 6)
+	box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	panel.add_child(box)
+	var power_row := HBoxContainer.new()
+	power_row.add_theme_constant_override("separation", 8)
+	power_row.tooltip_text = "Combat Power"
+	box.add_child(power_row)
+	var swords := TextureRect.new()
+	swords.texture = UITheme.nav_icon("power")
+	swords.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	power_row.add_child(swords)
+	var power_name := UITheme.label("Combat Power", 24, UITheme.CYAN)
+	power_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	power_row.add_child(power_name)
+	_power = UITheme.outlined_label("", 30, UITheme.CYAN)
+	_power.add_theme_constant_override("outline_size", 6)
+	power_row.add_child(_power)
 	var columns := HBoxContainer.new()
 	columns.add_theme_constant_override("separation", 28)
-	columns.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	panel.add_child(columns)
+	box.add_child(columns)
 	var grids: Array[GridContainer] = []
 	for i in 2:
 		var grid := GridContainer.new()
@@ -174,6 +192,7 @@ func refresh() -> void:
 	var st := Stats.compute(s)
 	for key in _summary:
 		_summary[key].text = Stats.text(key, st[key])
+	_power.text = Stats.short(st["power"])
 	for stat in STAT_ORDER:
 		var r: Dictionary = _rows[stat]
 		r["title"].text = Growth.NAMES[stat]
