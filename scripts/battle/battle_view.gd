@@ -23,9 +23,10 @@ const ENEMY_TEX := {
 	"wraith": preload("res://assets/sprites/enemies/wraith_float.png"),
 }
 const ENEMY_LIFT := {"ghoul": 0, "wraith": 6} ## Wraiths float above the road.
-const CHEST_TEX := preload("res://assets/sprites/props/chest.png") ## tools/art/chest.py: closed, opening, open.
-const CHEST_ANCHOR := 10 ## The column of the chest's frame at its place on the road: the near part of its front.
-const CHEST_FLOOR := 42 ## Rows from the chest frame's top to the road, under its nearest corner.
+const CHEST_TEX := preload("res://assets/sprites/props/chest.png") ## tools/art/chest.py: closed, then open in a burst of light.
+const CHEST_FRAME := 64
+const CHEST_ANCHOR := 12 ## The column of the chest's frame at its place on the road: the near part of its front.
+const CHEST_FLOOR := 58 ## Rows from the chest frame's top to the road.
 const CHEST_COINS := 6
 ## The frame an enemy holds while standing (between its blows); kinds not listed keep animating (wraiths float).
 const ENEMY_STAND_FRAME := {"ghoul": 0}
@@ -528,7 +529,7 @@ func _knock_back_hero() -> void:
 
 func _enemy_head(sprite: Node2D) -> Vector2:
 	if sprite.has_meta("chest"):
-		return sprite.position + Vector2(14, 14) * PIXEL_SCALE
+		return sprite.position + Vector2(22, 18) * PIXEL_SCALE
 	if sprite is HeroSprite:
 		return sprite.position + Vector2(-HERO_ANCHOR * PIXEL_SCALE, 18 * PIXEL_SCALE)
 	return sprite.position + Vector2(ENEMY_ANCHOR * sprite.scale.x, 22 * sprite.scale.y)
