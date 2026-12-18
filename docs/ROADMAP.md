@@ -314,9 +314,6 @@ A short end-of-day reflection, once per day, from 5 PM until midnight. The 8 PM 
 - Live fights kill slower than `Combat.seconds_per_kill` estimates in the first two months (the year sim's
   `live:` lines: 8–17 kills a minute against an estimate of 15–24), so offline time and the sim's own
   farming pay more than playing does then. The estimate could count the stops for tough enemies.
-- Only builds that keep unknown save keys protect a save from a rollback: one to an APK built before that
-  still drops newer fields. Raising `base` makes every phone install an APK that has it; pair it with the
-  update-rollback idea above.
 
 ## Bugs
 (None open.)
@@ -324,7 +321,8 @@ A short end-of-day reflection, once per day, from 5 PM until midnight. The 8 PM 
 ## Recently done
 - Three bugs: a build keeps the save keys and ids it doesn't know and writes them back, so an update rolling
   back to an older build no longer resets the hero level or pays errands twice (`PlayerState.unknown`, also
-  the journal); tapping the top bar's menu button while the menu is open closes it instead of flickering;
+  the journal; `base` 2 makes phones install an APK that has it, since a rollback lands on the APK's own
+  build); tapping the top bar's menu button while the menu is open closes it instead of flickering;
   enemies stand still between blows and lunge at the knight on each one, who rocks back, and strike
   0.5 s after reaching him instead of 1.3 s, so one that takes two blows gets a hit in. The year sim's new
   `live:` lines run real fights on each report day to check how hard regular enemies hit.
