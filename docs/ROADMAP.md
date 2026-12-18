@@ -320,7 +320,10 @@ A short end-of-day reflection, once per day, from 5 PM until midnight. The 8 PM 
 - Traveling on the region map jumps to the new stage at once; it could use the runs' fade.
 
 ## Bugs
-(None open.)
+- **Moving the phone's clock ahead pays offline time while playing.** `Offline.gap` counts any forward jump
+  over a minute as time away, so setting the clock 8 hours ahead mid-game pays the full cap at once (a
+  restart with a changed clock always could). Fix: pay a gap only if a pause or focus-out notification came
+  first (a flag set in `Game._notification`, cleared in `Game._catch_up`), with a test.
 
 ## Recently done
 - Offline earnings on coming back to the game: the Welcome back screen used to show only after the phone
