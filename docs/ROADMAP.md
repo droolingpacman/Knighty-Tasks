@@ -217,7 +217,7 @@ A short end-of-day reflection, once per day, from 5 PM until midnight.
 - Artifact weapons: a "final" item per slot above the top tier, with further upgrades than the tiers below
   and its own levelling system (not copies and merges). Shown as a single gold-framed tile under the grade
   rows. Needs design choices first: how it's unlocked, what it levels with, and what it adds.
-- More cheats as testing needs them (currencies, skip to a stage or rank, max a skill).
+- More cheats as testing needs them (currencies, skip to a rank, max a skill).
 - A look of its own for each of the 4 tiers in a grade (today the tiers share their grade's weapon and icon).
 - Collection tile for the summon results (show what was pulled as a grid of tiles, newest first).
 - Update rollback on the second failed start instead of the first, so one start killed by the phone can't
@@ -266,7 +266,7 @@ A short end-of-day reflection, once per day, from 5 PM until midnight.
   icons for the symbols the body font lacked.
 - Skill and gear details open in a pop-up when a tile is tapped, leaving the pages to the collection.
 - A simpler Gear page: large tiles, four to a grade row, no names (they're in the pop-up).
-- Developer mode in Settings with a Cheats menu (Unlock all gear) for testing.
+- Developer mode in Settings with a Cheats menu (Unlock all gear, Unlock all regions and stages) for testing.
 - Easter egg: two cats (a tortoiseshell Maine Coon and a tuxedo) turn up by the road now and then, with six
   little scenes, and a cheat to see one every stage.
 - Lists scroll by dragging anywhere on them (before, only the gaps between buttons and tiles worked).

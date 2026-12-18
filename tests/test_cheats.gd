@@ -25,3 +25,24 @@ func test_developer_settings_survive_a_save() -> void:
 	var back := PlayerState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
 	assert_true(back.settings["dev_mode"], "(developer mode kept)")
 	assert_true(back.settings["dev_cats"], "(cat cheat kept)")
+
+
+func test_unlock_all_stages_opens_every_land_without_moving_the_knight() -> void:
+	var s := PlayerState.new_game()
+	s.stage = 3
+	s.best_stage = 5
+	var last := Cheats.last_named_stage()
+	assert_eq(Balance.stage_name(last), "32-10", "(the last named area of the last land)")
+	assert_eq(Cheats.unlock_all_stages(s), last - 5, "every stage past the deepest")
+	assert_eq(s.best_stage, last)
+	assert_eq(s.stage, 3, "the knight stays put")
+	for i in Biomes.LIST.size():
+		assert_true(Biomes.first_stage(i) <= s.best_stage, "land %d is open" % i)
+	assert_eq(Cheats.unlock_all_stages(s), 0, "a second press opens nothing")
+
+
+func test_unlock_all_stages_never_moves_the_deepest_stage_back() -> void:
+	var s := PlayerState.new_game()
+	s.best_stage = Cheats.last_named_stage() + 40
+	assert_eq(Cheats.unlock_all_stages(s), 0)
+	assert_eq(s.best_stage, Cheats.last_named_stage() + 40)

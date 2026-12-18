@@ -17,6 +17,7 @@ extends SceneTree
 ##   skill=ID      open a skill's pop-up (Skills tab)
 ##   allgear       unlock every item (the cheat)
 ##   weapon=N      equip weapon rank N (after allgear)
+##   allstages     open every region and stage (the cheat)
 ##   cheats        open Settings › Cheats (with developer mode on)
 ##   cat=SCENE[:CAT] a cat by the road (sleep, groom, startle, watch, follow, stretch; coon or tux)
 ##   item=N        open the pop-up of item rank N of the shown slot (Gear tab)
@@ -118,6 +119,8 @@ func _process(_d) -> bool:
 			c.world_x = root.get_node("Game").combat.distance + (bv.size.x * 0.55 - bv._hero_x()) / 3.0
 		if frames == 3 and a == "allgear":
 			Cheats.unlock_all_gear(root.get_node("Game").state)
+		if frames == 3 and a == "allstages":
+			Cheats.unlock_all_stages(root.get_node("Game").state)
 		if frames == 4 and a.begins_with("weapon="):
 			root.get_node("Game").state.equipped["weapon"] = int(a.substr(7))
 			root.get_node("Game").gear_changed()

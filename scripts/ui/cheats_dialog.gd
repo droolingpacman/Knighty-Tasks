@@ -28,6 +28,16 @@ func _setup() -> void:
 		Game.save_game()
 		note.text = "Unlocked %d items. Equip them from the Gear tab." % n if n > 0 else "You already have every item.")
 	box.add_child(gear)
+
+	var stages := UITheme.button("Unlock all regions and stages", 24)
+	stages.custom_minimum_size = Vector2(0, 72)
+	stages.pressed.connect(func():
+		var n := Cheats.unlock_all_stages(Game.state)
+		Game.changed.emit()
+		Game.save_game()
+		note.text = "Opened %d stages, up to %s. Travel from the Region Map." % [n,
+			Balance.stage_name(Game.state.best_stage)] if n > 0 else "Every region is already open.")
+	box.add_child(stages)
 	box.add_child(note)
 
 	var cats := CheckButton.new()
