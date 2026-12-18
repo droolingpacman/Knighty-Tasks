@@ -33,13 +33,13 @@ characters, art, sound and world.
 ### B. The game (the idle half)
 | Feature | Description |
 |---|---|
-| **Auto-combat** | The knight runs right and fights on his own. Enemies walk in from the edge in packs of 2–3, one enemy every 2.5 s on average; one he can kill in a single blow he cuts down without breaking stride (as long as his next swing is ready), and he only stops for tougher ones. Bosses and the Trial rival stride in slowly, and he charges to meet them, stopping only once they're in reach. Each swing winds up for about 0.1 s and the damage lands on the slash frame (`Combat`). Damage numbers show only for blows that don't kill; a kill bursts the enemy into red bits, and its coin flies to a "+gold" tally at the top left. |
-| **Hero level** | Kills, offline time, logged tasks and the daily chest give EXP; each level gives a point for Might, Fortitude or Fortune (Hero › Level). Kills drop a violet EXP orb beside their coin, which flies to a "+EXP" line under "+gold". A "Lv" badge with an EXP bar sits under the stage bar. See [Skills & promotions](SKILLS_AND_PROMOTIONS.md#4-hero-level-and-squires-errands). |
+| **Auto-combat** | The knight runs right and fights on their own. Enemies walk in from the edge in packs of 2–3, one enemy every 2.5 s on average; one the knight can kill in a single blow is cut down without breaking stride (as long as the next swing is ready), and only tougher ones make the knight stop. Bosses and the Trial rival stride in slowly, and the knight charges to meet them, stopping only once they're in reach. Each swing winds up for about 0.1 s and the damage lands on the slash frame (`Combat`). Damage numbers show only for blows that don't kill; a kill bursts the enemy into red bits, and its coin flies to a "+gold" tally at the top left. |
+| **Hero level** | Kills, offline time, logged tasks and the daily chest give EXP; each level gives a point for Might, Fortitude or Fortune (Hero › Level). Kills drop a violet EXP orb beside their coin, which flies to a "+EXP" line under "+gold". The level shows on the hero's portrait in the top bar, with a thin EXP bar beside it. See [Skills & promotions](SKILLS_AND_PROMOTIONS.md#4-hero-level-and-squires-errands). |
 | **Squire's Errands** | A one-time chain of 34 small goals that introduces each system as it opens and ends at Banneret, paying Stars and Scrolls. The current one shows at the right of the battle and glows when it can be claimed. |
 | **Stages & bosses** | Stage 1-1 … 1-10 (boss) → 2-1 … You can't pass a boss until you're strong enough. |
-| **Gold upgrades** | Gold from kills buys basic stats: Attack, HP, Attack Speed, Crit. |
+| **Gold upgrades** | Gold from kills buys the growth stats: ATK, HP, HP Regen, Crit Rate, Crit DMG and Attack Speed ([Gear & customization](GEAR_AND_CUSTOMIZATION.md#3-growth-stats-gold)). |
 | **Offline earnings** | When you come back, you collect the Gold and EXP earned while you were away. |
-| **Task-powered upgrades** | Resources from real tasks unlock the *big* stuff: skills, gear, companions. |
+| **Task-powered upgrades** | Resources from real tasks pay for the *big* stuff: gear, skills, Techniques and training. |
 | **Daily chest** | Hit your daily goal (e.g. 5 tasks) to open a chest. |
 | **Cats by the road** | An Easter egg: about one stage in ten (and now and then while farming), a tortoiseshell Maine Coon or a tuxedo cat sits beside the road and reacts as the knight passes: sleeping, grooming and mewing, bolting, a slow blink, trotting alongside, or a stretch and a yawn (`CatCameo`). |
 
@@ -53,7 +53,7 @@ characters, art, sound and world.
 |---|---|---|
 | 🐕 **Care** (pets, family, kids) | Hearts ❤️ | Vitality training (+5% HP per level) |
 | 🧹 **Chores** (dishes, laundry, trash) | Ingots ⛓️ | Enhancing gear |
-| 💼 **Work / Productivity** | Scrolls 📜 | Skills and skill upgrades |
+| 💼 **Work / Productivity** | Scrolls 📜 | Skill summons and Techniques |
 | 💪 **Health** (workout, walk, shower, water) | Crystals 💎 | Power training (+5% ATK per level) |
 | 🎯 **Personal** (reading, hobbies, learning) | Stars ⭐ | Gear summons |
 
@@ -89,7 +89,7 @@ No AI or cloud needed; simple statistics work well and run entirely on the phone
 5. Tasks above a threshold go on the Today list, sorted by score; a "More suggestions" section shows the next tier.
 6. You can **pin** tasks (always show) or **hide** them (never suggest).
 
-Optional later: time of day ("Let dogs out" sorts to the top in the morning).
+Time-of-day sorting is planned (roadmap item 12).
 
 ---
 
@@ -151,13 +151,16 @@ tests. Everything stays on the phone: no server, no account.
 
 ## 6. Data model
 
+Two save files, both JSON:
+
 ```
-Task            id, name, category, tier, pinned, hidden, createdAt
-TaskLog         id, taskId, date (YYYY-MM-DD), timestamp, note?
-DailySummary    date, tasksDone, goalMet, chestClaimed          (derived/cached)
-PlayerState     gold, hearts, scrolls, crystals, stars, stage, heroLevel, exp, attributes, errand, lastSeenAt
-Upgrades        statId, level
-Gear / Skills   id, owned, level, equipped
+journal     tasks   id -> name, category, tier, pinned, hidden, archived, created
+            logs    day -> task ids done that day, in the order logged
+            paid    day -> task ids that already paid that day
+            chests  day -> true once that day's chest was claimed
+game save   gold, currencies, growth, training, items, equipped, summons, skills, skill_slots,
+            techniques, rank, hero_level, exp, attributes, errand, stage, best_stage, kills,
+            appearance, settings, outfits_seen, last_seen
 ```
 
 Everything is stored **locally on the phone**. The journal can be copied out and restored as JSON from the

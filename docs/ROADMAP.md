@@ -57,16 +57,16 @@ the shops in idle RPGs of the genre (Slayer Legend's, for example): the keeper a
 - **The wares.** Sections as sub-tabs or cards: gear banners (Stars), the skill banner (Scrolls), later the
   Orders banner (item 11). Each banner card shows its art, summon level and progress, pity, and the x1 / x10 /
   x30 buttons with their costs. Pull results reveal as a grid of tiles, newest first, with a glow for rare
-  grades (this replaces the Ideas entry for a results collection tile).
+  grades.
 - Choices for the user first: her name and look; whether the shop also sells things beyond summons (a free
   daily pull, deals paid with task currencies); whether "summon" stays as the word for a pull inside the shop.
 - **Done when** the tab reads Shop everywhere, old saves keep their summon progress (tested), the keeper shows
   with her lines in screenshots of each section and a pull result, and ART_DIRECTION describes her.
 
 ### Rank crests
-A crest for each of the 18 ranks, as the genre shows beside the portrait (Slayer Legend's dark emblem next
+A crest for each of the 18 ranks (Recruit to Legend), as the genre shows beside the portrait (Slayer Legend's dark emblem next
 to the level).
-- Draw the crests in `tools/art` (or PixelLab), growing grander up the ranks: plain iron for Squire, then
+- Draw the crests in `tools/art` (or PixelLab), growing grander up the ranks: plain iron for Recruit, then
   colors and trim that follow the gear grades, up to an ornate one for Legend.
 - Show the current crest in the top bar beside the portrait (tap for Hero › Promotion), and on the
   Promotion page next to each rank. It needs room in the top bar, so it pairs with **Leaner screen**
@@ -88,6 +88,8 @@ Give the battle more of the screen and trim what sits around it.
   battle's bottom edge, or a small chevron) that still has a 48dp touch area.
 - **An icon on the daily chest button.** Today's "Chest 0/5" / "Open chest!" button gets a chest icon
   (closed while filling, glowing when ready), drawn in `tools/art`.
+- Fewer counters also fixes their crowding: today all six drop to 22 px and nearly touch once each reaches
+  five characters ("38.8K").
 - **Done when** each change is checked in screenshots on the main pages, the counters moved off the top bar
   show where they're spent, and the docs describe the new layout.
 
@@ -157,7 +159,7 @@ Today every land uses the same two enemies (ghoul, wraith; `tools/art/characters
   ART_DIRECTION lists them.
 
 ### 3. More lands (8 → about 14)
-The year sim reaches chapter ~28, so with 8 lands each one lasts a month or more late in the year. Aim for a
+The year sim reaches chapter 25–26, so with 8 lands each one lasts a month or more late in the year. Aim for a
 new land every 2–3 weeks.
 - Add about 6 biomes in `tools/art/biomes.py` (same five layers; keep the contrast rule) with motes and tint,
   then re-spread the `from` chapters in `scripts/systems/biomes.gd` using the year sim. Each land needs one
@@ -204,9 +206,8 @@ ranks on the days in the year sim: new multipliers mean re-tuning the enemy curv
 - **Boss HP multiple that ramps**: about 6× early, rising through the mid game to something like 50–100× by
   late chapters, so late bosses test burst damage rather than staying power.
 - **A breather in the curve**: a flatter stretch of enemy growth in the middle of the year, so progress there
-  feels earned rather than gated. Place it with the year sim. The sim's dry spells to fix: on some seeds
-  nothing new (rank, grade or land) comes for 10 weeks between Lord Commander and Ashen Knight, or between
-  Grave Knight and Abyssal Knight.
+  feels earned rather than gated. Place it with the year sim. The dry spells to fix are listed in
+  [SKILLS_AND_PROMOTIONS](SKILLS_AND_PROMOTIONS.md#simulated-year).
 - **Waves and spawn timing**: `Combat` already sends packs of 2–3 (`PACK`), timed at `SPAWN_GAP` (2.5 s)
   per enemy, which `seconds_per_kill` assumes; bigger waves should keep that budget so gold per hour holds.
 - **Done when** the battle view spawns waves, tests cover wave size and boss multiples, and the year sim
@@ -233,7 +234,7 @@ ranks on the days in the year sim: new multipliers mean re-tuning the enemy curv
 
 ### 11. Orders (the class ladder)
 The genre's first big goal: a second permanent ATK/HP multiplier on top of promotions.
-- Opens at Templar (days 33–38), starting the mid game. An Orders banner paid with **Stars** (shared with
+- Opens at Templar (days 34–43), starting the mid game. An Orders banner paid with **Stars** (shared with
   gear summons, so the player chooses), with summon levels and pity like the other banners.
 - About 12–15 Order ranks with original names. Merge 5 → 1 of the next rank, enhance with Ingots. The
   equipped Order multiplies ATK and HP; owned ones add a little, like gear.
@@ -251,7 +252,8 @@ Check off tasks without opening the app. Needs native Android work in `native/an
 as a new APK (raise `base` in `build.json`).
 
 ### 14. Evening check-in
-A short end-of-day reflection, once per day, from 5 PM until midnight.
+A short end-of-day reflection, once per day, from 5 PM until midnight. The 8 PM reminder is also called the
+"evening check-in" today, so one of the two needs a new name (the user's choice).
 - **Questions.** Five multiple-choice questions, one tap each. Mood today (e.g. great / good / okay / low /
   rough), plus four alike, for example: energy, sleep last night, stress, how productive the day felt.
   Then a short free-text note on what went well or badly.
@@ -286,7 +288,6 @@ A short end-of-day reflection, once per day, from 5 PM until midnight.
 (Unsorted. Add freely; they get sorted into the list above from time to time.)
 - Fortune's Gold % adds to the amulet's, which runs into the thousands late in the year, so for Gold it fades
   to almost nothing; its EXP half keeps its value. Maybe a separate Gold multiplier, if players notice.
-- Level gates for later content (Adventure first), now that the level tracks the stage.
 - Knight-Errant comes about 4 days sooner than before the hero level (days 12–16 against 15–21 over 6
   seeds); Knight, Banneret and Templar are back on their days after trimming the errand rewards and the
   points to +1%. A steeper early enemy curve doesn't help, because each promotion's multiplier grows with
@@ -302,10 +303,8 @@ A short end-of-day reflection, once per day, from 5 PM until midnight.
   and its own levelling system (not copies and merges). Shown as a single gold-framed tile under the grade
   rows. Needs design choices first: how it's unlocked, what it levels with, and what it adds.
 - More cheats as testing needs them (currencies, skip to a rank, max a skill).
-- Combat Power shows only on the Hero tab's Growth page; a header above the Growth / Promotion / Look tabs
-  would keep it in view on all three.
-- The six top-bar counters drop to 22 px and nearly touch when every one reaches five characters ("38.8K");
-  a shorter number format or a second row would give them room late in the year.
+- Combat Power shows only on the Hero tab's Growth page; a header above the Growth / Level / Promotion /
+  Look tabs would keep it in view on all four.
 - A drag that starts on a Today row's check box doesn't scroll the list (the box keeps its touch so it
   can uncheck). If it gets in the way, let the box pass touches on and find its tap in the row's handler.
 - The slim Begin Trial button is 56 px tall (about 32 dp), under the 48 dp touch target; check on the phone
@@ -341,10 +340,10 @@ A short end-of-day reflection, once per day, from 5 PM until midnight.
   a menu behind a button at the right. The level badge over the battle is gone.
 - Hero level (item 5): EXP from kills, offline time, tasks (about 63% of a day's EXP) and the daily chest;
   a point per level for Might, Fortitude or Fortune with a free reset (Hero › Level); the level and an EXP bar
-  over the battle; EXP orbs flying to a "+EXP" line in the loot tally; a recommended level per rank on the
+  on screen; EXP orbs flying to a "+EXP" line in the loot tally; a recommended level per rank on the
   Promotion page. **Squire's Errands** (renamed from Squire's Orders, since item 11 is Orders): 34 one-time
-  goals up to Banneret, paying a Star and a Scroll each (trials more), shown over the battle. The year sim earns EXP and
-  claims errands, and the ranks keep their days.
+  goals up to Banneret, paying a Star and a Scroll each (trials more), shown at the right of the battle. The year sim
+  earns EXP and claims errands, and the ranks keep their days.
 - Quick fixes: a done task unchecks only from its check box (a stray tap or scroll can't undo it); "+ New
   task" is the one way to add a task (the type-it bar is gone); all six currencies sit on the top bar with
   icons and Combat Power moved to the Hero tab; both trial buttons use a slim accent style like Challenge;

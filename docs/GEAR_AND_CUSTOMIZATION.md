@@ -11,14 +11,11 @@ All numbers live in `scripts/systems/balance.gd` so they're easy to tune.
 | Currency | Source | Spent on |
 |---|---|---|
 | 🪙 **Gold** | Killing enemies (also earned offline) | **Growth stats** (ATK, HP, Regen, Crit, Crit DMG, Attack Speed) |
-| ⭐ **Stars** | *Personal* tasks, chapter clears | **Summoning** gear |
-| ⛓️ **Ingots** | *Chores* tasks, boss first-clears | **Enhancing** gear |
+| ⭐ **Stars** | *Personal* tasks, chapter clears, the daily chest, Squire's Errands | **Summoning** gear |
+| ⛓️ **Ingots** | *Chores* tasks, boss first-clears, the daily chest | **Enhancing** gear |
 | 💎 **Crystals** | *Health* tasks | **Power training** (ATK %) |
 | ❤️ **Hearts** | *Care* tasks | **Vitality training** (HP %, Regen) |
-| 📜 **Scrolls** | *Work* tasks, chapter clears | **Skill summons** and **Techniques** (see [SKILLS_AND_PROMOTIONS.md](SKILLS_AND_PROMOTIONS.md)) |
-
-The chores resource was "Gold" in the first plan. It's now **Ingots** (iron bars) so it isn't confused with
-the gold coins enemies drop.
+| 📜 **Scrolls** | *Work* tasks, chapter clears, Squire's Errands | **Skill summons** and **Techniques** (see [SKILLS_AND_PROMOTIONS.md](SKILLS_AND_PROMOTIONS.md)) |
 
 The idle half (Gold) gives slow, steady growth. The real-life half (tasks) pays for the big jumps.
 
@@ -113,8 +110,8 @@ too small to change the rounded number, the row shows the gain as a percentage i
 Vitality training (Hearts) is +5% HP and Regen per level.
 
 **Final stat formula:**
-`ATK = (10 + growth ATK) × (1 + weapon % + owned ATK % + training % + Technique %) × rank multiplier`.
-HP works the same way.
+`ATK = (10 + growth ATK) × (1 + weapon % + owned ATK % + training % + Technique % + skills' owned % + Might %)
+× rank multiplier`. HP works the same way (armor, Vitality training, Techniques and Fortitude).
 
 ---
 
@@ -143,8 +140,8 @@ HP works the same way.
 `tests/sim_year.gd` simulates a year of play with typical task rewards. The ranks spread over the whole
 year, with Grave Knight in its last quarter and the last ranks beyond it. Details and results are in
 [SKILLS_AND_PROMOTIONS.md](SKILLS_AND_PROMOTIONS.md#5-the-1-year-pace).
-- **Offline earnings:** when you return you get the gold you'd have earned on your current stage while you
-  were away (up to 8 hours, 12 with the Warden and Champion ranks).
+- **Offline earnings:** when you return you get the Gold and EXP you'd have earned on your current stage
+  while you were away (up to 8 hours, 12 with the Warden and Champion ranks).
 
 ---
 
@@ -194,7 +191,7 @@ Streaks count your **best ever** run, so a missed day never takes an outfit away
 | Built in this pass | Later |
 |---|---|
 | Growth stats, summon, merge, enhance, equip, owned effects | Companions / pets |
-| Combat, stages, bosses, offline gold | More outfits (seasonal, milestone) |
+| Combat, stages, bosses, offline Gold and EXP | More outfits (seasonal, milestone) |
 | Hero recolorable by material, a blade glow per weapon grade, 8 outfits earned (not drawn yet) | |
 | Appearance editor, Training upgrades | |
 | Skills, Techniques, Promotions ([details](SKILLS_AND_PROMOTIONS.md)) | |

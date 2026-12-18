@@ -37,9 +37,9 @@ Grim · weathered · lonely · determined · cold neon against rust and ash · a
 |---|---|---|
 | Hero sprite | 64×64 px frame | Facing right, about 38 px tall (chibi), feet on row 59. Animations: idle (4), run (8), attack (5: two wind-up frames, the slash, the follow-through held for two) |
 | Regular enemies | 64×64 | About the hero's height. Walk (4), facing left |
-| Bosses | 128×128 | Plus a special attack |
+| Bosses | 128×128 | Plus a special attack (planned, roadmap item 2; today a boss is a scaled, reddened regular enemy) |
 | Background layers | 360 px tall, tileable horizontally | 3–4 parallax layers: sky, far ruins, near ruins, ground |
-| UI icons | 32×32 | Resources (Hearts, Gold, Scrolls, Crystals, Stars), the EXP orb, task categories |
+| UI icons | 32×32 | Resources (Gold, Stars, Ingots, Scrolls, Hearts, Crystals) and the EXP orb |
 
 - PNG with transparent background, **no anti-aliasing / no blur**, limited palette (≈16–32 colors for code-drawn
   art; up to 63 for a PixelLab character, the most the hero's palette texture holds).
@@ -76,8 +76,9 @@ spec can name a sword: it is painted into the hand of the first frame and the an
 | `ui.py` | The menu kit (below): iron and crimson buttons, riveted frames, banner tabs, bars, lever toggles, the shield slider grip |
 
 ### Biomes
-The knight crosses a new land every few chapters (`scripts/systems/biomes.gd`). On the year-long pace that's
-around day 0, 7, 25, 70, 105, 180, 240 and 330: quick changes early, slower ones later. On arrival the
+The knight crosses a new land every few chapters (`scripts/systems/biomes.gd`). In the year sim the lands
+arrive around days 0, 3–10, 25–35, 50–70, 85–105, 165–200 and 300–350, and the Abyssal Spire after the
+first year: quick changes early, slower ones later (roadmap item 3 adds lands to fill the late gaps). On arrival the
 background cross-fades and a gold banner names it. Each land also has drifting particles (ash, fireflies,
 will-o'-wisps, snow, blowing sand, embers, dust in the light, void sparks) and tints the enemies to match,
 both set in `biomes.gd`. Each chapter of a land is a named area, and each stage a zone in it ("Rotwood
@@ -133,8 +134,8 @@ and its actions (Equip, Level up or Enhance, Merge, Awaken, Fuse). The game behi
 outside the pop-up closes it. The Gear grid has no names at all: one row of four large tiles per grade with
 a line between grades, locked items as dark silhouettes.
 
-**Red dots** mark where something can be done: a ready chest, affordable training, an open promotion trial, a
-gear merge or upgrade, a skill to level, fuse or slot, a Technique to buy, or enough for an x30 summon. They
+**Red dots** mark where something can be done: a ready chest, affordable training, unspent level points or an
+errand to claim, an open promotion trial, a gear merge or upgrade, a skill to level, fuse or slot, a Technique to buy, or enough for an x30 summon. They
 sit on the bottom tabs, the sub-tabs and the tiles themselves, and come from `Alerts` (`scripts/systems/alerts.gd`).
 
 **Upgrade buttons repeat when held** (Growth rows, Techniques, Enhance, skill Level up), speeding up the longer

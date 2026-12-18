@@ -1,12 +1,10 @@
 # Skills, Techniques, Promotions & Hero Level (and the 1-year pace)
 
-Four power sources on top of gear and growth stats. Skills and Techniques are paid with **Scrolls**
-(from *Work* tasks). Promotions are earned in battle. The hero level grows from EXP, which kills and every
-logged task give. All numbers live in `scripts/systems/skill_db.gd`, `techniques.gd`, `promotion.gd`,
-`hero_level.gd`, `squire_errands.gd` and `balance.gd`.
-
-Skills come **two ways** (summons plus a Scroll-bought passive tree), **auto-cast** in battle, and sit
-alongside **promotions**, all paced for a **~1 year** slow burn.
+Four power sources on top of gear and growth stats, all paced for a **~1 year** slow burn. Skills (summoned,
+auto-cast in battle) and Techniques (a passive tree) are paid with **Scrolls** from *Work* tasks. Promotions
+are earned in battle. The hero level grows from EXP, which kills and every logged task give. All numbers
+live in `scripts/systems/skill_db.gd`, `techniques.gd`, `promotion.gd`, `hero_level.gd`,
+`squire_errands.gd` and `balance.gd`.
 
 ---
 
@@ -167,8 +165,9 @@ The weapon reaches a new gear grade along the way too (days in
 [GEAR_AND_CUSTOMIZATION.md](GEAR_AND_CUSTOMIZATION.md#grades-and-tiers)).
 
 Abyssal Knight, Voidbound and Legend are past the first year on purpose: a long tail for dedicated players.
-The sim still shows dry spells with nothing new for 8 weeks or more on some seeds (between Champion and
-Warlord, or Ashen Knight and Grave Knight); roadmap item 8's breather is meant to fix them.
+The sim still shows dry spells with no new rank for 8 weeks or more on most seeds: Lord Commander to Ashen
+Knight (up to 13 weeks) and Ashen Knight to Grave Knight (11 to 22 weeks, with only the Eclipsed weapon and
+the Hollow Cathedral in between), and on one seed Champion to Warlord. Roadmap item 8's breather is meant to fix them.
 
 Run it yourself (takes ~30 s):
 ```
