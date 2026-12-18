@@ -157,8 +157,8 @@ func _task_row(id: String) -> Control:
 	check_box.expand_icon = false
 	var box_border: Color = UITheme.GOOD if done else UITheme.DIM
 	var box_bg := Color("0b0c10")
-	for state in ["normal", "hover", "pressed"]:
-		check_box.add_theme_stylebox_override(state, UITheme.box(box_bg.lightened(0.08) if state == "pressed" else box_bg, box_border, 2, 6, 0))
+	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+		check_box.add_theme_stylebox_override(state, UITheme.box(box_bg.lightened(0.08) if state.ends_with("pressed") else box_bg, box_border, 2, 6, 0))
 	check_box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	check_box.pressed.connect(func(): Game.log_task(id, _today, tap_result(done, true)))
 	h.add_child(check_box)

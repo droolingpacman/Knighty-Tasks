@@ -17,7 +17,8 @@ const DEADZONE := 18 ## Pixels a finger may wobble on a tap before it counts as 
 
 ## Watches the tree so lists built later (pages, dialogs, rows) are covered too.
 static func install(tree: SceneTree) -> void:
-	tree.node_added.connect(_on_node_added)
+	if not tree.node_added.is_connected(_on_node_added): # the main scene can be reloaded (reset cheat)
+		tree.node_added.connect(_on_node_added)
 	for scroll in tree.root.find_children("*", "ScrollContainer", true, false):
 		prepare(scroll)
 

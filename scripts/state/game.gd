@@ -246,6 +246,7 @@ func reset_to_fresh_install() -> void:
 	Cheats.delete_files([SAVE_PATH, JOURNAL_PATH])
 	var fresh := Cheats.fresh_install(state, DayKey.today())
 	state = fresh["state"]
+	Sound.apply_volumes() # the volumes go back to their defaults with the settings
 	journal = fresh["journal"]
 	combat = Combat.new(Stats.compute(state))
 	_pending_offline = {} # no "Welcome back" gold from the old save
