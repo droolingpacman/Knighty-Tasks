@@ -12,7 +12,11 @@ You check the pacing of Knightly Tasks, which should last about a year with some
    - The weapon grade at days 30, 90, 180, 270 and 365.
    - The chapter at days 7, 30, 90, 180 and 365, and the day each land in scripts/systems/biomes.gd
      (`from` chapters) is first reached.
+   - The `live:` lines under each report day (real fights at the player's stage): the range across seeds
+     of blows taken per kill, the lowest HP and the falls, and days where live kills a minute trail the
+     estimate by more than a quarter.
 3. Flag problems: a rank or grade reached much earlier or later than docs/SKILLS_AND_PROMOTIONS.md says,
-   gaps over ~6 weeks with nothing new, or the final ranks landing inside the first few months.
+   gaps over ~6 weeks with nothing new, the final ranks landing inside the first few months, or the
+   knight falling to regular enemies more than about once per live run.
 
 Keep the report to a compact table plus a few bullets. Don't edit files.

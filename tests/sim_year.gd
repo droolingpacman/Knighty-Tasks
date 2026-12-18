@@ -9,10 +9,15 @@ extends SceneTree
 ##   and opens the daily chest
 ## - spends everything sensibly; boss fights and promotion trials run on the
 ##   real combat engine, normal kills use the DPS estimate (for speed)
+##
+## Each report day also runs LIVE_SECONDS of ordinary fighting on the real engine,
+## on a copy of the player at their stage (it changes nothing in the year): how
+## the live kill rate compares with the estimate, and how hard regular enemies hit.
 
 const ACTIVE_MINUTES := 90
 const FIRST_DAY_MINUTES := 180
 const OFFLINE_GAPS_HOURS := [8.0, 14.5]
+const LIVE_SECONDS := 120.0
 const REPORT_DAYS := [1, 2, 3, 5, 7, 10, 14, 21, 30, 45, 60, 90, 120, 150, 180, 240, 300, 365]
 
 var s := PlayerState.new_game()
@@ -55,6 +60,7 @@ func _initialize() -> void:
 		level_day[day] = s.hero_level
 		if day in REPORT_DAYS:
 			_report(day)
+			_live_fights(day)
 	print("ranks reached on day: ", promoted_day)
 	print("weapon grades on day: ", grade_day)
 	print("failures: ", fails)
@@ -241,6 +247,34 @@ func _cheapest_technique() -> String:
 				best_cost = c
 				best = id
 	return best
+
+
+## Ordinary fighting on the real engine: kills a minute (and the estimate's), blows
+## the knight takes per kill, his lowest HP and how often he falls.
+func _live_fights(day: int) -> void:
+	var copy := PlayerState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	copy.settings["auto_boss"] = false
+	copy.kills = 0
+	var st := Stats.compute(copy)
+	var c := Combat.new(st)
+	var fight_rng := RandomNumberGenerator.new()
+	fight_rng.seed = day # its own stream, so the year itself is unchanged
+	var kills := 0
+	var blows := 0
+	var deaths := 0
+	var low := 1.0
+	var dt := 1.0 / 60.0
+	for i in int(LIVE_SECONDS / dt):
+		for e in c.step(dt, copy, fight_rng):
+			match e["type"]:
+				"kill": kills += 1
+				"hero_hit": blows += 1
+				"hero_died": deaths += 1
+		if c.dead_timer <= 0.0:
+			low = minf(low, c.hero_hp / st["hp"])
+	var est := 60.0 / Combat.seconds_per_kill(st, copy.stage)
+	print("        live: %.1f kills/min (estimate %.1f) | %.2f blows taken per kill | lowest HP %d%% | fell %d times" % [
+		kills * 60.0 / LIVE_SECONDS, est, float(blows) / maxi(kills, 1), roundi(low * 100.0), deaths])
 
 
 func _report(day: int) -> void:
