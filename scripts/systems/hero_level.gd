@@ -67,7 +67,7 @@ static func pct(state: PlayerState, id: String) -> float:
 	return Balance.ATTRIBUTE_PCT[id] * state.attributes.get(id, 0)
 
 
-## "+2% ATK" per point.
+## "+1% ATK" per point.
 static func per_point_text(id: String) -> String:
 	var v: float = Balance.ATTRIBUTE_PCT[id]
 	return "+%s%% %s" % ["%d" % v if v == floorf(v) else str(v), ATTRIBUTES[id][2]]

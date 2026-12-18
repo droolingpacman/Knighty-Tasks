@@ -175,7 +175,7 @@ const KILLS_PER_LEVEL_SQ := 5.0
 const TASK_EXP_KILLS := [2500.0, 7500.0, 20000.0]
 const CHEST_EXP_KILLS := 5000.0 ## The daily goal chest's EXP, in the same units.
 ## What one level point adds, in % (Might: ATK, Fortitude: HP, Fortune: Gold and EXP).
-const ATTRIBUTE_PCT := {"might": 2.0, "fortitude": 2.0, "fortune": 1.0}
+const ATTRIBUTE_PCT := {"might": 1.0, "fortitude": 1.0, "fortune": 1.0}
 
 
 static func kill_exp(stage: int) -> float:

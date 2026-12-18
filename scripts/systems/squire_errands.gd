@@ -1,8 +1,9 @@
 class_name SquireErrands
 extends RefCounted
 ## Squire's Errands: a one-time chain of small goals that walks a new knight through each
-## system as it opens, from the first ATK upgrade to becoming a Banneret. Each step pays
-## Stars and Scrolls (and a little EXP) when claimed; then the next one shows.
+## system as it opens, from the first ATK upgrade to becoming a Banneret. Each step pays a
+## Star and a Scroll (trials more) and a little EXP when claimed; then the next one shows.
+## Kept small on purpose: bigger rewards made the first ranks come days early in the year sim.
 ##
 ## Every goal is read from the save and the journal rather than counted from events, so a
 ## step can't be missed and an older save finds the ones it has already done.
@@ -13,41 +14,42 @@ extends RefCounted
 ## highest enhance level on any owned gear, so merging up doesn't undo it), techniques (points bought), tasks (paid task logs in
 ## the journal, all time: old days filled in later don't count), chests (daily chests opened).
 const STEPS := [
-	["growth", "atk", 5, 3, 0],
-	["growth", "hp", 5, 3, 0],
-	["tasks", "", 1, 3, 2],
-	["stage", "", 4, 5, 0],
-	["gear_pulls", "", 10, 3, 0],
-	["level", "", 5, 0, 2],
-	["points", "", 1, 3, 0],
-	["stage", "", 10, 3, 3],
-	["rank", "", 1, 5, 5],
-	["skill_pulls", "", 5, 0, 3],
-	["skills", "", 2, 3, 0],
-	["tasks", "", 5, 3, 0],
-	["chests", "", 1, 3, 0],
-	["train", "power", 1, 3, 0],
-	["enhance", "", 3, 3, 0],
-	["level", "", 15, 3, 0],
-	["rank", "", 2, 5, 5],
-	["techniques", "", 1, 0, 3],
-	["growth", "crit_rate", 10, 3, 0],
-	["gear_pulls", "", 50, 3, 0],
-	["train", "vitality", 3, 3, 0],
-	["stage", "", 29, 3, 3],
-	["tasks", "", 20, 5, 0],
-	["rank", "", 3, 5, 5],
-	["skills", "", 3, 0, 5],
-	["level", "", 40, 3, 0],
-	["enhance", "", 5, 5, 0],
-	["rank", "", 4, 8, 5],
-	["techniques", "", 10, 0, 5],
-	["skill_pulls", "", 30, 0, 5],
-	["tasks", "", 50, 5, 0],
-	["rank", "", 5, 8, 5],
-	["level", "", 70, 5, 0],
-	["rank", "", 6, 12, 10],
+	["growth", "atk", 5, 1, 1],
+	["growth", "hp", 5, 1, 1],
+	["tasks", "", 1, 1, 1],
+	["stage", "", 4, 1, 1],
+	["gear_pulls", "", 10, 1, 1],
+	["level", "", 5, 1, 1],
+	["points", "", 1, 1, 1],
+	["stage", "", 10, 1, 1],
+	["rank", "", 1, 3, 2],
+	["skill_pulls", "", 5, 1, 1],
+	["skills", "", 2, 1, 1],
+	["tasks", "", 5, 1, 1],
+	["chests", "", 1, 1, 1],
+	["train", "power", 1, 1, 1],
+	["enhance", "", 3, 1, 1],
+	["level", "", 15, 1, 1],
+	["rank", "", 2, 3, 2],
+	["techniques", "", 1, 1, 1],
+	["growth", "crit_rate", 10, 1, 1],
+	["gear_pulls", "", 50, 1, 1],
+	["train", "vitality", 3, 1, 1],
+	["stage", "", 29, 1, 1],
+	["tasks", "", 20, 1, 1],
+	["rank", "", 3, 3, 2],
+	["skills", "", 3, 1, 1],
+	["level", "", 40, 1, 1],
+	["enhance", "", 5, 1, 1],
+	["rank", "", 4, 3, 2],
+	["techniques", "", 10, 1, 1],
+	["skill_pulls", "", 30, 1, 1],
+	["tasks", "", 50, 1, 1],
+	["rank", "", 5, 3, 2],
+	["level", "", 70, 1, 1],
+	["rank", "", 6, 6, 4],
 ]
+
 const EXP_KILLS := 500.0 ## Each claim's EXP, in kills' worth at the deepest stage reached.
 
 
