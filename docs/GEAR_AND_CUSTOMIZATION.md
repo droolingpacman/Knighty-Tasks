@@ -10,7 +10,7 @@ All numbers live in `scripts/systems/balance.gd` so they're easy to tune.
 
 | Currency | Source | Spent on |
 |---|---|---|
-| 🪙 **Gold** | Killing enemies (also earned offline) | **Growth stats** (ATK, HP, Regen, Crit, Crit DMG, Attack Speed) |
+| 🪙 **Gold** | Killing enemies (also earned offline), the daily chest | **Growth stats** (ATK, HP, Regen, Crit, Crit DMG, Attack Speed) |
 | ⭐ **Stars** | *Personal* tasks, chapter clears, the daily chest, Squire's Errands | **Summoning** gear |
 | ⛓️ **Ingots** | *Chores* tasks, boss first-clears, the daily chest | **Enhancing** gear |
 | 💎 **Crystals** | *Health* tasks | **Power training** (ATK %) |
@@ -124,7 +124,7 @@ Vitality training (Hearts) is +5% HP and Regen per level.
 - Each stage: defeat **10 enemies**, then tap **Challenge** on the stage bar. The boss has a **30-second
   timer**, counting down on the same button. Until you tap, the knight keeps farming the stage. With *Challenge bosses automatically* (Settings, off by
   default) the boss comes by itself, and after a loss it comes again after another 10 kills.
-- Win: advance to the next stage, plus first-clear rewards (Stars, Ingots) the first time.
+- Win: advance to the next stage, plus first-clear rewards the first time (below).
 - Lose (timer runs out or the knight falls): stay on the stage and keep farming, and challenge again
   whenever you like.
 - **Region map** (tap the stage bar): a banner for each land, cut from its background, with locked lands

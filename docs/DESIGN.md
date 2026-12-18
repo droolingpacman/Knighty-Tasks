@@ -25,7 +25,7 @@ characters, art, sound and world.
 | Feature | Description |
 |---|---|
 | **Today list** | Each day opens to a checklist of suggested tasks. One tap anywhere on a row checks it off; only the check box unchecks it. |
-| **Task library** | Every task you've ever entered, with its category, value tier and stats. |
+| **Task library** | Every task you've entered (Today › Show all tasks), with its category and tier; edit, pin, hide or archive it from its row. |
 | **Journal / calendar** | In the top bar's menu. Month view, where each day shows a colored dot by how much you did. Tap a day to see its log. You can also add tasks you forgot to a past day. |
 | **Smart suggestions** | The app learns what you usually do and puts those tasks on the Today list (see §4). |
 | **Streaks** | "Fed the dogs 30 days in a row" earns bonus rewards and a little flame icon. |
@@ -34,7 +34,7 @@ characters, art, sound and world.
 | Feature | Description |
 |---|---|
 | **Auto-combat** | The knight runs right and fights on their own. Enemies walk in from the edge in packs of 2–3, one enemy every 2.5 s on average; one the knight can kill in a single blow is cut down without breaking stride (as long as the next swing is ready), and only tougher ones make the knight stop. Bosses and the Trial rival stride in slowly, and the knight charges to meet them, stopping only once they're in reach. Each swing winds up for about 0.1 s and the damage lands on the slash frame (`Combat`). Damage numbers show only for blows that don't kill; a kill bursts the enemy into red bits, and its coin flies to a "+gold" tally at the top left. |
-| **Hero level** | Kills, offline time, logged tasks and the daily chest give EXP; each level gives a point for Might, Fortitude or Fortune (Hero › Level). Kills drop a violet EXP orb beside their coin, which flies to a "+EXP" line under "+gold". The level shows on the hero's portrait in the top bar, with a thin EXP bar beside it. See [Skills & promotions](SKILLS_AND_PROMOTIONS.md#4-hero-level-and-squires-errands). |
+| **Hero level** | Kills, offline time, logged tasks and the daily chest give EXP; each level gives a point for Might, Fortitude or Fortune (Hero › Level). Kills drop a violet EXP orb beside their coin, which flies to a "+EXP" line under "+gold". The level shows on the hero's portrait in the top bar (§5). See [Skills & promotions](SKILLS_AND_PROMOTIONS.md#4-hero-level-and-squires-errands). |
 | **Squire's Errands** | A one-time chain of 34 small goals that introduces each system as it opens and ends at Banneret, paying Stars and Scrolls. The current one shows at the right of the battle and glows when it can be claimed. |
 | **Stages & bosses** | Stage 1-1 … 1-10 (boss) → 2-1 … You can't pass a boss until you're strong enough. |
 | **Gold upgrades** | Gold from kills buys the growth stats: ATK, HP, HP Regen, Crit Rate, Crit DMG and Attack Speed ([Gear & customization](GEAR_AND_CUSTOMIZATION.md#3-growth-stats-gold)). |
@@ -71,8 +71,8 @@ keep their weight all year and give about 63% of a typical day's EXP.
 - **Streak bonus:** +2% per consecutive day, capped at +50%.
 - **Daily goal chest** at 5 tasks: 8 Stars, 15 Ingots, 20 minutes' worth of Gold and 5,000 kills' worth of
   EXP.
-- The journal is saved in its own file. Settings' game reset never touches your history (the developer
-  cheat *Reset to a fresh install* does delete it). **Copy backup** (in the Journal) puts the whole journal
+- The journal is saved in its own file, apart from the game save (the developer cheat *Reset to a fresh
+  install* deletes both). **Copy backup** (in the Journal) puts the whole journal
   on the clipboard as text; **Restore from clipboard** brings it back.
 - The game still progresses slowly without tasks (it's an idle game), but tasks are the fast lane.
 
@@ -86,7 +86,8 @@ No AI or cloud needed; simple statistics work well and run entirely on the phone
 2. Compute **how often it's done on this weekday** (e.g. "Go to work": 95% of Mondays, 0% of Sundays).
 3. Also compute **overall daily frequency** (e.g. "Feed dogs": 100% of days).
 4. Score = weighted mix of the two, with more weight on recent weeks.
-5. Tasks above a threshold go on the Today list, sorted by score; a "More suggestions" section shows the next tier.
+5. Tasks above a threshold go on the Today list, most likely first, along with pinned tasks and those added in
+   the last week; **Show all tasks** lists the rest.
 6. You can **pin** tasks (always show) or **hide** them (never suggest).
 
 Time-of-day sorting is planned (roadmap item 12).

@@ -10,7 +10,7 @@ Skills feel like they do nothing. The code casts them (`Combat._cast_skills`), b
 a result:
 - **When they fire.** A skill only casts once an enemy is in reach, and the knight kills regular enemies in
   one blow while running through them (`Combat._runs_through`). So on most stages a skill lands on an enemy
-  his normal swing would have killed anyway.
+  the normal swing would have killed anyway.
 - **Heal and buffs.** Second Wind waits for HP under 60% (`HEAL_BELOW`), which regular enemies rarely cause
   (see **Bugs**), so it almost never casts. The buffs (Battle Cry, Frenzy, Bloodrite, Abyssal Pact) change
   nothing you can see when every enemy already dies in one blow.
@@ -175,9 +175,9 @@ The last "depth" feature: a pet or squire that fights beside the knight and grow
 - **Done when** the design is in a doc, the companion shows in battle, and the year sim still paces to ~1 year.
 
 ### Progression path
-Items 3–9 (item 5, the hero level, is done) are the first batch of a progression pass modelled on the genre: a hero level track beside stage
-and rank, a new system opening at most ranks, multipliers over small increments, and dailies that add up
-(here, real tasks are the dailies). The later systems of the pass are under **Later**. Every item keeps the
+Items 6–11 are the first batch of a progression pass modelled on the genre (the hero level, done, came
+first): a level track beside stage and rank, a new system opening at most ranks, multipliers over small
+increments, and dailies that add up (here, real tasks are the dailies). The later systems of the pass are under **Later**. Every item keeps the
 ranks on the days in the year sim: new multipliers mean re-tuning the enemy curve, not a faster year.
 
 ### 6. Adventure (daily dungeons)
@@ -288,14 +288,9 @@ A short end-of-day reflection, once per day, from 5 PM until midnight. The 8 PM 
 (Unsorted. Add freely; they get sorted into the list above from time to time.)
 - Fortune's Gold % adds to the amulet's, which runs into the thousands late in the year, so for Gold it fades
   to almost nothing; its EXP half keeps its value. Maybe a separate Gold multiplier, if players notice.
-- Knight-Errant comes about 4 days sooner than before the hero level (days 12–16 against 15–21 over 6
-  seeds); Knight, Banneret and Templar are back on their days after trimming the errand rewards and the
-  points to +1%. A steeper early enemy curve doesn't help, because each promotion's multiplier grows with
-  it. Level points are now a small power source late in the year (about +250% next to gear in the
-  thousands); if they feel pointless, a later system could raise them once the early ranks are safe.
-- A save written by an older build loses fields it doesn't know (this happens when a broken update pack
-  rolls back to the APK's build). For the hero level that means back to Lv 1 and errand 1, and finished
-  errands pay again. `PlayerState.from_dict` could keep unknown keys and write them back out.
+- Level points are a small power source late in the year (about +250% next to gear in the thousands); a
+  later system could raise them once the early ranks are safe. A steeper early enemy curve won't make room
+  for that, because each promotion's multiplier grows with it.
 - `docs/audio/sfx-demo.ogg` has no generator and lacks the newer effects (level up and others); a small
   script in `tools/audio/` could rebuild it from every effect.
 - A red dot on the top bar's menu and its Journal entry when a task from the journal hasn't been logged in a while.
@@ -315,6 +310,10 @@ A short end-of-day reflection, once per day, from 5 PM until midnight. The 8 PM 
   the next change that needs one anyway.
 
 ## Bugs
+- **A rollback loses newer save fields.** A save written by an older build drops fields it doesn't know,
+  which happens when a broken update pack rolls back to the APK's build. For the hero level that means
+  back to Lv 1 and errand 1, and finished errands pay again. `PlayerState.from_dict` could keep unknown keys
+  and write them back out.
 - **The top bar's menu flickers when tapped while open.** A tap anywhere else closes it, but tapping the
   menu button again closes it and opens it straight away, so it flickers instead of closing. The popup
   closes on the press outside it, then the button's `pressed` reopens it (`TopBar._open_menu`). Fix: skip
@@ -323,7 +322,7 @@ A short end-of-day reflection, once per day, from 5 PM until midnight. The 8 PM 
   - Damage works: an enemy in melee range hits every 1.3 s (bosses on their own interval,
     `Combat._enemy_attacks`), and the knight flashes red with a "-N" number.
   - But the first blow only comes a full interval after reaching melee, and the knight runs straight
-    through enemies he kills in one blow (`Combat._runs_through`), so on most stages regular enemies die
+    through enemies killed in one blow (`Combat._runs_through`), so on most stages regular enemies die
     before they ever swing. Only tough enemies, bosses and the Trial rival land hits.
   - Ghoul and wraith sheets have only a 4-frame walk (`tools/art/characters.json`). The battle view plays an
     attack animation on a hit only for the Trial rival (`BattleView`, `hero_hit`); enemies keep walking in
@@ -350,7 +349,7 @@ A short end-of-day reflection, once per day, from 5 PM until midnight. The 8 PM 
   a "Reset to a fresh install" cheat (keeps the update channel, developer mode and the update pack).
 - Battle flow: enemies walk in from the edge in packs of 2–3 (one every 2.5 s on average). The knight runs
   straight through those one blow kills and stops only for tougher ones; bosses and the Trial rival stride in
-  while he charges to meet them, instead of standing still through their walk-in. Each swing winds up and
+  while the knight charges to meet them, instead of standing still through their walk-in. Each swing winds up and
   its damage lands on the slash frame, and a started swing always plays out (this fixed the cut-short
   attack). Kills burst into red bits and drop a coin that flies to a "+gold" tally; damage numbers only show
   for blows that don't kill. Enemy gold went up to keep gold per hour, so the year sim keeps its pace.
@@ -365,7 +364,8 @@ A short end-of-day reflection, once per day, from 5 PM until midnight. The 8 PM 
   confirms the build, and a rolled-back build can be downloaded again ("Try it again").
 - Readability pass: a bold cut of the body font, 22 px minimum text, brighter secondary text, taller
   buttons and task rows, a full-width bottom tab bar with pixel icons (Today, Hero, Gear, Skills, Summon),
-  and the Journal and Settings as icon buttons in the top bar. Pages scroll when they don't fit.
+  and the Journal and Settings as icon buttons in the top bar (since moved into its menu). Pages scroll when
+  they don't fit.
 - Hero growth rows with stat icons and a before → after preview of the real stat, and the stats as a
   two-column list.
 - Gear and skill collection tiles (level corner, copy bar, names), red-dot alerts on tabs, sub-tabs and tiles,

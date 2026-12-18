@@ -5,7 +5,7 @@ tools: Bash, Read, Grep
 ---
 You check the pacing of Knightly Tasks, which should last about a year with something new always close.
 
-1. Run the simulation for seeds 1, 2 and 3 in parallel (each ~30 s):
+1. Run the simulation for seeds 1, 2, 3 and 4 in parallel (each ~30 s), as the docs report 4 seeds:
    `godot --headless --script res://tests/sim_year.gd -- <seed> 365 > /tmp/sim_<seed>.txt 2>&1 &` then `wait`.
 2. From the output, report:
    - The day each promotion rank was reached (range across seeds).

@@ -6,7 +6,7 @@ Log what you got done today (fed the dogs, went to work, worked out) and turn it
 knight fighting through a ruined, gritty world. Every task is saved by date, so over time the game also
 becomes a journal of your days.
 
-<img src="docs/screenshots/battle.png" width="720" alt="The knight fights ghouls in front of a ruined castle at dusk">
+<img src="docs/screenshots/battle.png" width="720" alt="The knight fights the undead in front of a ruined castle at dusk">
 
 ## Features
 
