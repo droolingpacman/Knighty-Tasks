@@ -83,22 +83,6 @@ func find_by_name(name: String) -> String:
 	return ""
 
 
-## Tasks whose name contains `text` (for quick-add autocomplete), best matches first.
-func search(text: String) -> Array:
-	var q := text.strip_edges().to_lower()
-	if q == "":
-		return []
-	var starts := []
-	var contains := []
-	for id in active_ids():
-		var n: String = tasks[id]["name"].to_lower()
-		if n.begins_with(q):
-			starts.append(id)
-		elif n.contains(q):
-			contains.append(id)
-	return starts + contains
-
-
 ## Keywords used to guess a new task's category from its name (first match wins).
 const CATEGORY_HINTS := {
 	"care": ["dog", "cat", "pet", "kid", "baby", "mom", "dad", "family", "friend", "call", "visit", "feed", "fed", "walk the", "walked the"],

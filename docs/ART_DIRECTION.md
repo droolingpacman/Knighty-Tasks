@@ -115,7 +115,7 @@ so pieces stretch to any size without blurring.
 | Piece | Look | Used for |
 |---|---|---|
 | `button` | Dark iron plate, steel rivets in the corners, a light top edge | Every ordinary button |
-| `accent` | Crimson plate with gold rivets and trim | The one main action on a screen: Open chest, Log it, Challenge (the boss), Begin Trial, Equip Best, the x30 summon, dialog OK |
+| `accent` | Crimson plate with gold rivets and trim | The one main action on a screen: Open chest, + New task, Challenge (the boss), Begin Trial, Equip Best, the x30 summon, dialog OK |
 | `panel` | Slate frame with an iron border and gold-riveted corner brackets | Dialogs and framed cards |
 | `inset` | A sunken slot | Text boxes and toggle rows |
 | `tab`, `tab_selected` | Iron banner tabs; the picked one turns crimson with a gold edge | The bottom tab bar: five full-width tabs, a menu icon over the label |

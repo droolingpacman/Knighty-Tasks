@@ -12,8 +12,6 @@ func test_add_and_find_ignores_case_and_spaces() -> void:
 	var id := j.add_task("  Fed the dogs ", "care", 0, TODAY)
 	assert_eq(j.find_by_name("fed THE dogs"), id)
 	assert_eq(j.find_by_name("walked the dogs"), "")
-	assert_eq(j.search("fed"), [id])
-	assert_eq(j.search("dogs"), [id])
 
 
 func test_reward_by_category_and_tier() -> void:
