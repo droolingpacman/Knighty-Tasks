@@ -92,8 +92,8 @@ func _ready() -> void:
 	_trial_label.position = Vector2(20, BUTTON_Y + 6)
 	add_child(_trial_label)
 
-	_trial_button = UITheme.accent(UITheme.button("Promotion Trial", 24))
-	_trial_button.icon = UITheme.nav_icon("trial")
+	_trial_button = UITheme.slim_accent("Promotion Trial", "trial")
+	_trial_button.custom_minimum_size = Vector2(0, UITheme.SLIM_HEIGHT)
 	_trial_button.visible = false
 	_trial_button.pressed.connect(func():
 		Game.combat.request_trial()
