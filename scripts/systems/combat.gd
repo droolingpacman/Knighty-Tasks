@@ -29,6 +29,7 @@ const SWING_WINDUP := 0.1 ## Seconds from the start of a swing to its hit.
 const WINDUP_SHARE := 0.3 ## Fast attacks shorten the wind-up to this share of the time between swings.
 const MAX_ALIVE := 3
 const ENEMY_ATTACK_INTERVAL := 1.3
+const ENEMY_FIRST_STRIKE := 0.5 ## Seconds from reaching the knight to an ordinary enemy's first blow.
 const BOSS_ATTACK_INTERVAL := 1.0
 const RESPAWN_TIME := 2.0
 const KINDS := ["ghoul", "wraith"]
@@ -218,7 +219,7 @@ func _make_enemy(kind: String, hp: float, atk: float, gold: float, boss: bool) -
 	var e := {
 		"id": _next_id, "kind": kind, "x": SPAWN_X, "hp": hp, "max_hp": hp,
 		"atk": atk, "gold": gold, "boss": boss, "trial": false,
-		"attack_cd": BOSS_ATTACK_INTERVAL if boss else ENEMY_ATTACK_INTERVAL,
+		"attack_cd": BOSS_ATTACK_INTERVAL if boss else ENEMY_FIRST_STRIKE,
 	}
 	_next_id += 1
 	return e

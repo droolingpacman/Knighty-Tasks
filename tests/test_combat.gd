@@ -230,6 +230,21 @@ func test_hero_runs_through_one_hit_enemies() -> void:
 	assert_eq(_times(tl, "hero_hit").size(), 0, "(they die before they can strike)")
 
 
+func test_a_tough_enemy_strikes_before_the_second_blow() -> void:
+	var s := PlayerState.new() # a fresh hero needs two hits on stage 1-1
+	var c := Combat.new(Stats.compute(s))
+	var reached := [-1.0]
+	var t := [0.0]
+	var tl := _timeline(c, s, 6, func(cb: Combat):
+		t[0] += 1.0 / 60.0 # in step with the timeline's clock
+		if reached[0] < 0.0 and not cb.running:
+			reached[0] = t[0])
+	var hits := _times(tl, "hero_hit")
+	assert_true(hits.size() > 0, "(it gets a blow in)")
+	assert_near(hits[0] - reached[0], Combat.ENEMY_FIRST_STRIKE, 2.0 / 60.0, "(first blow soon after reaching him)")
+	assert_true(hits[0] < _times(tl, "kill")[0], "(before he finishes it off)")
+
+
 func test_hero_stops_for_tougher_enemies() -> void:
 	var s := PlayerState.new() # a fresh hero needs two hits on stage 1-1
 	var c := Combat.new(Stats.compute(s))
