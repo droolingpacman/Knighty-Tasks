@@ -12,7 +12,7 @@ a result:
   one blow while running through them (`Combat._runs_through`). So on most stages a skill lands on an enemy
   the normal swing would have killed anyway.
 - **Heal and buffs.** Second Wind waits for HP under 60% (`HEAL_BELOW`), which regular enemies rarely cause
-  (see **Bugs**), so it almost never casts. The buffs (Battle Cry, Frenzy, Bloodrite, Abyssal Pact) change
+  (most die before their first blow, 1.3 s after reaching the knight), so it almost never casts. The buffs (Battle Cry, Frenzy, Bloodrite, Abyssal Pact) change
   nothing you can see when every enemy already dies in one blow.
 - **Looks.** 12 skills share 3 effects (`slash`, `burst`, `aura` from `tools/art/fx.py`). Attack skills reuse
   the knight's normal swing, and a cast is only marked by its name floating up.
@@ -134,7 +134,7 @@ characters wait for a paid plan.
 - The weapon icons still use `hero.py`'s nine blade shapes, while the hero holds one sword shape whose glow
   follows the grade. A sword per grade would need a start frame and animations per grade.
 - Hit and death animations aren't drawn (the hero flashes instead), and the enemies have no attack
-  animation (see **Bugs**).
+  animation: a blow is a lunge drawn in code (`BattleView._enemy_lunge`) until each enemy gets one.
 - **Done when** hair styles and outfits show again, or are replaced, and `hero.py` is gone.
 
 ### 2. Enemies and bosses per land
@@ -311,32 +311,21 @@ A short end-of-day reflection, once per day, from 5 PM until midnight. The 8 PM 
 - Update rollback on the second failed start instead of the first, so one start killed by the phone can't
   roll a good build back. Lives in `boot.gd`, so it needs a new APK (raise `base`); worth doing alongside
   the next change that needs one anyway.
+- Regular enemies the knight kills in one blow never strike (he runs through them), and tougher ones first
+  strike 1.3 s after reaching him. A quicker first strike would make them feel more dangerous. The year sim
+  can't show its effect (it estimates regular kills), so it needs a sim of live fights or a playtest.
+- Only builds that keep unknown save keys protect a save from a rollback: one to an APK built before that
+  still drops newer fields. Raising `base` makes every phone install an APK that has it; pair it with the
+  update-rollback idea above.
 
 ## Bugs
-- **A rollback loses newer save fields.** A save written by an older build drops fields it doesn't know,
-  which happens when a broken update pack rolls back to the APK's build. For the hero level that means
-  back to Lv 1 and errand 1, and finished errands pay again. `PlayerState.from_dict` could keep unknown keys
-  and write them back out.
-- **The top bar's menu flickers when tapped while open.** A tap anywhere else closes it, but tapping the
-  menu button again closes it and opens it straight away, so it flickers instead of closing. The popup
-  closes on the press outside it, then the button's `pressed` reopens it (`TopBar._open_menu`). Fix: skip
-  the reopen when the menu closed a moment ago (note the time in `popup_hide`), and add a test.
-- **Enemies seem not to attack.** Partly by design, partly missing animation:
-  - Damage works: an enemy in melee range hits every 1.3 s (bosses on their own interval,
-    `Combat._enemy_attacks`), and the knight flashes red with a "-N" number.
-  - But the first blow only comes a full interval after reaching melee, and the knight runs straight
-    through enemies killed in one blow (`Combat._runs_through`), so on most stages regular enemies die
-    before they ever swing. Only tough enemies, bosses and the Trial rival land hits.
-  - Ghoul and wraith sheets have only a 4-frame walk (`tools/art/characters.json`). The battle view plays an
-    attack animation on a hit only for the Trial rival (`BattleView`, `hero_hit`); enemies keep walking in
-    place while they hit.
-  - Fix in code now: stand still between blows, and lunge or bump toward the knight on each hit. With art
-    (paid PixelLab plan, alongside item 2): an attack animation for each enemy. Maybe give regular enemies
-    a quicker first strike so they feel dangerous; check that with `/sim-year`.
-  - **Done when** each enemy visibly attacks when it deals damage, checked in a screenshot or short capture,
-    and the year sim still paces.
+(None open.)
 
 ## Recently done
+- Three bugs: a build keeps the save keys and ids it doesn't know and writes them back, so an update rolling
+  back to an older build no longer resets the hero level or pays errands twice (`PlayerState.unknown`, also
+  the journal); tapping the top bar's menu button while the menu is open closes it instead of flickering;
+  enemies stand still between blows and lunge at the knight on each one, who rocks back.
 - Session tooling: `/capture` records play as a GIF with a sheet of its frames (`tools/dev/screenshots.sh
   capture`, `tools/dev/gif.py`); `/save-change` is a checklist for changes to the saves; ten skills from other
   projects are kept in `.claude/skills/` (game feel, phone UI layout, saves, GDScript, debugging, TDD,

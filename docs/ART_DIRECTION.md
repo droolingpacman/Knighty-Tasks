@@ -36,7 +36,7 @@ Grim · weathered · lonely · determined · cold neon against rust and ash · a
 | Asset | Size | Notes |
 |---|---|---|
 | Hero sprite | 64×64 px frame | Facing right, about 38 px tall (chibi), feet on row 59. Animations: idle (4), run (8), attack (5: two wind-up frames, the slash, the follow-through held for two) |
-| Regular enemies | 64×64 | About the hero's height. Walk (4), facing left |
+| Regular enemies | 64×64 | About the hero's height. Walk (4), facing left; a ghoul's first frame doubles as its standing pose (wraiths keep floating), and a blow is a lunge drawn in code until attack animations exist |
 | Bosses | 128×128 | Plus a special attack (planned, roadmap item 2; today a boss is a scaled, reddened regular enemy) |
 | Background layers | 360 px tall, tileable horizontally | 3–4 parallax layers: sky, far ruins, near ruins, ground |
 | UI icons | 32×32 | Resources (Gold, Stars, Ingots, Scrolls, Hearts, Crystals) and the EXP orb |

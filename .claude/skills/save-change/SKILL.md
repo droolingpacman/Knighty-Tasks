@@ -23,10 +23,14 @@ saying why.
    with `int()` or `_merge_ints`. Clamp values a broken or hand-edited save could push out of range.
    When a key's shape or meaning changes, raise `VERSION` and convert older shapes in `from_dict`,
    keyed on `d.get("version", 1)`; keep every conversion.
-4. **Survive a rollback.** The older build drops keys it doesn't know when it next saves (open bug in
-   ROADMAP: `from_dict` could keep unknown keys and write them back). Until that's fixed, a new field
-   must be safe to lose: losing it may cost progress but must never let a reward pay twice or break
-   loading. Say in the commit what a rollback would lose.
+4. **Survive a rollback.** The older build keeps keys and ids it doesn't know in `unknown` and writes them
+   back, with the newer `version` (builds from the save-rollback fix on; earlier APKs still drop them). It
+   still can't change them: the newer build gets back the values it left, older than whatever the older
+   build did meanwhile. So a new field must stay right when it's frozen while other values move on, and
+   must never let a reward pay twice. Prefer a new key to changing an old key's shape: the older build
+   would read the new shape with old code. When a migration reads a key only to convert it, add it to
+   `RETIRED_KEYS`, and when it maps an old id, erase it from `unknown`, or it's kept and written back.
+   Say in the commit what a rollback would do to the change.
 5. **Test it** in the system's test file (`tests/test_*.gd`):
    - round trip: `PlayerState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))` keeps the value;
    - an old save: a dict without the new key, or with the old key or id, loads as intended;

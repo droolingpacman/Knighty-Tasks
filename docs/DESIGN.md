@@ -33,7 +33,7 @@ characters, art, sound and world.
 ### B. The game (the idle half)
 | Feature | Description |
 |---|---|
-| **Auto-combat** | The knight runs right and fights on their own. Enemies walk in from the edge in packs of 2–3, one enemy every 2.5 s on average; one the knight can kill in a single blow is cut down without breaking stride (as long as the next swing is ready), and only tougher ones make the knight stop. Bosses and the Trial rival stride in slowly, and the knight charges to meet them, stopping only once they're in reach. Each swing winds up for about 0.1 s and the damage lands on the slash frame (`Combat`). Damage numbers show only for blows that don't kill; a kill bursts the enemy into red bits, and its coin flies to a "+gold" tally at the top left. |
+| **Auto-combat** | The knight runs right and fights on their own. Enemies walk in from the edge in packs of 2–3, one enemy every 2.5 s on average; one the knight can kill in a single blow is cut down without breaking stride (as long as the next swing is ready), and only tougher ones make the knight stop. Bosses and the Trial rival stride in slowly, and the knight charges to meet them, stopping only once they're in reach. Each swing winds up for about 0.1 s and the damage lands on the slash frame (`Combat`). Damage numbers show only for blows that don't kill; a kill bursts the enemy into red bits, and its coin flies to a "+gold" tally at the top left. An enemy in reach strikes every 1.3 s (a boss every 1 s): it stands still between blows and lunges at the knight on each one, and the knight flashes red and rocks back. Enemies the knight runs through die before they can strike. |
 | **Hero level** | Kills, offline time, logged tasks and the daily chest give EXP; each level gives a point for Might, Fortitude or Fortune (Hero › Level). Kills drop a violet EXP orb beside their coin, which flies to a "+EXP" line under "+gold". The level shows on the hero's portrait in the top bar (§5). See [Skills & promotions](SKILLS_AND_PROMOTIONS.md#4-hero-level-and-squires-errands). |
 | **Squire's Errands** | A one-time chain of 34 small goals that introduces each system as it opens and ends at Banneret, paying Stars and Scrolls. The current one shows at the right of the battle and glows when it can be claimed. |
 | **Stages & bosses** | Stage 1-1 … 1-10 (boss) → 2-1 … You can't pass a boss until you're strong enough. |
@@ -163,6 +163,11 @@ game save   gold, currencies, growth, training, items, equipped, summons, skills
             techniques, rank, hero_level, exp, attributes, errand, stage, best_stage, kills,
             appearance, settings, outfits_seen, last_seen
 ```
+
+Each file carries a `version`. A build keeps what a save holds that it doesn't know (keys, ids, a slot holding
+an unknown skill) aside and writes it back unchanged, along with the newer `version`, so a rollback to an
+older build (see [Updates](#updates)) loses nothing a newer build saved; only what the older build couldn't
+show waits until the newer build returns.
 
 Everything is stored **locally on the phone**. The journal can be copied out and restored as JSON from the
 Journal; a file export and optional cloud sync may come later.
