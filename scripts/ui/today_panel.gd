@@ -152,6 +152,12 @@ func _refresh_wallet() -> void:
 	_wallet.text = " · ".join(parts)
 
 
+## What a tap does to a task's checked state. Checking works from anywhere on the
+## row; unchecking only from the check box, so a stray tap can't undo a task.
+static func tap_result(done: bool, on_box: bool) -> bool:
+	return not done or not on_box
+
+
 func _task_row(id: String) -> Control:
 	var j := Game.journal
 	var t: Dictionary = j.tasks[id]
@@ -165,7 +171,9 @@ func _task_row(id: String) -> Control:
 	row.add_theme_stylebox_override("normal", UITheme.box(bg, UITheme.GOOD.darkened(0.4) if done else UITheme.BORDER, 1, 6))
 	row.add_theme_stylebox_override("hover", UITheme.box(bg.lightened(0.05), UITheme.CYAN.darkened(0.3), 1, 6))
 	row.add_theme_stylebox_override("pressed", UITheme.box(bg.darkened(0.1), UITheme.CYAN, 1, 6))
-	row.pressed.connect(func(): Game.log_task(id, _today, not done))
+	row.pressed.connect(func():
+		if tap_result(done, false) != done:
+			Game.log_task(id, _today, tap_result(done, false)))
 
 	var h := HBoxContainer.new()
 	h.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -175,15 +183,19 @@ func _task_row(id: String) -> Control:
 	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(h)
 
-	var check := TextureRect.new()
-	check.texture = UITheme.nav_icon("check") if done else null
-	check.custom_minimum_size = Vector2(50, 50)
-	check.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
-	check.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var check_box := PanelContainer.new()
-	check_box.add_theme_stylebox_override("panel", UITheme.box(Color("0b0c10"), UITheme.GOOD if done else UITheme.DIM, 2, 6, 0))
+	# The check box is its own touch target: the only place a done task can be unchecked.
+	var check_box := Button.new()
+	check_box.focus_mode = Control.FOCUS_NONE
+	check_box.custom_minimum_size = Vector2(56, 56)
+	check_box.icon = UITheme.nav_icon("check") if done else null
+	check_box.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	check_box.expand_icon = false
+	var box_border: Color = UITheme.GOOD if done else UITheme.DIM
+	var box_bg := Color("0b0c10")
+	for state in ["normal", "hover", "pressed"]:
+		check_box.add_theme_stylebox_override(state, UITheme.box(box_bg.lightened(0.08) if state == "pressed" else box_bg, box_border, 2, 6, 0))
 	check_box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	check_box.add_child(check)
+	check_box.pressed.connect(func(): Game.log_task(id, _today, tap_result(done, true)))
 	h.add_child(check_box)
 
 	var text := VBoxContainer.new()

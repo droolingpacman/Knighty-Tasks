@@ -24,7 +24,7 @@ characters, art, sound and world.
 ### A. Task logging (the real-life half)
 | Feature | Description |
 |---|---|
-| **Today list** | Each day opens to a checklist of suggested tasks. One tap checks one off. |
+| **Today list** | Each day opens to a checklist of suggested tasks. One tap anywhere on a row checks it off; only the check box unchecks it. |
 | **Quick add** | Type any task. If it matches an existing one, it autocompletes. |
 | **Task library** | Every task you've ever entered, with its category, value tier and stats. |
 | **Journal / calendar** | The book button in the top bar. Month view, where each day shows a colored dot by how much you did. Tap a day to see its log. You can also add tasks you forgot to a past day. |
