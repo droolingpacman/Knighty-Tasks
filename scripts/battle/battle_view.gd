@@ -23,6 +23,12 @@ const ENEMY_TEX := {
 	"wraith": preload("res://assets/sprites/enemies/wraith_float.png"),
 }
 const ENEMY_LIFT := {"ghoul": 0, "wraith": 6} ## Wraiths float above the road.
+## The frame an enemy holds while standing (between its blows); kinds not listed keep animating (wraiths float).
+const ENEMY_STAND_FRAME := {"ghoul": 0}
+const ENEMY_LUNGE := 7.0 ## Art pixels an enemy lunges at the knight with each blow.
+const ENEMY_LUNGE_IN := 0.07 ## Seconds to lunge in...
+const ENEMY_LUNGE_OUT := 0.2 ## ...and to step back.
+const HERO_RECOIL := 3.0 ## Art pixels the knight is knocked back by a blow.
 const BOSS_TINT := Color(1.0, 0.72, 0.72)
 const FX_TEX := {
 	"slash": preload("res://assets/sprites/fx/slash.png"),
@@ -52,6 +58,7 @@ var _loot: LootPanel
 var _errand: ErrandsCard ## The Squire's Errands tracker, at the right under the stage bar.
 var _aura: Sprite2D ## Loops under the hero while a buff skill is active.
 var _aura_id := ""
+var _recoil := 0.0 ## Art pixels the knight is knocked back just now (tweened back to 0).
 
 
 var _banner_slots: Array[int] = []
@@ -152,7 +159,7 @@ func _process(delta: float) -> void:
 	elif hero.anim == "run":
 		hero.speed_scale = 1.0
 		hero.play("idle")
-	hero.position = Vector2(_hero_x() + snappedf(lunge, 1.0) * PIXEL_SCALE - HERO_ANCHOR * PIXEL_SCALE,
+	hero.position = Vector2(_hero_x() + snappedf(lunge - _recoil, 1.0) * PIXEL_SCALE - HERO_ANCHOR * PIXEL_SCALE,
 		_ground_y() - (FEET_ROW + 1) * PIXEL_SCALE + 2 * PIXEL_SCALE)
 
 	_sync_enemies()
@@ -192,10 +199,18 @@ func _sync_enemies() -> void:
 			add_child(sprite)
 			move_child(sprite, hero.get_index()) # behind the hero, in front of the world
 			_enemy_sprites[id] = sprite
-		sprite.frame = int(_time * ENEMY_FPS + id) % 4
+		# Walk while closing in; once it stands (in melee, or queued behind another) it holds still.
+		var x: float = e["x"]
+		var moving := absf(x - float(sprite.get_meta("last_x", INF))) > 0.01
+		sprite.set_meta("last_x", x)
+		if moving or not ENEMY_STAND_FRAME.has(e["kind"]):
+			sprite.frame = int(_time * ENEMY_FPS + id) % 4
+		else:
+			sprite.frame = ENEMY_STAND_FRAME[e["kind"]]
 		var sc := sprite.scale.x
+		var lunge: float = sprite.get_meta("lunge", 0.0)
 		sprite.position = Vector2(
-			snappedf(_hero_x() + e["x"] * PIXEL_SCALE - ENEMY_ANCHOR * sc, PIXEL_SCALE),
+			snappedf(_hero_x() + (x - lunge) * PIXEL_SCALE - ENEMY_ANCHOR * sc, PIXEL_SCALE),
 			_ground_y() - (FEET_ROW + 1 + sprite.get_meta("lift")) * sc + 2 * PIXEL_SCALE
 		)
 	for id in _enemy_sprites.keys():
@@ -385,6 +400,9 @@ func _on_events(events: Array) -> void:
 				var attacker: Node2D = _enemy_sprites.get(e["enemy"])
 				if attacker is HeroSprite:
 					attacker.play("attack", true)
+				elif attacker:
+					_enemy_lunge(attacker)
+				_knock_back_hero()
 				Sound.play("hero_hit")
 				hero.flash(Color("ff3030"), 0.6)
 				create_tween().tween_method(func(v): hero.flash(Color("ff3030"), v), 0.6, 0.0, 0.25)
@@ -428,6 +446,21 @@ func _on_events(events: Array) -> void:
 				if not r.is_empty():
 					text += "\nFirst clear: " + Game.reward_text(r)
 				_banner(text, UITheme.CYAN)
+
+
+## An enemy's blow: a quick lunge at the knight, then a step back to where it stood.
+func _enemy_lunge(sprite: Sprite2D) -> void:
+	var set_lunge := func(v: float): sprite.set_meta("lunge", v)
+	var t := sprite.create_tween() # owned by the sprite, so it stops if the enemy dies mid-lunge
+	t.tween_method(set_lunge, 0.0, ENEMY_LUNGE, ENEMY_LUNGE_IN).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	t.tween_method(set_lunge, ENEMY_LUNGE, 0.0, ENEMY_LUNGE_OUT).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+
+
+## The knight rocks back a little from a blow.
+func _knock_back_hero() -> void:
+	var t := create_tween()
+	t.tween_property(self, "_recoil", HERO_RECOIL, 0.05).set_ease(Tween.EASE_OUT)
+	t.tween_property(self, "_recoil", 0.0, 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
 
 
 func _enemy_head(sprite: Node2D) -> Vector2:

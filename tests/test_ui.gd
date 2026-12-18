@@ -173,6 +173,37 @@ func test_summon_panel_skill_banner() -> void:
 	_teardown()
 
 
+func test_enemies_stand_still_and_lunge_when_they_strike() -> void:
+	_setup()
+	var view: Control = load("res://scripts/battle/battle_view.gd").new()
+	view.size = Vector2(720, 520)
+	Engine.get_main_loop().root.add_child(view)
+	_nodes.append(view)
+	var c: Combat = _game.combat
+	var ghoul := c._make_enemy("ghoul", 1000.0, 1.0, 0.0, false)
+	ghoul["x"] = Combat.ATTACK_RANGE
+	c.enemies.assign([ghoul])
+	view._sync_enemies()
+	view._time = 0.5 # a walking ghoul would be on another frame by now
+	view._sync_enemies()
+	var sprite: Sprite2D = view._enemy_sprites[ghoul["id"]]
+	assert_eq(sprite.frame, BattleView.ENEMY_STAND_FRAME["ghoul"], "a standing ghoul doesn't walk in place")
+	var stood_at := sprite.position.x
+	view._on_events([{"type": "hero_hit", "enemy": ghoul["id"], "dmg": 1.0}])
+	for t in Engine.get_main_loop().get_processed_tweens():
+		t.custom_step(BattleView.ENEMY_LUNGE_IN)
+	view._sync_enemies()
+	assert_true(sprite.position.x < stood_at, "it lunges at the knight")
+	assert_true(view._recoil > 0.0, "the knight is knocked back")
+	for t in Engine.get_main_loop().get_processed_tweens():
+		t.custom_step(1.0)
+	view._sync_enemies()
+	assert_eq(sprite.position.x, stood_at, "and steps back")
+	assert_eq(view._recoil, 0.0)
+	c.enemies.clear()
+	_teardown()
+
+
 func test_battle_view_handles_every_event() -> void:
 	var s := _setup()
 	var view: Control = load("res://scripts/battle/battle_view.gd").new()
