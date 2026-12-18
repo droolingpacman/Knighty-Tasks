@@ -322,6 +322,32 @@ func test_top_bar_menu_opens_the_journal_and_settings() -> void:
 	_teardown()
 
 
+func test_tapping_the_menu_button_while_open_closes_the_menu() -> void:
+	_setup()
+	var bar := _panel("res://scripts/ui/top_bar.gd")
+	var button: Button = bar.find_child("Menu", true, false)
+	button.button_down.emit()
+	button.pressed.emit()
+	assert_true(bar.menu.visible)
+	bar.menu.hide() # the tap's press closes the popup...
+	button.button_down.emit()
+	button.pressed.emit() # ...and its release must not reopen it
+	assert_false(bar.menu.visible, "the same tap doesn't reopen it")
+	bar._menu_closed_at -= 1000
+	button.button_down.emit()
+	button.pressed.emit()
+	assert_true(bar.menu.visible, "opens again")
+	button.button_down.emit() # the popup may close only after the button's press, on a slow tap too
+	bar.menu.hide()
+	button.pressed.emit()
+	assert_false(bar.menu.visible, "nor when the popup closes after the press")
+	bar._menu_closed_at -= 1000 # a later tap opens it again
+	button.button_down.emit()
+	button.pressed.emit()
+	assert_true(bar.menu.visible)
+	_teardown()
+
+
 func test_top_bar_shows_the_hero_level() -> void:
 	var s := _setup()
 	s.hero_level = 42

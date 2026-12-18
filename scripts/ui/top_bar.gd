@@ -20,6 +20,12 @@ const MENU := [[0, "journal", "Journal"], [1, "settings", "Settings"]]
 
 var portrait: HeroPortrait
 var menu: PopupMenu
+## A tap on the menu button while the menu is open closes the popup on its press, and the button's
+## release would open it again. So the button notes on its press whether the menu was open, or closed
+## just now (the two can arrive in either order), and its release then leaves the menu shut.
+var _menu_closed_at := -100000
+var _menu_was_open := false
+const REOPEN_GUARD_MS := 300
 var _row: HBoxContainer
 var _chips: HBoxContainer
 var _labels := {}
@@ -51,6 +57,8 @@ func _ready() -> void:
 
 	var menu_button := UITheme.icon_button("menu", "Menu", BUTTON, _open_menu)
 	menu_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	menu_button.button_down.connect(func():
+		_menu_was_open = menu.visible or Time.get_ticks_msec() - _menu_closed_at < REOPEN_GUARD_MS)
 	_row.add_child(menu_button)
 	menu = PopupMenu.new()
 	menu.name = "MenuPopup"
@@ -60,6 +68,7 @@ func _ready() -> void:
 	for entry in MENU:
 		menu.add_icon_item(UITheme.nav_icon(entry[1]), entry[2], entry[0])
 	menu.id_pressed.connect(_on_menu)
+	menu.popup_hide.connect(func(): _menu_closed_at = Time.get_ticks_msec())
 	add_child(menu)
 
 	Game.changed.connect(refresh)
@@ -102,6 +111,10 @@ func _process(_delta: float) -> void:
 
 
 func _open_menu() -> void:
+	if _menu_was_open:
+		_menu_was_open = false
+		menu.hide()
+		return
 	var button: Control = _row.get_child(_row.get_child_count() - 1)
 	menu.reset_size()
 	var at := button.get_screen_position() + Vector2(button.size.x - menu.size.x, button.size.y + 4)
