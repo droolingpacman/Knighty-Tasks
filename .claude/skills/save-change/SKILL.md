@@ -20,15 +20,17 @@ saying why.
    the same result as a new game. `from_dict` starts from `PlayerState.new()`, so the default is the
    field's initial value; `new_game()` only adds the starting kit on top. In the journal, read each
    task's fields with `.get(key, default)` too: older entries won't have a new field. JSON loads every number as a float: wrap
-   with `int()` or `_merge_ints`. Clamp values a broken or hand-edited save could push out of range.
-   When a key's shape or meaning changes, raise `VERSION` and convert older shapes in `from_dict`,
-   keyed on `d.get("version", 1)`; keep every conversion.
+   with `int()` or `_merge_ints`. Clamp values a broken or hand-edited save could push out of range, but
+   a value above this build's own limit (a newer build may allow more) goes in `over_limit` so it's
+   written back. Never change an existing key's shape or meaning: after a rollback the older build
+   rewrites it in the old shape, stamped with the newer `version`, so a conversion keyed on `version`
+   would skip it. Add a new key instead, filled from the old one in `from_dict` while it's missing, and
+   raise `VERSION` only as a record.
 4. **Survive a rollback.** The older build keeps keys and ids it doesn't know in `unknown` and writes them
    back, with the newer `version` (builds from the save-rollback fix on; earlier APKs still drop them). It
    still can't change them: the newer build gets back the values it left, older than whatever the older
    build did meanwhile. So a new field must stay right when it's frozen while other values move on, and
-   must never let a reward pay twice. Prefer a new key to changing an old key's shape: the older build
-   would read the new shape with old code. When a migration reads a key only to convert it, add it to
+   must never let a reward pay twice. When a migration reads a key only to convert it, add it to
    `RETIRED_KEYS`, and when it maps an old id, erase it from `unknown`, or it's kept and written back.
    Say in the commit what a rollback would do to the change.
 5. **Test it** in the system's test file (`tests/test_*.gd`):

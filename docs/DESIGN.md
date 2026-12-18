@@ -165,10 +165,10 @@ game save   gold, currencies, growth, training, items, equipped, summons, skills
             appearance, settings, outfits_seen, last_seen
 ```
 
-Each file carries a `version`. A build keeps what a save holds that it doesn't know (keys, ids, a slot holding
-an unknown skill) aside and writes it back unchanged, along with the newer `version`, so a rollback to an
-older build (see [Updates](#updates)) loses nothing a newer build saved; only what the older build couldn't
-show waits until the newer build returns.
+Each file carries a `version`. A build keeps what a save holds that it doesn't know (keys, ids, extra skill
+slots) and values above its own limits (errands, awakening) aside, and writes them back unchanged along with
+the newer `version`. So a rollback to an older build (see [Updates](#updates)) doesn't undo what a newer
+build saved: it waits until the newer build returns. A key never changes shape; a new meaning gets a new key.
 
 Everything is stored **locally on the phone**. The journal can be copied out and restored as JSON from the
 Journal; a file export and optional cloud sync may come later.
