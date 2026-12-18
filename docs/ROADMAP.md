@@ -119,6 +119,28 @@ Item 12 (smart Today list) covers sorting and export; this is about the list its
   test), highlights work for each step's target, it's checked in screenshots, and DESIGN and
   SKILLS_AND_PROMOTIONS describe it.
 
+### Stage runs: a chest, a fade and a fresh start
+Today a stage never ends unless its boss falls: once the 10 kills are in (`Balance.KILLS_PER_STAGE`),
+`Combat._spawn` keeps sending packs, and the hero keeps whatever HP he has left. Make each stage a run that
+finishes:
+- **A run ends when its enemies are cleared.** The stage's kills, plus its boss on a boss stage, then no
+  more spawns.
+- **A large treasure chest closes the run.** It walks or drops in after the last kill. The knight opens it
+  for a small bonus of gold and EXP, sized as a few kills' worth at that stage (`Balance.enemy_gold`,
+  `Balance.kill_exp`), with coins and an EXP orb flying to the top bar like a kill's. This takes the place
+  of item 9's "maybe a treasure chest" line; item 9 can later add materials to it.
+- **Then the screen fades out and the stage resets.** Fade to black, start the run again: the same stage
+  when farming, the next one after a boss falls. The hero comes back at full HP, but skill cooldowns
+  (`Combat.skills`) and buffs carry over, so a skill nearly ready stays nearly ready.
+- **Keep the pacing.** The chest and the fade add seconds to each run, so `Combat.seconds_per_kill` and the
+  offline earnings should count them, with the chest's bonus making up for the lost time. Check with the
+  year sim.
+- **Open questions:** whether a failed boss (time or death) also ends the run with a fade but no chest, and
+  whether "Challenge boss" waits for the current run to end or starts at once.
+- **Done when** stages end and reset with the chest and fade, tests cover the reset (HP refilled,
+  cooldowns kept, chest reward paid once), a capture shows the chest and the fade, DESIGN's Stages & bosses
+  row describes it, and the year sim still paces.
+
 ### 1. Character art: finish the move to PixelLab
 The hero, ghoul and wraith now come from PixelLab ([How the art is made](ART_DIRECTION.md#how-the-art-is-made)).
 It beat rendering free 3D models (KayKit, through Blender), which looked like small 3D and had no ghoul or
@@ -219,8 +241,7 @@ ranks on the days in the year sim: new multipliers mean re-tuning the enemy curv
 - **Low-grade gear drops** from kills: a small chance, a fixed grade per stage that rises up to a ceiling
   (about Steel), weapons on most stages and accessories on every 5th. A trickle that never replaces Star
   summons, so tasks stay the fast lane.
-- Maybe a treasure chest as each stage's last target, walking in after the last kill, holding the stage's
-  materials.
+- The stage-end chest ("Stage runs" above) can hold the stage's materials too.
 - The deepest-stage idle income and Stage Gold ladder are item 7.
 - **Done when** rewards follow the split, drops land in the bag with a toast, tests cover both, and the year
   sim still paces.
