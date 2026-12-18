@@ -38,6 +38,7 @@ extends SceneTree
 ##   level=N       hero level N, partway to the next, with some points spent
 ##   errand=N      Squire's Errands at step N (errand_ready: its goal is met, so it reads Claim)
 ##   burst=N       N shots, 6 frames apart (out_00.png, out_01.png, ...)
+##   every=K       frames between burst shots (default 6); screenshots.sh capture sets it
 ##   crop=battle   keep only the battle (crop=top: the top bar and the battle)
 var frames := 0
 var target := 90
@@ -207,11 +208,15 @@ func _process(_d) -> bool:
 		for sc in root.find_children("*", "ScrollContainer", true, false):
 			sc.scroll_vertical = 99999
 	var burst := 0
+	var every := 6
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("burst="): burst = int(a.substr(6))
-	if burst > 0 and frames >= target and (frames - target) % 6 == 0:
-		_shot().save_png(out.replace(".png", "_%02d.png" % ((frames - target) / 6)))
-		if (frames - target) / 6 >= burst - 1: quit()
+		if a.begins_with("every="): every = maxi(1, int(a.substr(6)))
+	if burst > 0 and frames >= target and (frames - target) % every == 0:
+		var n := (frames - target) / every
+		var suffix := ("_%03d.png" % n) if burst > 100 else ("_%02d.png" % n)
+		_shot().save_png(out.replace(".png", suffix))
+		if n >= burst - 1: quit()
 		return false
 	if frames == target:
 		_shot().save_png(out)
