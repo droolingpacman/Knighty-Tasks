@@ -21,6 +21,7 @@ const INK := Color("0b0c10")
 ## Smallest text size anywhere. The 720 px wide canvas is about 1.75 px per dp on a phone,
 ## so 22 px is about 12.5sp: the floor for text people need to read.
 const MIN_FONT := 22
+const SLIM_HEIGHT := 56 ## Height of a slim_accent button standing on its own (the trial buttons).
 const UI_DIR := "res://assets/sprites/ui/%s.png"
 const PX := 3 ## Screen pixels per art pixel, as in tools/art/ui.py.
 ## Nine-patch cuts in art pixels (tools/art/ui.py MARGINS).
@@ -104,13 +105,15 @@ static func _icon(piece_name: String) -> Texture2D:
 	return load(UI_DIR % piece_name)
 
 
-## A 16x16 menu icon (tools/art/nav_icons.py) scaled up to the menus' pixel size.
-static func nav_icon(icon_name: String) -> Texture2D:
-	if not _nav_icons.has(icon_name):
+## A 16x16 menu icon (tools/art/nav_icons.py) scaled up to the menus' pixel size, or to `scale`
+## screen pixels per icon pixel for a smaller crisp copy (2: 32 px, for slim buttons).
+static func nav_icon(icon_name: String, scale := PX) -> Texture2D:
+	var key := "%s@%d" % [icon_name, scale]
+	if not _nav_icons.has(key):
 		var img: Image = load("res://assets/sprites/icons/nav/%s.png" % icon_name).get_image()
-		img.resize(img.get_width() * PX, img.get_height() * PX, Image.INTERPOLATE_NEAREST)
-		_nav_icons[icon_name] = ImageTexture.create_from_image(img)
-	return _nav_icons[icon_name]
+		img.resize(img.get_width() * scale, img.get_height() * scale, Image.INTERPOLATE_NEAREST)
+		_nav_icons[key] = ImageTexture.create_from_image(img)
+	return _nav_icons[key]
 
 
 static func build() -> Theme:
@@ -289,6 +292,23 @@ static func frame_dialog(d: AcceptDialog, heading := "", text := "") -> VBoxCont
 ## Makes a button the screen's main action: crimson plate, gold rivets.
 static func accent(b: Button) -> Button:
 	b.theme_type_variation = "AccentButton"
+	return b
+
+
+## A compact main-action button (the boss Challenge, the promotion trial): the accent plate with slim
+## padding, 22 px text and a 32 px icon, so it sits in a bar or over the battle without crowding it.
+static func slim_accent(text: String, icon_name := "") -> Button:
+	var b := accent(button(text, 22))
+	if icon_name != "":
+		b.icon = nav_icon(icon_name, 2)
+	for st in [["normal", "accent"], ["hover", "accent_hover"], ["pressed", "accent_pressed"],
+			["hover_pressed", "accent_pressed"], ["disabled", "button_disabled"]]:
+		var sb := piece(st[1], 10)
+		var sink: int = PX if st[0].ends_with("pressed") else 0
+		sb.content_margin_top = 6 + sink
+		sb.content_margin_bottom = 6 - sink
+		b.add_theme_stylebox_override(st[0], sb)
+	b.focus_mode = Control.FOCUS_NONE
 	return b
 
 
