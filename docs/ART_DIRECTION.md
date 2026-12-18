@@ -38,7 +38,7 @@ Grim · weathered · lonely · determined · cold neon against rust and ash · a
 | Hero sprite | 64×64 px frame | Facing right, about 38 px tall (chibi), feet on row 59. Animations: idle (4), run (8), attack (5: two wind-up frames, the slash, the follow-through held for two) |
 | Regular enemies | 64×64 | About the hero's height. Walk (4), facing left; a ghoul's first frame doubles as its standing pose (wraiths keep floating), and a blow is a lunge drawn in code until attack animations exist |
 | Bosses | 128×128 | Plus a special attack (planned, roadmap item 2; today a boss is a scaled, reddened regular enemy) |
-| Treasure chest | 44×44 | The chest ending each run, turned at three-quarters so its front faces the knight coming from the left: closed, lid lifting, thrown open in a burst of light, open (4 frames) |
+| Treasure chest | 64×64 | The chest ending each run, about the knight's height, at a slight three-quarter angle with its front and lock turned toward the knight coming from the left: closed, then open in a burst of light that fades to a glow (4 frames) |
 | Background layers | 360 px tall, tileable horizontally | 3–4 parallax layers: sky, far ruins, near ruins, ground |
 | UI icons | 32×32 | Resources (Gold, Stars, Ingots, Scrolls, Hearts, Crystals) and the EXP orb |
 
@@ -48,8 +48,8 @@ Grim · weathered · lonely · determined · cold neon against rust and ash · a
 - Godot is already set to "nearest" filtering, so pixels stay sharp when scaled up.
 
 ## How the art is made
-Characters are drawn by [PixelLab](https://www.pixellab.ai) (AI pixel art) through its API; everything else
-is drawn by code. All of it lives in `tools/art/` (requires Python 3 + Pillow). Change a script and run
+Characters and the treasure chest are drawn by [PixelLab](https://www.pixellab.ai) (AI pixel art) through
+its API; everything else is drawn by code. All of it lives in `tools/art/` (requires Python 3 + Pillow). Change a script and run
 `tools/art/build_all.sh` to regenerate everything; every frame updates together. That never calls PixelLab:
 its raw frames are kept in `tools/art/pixellab/`.
 
@@ -59,10 +59,14 @@ saved as a network secret for `api.pixellab.ai`, and costs about 2 generations p
 animation. `characters.py` turns the frames into sheets. At about 40 px PixelLab leaves weapons out, so a
 spec can name a sword: it is painted into the hand of the first frame and the animations start from it.
 
+**Props:** `props.json` describes each state of a prop in words (the chest closed and open). `pixellab.py`
+draws each state as a PixelLab map object, 1 generation each, the later states taking their colors from the
+first so they match. Map objects at 64 px came out far better than smaller ones, which lost their outline.
+
 | Script | Makes |
 |---|---|
 | `pixel.py` | Shared drawing tools: canvas, lines, polygons, dithering, auto-outline |
-| `pixellab.py` | Draws and animates the characters in `characters.json` with PixelLab (only those not drawn yet; `--redo-anims` redraws a character's animations) |
+| `pixellab.py` | Draws and animates the characters in `characters.json`, and draws the props in `props.json`, with PixelLab (only those not drawn yet; `--redo-anims` redraws a character's animations) |
 | `characters.py` | Sheets from PixelLab's frames: the hero (`hero.png`, 9×3 frames) and the ghoul and wraith (4 frames each, facing left). The hero is *indexed*: the red channel stores a color slot, and each slot belongs to a material (hair, skin, eyes, coat, scarf, armor, blade) or keeps its color (`hero_palette.json`). The game recolors it through a palette texture. `--gif` makes the hero sample below |
 | `hero.py` | The code-drawn layered hero, now used only for the weapon icons' blades and the outfit headgear (see the roadmap) |
 | `world.py` | Parallax layers (sky, far, mid, fog, ground) for the first biome, the Ashen Keep: dusk sky + moon, far castle ruins, mid arches & dead trees, cobbled road. Also the shared helpers and `--preview` |
@@ -73,7 +77,7 @@ spec can name a sword: it is painted into the hand of the first frame and the an
 | `nav_icons.py` | Menu icons (16×16, shown at 3×): the five bottom tabs (task list, helm, sword and shield, rune, chest), the top bar's menu bars and its Journal book and Settings cog, the Hero growth stats (sword, heart, green cross, bullseye, starburst, chevrons; training adds a cyan up-arrow), the hero level attributes (war hammer for Might, kite shield for Fortitude, coin pouch for Fortune), the red alert dot, the expand/collapse brackets, and the symbols the body font lacks (quill for edit, red X for remove, check mark, crossed swords for power and bosses, fleur-de-lis for trials) |
 | `bold_font.py` | The bold body font: DotGothic16 with its dots joined and strokes thickened (needs `fontTools`) |
 | `skill_icons.py` | 12 skill icons (32×32): a dark rune tile framed in the skill's grade color, with a symbol |
-| `chest.py` | The large treasure chest at the end of each run: oak with iron bands and a gold lock, opening onto a heap of gold. Modelled as a box with a rounded lid and projected at an angle, so the lid swings back on its hinge |
+| `chest.py` | The treasure chest's sheet, from PixelLab's closed and open chest: adds the light pouring out of it as it opens |
 | `fx.py` | Skill effects in white (slash arc, burst ring, buff aura), tinted in game to the skill's grade color; a white star spark for blows that don't kill; and, in full color, the death burst (a flash, spark streaks, red bits that arc and fall) |
 | `ui.py` | The menu kit (below): iron and crimson buttons, riveted frames, banner tabs, bars, lever toggles, the shield slider grip |
 
