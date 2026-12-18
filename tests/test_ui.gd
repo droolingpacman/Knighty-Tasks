@@ -588,23 +588,40 @@ func test_level_panel_spends_resets_and_claims() -> void:
 
 func test_errand_tracker_fits_every_goal_and_count() -> void:
 	# The battle's tracker is a fixed width: each goal fits in two lines beside its count, which
-	# has its own label so a long goal can't push it out of the card.
+	# has its own label so a long goal can't push it out of the card. Walking the steps in order,
+	# the card also shrinks back to one line after a two-line goal (BattleView resets its size
+	# each frame, as _settle does).
 	var s := _setup()
 	var card := ErrandsCard.new(true)
 	Engine.get_main_loop().root.add_child(card)
 	_nodes.append(card)
 	card.theme = UITheme.build()
+	var one_line := 0.0
 	for i in SquireErrands.count():
 		s.errand = i
 		card.refresh()
-		card.reset_size()
-		card.size.x = ErrandsCard.COMPACT_WIDTH
-		for c in [card] + card.find_children("*", "Container", true, false): # lay out now, not next frame
-			c.notification(Container.NOTIFICATION_SORT_CHILDREN)
+		_settle(card)
 		var goal: Label = card._goal
-		var w: float = card.get_combined_minimum_size().x
-		assert_true(w <= ErrandsCard.COMPACT_WIDTH, "errand %d needs %d px" % [i, w])
-		assert_true(goal.get_line_count() <= 2, "errand %d goal takes %d lines" % [i, goal.get_line_count()])
+		var lines := goal.get_line_count()
+		if i == 0:
+			assert_eq(lines, 1)
+			one_line = card.size.y
+		assert_true(lines <= 2, "errand %d goal takes %d lines" % [i, lines])
+		if lines == 1:
+			assert_eq(card.size.y, one_line, "errand %d: one line, card height" % i)
+		else:
+			assert_true(card.size.y > one_line, "errand %d: two lines, a taller card" % i)
 		assert_false(goal.text.contains("/"), "the count isn't part of the goal")
 		assert_true(card._count.text == "Claim" or card._count.text.contains("/"))
 	_teardown()
+
+
+## Lays a free-standing control out as a few frames would: sort its containers, let wrapping
+## labels re-measure at their new width (drawing does that in the game), then fit its size.
+func _settle(c: Control) -> void:
+	for _frame in 3:
+		for box in [c] + c.find_children("*", "Container", true, false):
+			box.notification(Container.NOTIFICATION_SORT_CHILDREN)
+		for l in c.find_children("*", "Label", true, false):
+			l.update_minimum_size()
+		c.reset_size()

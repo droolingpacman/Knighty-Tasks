@@ -93,7 +93,6 @@ func refresh() -> void:
 	if compact:
 		_count.text = "Claim" if _ready else "%d/%d" % [have, step[2]]
 		_count.add_theme_color_override("font_color", UITheme.GOLD if _ready else UITheme.TEXT)
-		reset_size.call_deferred() # shrink back to one line after a long goal
 	_bar.value = float(have) / float(step[2])
 	var border := UITheme.GOLD if _ready else UITheme.BORDER
 	var bg := Color(0.03, 0.03, 0.05, 0.72) if compact else UITheme.PANEL_LIGHT
