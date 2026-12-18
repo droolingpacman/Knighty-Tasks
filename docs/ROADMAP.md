@@ -20,6 +20,13 @@ Small Today-tab and testing fixes, together about one session.
   icon, accent style) is out of scale with the page; rework it to fit the kit (size, icon, maybe its place).
   **Done when** a screenshot shows the reworked button in each state (Begin Trial, Rival coming…, Trial
   underway).
+- **Resource counters shown twice.** The top bar shows Gold, Stars, Ingots and Scrolls with icons, and
+  the Today tab repeats the task currencies as a plain-text line above the tasks (`TodayPanel._wallet`).
+  Remove that line; counters live only on the top bar, with icons. The line is also the only place Hearts and
+  Crystals (the Training currencies) show, so add them to the top bar (`TopBar`), all six counters.
+  Six won't fit one row beside Combat Power and the Journal and Settings buttons at 720 px, so slim the
+  counters (smaller icon and text, short numbers) or move Combat Power to the Hero tab. **Done when** the
+  line is gone and a screenshot shows all six counters readable on the top bar.
 - **Reset cheat.** A "Reset to a fresh install" button in the Cheats menu (`CheatsDialog`): deletes
   `save.json` and `journal.json` (game progress, tasks, history and settings) behind a confirm, then
   restarts into the first-run state. The downloaded game pack in `user://update` stays, so the build doesn't
