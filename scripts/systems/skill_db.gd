@@ -16,6 +16,17 @@ extends RefCounted
 ##             instead (`effect`).
 ##   buff    - +`power`% to `stat` for `duration` seconds. Held for a boss, the
 ##             rival or an enemy a plain blow won't kill.
+##   support - charges every other equipped skill: takes `power`% of its full
+##             cooldown off what's left. Held for a fight, with another skill
+##             waiting on its cooldown.
+##   passive - no cast: works by its `trigger`:
+##               swing_n - every `every`th swing adds a hit of `power`% ATK on
+##                         its target (with `area`, on every enemy on screen)
+##               struck  - when an enemy's blow lands, strikes it back for
+##                         `power`% ATK, at most once per `cooldown` s
+##               always  - heals `power`% of max HP a second while enemies are
+##                         on screen
+##   innate  - takes no slot: owning it gives +`power`% skill damage (Stats).
 ##
 ## `effect` is the skill's second effect (Combat applies it):
 ##   bleed / burn  - each enemy hit takes `pct`% of that hit again over `time` s
@@ -29,43 +40,58 @@ extends RefCounted
 ##   cleave_through- while the buff lasts, swings also hit the next enemy for `pct`%
 ##   crit_heal     - while the buff lasts, each crit heals `pct`% of max HP
 ##   hp_cost       - casting costs `pct`% of current HP
+## Passives, support and innate skills have no second effect.
 
 const SKILLS := {
 	# Rusted
-	"cleave": {"name": "Cleave", "grade": 0, "kind": "aoe", "power": 220.0, "cooldown": 7.0, "fx": "slash",
+	"cleave": {"name": "Cleave", "grade": 0, "kind": "aoe", "power": 140.0, "cooldown": 7.0, "fx": "slash",
 		"effect": {"kind": "bleed", "pct": 50.0, "time": 3.0},
 		"desc": "Sweeps every enemy for %s ATK. They bleed for half that again over 3s."},
 	"lunge": {"name": "Lunge", "grade": 0, "kind": "strike", "power": 380.0, "hits": 1, "cooldown": 8.0, "fx": "slash",
 		"effect": {"kind": "knockback", "dist": 24.0},
 		"desc": "A driving thrust for %s ATK that knocks the enemy back."},
+	"heavy_blow": {"name": "Heavy Blow", "grade": 0, "kind": "passive", "trigger": "swing_n", "every": 5,
+		"power": 240.0, "cooldown": 0.0, "fx": "burst",
+		"desc": "Every 5th swing lands a heavy blow for %s ATK more."},
 	# Iron
 	"second_wind": {"name": "Second Wind", "grade": 1, "kind": "heal", "power": 25.0, "cooldown": 14.0, "fx": "aura",
 		"effect": {"kind": "shield", "pct": 12.0, "time": 6.0},
 		"desc": "Restores %s of max HP when hurt. Unhurt, a shield blocks 12%% of max HP for 6s."},
-	"whirlwind": {"name": "Whirlwind", "grade": 1, "kind": "strike", "power": 160.0, "hits": 4, "cooldown": 10.0, "fx": "slash",
+	"whirlwind": {"name": "Whirlwind", "grade": 1, "kind": "strike", "power": 180.0, "hits": 4, "cooldown": 10.0, "fx": "slash",
 		"effect": {"kind": "lifesteal", "pct": 10.0},
 		"desc": "Four spinning cuts, %s ATK each. Heals 10%% of the damage dealt."},
+	"vigil": {"name": "Vigil", "grade": 1, "kind": "passive", "trigger": "always", "power": 1.5,
+		"cooldown": 0.0, "fx": "aura",
+		"desc": "In battle, heals %s of max HP every second."},
 	# Steel
-	"battle_cry": {"name": "Battle Cry", "grade": 2, "kind": "buff", "stat": "atk", "power": 40.0, "duration": 8.0,
+	"battle_cry": {"name": "Battle Cry", "grade": 2, "kind": "buff", "stat": "atk", "power": 60.0, "duration": 10.0,
 		"cooldown": 20.0, "fx": "aura", "effect": {"kind": "stun", "time": 1.0},
-		"desc": "+%s ATK for 8s. The roar stuns every enemy on screen for 1s."},
+		"desc": "+%s ATK for 10s. The roar stuns every enemy on screen for 1s."},
 	"rend": {"name": "Rend", "grade": 2, "kind": "strike", "power": 900.0, "hits": 1, "cooldown": 12.0, "fx": "burst",
 		"effect": {"kind": "armor_break", "pct": 25.0, "time": 5.0},
 		"desc": "Tears through armor for %s ATK. The enemy takes +25%% damage for 5s."},
+	"riposte": {"name": "Riposte", "grade": 2, "kind": "passive", "trigger": "struck", "power": 330.0,
+		"cooldown": 3.0, "fx": "slash",
+		"desc": "When struck, strikes back for %s ATK (once every 3s)."},
 	# Moonsteel
-	"moon_flurry": {"name": "Moonlit Flurry", "grade": 3, "kind": "strike", "power": 260.0, "hits": 7, "cooldown": 14.0, "fx": "slash",
+	"moon_flurry": {"name": "Moonlit Flurry", "grade": 3, "kind": "strike", "power": 325.0, "hits": 7, "cooldown": 14.0, "fx": "slash",
 		"effect": {"kind": "chain"},
 		"desc": "Seven moonlit cuts, %s ATK each, leaping from enemy to enemy."},
-	"frenzy": {"name": "Frenzy", "grade": 3, "kind": "buff", "stat": "atk_speed", "power": 50.0, "duration": 10.0,
-		"cooldown": 24.0, "fx": "aura", "effect": {"kind": "cleave_through", "pct": 50.0},
+	"frenzy": {"name": "Frenzy", "grade": 3, "kind": "buff", "stat": "atk_speed", "power": 100.0, "duration": 10.0,
+		"cooldown": 15.0, "fx": "aura", "effect": {"kind": "cleave_through", "pct": 50.0},
 		"desc": "+%s attack speed for 10s. Swings also hit the next enemy for 50%%."},
+	"moonwell": {"name": "Moonwell", "grade": 3, "kind": "support", "power": 30.0, "cooldown": 20.0, "fx": "aura",
+		"desc": "Takes %s of their full cooldown off every other equipped skill."},
 	# Ashen
 	"ember_wave": {"name": "Ember Wave", "grade": 4, "kind": "aoe", "power": 1600.0, "cooldown": 15.0, "fx": "burst",
 		"effect": {"kind": "burn", "pct": 30.0, "time": 4.0},
 		"desc": "A wave of embers hits every enemy for %s ATK and burns them for 30%% more over 4s."},
-	"bloodrite": {"name": "Bloodrite", "grade": 4, "kind": "buff", "stat": "crit_rate", "power": 30.0, "duration": 9.0,
-		"cooldown": 26.0, "fx": "aura", "effect": {"kind": "crit_heal", "pct": 2.0},
-		"desc": "+%s crit chance for 9s. Each crit heals 2%% of max HP."},
+	"bloodrite": {"name": "Bloodrite", "grade": 4, "kind": "buff", "stat": "crit_rate", "power": 60.0, "duration": 12.0,
+		"cooldown": 24.0, "fx": "aura", "effect": {"kind": "crit_heal", "pct": 2.0},
+		"desc": "+%s crit chance for 12s. Each crit heals 2%% of max HP."},
+	"cinderbrand": {"name": "Cinderbrand", "grade": 4, "kind": "passive", "trigger": "swing_n", "every": 4, "area": true,
+		"power": 580.0, "cooldown": 0.0, "fx": "burst",
+		"desc": "Every 4th swing bursts into cinders, hitting every enemy on screen for %s ATK."},
 	# Abyssal
 	"void_rend": {"name": "Void Rend", "grade": 5, "kind": "strike", "power": 3200.0, "hits": 2, "cooldown": 22.0, "fx": "burst",
 		"effect": {"kind": "execute", "below": 30.0, "mult": 2.0},
@@ -73,6 +99,8 @@ const SKILLS := {
 	"abyssal_pact": {"name": "Abyssal Pact", "grade": 5, "kind": "buff", "stat": "atk", "power": 150.0, "duration": 12.0,
 		"cooldown": 34.0, "fx": "aura", "effect": {"kind": "hp_cost", "pct": 10.0},
 		"desc": "+%s ATK for 12s, paid with 10%% of current HP."},
+	"void_heart": {"name": "Void Heart", "grade": 5, "kind": "innate", "power": 30.0, "cooldown": 0.0, "fx": "aura",
+		"desc": "Needs no slot: owning it gives every skill %s more damage."},
 }
 
 const MAX_LEVEL := 30
@@ -100,8 +128,79 @@ static func info(id: String) -> Dictionary:
 ## The skill's main number at `level`: % ATK per hit, % HP healed, or % buff.
 static func power(id: String, level: int) -> float:
 	var s: Dictionary = SKILLS[id]
-	var per := BUFF_PER_LEVEL if s["kind"] == "buff" else POWER_PER_LEVEL
+	var per := BUFF_PER_LEVEL if grows_slowly(id) else POWER_PER_LEVEL
 	return s["power"] * (1.0 + per * maxi(level - 1, 0))
+
+
+## Buffs, support, innate skills and Vigil grow +4% a level, not +10%: they multiply
+## everything else.
+static func grows_slowly(id: String) -> bool:
+	var s: Dictionary = SKILLS[id]
+	return s["kind"] in ["buff", "support", "innate"] or s.get("trigger", "") == "always"
+
+
+## True for skills that fight from a slot (everything but innate skills).
+static func slotted(id: String) -> bool:
+	return SKILLS[id]["kind"] != "innate"
+
+
+## --- Balance ------------------------------------------------------------------
+## Each grade's damage budget: % ATK a second (at Lv 1) that a single-target
+## strike should deal, growing GRADE_STEP a grade. value() rates every damage
+## skill on the same scale; test_skill_balance keeps each within BUDGET_RANGE of
+## its budget and each grade a clear step above the last. /skill-table prints it.
+
+const BUDGET_BASE := 48.0
+const GRADE_STEP := 1.5
+const BUDGET_RANGE := [0.8, 1.25]
+const AOE_SHARE := 0.6 ## An area hit is worth this much of a strike per enemy: it wins from 2 enemies up.
+const KIT_SKILLS := 2.0 ## A typical kit: swings (100% ATK a second) plus this many skills on the grade's budget.
+const BUFF_REACH := {"atk": 1.0, "crit_rate": 1.5, "atk_speed": 0.4} ## Share of the kit +100% of the stat adds (crits ~2.5x; speed only speeds swings and procs).
+const STRUCK_RATE := 1.0 / 1.3 ## Blows a second a fighting knight takes (ENEMY_ATTACK_INTERVAL).
+const SWINGS_PER_SECOND := 1.0 ## The swing rate value() assumes.
+
+
+static func budget(grade: int) -> float:
+	return BUDGET_BASE * pow(GRADE_STEP, grade)
+
+
+## % ATK a second a typical kit of `grade` deals: what buffs and armor break multiply.
+static func kit(grade: int) -> float:
+	return 100.0 + KIT_SKILLS * budget(grade)
+
+
+## A damage skill's worth in single-target % ATK a second at `level`, area skills
+## and buffs scaled to match (AOE_SHARE, kit, BUFF_REACH). 0 for skills that don't deal
+## damage (heals, support, Vigil, innate).
+static func value(id: String, level := 1) -> float:
+	var s: Dictionary = SKILLS[id]
+	var p := power(id, level)
+	var eff := effect(id)
+	var extra := 1.0
+	match eff.get("kind", ""):
+		"bleed", "burn": extra += eff["pct"] / 100.0
+		"execute": extra += (eff["mult"] - 1.0) * Stats.EXECUTE_SHARE
+	match s["kind"]:
+		"strike":
+			var v: float = p * s["hits"] * extra / s["cooldown"]
+			if eff.get("kind") == "armor_break":
+				v += eff["pct"] / 100.0 * minf(eff["time"] / s["cooldown"], 1.0) * kit(s["grade"])
+			return v
+		"aoe":
+			return p * extra / s["cooldown"] / AOE_SHARE
+		"buff":
+			var v: float = p / 100.0 * s["duration"] / s["cooldown"] * kit(s["grade"]) * BUFF_REACH[s["stat"]]
+			if eff.get("kind") == "cleave_through":
+				v += eff["pct"] * s["duration"] / s["cooldown"] * AOE_SHARE
+			return v
+		"passive":
+			match s["trigger"]:
+				"swing_n":
+					var v: float = p * SWINGS_PER_SECOND / s["every"]
+					return v / AOE_SHARE if s.get("area", false) else v
+				"struck":
+					return p * minf(STRUCK_RATE, 1.0 / s["cooldown"])
+	return 0.0
 
 
 static func owned_atk_pct(id: String, level: int) -> float:
@@ -114,12 +213,16 @@ static func level_cost(level: int) -> int:
 
 
 static func description(id: String, level: int) -> String:
-	return SKILLS[id]["desc"] % ("%d%%" % roundi(power(id, level)))
+	var p := power(id, level)
+	return SKILLS[id]["desc"] % (("%.1f%%" % p) if p < 10.0 else ("%d%%" % roundi(p)))
 
 
 ## When the skill casts, in a line for the details pop-up.
 static func cast_rule(id: String) -> String:
 	match SKILLS[id]["kind"]:
+		"passive": return "Never cast: always at work while equipped."
+		"innate": return "Never cast, never equipped: works while owned."
+		"support": return "Casts in a fight while another skill waits on its cooldown."
 		"strike": return "Casts on a boss, the rival or an enemy one blow won't kill."
 		"aoe": return "Casts when 2 or more enemies are on screen, or a boss."
 		"heal": return "Heals when HP is under 60%; shields when a tough enemy comes."

@@ -202,8 +202,8 @@ const OFFLINE_CAP_HOURS := 8.0
 ## Enemy HP grows fast per stage early on and settles to a slower rate later, so
 ## early power spikes don't run away and late-game upgrades still move you forward.
 ## ln(growth per stage) = LATE + (EARLY - LATE) * e^(-stage / FALLOFF)
-const ENEMY_HP_RATE_EARLY := 0.30
-const ENEMY_HP_RATE_LATE := 0.068
+const ENEMY_HP_RATE_EARLY := 0.305
+const ENEMY_HP_RATE_LATE := 0.069
 const ENEMY_HP_RATE_FALLOFF := 45.0
 const ENEMY_ATK_EXPONENT := 0.78 ## Enemy ATK grows like HP^this.
 const ENEMY_GOLD_GROWTH := 1.09

@@ -28,7 +28,7 @@ static func add_skill(state: PlayerState, id: String) -> bool:
 		state.skills[id]["count"] += 1
 		return false
 	state.skills[id] = {"count": 0, "level": 1}
-	var free := state.skill_slots.find("")
+	var free := state.skill_slots.find("") if SkillDB.slotted(id) else -1
 	if free >= 0 and free < Promotion.skill_slots(state.rank):
 		state.skill_slots[free] = id
 	return true
@@ -59,7 +59,7 @@ static func level_all(state: PlayerState) -> int:
 
 ## Puts `id` in slot `slot` (moving it if it's already in another slot).
 static func equip(state: PlayerState, slot: int, id: String) -> bool:
-	if not state.skills.has(id) or slot >= Promotion.skill_slots(state.rank):
+	if not state.skills.has(id) or not SkillDB.slotted(id) or slot >= Promotion.skill_slots(state.rank):
 		return false
 	var old := state.skill_slots.find(id)
 	if old >= 0:
@@ -83,7 +83,7 @@ static func active(state: PlayerState) -> Array:
 
 ## Fills unlocked slots with the best owned skills (highest grade, then level).
 static func equip_best(state: PlayerState) -> void:
-	var owned := state.skills.keys()
+	var owned := state.skills.keys().filter(func(id): return SkillDB.slotted(id))
 	owned.sort_custom(func(a, b):
 		var ga: int = SkillDB.SKILLS[a]["grade"]
 		var gb: int = SkillDB.SKILLS[b]["grade"]

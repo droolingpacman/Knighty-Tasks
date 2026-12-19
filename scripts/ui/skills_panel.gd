@@ -321,7 +321,8 @@ func _refresh_detail() -> void:
 		"%s  ·  Lv %d%s" % [Balance.GRADES[info["grade"]], lvl, "  ·  Equipped" if equipped else ""])
 	_detail_text.text = SkillDB.description(_selected, lvl)
 	var cd: float = info["cooldown"] * (1.0 - Stats.compute(s)["cdr"])
-	_detail_stats.text = "Cooldown %.1fs  ·  Owned: +%s%% ATK" % [cd, _num(SkillDB.owned_atk_pct(_selected, lvl))]
+	var cd_text := ("Cooldown %.1fs" % cd) if cd > 0.0 else "No cooldown"
+	_detail_stats.text = "%s  ·  Owned: +%s%% ATK" % [cd_text, _num(SkillDB.owned_atk_pct(_selected, lvl))]
 
 	var maxed := lvl >= SkillDB.MAX_LEVEL
 	var can_fuse_up: bool = maxed and info["grade"] < SkillDB.MAX_GRADE
@@ -341,6 +342,7 @@ func _refresh_detail() -> void:
 	_detail_news.visible = _news != ""
 
 	_equip.text = "Unequip" if equipped else "Equip"
+	_equip.visible = SkillDB.slotted(_selected) # innate skills work without a slot
 	_level_up.disabled = not SkillBook.can_level(s, _selected)
 	_level_up.visible = not can_fuse_up
 	_fuse.visible = can_fuse_up

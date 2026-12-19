@@ -137,7 +137,8 @@ static func from_dict(d: Dictionary) -> PlayerState:
 			s.skills[id] = {"count": int(sk.get("count", 0)), "level": int(sk.get("level", 1))}
 	var slots: Array = d.get("skill_slots", [])
 	for i in mini(slots.size(), s.skill_slots.size()):
-		s.skill_slots[i] = str(slots[i]) if SkillDB.SKILLS.has(str(slots[i])) else ""
+		var id := str(slots[i])
+		s.skill_slots[i] = id if SkillDB.SKILLS.has(id) and SkillDB.slotted(id) else "" # innate skills take no slot
 	for id in d.get("techniques", {}):
 		if Techniques.LIST.has(id):
 			s.techniques[id] = int(d["techniques"][id])

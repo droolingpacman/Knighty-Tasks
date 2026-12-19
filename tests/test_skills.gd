@@ -285,3 +285,28 @@ func test_save_round_trip_keeps_skills() -> void:
 	assert_eq(copy.skill_slots[1], "rend")
 	assert_eq(copy.techniques["sharpen"], 3)
 	assert_eq(SkillBook.active(copy), SkillBook.active(s))
+
+
+func test_new_skills_survive_a_save_and_old_saves_load() -> void:
+	var s := PlayerState.new_game()
+	s.rank = 4
+	for id in ["heavy_blow", "riposte", "void_heart"]:
+		SkillBook.add_skill(s, id)
+	SkillBook.equip(s, 1, "riposte")
+	var copy := PlayerState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	for id in ["heavy_blow", "riposte", "void_heart"]:
+		assert_true(copy.skills.has(id), "(%s kept)" % id)
+	assert_eq(copy.skill_slots[1], "riposte")
+	# A save from before the new skills loads as it was.
+	var old := PlayerState.new_game().to_dict()
+	var loaded := PlayerState.from_dict(JSON.parse_string(JSON.stringify(old)))
+	assert_eq(loaded.skills.keys(), PlayerState.new_game().skills.keys())
+
+
+func test_an_innate_skill_in_a_slot_is_dropped_on_load() -> void:
+	var d := PlayerState.new_game().to_dict()
+	d["skills"]["void_heart"] = {"count": 0, "level": 1}
+	d["skill_slots"][1] = "void_heart"
+	var s := PlayerState.from_dict(JSON.parse_string(JSON.stringify(d)))
+	assert_true(s.skills.has("void_heart"))
+	assert_eq(s.skill_slots[1], "")

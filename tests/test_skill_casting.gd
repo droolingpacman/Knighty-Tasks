@@ -236,11 +236,96 @@ func test_whirlwind_lifesteals() -> void:
 	assert_near(c.hero_hp, 500.0 + (100000.0 - e["hp"]) * 0.1, 0.01)
 
 
+# --- Passives, support and innate skills ----------------------------------------
+
+func test_heavy_blow_lands_every_fifth_swing() -> void:
+	var c := _combat("heavy_blow")
+	var e := _enemy(c, 1000000.0, Combat.ATTACK_RANGE)
+	var events: Array[Dictionary] = []
+	for i in 5:
+		c.swing = {"enemy": e["id"], "time": 0.0}
+		c._attack_cd = 1.0
+		c._hero_attacks(0.01, PlayerState.new(), _rng(), events)
+	var procs := events.filter(func(ev): return ev["type"] == "skill")
+	assert_eq(procs.size(), 1)
+	assert_true(procs[0]["passive"])
+	assert_near(1000000.0 - e["hp"], 5 * 100.0 + 240.0, 0.01)
+
+
+func test_passives_are_never_cast() -> void:
+	var c := _combat("heavy_blow")
+	_enemy(c, 5000.0, 60.0, true)
+	assert_eq(_casts(_cast(c)), 0)
+
+
+func test_cinderbrand_hits_every_enemy() -> void:
+	var c := _combat("cinderbrand")
+	var a := _enemy(c, 1000000.0, Combat.ATTACK_RANGE)
+	var b := _enemy(c, 1000000.0, 100.0)
+	c.swings_landed = 3
+	c.swing = {"enemy": a["id"], "time": 0.0}
+	c._hero_attacks(0.01, PlayerState.new(), _rng(), [])
+	assert_near(1000000.0 - b["hp"], 580.0, 0.01, "(the burst reached the one behind)")
+
+
+func test_riposte_strikes_back_once_per_cooldown() -> void:
+	var c := _combat("riposte")
+	var e := _enemy(c, 1000000.0, Combat.ATTACK_RANGE)
+	var events: Array[Dictionary] = []
+	for i in 2:
+		e["attack_cd"] = 0.0
+		c._enemy_attacks(0.01, e, PlayerState.new(), events)
+	assert_near(1000000.0 - e["hp"], 330.0, 0.01, "(only the first blow is answered)")
+	assert_near(c.skills[0]["cd"], 3.0, 0.001)
+
+
+func test_vigil_heals_while_enemies_are_near() -> void:
+	var c := _combat("vigil")
+	c.hero_hp = 500.0
+	c._regen_passives(1.0)
+	assert_eq(c.hero_hp, 500.0, "(no enemies: no healing)")
+	_enemy(c, 5000.0, 60.0)
+	c._regen_passives(1.0)
+	assert_near(c.hero_hp, 515.0, 0.001, "(1.5% of max HP a second)")
+
+
+func test_moonwell_charges_the_other_skills() -> void:
+	var c := _combat("moonwell")
+	c.skills.append({"id": "rend", "level": 1, "cd": 10.0})
+	_enemy(c, 5000.0, 60.0)
+	assert_eq(_casts(_cast(c)), 1)
+	assert_near(c.skills[1]["cd"], 10.0 - 12.0 * 0.3, 0.001)
+
+
+func test_moonwell_waits_when_nothing_is_on_cooldown() -> void:
+	var c := _combat("moonwell")
+	c.skills.append({"id": "rend", "level": 1, "cd": 0.0})
+	_enemy(c, 50.0, 60.0) # rend holds for something tougher, so stays ready
+	assert_eq(_casts(_cast(c)), 0)
+
+
+func test_void_heart_works_without_a_slot() -> void:
+	var s := PlayerState.new()
+	var before: float = Stats.compute(s)["skill_dmg"]
+	SkillBook.add_skill(s, "void_heart")
+	assert_false("void_heart" in s.skill_slots, "(never slotted)")
+	assert_false(SkillBook.equip(s, 0, "void_heart"))
+	assert_near(Stats.compute(s)["skill_dmg"], before + 0.3, 0.0001)
+	SkillBook.equip_best(s)
+	assert_false("void_heart" in s.skill_slots)
+
+
+func test_every_grade_has_three_skills() -> void:
+	for g in SkillDB.MAX_GRADE + 1:
+		assert_eq(SkillDB.ids_of_grade(g).size(), 3, "(grade %d)" % g)
+
+
 # --- The table ---------------------------------------------------------------------
 
-func test_every_skill_has_a_second_effect_and_a_description() -> void:
+func test_every_cast_skill_has_a_second_effect_and_a_description() -> void:
 	for id in SkillDB.SKILLS:
-		assert_false(SkillDB.effect(id).is_empty(), "(%s)" % id)
+		if SkillDB.SKILLS[id]["kind"] in ["strike", "aoe", "heal", "buff"]:
+			assert_false(SkillDB.effect(id).is_empty(), "(%s)" % id)
 		for lvl in [1, SkillDB.MAX_LEVEL]:
 			assert_true(SkillDB.description(id, lvl).length() > 10, "(%s)" % id)
 		assert_true(SkillDB.cast_rule(id) != "")
@@ -263,3 +348,31 @@ func test_skills_cast_in_normal_play() -> void:
 				cast[e["id"]] = true
 	for id in ["cleave", "rend", "battle_cry"]:
 		assert_true(cast.has(id), "(%s cast)" % id)
+
+
+func test_damage_skills_fit_their_grade_budget() -> void:
+	for id in SkillDB.SKILLS:
+		var v := SkillDB.value(id)
+		if v <= 0.0:
+			continue
+		var ratio := v / SkillDB.budget(SkillDB.SKILLS[id]["grade"])
+		assert_true(ratio >= SkillDB.BUDGET_RANGE[0] and ratio <= SkillDB.BUDGET_RANGE[1],
+			"(%s at %.2f of its budget)" % [id, ratio])
+
+
+func test_each_grade_is_a_clear_step_up() -> void:
+	var prev := 0.0
+	for g in SkillDB.MAX_GRADE + 1:
+		var best := 0.0
+		for id in SkillDB.ids_of_grade(g):
+			best = maxf(best, SkillDB.value(id))
+		if prev > 0.0:
+			assert_true(best >= prev * 1.3, "(grade %d: x%.2f)" % [g, best / prev])
+		prev = best
+
+
+func test_area_skills_beat_strikes_from_two_enemies() -> void:
+	# Cleave and Lunge share a grade: one enemy favors Lunge, two favor Cleave.
+	var per_enemy := SkillDB.value("cleave") * SkillDB.AOE_SHARE
+	assert_true(per_enemy < SkillDB.value("lunge"))
+	assert_true(per_enemy * 2.0 > SkillDB.value("lunge"))

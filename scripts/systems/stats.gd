@@ -38,7 +38,7 @@ static func compute(state: PlayerState) -> Dictionary:
 	s["gold_find"] = 1.0 + (gear_pct(state, "amulet") + Techniques.total(state, "gold_pct")
 		+ HeroLevel.pct(state, "fortune")) / 100.0
 	s["exp_find"] = 1.0 + HeroLevel.pct(state, "fortune") / 100.0
-	s["skill_dmg"] = 1.0 + Techniques.total(state, "skill_pct") / 100.0
+	s["skill_dmg"] = 1.0 + (Techniques.total(state, "skill_pct") + innate_pct(state)) / 100.0
 	s["cdr"] = minf(Techniques.total(state, "cdr") / 100.0, 0.5) ## Fraction cooldowns are shortened by.
 	s["skills"] = loadout(state)
 	s["dps"] = estimated_dps(s)
@@ -51,6 +51,15 @@ static func skill_owned_pct(state: PlayerState) -> float:
 	var t := 0.0
 	for id in state.skills:
 		t += SkillDB.owned_atk_pct(id, state.skills[id]["level"])
+	return t
+
+
+## Skill damage % from owned innate skills (Void Heart), which need no slot.
+static func innate_pct(state: PlayerState) -> float:
+	var t := 0.0
+	for id in state.skills:
+		if not SkillDB.slotted(id):
+			t += SkillDB.power(id, state.skills[id]["level"])
 	return t
 
 
@@ -76,9 +85,26 @@ static func estimated_dps(s: Dictionary) -> float:
 	var crit_buff := 0.0
 	var skill_dps := 0.0
 	var vuln := 0.0 ## Average extra damage taken from armor break.
+	var swing_proc := 0.0 ## Extra hits (in % ATK) every-Nth-swing passives add to each swing.
+	var charge := 0.0 ## Support skills: share of each skill's cooldown refunded per second.
 	for sk in s["skills"]:
 		var info := SkillDB.info(sk["id"])
+		if info["kind"] == "support":
+			charge += SkillDB.power(sk["id"], sk["level"]) / 100.0 / (info["cooldown"] * (1.0 - s["cdr"]))
+	for sk in s["skills"]:
+		var info := SkillDB.info(sk["id"])
+		if info["kind"] == "passive":
+			var pp := SkillDB.power(sk["id"], sk["level"]) / 100.0
+			match info["trigger"]:
+				"swing_n": swing_proc += pp / info["every"]
+				"struck": skill_dps += hit * pp * s["skill_dmg"] \
+					* minf(1.0 / Combat.ENEMY_ATTACK_INTERVAL, 1.0 / (info["cooldown"] * (1.0 - s["cdr"])))
+			continue
+		if info["kind"] in ["support", "heal"]:
+			continue
+		# A support skill refunds charge x cd seconds a second: casts come (1 + charge x cd) as often.
 		var cd: float = info["cooldown"] * (1.0 - s["cdr"])
+		cd /= 1.0 + charge * cd
 		var p := SkillDB.power(sk["id"], sk["level"]) / 100.0
 		var eff := SkillDB.effect(sk["id"])
 		var extra := 1.0 ## Second effects that add damage to the cast itself.
@@ -100,7 +126,9 @@ static func estimated_dps(s: Dictionary) -> float:
 	var crit_rate := minf(s["crit_rate"] + crit_buff, 1.0)
 	var buffed_hit: float = s["atk"] * (1.0 + atk_buff) * (1.0 + crit_rate * (s["crit_dmg"] - 1.0))
 	var buff_ratio := buffed_hit / hit if hit > 0.0 else 1.0 # skills hit harder while buffs are up too
-	return (buffed_hit * s["atk_speed"] * (1.0 + speed_buff) + skill_dps * buff_ratio) * (1.0 + vuln)
+	var swing_dps: float = buffed_hit * s["atk_speed"] * (1.0 + speed_buff)
+	var proc_dps: float = swing_dps * swing_proc * s["skill_dmg"]
+	return (swing_dps + proc_dps + skill_dps * buff_ratio) * (1.0 + vuln)
 
 
 ## One number summarizing strength: damage per second plus a share of HP.

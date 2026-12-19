@@ -61,6 +61,7 @@ var trial_active := false ## Promotion trial duel in progress.
 var trial_timer := 0.0
 var skills: Array[Dictionary] = [] ## [{"id", "level", "cd"}] equipped skills and their cooldowns.
 var buffs: Array[Dictionary] = [] ## [{"id", "stat", "value", "time"}] active buffs.
+var swings_landed := 0 ## Swings landed so far, for "every Nth swing" passives.
 var shield := 0.0 ## Damage the hero's shield still absorbs.
 var shield_time := 0.0 ## Seconds the shield lasts.
 var swing := {} ## The swing under way: {"enemy": id, "time": seconds until it hits}, or empty.
@@ -69,6 +70,7 @@ var runs := 0 ## Runs started so far (it goes up at every reset).
 var fade_timer := 0.0 ## > 0 while a run ends: the fade plays over its last FADE_TIME seconds.
 
 var _attack_cd := 0.0
+var _passive_rng := RandomNumberGenerator.new() ## Riposte's crit rolls when no rng is passed in (tests).
 var _spawn_cd := 0.0
 var _next_id := 1
 var _boss_requested := false
@@ -80,6 +82,7 @@ var _fresh := true ## No enemy of this run has come yet, so a fight asked for ca
 func _init(hero_stats: Dictionary) -> void:
 	stats = hero_stats
 	hero_hp = stats["hp"]
+	_passive_rng.seed = 1
 	_sync_skills()
 
 
@@ -163,6 +166,7 @@ func step(dt: float, state: PlayerState, rng: RandomNumberGenerator) -> Array[Di
 	hero_hp = minf(stats["hp"], hero_hp + stats["regen"] * dt)
 	_tick_buffs(dt, events)
 	_tick_statuses(dt, state, events)
+	_regen_passives(dt)
 	for sk in skills:
 		sk["cd"] -= dt # cooldowns run even while walking between fights
 	_attack_cd -= dt
@@ -175,7 +179,7 @@ func step(dt: float, state: PlayerState, rng: RandomNumberGenerator) -> Array[Di
 	_hero_attacks(dt, state, rng, events)
 	if not enemies.is_empty() and enemies[0]["x"] <= ATTACK_RANGE and not _runs_through(enemies[0]) \
 			and not enemies[0]["chest"] and not _run_over: # no blows once the run is fading out
-		_enemy_attacks(dt, enemies[0], state, events)
+		_enemy_attacks(dt, enemies[0], state, events, rng)
 
 	if boss_active:
 		boss_timer -= dt
@@ -388,6 +392,8 @@ func _hero_attacks(dt: float, state: PlayerState, rng: RandomNumberGenerator,
 				var behind: Dictionary = enemies[i + 1] if i + 1 < enemies.size() else {}
 				var hit := _roll_hit(1.0, rng)
 				_damage(e, hit[0], hit[1], false, state, events)
+				swings_landed += 1
+				_swing_passives(e, state, rng, events)
 				var cleave := _buff_effect("cleave_through")
 				if not cleave.is_empty() and not behind.is_empty() and not behind["chest"] \
 						and behind["x"] <= CLEAVE_REACH and enemies.has(behind):
@@ -461,6 +467,8 @@ func _cast_skills(state: PlayerState, rng: RandomNumberGenerator, events: Array[
 		if sight.is_empty():
 			return
 		var info := SkillDB.info(sk["id"])
+		if info["kind"] == "passive":
+			continue
 		var eff := SkillDB.effect(sk["id"])
 		var p := SkillDB.power(sk["id"], sk["level"]) / 100.0
 		var target := _toughest(sight)
@@ -490,6 +498,14 @@ func _cast_skills(state: PlayerState, rng: RandomNumberGenerator, events: Array[
 					shield = stats["hp"] * eff["pct"] / 100.0
 					shield_time = eff["time"]
 					events.append({"type": "shield", "amount": shield})
+			"support":
+				var waiting := skills.filter(func(o): return o != sk and o["cd"] > 0.0 \
+					and SkillDB.info(o["id"])["kind"] != "passive")
+				if target.is_empty() or waiting.is_empty():
+					continue
+				_begin_cast(sk, events)
+				for o in waiting:
+					o["cd"] = maxf(o["cd"] - _cooldown(o["id"]) * p, 0.0)
 			"buff":
 				if target.is_empty():
 					continue
@@ -503,6 +519,48 @@ func _cast_skills(state: PlayerState, rng: RandomNumberGenerator, events: Array[
 							events.append({"type": "status", "enemy": e["id"], "status": "stun", "time": eff["time"]})
 					"hp_cost":
 						hero_hp -= hero_hp * eff["pct"] / 100.0
+
+
+## Every-Nth-swing passives, after a swing landed on `target` (which may have died).
+func _swing_passives(target: Dictionary, state: PlayerState, rng: RandomNumberGenerator,
+		events: Array[Dictionary]) -> void:
+	for sk in skills:
+		var info := SkillDB.info(sk["id"])
+		if info.get("trigger", "") != "swing_n" or swings_landed % int(info["every"]) != 0:
+			continue
+		var sight := _in_sight()
+		var hits: Array = sight if info.get("area", false) else \
+			([target] if enemies.has(target) else sight.slice(0, 1))
+		if hits.is_empty():
+			continue
+		events.append({"type": "skill", "id": sk["id"], "passive": true})
+		var p := SkillDB.power(sk["id"], sk["level"]) / 100.0
+		for e in hits:
+			if enemies.has(e):
+				var hit := _roll_hit(p * stats["skill_dmg"], rng)
+				_damage(e, hit[0], hit[1], true, state, events)
+
+
+## Struck passives (Riposte): strike `attacker` back once off cooldown.
+func _struck_passives(attacker: Dictionary, state: PlayerState, events: Array[Dictionary],
+		rng: RandomNumberGenerator) -> void:
+	for sk in skills:
+		if SkillDB.info(sk["id"]).get("trigger", "") != "struck" or sk["cd"] > 0.0 or not enemies.has(attacker):
+			continue
+		sk["cd"] = _cooldown(sk["id"])
+		events.append({"type": "skill", "id": sk["id"], "passive": true})
+		var p := SkillDB.power(sk["id"], sk["level"]) / 100.0
+		var hit := _roll_hit(p * stats["skill_dmg"], rng)
+		_damage(attacker, hit[0], hit[1], true, state, events)
+
+
+## Always-on healing passives (Vigil), while enemies are on screen. Silent.
+func _regen_passives(dt: float) -> void:
+	if hero_hp >= stats["hp"] or _in_sight().is_empty():
+		return
+	for sk in skills:
+		if SkillDB.info(sk["id"]).get("trigger", "") == "always":
+			hero_hp = minf(stats["hp"], hero_hp + stats["hp"] * SkillDB.power(sk["id"], sk["level"]) / 100.0 * dt)
 
 
 func _begin_cast(sk: Dictionary, events: Array[Dictionary]) -> void:
@@ -657,7 +715,8 @@ func _open_chest(chest: Dictionary, state: PlayerState, events: Array[Dictionary
 
 # --- Hero defense --------------------------------------------------------------
 
-func _enemy_attacks(dt: float, enemy: Dictionary, state: PlayerState, events: Array[Dictionary]) -> void:
+func _enemy_attacks(dt: float, enemy: Dictionary, state: PlayerState, events: Array[Dictionary],
+		rng: RandomNumberGenerator = null) -> void:
 	if enemy["stun"] > 0.0:
 		return
 	enemy["attack_cd"] -= dt
@@ -670,6 +729,8 @@ func _enemy_attacks(dt: float, enemy: Dictionary, state: PlayerState, events: Ar
 	dmg -= absorbed
 	hero_hp -= dmg
 	events.append({"type": "hero_hit", "enemy": enemy["id"], "dmg": dmg, "absorbed": absorbed})
+	if hero_hp > 0.0:
+		_struck_passives(enemy, state, events, rng if rng else _passive_rng)
 	if hero_hp <= 0.0:
 		hero_hp = 0.0
 		dead_timer = RESPAWN_TIME

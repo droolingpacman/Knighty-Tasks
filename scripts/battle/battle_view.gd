@@ -400,10 +400,12 @@ func _play_fx(kind: String, at: Vector2, color: Color, flip := false, size := 1.
 	t.tween_callback(fx.queue_free)
 
 
-func _show_skill(id: String, targets: Array[Node2D]) -> void:
+## Plays a skill's effect; `named` also floats its name (not for passives, which fire often).
+func _show_skill(id: String, targets: Array[Node2D], named := true) -> void:
 	var info := SkillDB.info(id)
 	var color := SkillDB.grade_color(id)
-	_float_text(info["name"], Vector2(_hero_x() - 30, _ground_y() - 210), color.lightened(0.2), 26)
+	if named:
+		_float_text(info["name"], Vector2(_hero_x() - 30, _ground_y() - 210), color.lightened(0.2), 26)
 	var hero_mid := Vector2(_hero_x(), _ground_y() - 30 * PIXEL_SCALE)
 	match info["fx"]:
 		"slash", "burst":
@@ -486,9 +488,10 @@ func _on_events(events: Array) -> void:
 			"skill":
 				var fx: String = SkillDB.SKILLS[e["id"]]["fx"]
 				Sound.play("skill_" + fx)
-				if fx != "aura" and hero.anim != "attack" and Game.combat.dead_timer <= 0.0:
+				var passive: bool = e.get("passive", false) # rides on a swing or a blow taken
+				if not passive and fx != "aura" and hero.anim != "attack" and Game.combat.dead_timer <= 0.0:
 					hero.swing(SKILL_WINDUP)
-				_show_skill(e["id"], _skill_targets(events, i))
+				_show_skill(e["id"], _skill_targets(events, i), not passive)
 			"shield":
 				_float_text("Shield", Vector2(_hero_x(), _ground_y() - 170), HEAL_COLOR, 28)
 			"heal":
