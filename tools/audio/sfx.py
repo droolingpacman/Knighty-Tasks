@@ -143,26 +143,137 @@ def trial_failed():
     return boss_failed()
 
 
-def skill_slash():
-    return reverb(mix(swish(0.16, 9000, 900, 0.7), (ring(900, 0.4, 9, 0.25), 0.08), (thud(90, 0.2, 0.7), 0.1)),
-                  0.4, 0.3)
+# One sound per skill (Sound plays "skill_<id>" on each cast or proc).
+
+def _noise(dur, lo, hi):
+    return highpass(lowpass(osc("noise", 0, dur), hi), lo)
 
 
-def skill_burst():
-    """Arcane blast: a bright rising zap into a boom."""
-    d = 0.18
-    zap = highpass(lowpass(osc("noise", 0, d), freq_curve(600, 7000, d)), 300) * env(d, 0.1, 0.02, 0.9, 0.02) * 0.4
-    boom = lowpass(osc("noise", 0, 0.6), freq_curve(3000, 150, 0.6)) * decay(0.6, 6)
-    return reverb(mix(zap, (boom, d), (osc("sine", freq_curve(120, 40, 0.5), 0.5) * decay(0.5, 7), d)), 0.6, 0.35)
+def skill_cleave():
+    """A wide sweep: a long low swish, a steel ring and a wet chop."""
+    return reverb(mix(swish(0.22, 6000, 700, 0.7), (thud(100, 0.18, 0.6), 0.12),
+                      (ring(700, 0.3, 12, 0.18), 0.12)), 0.35, 0.25)
 
 
-def skill_aura():
-    """A buff: shimmering chord swelling up."""
-    d = 0.9
-    chord = sum(osc("sine", note_hz(n) * (1 + 0.004 * np.sin(2 * np.pi * 6 * t_axis(d) + i)), d)
-                + osc("sine", note_hz(n) * 2.01, d) * 0.3 for i, n in enumerate(("D4", "A4", "D5", "F5")))
-    sparkle = highpass(osc("noise", 0, d), 6000) * 0.15
-    return reverb((chord * 0.25 + sparkle) * env(d, 0.25, 0.2, 0.7, 0.4), 0.7, 0.4)
+def skill_lunge():
+    """A thrust: a quick rising rush of air into a hard stab."""
+    d = 0.12
+    rush = lowpass(osc("noise", 0, d), freq_curve(800, 6000, d)) * env(d, 0.9, 0.02, 0.9, 0.02) * 0.5
+    stab = mix(thud(130, 0.12, 0.9), highpass(osc("noise", 0, 0.03), 3000) * decay(0.03, 80) * 0.5)
+    return reverb(mix(rush, (stab, d), (ring(1100, 0.2, 18, 0.15), d)), 0.3, 0.2)
+
+
+def skill_heavy_blow():
+    """A ground-shaking smash: deep thud and rumble."""
+    rumble = lowpass(osc("noise", 0, 0.5), freq_curve(600, 80, 0.5)) * decay(0.5, 7) * 0.6
+    return reverb(mix(thud(55, 0.35, 1.0), rumble, (thud(110, 0.1, 0.5), 0.01)), 0.4, 0.3)
+
+
+def skill_second_wind():
+    """A gust and a rising breath of air, with a soft chime."""
+    d = 0.8
+    gust = lowpass(osc("noise", 0, d), freq_curve(400, 3000, d)) * env(d, 0.35, 0.1, 0.7, 0.3) * 0.4
+    return reverb(mix(gust, (chime(["E4", "B4", "E5"], 0.09, 0.7, "bell", 0.3, 4), 0.25)), 0.6, 0.35)
+
+
+def skill_whirlwind():
+    """Spinning blades: four swishes in a row."""
+    return reverb(mix(*[(swish(0.1, 7000 - i * 600, 1500, 0.45), i * 0.075) for i in range(4)],
+                      (ring(950, 0.3, 10, 0.12), 0.25)), 0.35, 0.25)
+
+
+def skill_vigil():
+    """The watch begins: a low candle-warm bell."""
+    return reverb(bell(392, 1.0, 3.5, 0.35), 0.6, 0.35)
+
+
+def skill_battle_cry():
+    """A roar: a growling horn blast with a drum hit."""
+    d = 0.6
+    growl = lowpass(osc("saw", 110 * (1 + 0.03 * np.sin(2 * np.pi * 30 * t_axis(d))), d), 900) \
+        * env(d, 0.03, 0.1, 0.8, 0.3) * 0.35
+    return reverb(mix(drum(0.4, 60, 0.8), growl, (horn("A2", 0.6, 0.4, 1200), 0.02)), 0.6, 0.35)
+
+
+def skill_rend():
+    """Steel tearing armor: a harsh scrape and a cracking clang."""
+    d = 0.25
+    scrape = _noise(d, 1500, 6000) * (0.6 + 0.4 * np.sign(np.sin(2 * np.pi * 70 * t_axis(d)))) \
+        * env(d, 0.02, 0.05, 0.7, 0.1) * 0.4
+    return reverb(mix(scrape, (thud(80, 0.25, 1.0), 0.12), (ring(620, 0.5, 8, 0.3), 0.12),
+                      (ring(1480, 0.3, 14, 0.15), 0.13)), 0.45, 0.3)
+
+
+def skill_riposte():
+    """A parry: a bright clash and a quick counter-swish."""
+    return mix(ring(1800, 0.25, 16, 0.3), highpass(osc("noise", 0, 0.03), 4000) * decay(0.03, 90) * 0.4,
+               (swish(0.08, 8000, 2500, 0.4), 0.09))
+
+
+def skill_moon_flurry():
+    """Moonlit cuts: quick thin swishes over a glassy shimmer."""
+    shimmer = chime(["A5", "E6", "C#6", "A6"], 0.08, 0.5, "bell", 0.18, 6)
+    cuts = mix(*[(swish(0.06, 9000, 3000, 0.3), i * 0.06) for i in range(6)])
+    return reverb(mix(cuts, shimmer), 0.6, 0.35)
+
+
+def skill_frenzy():
+    """Fury: a fast pounding pulse rising in pitch."""
+    beats = mix(*[(thud(90 + i * 12, 0.08, 0.6), i * 0.07) for i in range(6)])
+    d = 0.45
+    rise = lowpass(osc("saw", freq_curve(110, 330, d), d), 1400) * env(d, 0.05, 0.1, 0.7, 0.1) * 0.15
+    return reverb(mix(beats, rise), 0.35, 0.25)
+
+
+def skill_moonwell():
+    """Water and moonlight: drops into a pool, a soft rising chord."""
+    drops = mix(*[(osc("sine", freq_curve(1800 - i * 200, 600, 0.06), 0.06) * decay(0.06, 50) * 0.3, i * 0.11)
+                  for i in range(4)])
+    return reverb(mix(drops, (chime(["D5", "A5", "D6"], 0.12, 0.9, "bell", 0.25, 3), 0.1)), 0.7, 0.4)
+
+
+def skill_ember_wave():
+    """A wave of fire: a whoosh into a roaring crackle."""
+    d = 0.7
+    roar = lowpass(osc("noise", 0, d), freq_curve(500, 2500, d)) * env(d, 0.12, 0.1, 0.8, 0.4) * 0.6
+    crackle = highpass(osc("noise", 0, d), 3000) * (rng.random(int(d * RATE)) > 0.996) * 1.5
+    return reverb(mix(roar, crackle, (thud(60, 0.3, 0.7), 0.05)), 0.5, 0.3)
+
+
+def skill_bloodrite():
+    """A blood rite: a low heartbeat under a dark ringing note."""
+    beat = mix(thud(50, 0.16, 0.9), (thud(45, 0.16, 0.7), 0.18))
+    return reverb(mix(beat, (bell(233, 1.0, 3, 0.3), 0.05), (ring(466, 0.6, 6, 0.1), 0.05)), 0.6, 0.35)
+
+
+def skill_cinderbrand():
+    """A brand flares: a hiss and a pop of sparks."""
+    d = 0.25
+    hiss = highpass(osc("noise", 0, d), 4000) * decay(d, 10) * 0.35
+    return reverb(mix(thud(150, 0.1, 0.6), hiss, (ring(2200, 0.15, 25, 0.12), 0.02)), 0.3, 0.2)
+
+
+def skill_void_rend():
+    """The void splits: a deep tearing drop and a booming slam."""
+    d = 0.5
+    tear = lowpass(osc("noise", 0, d), freq_curve(5000, 200, d)) * env(d, 0.01, 0.1, 0.7, 0.3) * 0.5
+    sub = osc("sine", freq_curve(90, 30, 0.9), 0.9) * decay(0.9, 4) * 0.8
+    return reverb(mix(tear, (sub, 0.15), (thud(45, 0.5, 1.0), 0.15),
+                      (ring(311, 0.8, 5, 0.15), 0.15)), 0.8, 0.4)
+
+
+def skill_abyssal_pact():
+    """A pact sealed: a dark descending choir of tones and a heavy pulse."""
+    d = 1.0
+    choir = sum(osc("sine", note_hz(nn) * (1 + 0.006 * np.sin(2 * np.pi * 5 * t_axis(d) + i)), d)
+                for i, nn in enumerate(("D3", "F3", "G#3", "C4")))
+    choir = lowpass(choir * freq_curve(1, 0.85, d), 1200) * env(d, 0.15, 0.2, 0.7, 0.4) * 0.2
+    return reverb(mix(choir, thud(48, 0.4, 0.9), (thud(48, 0.4, 0.6), 0.45)), 0.8, 0.4)
+
+
+def skill_void_heart():
+    """The void heart beats once: a muffled double thump."""
+    return reverb(mix(thud(42, 0.18, 0.8), (thud(38, 0.2, 0.6), 0.16)), 0.4, 0.3)
 
 
 def heal():
@@ -290,7 +401,7 @@ def mrrp():
 
 SOUNDS = {name: fn for name, fn in list(globals().items())
           if callable(fn) and fn.__module__ == __name__ and name not in
-          ("swish", "thud", "ring", "chime", "horn", "drum", "main", "string", "bell", "knock", "_voice")}
+          ("swish", "thud", "ring", "chime", "horn", "drum", "main", "string", "bell", "knock", "_voice", "_noise")}
 
 
 def main():
