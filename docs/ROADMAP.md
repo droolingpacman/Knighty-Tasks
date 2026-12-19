@@ -5,6 +5,25 @@ thoughts go under **Ideas**, problems under **Bugs**. The design behind each sys
 
 ## Next up
 
+### Screen sizes: layouts that use a wide screen (Galaxy Z Fold8 Ultra first)
+`ScreenFit` (in) keeps art and text the same size on any screen, so the Fold8 Ultra's cover (1080 × 2520)
+lays out in a 720 × 1680 canvas and the opened inner screen (2256 × 2504) in about 1500 × 1670. The
+cover already works (the extra height goes to the menus). Opened, every page simply stretches wide: task
+rows run 1500 px with empty middles, the Gear and Skills grids keep 4 columns hugging the left, and the
+battle is a short wide strip.
+- **Ask the user first:** the layout when opened (battle on the left and the menus on the right, or the
+  battle on top with wider menus, or a phone-width column); whether a taller screen should give the
+  battle some of the extra height; and whether to read the real density on the phone first.
+- **Then:** a breakpoint read from the canvas width (`ScreenFit`, e.g. wide at ≥ 1200 px) that `main.gd`
+  uses to rebuild its layout on a resize; grids that pick their column count from their width (Gear,
+  Skills, Look); dialogs and pop-ups capped to a readable width; the battle's road, spawn and cat
+  positions checked on a wide battle (`BattleView` reads `size.x`). Check the camera hole and the fold's
+  crease against the top bar and the battle, and that a fold mid-dialog keeps it on screen.
+- **Confirm on the phone:** Settings › Cheats shows the screen size and density folded and opened; if
+  the density isn't about 420, fix `ScreenFit.DEVICES`.
+- **Done when** both Fold screens and a plain phone are checked in screenshots of every tab (`device=`),
+  folding mid-game re-lays out without a restart, and ART_DIRECTION describes the wide layout.
+
 ### Skills pass 2: tailored skills, their UI and PixelLab art
 The first overhaul gave every skill the same reach (anything on screen) and drew all icons and effects in
 code. This pass tunes each skill on its own, reworks the skill screens and redraws the art in PixelLab.

@@ -164,6 +164,10 @@ typical phone. So:
   on (`TouchScroll`).
 - Anything tapped aims for 48dp (about 84 px) of touch area: buttons are at least 64 px tall, task rows 82 px,
   and the bottom tabs 112 px.
+- Screens of any size get the same physical size of art and text (`ScreenFit`): the canvas is at least
+  720 × 1280 and grows to about 280 canvas px per inch of glass, so a bigger screen (a foldable opened up)
+  gets more room instead of bigger pixels. Folding or unfolding re-fits at once. Settings › Cheats shows
+  what the phone reports; screenshot option `device=` renders the screens in `ScreenFit.DEVICES`.
 - The battle keeps the top part of the screen; on taller phones the extra height goes to the menus. The expand
   button in the battle's corner lets the menu take the battle's space too, leaving a one-line strip that
   brings the battle back.
