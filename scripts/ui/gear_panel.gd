@@ -9,6 +9,7 @@ var _rank := 0 ## The item shown in the pop-up.
 var _slot_buttons := {}
 var _cells: Array[ItemCell] = []
 const ROW_GAP := 24
+const GRADE_ROW_WIDTH := Balance.TIERS_PER_GRADE * ItemCell.SIZE.x + (Balance.TIERS_PER_GRADE - 1) * ROW_GAP
 
 
 var _dialog: DetailDialog
@@ -44,12 +45,19 @@ func _ready() -> void:
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	add_child(scroll)
-	var rows := VBoxContainer.new()
+	# A grade per row on a phone; on a wide screen the grades sit side by side.
+	var rows := ReflowGrid.new(GRADE_ROW_WIDTH)
 	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	rows.add_theme_constant_override("separation", 12)
+	rows.add_theme_constant_override("h_separation", ROW_GAP)
+	rows.add_theme_constant_override("v_separation", 12)
 	scroll.add_child(rows)
+	var lines: Array[Control] = []
+	rows.columns_changed.connect(func(n: int):
+		for i in lines.size(): # a divider above each grade but those in the first row
+			lines[i].visible = i + 1 >= n)
 	for grade in Balance.GRADES.size():
 		var group := VBoxContainer.new()
+		group.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		group.add_theme_constant_override("separation", 12)
 		rows.add_child(group)
 		if grade > 0:
@@ -58,10 +66,11 @@ func _ready() -> void:
 			line.custom_minimum_size = Vector2(0, 2)
 			line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			group.add_child(line)
+			lines.append(line)
 		# A full-width strip, centered, so a part-filled row keeps its tiles in the columns.
 		var row := HBoxContainer.new()
 		row.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		row.custom_minimum_size.x = Balance.TIERS_PER_GRADE * ItemCell.SIZE.x + (Balance.TIERS_PER_GRADE - 1) * ROW_GAP
+		row.custom_minimum_size.x = GRADE_ROW_WIDTH
 		row.add_theme_constant_override("separation", ROW_GAP)
 		group.add_child(row)
 		for tier in Balance.TIERS_PER_GRADE:

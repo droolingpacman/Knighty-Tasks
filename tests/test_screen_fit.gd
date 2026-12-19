@@ -52,3 +52,30 @@ func test_halved_simulation_gives_the_same_canvas() -> void:
 	var half := ScreenFit.canvas_size(Vector2(d["size"]) * 0.5, d["dpi"] * 0.5)
 	assert_near(half.x, full.x, 1.0)
 	assert_near(half.y, full.y, 1.0)
+
+
+func test_reflow_columns() -> void:
+	assert_eq(ReflowGrid.columns_for(696.0, 600.0, 8.0), 1, "a phone keeps one column")
+	assert_eq(ReflowGrid.columns_for(1476.0, 600.0, 8.0), 2, "an opened Fold gets two")
+	assert_eq(ReflowGrid.columns_for(2000.0, 600.0, 8.0, 2), 2, "capped")
+	assert_eq(ReflowGrid.columns_for(100.0, 600.0, 8.0), 1, "never zero")
+
+
+func test_reflow_grid_follows_its_parent() -> void:
+	var parent := Control.new()
+	var grid := ReflowGrid.new(300.0)
+	parent.add_child(grid)
+	(Engine.get_main_loop() as SceneTree).root.add_child(parent) # resized only fires in the tree
+	parent.size = Vector2(1300, 100)
+	assert_eq(grid.columns, 4)
+	parent.size = Vector2(700, 100)
+	assert_eq(grid.columns, 2)
+	parent.free()
+
+
+func test_battle_takes_a_share_of_extra_height() -> void:
+	var main := load("res://scripts/main.gd")
+	assert_eq(main.battle_height(1280.0), BattleView.SCENE_HEIGHT, "a plain phone keeps the design height")
+	var cover := main.battle_height(_canvas("fold8u_cover").y) as float
+	assert_true(cover > BattleView.SCENE_HEIGHT + 100.0, "the tall cover grows the battle: %s" % cover)
+	assert_true(cover < BattleView.SCENE_HEIGHT + 200.0, "but the menus keep most of the extra")

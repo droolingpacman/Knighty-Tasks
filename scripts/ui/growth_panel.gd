@@ -46,16 +46,29 @@ func _ready() -> void:
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	list.add_theme_constant_override("separation", 6)
 	scroll.add_child(list)
+	# One column of rows on a phone, two on a wide screen.
+	var stats := _row_grid()
+	list.add_child(stats)
 	for stat in STAT_ORDER:
-		list.add_child(_make_row(stat, "stat_" + stat, UITheme.BORDER, _buy.bind(stat), "coin"))
+		stats.add_child(_make_row(stat, "stat_" + stat, UITheme.BORDER, _buy.bind(stat), "coin"))
 	var heading := UITheme.label("Training: paid with task rewards", 22, UITheme.CYAN)
 	list.add_child(heading)
+	var training := _row_grid()
+	list.add_child(training)
 	for key in Balance.TRAINING:
 		var currency: String = "crystal" if Balance.TRAINING[key][0] == "crystals" else "heart"
-		list.add_child(_make_row(key, "stat_" + key, UITheme.CYAN.darkened(0.5), _train.bind(key), currency, true))
+		training.add_child(_make_row(key, "stat_" + key, UITheme.CYAN.darkened(0.5), _train.bind(key), currency, true))
 
 	Game.changed.connect(refresh)
 	_set_amount(1)
+
+
+func _row_grid() -> ReflowGrid:
+	var grid := ReflowGrid.new(600.0)
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grid.add_theme_constant_override("h_separation", 12)
+	grid.add_theme_constant_override("v_separation", 6)
+	return grid
 
 
 ## Label/value pairs, two per line: labels dim on the left, values bright on the right.
@@ -109,6 +122,7 @@ func _build_summary() -> Control:
 func _make_row(key: String, icon_name: String, border: Color, action: Callable, currency: String,
 		training := false) -> Control:
 	var panel := PanelContainer.new()
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	panel.add_theme_stylebox_override("panel", UITheme.box(UITheme.PANEL_LIGHT, border, 1, 6, 8))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)

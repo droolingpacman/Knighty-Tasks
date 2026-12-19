@@ -3,11 +3,12 @@ extends VBoxContainer
 ## "Today" tab: the daily checklist of suggested tasks (learned from your history)
 ## and the daily-goal chest. Balances show in the top bar.
 
+const TASK_COLUMN := 600.0 ## Narrowest a column of task rows gets before the list goes back to fewer columns.
 var _date: Label
 var _goal_bar: ProgressBar
 var _goal_label: Label
 var _chest: Button
-var _list: VBoxContainer
+var _list: ReflowGrid ## One column on a phone, two on a wide screen.
 var _show_all: Button
 var _all := false
 var _today := ""
@@ -45,9 +46,10 @@ func _ready() -> void:
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	add_child(scroll)
-	_list = VBoxContainer.new()
+	_list = ReflowGrid.new(TASK_COLUMN)
 	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_list.add_theme_constant_override("separation", 6)
+	_list.add_theme_constant_override("h_separation", 12)
+	_list.add_theme_constant_override("v_separation", 6)
 	scroll.add_child(_list)
 
 	var footer := HBoxContainer.new()
@@ -131,6 +133,7 @@ func _task_row(id: String) -> Control:
 
 	var row := Button.new()
 	row.custom_minimum_size = Vector2(0, 82)
+	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.focus_mode = Control.FOCUS_NONE
 	var bg := UITheme.PANEL_LIGHT.darkened(0.25) if done else UITheme.PANEL_LIGHT
 	row.add_theme_stylebox_override("normal", UITheme.box(bg, UITheme.GOOD.darkened(0.4) if done else UITheme.BORDER, 1, 6))

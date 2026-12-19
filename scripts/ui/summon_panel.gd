@@ -11,7 +11,7 @@ const BANNER_ICONS := {"weapon": "gear/weapon_3", "armor": "gear/armor_3", "acce
 const SKILL := "skill"
 
 var _rows := {}
-var _results: GridContainer
+var _results: ReflowGrid
 var _results_title: Label
 var _odds: Label
 
@@ -19,8 +19,14 @@ var _odds: Label
 func _ready() -> void:
 	name = "Summon"
 	add_theme_constant_override("separation", 8)
+	var banners := ReflowGrid.new(600.0) # two columns on a wide screen
+	banners.add_theme_constant_override("h_separation", 8)
+	banners.add_theme_constant_override("v_separation", 8)
+	add_child(banners)
 	for banner in GearDB.BANNERS.keys() + [SKILL]:
-		add_child(_make_banner(banner))
+		var b := _make_banner(banner)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		banners.add_child(b)
 
 	var res_panel := PanelContainer.new()
 	res_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -35,8 +41,7 @@ func _ready() -> void:
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	res_box.add_child(scroll)
-	_results = GridContainer.new()
-	_results.columns = 10
+	_results = ReflowGrid.new(64.0, 20) # 10 tiles a row on a phone
 	_results.add_theme_constant_override("h_separation", 4)
 	_results.add_theme_constant_override("v_separation", 4)
 	scroll.add_child(_results)

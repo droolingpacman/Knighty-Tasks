@@ -74,8 +74,7 @@ func _ready() -> void:
 	var center := CenterContainer.new()
 	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(center)
-	var grid := GridContainer.new()
-	grid.columns = 4
+	var grid := ReflowGrid.new(0.0) # 4 columns on a phone, more on a wide screen
 	grid.add_theme_constant_override("h_separation", 56)
 	grid.add_theme_constant_override("v_separation", 12)
 	center.add_child(grid)
