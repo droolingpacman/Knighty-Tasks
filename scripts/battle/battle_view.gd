@@ -188,9 +188,10 @@ func _process(delta: float) -> void:
 
 	_stage_bar.size = Vector2(size.x - 24, StageBar.HEIGHT)
 	_stage_bar.show_progress(s.stage, s.kills, c, s)
+	_errand.reset_size() # its goal may have gone from two lines to one
 	_errand.position = Vector2(size.x - 12 - _errand.size.x, BUTTON_Y - 4)
-	if c.trial_active and _errand.visible:
-		_errand.visible = false # the duel gets the screen; Game.changed brings it back
+	if (c.trial_active or c.boss_active) and _errand.visible:
+		_errand.visible = false # the fight's HP bar gets the space; Game.changed brings it back
 	_sync_biome(delta)
 	_trial_label.text = "TRIAL  %.0fs" % c.trial_timer if c.trial_active else ""
 	_curtain.color.a = c.fade_alpha()
