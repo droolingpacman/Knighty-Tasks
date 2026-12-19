@@ -47,6 +47,7 @@ extends SceneTree
 ##   away=N        N two-hour freezes in the background, from frame 30, 10 frames apart (Welcome back)
 ##   device=NAME   render on a screen from ScreenFit.DEVICES (phone, fold8u_cover, fold8u_open) at half its
 ##                 pixels and half its density, which lays out the same canvas (screenshots.sh makes room)
+##   unfold=N      at frame N switch to fold8u_open (after device=fold8u_cover): the re-fit on a live resize
 ##   crop=battle   keep only the battle (crop=top: the top bar and the battle)
 var frames := 0
 var target := 90
@@ -115,6 +116,11 @@ func _process(_d) -> bool:
 				Techniques.buy(g.state, id)
 		g.stats_changed()
 	for a in OS.get_cmdline_user_args():
+		if a.begins_with("unfold=") and frames == int(a.substr(7)):
+			var d: Dictionary = ScreenFit.DEVICES["fold8u_open"]
+			ScreenFit.dpi_override = d["dpi"] * 0.5
+			DisplayServer.window_set_size(Vector2i(d["size"] / 2))
+			root.size = Vector2i(d["size"] / 2) # xvfb has no window manager to report the resize
 		if a.begins_with("tap="):
 			var bits: PackedStringArray = (a.substr(4) + "@120").split("@")
 			if frames == int(bits[1]):
