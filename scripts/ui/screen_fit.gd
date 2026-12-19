@@ -13,6 +13,9 @@ const BASE := Vector2(720, 1280) ## project.godot's viewport size: the smallest 
 ## Canvas pixels per inch of glass on a typical phone: 720 px across a 1080 px, 420 dpi
 ## screen is 1.75 px per dp (160 dp per inch), the figure UITheme.MIN_FONT is set for.
 const CANVAS_PER_INCH := 280.0
+## Smallest canvas growth worth refitting for. Below it (a phone with its display size set a
+## little small) the plain stretch stays, so only clearly bigger screens change.
+const MIN_GAIN := 0.2
 
 ## Screens to check layouts on: window size in screen pixels and Android's density
 ## (dpi). screenshot.gd's device= option renders them. Samsung Galaxy Z Fold8 Ultra:
@@ -21,6 +24,7 @@ const CANVAS_PER_INCH := 280.0
 ## (Settings › Cheats shows it).
 const DEVICES := {
 	"phone": {"size": Vector2i(1080, 1920), "dpi": 420.0},
+	"phone_20x9": {"size": Vector2i(1080, 2400), "dpi": 420.0},
 	"fold8u_cover": {"size": Vector2i(1080, 2520), "dpi": 420.0},
 	"fold8u_open": {"size": Vector2i(2256, 2504), "dpi": 420.0},
 }
@@ -37,7 +41,8 @@ static func scale_factor(window: Vector2, dpi: float) -> float:
 	if dpi <= 0.0 or fit <= 0.0:
 		return 1.0
 	var wanted := dpi / CANVAS_PER_INCH # screen pixels per canvas pixel at the phone's size
-	return clampf(wanted / fit, 0.25, 1.0)
+	var f := clampf(wanted / fit, 0.5, 1.0) # a junk low reading can't blow the canvas up past 2x
+	return 1.0 if f > 1.0 / (1.0 + MIN_GAIN) else f
 
 
 ## The canvas size the game lays out in for that window and density.

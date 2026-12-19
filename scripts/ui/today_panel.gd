@@ -115,6 +115,7 @@ func refresh() -> void:
 	if ids.is_empty():
 		var empty := UITheme.label("Nothing suggested yet. Tap \"Show all tasks\" or add a new one.", 20, UITheme.DIM)
 		empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		empty.size_flags_horizontal = Control.SIZE_EXPAND_FILL # or the grid gives it a 1 px column
 		_list.add_child(empty)
 	_show_all.text = "Show suggested only" if _all else "Show all tasks (%d)" % j.active_ids().size()
 

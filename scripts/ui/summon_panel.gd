@@ -41,7 +41,8 @@ func _ready() -> void:
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	res_box.add_child(scroll)
-	_results = ReflowGrid.new(64.0, 20) # 10 tiles a row on a phone
+	# 10 tiles a row on a phone: needs 676 px of the ~680 a 720 canvas gives, so mind extra padding.
+	_results = ReflowGrid.new(64.0, 20)
 	_results.add_theme_constant_override("h_separation", 4)
 	_results.add_theme_constant_override("v_separation", 4)
 	scroll.add_child(_results)

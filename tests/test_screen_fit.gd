@@ -79,3 +79,13 @@ func test_battle_takes_a_share_of_extra_height() -> void:
 	var cover := main.battle_height(_canvas("fold8u_cover").y) as float
 	assert_true(cover > BattleView.SCENE_HEIGHT + 100.0, "the tall cover grows the battle: %s" % cover)
 	assert_true(cover < BattleView.SCENE_HEIGHT + 200.0, "but the menus keep most of the extra")
+
+
+func test_small_display_size_setting_keeps_the_plain_stretch() -> void:
+	# A 20:9 phone with Android's display size a notch small (360 dpi) would grow the canvas
+	# 17%: not worth changing how the game looks, so it stays as it was.
+	assert_eq(ScreenFit.scale_factor(Vector2(1080, 2400), 360.0), 1.0)
+
+
+func test_a_junk_low_density_is_capped() -> void:
+	assert_eq(ScreenFit.scale_factor(Vector2(1080, 2400), 60.0), 0.5)
