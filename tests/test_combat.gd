@@ -75,21 +75,24 @@ func test_boss_waits_for_challenge() -> void:
 	assert_eq(s.kills, Balance.KILLS_PER_STAGE, "(kills done)")
 	assert_eq(_count(events, "boss_spawned"), 0, "(no boss until challenged)")
 	assert_true(_count(events, "kill") > Balance.KILLS_PER_STAGE, "(keeps farming after the kills are done)")
-	assert_true(c.can_challenge(s))
+	assert_true(c.can_challenge())
 	c.request_boss()
-	assert_false(c.can_challenge(s), "(button hides once tapped)")
+	assert_false(c.can_challenge(), "(button hides once tapped)")
 	events = _run(c, s, 40)
 	assert_eq(_count(events, "boss_spawned"), 1)
 	assert_eq(s.stage, 1, "(beat the first boss; the next one waits for its own challenge)")
 	assert_true(s.kills > 0, "(fighting on the new stage)")
 
 
-func test_challenge_needs_the_kills() -> void:
-	var s := PlayerState.new()
-	var c := Combat.new(Stats.compute(s))
-	c.request_boss()
-	var events := _run(c, s, 3)
-	assert_eq(_count(events, "boss_spawned"), 0)
+func test_challenge_at_any_time() -> void:
+	for auto in [false, true]:
+		var s := _auto() if auto else PlayerState.new()
+		var c := Combat.new(Stats.compute(s))
+		assert_eq(s.kills, 0)
+		assert_true(c.can_challenge(), "(no kills needed, auto-boss %s)" % auto)
+		c.request_boss()
+		var events := _run(c, s, 3)
+		assert_eq(_count(events, "boss_spawned"), 1, "(the boss comes before any run is done)")
 
 
 func test_failed_challenge_keeps_farming() -> void:
@@ -104,7 +107,7 @@ func test_failed_challenge_keeps_farming() -> void:
 	assert_eq(s.kills, Balance.KILLS_PER_STAGE, "(kills stay done)")
 	events = _run(c, s, 10)
 	assert_eq(_count(events, "boss_spawned"), 0, "(no retry until challenged again)")
-	assert_true(c.can_challenge(s))
+	assert_true(c.can_challenge())
 
 
 func test_go_to_stage() -> void:
@@ -426,11 +429,10 @@ func test_no_chest_after_a_boss() -> void:
 
 func test_challenge_cuts_the_run_short() -> void:
 	var s := PlayerState.new() # auto-boss off
-	s.kills = Balance.KILLS_PER_STAGE # the boss is open
 	var c := Combat.new(Stats.compute(s))
 	_run(c, s, 4) # mid-run, enemies on the road
 	assert_false(c.enemies.is_empty())
-	assert_true(c.can_challenge(s))
+	assert_true(c.can_challenge())
 	c.request_boss()
 	var tl := _timeline(c, s, 2)
 	var reset: Array = _first(tl, "run_reset")

@@ -4,11 +4,11 @@ extends Button
 ## III"), the land and stage number, and the boss button. Tapping the bar opens
 ## the region map.
 ##
-## The boss button (crossed swords) doubles as the stage's progress: "7/10" (dim)
-## while kills are left, "Challenge" once the boss can be fought, then the fight's countdown.
+## The boss button (crossed swords) reads "Challenge" whenever the boss can be
+## called, "Coming…" once asked for, then the fight's countdown.
 
 const HEIGHT := 72.0
-const BOSS_SIZE := Vector2(186, 52)
+const BOSS_SIZE := Vector2(160, 42)
 
 var boss_button: Button ## Taps request the boss; the battle view connects it.
 
@@ -37,14 +37,14 @@ func _init() -> void:
 		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(c)
 
-	# Slim plates and a smaller icon than ordinary buttons, so it fits inside the bar.
-	boss_button = UITheme.slim_accent("", "power")
+	# Slimmer still than other slim buttons, and a small icon, so it sits lightly in the bar.
+	boss_button = UITheme.slim_accent("", "power", 1, 2)
 	boss_button.size = BOSS_SIZE
 	add_child(boss_button)
 
 
 ## Called every frame by the battle view.
-func show_progress(stage: int, kills: int, c: Combat, state: PlayerState) -> void:
+func show_progress(stage: int, c: Combat) -> void:
 	var place := Biomes.place_name(stage)
 	if _place.text != place:
 		_place.text = place
@@ -52,18 +52,13 @@ func show_progress(stage: int, kills: int, c: Combat, state: PlayerState) -> voi
 		_map.position = Vector2(_place.position.x + _place.get_minimum_size().x + 4, 8)
 	boss_button.position = Vector2(size.x - BOSS_SIZE.x - 10, (HEIGHT - BOSS_SIZE.y) / 2.0)
 
-	var need := Balance.KILLS_PER_STAGE
-	var text := ""
+	var text := "Challenge"
 	if c.boss_active:
 		text = "BOSS  %.0fs" % c.boss_timer
-	elif c.can_challenge(state):
-		text = "Challenge"
-	elif kills >= need and not c.trial_active:
-		text = "Coming…" # tapped, or auto-boss: it comes once the field is clear
-	else:
-		text = "%d/%d" % [mini(kills, need), need]
+	elif not c.can_challenge() and not c.trial_active:
+		text = "Coming…" # tapped: it comes once the run fades out
 	if boss_button.text != text:
 		boss_button.text = text
 		boss_button.add_theme_color_override("font_disabled_color",
 			Color("ff8a80") if c.boss_active else UITheme.DIM.lightened(0.1))
-	boss_button.disabled = not c.can_challenge(state)
+	boss_button.disabled = not c.can_challenge()

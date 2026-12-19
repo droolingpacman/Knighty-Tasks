@@ -65,7 +65,7 @@ var swings_landed := 0 ## Swings landed so far, for "every Nth swing" passives.
 var shield := 0.0 ## Damage the hero's shield still absorbs.
 var shield_time := 0.0 ## Seconds the shield lasts.
 var swing := {} ## The swing under way: {"enemy": id, "time": seconds until it hits}, or empty.
-var run_kills := 0 ## Kills in the run under way (state.kills counts toward the boss).
+var run_kills := 0 ## Kills in the run under way (state.kills counts toward the auto-boss).
 var runs := 0 ## Runs started so far (it goes up at every reset).
 var fade_timer := 0.0 ## > 0 while a run ends: the fade plays over its last FADE_TIME seconds.
 
@@ -115,11 +115,10 @@ func request_boss() -> void:
 	_boss_requested = true
 
 
-## True when the stage's kills are done and the boss waits for the player's
-## tap (with auto-boss on, it comes by itself).
-func can_challenge(state: PlayerState) -> bool:
-	return state.kills >= Balance.KILLS_PER_STAGE and not boss_active and not trial_active \
-		and not _boss_requested and not state.settings.get("auto_boss", false)
+## True when the player can call the stage's boss: at any time, unless a fight
+## is under way or already asked for.
+func can_challenge() -> bool:
+	return not boss_active and not trial_active and not _boss_requested
 
 
 ## Moves the knight to any stage reached so far (cleared stages and the next
@@ -205,10 +204,10 @@ func _spawn(state: PlayerState, rng: RandomNumberGenerator, events: Array[Dictio
 	var trial := _trial_requested and Promotion.can_attempt(state)
 	if not trial:
 		_trial_requested = false
-	# Auto-boss waits for a run's chest (the boss's kills are saved, a run's are not);
-	# a tap on Challenge cuts the run short.
-	var boss: bool = not trial and state.kills >= Balance.KILLS_PER_STAGE \
-		and (_boss_requested or (_fresh and state.settings.get("auto_boss", false)))
+	# A tap on Challenge cuts the run short. Auto-boss waits for a full run's chest
+	# (the boss's kills are saved, a run's are not).
+	var boss: bool = not trial and (_boss_requested or (_fresh and state.settings.get("auto_boss", false) \
+		and state.kills >= Balance.KILLS_PER_STAGE))
 	if trial or boss:
 		if not _fresh and fade_timer > 0.0:
 			enemies.clear() # still fading in: the new run's pack goes, and the fight comes in its place
@@ -817,7 +816,6 @@ func _fail_boss(state: PlayerState, events: Array[Dictionary], reason: String) -
 	enemies = enemies.filter(func(e): return not e["boss"])
 	if state.settings.get("auto_boss", false):
 		state.kills = 0 # earn another attempt
-	# Otherwise the kills stay done: keep farming and challenge again when ready.
 	events.append({"type": "boss_failed", "reason": reason})
 	_end_run(RUN_LINGER)
 

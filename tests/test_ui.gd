@@ -417,20 +417,16 @@ func test_stage_bar_boss_button() -> void:
 	s.kills = 4
 	var bar: StageBar = _panel("res://scripts/battle/stage_bar.gd")
 	var c := Combat.new(Stats.compute(s))
-	bar.show_progress(s.stage, s.kills, c, s)
-	assert_eq(bar.boss_button.text, "4/10")
-	assert_true(bar.boss_button.disabled, "(not before the kills are done)")
-	s.kills = Balance.KILLS_PER_STAGE
-	bar.show_progress(s.stage, s.kills, c, s)
-	assert_eq(bar.boss_button.text, "Challenge")
+	bar.show_progress(s.stage, c)
+	assert_eq(bar.boss_button.text, "Challenge", "(no kill count: the boss can be called at any time)")
 	assert_false(bar.boss_button.disabled)
 	bar.boss_button.pressed.connect(func(): c.request_boss())
 	bar.boss_button.pressed.emit()
-	bar.show_progress(s.stage, s.kills, c, s)
+	bar.show_progress(s.stage, c)
 	assert_eq(bar.boss_button.text, "Coming…")
 	assert_true(bar.boss_button.disabled)
 	c.step(0.1, s, RandomNumberGenerator.new())
-	bar.show_progress(s.stage, s.kills, c, s)
+	bar.show_progress(s.stage, c)
 	assert_true(c.boss_active)
 	assert_true(bar.boss_button.text.begins_with("BOSS"), bar.boss_button.text)
 	_teardown()
@@ -673,11 +669,13 @@ func test_boss_button_fits_inside_the_stage_bar() -> void:
 	var bar: StageBar = _panel("res://scripts/battle/stage_bar.gd")
 	bar.theme = UITheme.build() # the game's real button plates and font
 	var c := Combat.new(Stats.compute(s))
-	for kills in [0, Balance.KILLS_PER_STAGE]: # dim and lit plates
-		s.kills = kills
-		bar.show_progress(s.stage, s.kills, c, s)
-		var h: float = bar.boss_button.get_combined_minimum_size().y
-		assert_true(h <= StageBar.BOSS_SIZE.y, "boss button %d px tall, room for %d" % [h, StageBar.BOSS_SIZE.y])
+	for asked in [false, true]: # lit and dim plates
+		if asked:
+			c.request_boss()
+		bar.show_progress(s.stage, c)
+		var need: Vector2 = bar.boss_button.get_combined_minimum_size()
+		assert_true(need.y <= StageBar.BOSS_SIZE.y, "boss button %d px tall, room for %d" % [need.y, StageBar.BOSS_SIZE.y])
+		assert_true(need.x <= StageBar.BOSS_SIZE.x, "boss button %d px wide, room for %d" % [need.x, StageBar.BOSS_SIZE.x])
 	_teardown()
 
 

@@ -109,11 +109,6 @@ func _play_minute(day: int) -> void:
 	if Promotion.can_attempt(s) and st["power"] > last_trial_fail_power * 1.05:
 		_trial(day)
 		return
-	if s.kills < Balance.KILLS_PER_STAGE:
-		_farm_minute(st)
-		var kills := 60.0 * Balance.KILLS_PER_STAGE / Combat.seconds_per_run(st, s.stage)
-		s.kills = mini(Balance.KILLS_PER_STAGE, s.kills + int(ceil(kills)))
-		return
 	if st["power"] > last_fail_power * 1.03:
 		_boss()
 	else:
@@ -129,7 +124,7 @@ func _farm_minute(st: Dictionary) -> void:
 
 func _boss() -> void:
 	var c := Combat.new(Stats.compute(s))
-	c.request_boss() # the player taps Challenge boss as soon as the kills are done
+	c.request_boss() # the player taps Challenge as soon as the knight may be strong enough
 	for i in 500:
 		for e in c.step(0.1, s, rng):
 			if e["type"] == "kill":
@@ -141,7 +136,6 @@ func _boss() -> void:
 				var key: String = "boss_" + e["reason"]
 				fails[key] = fails.get(key, 0) + 1
 				last_fail_power = Stats.compute(s)["power"]
-				s.kills = Balance.KILLS_PER_STAGE
 				return
 
 

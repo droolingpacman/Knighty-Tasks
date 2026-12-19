@@ -298,16 +298,17 @@ static func accent(b: Button) -> Button:
 
 ## A compact main-action button (the boss Challenge, the promotion trial): the accent plate with slim
 ## padding, 22 px text and a 32 px icon, so it sits in a bar or over the battle without crowding it.
-static func slim_accent(text: String, icon_name := "") -> Button:
+## icon_scale and pad shrink it further (the boss button in the stage bar).
+static func slim_accent(text: String, icon_name := "", icon_scale := 2, pad := 6) -> Button:
 	var b := accent(button(text, 22))
 	if icon_name != "":
-		b.icon = nav_icon(icon_name, 2)
+		b.icon = nav_icon(icon_name, icon_scale)
 	for st in [["normal", "accent"], ["hover", "accent_hover"], ["pressed", "accent_pressed"],
 			["hover_pressed", "accent_pressed"], ["disabled", "button_disabled"]]:
 		var sb := piece(st[1], 10)
 		var sink: int = PX if st[0].ends_with("pressed") else 0
-		sb.content_margin_top = 6 + sink
-		sb.content_margin_bottom = 6 - sink
+		sb.content_margin_top = pad + sink
+		sb.content_margin_bottom = pad - sink
 		b.add_theme_stylebox_override(st[0], sb)
 	b.focus_mode = Control.FOCUS_NONE
 	return b

@@ -257,7 +257,7 @@ func _process(delta: float) -> void:
 	_sync_cat(delta)
 
 	_stage_bar.size = Vector2(size.x - 24, StageBar.HEIGHT)
-	_stage_bar.show_progress(s.stage, s.kills, c, s)
+	_stage_bar.show_progress(s.stage, c)
 	_skill_bar.position = Vector2(size.x - 12 - _skill_bar.size.x, size.y - _skill_bar.size.y - 6)
 	_errand.reset_size() # its goal may have gone from two lines to one
 	_errand.position = Vector2(size.x - 12 - _errand.size.x, BUTTON_Y - 4)
