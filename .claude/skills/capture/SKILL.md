@@ -13,7 +13,9 @@ Run `tools/dev/screenshots.sh capture <out.gif> <frames> <seconds> <tab> [option
   of a GIF. Describe what happens across the frames, and check timing against the labels.
 - The game clock is fixed at 60 fps, so frame times are game time, not wall time. Fights are
   random, so two runs differ: set up what must be on screen with options (`stage=`, `boss`,
-  `trial`, `cat=`, `skilled`), and record long enough for it to happen.
+  `trial`, `cat=`, `skilled`), and record long enough for it to happen. For skill effects,
+  `cast=ID,ID,...` equips those skills against two dummies and takes them off cooldown every 1.5 s
+  (record from frame 100).
 - Captures you only check yourself go in the scratchpad. To show the user, send the GIF with
   SendUserFile.
 

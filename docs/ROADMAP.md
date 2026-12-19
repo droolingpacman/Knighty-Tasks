@@ -28,16 +28,16 @@ with a tap on a ready skill icon to cast it early. Four sessions:
    (SKILLS_AND_PROMOTIONS). Left open: the buff scale assumes a typical kit and crit damage, so late-game
    Bloodrite (crit chance caps at 100%) and Void Heart are judged only by the sim; Warlord comes about 2 weeks
    later than before on the median seed.
-3. **An effect and a sound for each skill.** Its own sheet in `tools/art/fx.py` (PixelLab only for the big
-   Abyssal ones), a cast flash or pose on the knight, hit-stop and shake on the big hits, markers for
-   bleed, burn, stun and armor break, a sound per skill in `tools/audio/sfx.py`. Lunge could dash.
-   Bloodrite's heals (one per crit) float a number each: maybe sum them. Check each with `/capture`.
-   Where to start: `BattleView._on_events` and `_show_skill` (`scripts/battle/battle_view.gd`) draw casts
-   from `Combat`'s events; a `skill` event with `passive` comes from a passive, `status` events
-   (bleed, burn, stun, armor_break, knockback) and hit events with `dot` are not drawn yet; each skill's
-   `fx` key in `SkillDB.SKILLS` picks one of the three sheets and the `skill_<fx>` sound (`Sound`).
-   A Lunge that knocks back an enemy the knight is already swinging at still lands that swing 24 px out
-   of reach: hide it with the dash, or drop the swing.
+3. **An effect and a sound for each skill. Done.** A sheet per skill (`tools/art/skill_fx.py`, all drawn
+   in code: PixelLab wasn't needed for the Abyssal ones) and a sound per skill (`skill_<id>` in
+   `tools/audio/sfx.py`), placed by `BattleView.SKILL_FX`; a cast flash and pose; screen shake and
+   hit-stop on the big hits; markers for bleed, burn, stun and armor break; dot ticks as small colored
+   numbers; Bloodrite's heals summed; Lunge dashes after an enemy it knocks back mid-swing; Abyssal Pact
+   floats its HP cost. All described in SKILLS_AND_PROMOTIONS ("In battle"). `/capture` option `cast=`
+   shows any skills against training dummies. Left for later: a setting to turn the shake down; the
+   buff aura is still one shared loop tinted per grade (a loop per buff would read better); Frenzy's
+   cleave-through hit and a stunned enemy have no look of their own; the sounds need a listen on the
+   phone for balance against the music.
 4. **Menu and the battle row.** Slots show the name and cooldown; the details pop-up gives the numbers, the
    second effect and `SkillDB.cast_rule`; a row of skill icons in the battle with cooldown sweeps, a glow
    when ready and a bar while a buff runs; tap a ready icon to cast it (`Combat` needs a cast-now call
@@ -330,6 +330,8 @@ A short end-of-day reflection, once per day, from 5 PM until midnight. The 8 PM 
 - The screenshot option `skill=ID` opens a blank pop-up for a skill the save doesn't own (`tools/dev/screenshot.gd`).
 
 ## Recently done
+- Skills overhaul, session 3: every skill has its own effect and sound, with a cast flash, screen
+  shake and hit-stop on big hits, status markers on enemies and dot tick numbers (Next up has session 4).
 - Skills overhaul, sessions 1–2 (the rest is under Next up): skills reach any enemy on screen and cast
   when they pay off, each cast skill has a second effect, each grade has a third skill (passives, a
   support and an innate one), and every damage skill fits a budget per grade (`/skill-table`), with the

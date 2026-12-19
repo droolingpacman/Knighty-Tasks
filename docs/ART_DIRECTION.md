@@ -81,7 +81,8 @@ detail. So the art script sinks each prop into the road instead (see `chest.py`)
 | `bold_font.py` | The bold body font: DotGothic16 with its dots joined and strokes thickened (needs `fontTools`) |
 | `skill_icons.py` | 18 skill icons (32×32): a dark rune tile framed in the skill's grade color, with a symbol |
 | `chest.py` | The treasure chest's sheet, from PixelLab's closed and open chest: sinks the closed chest into the road so its front corner rests on the knight's line and its nearer base on the cobbles, with a shadow under it, lines the open chest up with it by the base's lowest corner so the body doesn't move as the lid opens, and adds the light pouring out of it as it opens |
-| `fx.py` | Skill effects in white (slash arc, burst ring, buff aura), tinted in game to the skill's grade color; a white star spark for blows that don't kill; and, in full color, the death burst (a flash, spark streaks, red bits that arc and fall) |
+| `fx.py` | In white, tinted in game: the burst ring of a level up and the aura that loops under the knight while a buff lasts (in the buff's grade color); a white star spark for blows that don't kill; and, in full color, the death burst (a flash, spark streaks, red bits that arc and fall) |
+| `skill_fx.py` | One effect sheet per skill (48×48 frames, 64×64 for Battle Cry, Ember Wave, Void Rend and Abyssal Pact), in full color on the skill's grade color: a bloody sweep, a thrust, a ground smash with dust, green gusts, a spinning blade ring, Vigil's rising motes, sound waves, an armor-tearing X, a parry spark and counter, a crescent-moon cut, fury streaks, a moon pouring into a pool, a rolling wall of fire, a blood sigil, a cinder brand, a black rift, a pact sigil with tendrils, and a beating dark heart; and the 8×8 status markers over enemies (blood drop, flame, star, cracked shield) |
 | `ui.py` | The menu kit (below): iron and crimson buttons, riveted frames, banner tabs, bars, lever toggles, the shield slider grip |
 
 ### Biomes
@@ -178,7 +179,7 @@ beeps: the effects should sound forged, not 8-bit.
 |---|---|
 | `synth.py` | The tiny synthesizer: oscillators, envelopes, filters, echo, reverb, WAV/OGG output |
 | `sfx.py` helpers | `string` (plucked lute, Karplus-Strong), `bell`, `ring` (metal), `knock` (wood/leather), `horn`, `drum` |
-| `sfx.py` | 31 effects → `assets/audio/sfx/*.wav`: hits, crits, kills, skills, boss horn, Trial call, promotion fanfare, level up, task check, chest, summons, upgrades, unlock, and a cat's mew and startled trill… |
+| `sfx.py` | 46 effects → `assets/audio/sfx/*.wav`: hits, crits, kills, one per skill (`skill_<id>`: swishes and chops, a thrust, a smash, a gust, a roar, tearing steel, a parry clang, moonlit chimes, a fire roar, heartbeats, a void tear and a dark choir), boss horn, Trial call, promotion fanfare, level up, task check, chest, summons, upgrades, unlock, and a cat's mew and startled trill… |
 | `music.py` | Two seamless loops → `assets/audio/music/*.ogg`: **march** (everyday battle, D minor, 96 BPM, 80 s) and **boss** (bosses and Trials, D Phrygian, 126 BPM, 30 s) |
 
 ```

@@ -75,10 +75,20 @@ Moonwell and Void Heart are judged in play. Run `godot --headless --script res:/
 
 **Slots:** 1 to start, then more with promotions (Squire, Sergeant, Knight-Errant, Templar, Warlord: 6 max).
 
-**In battle:** attack skills make the knight swing; the skill's name floats up in its grade color and an effect plays: a slash arc on the
-target, a burst ring, or a rising aura under the knight while a buff lasts. Passives play their effect
-without the name, since they fire often. Skill damage numbers are cyan, bleed and burn ticks included. A
-shield floats "Shield", and a blow it soaks up "Blocked".
+**In battle:** each skill has its own effect and sound (`BattleView.SKILL_FX` says where each plays: on
+the enemies hit, hit by hit for many-hit strikes, under the knight, on him or just ahead). A cast floats
+the skill's name in its grade color (names cast together stack) and flashes the knight in that color;
+attack skills make him swing, and the others stretch him up in a cast pose. A buff also loops an aura
+under him while it lasts, and Vigil a ring of rising motes while it heals. Passives play their effect and
+sound without the name, since they fire often. Big hits shake the screen (most damage skills, scaled to
+the skill), and Rend, Ember Wave and Void Rend, or any cast skill that fells a boss or the rival, also
+freeze the battle for a moment (hit-stop). Lunge knocks its target back with a slide and a puff of dust;
+when that is the enemy the knight is swinging at, he dashes after it so the swing doesn't land out of
+reach. With Void Heart owned, a dark heart beats over the knight on each cast. Skill damage numbers are
+cyan (the hits of a many-hit strike pop one after another); bleed and burn ticks are smaller red and
+orange numbers with a tint on the enemy. Markers over an enemy show bleed, burn, stun and armor break
+while they last. Abyssal Pact floats its HP cost; Bloodrite's heals (one per crit) float as one number
+summed over 0.3 s. A shield floats "Shield", and a blow it soaks up "Blocked".
 
 ## 2. Techniques (Skills › Techniques)
 
