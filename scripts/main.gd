@@ -3,7 +3,9 @@ extends Control
 ## (The usual layout for portrait idle games.) The expand button in the battle's corner hands the
 ## battle's space to the menus; a slim strip then keeps the stage in view and brings the battle back.
 
-const BATTLE_HEIGHT := 460.0
+## The battle's height on a 1280 px tall canvas; a taller screen gives it this share of the extra.
+const BATTLE_HEIGHT := BattleView.SCENE_HEIGHT
+const BATTLE_SHARE := 1.0 / 3.0
 const CORNER_BUTTON := Vector2(68, 68)
 
 var _battle: BattleView
@@ -36,8 +38,9 @@ func _ready() -> void:
 	_battle.clip_contents = true
 	layout.add_child(_battle)
 	var expand := UITheme.icon_button("expand", "Bigger menu", CORNER_BUTTON, set_expanded.bind(true))
-	expand.position = Vector2(10, BATTLE_HEIGHT - CORNER_BUTTON.y - 10)
 	_battle.add_child(expand)
+	expand.size = CORNER_BUTTON
+	expand.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_KEEP_SIZE, 10)
 	layout.add_child(_build_strip())
 
 	var tabs := TabContainer.new()
@@ -63,11 +66,23 @@ func _ready() -> void:
 	layout.add_child(nav)
 	nav.setup(tabs, ["today", "hero", "gear", "skills", "summon"], ["today", "hero", "gear", "skills_tab", "summon"])
 
+	get_viewport().size_changed.connect(_fit_battle)
+	_fit_battle()
 	Game.offline_reward.connect(_show_offline_reward)
 	# The hero's portrait in the top bar opens Hero › Level.
 	top.portrait_pressed.connect(func():
 		nav._pick(1)
 		hero.show_page(1))
+
+
+## The battle's height for the canvas: taller screens (ScreenFit) share their extra height
+## between the battle and the menus.
+static func battle_height(canvas_height: float) -> float:
+	return roundf(BATTLE_HEIGHT + maxf(0.0, canvas_height - ScreenFit.BASE.y) * BATTLE_SHARE)
+
+
+func _fit_battle() -> void:
+	_battle.custom_minimum_size.y = battle_height(get_viewport_rect().size.y)
 
 
 ## The slim bar shown in the battle's place while the menu is expanded.

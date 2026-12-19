@@ -9,6 +9,12 @@ extends Control
 const PIXEL_SCALE := 3 ## Each art pixel becomes a 3x3 block on screen.
 const BOSS_SCALE := 5
 const GROUND_ROW := 137 ## Art row where the road starts (tools/art/world.py).
+## The view height the scene is laid out for. A taller view (a tall phone, ScreenFit) keeps the
+## road at the bottom and shows more sky above, so the stage bar covers less of the fight.
+const SCENE_HEIGHT := 460.0
+## Art pixels from the knight to the right edge on a phone. Enemies appear just past it
+## (Combat.SPAWN_X), so a wider view shows more road behind the knight, not in front.
+const AHEAD := 178.0
 const FRAME := 64
 const FEET_ROW := 59
 const HERO_ANCHOR := 28 ## Hero's body center column inside its frame.
@@ -95,6 +101,7 @@ var _fx: Control
 var _stage_bar: StageBar
 var _biome := "" ## Biomes id now shown.
 var _layers := {} ## Its textures by layer name.
+var _sky_tops := {} ## Sky texture → the color of its top row, which fills a taller view above it.
 var _old_layers := {} ## The biome fading out.
 var _fade := 1.0 ## 0 → 1 while cross-fading.
 var _trial_label: Label
@@ -211,12 +218,17 @@ static func _grade(rank: int) -> int:
 	return -1 if rank < 0 else Balance.grade_of(rank)
 
 
+## Where the scene art starts: below the extra sky of a view taller than SCENE_HEIGHT.
+func _scene_top() -> float:
+	return snappedf(maxf(0.0, size.y - SCENE_HEIGHT), PIXEL_SCALE)
+
+
 func _ground_y() -> float:
-	return GROUND_ROW * PIXEL_SCALE
+	return _scene_top() + GROUND_ROW * PIXEL_SCALE
 
 
 func _hero_x() -> float:
-	return snappedf(size.x * 0.26, PIXEL_SCALE)
+	return snappedf(maxf(size.x * 0.26, size.x - AHEAD * PIXEL_SCALE), PIXEL_SCALE)
 
 
 func _process(delta: float) -> void:
@@ -940,11 +952,21 @@ func _draw_motes(m: Dictionary) -> void:
 func _draw_biome(layers: Dictionary, alpha: float) -> void:
 	var dist := Game.combat.distance * PIXEL_SCALE
 	var tint := Color(1, 1, 1, alpha)
-	_draw_layer(layers["sky"], 0.0, 0, dist, tint)
-	_draw_layer(layers["far"], 0.15, 0, dist, tint)
-	_draw_layer(layers["mid"], 0.45, 0, dist, tint)
+	var top := _scene_top()
+	if top > 0.0: # the sky's top row carries on up
+		draw_rect(Rect2(0, 0, size.x, top + PIXEL_SCALE), _sky_top(layers["sky"]) * tint)
+	_draw_layer(layers["sky"], 0.0, top, dist, tint)
+	_draw_layer(layers["far"], 0.15, top, dist, tint)
+	_draw_layer(layers["mid"], 0.45, top, dist, tint)
 	_draw_layer(layers["ground"], 1.0, _ground_y(), dist, tint)
 	_draw_layer(layers["fog"], 0.8, _ground_y() - 22 * PIXEL_SCALE, dist, tint)
+
+
+## The color at the top of a sky texture (cached per texture).
+func _sky_top(sky: Texture2D) -> Color:
+	if not _sky_tops.has(sky):
+		_sky_tops[sky] = sky.get_image().get_pixel(0, 0)
+	return _sky_tops[sky]
 
 
 func _draw_layer(texture: Texture2D, speed: float, y: float, dist: float, tint := Color.WHITE) -> void:
