@@ -23,7 +23,7 @@ func test_every_file_is_used() -> void:
 
 func test_every_skill_effect_has_a_sound() -> void:
 	for id in SkillDB.SKILLS:
-		assert_true(_sound().SFX.has("skill_" + str(SkillDB.SKILLS[id]["fx"])), id)
+		assert_true(_sound().SFX.has("skill_" + id), id)
 
 
 func test_music_tracks_load() -> void:

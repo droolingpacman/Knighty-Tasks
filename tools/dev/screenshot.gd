@@ -10,6 +10,9 @@ extends SceneTree
 ##   wealthy       every top-bar counter in the tens of thousands
 ##   history       five weeks of logged tasks, five done today
 ##   skilled       rank 4, skills summoned/levelled/equipped, techniques bought
+##   skills=A,B,.. own exactly these skills and equip them in order (raises the rank for the slots)
+##   cast=A,B,..   skills= plus a training ground: from frame 20 two dummies that barely hit stand in
+##                 reach, the knight sits at half HP, and every 1.5 s each skill comes off cooldown
 ##   late          top-grade gear, some awakened
 ##   fusion        two maxed skills, one fused
 ##   settings      open the Settings dialog (settings_end: scrolled to the bottom)
@@ -103,6 +106,34 @@ func _process(_d) -> bool:
 			for id in ["sharpen", "iron_hide", "plunder", "keen_eye", "focus"]:
 				Techniques.buy(g.state, id)
 		g.stats_changed()
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("cast=") and frames >= 20:
+			var c = root.get_node("Game").combat
+			if frames == 20:
+				c.enemies.clear()
+				for k in 2:
+					var d: Dictionary = c._make_enemy("ghoul", 1e12, 1.0, 0.0, false)
+					d["x"] = Combat.ATTACK_RANGE + k * Combat.SPACING
+					c.enemies.append(d)
+				c._spawn_cd = 1e9 # no one else comes
+			if frames % 90 == 20:
+				c.hero_hp = c.stats["hp"] * 0.5
+				for sk in c.skills:
+					sk["cd"] = 0.0
+		if frames == 3 and (a.begins_with("skills=") or a.begins_with("cast=")):
+			var g = root.get_node("Game")
+			var ids: PackedStringArray = a.substr(a.find("=") + 1).split(",")
+			while Promotion.skill_slots(g.state.rank) < ids.size() and g.state.rank < 30:
+				g.state.rank += 1
+			g.state.skills.clear()
+			for i in g.state.skill_slots.size():
+				g.state.skill_slots[i] = ""
+			var slot := 0
+			for id in ids:
+				SkillBook.add_skill(g.state, id)
+				if SkillBook.equip(g.state, slot, id):
+					slot += 1
+			g.stats_changed()
 	if frames == 2 and OS.get_cmdline_user_args().has("late"):
 		var g = root.get_node("Game")
 		for slot in GearDB.SLOTS:

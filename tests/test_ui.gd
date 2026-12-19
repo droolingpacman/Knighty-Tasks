@@ -248,12 +248,80 @@ func test_battle_view_handles_every_event() -> void:
 		{"type": "chest_opened", "enemy": chest_id, "gold": 12.0, "exp": 6.0},
 		{"type": "run_reset"},
 	])
+	# Statuses, ticks and passives (on the chest's spot, now open: nothing to draw them on is fine too).
+	view._on_events([
+		{"type": "skill", "id": "heavy_blow", "passive": true},
+		{"type": "status", "enemy": chest_id, "status": "knockback", "time": 0.0},
+		{"type": "status", "enemy": chest_id, "status": "bleed", "time": 3.0},
+		{"type": "hit", "enemy": chest_id, "dmg": 3.0, "crit": false, "skill": true, "dot": "burn"},
+		{"type": "hp_cost", "amount": 9.0},
+		{"type": "shield", "amount": 9.0},
+	])
 	assert_eq(view._opened.size(), 1, "(the open chest stays on the road)")
 	c.runs += 1
 	view._process(0.05)
 	assert_true(view._opened.is_empty(), "(and goes with the next run)")
 	c.trial_active = false
 	c.enemies.clear()
+	_teardown()
+
+
+func test_every_skill_has_an_effect_and_a_sound() -> void:
+	for id in SkillDB.SKILLS:
+		assert_true(BattleView.SKILL_FX.has(id), id)
+		assert_true(BattleView.SKILL_FX[id]["at"] in ["target", "hits", "feet", "hero", "front"], id)
+		var tex: Texture2D = load(BattleView.SKILL_FX_DIR % id)
+		assert_true(tex != null, "%s has a sheet" % id)
+		assert_eq(tex.get_width() % tex.get_height(), 0, "%s: a row of square frames" % id)
+		assert_true(FileAccess.file_exists("res://assets/audio/sfx/skill_%s.wav" % id), "%s has a sound" % id)
+
+
+func test_big_hits_stop_and_shake_then_recover() -> void:
+	var s := _setup()
+	var view: Control = load("res://scripts/battle/battle_view.gd").new()
+	view.size = Vector2(720, 520)
+	Engine.get_main_loop().root.add_child(view)
+	_nodes.append(view)
+	var c: Combat = _game.combat
+	var ghoul := c._make_enemy("ghoul", 1e9, 1.0, 0.0, false)
+	ghoul["x"] = Combat.ATTACK_RANGE
+	c.enemies.assign([ghoul])
+	view._sync_enemies()
+	view._on_events([
+		{"type": "skill", "id": "void_rend"},
+		{"type": "hit", "enemy": ghoul["id"], "dmg": 10.0, "crit": false, "skill": true},
+		{"type": "hit", "enemy": ghoul["id"], "dmg": 10.0, "crit": false, "skill": true},
+	])
+	assert_true(Engine.time_scale < 1.0, "a hit-stop")
+	assert_true(view._trauma > 0.0, "and a shake")
+	view._on_events([{"type": "skill", "id": "rend"},
+		{"type": "hit", "enemy": ghoul["id"], "dmg": 10.0, "crit": false, "skill": true}])
+	for i in 200: # three seconds of frames, slowed while the stop lasts
+		view._sync_feel(Engine.time_scale / 60.0)
+	assert_eq(Engine.time_scale, 1.0, "the game runs at full speed again")
+	assert_eq(view._trauma, 0.0)
+	assert_eq(view._world.position, Vector2.ZERO, "the world is back in place")
+	view._hit_stop(1.0)
+	_nodes.erase(view)
+	view.free() # leaving mid-stop also restores the speed
+	assert_eq(Engine.time_scale, 1.0)
+	c.enemies.clear()
+	_teardown()
+
+
+func test_heals_from_crits_float_as_one_number() -> void:
+	_setup()
+	var view: Control = load("res://scripts/battle/battle_view.gd").new()
+	view.size = Vector2(720, 520)
+	Engine.get_main_loop().root.add_child(view)
+	_nodes.append(view)
+	var before: int = view._fx.get_child_count()
+	view._on_events([{"type": "heal", "amount": 5.0, "quiet": true}, {"type": "heal", "amount": 7.0, "quiet": true}])
+	assert_eq(view._heal_sum, 12.0)
+	assert_eq(view._fx.get_child_count(), before, "nothing floats yet")
+	view._float_heal_sum()
+	assert_eq(view._fx.get_child_count(), before + 1, "one number")
+	assert_eq(view._heal_sum, 0.0)
 	_teardown()
 
 

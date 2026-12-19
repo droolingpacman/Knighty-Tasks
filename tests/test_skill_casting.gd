@@ -224,8 +224,11 @@ func test_bloodrite_crits_heal() -> void:
 func test_abyssal_pact_costs_hp() -> void:
 	var c := _combat("abyssal_pact")
 	_enemy(c, 5000.0, 60.0)
-	_cast(c)
+	var events := _cast(c)
 	assert_near(c.hero_hp, 900.0, 0.001)
+	var cost := events.filter(func(e): return e["type"] == "hp_cost")
+	assert_eq(cost.size(), 1, "the battle view floats the cost")
+	assert_near(cost[0]["amount"], 100.0, 0.001)
 
 
 func test_whirlwind_lifesteals() -> void:

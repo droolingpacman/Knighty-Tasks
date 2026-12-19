@@ -36,7 +36,6 @@ const ENEMY_LUNGE_OUT := 0.2 ## ...and to step back.
 const HERO_RECOIL := 3.0 ## Art pixels the knight is knocked back by a blow.
 const BOSS_TINT := Color(1.0, 0.72, 0.72)
 const FX_TEX := {
-	"slash": preload("res://assets/sprites/fx/slash.png"),
 	"burst": preload("res://assets/sprites/fx/burst.png"),
 	"aura": preload("res://assets/sprites/fx/aura.png"),
 	"death": preload("res://assets/sprites/fx/death.png"),
@@ -47,8 +46,46 @@ const BUTTON_Y := 94.0 ## The loot tally and trial timer, under the stage bar.
 const FX_FRAME := 48
 const FX_SECONDS := 0.35
 const HEAL_COLOR := Color("6fe07a")
+const SKILL_FX_DIR := "res://assets/sprites/fx/skills/%s.png" ## tools/art/skill_fx.py: one sheet per skill.
+const SKILL_FX_FPS := 16.0
+## How each skill's sheet plays. at: "target" (on each enemy the cast hits), "hits" (on each hit in turn,
+## HIT_GAP apart), "feet" (under the knight), "hero" (on his chest) or "front" (just ahead of him).
+## shake: screen-shake trauma when it lands; stop: hit-stop seconds when it hits; dash: when it knocks
+## back the enemy the knight is swinging at, he darts after it, so the swing doesn't land out of reach.
+const SKILL_FX := {
+	"cleave": {"at": "target", "shake": 0.3},
+	"lunge": {"at": "target", "shake": 0.3, "dash": true},
+	"heavy_blow": {"at": "target", "shake": 0.25},
+	"second_wind": {"at": "feet"},
+	"whirlwind": {"at": "hits", "shake": 0.3},
+	"vigil": {"at": "feet"},
+	"battle_cry": {"at": "front", "shake": 0.4},
+	"rend": {"at": "target", "shake": 0.5, "stop": 0.06},
+	"riposte": {"at": "target", "shake": 0.15},
+	"moon_flurry": {"at": "hits", "shake": 0.35},
+	"frenzy": {"at": "feet"},
+	"moonwell": {"at": "feet"},
+	"ember_wave": {"at": "target", "shake": 0.6, "stop": 0.08},
+	"bloodrite": {"at": "feet"},
+	"cinderbrand": {"at": "target", "shake": 0.2},
+	"void_rend": {"at": "hits", "shake": 0.8, "stop": 0.12},
+	"abyssal_pact": {"at": "feet", "shake": 0.35},
+	"void_heart": {"at": "hero"},
+}
+const HIT_GAP := 0.07 ## Seconds between the hits of a many-hit strike as drawn (they land at once).
+const BOSS_HIT_STOP := 0.1 ## Hit-stop when a cast skill fells a boss or the rival.
+const STOP_SCALE := 0.05 ## Game speed during a hit-stop.
+const SHAKE_PX := 18.0 ## Screen pixels the world moves at full trauma.
+const SHAKE_DECAY := 1.6 ## Trauma lost a second.
+const DASH := 24.0 ## Art px Lunge carries the knight forward (its knockback distance).
+const KNOCKBACK_SLIDE := 0.18 ## Seconds a knocked-back enemy slides to where it now stands.
+const STATUS_TEX := preload("res://assets/sprites/fx/status.png") ## 8x8 markers, two frames each.
+const STATUS_ORDER := ["bleed", "burn", "stun", "armor_break"]
+const DOT_COLOR := {"bleed": Color("ff5a4a"), "burn": Color("ffa040")}
+const HEAL_SUM_WAIT := 0.3 ## Heals one per crit (Bloodrite) are summed over this long into one number.
 
 var hero: HeroSprite
+var _world: Node2D ## The knight, enemies, chests and the cat: moved as one by the screen shake.
 var _enemy_sprites := {} ## enemy id -> Sprite2D, or a HeroSprite for the Trial rival
 var _time := 0.0
 var _overlay: Control
@@ -64,6 +101,19 @@ var _loot: LootPanel
 var _errand: ErrandsCard ## The Squire's Errands tracker, at the right under the stage bar.
 var _aura: Sprite2D ## Loops under the hero while a buff skill is active.
 var _aura_id := ""
+var _vigil: Sprite2D ## Loops under the hero while Vigil heals.
+var _skill_tex := {} ## skill id -> its effect sheet, loaded on first use.
+var _cast_id := "" ## The skill whose hits the events being read now are.
+var _cast_hit := 0 ## Hits of it drawn so far.
+var _trauma := 0.0 ## Screen shake, 0..1 (moves the world by trauma²).
+var _shake := Vector2.ZERO
+var _stop_left := 0.0 ## Real seconds of hit-stop left.
+var _real_time := 0.0 ## Seconds not slowed by hit-stop: the shake runs on it.
+var _dash := 0.0 ## Art px the knight is carried forward by Lunge.
+var _pose := Vector2.ONE ## Squash and stretch of the knight (a cast pose).
+var _heal_sum := 0.0 ## Quiet heals waiting to float as one number.
+var _name_time := -10.0 ## When the last skill name floated up...
+var _name_slot := 0 ## ...and how many lines up it went, so names cast together stack.
 var _recoil := 0.0 ## Art pixels the knight is knocked back just now (tweened back to 0).
 var _opened: Array[Node2D] = [] ## Opened chests, left on the road until the run resets.
 var _run := 0 ## Combat.runs when the opened chests were left.
@@ -79,9 +129,11 @@ var _cat_rng := RandomNumberGenerator.new()
 func _ready() -> void:
 	clip_contents = true
 	_cat_rng.randomize()
+	_world = Node2D.new()
+	add_child(_world)
 	hero = HeroSprite.new()
 	hero.scale = Vector2(PIXEL_SCALE, PIXEL_SCALE)
-	add_child(hero)
+	_world.add_child(hero)
 
 	_overlay = Control.new()
 	_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -128,7 +180,15 @@ func _ready() -> void:
 	_aura.centered = false
 	_aura.scale = Vector2(PIXEL_SCALE, PIXEL_SCALE)
 	_aura.visible = false
-	add_child(_aura)
+	_world.add_child(_aura)
+	_world.move_child(_aura, 0) # under the knight
+	_vigil = Sprite2D.new()
+	_vigil.texture = _skill_sheet("vigil")
+	_vigil.hframes = _vigil.texture.get_width() / _vigil.texture.get_height()
+	_vigil.scale = Vector2(PIXEL_SCALE, PIXEL_SCALE)
+	_vigil.visible = false
+	_world.add_child(_vigil)
+	_world.move_child(_vigil, 0)
 
 	Game.combat_events.connect(_on_events)
 	Game.look_changed.connect(_refresh_look)
@@ -174,8 +234,11 @@ func _process(delta: float) -> void:
 	elif hero.anim == "run":
 		hero.speed_scale = 1.0
 		hero.play("idle")
-	hero.position = Vector2(_hero_x() + snappedf(lunge - _recoil, 1.0) * PIXEL_SCALE - HERO_ANCHOR * PIXEL_SCALE,
-		_ground_y() - (FEET_ROW + 1) * PIXEL_SCALE + 2 * PIXEL_SCALE)
+	# The pose scales the knight about his feet.
+	hero.scale = Vector2(PIXEL_SCALE, PIXEL_SCALE) * _pose
+	hero.position = Vector2(_hero_x() + snappedf(lunge + _dash - _recoil, 1.0) * PIXEL_SCALE
+		- HERO_ANCHOR * hero.scale.x, _ground_y() - (FEET_ROW + 1) * hero.scale.y + 2 * PIXEL_SCALE)
+	_sync_feel(delta)
 
 	if c.runs != _run: # a new run (or another stage): clear the road of opened chests
 		_run = c.runs
@@ -184,6 +247,7 @@ func _process(delta: float) -> void:
 		_opened.clear()
 	_sync_enemies()
 	_sync_aura()
+	_sync_vigil()
 	_sync_cat(delta)
 
 	_stage_bar.size = Vector2(size.x - 24, StageBar.HEIGHT)
@@ -221,8 +285,8 @@ func _sync_enemies() -> void:
 			sprite.modulate = (BOSS_TINT if e["boss"] else Color.WHITE) * Biomes.for_stage(Game.state.stage)["tint"]
 			sprite.set_meta("base", sprite.modulate)
 			sprite.set_meta("lift", ENEMY_LIFT[e["kind"]])
-			add_child(sprite)
-			move_child(sprite, hero.get_index()) # behind the hero, in front of the world
+			_world.add_child(sprite)
+			_world.move_child(sprite, hero.get_index()) # behind the hero
 			_enemy_sprites[id] = sprite
 		# Walk while closing in; once it stands (in melee, or queued behind another) it holds still.
 		var x: float = e["x"]
@@ -233,7 +297,7 @@ func _sync_enemies() -> void:
 		else:
 			sprite.frame = ENEMY_STAND_FRAME[e["kind"]]
 		var sc := sprite.scale.x
-		var lunge: float = sprite.get_meta("lunge", 0.0)
+		var lunge: float = sprite.get_meta("lunge", 0.0) + sprite.get_meta("kb", 0.0)
 		sprite.position = Vector2(
 			snappedf(_hero_x() + (x - lunge) * PIXEL_SCALE - ENEMY_ANCHOR * sc, PIXEL_SCALE),
 			_ground_y() - (FEET_ROW + 1 + sprite.get_meta("lift")) * sc + 2 * PIXEL_SCALE
@@ -257,8 +321,8 @@ func _sync_chest(e: Dictionary) -> void:
 		chest.modulate = Color.WHITE.lerp(Biomes.for_stage(Game.state.stage)["tint"], 0.4)
 		chest.set_meta("base", chest.modulate)
 		chest.set_meta("chest", true)
-		add_child(chest)
-		move_child(chest, hero.get_index())
+		_world.add_child(chest)
+		_world.move_child(chest, hero.get_index())
 		_enemy_sprites[id] = chest
 	chest.position = Vector2(
 		snappedf(_hero_x() + (e["x"] - CHEST_ANCHOR) * PIXEL_SCALE, PIXEL_SCALE),
@@ -293,8 +357,8 @@ func _sync_rival(e: Dictionary) -> void:
 		var g := clampi(Game.state.rank / 3, 0, 5)
 		rival.apply_look(rival_look(), g, g)
 		rival.set_meta("lift", 0)
-		add_child(rival)
-		move_child(rival, hero.get_index())
+		_world.add_child(rival)
+		_world.move_child(rival, hero.get_index())
 		_enemy_sprites[id] = rival
 		rival.set_meta("last_x", e["x"])
 	var x: float = e["x"]
@@ -305,7 +369,7 @@ func _sync_rival(e: Dictionary) -> void:
 	elif rival.anim == "run":
 		rival.play("idle")
 	rival.position = Vector2(
-		snappedf(_hero_x() + x * PIXEL_SCALE + HERO_ANCHOR * PIXEL_SCALE, PIXEL_SCALE),
+		snappedf(_hero_x() + (x - rival.get_meta("kb", 0.0)) * PIXEL_SCALE + HERO_ANCHOR * PIXEL_SCALE, PIXEL_SCALE),
 		_ground_y() - (FEET_ROW + 1) * PIXEL_SCALE + 2 * PIXEL_SCALE)
 
 
@@ -343,8 +407,8 @@ func spawn_cat(which := "", what := "") -> CatCameo:
 	_cat.say = _float_text
 	_cat.modulate = Color.WHITE.lerp(Biomes.for_stage(Game.state.stage)["tint"], 0.4)
 	_cat.world_x = Game.combat.distance + (size.x - _hero_x()) / PIXEL_SCALE + 4
-	add_child(_cat)
-	move_child(_cat, 0) # behind the knight and the enemies
+	_world.add_child(_cat)
+	_world.move_child(_cat, 0) # behind the knight and the enemies
 	_cat.step(0.0, Game.combat.distance, _hero_x(), _ground_y(), size.x, PIXEL_SCALE)
 	return _cat
 
@@ -386,36 +450,160 @@ func _skill_targets(events: Array, index: int) -> Array[Node2D]:
 
 
 ## Plays one pass of an effect sheet centered on `at`, tinted `color`, at `size` x the art scale.
-func _play_fx(kind: String, at: Vector2, color: Color, flip := false, size := 1.0) -> void:
-	var tex: Texture2D = FX_TEX[kind]
-	var frames := tex.get_width() / FX_FRAME
+## Sheets are a row of square frames. `seconds` 0 plays it in FX_SECONDS; `delay` waits first.
+func _play_fx(kind: String, at: Vector2, color: Color, flip := false, size := 1.0, seconds := 0.0,
+		delay := 0.0) -> void:
+	var tex: Texture2D = FX_TEX[kind] if FX_TEX.has(kind) else _skill_sheet(kind)
+	var frames := tex.get_width() / tex.get_height()
 	var fx := Sprite2D.new()
 	fx.texture = tex
 	fx.hframes = frames
 	fx.scale = Vector2(-PIXEL_SCALE if flip else PIXEL_SCALE, PIXEL_SCALE) * size
 	fx.position = at
 	fx.modulate = color
+	fx.visible = delay <= 0.0
 	_fx.add_child(fx)
 	var t := create_tween()
-	t.tween_method(func(f: float): fx.frame = mini(int(f), frames - 1), 0.0, float(frames), FX_SECONDS)
+	if delay > 0.0:
+		t.tween_interval(delay)
+		t.tween_callback(fx.show)
+	t.tween_method(func(f: float): fx.frame = mini(int(f), frames - 1), 0.0, float(frames),
+		seconds if seconds > 0.0 else FX_SECONDS)
 	t.tween_callback(fx.queue_free)
 
 
-## Plays a skill's effect; `named` also floats its name (not for passives, which fire often).
+func _skill_sheet(id: String) -> Texture2D:
+	if not _skill_tex.has(id):
+		_skill_tex[id] = load(SKILL_FX_DIR % id)
+	return _skill_tex[id]
+
+
+## Plays a skill's own sheet at `at`.
+func _play_skill_fx(id: String, at: Vector2, delay := 0.0) -> void:
+	var tex := _skill_sheet(id)
+	_play_fx(id, at, Color.WHITE, false, 1.0, tex.get_width() / tex.get_height() / SKILL_FX_FPS, delay)
+
+
+func _hero_mid() -> Vector2:
+	return Vector2(_hero_x() + _dash * PIXEL_SCALE, _ground_y() - 30 * PIXEL_SCALE)
+
+
+## Where a sheet standing on the road under the knight is centered (its ground row is ~90% down).
+func _hero_feet(id: String) -> Vector2:
+	var h := _skill_sheet(id).get_height()
+	return Vector2(_hero_x() + _dash * PIXEL_SCALE, _ground_y() + 2 * PIXEL_SCALE - h * 0.4 * PIXEL_SCALE)
+
+
+## Plays a skill's effect; `named` (a cast, not a passive's proc) also floats its name and
+## puts the knight in a cast pose.
 func _show_skill(id: String, targets: Array[Node2D], named := true) -> void:
 	var info := SkillDB.info(id)
+	var look: Dictionary = SKILL_FX[id]
 	var color := SkillDB.grade_color(id)
 	if named:
-		_float_text(info["name"], Vector2(_hero_x() - 30, _ground_y() - 210), color.lightened(0.2), 26)
-	var hero_mid := Vector2(_hero_x(), _ground_y() - 30 * PIXEL_SCALE)
-	match info["fx"]:
-		"slash", "burst":
+		_name_slot = _name_slot + 1 if _time - _name_time < 0.5 else 0
+		_name_time = _time
+		_float_text(info["name"], Vector2(_hero_x() - 30, _ground_y() - 210 - _name_slot * 30),
+			color.lightened(0.2), 26)
+		_cast_pose(id, color)
+	match look["at"]:
+		"target", "hits":
 			if targets.is_empty():
-				_play_fx(info["fx"], hero_mid + Vector2(40 * PIXEL_SCALE, 0), color)
-			for target in targets:
-				_play_fx(info["fx"], _enemy_body(target), color)
-		"aura":
-			_play_fx("burst", hero_mid, Color(color, 0.7))
+				_play_skill_fx(id, _hero_mid() + Vector2(40 * PIXEL_SCALE, 0))
+			elif look["at"] == "target":
+				for target in targets:
+					_play_skill_fx(id, _enemy_body(target))
+			# "hits": each hit plays it as it is read (_on_events).
+		"feet":
+			_play_skill_fx(id, _hero_feet(id))
+		"hero":
+			_play_skill_fx(id, _hero_mid())
+		"front":
+			var h := _skill_sheet(id).get_height()
+			_play_skill_fx(id, _hero_mid() + Vector2((h / 2.0 - 14.0) * PIXEL_SCALE, 0))
+	if look.has("shake") and (not targets.is_empty() or look["at"] in ["front", "feet"]):
+		_add_trauma(look["shake"])
+	if look.has("stop") and not targets.is_empty():
+		_hit_stop(look["stop"])
+	# Void Heart, an innate skill, beats over the knight with every cast.
+	if named and Game.state.skills.has("void_heart"):
+		Sound.play("skill_void_heart")
+		_play_skill_fx("void_heart", _hero_mid() + Vector2(0, -6 * PIXEL_SCALE))
+
+
+## A cast: the knight flashes in the skill's grade color. Skills that don't swing (heals, buffs,
+## support) also stretch him up tall and settle him back.
+func _cast_pose(id: String, color: Color) -> void:
+	create_tween().tween_method(func(v): hero.flash(color.lightened(0.4), v), 0.45, 0.0, 0.25)
+	if SkillDB.info(id)["kind"] in ["strike", "aoe"]:
+		return
+	var t := create_tween()
+	t.tween_property(self, "_pose", Vector2(0.88, 1.14), 0.08).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	t.tween_property(self, "_pose", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+## Lunge: the knight darts forward with the thrust, holds while his swing lands on the enemy he
+## knocked back, then steps back to his place.
+func _dash_forward() -> void:
+	var t := create_tween()
+	t.tween_property(self, "_dash", DASH, 0.08).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	t.tween_interval(0.35)
+	t.tween_property(self, "_dash", 0.0, 0.25).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+
+
+## A knocked-back enemy slides out to where it now stands, kicking up dust.
+func _knock_back(sprite: Node2D, dist: float) -> void:
+	sprite.set_meta("kb", dist)
+	var t := sprite.create_tween()
+	t.tween_method(func(v: float): sprite.set_meta("kb", v), dist, 0.0, KNOCKBACK_SLIDE) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_play_fx("spark", Vector2(_enemy_body(sprite).x, _ground_y()), Color(0.75, 0.68, 0.6, 0.9))
+
+
+func _add_trauma(amount: float) -> void:
+	_trauma = minf(_trauma + amount, 1.0)
+
+
+## Freezes the battle for `seconds` (real time) by slowing the whole game to STOP_SCALE.
+func _hit_stop(seconds: float) -> void:
+	_stop_left = maxf(_stop_left, seconds)
+	Engine.time_scale = STOP_SCALE
+
+
+## Runs the hit-stop and the screen shake on real time (delta is slowed during a stop).
+func _sync_feel(delta: float) -> void:
+	var real := delta / Engine.time_scale if Engine.time_scale > 0.0 else delta
+	if _stop_left > 0.0:
+		_stop_left -= real
+		if _stop_left <= 0.0:
+			Engine.time_scale = 1.0
+	_real_time += real
+	_trauma = maxf(_trauma - SHAKE_DECAY * real, 0.0)
+	var k := _trauma * _trauma * SHAKE_PX
+	_shake = Vector2(sin(_real_time * 61.0), sin(_real_time * 47.0 + 1.3)) * k
+	_shake = _shake.snapped(Vector2(PIXEL_SCALE, PIXEL_SCALE)) if k > 0.0 else Vector2.ZERO
+	_world.position = _shake
+	_fx.position = _shake
+	_overlay.position = _shake
+
+
+func _exit_tree() -> void:
+	if _stop_left > 0.0:
+		_stop_left = 0.0
+		Engine.time_scale = 1.0
+
+
+## Vigil's quiet watch: a ring and rising motes under the knight while it heals him.
+func _sync_vigil() -> void:
+	var c := Game.combat
+	var on: bool = c.dead_timer <= 0.0 and c.fade_alpha() <= 0.0 and c.hero_hp < c.stats["hp"] \
+		and c.skills.any(func(sk): return sk["id"] == "vigil") and not c._in_sight().is_empty()
+	if on and not _vigil.visible:
+		Sound.play("skill_vigil")
+	_vigil.visible = on
+	if on:
+		_vigil.frame = int(_time * 8.0) % _vigil.hframes
+		_vigil.position = _hero_feet("vigil")
 
 
 ## True if the enemy hit at events[index] dies from it (its kill follows in the same batch).
@@ -431,6 +619,7 @@ static func _killed_by(events: Array, index: int) -> bool:
 
 
 func _on_events(events: Array) -> void:
+	_cast_id = ""
 	for i in events.size():
 		var e: Dictionary = events[i]
 		match e["type"]:
@@ -439,21 +628,38 @@ func _on_events(events: Array) -> void:
 			"hit":
 				var sprite: Node2D = _enemy_sprites.get(e["enemy"])
 				var skill: bool = e.get("skill", false)
+				var dot: String = e.get("dot", "")
+				if dot != "":
+					if sprite and not _killed_by(events, i):
+						_dot_tick(sprite, dot, e["dmg"])
+					continue
 				if not skill:
+					_cast_id = ""
 					Sound.play("crit" if e["crit"] else "hit")
+				var delay := 0.0
+				var spread := Vector2.ZERO
+				if skill and _cast_id != "":
+					if SKILL_FX[_cast_id]["at"] == "hits" and sprite:
+						delay = _cast_hit * HIT_GAP
+						spread = Vector2((_cast_hit % 3 - 1) * 26, -(_cast_hit % 4) * 12)
+						_play_skill_fx(_cast_id, _enemy_body(sprite), delay)
+					_cast_hit += 1
 				if sprite and not _killed_by(events, i): # a kill shows the death burst and the loot instead
 					_flash_enemy(sprite)
 					if not skill:
 						_play_fx("spark", _enemy_body(sprite) - Vector2(8 * PIXEL_SCALE, 0), HIT_SPARK)
 					var crit: bool = e["crit"]
 					var color := UITheme.GOLD if crit else (UITheme.CYAN if skill else Color.WHITE)
-					_float_text(Stats.short(e["dmg"]) + ("!" if crit else ""), _enemy_head(sprite),
-						color, 34 if crit else 26)
+					_float_text(Stats.short(e["dmg"]) + ("!" if crit else ""), _enemy_head(sprite) + spread,
+						color, 34 if crit else 26, delay)
 			"kill":
 				Sound.play("kill")
 				if e.get("boss", false):
 					Sound.play("coin")
 				var sprite: Node2D = _enemy_sprites.get(e["enemy"])
+				if sprite and _cast_id != "" and (e.get("boss", false) or sprite is HeroSprite):
+					_hit_stop(BOSS_HIT_STOP) # a skill fells a boss or the rival
+					_add_trauma(0.6)
 				if sprite:
 					_enemy_sprites.erase(e["enemy"])
 					if e["gold"] > 0.0:
@@ -487,18 +693,37 @@ func _on_events(events: Array) -> void:
 				Sound.play("boss_failed")
 				_banner("The boss escaped" if e["reason"] == "time" else "Defeated by the boss", Color("ff8a80"))
 			"skill":
-				var fx: String = SkillDB.SKILLS[e["id"]]["fx"]
-				Sound.play("skill_" + fx)
+				var id: String = e["id"]
+				Sound.play("skill_" + id)
+				_cast_id = id
+				_cast_hit = 0
 				var passive: bool = e.get("passive", false) # rides on a swing or a blow taken
-				if not passive and fx != "aura" and hero.anim != "attack" and Game.combat.dead_timer <= 0.0:
+				if not passive and SkillDB.info(id)["kind"] in ["strike", "aoe"] and hero.anim != "attack" \
+						and Game.combat.dead_timer <= 0.0:
 					hero.swing(SKILL_WINDUP)
-				_show_skill(e["id"], _skill_targets(events, i), not passive)
+				_show_skill(id, _skill_targets(events, i), not passive)
+			"status":
+				var sprite: Node2D = _enemy_sprites.get(e["enemy"])
+				if sprite and e["status"] == "knockback":
+					var eff: Dictionary = SkillDB.effect(_cast_id) if _cast_id != "" else {}
+					_knock_back(sprite, eff.get("dist", DASH))
+					# The swing under way at it would land out of reach: the knight dashes after it.
+					if _cast_id != "" and SKILL_FX[_cast_id].get("dash", false) \
+							and Game.combat.swing.get("enemy", -1) == e["enemy"]:
+						_dash_forward()
+				# Bleed, burn, stun and armor break show as markers over the enemy (_draw_overlay).
 			"shield":
 				_float_text("Shield", Vector2(_hero_x(), _ground_y() - 170), HEAL_COLOR, 28)
 			"heal":
-				if not e.get("quiet", false):
+				if e.get("quiet", false): # one per crit: summed into one number
+					if _heal_sum <= 0.0:
+						get_tree().create_timer(HEAL_SUM_WAIT).timeout.connect(_float_heal_sum)
+					_heal_sum += e["amount"]
+				else:
 					Sound.play("heal")
-				_float_text("+" + Stats.short(e["amount"]), Vector2(_hero_x(), _ground_y() - 170), HEAL_COLOR, 28)
+					_float_text("+" + Stats.short(e["amount"]), Vector2(_hero_x(), _ground_y() - 170), HEAL_COLOR, 28)
+			"hp_cost":
+				_float_text("-" + Stats.short(e["amount"]), Vector2(_hero_x(), _ground_y() - 150), Color("ff6060"), 24)
 			"trial_spawned":
 				Sound.play("trial")
 				_loot.clear() # the trial timer takes its place
@@ -520,6 +745,21 @@ func _on_events(events: Array) -> void:
 				if not r.is_empty():
 					text += "\nFirst clear: " + Game.reward_text(r)
 				_banner(text, UITheme.CYAN)
+
+
+## A bleed or burn tick: a small number in its color and a tint on the enemy, no flash or sound.
+func _dot_tick(sprite: Node2D, dot: String, dmg: float) -> void:
+	var color: Color = DOT_COLOR.get(dot, Color.WHITE)
+	_float_text(Stats.short(dmg), _enemy_head(sprite) + Vector2(randf_range(-14, 14), 10), color, 20)
+	if sprite is Sprite2D:
+		sprite.modulate = sprite.get_meta("base") * Color(1.0, 0.75, 0.7).lerp(color, 0.5) * 1.4
+		create_tween().tween_property(sprite, "modulate", sprite.get_meta("base"), 0.2)
+
+
+func _float_heal_sum() -> void:
+	if _heal_sum > 0.0:
+		_float_text("+" + Stats.short(_heal_sum), Vector2(_hero_x(), _ground_y() - 170), HEAL_COLOR, 28)
+	_heal_sum = 0.0
 
 
 ## An enemy's blow: a quick lunge at the knight, then a step back to where it stood.
@@ -603,13 +843,17 @@ func _drop_orb(at: Vector2, amount: float) -> void:
 	t.tween_callback(func(): _loot.add_exp(amount))
 
 
-func _float_text(text: String, at: Vector2, color: Color, font_size: int) -> void:
+func _float_text(text: String, at: Vector2, color: Color, font_size: int, delay := 0.0) -> void:
 	var l := UITheme.outlined_label(text, font_size, color)
 	l.position = at - Vector2(40, 0)
 	_fx.add_child(l)
+	if delay > 0.0:
+		l.modulate.a = 0.0
 	var t := create_tween().set_parallel()
-	t.tween_property(l, "position:y", at.y - 70, 0.8).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
-	t.tween_property(l, "modulate:a", 0.0, 0.8).set_delay(0.3)
+	if delay > 0.0:
+		t.tween_property(l, "modulate:a", 1.0, 0.01).set_delay(delay)
+	t.tween_property(l, "position:y", at.y - 70, 0.8).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD).set_delay(delay)
+	t.tween_property(l, "modulate:a", 0.0, 0.8).set_delay(0.3 + delay)
 	t.chain().tween_callback(l.queue_free)
 
 
@@ -651,6 +895,7 @@ func _sync_biome(delta: float) -> void:
 
 
 func _draw() -> void:
+	draw_set_transform(_shake)
 	if _layers.is_empty():
 		_layers = Biomes.layers(Biomes.for_stage(Game.state.stage)["id"])
 	if _fade < 1.0 and not _old_layers.is_empty():
@@ -716,8 +961,32 @@ func _draw_overlay() -> void:
 		elif e["hp"] < e["max_hp"]:
 			var head := _enemy_head(sprite)
 			_bar(Rect2(head.x - 30, head.y - 16, 60, 7), e["hp"] / e["max_hp"], Color("c0392b"))
+		_draw_statuses(e, sprite)
 	# Hero HP.
 	_bar(Rect2(_hero_x() - 36, _ground_y() + 14, 72, 8), c.hero_hp / c.stats["hp"], UITheme.GOOD)
+
+
+## Markers over an enemy for each status on it now: bleed, burn, stun, armor break.
+func _draw_statuses(e: Dictionary, sprite: Node2D) -> void:
+	if e["chest"]:
+		return
+	var on: Array[String] = []
+	for kind in STATUS_ORDER:
+		var active := false
+		match kind:
+			"stun": active = e.get("stun", 0.0) > 0.0
+			"armor_break": active = e.get("vuln_time", 0.0) > 0.0
+			_: active = e.get("dots", []).any(func(d): return d["kind"] == kind)
+		if active:
+			on.append(kind)
+	var cell := 8 * PIXEL_SCALE
+	var head := _enemy_head(sprite)
+	var x := head.x - on.size() * (cell + 3) / 2.0
+	for kind in on:
+		var frame := STATUS_ORDER.find(kind) * 2 + int(_time * 4.0) % 2
+		_overlay.draw_texture_rect_region(STATUS_TEX, Rect2(x, head.y - 22 - cell, cell, cell),
+			Rect2(frame * 8, 0, 8, 8))
+		x += cell + 3
 
 
 func _bar(r: Rect2, fraction: float, color: Color) -> void:

@@ -521,7 +521,9 @@ func _cast_skills(state: PlayerState, rng: RandomNumberGenerator, events: Array[
 							e["stun"] = eff["time"]
 							events.append({"type": "status", "enemy": e["id"], "status": "stun", "time": eff["time"]})
 					"hp_cost":
-						hero_hp -= hero_hp * eff["pct"] / 100.0
+						var cost: float = hero_hp * eff["pct"] / 100.0
+						hero_hp -= cost
+						events.append({"type": "hp_cost", "amount": cost})
 
 
 ## Every-Nth-swing passives, after a swing landed on `target` (which may have died).
