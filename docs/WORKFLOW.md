@@ -42,6 +42,7 @@ Type these in a Claude Code chat on this repository.
 | `/capture` | Records a few seconds of play as a GIF, plus a sheet of its frames, to check animation and effects or to show a change in motion. |
 | `/save-change` | A checklist for any change to what the game saves, so old saves and rolled-back updates keep working. |
 | `/retro` | After a feature: reviews the session and suggests changes to CLAUDE.md, the helpers, the shortcuts or the tests. |
+| `/skill-table` | Prints every skill's damage worth against its grade's budget. Use after changing a skill's numbers or adding one. |
 | `/sim-year` | Runs the year-long pacing simulation on a few seeds and reports when ranks, gear grades and lands are reached. Use it after balance changes. |
 | `/ship` | Publishes the current work to **stable**: runs the tests, has the reviewer check the changes, checks CI, updates `main`, confirms the new stable build and updates the roadmap. It only runs when you type it. |
 

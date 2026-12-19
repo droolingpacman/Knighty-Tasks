@@ -41,13 +41,13 @@ Nine grades, each with four tiers (★1 → ★4), for **36 ranks per slot**:
 |---|---|---|---|
 | Rusted | grey | Rusted Shortsword | day 1 |
 | Iron | green | Iron Arming Sword | day 1 |
-| Steel | blue | Steel Longsword | days 5–9 |
-| Moonsteel | purple | Moonsteel Katana | days 7–14 |
-| Ashen | orange | Ashen Runeblade | days 11–34 (most 25–34) |
-| Abyssal | crimson | Abyssal Voidglass Edge | days 33–82 (one seed skips it) |
-| Hallowed | pale gold | Hallowed Greatsword | days 68–172 (most 167–172) |
-| Eclipsed | teal | Eclipsed Reaver | days 274–285 |
-| Primordial | magenta | Primordial Worldcleaver | days 346–354 |
+| Steel | blue | Steel Longsword | days 1–8 |
+| Moonsteel | purple | Moonsteel Katana | days 12–14 |
+| Ashen | orange | Ashen Runeblade | days 27–33 |
+| Abyssal | crimson | Abyssal Voidglass Edge | days 78–89 |
+| Hallowed | pale gold | Hallowed Greatsword | days 161–170 |
+| Eclipsed | teal | Eclipsed Reaver | days 276–284 |
+| Primordial | magenta | Primordial Worldcleaver | days 343–353 |
 
 \* From `tests/sim_year.gd`: a simulated year of steady task logging, seeds 1–4, counting drops and merges.
 

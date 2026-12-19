@@ -20,14 +20,14 @@ with a tap on a ready skill icon to cast it early. Four sessions:
    SKILLS_AND_PROMOTIONS and tested in `test_skill_casting.gd`. `Stats.estimated_dps` counts the effects
    that add damage. The battle view shows "Shield" and "Blocked", but status markers on enemies (the
    `status` events) wait for session 3.
-2. **Balance pass and the new skills.** A third skill per grade in the style of the genre's passives
-   (ideas: Rusted, every 5th swing hits harder; Iron, a regeneration aura; Moonsteel, a cooldown charge for
-   the other skills; Abyssal, a passive that takes no slot). A damage budget per second of cooldown that
-   grows about ×1.8 a grade (today the steps run ×1.2 to ×2.7 and Moonlit Flurry beats Ember Wave), area
-   skills about 0.55 per enemy, buffs and heals valued by the damage they add or cancel; a `/skill-table`
-   project skill and a test that keeps the steps. New ids only (no migration), checked with `/save-change`.
-   Then `/sim-year`: since session 1 the mid-game ranks spread wider (Paladin days 54–92), mostly summon
-   luck, but tighten it if the new skills add power.
+2. **Balance pass and the new skills. Done.** A third skill per grade (Heavy Blow, Vigil, Riposte, Moonwell,
+   Cinderbrand, Void Heart: passives, a cooldown-charging support and an innate skill that takes no slot),
+   with icons. A damage budget per grade (×1.5 a grade) that `SkillDB.value` rates every damage skill
+   against, `/skill-table` to print it and tests that keep each skill within 0.8–1.25 of its budget and
+   each grade ×1.3 above the last. The year sim ran fast with the new power, so the enemy curve took it back
+   (SKILLS_AND_PROMOTIONS). Left open: the buff scale assumes a typical kit and crit damage, so late-game
+   Bloodrite (crit chance caps at 100%) and Void Heart are judged only by the sim; Warlord comes about 2 weeks
+   later than before on the median seed.
 3. **An effect and a sound for each skill.** Its own sheet in `tools/art/fx.py` (PixelLab only for the big
    Abyssal ones), a cast flash or pose on the knight, hit-stop and shake on the big hits, markers for
    bleed, burn, stun and armor break, a sound per skill in `tools/audio/sfx.py`. Lunge could dash.
@@ -284,8 +284,8 @@ A short end-of-day reflection, once per day, from 5 PM until midnight. The 8 PM 
 
 ## Ideas
 (Unsorted. Add freely; they get sorted into the list above from time to time.)
-- Project skills still worth writing: `/new-character` (the PixelLab pipeline, logging generations used),
-  `/skill-table` (damage per second of cooldown for every skill) and `/playtest-notes` (notes from the phone
+- Project skills still worth writing: `/new-character` (the PixelLab pipeline, logging generations used)
+  and `/playtest-notes` (notes from the phone
   into Bugs and Ideas).
 - Fortune's Gold % adds to the amulet's, which runs into the thousands late in the year, so for Gold it fades
   to almost nothing; its EXP half keeps its value. Maybe a separate Gold multiplier, if players notice.
@@ -319,7 +319,7 @@ A short end-of-day reflection, once per day, from 5 PM until midnight. The 8 PM 
 - Traveling on the region map jumps to the new stage at once; it could use the runs' fade.
 
 ## Bugs
-(None open.)
+- The screenshot option `skill=ID` opens a blank pop-up for a skill the save doesn't own (`tools/dev/screenshot.gd`).
 
 ## Recently done
 - Offline earnings on coming back to the game: the Welcome back screen used to show only after the phone

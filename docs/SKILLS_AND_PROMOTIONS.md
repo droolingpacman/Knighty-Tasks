@@ -15,7 +15,7 @@ banner levels and rising pity grade as the gear banners. Skills stop at Abyssal:
 gives an Abyssal skill. A new game starts with *Lunge*.
 
 **Levelling:** duplicate copies level a skill up: `1 + level/2` copies per level, up to Lv 30. Each level
-adds +10% of the base damage/heal (+4% for buffs).
+adds +10% of the base damage/heal (+4% for buffs, Moonwell, Vigil and Void Heart, which multiply the rest).
 
 **Fusion:** copies of a Lv 30 skill are spare. Fuse 5 spare copies into 1 copy of a random skill one grade
 up (Rusted → Iron … Ashen → Abyssal). Use *Fuse 5 → Iron* on the skill, or *Fuse spares* to fuse everything,
@@ -34,26 +34,44 @@ knight walks. Recasting a buff refreshes it.
 | Area | 2 or more enemies are on screen, or a boss or the rival | every enemy on screen |
 | Heal | HP is under 60% (it heals); above that, when a tough enemy comes (it shields) | the knight |
 | Buff | an enemy one plain blow won't kill is on screen, or a boss or the rival | the knight |
+| Support | as for a buff, while another equipped skill waits on its cooldown | the other skills |
+| Passive | never cast: works on its trigger (every Nth swing, a blow taken, or always) | – |
+| Innate | never cast and takes no slot: works while owned | – |
 
 So on stages where every enemy falls to one blow, strikes and buffs are saved for the boss and area skills
 clear packs before they reach the knight.
 
-Every skill has a second effect:
+Each grade has three skills. Every cast skill has a second effect; passives, Moonwell and Void Heart are
+the effect themselves:
 
 | Grade | Skill | Kind | Base effect | Second effect | Cooldown |
 |---|---|---|---|---|---|
-| Rusted | Cleave | Hits every enemy | 220% ATK | Bleed: half the hit again over 3s | 7s |
+| Rusted | Cleave | Hits every enemy | 140% ATK | Bleed: half the hit again over 3s | 7s |
 | Rusted | Lunge | Single hit | 380% ATK | Knocks the enemy back and resets its blow | 8s |
+| Rusted | Heavy Blow | Passive | Every 5th swing adds 240% ATK | – | – |
 | Iron | Second Wind | Heal | 25% max HP | Unhurt: a shield blocking 12% of max HP for 6s | 14s |
-| Iron | Whirlwind | 4 hits | 160% ATK each | Heals 10% of the damage dealt | 10s |
-| Steel | Battle Cry | Buff | +40% ATK for 8s | Stuns every enemy on screen for 1s | 20s |
+| Iron | Whirlwind | 4 hits | 180% ATK each | Heals 10% of the damage dealt | 10s |
+| Iron | Vigil | Passive | Heals 1.5% of max HP a second while enemies are on screen | – | – |
+| Steel | Battle Cry | Buff | +60% ATK for 10s | Stuns every enemy on screen for 1s | 20s |
 | Steel | Rend | Single hit | 900% ATK | Armor break: the enemy takes +25% damage for 5s | 12s |
-| Moonsteel | Moonlit Flurry | 7 hits | 260% ATK each | The hits leap from enemy to enemy | 14s |
-| Moonsteel | Frenzy | Buff | +50% attack speed for 10s | Swings also hit the next enemy for 50% | 24s |
+| Steel | Riposte | Passive | When struck, strikes back for 330% ATK | – | 3s |
+| Moonsteel | Moonlit Flurry | 7 hits | 325% ATK each | The hits leap from enemy to enemy | 14s |
+| Moonsteel | Frenzy | Buff | +100% attack speed for 10s | Swings also hit the next enemy for 50% | 15s |
+| Moonsteel | Moonwell | Support | Takes 30% of their full cooldown off the other equipped skills | – | 20s |
 | Ashen | Ember Wave | Hits every enemy | 1600% ATK | Burn: 30% of the hit again over 4s | 15s |
-| Ashen | Bloodrite | Buff | +30% crit chance for 9s | Each crit heals 2% of max HP | 26s |
+| Ashen | Bloodrite | Buff | +60% crit chance for 12s | Each crit heals 2% of max HP | 24s |
+| Ashen | Cinderbrand | Passive | Every 4th swing hits every enemy on screen for 580% ATK | – | – |
 | Abyssal | Void Rend | 2 hits | 3200% ATK each | Double damage on enemies under 30% HP | 22s |
 | Abyssal | Abyssal Pact | Buff | +150% ATK for 12s | Costs 10% of current HP | 34s |
+| Abyssal | Void Heart | Innate | +30% skill damage while owned, with no slot | – | – |
+
+**Balance:** each grade has a damage budget, 48% ATK a second at Lv 1 for Rusted, ×1.5 a grade
+(`SkillDB.budget`). Every damage skill is rated on that scale (`SkillDB.value`): a strike by its hits over
+its cooldown; an area skill per enemy at 0.6 of a strike, so it wins from 2 enemies up; a buff by the share
+of a typical kit (swings plus two skills of its grade) it adds while it lasts. Each skill sits within 0.8–1.25
+of its budget and each grade's best is at least ×1.3 the one below (`test_skill_casting.gd`). The heals,
+Moonwell and Void Heart are judged in play. Run `godot --headless --script res://tools/dev/skill_table.gd`
+(the `/skill-table` skill) to print the table.
 
 **Slots:** 1 to start, then more with promotions (Squire, Sergeant, Knight-Errant, Templar, Warlord: 6 max).
 
@@ -135,7 +153,7 @@ Reset points is free, so there's no wrong choice. A red dot on Hero › Level sh
 because more of either made the first ranks come days early in the year sim. The goals are read from the save and the journal, never counted from
 events, so none can be missed and an older save claims what it has already done. The current errand shows
 at the right of the battle (it pulses gold when done; tap to claim) and as a card on Hero › Level.
-In the year sim the chain ends on days 20–27, with Banneret.
+In the year sim the chain ends on days 24–30, with Banneret.
 
 ## 5. The 1-year pace
 
@@ -163,27 +181,28 @@ one Fortitude, and every errand claimed. Days each rank was reached, over 4 seed
 
 | Rank | Day | Rank | Day |
 |---|---|---|---|
-| Squire, Man-at-Arms | 1 | Paladin | 54–92 |
-| Sergeant | 1–2 | Champion | 91–120 |
-| Knight | 2–5 | Warlord | 109–134 |
-| Knight-Errant | 11–14 | Lord Commander | 136–187 |
-| Banneret | 20–27 | Ashen Knight | 200–284 |
-| Templar | 31–40 | Grave Knight | 305–332 |
-| Warden | 36–69 | Abyssal Knight | 363 (1 of 4 seeds) |
+| Squire, Man-at-Arms | 1 | Paladin | 71–89 |
+| Sergeant | 1–2 | Champion | 93–106 |
+| Knight | 3–8 | Warlord | 118–149 |
+| Knight-Errant | 12–14 | Lord Commander | 174–191 |
+| Banneret | 24–30 | Ashen Knight | 227–242 |
+| Templar | 26–44 | Grave Knight | 307–319 |
+| Warden | 37–62 | Abyssal Knight | 362 (1 of 4 seeds) |
 
-The spread in the mid game comes mostly from summon luck: the seed that reaches Paladin on day 54 pulled an
-Abyssal weapon on day 33.
+Much of the spread comes from summon luck. The 18 skills added power, which the enemy curve took back
+(`ENEMY_HP_RATE_EARLY` 0.30 → 0.305, `ENEMY_HP_RATE_LATE` 0.068 → 0.069): over seeds 1–8 the medians stay
+within a few days of before, except Warlord, about 2 weeks later.
 
-The hero level reaches 30–33 on day 1, 60–66 in week 1, 97–107 on day 30, 149–160 on day 90, 195–211 on
-day 180 and 245–251 on day 365. Tasks and the daily chest give 60–61% of the EXP.
+The hero level reaches 29–37 on day 1, 58–67 in week 1, 95–109 on day 30, 147–158 on day 90, 194–202 on
+day 180 and 249–250 on day 365. Tasks and the daily chest give 60–61% of the EXP.
 
 The weapon reaches a new gear grade along the way too (days in
 [GEAR_AND_CUSTOMIZATION.md](GEAR_AND_CUSTOMIZATION.md#grades-and-tiers)).
 
 Abyssal Knight, Voidbound and Legend are past the first year on purpose: a long tail for dedicated players.
-The sim still shows dry spells with no new rank for 8 weeks or more on most seeds: Lord Commander to Ashen
-Knight (up to 14 weeks) and Ashen Knight to Grave Knight (up to 15 weeks, with only the Eclipsed weapon and
-the Hollow Cathedral in between), and on some seeds Paladin to Champion or Warlord to Lord Commander. Roadmap item 8's breather is meant to fix them.
+The sim still shows dry spells with no new rank for 8 weeks or more: Ashen Knight to Grave Knight on every
+seed (up to 13 weeks, with only the Eclipsed weapon and the Hollow Cathedral in between), and on some seeds
+Lord Commander to Ashen Knight or Warlord to Lord Commander. Roadmap item 8's breather is meant to fix them.
 
 Run it yourself (takes ~30 s):
 ```
@@ -203,6 +222,7 @@ the gaps between them, so visible upgrades never dry up.
 | Bigger promotion jumps | `Promotion.COVER_EARLY/LATE` |
 | Easier trials | `Promotion.TRIAL_HP_MULT`, `TRIAL_ATK_MULT`, `TRIAL_TIME` |
 | More skill copies | `SkillBook.SUMMON_COST`, `SkillDB.level_cost()`, `SkillBook.FUSE_COST` |
+| Stronger skills per grade | `SkillDB.BUDGET_BASE`, `GRADE_STEP` (then fit each skill with `/skill-table`) |
 | Faster/slower hero levels | `Balance.KILLS_PER_LEVEL_BASE`, `KILLS_PER_LEVEL_SQ` |
 | More or less EXP from tasks | `Balance.TASK_EXP_KILLS`, `CHEST_EXP_KILLS` |
 | Stronger level points | `Balance.ATTRIBUTE_PCT` |

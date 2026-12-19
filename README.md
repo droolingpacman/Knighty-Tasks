@@ -18,7 +18,7 @@ becomes a journal of your days.
 - **Idle auto-battle:** the knight fights on their own, stage after stage, and keeps earning while the
   app is closed.
 - **Gear:** 4 slots and 9 grades from Rusted to Primordial. Summon, merge, enhance and awaken your gear.
-- **Skills and promotions:** 12 auto-cast skills, a passive Techniques tree, and 17 ranks won in Trial
+- **Skills and promotions:** 18 skills (auto-cast, passive and innate), a passive Techniques tree, and 17 ranks won in Trial
   duels against a rival knight.
 - **Hero level:** kills and every logged task give EXP; each level gives a point for Might, Fortitude or
   Fortune, and Squire's Errands guide a new knight through each system up to Banneret.
