@@ -165,8 +165,9 @@ typical phone. So:
 - Anything tapped aims for 48dp (about 84 px) of touch area: buttons are at least 64 px tall, task rows 82 px,
   and the bottom tabs 112 px.
 - Screens of any size get the same physical size of art and text (`ScreenFit`): the canvas is at least
-  720 × 1280 and grows to about 280 canvas px per inch of glass, so a bigger screen (a foldable opened up)
-  gets more room instead of bigger pixels. Folding or unfolding re-fits at once. Settings › Cheats shows
+  720 × 1280 and grows to about 280 canvas px per inch of glass when that adds at least 20% (`MIN_GAIN`),
+  so a much bigger screen (a foldable opened up) gets more room instead of bigger pixels, while ordinary
+  phones keep the plain stretch. Folding or unfolding re-fits at once. Settings › Cheats shows
   what the phone reports; screenshot option `device=` renders the screens in `ScreenFit.DEVICES`.
 - The battle keeps the top part of the screen. A taller screen gives it a third of the extra height
   (`main.gd` `BATTLE_SHARE`): the road stays at the bottom and more sky shows above, under the stage bar.
