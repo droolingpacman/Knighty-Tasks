@@ -35,9 +35,9 @@ extends SceneTree
 ##   stage=N       jump to stage index N (picks the biome)
 ##   best=N        deepest stage reached (default: the stage= value)
 ##   map           open the region map
-##   boss          tap Challenge boss (with kills=10, the boss comes after a quick fade)
+##   boss          tap Challenge (the boss comes after a quick fade)
 ##   runend        the run's last enemy is next: its kill brings the treasure chest, then the fade
-##   kills=N       kills done on the current stage (10: the boss button reads Challenge)
+##   kills=N       kills done on the current stage (10: auto-boss brings the boss after the run)
 ##   outfit=ID     wear an outfit
 ##   sub=N         sub-page of the tab (Hero: 0 Growth, 1 Level, 2 Promotion, 3 Look)
 ##   level=N       hero level N, partway to the next, with some points spent

@@ -37,7 +37,7 @@ var errand := 0 ## Squire's Errands: index of the current step (SquireErrands.co
 
 var stage := 0 ## Current stage index (0 = 1-1).
 var best_stage := 0 ## Highest stage index reached.
-var kills := 0 ## Kills on the current stage toward the boss.
+var kills := 0 ## Kills on the current stage toward the auto-boss.
 
 var appearance := HeroLook.default_look()
 var settings := {"update_channel": "stable", "update_check": true, "auto_equip": true, "auto_boss": false, "remind_evening": true, "remind_hour": 20, "remind_loot": true,

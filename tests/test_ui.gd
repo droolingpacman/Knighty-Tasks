@@ -669,9 +669,12 @@ func test_boss_button_fits_inside_the_stage_bar() -> void:
 	var bar: StageBar = _panel("res://scripts/battle/stage_bar.gd")
 	bar.theme = UITheme.build() # the game's real button plates and font
 	var c := Combat.new(Stats.compute(s))
-	for asked in [false, true]: # lit and dim plates
-		if asked:
+	for st in ["open", "asked", "fight"]: # Challenge, Coming…, the countdown
+		if st == "asked":
 			c.request_boss()
+		if st == "fight":
+			c.step(0.1, s, RandomNumberGenerator.new())
+			assert_true(c.boss_active)
 		bar.show_progress(s.stage, c)
 		var need: Vector2 = bar.boss_button.get_combined_minimum_size()
 		assert_true(need.y <= StageBar.BOSS_SIZE.y, "boss button %d px tall, room for %d" % [need.y, StageBar.BOSS_SIZE.y])
