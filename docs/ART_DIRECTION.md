@@ -168,7 +168,12 @@ typical phone. So:
   720 × 1280 and grows to about 280 canvas px per inch of glass, so a bigger screen (a foldable opened up)
   gets more room instead of bigger pixels. Folding or unfolding re-fits at once. Settings › Cheats shows
   what the phone reports; screenshot option `device=` renders the screens in `ScreenFit.DEVICES`.
-- The battle keeps the top part of the screen; on taller phones the extra height goes to the menus. The expand
+- The battle keeps the top part of the screen. A taller screen gives it a third of the extra height
+  (`main.gd` `BATTLE_SHARE`): the road stays at the bottom and more sky shows above, under the stage bar.
+  A wider battle shows more road behind the knight; enemies still walk in at the right edge.
+- On a wide screen the menus add columns rather than stretch (`ReflowGrid`): task rows, Growth rows and
+  summon banners go two across, the Gear grades sit side by side and the skill collection widens. Pop-ups
+  keep their phone width. The expand
   button in the battle's corner lets the menu take the battle's space too, leaving a one-line strip that
   brings the battle back.
 
