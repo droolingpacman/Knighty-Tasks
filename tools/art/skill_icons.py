@@ -28,12 +28,12 @@ GRADE = [
 
 # id -> grade, in SkillDB order.
 SKILLS = {
-    "cleave": 0, "lunge": 0,
-    "second_wind": 1, "whirlwind": 1,
-    "battle_cry": 2, "rend": 2,
-    "moon_flurry": 3, "frenzy": 3,
-    "ember_wave": 4, "bloodrite": 4,
-    "void_rend": 5, "abyssal_pact": 5,
+    "cleave": 0, "lunge": 0, "heavy_blow": 0,
+    "second_wind": 1, "whirlwind": 1, "vigil": 1,
+    "battle_cry": 2, "rend": 2, "riposte": 2,
+    "moon_flurry": 3, "frenzy": 3, "moonwell": 3,
+    "ember_wave": 4, "bloodrite": 4, "cinderbrand": 4,
+    "void_rend": 5, "abyssal_pact": 5, "void_heart": 5,
 }
 
 
@@ -183,6 +183,62 @@ def abyssal_pact(cv):
     cv.set(14, 13, "n")
 
 
+def heavy_blow(cv):
+    cv.line((7, 26), (17, 14), "d", width=3)           # haft
+    cv.line((7, 25), (16, 14), "m")
+    cv.polygon([(15, 5), (26, 11), (21, 19), (10, 13)], "n")  # hammer head
+    cv.polygon([(15, 7), (24, 11), (21, 17), (12, 13)], "w")
+    cv.line((15, 7), (12, 13), "W")
+    for p0, p1 in (((24, 21), (27, 24)), ((21, 23), (22, 27)), ((26, 18), (28, 18))):  # impact lines
+        cv.line(p0, p1, "W")
+
+
+def vigil(cv):
+    cv.rect(13, 14, 18, 26, "w")                       # candle
+    cv.rect(13, 14, 13, 26, "W")
+    cv.rect(10, 26, 21, 27, "m")                       # holder
+    cv.line((16, 13), (16, 11), "s")                   # wick
+    cv.circle(16, 8.5, 2.6, "f")                       # flame
+    cv.circle(16, 9, 1.3, "F")
+    for x, y in ((7, 9), (25, 12), (23, 5)):           # green motes of healing
+        cv.set(x, y, "n"); cv.set(x + 1, y, "m"); cv.set(x, y + 1, "m")
+
+
+def riposte(cv):
+    cv.line((6, 26), (24, 8), "w", width=2)            # blade
+    cv.line((7, 26), (25, 8), "W")
+    cv.line((5, 21), (11, 27), "m", width=2)           # crossguard
+    arc(cv, 15, 15, 8, 9.5, 200, 330, "n")             # turning arrow
+    cv.polygon([(22, 9), (26, 12), (21, 14)], "n")
+
+
+def moonwell(cv):
+    cv.polygon([(9, 6), (23, 6), (16, 16)], "w")       # hourglass top
+    cv.polygon([(16, 16), (9, 26), (23, 26)], "w")
+    cv.polygon([(13, 21), (19, 21), (21, 25), (11, 25)], "n")  # sand below
+    cv.rect(8, 5, 24, 5, "m"); cv.rect(8, 26, 24, 26, "m")
+    arc(cv, 23, 10, 0, 4, 0, 360, "n")                 # small crescent moon
+    arc(cv, 25, 9, 0, 3.2, 0, 360, "t")
+
+
+def cinderbrand(cv):
+    cv.line((8, 24), (22, 10), "f", width=2)           # burning blade
+    cv.line((9, 23), (23, 9), "F")
+    cv.line((6, 20), (12, 26), "m", width=2)           # crossguard
+    cv.line((5, 27), (7, 25), "d", width=2)            # grip
+    for x, y in ((24, 6), (26, 13), (19, 5), (27, 9), (21, 16), (16, 11)):  # flying cinders
+        cv.set(x, y, "f"); cv.set(x, y - 1, "F")
+
+
+def void_heart(cv):
+    cv.circle(11.5, 12, 5.5, "d")                      # heart of the void
+    cv.circle(20.5, 12, 5.5, "d")
+    cv.polygon([(6, 13), (26, 13), (16, 26)], "d")
+    arc(cv, 16, 15, 0, 4.5, 0, 360, "v")
+    arc(cv, 16, 15, 0, 2.2, 0, 360, "O")
+    cv.set(10, 10, "n"); cv.set(11, 9, "m")
+
+
 PAINTERS = {name: globals()[name] for name in SKILLS}
 
 
@@ -205,7 +261,7 @@ def main():
     if "--preview" in sys.argv:
         i = sys.argv.index("--preview")
         path = sys.argv[i + 1] if len(sys.argv) > i + 1 else out / "preview.png"
-        preview([imgs[:6], imgs[6:]], path, scale=6)
+        preview([imgs[:9], imgs[9:]], path, scale=6)
         print("wrote", path)
 
 
