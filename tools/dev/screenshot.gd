@@ -11,6 +11,7 @@ extends SceneTree
 ##   history       five weeks of logged tasks, five done today
 ##   skilled       rank 4, skills summoned/levelled/equipped, techniques bought
 ##   skills=A,B,.. own exactly these skills and equip them in order (raises the rank for the slots)
+##   tap=ID[@N]    tap that skill's icon in the battle row at frame N (default 120; it casts if it can)
 ##   cast=A,B,..   skills= plus a training ground: from frame 20 two dummies that barely hit stand in
 ##                 reach, the knight sits at half HP, and every 1.5 s each skill comes off cooldown
 ##   late          top-grade gear, some awakened
@@ -107,6 +108,10 @@ func _process(_d) -> bool:
 				Techniques.buy(g.state, id)
 		g.stats_changed()
 	for a in OS.get_cmdline_user_args():
+		if a.begins_with("tap="):
+			var bits: PackedStringArray = (a.substr(4) + "@120").split("@")
+			if frames == int(bits[1]):
+				root.find_children("*", "SkillBar", true, false)[0].tap_skill(bits[0])
 		if a.begins_with("cast=") and frames >= 20:
 			var c = root.get_node("Game").combat
 			if frames == 20:

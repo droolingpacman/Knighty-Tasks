@@ -9,14 +9,17 @@ extends VBoxContainer
 ## random skill one grade up.
 
 const TILE := 100
+const SLOT_SIZE := Vector2(220, 96) ## A slot card: the icon, the name (up to two lines) and the level and cooldown.
 
 var _selected := ""
 var _choosing_slot := false
 var _slot_tiles: Array[Dictionary] = []
 var _grid_tiles := {} ## id -> CollectionTile
 var _dialog: DetailDialog
-var _detail_text: Label
 var _detail_stats: Label
+var _detail_numbers: Label
+var _detail_effect: Label
+var _detail_rule: Label
 var _detail_next: Label
 var _detail_news: Label
 var _equip: Button
@@ -30,10 +33,13 @@ var _news := "" ## Last fusion result, shown in the hint until the next action.
 func _ready() -> void:
 	add_theme_constant_override("separation", 8)
 
-	var slots := HBoxContainer.new()
-	slots.add_theme_constant_override("separation", 8)
-	slots.alignment = BoxContainer.ALIGNMENT_CENTER
-	add_child(slots)
+	var slots_center := CenterContainer.new()
+	add_child(slots_center)
+	var slots := GridContainer.new()
+	slots.columns = 3
+	slots.add_theme_constant_override("h_separation", 8)
+	slots.add_theme_constant_override("v_separation", 8)
+	slots_center.add_child(slots)
 	for i in Promotion.SLOT_RANKS.size():
 		slots.add_child(_slot_tile(i))
 
@@ -87,7 +93,9 @@ func _build_dialog() -> void:
 	_dialog = DetailDialog.new()
 	_dialog.visibility_changed.connect(_on_dialog_visibility)
 	add_child(_dialog)
-	_detail_text = _dialog.add_text(24, UITheme.TEXT)
+	_detail_numbers = _dialog.add_text(24, UITheme.TEXT)
+	_detail_effect = _dialog.add_text(22, UITheme.CYAN)
+	_detail_rule = _dialog.add_text()
 	_detail_stats = _dialog.add_text()
 	_dialog.add_bar()
 	_detail_next = _dialog.add_text(22, UITheme.GOOD)
@@ -110,21 +118,29 @@ static func _icon_of(id: String) -> Texture2D:
 	return load("res://assets/sprites/icons/skills/%s.png" % id)
 
 
+## A slot card: the skill's icon at the left, its name and "Lv N · cooldown" beside it.
 func _slot_tile(i: int) -> Control:
 	var b := Button.new()
-	b.custom_minimum_size = Vector2(TILE, TILE)
+	b.custom_minimum_size = SLOT_SIZE
 	b.pressed.connect(_on_slot.bind(i))
 	var icon := _icon_rect(64)
-	icon.position = Vector2(18, 8)
+	icon.position = Vector2(10, (SLOT_SIZE.y - 64) / 2.0)
 	icon.size = Vector2(64, 64)
 	b.add_child(icon)
-	var label := UITheme.outlined_label("", 16)
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.position = Vector2(0, 70)
-	label.size = Vector2(TILE, 24)
+	var label := UITheme.outlined_label("", UITheme.MIN_FONT)
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.add_theme_constant_override("line_spacing", -4)
+	label.position = Vector2(82, 4)
+	label.size = Vector2(SLOT_SIZE.x - 88, SLOT_SIZE.y - 34)
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(label)
-	_slot_tiles.append({"button": b, "icon": icon, "label": label})
+	var sub := UITheme.label("", UITheme.MIN_FONT, UITheme.DIM)
+	sub.position = Vector2(82, SLOT_SIZE.y - 36)
+	sub.size = Vector2(SLOT_SIZE.x - 88, 28)
+	sub.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(sub)
+	_slot_tiles.append({"button": b, "icon": icon, "label": label, "sub": sub})
 	return b
 
 
@@ -252,29 +268,38 @@ func refresh() -> void:
 		_dialog.hide()
 	var open := Promotion.skill_slots(s.rank)
 
+	var cdr: float = Stats.compute(s)["cdr"]
 	for i in _slot_tiles.size():
 		var t: Dictionary = _slot_tiles[i]
 		var b: Button = t["button"]
 		var id: String = s.skill_slots[i]
+		var label: Label = t["label"]
+		var sub: Label = t["sub"]
 		if i >= open:
-			# Locked: the lock and the rank that opens it, filling the tile.
+			# Locked: the lock and the rank that opens it.
 			t["icon"].texture = null
-			t["label"].text = "🔒\n" + Promotion.name_of(Promotion.SLOT_RANKS[i])
-			t["label"].autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			t["label"].position = Vector2(2, 4)
-			t["label"].add_theme_constant_override("line_spacing", -6)
-			t["label"].size = Vector2(TILE - 4, TILE - 12)
-			t["label"].add_theme_font_size_override("font_size", 20)
+			label.text = "🔒 " + Promotion.name_of(Promotion.SLOT_RANKS[i])
+			label.add_theme_color_override("font_color", UITheme.DIM)
+			label.position = Vector2(8, 4)
+			label.size = Vector2(SLOT_SIZE.x - 16, SLOT_SIZE.y - 8)
+			label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			sub.text = ""
 			b.add_theme_stylebox_override("normal", UITheme.box(Color("101216"), UITheme.BORDER, 1, 6, 0))
 			continue
-		t["label"].autowrap_mode = TextServer.AUTOWRAP_OFF
-		t["label"].position = Vector2(0, 68)
-		t["label"].size = Vector2(TILE, 28)
-		t["label"].add_theme_font_size_override("font_size", UITheme.MIN_FONT)
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		label.position = Vector2(82, 4)
+		label.size = Vector2(SLOT_SIZE.x - 88, SLOT_SIZE.y - 34)
 		var border := UITheme.CYAN if _choosing_slot else (SkillDB.grade_color(id) if id != "" else UITheme.BORDER)
 		b.add_theme_stylebox_override("normal", UITheme.box(UITheme.PANEL_LIGHT, border, 2, 6, 0))
 		t["icon"].texture = _icon_of(id) if id != "" else null
-		t["label"].text = ("Lv %d" % s.skills[id]["level"]) if id != "" else "empty"
+		if id == "":
+			label.text = "Empty"
+			label.add_theme_color_override("font_color", UITheme.DIM)
+			sub.text = "Slot %d" % (i + 1)
+			continue
+		label.text = SkillDB.info(id)["name"]
+		label.add_theme_color_override("font_color", UITheme.TEXT)
+		sub.text = "Lv %d · %s" % [s.skills[id]["level"], cooldown_text(id, cdr)]
 
 	for id in _grid_tiles:
 		var t: CollectionTile = _grid_tiles[id]
@@ -319,7 +344,11 @@ func _refresh_detail() -> void:
 	var equipped := at >= 0 and at < open
 	_dialog.set_head(_icon_of(_selected), info["name"], SkillDB.grade_color(_selected),
 		"%s  ·  Lv %d%s" % [Balance.GRADES[info["grade"]], lvl, "  ·  Equipped" if equipped else ""])
-	_detail_text.text = SkillDB.description(_selected, lvl)
+	_detail_numbers.text = SkillDB.numbers(_selected, lvl)
+	_detail_effect.text = SkillDB.effect_text(_selected)
+	_detail_effect.visible = _detail_effect.text != ""
+	_detail_rule.text = SkillDB.cast_rule(_selected) + (
+		" Tap its icon in battle to cast it now." if SkillDB.casts(_selected) else "")
 	var cd: float = info["cooldown"] * (1.0 - Stats.compute(s)["cdr"])
 	var cd_text := ("Cooldown %.1fs" % cd) if cd > 0.0 else "No cooldown"
 	_detail_stats.text = "%s  ·  Owned: +%s%% ATK" % [cd_text, _num(SkillDB.owned_atk_pct(_selected, lvl))]
@@ -329,7 +358,7 @@ func _refresh_detail() -> void:
 	if not maxed:
 		var need := SkillDB.level_cost(lvl)
 		_dialog.set_bar(sk["count"], need, "Copies %d/%d to level up" % [sk["count"], need])
-		_detail_next.text = "Next level: " + SkillDB.description(_selected, lvl + 1)
+		_detail_next.text = "Next level: " + SkillDB.numbers(_selected, lvl + 1)
 	elif can_fuse_up:
 		_dialog.set_bar(sk["count"], SkillBook.FUSE_COST, "Spare copies %d/%d to fuse into 1 random %s skill" % [
 			sk["count"], SkillBook.FUSE_COST, Balance.GRADES[info["grade"] + 1]], UITheme.GOLD)
@@ -363,9 +392,17 @@ func _refresh_hint() -> void:
 		_hint.text = "No skills yet: summon them with Scrolls on the Summon tab."
 		_hint.add_theme_color_override("font_color", UITheme.DIM)
 	else:
-		var auto := "Tap a skill for details. Equipped skills cast on their own."
+		var auto := "Tap a skill for details, or its icon in battle to cast it."
 		_hint.text = "%d/%d slots open · %s" % [open, Promotion.SLOT_RANKS.size(), auto] if open < 3 else auto
 		_hint.add_theme_color_override("font_color", UITheme.DIM)
+
+
+## "7.0s cooldown" (cut by cooldown reduction `cdr`), or "passive" / "no cooldown" for skills without one.
+static func cooldown_text(id: String, cdr: float) -> String:
+	var cd: float = SkillDB.info(id)["cooldown"] * (1.0 - cdr)
+	if cd <= 0.0:
+		return "passive" if SkillDB.info(id)["kind"] == "passive" else "no cooldown"
+	return "%.1fs" % cd
 
 
 static func _num(v: float) -> String:

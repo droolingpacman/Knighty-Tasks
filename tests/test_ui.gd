@@ -309,6 +309,30 @@ func test_big_hits_stop_and_shake_then_recover() -> void:
 	_teardown()
 
 
+func test_tapping_a_skill_icon_casts_it() -> void:
+	_setup()
+	var bar := SkillBar.new()
+	Engine.get_main_loop().root.add_child(bar)
+	_nodes.append(bar)
+	var c: Combat = _game.combat
+	var saved_skills := c.skills
+	c.skills = [{"id": "rend", "level": 1, "cd": 0.0}, {"id": "heavy_blow", "level": 1, "cd": 0.0}]
+	var ghoul := c._make_enemy("ghoul", 1e9, 1.0, 0.0, false)
+	ghoul["x"] = Combat.ATTACK_RANGE
+	c.enemies.assign([ghoul])
+	bar._process(0.0)
+	assert_eq(bar.size.x, SkillBar.width_for(2))
+	assert_eq(bar.id_at(Vector2(SkillBar.ICON + SkillBar.GAP + 5, 5)), "heavy_blow", "the second icon")
+	assert_false(bar.tap_skill("heavy_blow"), "a passive takes no tap")
+	assert_true(bar.tap_skill("rend"), "a ready skill casts")
+	var events := c.step(0.01, _game.state, _game.rng)
+	assert_true(events.any(func(e): return e["type"] == "skill" and e["id"] == "rend"), "on the next step")
+	assert_false(bar.tap_skill("rend"), "then it's on cooldown")
+	c.enemies.clear()
+	c.skills = saved_skills
+	_teardown()
+
+
 func test_heals_from_crits_float_as_one_number() -> void:
 	_setup()
 	var view: Control = load("res://scripts/battle/battle_view.gd").new()

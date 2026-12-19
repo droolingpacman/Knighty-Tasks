@@ -2,7 +2,8 @@ class_name BattleView
 extends Control
 ## Draws the battle that Game.combat simulates: scrolling world, the hero,
 ## enemies, damage numbers, death bursts and loot, the treasure chest and the
-## fade that end each run, HP bars, the stage bar (with the boss button) and the trial timer. It owns no game rules; it only turns Combat state and events into visuals.
+## fade that end each run, HP bars, the stage bar (with the boss button), the trial timer and the
+## row of skill icons (SkillBar), where a tap casts a skill. It owns no game rules; it only turns Combat state and events into visuals.
 ## The trial itself starts from Hero › Promotion (a red dot shows when one is open).
 
 const PIXEL_SCALE := 3 ## Each art pixel becomes a 3x3 block on screen.
@@ -99,6 +100,7 @@ var _fade := 1.0 ## 0 → 1 while cross-fading.
 var _trial_label: Label
 var _loot: LootPanel
 var _errand: ErrandsCard ## The Squire's Errands tracker, at the right under the stage bar.
+var _skill_bar: SkillBar ## The equipped skills' icons at the bottom right: tap one to cast it.
 var _aura: Sprite2D ## Loops under the hero while a buff skill is active.
 var _aura_id := ""
 var _vigil: Sprite2D ## Loops under the hero while Vigil heals.
@@ -168,6 +170,9 @@ func _ready() -> void:
 	Game.changed.connect(_errand.refresh)
 	Game.journal_changed.connect(_errand.refresh)
 	_errand.refresh()
+
+	_skill_bar = SkillBar.new()
+	add_child(_skill_bar)
 
 	_trial_label = UITheme.outlined_label("", 24, UITheme.GOLD)
 	_trial_label.position = Vector2(20, BUTTON_Y + 6)
@@ -252,6 +257,7 @@ func _process(delta: float) -> void:
 
 	_stage_bar.size = Vector2(size.x - 24, StageBar.HEIGHT)
 	_stage_bar.show_progress(s.stage, s.kills, c, s)
+	_skill_bar.position = Vector2(size.x - 12 - _skill_bar.size.x, size.y - _skill_bar.size.y - 6)
 	_errand.reset_size() # its goal may have gone from two lines to one
 	_errand.position = Vector2(size.x - 12 - _errand.size.x, BUTTON_Y - 4)
 	if (c.trial_active or c.boss_active) and _errand.visible:
