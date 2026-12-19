@@ -287,7 +287,6 @@ A short end-of-day reflection, once per day, from 5 PM until midnight. The 8 PM 
 - Traveling on the region map jumps to the new stage at once; it could use the runs' fade.
 
 ## Bugs
-- The screenshot option `skill=ID` opens a blank pop-up for a skill the save doesn't own (`tools/dev/screenshot.gd`).
 
 ## Recently done
 - Skills overhaul (stable build 134): skills reach any enemy on screen and cast when they pay off, each

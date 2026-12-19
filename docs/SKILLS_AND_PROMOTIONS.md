@@ -87,7 +87,8 @@ The Skills page shows them as six cards in two rows: each equipped skill's icon,
 (after cooldown reduction; "passive" for passives), or the rank that opens a locked slot. Tapping a skill
 opens its pop-up: its numbers at its level (`SkillDB.numbers`), its second effect (`SkillDB.effect_text`),
 when it casts (`SkillDB.cast_rule`), its cooldown and owned effect, copies toward the next level and the
-next level's numbers, with Equip, Level up or Fuse.
+next level's numbers, with Equip, Level up or Fuse. A skill not owned yet opens the same pop-up at Lv 1,
+with where to get it and no buttons.
 
 **In battle:** each skill has its own effect and sound (`BattleView.SKILL_FX` says where each plays: on
 the enemies hit, hit by hit for many-hit strikes, under the knight, on him or just ahead). A cast floats
