@@ -111,6 +111,7 @@ var _trauma := 0.0 ## Screen shake, 0..1 (moves the world by trauma²).
 var _shake := Vector2.ZERO
 var _stop_left := 0.0 ## Real seconds of hit-stop left.
 var _real_time := 0.0 ## Seconds not slowed by hit-stop: the shake runs on it.
+var _frame_scale := 1.0 ## The game speed this frame's delta was measured at (as _sync_feel last left it).
 var _dash := 0.0 ## Art px the knight is carried forward by Lunge.
 var _pose := Vector2.ONE ## Squash and stretch of the knight (a cast pose).
 var _heal_sum := 0.0 ## Quiet heals waiting to float as one number.
@@ -576,9 +577,11 @@ func _hit_stop(seconds: float) -> void:
 	Engine.time_scale = STOP_SCALE
 
 
-## Runs the hit-stop and the screen shake on real time (delta is slowed during a stop).
+## Runs the hit-stop and the screen shake on real time (delta is slowed during a stop). A stop
+## begins partway through a frame (from Game's events), and that frame's delta was measured at
+## the speed before it, so real time divides by the speed the frame started at.
 func _sync_feel(delta: float) -> void:
-	var real := delta / Engine.time_scale if Engine.time_scale > 0.0 else delta
+	var real := delta / _frame_scale if _frame_scale > 0.0 else delta
 	if _stop_left > 0.0:
 		_stop_left -= real
 		if _stop_left <= 0.0:
@@ -591,6 +594,7 @@ func _sync_feel(delta: float) -> void:
 	_world.position = _shake
 	_fx.position = _shake
 	_overlay.position = _shake
+	_frame_scale = Engine.time_scale
 
 
 func _exit_tree() -> void:

@@ -296,8 +296,12 @@ func test_big_hits_stop_and_shake_then_recover() -> void:
 	assert_true(view._trauma > 0.0, "and a shake")
 	view._on_events([{"type": "skill", "id": "rend"},
 		{"type": "hit", "enemy": ghoul["id"], "dmg": 10.0, "crit": false, "skill": true}])
-	for i in 200: # three seconds of frames, slowed while the stop lasts
-		view._sync_feel(Engine.time_scale / 60.0)
+	# The stop began mid-frame: this frame's delta is still at full speed, and must not use it up.
+	view._sync_feel(1.0 / 60.0)
+	assert_true(Engine.time_scale < 1.0, "the stop outlasts the frame it began in")
+	assert_true(view._trauma > 0.4, "and so does the shake")
+	for i in 200: # three seconds of frames, each measured at the speed the last one left
+		view._sync_feel(view._frame_scale / 60.0)
 	assert_eq(Engine.time_scale, 1.0, "the game runs at full speed again")
 	assert_eq(view._trauma, 0.0)
 	assert_eq(view._world.position, Vector2.ZERO, "the world is back in place")
