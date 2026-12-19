@@ -45,6 +45,8 @@ extends SceneTree
 ##   burst=N       N shots, 6 frames apart (out_00.png, out_01.png, ...)
 ##   every=K       frames between burst shots (default 6); screenshots.sh capture sets it
 ##   away=N        N two-hour freezes in the background, from frame 30, 10 frames apart (Welcome back)
+##   device=NAME   render on a screen from ScreenFit.DEVICES (phone, fold8u_cover, fold8u_open) at half its
+##                 pixels and half its density, which lays out the same canvas (screenshots.sh makes room)
 ##   crop=battle   keep only the battle (crop=top: the top bar and the battle)
 var frames := 0
 var target := 90
@@ -55,6 +57,11 @@ func _initialize():
 	if args.size() > 0: out = args[0]
 	if args.size() > 1: target = int(args[1])
 	if args.size() > 2: tab = int(args[2])
+	for a in args:
+		if a.begins_with("device="):
+			var d: Dictionary = ScreenFit.DEVICES[a.substr(7)]
+			ScreenFit.dpi_override = d["dpi"] * 0.5
+			DisplayServer.window_set_size(Vector2i(d["size"] / 2))
 	var main = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	current_scene = main # so the reset cheat can reload it
