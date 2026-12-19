@@ -32,10 +32,16 @@ with a tap on a ready skill icon to cast it early. Four sessions:
    Abyssal ones), a cast flash or pose on the knight, hit-stop and shake on the big hits, markers for
    bleed, burn, stun and armor break, a sound per skill in `tools/audio/sfx.py`. Lunge could dash.
    Bloodrite's heals (one per crit) float a number each: maybe sum them. Check each with `/capture`.
+   Where to start: `BattleView._on_events` and `_show_skill` (`scripts/battle/battle_view.gd`) draw casts
+   from `Combat`'s events; a `skill` event with `passive` comes from a passive, `status` events
+   (bleed, burn, stun, armor_break, knockback) and hit events with `dot` are not drawn yet; each skill's
+   `fx` key in `SkillDB.SKILLS` picks one of the three sheets and the `skill_<fx>` sound (`Sound`).
 4. **Menu and the battle row.** Slots show the name and cooldown; the details pop-up gives the numbers, the
    second effect and `SkillDB.cast_rule`; a row of skill icons in the battle with cooldown sweeps, a glow
-   when ready and a bar while a buff runs; tap a ready icon to cast it (`Combat` needs a cast-now call).
-   Pairs with item 10 (skill loadouts).
+   when ready and a bar while a buff runs; tap a ready icon to cast it (`Combat` needs a cast-now call
+   that skips the holding rules). Passives and Void Heart have no cooldown to show. The pop-up already
+   says "No cooldown" for them and hides Equip for Void Heart (`SkillsPanel`). Pairs with item 10 (skill
+   loadouts).
 
 - **Done when** each skill casts in normal play with its own effect and sound (checked in captures), tests
   cover the casting rules and balance table, SKILLS_AND_PROMOTIONS describes the new skills, and the year

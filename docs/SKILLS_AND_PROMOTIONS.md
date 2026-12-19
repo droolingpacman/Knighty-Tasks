@@ -76,7 +76,9 @@ Moonwell and Void Heart are judged in play. Run `godot --headless --script res:/
 **Slots:** 1 to start, then more with promotions (Squire, Sergeant, Knight-Errant, Templar, Warlord: 6 max).
 
 **In battle:** attack skills make the knight swing; the skill's name floats up in its grade color and an effect plays: a slash arc on the
-target, a burst ring, or a rising aura under the knight while a buff lasts. Skill damage numbers are cyan.
+target, a burst ring, or a rising aura under the knight while a buff lasts. Passives play their effect
+without the name, since they fire often. Skill damage numbers are cyan, bleed and burn ticks included. A
+shield floats "Shield", and a blow it soaks up "Blocked".
 
 ## 2. Techniques (Skills › Techniques)
 
