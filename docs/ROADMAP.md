@@ -5,50 +5,6 @@ thoughts go under **Ideas**, problems under **Bugs**. The design behind each sys
 
 ## Next up
 
-### Skills overhaul
-Skills felt like they did nothing: they cast only once an enemy was in sword reach, on enemies the normal
-swing would have killed anyway; buffs and the heal rarely showed; 12 skills shared 3 effects; power and
-cooldowns were never compared across grades; the menu showed no names or cooldowns.
-
-Decided: a second effect on every skill, a third skill per grade (18 in all), and casting stays automatic
-with a tap on a ready skill icon to cast it early. Four sessions:
-
-1. **Casting rules and second effects. Done.** Skills reach any enemy on screen (`Combat.SKILL_RANGE`) and
-   cast by kind (strikes and buffs held for a tough enemy, a boss or the rival; area skills for 2+ enemies;
-   the heal heals under 60% HP and shields otherwise), and each has a second effect (bleed, knockback,
-   shield, lifesteal, stun, armor break, chain, cleave-through, burn, crit heal, execute, HP cost), all in
-   SKILLS_AND_PROMOTIONS and tested in `test_skill_casting.gd`. `Stats.estimated_dps` counts the effects
-   that add damage. The battle view shows "Shield" and "Blocked", but status markers on enemies (the
-   `status` events) wait for session 3.
-2. **Balance pass and the new skills. Done.** A third skill per grade (Heavy Blow, Vigil, Riposte, Moonwell,
-   Cinderbrand, Void Heart: passives, a cooldown-charging support and an innate skill that takes no slot),
-   with icons. A damage budget per grade (×1.5 a grade) that `SkillDB.value` rates every damage skill
-   against, `/skill-table` to print it and tests that keep each skill within 0.8–1.25 of its budget and
-   each grade ×1.3 above the last. The year sim ran fast with the new power, so the enemy curve took it back
-   (SKILLS_AND_PROMOTIONS). Left open: the buff scale assumes a typical kit and crit damage, so late-game
-   Bloodrite (crit chance caps at 100%) and Void Heart are judged only by the sim; Warlord comes about 2 weeks
-   later than before on the median seed.
-3. **An effect and a sound for each skill. Done.** A sheet per skill (`tools/art/skill_fx.py`, all drawn
-   in code: PixelLab wasn't needed for the Abyssal ones) and a sound per skill (`skill_<id>` in
-   `tools/audio/sfx.py`), placed by `BattleView.SKILL_FX`; a cast flash and pose; screen shake and
-   hit-stop on the big hits; markers for bleed, burn, stun and armor break; dot ticks as small colored
-   numbers; Bloodrite's heals summed; Lunge dashes after an enemy it knocks back mid-swing; Abyssal Pact
-   floats its HP cost. All described in SKILLS_AND_PROMOTIONS ("In battle"). `/capture` option `cast=`
-   shows any skills against training dummies. Left for later: a setting to turn the shake down; the
-   buff aura is still one shared loop tinted per grade (a loop per buff would read better); Frenzy's
-   cleave-through hit and a stunned enemy have no look of their own; the sounds need a listen on the
-   phone for balance against the music.
-4. **Menu and the battle row. Done.** Slot cards with name, level and cooldown; a pop-up built from
-   `SkillDB.numbers`, `effect_text` and `cast_rule` (the prose `desc` strings are gone); a row of skill
-   icons in the battle (`SkillBar`) with cooldown sweeps, a glow when a tap would cast, and a bar while a
-   buff runs; a tap casts through `Combat.request_cast`, which skips the holding rules. Screenshot options
-   `skills=`, `cast=` and `tap=ID@N`. Left open: with six slots the row reaches the enemies' feet on the
-   road (fine in play, but a smaller icon or a second row might look better); loadouts (item 10).
-
-- **Done when** each skill casts in normal play with its own effect and sound (checked in captures), tests
-  cover the casting rules and balance table, SKILLS_AND_PROMOTIONS describes the new skills, and the year
-  sim still paces to ~1 year.
-
 ### The Shop (the Summon tab becomes a shop with a shopkeeper)
 Rename the Summon tab and system to the **Shop**, and rebuild the page around a shopkeeper, laid out like
 the shops in idle RPGs of the genre (Slayer Legend's, for example): the keeper at the top, the wares below.
@@ -291,6 +247,10 @@ A short end-of-day reflection, once per day, from 5 PM until midnight. The 8 PM 
 - A release build signed with a private key, and a store listing.
 
 ## Ideas
+- Skill effects, left from the overhaul: a setting to turn the screen shake down; a looping aura per buff
+  instead of the one shared loop tinted by grade; a look of their own for Frenzy's cleave-through hit and
+  for a stunned enemy; a listen to the skill sounds on the phone against the music; with six slots the
+  battle's skill row reaches the enemies' feet (smaller icons or a second row).
 (Unsorted. Add freely; they get sorted into the list above from time to time.)
 - Project skills still worth writing: `/new-character` (the PixelLab pipeline, logging generations used)
   and `/playtest-notes` (notes from the phone
@@ -330,14 +290,13 @@ A short end-of-day reflection, once per day, from 5 PM until midnight. The 8 PM 
 - The screenshot option `skill=ID` opens a blank pop-up for a skill the save doesn't own (`tools/dev/screenshot.gd`).
 
 ## Recently done
-- Skills overhaul, session 4: slot cards with names and cooldowns, a details pop-up with each skill's
-  numbers, second effect and when it casts, and a battle row of skill icons that cast on a tap.
-- Skills overhaul, session 3: every skill has its own effect and sound, with a cast flash, screen
-  shake and hit-stop on big hits, status markers on enemies and dot tick numbers (Next up has session 4).
-- Skills overhaul, sessions 1–2 (the rest is under Next up): skills reach any enemy on screen and cast
-  when they pay off, each cast skill has a second effect, each grade has a third skill (passives, a
-  support and an innate one), and every damage skill fits a budget per grade (`/skill-table`), with the
-  enemy curve re-tuned so the year sim keeps its pace.
+- Skills overhaul (stable build 134): skills reach any enemy on screen and cast when they pay off, each
+  cast skill has a second effect, each grade has a third skill (passives, a support and an innate one),
+  and every damage skill fits a budget per grade (`/skill-table`), with the enemy curve re-tuned so the
+  year sim keeps its pace. Each skill has its own effect and sound, with a cast flash, screen shake and
+  hit-stop on big hits, status markers on enemies and dot tick numbers. The Skills page shows slot cards
+  with names and cooldowns and a pop-up with each skill's numbers, second effect and when it casts; a
+  row of skill icons over the battle casts a skill on a tap.
 - Errand tracker over the battle: the goal and its count shared one clipped label, so the count ("3/10")
   was cut off at the card's right edge. The count has its own label now, long goals wrap to two lines,
   and a test checks every step fits.
