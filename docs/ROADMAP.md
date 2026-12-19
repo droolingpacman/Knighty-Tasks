@@ -6,10 +6,8 @@ thoughts go under **Ideas**, problems under **Bugs**. The design behind each sys
 ## Next up
 
 ### Screen sizes: finish the Fold8 Ultra and check other phones
-In: `ScreenFit` keeps art and text the same size on any screen (the Fold8 Ultra's cover lays out in
-720 × 1680, the opened inner screen in about 1500 × 1670), the battle takes a third of a taller screen's
-extra height, and the menus add columns on a wide screen (`ReflowGrid`). The user chose "battle on top,
-wider menus" for the opened Fold.
+The first pass is shipped (see Recently done). The user chose "battle on top, wider menus" for the
+opened Fold and hasn't tried it on the phone yet.
 - **Confirm on the phone:** Settings › Cheats shows the screen size and density folded and opened. If the
   density isn't about 420, fix `ScreenFit.DEVICES`; check that unfolding mid-game re-lays out without a
   restart (it does in `unfold=`).
@@ -336,6 +334,11 @@ A short end-of-day reflection, once per day, from 5 PM until midnight. The 8 PM 
 ## Bugs
 
 ## Recently done
+- Screen sizes, first pass: the game fits the screen (`ScreenFit`). The opened Galaxy Z Fold8 Ultra gets
+  about a 1500 × 1670 canvas at the same art size, not 30% bigger pixels, and the menus add columns there
+  (`ReflowGrid`). A taller screen gives the battle a third of its extra height, so 20:9 phones and the
+  Fold's 21:9 cover show a taller battle. Settings › Cheats shows what the phone reports, and screenshots
+  can render the Fold's screens (`device=`, `unfold=`).
 - Skills overhaul (stable build 134): skills reach any enemy on screen and cast when they pay off, each
   cast skill has a second effect, each grade has a third skill (passives, a support and an innate one),
   and every damage skill fits a budget per grade (`/skill-table`), with the enemy curve re-tuned so the
