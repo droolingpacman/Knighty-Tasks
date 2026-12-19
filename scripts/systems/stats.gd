@@ -64,6 +64,9 @@ static func avg_hit(s: Dictionary) -> float:
 	return s["atk"] * (1.0 + s["crit_rate"] * (s["crit_dmg"] - 1.0))
 
 
+const EXECUTE_SHARE := 0.3 ## Share of an executing skill's casts that land on an enemy low enough.
+
+
 ## Rough single-target damage per second including skills (for offline gold,
 ## combat power and the pacing simulation; the battle itself casts for real).
 static func estimated_dps(s: Dictionary) -> float:
@@ -72,15 +75,22 @@ static func estimated_dps(s: Dictionary) -> float:
 	var speed_buff := 0.0
 	var crit_buff := 0.0
 	var skill_dps := 0.0
+	var vuln := 0.0 ## Average extra damage taken from armor break.
 	for sk in s["skills"]:
 		var info := SkillDB.info(sk["id"])
 		var cd: float = info["cooldown"] * (1.0 - s["cdr"])
 		var p := SkillDB.power(sk["id"], sk["level"]) / 100.0
+		var eff := SkillDB.effect(sk["id"])
+		var extra := 1.0 ## Second effects that add damage to the cast itself.
+		match eff.get("kind", ""):
+			"bleed", "burn": extra += eff["pct"] / 100.0
+			"execute": extra += (eff["mult"] - 1.0) * EXECUTE_SHARE
+			"armor_break": vuln += eff["pct"] / 100.0 * minf(eff["time"] / cd, 1.0)
 		match info["kind"]:
 			"strike":
-				skill_dps += hit * p * info["hits"] * s["skill_dmg"] / cd
+				skill_dps += hit * p * info["hits"] * s["skill_dmg"] * extra / cd
 			"aoe":
-				skill_dps += hit * p * s["skill_dmg"] / cd
+				skill_dps += hit * p * s["skill_dmg"] * extra / cd
 			"buff":
 				var uptime := minf(info["duration"] / cd, 1.0)
 				match info["stat"]:
@@ -90,7 +100,7 @@ static func estimated_dps(s: Dictionary) -> float:
 	var crit_rate := minf(s["crit_rate"] + crit_buff, 1.0)
 	var buffed_hit: float = s["atk"] * (1.0 + atk_buff) * (1.0 + crit_rate * (s["crit_dmg"] - 1.0))
 	var buff_ratio := buffed_hit / hit if hit > 0.0 else 1.0 # skills hit harder while buffs are up too
-	return buffed_hit * s["atk_speed"] * (1.0 + speed_buff) + skill_dps * buff_ratio
+	return (buffed_hit * s["atk_speed"] * (1.0 + speed_buff) + skill_dps * buff_ratio) * (1.0 + vuln)
 
 
 ## One number summarizing strength: damage per second plus a share of HP.

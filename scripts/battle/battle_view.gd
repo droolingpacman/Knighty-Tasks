@@ -374,7 +374,7 @@ func _skill_targets(events: Array, index: int) -> Array[Node2D]:
 	var out: Array[Node2D] = []
 	for j in range(index + 1, events.size()):
 		var ev: Dictionary = events[j]
-		if ev["type"] == "kill":
+		if ev["type"] in ["kill", "status"]:
 			continue
 		if ev["type"] != "hit" or not ev.get("skill", false):
 			break
@@ -468,7 +468,10 @@ func _on_events(events: Array) -> void:
 				Sound.play("hero_hit")
 				hero.flash(Color("ff3030"), 0.6)
 				create_tween().tween_method(func(v): hero.flash(Color("ff3030"), v), 0.6, 0.0, 0.25)
-				_float_text("-" + Stats.short(e["dmg"]), Vector2(_hero_x(), _ground_y() - 150), Color("ff6060"), 24)
+				if e["dmg"] > 0.0:
+					_float_text("-" + Stats.short(e["dmg"]), Vector2(_hero_x(), _ground_y() - 150), Color("ff6060"), 24)
+				else:
+					_float_text("Blocked", Vector2(_hero_x(), _ground_y() - 150), HEAL_COLOR, 24)
 			"chest_opened":
 				_open_chest(e)
 			"hero_died":
@@ -486,8 +489,11 @@ func _on_events(events: Array) -> void:
 				if fx != "aura" and hero.anim != "attack" and Game.combat.dead_timer <= 0.0:
 					hero.swing(SKILL_WINDUP)
 				_show_skill(e["id"], _skill_targets(events, i))
+			"shield":
+				_float_text("Shield", Vector2(_hero_x(), _ground_y() - 170), HEAL_COLOR, 28)
 			"heal":
-				Sound.play("heal")
+				if not e.get("quiet", false):
+					Sound.play("heal")
 				_float_text("+" + Stats.short(e["amount"]), Vector2(_hero_x(), _ground_y() - 170), HEAL_COLOR, 28)
 			"trial_spawned":
 				Sound.play("trial")

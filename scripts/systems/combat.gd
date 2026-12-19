@@ -12,6 +12,9 @@ extends RefCounted
 ## stage after a boss falls). A boss fight or the Trial is a run of its own,
 ## with no chest: asking for one cuts the run under way short with a fade.
 ## Each run starts at full HP; skill cooldowns and buffs carry over.
+## Skills reach any enemy on screen (SKILL_RANGE) and cast by kind: strikes and
+## buffs wait for an enemy a plain blow won't kill, a boss or the rival; area
+## skills for 2+ enemies; the heal for low HP, or else it shields (SkillDB).
 ## The hero's attacks are swings: a "swing" event starts one and its "hit"
 ## comes a wind-up later, so the drawn slash lands with the damage. He runs
 ## straight through enemies that one hit kills, and stops only for tougher
@@ -19,7 +22,7 @@ extends RefCounted
 ## is in reach.
 ##
 ## Events: swing, hit, kill, chest_spawned, chest_opened, run_reset, stage_clear, hero_hit, hero_died, hero_revived,
-## boss_spawned, boss_failed, skill, heal, buff_end, trial_spawned,
+## boss_spawned, boss_failed, skill, heal, shield, status, buff_end, trial_spawned,
 ## promoted, trial_failed, level_up.
 
 const RUN_SPEED := 60.0 ## How fast the world scrolls while the hero runs.
@@ -38,7 +41,10 @@ const ENEMY_FIRST_STRIKE := 0.5 ## Seconds from reaching the knight to an ordina
 const BOSS_ATTACK_INTERVAL := 1.0
 const RESPAWN_TIME := 2.0
 const KINDS := ["ghoul", "wraith"]
-const HEAL_BELOW := 0.6 ## Healing skills wait until HP drops below this fraction.
+const HEAL_BELOW := 0.6 ## Healing skills heal below this HP fraction (above it they shield).
+const SKILL_RANGE := 150.0 ## Skills reach enemies this close: well inside the screen (its edge is ~178).
+const DOT_TICK := 0.5 ## Seconds between bleed and burn ticks.
+const CLEAVE_REACH := ATTACK_RANGE + SPACING * 1.5 ## How far behind the target a cleaving swing reaches.
 const CHEST_X := SPAWN_X + 4.0 ## Where the run's treasure chest appears: just off the right edge, so the road brings it in.
 const RUN_LINGER := 0.6 ## Seconds from a run's end (chest opened, boss beaten) to the start of the fade.
 const FADE_TIME := 1.0 ## The fade between runs: half out to black, then the reset, then half back in.
@@ -55,6 +61,8 @@ var trial_active := false ## Promotion trial duel in progress.
 var trial_timer := 0.0
 var skills: Array[Dictionary] = [] ## [{"id", "level", "cd"}] equipped skills and their cooldowns.
 var buffs: Array[Dictionary] = [] ## [{"id", "stat", "value", "time"}] active buffs.
+var shield := 0.0 ## Damage the hero's shield still absorbs.
+var shield_time := 0.0 ## Seconds the shield lasts.
 var swing := {} ## The swing under way: {"enemy": id, "time": seconds until it hits}, or empty.
 var run_kills := 0 ## Kills in the run under way (state.kills counts toward the boss).
 var runs := 0 ## Runs started so far (it goes up at every reset).
@@ -154,6 +162,7 @@ func step(dt: float, state: PlayerState, rng: RandomNumberGenerator) -> Array[Di
 
 	hero_hp = minf(stats["hp"], hero_hp + stats["regen"] * dt)
 	_tick_buffs(dt, events)
+	_tick_statuses(dt, state, events)
 	for sk in skills:
 		sk["cd"] -= dt # cooldowns run even while walking between fights
 	_attack_cd -= dt
@@ -161,7 +170,7 @@ func step(dt: float, state: PlayerState, rng: RandomNumberGenerator) -> Array[Di
 	_spawn(state, rng, events)
 	_move(dt)
 
-	if not enemies.is_empty() and not enemies[0]["chest"] and not _run_over and enemies[0]["x"] <= _reach(enemies[0]):
+	if not _run_over:
 		_cast_skills(state, rng, events)
 	_hero_attacks(dt, state, rng, events)
 	if not enemies.is_empty() and enemies[0]["x"] <= ATTACK_RANGE and not _runs_through(enemies[0]) \
@@ -256,6 +265,7 @@ func _make_enemy(kind: String, hp: float, atk: float, gold: float, boss: bool) -
 		"id": _next_id, "kind": kind, "x": SPAWN_X, "hp": hp, "max_hp": hp,
 		"atk": atk, "gold": gold, "boss": boss, "trial": false, "chest": false,
 		"attack_cd": BOSS_ATTACK_INTERVAL if boss else ENEMY_FIRST_STRIKE,
+		"dots": [], "stun": 0.0, "vuln": 0.0, "vuln_time": 0.0, 
 	}
 	_next_id += 1
 	return e
@@ -334,7 +344,7 @@ func _roll_hit(mult: float, rng: RandomNumberGenerator) -> Array:
 
 
 static func _walk(e: Dictionary) -> float:
-	if e["chest"]:
+	if e["chest"] or e.get("stun", 0.0) > 0.0:
 		return 0.0
 	return BOSS_WALK if e["boss"] or e["trial"] else ENEMY_WALK
 
@@ -372,10 +382,17 @@ func _hero_attacks(dt: float, state: PlayerState, rng: RandomNumberGenerator,
 			return
 		var id: int = swing["enemy"]
 		swing = {}
-		for e in enemies:
+		for i in enemies.size():
+			var e := enemies[i]
 			if e["id"] == id: # gone if a skill got there first
+				var behind: Dictionary = enemies[i + 1] if i + 1 < enemies.size() else {}
 				var hit := _roll_hit(1.0, rng)
 				_damage(e, hit[0], hit[1], false, state, events)
+				var cleave := _buff_effect("cleave_through")
+				if not cleave.is_empty() and not behind.is_empty() and not behind["chest"] \
+						and behind["x"] <= CLEAVE_REACH and enemies.has(behind):
+					var hit2 := _roll_hit(cleave["pct"] / 100.0, rng)
+					_damage(behind, hit2[0], hit2[1], false, state, events)
 				break
 		# Fall through: with long steps (the year sim) the next swing may be due already.
 	if enemies.is_empty() or enemies[0]["x"] > _reach(enemies[0]):
@@ -389,47 +406,197 @@ func _hero_attacks(dt: float, state: PlayerState, rng: RandomNumberGenerator,
 	events.append({"type": "swing", "enemy": enemies[0]["id"], "windup": w})
 
 
+## Deals `dmg` (raised by armor break) and returns what was dealt. `dot` names
+## a bleed or burn tick.
 func _damage(enemy: Dictionary, dmg: float, crit: bool, skill: bool, state: PlayerState,
-		events: Array[Dictionary]) -> void:
+		events: Array[Dictionary], dot := "") -> float:
 	if enemy["chest"]:
 		_open_chest(enemy, state, events)
-		return
+		return 0.0
+	if enemy.get("vuln_time", 0.0) > 0.0:
+		dmg *= 1.0 + enemy["vuln"]
 	enemy["hp"] -= dmg
-	events.append({"type": "hit", "enemy": enemy["id"], "dmg": dmg, "crit": crit, "skill": skill})
+	var ev := {"type": "hit", "enemy": enemy["id"], "dmg": dmg, "crit": crit, "skill": skill}
+	if dot != "":
+		ev["dot"] = dot
+	events.append(ev)
+	if crit:
+		var crit_heal := _buff_effect("crit_heal")
+		if not crit_heal.is_empty():
+			_heal(stats["hp"] * crit_heal["pct"] / 100.0, events, true)
 	if enemy["hp"] <= 0.0 and enemies.has(enemy):
 		_kill(enemy, state, events)
+	return dmg
 
 
+## Enemies a skill can reach: everything on screen but the chest.
+func _in_sight() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for e in enemies:
+		if not e["chest"] and e["x"] <= SKILL_RANGE:
+			out.append(e)
+	return out
+
+
+## True for an enemy worth a skill: a boss, the rival, or one a plain blow won't kill.
+func _tough(e: Dictionary) -> bool:
+	return e["boss"] or e["trial"] or e["hp"] > _eff_atk()
+
+
+## The toughest enemy in `sight` worth a skill, or {}.
+func _toughest(sight: Array[Dictionary]) -> Dictionary:
+	var best := {}
+	for e in sight:
+		if _tough(e) and (best.is_empty() or e["hp"] > best["hp"]):
+			best = e
+	return best
+
+
+## Casts each ready skill whose moment has come (see SkillDB for the rules).
 func _cast_skills(state: PlayerState, rng: RandomNumberGenerator, events: Array[Dictionary]) -> void:
 	for sk in skills:
-		if sk["cd"] > 0.0 or enemies.is_empty():
+		if sk["cd"] > 0.0:
 			continue
+		var sight := _in_sight()
+		if sight.is_empty():
+			return
 		var info := SkillDB.info(sk["id"])
-		if info["kind"] == "heal" and hero_hp > stats["hp"] * HEAL_BELOW:
-			continue
-		sk["cd"] = _cooldown(sk["id"])
+		var eff := SkillDB.effect(sk["id"])
 		var p := SkillDB.power(sk["id"], sk["level"]) / 100.0
-		events.append({"type": "skill", "id": sk["id"]})
+		var target := _toughest(sight)
+		var big := sight.any(func(e): return e["boss"] or e["trial"])
 		match info["kind"]:
 			"strike":
-				var target: Dictionary = enemies[0]
-				for i in info["hits"]:
-					if not enemies.has(target):
-						break
-					var hit := _roll_hit(p * stats["skill_dmg"], rng)
-					_damage(target, hit[0], hit[1], true, state, events)
+				if target.is_empty():
+					continue
+				_begin_cast(sk, events)
+				_strike(info, eff, p, target, sight, state, rng, events)
 			"aoe":
-				for e in enemies.duplicate():
-					if e["x"] < SPAWN_X and not e["chest"]:
-						var hit := _roll_hit(p * stats["skill_dmg"], rng)
-						_damage(e, hit[0], hit[1], true, state, events)
+				if sight.size() < 2 and not big:
+					continue
+				_begin_cast(sk, events)
+				for e in sight:
+					if not enemies.has(e):
+						continue
+					var hit := _roll_hit(p * stats["skill_dmg"], rng)
+					var dealt := _damage(e, hit[0], hit[1], true, state, events)
+					_apply_effect(eff, e, dealt, events)
 			"heal":
-				var amount: float = stats["hp"] * p
-				hero_hp = minf(stats["hp"], hero_hp + amount)
-				events.append({"type": "heal", "amount": amount})
+				if hero_hp < stats["hp"] * HEAL_BELOW:
+					_begin_cast(sk, events)
+					_heal(stats["hp"] * p, events)
+				elif not target.is_empty() and shield_time <= 0.0 and eff.get("kind") == "shield":
+					_begin_cast(sk, events)
+					shield = stats["hp"] * eff["pct"] / 100.0
+					shield_time = eff["time"]
+					events.append({"type": "shield", "amount": shield})
 			"buff":
+				if target.is_empty():
+					continue
+				_begin_cast(sk, events)
 				buffs = buffs.filter(func(b): return b["id"] != sk["id"]) # recast refreshes
 				buffs.append({"id": sk["id"], "stat": info["stat"], "value": p, "time": info["duration"]})
+				match eff.get("kind", ""):
+					"stun":
+						for e in sight:
+							e["stun"] = eff["time"]
+							events.append({"type": "status", "enemy": e["id"], "status": "stun", "time": eff["time"]})
+					"hp_cost":
+						hero_hp -= hero_hp * eff["pct"] / 100.0
+
+
+func _begin_cast(sk: Dictionary, events: Array[Dictionary]) -> void:
+	sk["cd"] = _cooldown(sk["id"])
+	events.append({"type": "skill", "id": sk["id"]})
+
+
+## A strike's hits: on `target`, or with chain on each enemy in sight in turn, toughest first.
+func _strike(info: Dictionary, eff: Dictionary, p: float, target: Dictionary, sight: Array[Dictionary],
+		state: PlayerState, rng: RandomNumberGenerator, events: Array[Dictionary]) -> void:
+	var order: Array[Dictionary] = [target]
+	if eff.get("kind") == "chain":
+		var rest := sight.filter(func(e): return e != target)
+		rest.sort_custom(func(a, b): return a["hp"] > b["hp"])
+		order.append_array(rest)
+	var dealt := 0.0
+	var turn := 0
+	for i in info["hits"]:
+		order = order.filter(func(e): return enemies.has(e))
+		if order.is_empty():
+			break
+		var e: Dictionary = order[turn % order.size()]
+		turn += 1
+		var mult: float = p * stats["skill_dmg"]
+		if eff.get("kind") == "execute" and e["hp"] < e["max_hp"] * eff["below"] / 100.0:
+			mult *= eff["mult"]
+		var hit := _roll_hit(mult, rng)
+		var d := _damage(e, hit[0], hit[1], true, state, events)
+		dealt += d
+		_apply_effect(eff, e, d, events)
+	if eff.get("kind") == "lifesteal":
+		_heal(dealt * eff["pct"] / 100.0, events)
+
+
+## The second effects that land on an enemy hit for `dealt`.
+func _apply_effect(eff: Dictionary, e: Dictionary, dealt: float, events: Array[Dictionary]) -> void:
+	if not enemies.has(e):
+		return
+	match eff.get("kind", ""):
+		"bleed", "burn":
+			var dots: Array = e["dots"].filter(func(d): return d["kind"] != eff["kind"]) # a new one replaces the old
+			dots.append({"kind": eff["kind"], "dps": dealt * eff["pct"] / 100.0 / eff["time"],
+				"time": eff["time"], "tick": DOT_TICK})
+			e["dots"] = dots
+			events.append({"type": "status", "enemy": e["id"], "status": eff["kind"], "time": eff["time"]})
+		"armor_break":
+			e["vuln"] = eff["pct"] / 100.0
+			e["vuln_time"] = eff["time"]
+			events.append({"type": "status", "enemy": e["id"], "status": "armor_break", "time": eff["time"]})
+		"knockback":
+			e["x"] += eff["dist"]
+			e["attack_cd"] = maxf(e["attack_cd"], ENEMY_FIRST_STRIKE)
+			enemies.sort_custom(func(a, b): return a["x"] < b["x"])
+			events.append({"type": "status", "enemy": e["id"], "status": "knockback", "time": 0.0})
+
+
+## Heals the hero. A `quiet` heal (one per crit) has no sound.
+func _heal(amount: float, events: Array[Dictionary], quiet := false) -> void:
+	if amount <= 0.0:
+		return
+	hero_hp = minf(stats["hp"], hero_hp + amount)
+	events.append({"type": "heal", "amount": amount, "quiet": quiet})
+
+
+## The second effect of an active buff of that kind, or {}.
+func _buff_effect(kind: String) -> Dictionary:
+	for b in buffs:
+		var eff := SkillDB.effect(b["id"])
+		if eff.get("kind") == kind:
+			return eff
+	return {}
+
+
+## Ticks the shield and each enemy's stun, armor break, bleed and burn.
+func _tick_statuses(dt: float, state: PlayerState, events: Array[Dictionary]) -> void:
+	shield_time = maxf(shield_time - dt, 0.0)
+	if shield_time <= 0.0:
+		shield = 0.0
+	for e in enemies.duplicate():
+		if e["chest"]:
+			continue
+		e["stun"] = maxf(e["stun"] - dt, 0.0)
+		e["vuln_time"] = maxf(e["vuln_time"] - dt, 0.0)
+		for d in e["dots"].duplicate():
+			var step := minf(dt, d["time"])
+			d["time"] -= step
+			d["tick"] -= step
+			d["owed"] = d.get("owed", 0.0) + d["dps"] * step
+			if (d["tick"] <= 0.0 or d["time"] <= 0.0) and enemies.has(e):
+				d["tick"] += DOT_TICK
+				_damage(e, d["owed"], false, true, state, events, d["kind"])
+				d["owed"] = 0.0
+			if d["time"] <= 0.0:
+				e["dots"].erase(d)
 
 
 func _tick_buffs(dt: float, events: Array[Dictionary]) -> void:
@@ -491,16 +658,24 @@ func _open_chest(chest: Dictionary, state: PlayerState, events: Array[Dictionary
 # --- Hero defense --------------------------------------------------------------
 
 func _enemy_attacks(dt: float, enemy: Dictionary, state: PlayerState, events: Array[Dictionary]) -> void:
+	if enemy["stun"] > 0.0:
+		return
 	enemy["attack_cd"] -= dt
 	if enemy["attack_cd"] > 0.0:
 		return
 	enemy["attack_cd"] += BOSS_ATTACK_INTERVAL if (enemy["boss"] or enemy["trial"]) else ENEMY_ATTACK_INTERVAL
-	hero_hp -= enemy["atk"]
-	events.append({"type": "hero_hit", "enemy": enemy["id"], "dmg": enemy["atk"]})
+	var dmg: float = enemy["atk"]
+	var absorbed := minf(shield, dmg)
+	shield -= absorbed
+	dmg -= absorbed
+	hero_hp -= dmg
+	events.append({"type": "hero_hit", "enemy": enemy["id"], "dmg": dmg, "absorbed": absorbed})
 	if hero_hp <= 0.0:
 		hero_hp = 0.0
 		dead_timer = RESPAWN_TIME
 		buffs.clear()
+		shield = 0.0
+		shield_time = 0.0
 		swing = {}
 		events.append({"type": "hero_died"})
 		var duel := boss_active or trial_active
