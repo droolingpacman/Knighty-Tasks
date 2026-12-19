@@ -38,12 +38,12 @@ with a tap on a ready skill icon to cast it early. Four sessions:
    buff aura is still one shared loop tinted per grade (a loop per buff would read better); Frenzy's
    cleave-through hit and a stunned enemy have no look of their own; the sounds need a listen on the
    phone for balance against the music.
-4. **Menu and the battle row.** Slots show the name and cooldown; the details pop-up gives the numbers, the
-   second effect and `SkillDB.cast_rule`; a row of skill icons in the battle with cooldown sweeps, a glow
-   when ready and a bar while a buff runs; tap a ready icon to cast it (`Combat` needs a cast-now call
-   that skips the holding rules). Passives and Void Heart have no cooldown to show. The pop-up already
-   says "No cooldown" for them and hides Equip for Void Heart (`SkillsPanel`). Pairs with item 10 (skill
-   loadouts).
+4. **Menu and the battle row. Done.** Slot cards with name, level and cooldown; a pop-up built from
+   `SkillDB.numbers`, `effect_text` and `cast_rule` (the prose `desc` strings are gone); a row of skill
+   icons in the battle (`SkillBar`) with cooldown sweeps, a glow when a tap would cast, and a bar while a
+   buff runs; a tap casts through `Combat.request_cast`, which skips the holding rules. Screenshot options
+   `skills=`, `cast=` and `tap=ID@N`. Left open: with six slots the row reaches the enemies' feet on the
+   road (fine in play, but a smaller icon or a second row might look better); loadouts (item 10).
 
 - **Done when** each skill casts in normal play with its own effect and sound (checked in captures), tests
   cover the casting rules and balance table, SKILLS_AND_PROMOTIONS describes the new skills, and the year
@@ -330,6 +330,8 @@ A short end-of-day reflection, once per day, from 5 PM until midnight. The 8 PM 
 - The screenshot option `skill=ID` opens a blank pop-up for a skill the save doesn't own (`tools/dev/screenshot.gd`).
 
 ## Recently done
+- Skills overhaul, session 4: slot cards with names and cooldowns, a details pop-up with each skill's
+  numbers, second effect and when it casts, and a battle row of skill icons that cast on a tap.
 - Skills overhaul, session 3: every skill has its own effect and sound, with a cast flash, screen
   shake and hit-stop on big hits, status markers on enemies and dot tick numbers (Next up has session 4).
 - Skills overhaul, sessions 1–2 (the rest is under Next up): skills reach any enemy on screen and cast

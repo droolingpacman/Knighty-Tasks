@@ -28,6 +28,15 @@ up to 16% per level for Abyssal), equipped or not.
 sword reach), each kind when it pays off. A skill that waits stays charged. Cooldowns keep ticking while the
 knight walks. Recasting a buff refreshes it.
 
+**Casting on a tap:** the battle shows a row of the equipped skills' icons at the bottom right
+(`SkillBar`). Each darkens with a clockwise sweep and the seconds left while on cooldown, glows in its
+grade color when a tap would cast it, and has a bar under it while its buff runs. Tapping a glowing icon
+casts the skill on the next frame (`Combat.request_cast`), skipping the rules above: a strike or buff on
+any enemy in sight (the toughest), an area skill on a single enemy, the heal on any lost HP. It still
+needs an enemy in sight and something to do (the heal: HP to restore or a shield to raise; Moonwell: a
+skill on cooldown). A tap that can't cast plays the deny sound. Passives show their icon (Riposte its
+cooldown) but take no taps.
+
 | Kind | Casts when | Target |
 |---|---|---|
 | Strike | an enemy one plain blow won't kill is on screen, or a boss or the Trial rival | the toughest enemy on screen |
@@ -74,6 +83,11 @@ Moonwell and Void Heart are judged in play. Run `godot --headless --script res:/
 (the `/skill-table` skill) to print the table.
 
 **Slots:** 1 to start, then more with promotions (Squire, Sergeant, Knight-Errant, Templar, Warlord: 6 max).
+The Skills page shows them as six cards in two rows: each equipped skill's icon, name, level and cooldown
+(after cooldown reduction; "passive" for passives), or the rank that opens a locked slot. Tapping a skill
+opens its pop-up: its numbers at its level (`SkillDB.numbers`), its second effect (`SkillDB.effect_text`),
+when it casts (`SkillDB.cast_rule`), its cooldown and owned effect, copies toward the next level and the
+next level's numbers, with Equip, Level up or Fuse.
 
 **In battle:** each skill has its own effect and sound (`BattleView.SKILL_FX` says where each plays: on
 the enemies hit, hit by hit for many-hit strikes, under the knight, on him or just ahead). A cast floats
