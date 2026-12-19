@@ -52,7 +52,8 @@ static func skills_ready(state: PlayerState) -> bool:
 		if SkillBook.can_level(state, id) or SkillBook.can_fuse(state, id):
 			return true
 	var active := SkillBook.active(state)
-	return active.size() < Promotion.skill_slots(state.rank) and active.size() < state.skills.size()
+	var slottable := state.skills.keys().filter(func(id): return SkillDB.slotted(id)).size() # Void Heart needs no slot
+	return active.size() < Promotion.skill_slots(state.rank) and active.size() < slottable
 
 
 static func techniques_ready(state: PlayerState) -> bool:

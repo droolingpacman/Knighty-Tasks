@@ -412,17 +412,20 @@ func _hero_attacks(dt: float, state: PlayerState, rng: RandomNumberGenerator,
 	events.append({"type": "swing", "enemy": enemies[0]["id"], "windup": w})
 
 
-## Deals `dmg` (raised by armor break) and returns what was dealt. `dot` names
+## Deals `dmg` (raised by armor break) and returns the HP it took (no overkill),
+## before armor break, for lifesteal and bleed or burn to work from. `dot` names
 ## a bleed or burn tick.
 func _damage(enemy: Dictionary, dmg: float, crit: bool, skill: bool, state: PlayerState,
 		events: Array[Dictionary], dot := "") -> float:
 	if enemy["chest"]:
 		_open_chest(enemy, state, events)
 		return 0.0
+	var hp_before: float = enemy["hp"]
+	var raised := dmg
 	if enemy.get("vuln_time", 0.0) > 0.0:
-		dmg *= 1.0 + enemy["vuln"]
-	enemy["hp"] -= dmg
-	var ev := {"type": "hit", "enemy": enemy["id"], "dmg": dmg, "crit": crit, "skill": skill}
+		raised *= 1.0 + enemy["vuln"]
+	enemy["hp"] -= raised
+	var ev := {"type": "hit", "enemy": enemy["id"], "dmg": raised, "crit": crit, "skill": skill}
 	if dot != "":
 		ev["dot"] = dot
 	events.append(ev)
@@ -432,7 +435,7 @@ func _damage(enemy: Dictionary, dmg: float, crit: bool, skill: bool, state: Play
 			_heal(stats["hp"] * crit_heal["pct"] / 100.0, events, true)
 	if enemy["hp"] <= 0.0 and enemies.has(enemy):
 		_kill(enemy, state, events)
-	return dmg
+	return minf(raised, maxf(hp_before, 0.0)) / (raised / dmg) if raised > 0.0 else 0.0
 
 
 ## Enemies a skill can reach: everything on screen but the chest.

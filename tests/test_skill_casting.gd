@@ -376,3 +376,25 @@ func test_area_skills_beat_strikes_from_two_enemies() -> void:
 	var per_enemy := SkillDB.value("cleave") * SkillDB.AOE_SHARE
 	assert_true(per_enemy < SkillDB.value("lunge"))
 	assert_true(per_enemy * 2.0 > SkillDB.value("lunge"))
+
+
+func test_lifesteal_counts_no_overkill() -> void:
+	var c := _combat("whirlwind")
+	c.hero_hp = 500.0
+	_enemy(c, 150.0, 60.0) # tough (one blow is 100) but far less HP than the cuts deal
+	_cast(c)
+	assert_near(c.hero_hp, 515.0, 0.01, "(10% of the 150 HP it had)")
+
+
+func test_bleed_on_a_broken_enemy_is_not_raised_twice() -> void:
+	var c := _combat("cleave")
+	var a := _enemy(c, 100000.0, 60.0)
+	_enemy(c, 100000.0, 100.0)
+	a["vuln"] = 0.25
+	a["vuln_time"] = 10.0
+	_cast(c)
+	var hit: float = 100000.0 - a["hp"] # 140 raised to 175
+	var after: float = a["hp"]
+	for i in 120:
+		c._tick_statuses(1.0 / 30.0, PlayerState.new(), [])
+	assert_near(after - a["hp"], hit * 0.5, 0.5, "(half the hit, raised once by the tick)")

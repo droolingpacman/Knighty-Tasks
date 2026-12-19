@@ -54,6 +54,15 @@ func test_skill_dot_for_levels_and_empty_slots() -> void:
 	assert_true(Alerts.skills_ready(s), "an open slot is empty")
 
 
+func test_an_innate_skill_leaves_no_slot_waiting() -> void:
+	var s := PlayerState.new()
+	s.rank = 1 # two slots
+	SkillBook.add_skill(s, "lunge")
+	SkillBook.add_skill(s, "void_heart")
+	SkillBook.equip_best(s)
+	assert_false(Alerts.skills_ready(s), "(Void Heart can't fill the open slot)")
+
+
 func test_summon_dot_needs_the_big_pull() -> void:
 	var s := PlayerState.new()
 	s.currencies["stars"] = Alerts.SUMMON_PULL * Balance.SUMMON_COST - 1

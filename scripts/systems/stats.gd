@@ -97,6 +97,8 @@ static func estimated_dps(s: Dictionary) -> float:
 			var pp := SkillDB.power(sk["id"], sk["level"]) / 100.0
 			match info["trigger"]:
 				"swing_n": swing_proc += pp / info["every"]
+				# Assumes the knight is struck all the time, as against a boss or a tough pack:
+				# on stages where he runs through one-blow enemies Riposte adds less than this.
 				"struck": skill_dps += hit * pp * s["skill_dmg"] \
 					* minf(1.0 / Combat.ENEMY_ATTACK_INTERVAL, 1.0 / (info["cooldown"] * (1.0 - s["cdr"])))
 			continue

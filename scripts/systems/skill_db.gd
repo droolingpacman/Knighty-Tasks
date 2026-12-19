@@ -147,8 +147,8 @@ static func slotted(id: String) -> bool:
 ## --- Balance ------------------------------------------------------------------
 ## Each grade's damage budget: % ATK a second (at Lv 1) that a single-target
 ## strike should deal, growing GRADE_STEP a grade. value() rates every damage
-## skill on the same scale; test_skill_balance keeps each within BUDGET_RANGE of
-## its budget and each grade a clear step above the last. /skill-table prints it.
+## skill on the same scale; test_skill_casting.gd keeps each within BUDGET_RANGE
+## of its budget and each grade a clear step above the last. /skill-table prints it.
 
 const BUDGET_BASE := 48.0
 const GRADE_STEP := 1.5
