@@ -262,10 +262,6 @@ func refresh() -> void:
 		return
 	var s := Game.state
 	_fuse_all.disabled = not SkillBook.can_fuse_any(s)
-	if _selected != "" and not s.skills.has(_selected):
-		_selected = ""
-		_choosing_slot = false
-		_dialog.hide()
 	var open := Promotion.skill_slots(s.rank)
 
 	var cdr: float = Stats.compute(s)["cdr"]
@@ -337,6 +333,9 @@ func _refresh_detail() -> void:
 	if _selected == "":
 		return
 	var info := SkillDB.info(_selected)
+	if not s.skills.has(_selected):
+		_refresh_unowned(info)
+		return
 	var sk: Dictionary = s.skills[_selected]
 	var lvl: int = sk["level"]
 	var open := Promotion.skill_slots(s.rank)
@@ -377,6 +376,25 @@ func _refresh_detail() -> void:
 	_fuse.visible = can_fuse_up
 	_fuse.text = ("Fuse %d → %s" % [SkillBook.FUSE_COST, Balance.GRADES[info["grade"] + 1]]) if can_fuse_up else "Fuse"
 	_fuse.disabled = not SkillBook.can_fuse(s, _selected)
+
+
+## The pop-up of a skill not owned yet: what it does at Lv 1 and where to get it, no actions.
+func _refresh_unowned(info: Dictionary) -> void:
+	_dialog.set_head(_icon_of(_selected), info["name"], SkillDB.grade_color(_selected),
+		"%s  ·  Not owned yet" % Balance.GRADES[info["grade"]])
+	_detail_numbers.text = SkillDB.numbers(_selected, 1)
+	_detail_effect.text = SkillDB.effect_text(_selected)
+	_detail_effect.visible = _detail_effect.text != ""
+	_detail_rule.text = SkillDB.cast_rule(_selected)
+	var cd: float = info["cooldown"] * (1.0 - Stats.compute(Game.state)["cdr"])
+	_detail_stats.text = ("Cooldown %.1fs" % cd) if cd > 0.0 else "No cooldown"
+	_dialog.set_bar(0, 0, "")
+	_detail_next.text = "Summon it with Scrolls on the Summon tab."
+	_detail_next.visible = true
+	_detail_news.visible = false
+	_equip.visible = false
+	_level_up.visible = false
+	_fuse.visible = false
 
 
 func _refresh_hint() -> void:

@@ -55,6 +55,24 @@ func test_skills_panel_equips_and_levels() -> void:
 	_teardown()
 
 
+func test_a_skill_not_owned_opens_its_own_pop_up() -> void:
+	var s := _setup()
+	SkillBook.add_skill(s, "lunge")
+	var p: SkillsPanel = _panel("res://scripts/ui/skills_panel.gd")
+	p._select("lunge")
+	assert_eq(p._dialog.heading.text, "Lunge")
+	p._dialog.hide()
+	assert_false(s.skills.has("cleave"))
+	p._select("cleave") # this used to open Lunge's pop-up again
+	assert_true(p._dialog.visible)
+	assert_eq(p._dialog.heading.text, "Cleave", "the tapped skill, not the last one opened")
+	assert_true(p._dialog.subtitle.text.contains("Not owned"))
+	assert_eq(p._detail_numbers.text, SkillDB.numbers("cleave", 1), "its numbers at Lv 1")
+	assert_false(p._equip.visible or p._level_up.visible or p._fuse.visible, "nothing to do with it yet")
+	p._dialog.hide()
+	_teardown()
+
+
 func test_skills_panel_fuses_spares() -> void:
 	var s := _setup()
 	SkillBook.add_skill(s, "lunge")
