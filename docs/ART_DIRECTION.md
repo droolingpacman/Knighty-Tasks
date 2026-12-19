@@ -126,7 +126,7 @@ so pieces stretch to any size without blurring.
 | Piece | Look | Used for |
 |---|---|---|
 | `button` | Dark iron plate, steel rivets in the corners, a light top edge | Every ordinary button |
-| `accent` | Crimson plate with gold rivets and trim | The one main action on a screen: Open chest, + New task, Challenge (the boss), Begin Trial, Equip Best, the x30 summon, dialog OK. `UITheme.slim_accent` is the compact form (slim padding, 22 px text, 32 px icon) for Challenge and Begin Trial |
+| `accent` | Crimson plate with gold rivets and trim | The one main action on a screen: Open chest, + New task, Challenge (the boss), Begin Trial, Equip Best, the x30 summon, dialog OK. `UITheme.slim_accent` is the compact form (slim padding, 22 px text, 32 px icon) for Begin Trial; Challenge, in the stage bar, is slimmer still with a 16 px icon |
 | `panel` | Slate frame with an iron border and gold-riveted corner brackets | Dialogs and framed cards |
 | `inset` | A sunken slot | Text boxes and toggle rows |
 | `tab`, `tab_selected` | Iron banner tabs; the picked one turns crimson with a gold edge | The bottom tab bar: five full-width tabs, a menu icon over the label |

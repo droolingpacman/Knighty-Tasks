@@ -42,12 +42,12 @@ Nine grades, each with four tiers (★1 → ★4), for **36 ranks per slot**:
 | Rusted | grey | Rusted Shortsword | day 1 |
 | Iron | green | Iron Arming Sword | day 1 |
 | Steel | blue | Steel Longsword | days 1–8 |
-| Moonsteel | purple | Moonsteel Katana | days 12–14 |
-| Ashen | orange | Ashen Runeblade | days 27–33 |
-| Abyssal | crimson | Abyssal Voidglass Edge | days 78–89 |
-| Hallowed | pale gold | Hallowed Greatsword | days 161–170 |
-| Eclipsed | teal | Eclipsed Reaver | days 276–284 |
-| Primordial | magenta | Primordial Worldcleaver | days 343–353 |
+| Moonsteel | purple | Moonsteel Katana | days 4–14 |
+| Ashen | orange | Ashen Runeblade | days 26–32 |
+| Abyssal | crimson | Abyssal Voidglass Edge | days 81–82 |
+| Hallowed | pale gold | Hallowed Greatsword | days 163–172 |
+| Eclipsed | teal | Eclipsed Reaver | days 277–284 |
+| Primordial | magenta | Primordial Worldcleaver | days 340–354 |
 
 \* From `tests/sim_year.gd`: a simulated year of steady task logging, seeds 1–4, counting drops and merges.
 
@@ -120,15 +120,15 @@ Vitality training (Hearts) is +5% HP and Regen per level.
 - Chapters of **10 stages**. Each chapter is a named area of its land and each stage a zone in it, so stage
   6-3 is "Rotwood Hollow III".
 - The **stage bar** across the top of the battle shows the area and zone, the land and stage number, and
-  the boss button (crossed swords), which counts the kills toward the boss ("7/10").
+  the boss button (crossed swords).
 - **Runs:** a stage is played in runs of **10 enemies**. After the last one the road brings a large
   treasure chest into view, its front turned toward the knight, and he opens it for 2 kills' worth of Gold and EXP (`Balance.CHEST_KILLS`). The
   screen then fades to black and the run starts again at full HP; skill cooldowns and buffs carry over.
-- The first full run on a stage opens its boss: tap **Challenge** on the stage bar. The run under way ends
-  in a quick fade and the boss comes at once, with a **30-second timer** counting down on the same button.
+- Tap **Challenge** on the stage bar to fight the stage's boss at any time. The run under way ends in a
+  quick fade and the boss comes at once, with a **30-second timer** counting down on the same button.
   Until you tap, the knight keeps farming runs. With *Challenge bosses automatically* (Settings, off by
-  default) the boss comes by itself after the run's chest, and after a loss it comes again after another
-  full run.
+  default) the boss also comes by itself after a full run's chest, and after a loss it comes again after
+  another full run.
 - Win: a fade into the next stage, plus first-clear rewards the first time (below). Boss fights have no chest.
 - Lose (timer runs out or the knight falls): a fade back into the same stage's runs; challenge again
   whenever you like.

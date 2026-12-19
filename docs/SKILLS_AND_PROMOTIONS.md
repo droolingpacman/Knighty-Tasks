@@ -180,7 +180,7 @@ Reset points is free, so there's no wrong choice. A red dot on Hero › Level sh
 because more of either made the first ranks come days early in the year sim. The goals are read from the save and the journal, never counted from
 events, so none can be missed and an older save claims what it has already done. The current errand shows
 at the right of the battle (it pulses gold when done; tap to claim) and as a card on Hero › Level.
-In the year sim the chain ends on days 24–30, with Banneret.
+In the year sim the chain ends on days 19–30, with Banneret.
 
 ## 5. The 1-year pace
 
@@ -208,13 +208,13 @@ one Fortitude, and every errand claimed. Days each rank was reached, over 4 seed
 
 | Rank | Day | Rank | Day |
 |---|---|---|---|
-| Squire, Man-at-Arms | 1 | Paladin | 71–89 |
-| Sergeant | 1–2 | Champion | 93–106 |
-| Knight | 3–8 | Warlord | 118–149 |
-| Knight-Errant | 12–14 | Lord Commander | 174–191 |
-| Banneret | 24–30 | Ashen Knight | 227–242 |
-| Templar | 26–44 | Grave Knight | 307–319 |
-| Warden | 37–62 | Abyssal Knight | 362 (1 of 4 seeds) |
+| Squire, Man-at-Arms | 1 | Paladin | 64–93 |
+| Sergeant | 1–2 | Champion | 81–131 |
+| Knight | 4–6 | Warlord | 122–158 |
+| Knight-Errant | 13–15 | Lord Commander | 178–185 |
+| Banneret | 19–30 | Ashen Knight | 241–254 |
+| Templar | 24–42 | Grave Knight | 298–319 |
+| Warden | 34–77 | Abyssal Knight | 357 (1 of 4 seeds) |
 
 Much of the spread comes from summon luck. The 18 skills added power, which the enemy curve took back
 (`ENEMY_HP_RATE_EARLY` 0.30 → 0.305, `ENEMY_HP_RATE_LATE` 0.068 → 0.069): over seeds 1–8 the medians stay
@@ -227,9 +227,9 @@ The weapon reaches a new gear grade along the way too (days in
 [GEAR_AND_CUSTOMIZATION.md](GEAR_AND_CUSTOMIZATION.md#grades-and-tiers)).
 
 Abyssal Knight, Voidbound and Legend are past the first year on purpose: a long tail for dedicated players.
-The sim still shows dry spells with no new rank for 8 weeks or more: Ashen Knight to Grave Knight on every
-seed (up to 13 weeks, with only the Eclipsed weapon and the Hollow Cathedral in between), and on some seeds
-Lord Commander to Ashen Knight or Warlord to Lord Commander. Roadmap item 8's breather is meant to fix them.
+The sim still shows dry spells with no new rank for 8 weeks or more: Lord Commander to Ashen Knight on every
+seed (up to 11 weeks, with only the Bone Wastes or Emberhold in between), and on some seeds Ashen Knight to
+Grave Knight (up to 11 weeks, with only the Eclipsed weapon) or Champion to Warlord. Roadmap item 8's breather is meant to fix them.
 
 Run it yourself (takes ~30 s):
 ```

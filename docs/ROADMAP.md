@@ -306,11 +306,14 @@ A short end-of-day reflection, once per day, from 5 PM until midnight. The 8 PM 
   farming pay more than playing does then. The estimate could count the stops for tough enemies. From
   about day 90 live runs go up to 12% faster than `Combat.seconds_per_run`, whose `run_break` is a rough
   guess at the chest and fade's time; measuring it from live runs would tighten both ends.
+- With Challenge open at any time, the year sim's player beats early bosses as soon as its power allows and
+  reaches stages whose regular enemies it can't yet clear well: the knight falls a few times in weeks 1–2
+  (lowest HP 2%), which it didn't when each boss waited for a full run. Watch whether players hit this.
 - Tapping Challenge while a run's chest is out waits for the knight to open it and the fade (about 3 s);
   if that feels slow, the chest could be skipped (or opened at once) when a fight is asked for.
 
-- The boss button counts the kills that open the boss, so once it reads Challenge the run's own progress
-  toward its chest isn't shown anywhere; a small "4/10" beside it, or a row of pips, could show it.
+- The boss button in the stage bar is 42 px tall (about 24 dp), well under the 48 dp touch target; check
+  on the phone whether it's easy enough to hit.
 - Traveling on the region map jumps to the new stage at once; it could use the runs' fade.
 
 ## Bugs
