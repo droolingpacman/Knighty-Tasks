@@ -24,23 +24,36 @@ lowest grade first. It turns the hundreds of leftover low-grade copies into prog
 **Owned effect:** like gear, every skill you own adds ATK % (0.5% per level for Rusted, doubling each grade
 up to 16% per level for Abyssal), equipped or not.
 
-**Auto-cast:** equipped skills fire on their own when off cooldown and an enemy is in reach. Cooldowns keep
-ticking while the knight walks. *Second Wind* waits until HP is under 60%. Recasting a buff refreshes it.
+**Auto-cast:** equipped skills fire on their own when off cooldown, on any enemy on screen (not only one in
+sword reach), each kind when it pays off. A skill that waits stays charged. Cooldowns keep ticking while the
+knight walks. Recasting a buff refreshes it.
 
-| Grade | Skill | Kind | Base effect | Cooldown |
-|---|---|---|---|---|
-| Rusted | Cleave | Hits every enemy | 220% ATK | 7s |
-| Rusted | Lunge | Single hit | 380% ATK | 8s |
-| Iron | Second Wind | Heal | 25% max HP | 14s |
-| Iron | Whirlwind | 4 hits | 160% ATK each | 10s |
-| Steel | Battle Cry | Buff | +40% ATK for 8s | 20s |
-| Steel | Rend | Single hit | 900% ATK | 12s |
-| Moonsteel | Moonlit Flurry | 7 hits | 260% ATK each | 14s |
-| Moonsteel | Frenzy | Buff | +50% attack speed for 10s | 24s |
-| Ashen | Ember Wave | Hits every enemy | 1600% ATK | 15s |
-| Ashen | Bloodrite | Buff | +30% crit chance for 9s | 26s |
-| Abyssal | Void Rend | 2 hits | 3200% ATK each | 22s |
-| Abyssal | Abyssal Pact | Buff | +120% ATK for 12s | 34s |
+| Kind | Casts when | Target |
+|---|---|---|
+| Strike | an enemy one plain blow won't kill is on screen, or a boss or the Trial rival | the toughest enemy on screen |
+| Area | 2 or more enemies are on screen, or a boss or the rival | every enemy on screen |
+| Heal | HP is under 60% (it heals); above that, when a tough enemy comes (it shields) | the knight |
+| Buff | an enemy one plain blow won't kill is on screen, or a boss or the rival | the knight |
+
+So on stages where every enemy falls to one blow, strikes and buffs are saved for the boss and area skills
+clear packs before they reach the knight.
+
+Every skill has a second effect:
+
+| Grade | Skill | Kind | Base effect | Second effect | Cooldown |
+|---|---|---|---|---|---|
+| Rusted | Cleave | Hits every enemy | 220% ATK | Bleed: half the hit again over 3s | 7s |
+| Rusted | Lunge | Single hit | 380% ATK | Knocks the enemy back and resets its blow | 8s |
+| Iron | Second Wind | Heal | 25% max HP | Unhurt: a shield blocking 12% of max HP for 6s | 14s |
+| Iron | Whirlwind | 4 hits | 160% ATK each | Heals 10% of the damage dealt | 10s |
+| Steel | Battle Cry | Buff | +40% ATK for 8s | Stuns every enemy on screen for 1s | 20s |
+| Steel | Rend | Single hit | 900% ATK | Armor break: the enemy takes +25% damage for 5s | 12s |
+| Moonsteel | Moonlit Flurry | 7 hits | 260% ATK each | The hits leap from enemy to enemy | 14s |
+| Moonsteel | Frenzy | Buff | +50% attack speed for 10s | Swings also hit the next enemy for 50% | 24s |
+| Ashen | Ember Wave | Hits every enemy | 1600% ATK | Burn: 30% of the hit again over 4s | 15s |
+| Ashen | Bloodrite | Buff | +30% crit chance for 9s | Each crit heals 2% of max HP | 26s |
+| Abyssal | Void Rend | 2 hits | 3200% ATK each | Double damage on enemies under 30% HP | 22s |
+| Abyssal | Abyssal Pact | Buff | +150% ATK for 12s | Costs 10% of current HP | 34s |
 
 **Slots:** 1 to start, then more with promotions (Squire, Sergeant, Knight-Errant, Templar, Warlord: 6 max).
 
@@ -122,7 +135,7 @@ Reset points is free, so there's no wrong choice. A red dot on Hero › Level sh
 because more of either made the first ranks come days early in the year sim. The goals are read from the save and the journal, never counted from
 events, so none can be missed and an older save claims what it has already done. The current errand shows
 at the right of the battle (it pulses gold when done; tap to claim) and as a card on Hero › Level.
-In the year sim the chain ends on days 25–30, with Banneret.
+In the year sim the chain ends on days 20–27, with Banneret.
 
 ## 5. The 1-year pace
 
@@ -150,24 +163,27 @@ one Fortitude, and every errand claimed. Days each rank was reached, over 4 seed
 
 | Rank | Day | Rank | Day |
 |---|---|---|---|
-| Squire, Man-at-Arms | 1 | Paladin | 80–86 |
-| Sergeant | 1–2 | Champion | 90–99 |
-| Knight | 2–6 | Warlord | 120–141 |
-| Knight-Errant | 12–15 | Lord Commander | 173–192 |
-| Banneret | 26–31 | Ashen Knight | 215–293 |
-| Templar | 33–48 | Grave Knight | 317–334 |
-| Warden | 42–68 | Abyssal Knight | 356 (1 of 4 seeds) |
+| Squire, Man-at-Arms | 1 | Paladin | 54–92 |
+| Sergeant | 1–2 | Champion | 91–120 |
+| Knight | 2–5 | Warlord | 109–134 |
+| Knight-Errant | 11–14 | Lord Commander | 136–187 |
+| Banneret | 20–27 | Ashen Knight | 200–284 |
+| Templar | 31–40 | Grave Knight | 305–332 |
+| Warden | 36–69 | Abyssal Knight | 363 (1 of 4 seeds) |
 
-The hero level reaches 29–33 on day 1, 60–67 in week 1, 94–99 on day 30, 151–152 on day 90, 197–204 on
-day 180 and 244–250 on day 365. Tasks and the daily chest give 60–61% of the EXP.
+The spread in the mid game comes mostly from summon luck: the seed that reaches Paladin on day 54 pulled an
+Abyssal weapon on day 33.
+
+The hero level reaches 30–33 on day 1, 60–66 in week 1, 97–107 on day 30, 149–160 on day 90, 195–211 on
+day 180 and 245–251 on day 365. Tasks and the daily chest give 60–61% of the EXP.
 
 The weapon reaches a new gear grade along the way too (days in
 [GEAR_AND_CUSTOMIZATION.md](GEAR_AND_CUSTOMIZATION.md#grades-and-tiers)).
 
 Abyssal Knight, Voidbound and Legend are past the first year on purpose: a long tail for dedicated players.
 The sim still shows dry spells with no new rank for 8 weeks or more on most seeds: Lord Commander to Ashen
-Knight (up to 17 weeks) and Ashen Knight to Grave Knight (up to 15 weeks, with only the Eclipsed weapon and
-the Hollow Cathedral in between), and on one seed Warlord to Lord Commander. Roadmap item 8's breather is meant to fix them.
+Knight (up to 14 weeks) and Ashen Knight to Grave Knight (up to 15 weeks, with only the Eclipsed weapon and
+the Hollow Cathedral in between), and on some seeds Paladin to Champion or Warlord to Lord Commander. Roadmap item 8's breather is meant to fix them.
 
 Run it yourself (takes ~30 s):
 ```

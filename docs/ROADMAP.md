@@ -6,41 +6,40 @@ thoughts go under **Ideas**, problems under **Bugs**. The design behind each sys
 ## Next up
 
 ### Skills overhaul
-Skills feel like they do nothing. The code casts them (`Combat._cast_skills`), but in play most never show
-a result:
-- **When they fire.** A skill only casts once an enemy is in reach, and the knight kills regular enemies in
-  one blow while running through them (`Combat._runs_through`). So on most stages a skill lands on an enemy
-  the normal swing would have killed anyway.
-- **Heal and buffs.** Second Wind waits for HP under 60% (`HEAL_BELOW`), which regular enemies cause
-  mostly at the furthest stage the player has reached, so it seldom casts elsewhere. The buffs (Battle Cry, Frenzy, Bloodrite, Abyssal Pact) change
-  nothing you can see when every enemy already dies in one blow.
-- **Looks.** 12 skills share 3 effects (`slash`, `burst`, `aura` from `tools/art/fx.py`). Attack skills reuse
-  the knight's normal swing, and a cast is only marked by its name floating up.
-- **Balance.** Each skill's power and cooldown were set by grade and never compared with the others (damage
-  per cooldown, single target against area, buffs against strikes). Skills also add little next to gear,
-  growth and promotions, apart from the owned-effect ATK.
-- **Menu.** The equipped slots show only an icon and a level: no name, no cooldown, and nothing says what a
-  skill is doing in battle. Nothing in the battle shows which skills are ready.
+Skills felt like they did nothing: they cast only once an enemy was in sword reach, on enemies the normal
+swing would have killed anyway; buffs and the heal rarely showed; 12 skills shared 3 effects; power and
+cooldowns were never compared across grades; the menu showed no names or cooldowns.
 
-Plan:
-- **Every skill does something visible and useful.** Decide when each kind casts: strikes on the toughest
-  enemy in reach or the boss; area skills when 2+ enemies are on screen (they pay off with item 8's bigger
-  waves); heals when hurt and also as a small shield or regen otherwise; buffs held for bosses, the Trial
-  and tough enemies. Some skills could gain a second effect (a stun, bleed, knockback, lifesteal or a
-  pull) so they differ beyond their numbers.
-- **An effect for each skill.** Its own effect sheet in `tools/art/fx.py` (or PixelLab), a cast pose or flash
-  on the knight, screen shake or hit-stop on the big ones, and a sound per skill in `tools/audio/sfx.py`.
-- **Balance pass.** Compare damage per second of cooldown by grade and kind so each grade is a clear step up
-  and each kind has a reason to be equipped; check the year sim with `/sim-year` so the ranks stay on their
-  days.
-- **Menu.** Slots show the name and the cooldown; the details pop-up states what the skill does in plain
-  numbers (damage, targets, duration, cooldown) and when it casts; a row of skill icons with cooldown sweeps
-  in the battle pane. Pairs with item 10 (skill loadouts).
-- Choices for the user first: which second effects, whether to add more skills per grade (today 2 each),
-  and whether to allow tapping a skill to cast it by hand.
-- **Done when** each skill casts in normal play with its own effect and sound (checked in screenshots or a
-  short capture), tests cover the casting rules and balance table, SKILLS_AND_PROMOTIONS describes the new
-  skills, and the year sim still paces to ~1 year.
+Decided: a second effect on every skill, a third skill per grade (18 in all), and casting stays automatic
+with a tap on a ready skill icon to cast it early. Four sessions:
+
+1. **Casting rules and second effects. Done.** Skills reach any enemy on screen (`Combat.SKILL_RANGE`) and
+   cast by kind (strikes and buffs held for a tough enemy, a boss or the rival; area skills for 2+ enemies;
+   the heal heals under 60% HP and shields otherwise), and each has a second effect (bleed, knockback,
+   shield, lifesteal, stun, armor break, chain, cleave-through, burn, crit heal, execute, HP cost), all in
+   SKILLS_AND_PROMOTIONS and tested in `test_skill_casting.gd`. `Stats.estimated_dps` counts the effects
+   that add damage. The battle view shows "Shield" and "Blocked", but status markers on enemies (the
+   `status` events) wait for session 3.
+2. **Balance pass and the new skills.** A third skill per grade in the style of the genre's passives
+   (ideas: Rusted, every 5th swing hits harder; Iron, a regeneration aura; Moonsteel, a cooldown charge for
+   the other skills; Abyssal, a passive that takes no slot). A damage budget per second of cooldown that
+   grows about ×1.8 a grade (today the steps run ×1.2 to ×2.7 and Moonlit Flurry beats Ember Wave), area
+   skills about 0.55 per enemy, buffs and heals valued by the damage they add or cancel; a `/skill-table`
+   project skill and a test that keeps the steps. New ids only (no migration), checked with `/save-change`.
+   Then `/sim-year`: since session 1 the mid-game ranks spread wider (Paladin days 54–92), mostly summon
+   luck, but tighten it if the new skills add power.
+3. **An effect and a sound for each skill.** Its own sheet in `tools/art/fx.py` (PixelLab only for the big
+   Abyssal ones), a cast flash or pose on the knight, hit-stop and shake on the big hits, markers for
+   bleed, burn, stun and armor break, a sound per skill in `tools/audio/sfx.py`. Lunge could dash.
+   Bloodrite's heals (one per crit) float a number each: maybe sum them. Check each with `/capture`.
+4. **Menu and the battle row.** Slots show the name and cooldown; the details pop-up gives the numbers, the
+   second effect and `SkillDB.cast_rule`; a row of skill icons in the battle with cooldown sweeps, a glow
+   when ready and a bar while a buff runs; tap a ready icon to cast it (`Combat` needs a cast-now call).
+   Pairs with item 10 (skill loadouts).
+
+- **Done when** each skill casts in normal play with its own effect and sound (checked in captures), tests
+  cover the casting rules and balance table, SKILLS_AND_PROMOTIONS describes the new skills, and the year
+  sim still paces to ~1 year.
 
 ### The Shop (the Summon tab becomes a shop with a shopkeeper)
 Rename the Summon tab and system to the **Shop**, and rebuild the page around a shopkeeper, laid out like
