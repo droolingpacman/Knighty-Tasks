@@ -36,6 +36,8 @@ with a tap on a ready skill icon to cast it early. Four sessions:
    from `Combat`'s events; a `skill` event with `passive` comes from a passive, `status` events
    (bleed, burn, stun, armor_break, knockback) and hit events with `dot` are not drawn yet; each skill's
    `fx` key in `SkillDB.SKILLS` picks one of the three sheets and the `skill_<fx>` sound (`Sound`).
+   A Lunge that knocks back an enemy the knight is already swinging at still lands that swing 24 px out
+   of reach: hide it with the dash, or drop the swing.
 4. **Menu and the battle row.** Slots show the name and cooldown; the details pop-up gives the numbers, the
    second effect and `SkillDB.cast_rule`; a row of skill icons in the battle with cooldown sweeps, a glow
    when ready and a bar while a buff runs; tap a ready icon to cast it (`Combat` needs a cast-now call
@@ -328,6 +330,10 @@ A short end-of-day reflection, once per day, from 5 PM until midnight. The 8 PM 
 - The screenshot option `skill=ID` opens a blank pop-up for a skill the save doesn't own (`tools/dev/screenshot.gd`).
 
 ## Recently done
+- Skills overhaul, sessions 1–2 (the rest is under Next up): skills reach any enemy on screen and cast
+  when they pay off, each cast skill has a second effect, each grade has a third skill (passives, a
+  support and an innate one), and every damage skill fits a budget per grade (`/skill-table`), with the
+  enemy curve re-tuned so the year sim keeps its pace.
 - Offline earnings on coming back to the game: the Welcome back screen used to show only after the phone
   had closed the game, since away time was only paid at a cold start. A game Android froze in the
   background now pays the gap between frames too (`Offline.gap`), once, and a second payout before tapping
