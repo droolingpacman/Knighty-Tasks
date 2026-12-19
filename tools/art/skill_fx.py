@@ -1,0 +1,561 @@
+"""Draws one effect sheet per skill, and the status markers shown on enemies.
+
+Run from the project root:
+    python3 tools/art/skill_fx.py [--preview out.png]
+
+Writes assets/sprites/fx/skills/<id>.png (one row of square frames: 48x48, 64x64
+for the big ones) and assets/sprites/fx/status.png (8x8 markers: bleed, burn,
+stun, armor break, two frames each). Every sheet is in full color, built on the
+skill's grade color (Balance.GRADE_COLORS: Rusted grey, Iron green, Steel blue,
+Moonsteel violet, Ashen amber, Abyssal red) with an accent of its own, so the
+game plays them untinted. Where each plays (on the target, on the knight, under
+him) is decided by BattleView.SKILL_FX.
+"""
+
+import math
+import sys
+from pathlib import Path
+
+from PIL import Image
+
+from pixel import Canvas, dither, hex_rgba, sheet
+
+# Shared keys: white, and a dark outline-ish shade. Each sheet adds its own.
+WHITE = {"W": "#ffffff"}
+
+
+def polar(cx, cy, r, deg):
+    a = math.radians(deg)
+    return cx + math.cos(a) * r, cy + math.sin(a) * r
+
+
+def band(cv, cx, cy, r0, r1, a0, a1, key_fn, sy=1.0):
+    """Fills the ring between radii r0..r1 and angles a0..a1 (degrees, may wrap past 180).
+    key_fn(k, r) gets k = 0 at a0 .. 1 at a1 and returns a key or None. `sy` squashes it."""
+    for y in range(cv.h):
+        for x in range(cv.w):
+            dx, dy = x + 0.5 - cx, (y + 0.5 - cy) / sy
+            r = math.hypot(dx, dy)
+            if not r0 <= r <= r1:
+                continue
+            a = math.degrees(math.atan2(dy, dx))
+            while a < a0:
+                a += 360
+            if a <= a1:
+                key = key_fn((a - a0) / max(a1 - a0, 1e-6), (r - r0) / max(r1 - r0, 1e-6), x, y)
+                if key:
+                    cv.set(x, y, key)
+
+
+def ring(cv, cx, cy, r, w, key, sy=1.0):
+    band(cv, cx, cy, r - w, r, -180, 180, lambda k, q, x, y: key, sy)
+
+
+def spark4(cv, x, y, arm, key, core="W"):
+    cv.line((x - arm, y), (x + arm, y), key)
+    cv.line((x, y - arm), (x, y + arm), key)
+    cv.set(x, y, core)
+
+
+# --- Rusted (grey steel, rust and blood) --------------------------------------
+
+RUST = {**WHITE, "s": "#d8dce2", "m": "#9aa0a8", "d": "#5a5e66", "r": "#d0402c", "R": "#7a1418"}
+
+
+def cleave(i, n):
+    """A wide flat sweep, steel at the edge, that throws blood drops off its tail."""
+    cv = Canvas(48, 48, RUST)
+    t = (i + 1) / n
+    head = -150 + 300 * min(1.0, t * 1.4)
+    tail = -150 + 260 * max(0.0, (t - 0.35) / 0.65)
+    thick = 12 * (1 - t) + 4
+
+    def key(k, q, x, y):
+        if q > 0.82:
+            return "W"
+        if k > 0.5:
+            return "s" if q > 0.4 else "m"
+        return "m" if dither(x, y, k * 1.8) else None
+    band(cv, 24, 22, 23 - thick, 23, tail, head, key, sy=0.6)
+    if i >= 2:                           # drops flung from the blade
+        for a, sp in ((-20, 1.0), (10, 1.3), (35, 0.8), (160, 1.1), (190, 0.9)):
+            x, y = polar(24, 24, 14 + sp * 8 * (t - 0.3), a)
+            y += 10 * (t - 0.3) ** 2 * 6
+            cv.rect(x, y, x + 1, y + 1, "r" if i < n - 1 else "R")
+    return cv.image()
+
+
+def lunge(i, n):
+    """A thrust: a long point of light shooting forward on speed lines, a flash at the tip."""
+    cv = Canvas(48, 48, RUST)
+    t = (i + 1) / n
+    tip = 10 + 34 * min(1.0, t * 1.6)
+    back = max(2, tip - 26 + 18 * t)
+    cv.polygon([(back, 21.5), (tip - 5, 20.5), (tip, 24), (tip - 5, 27.5), (back, 26.5)], "s")
+    cv.line((back + 2, 24), (tip - 1, 24), "W")
+    for k, y in enumerate((15, 19, 29, 33)):         # speed lines trailing behind
+        x1 = tip - 8 - 6 * (k % 2)
+        cv.line((max(0, x1 - 14 * (1 - t) - 6), y), (x1, y), "m" if k % 2 else "d")
+    if i in (1, 2):
+        spark4(cv, int(tip), 24, 5 if i == 1 else 3, "s")
+    if i >= 3:
+        for k in range(5):
+            x, y = polar(tip, 24, 3 + 6 * (t - 0.5), -60 + k * 30)
+            cv.set(x, y, "m")
+    return cv.image()
+
+
+def heavy_blow(i, n):
+    """A ground-shaking smash: a star of impact, cracks running out, dust thrown up."""
+    cv = Canvas(48, 48, {**RUST, "b": "#8a7a68", "B": "#5a4c40"})
+    t = (i + 1) / n
+    cx, cy = 24, 30
+    if i == 0:
+        cv.circle(cx, cy, 7, "s")
+        cv.circle(cx, cy, 4, "W")
+    for k, a in enumerate((-160, -125, -90, -55, -20)):   # impact rays upward
+        if i < 3:
+            r0, r1 = 4 + 6 * i, 10 + 8 * i + 3 * (k % 2)
+            cv.line(polar(cx, cy, r0, a), polar(cx, cy, r1, a), "W" if i == 0 else "s")
+    for side in (-1, 1):                 # cracks along the ground
+        x, y = cx, 40
+        for s in range(int(2 + 5 * min(1.0, t * 1.5))):
+            nx, ny = x + side * 3, y + (1 if s % 2 else -1) * 0.6
+            cv.line((x, y), (nx, ny), "d")
+            x, y = nx, ny
+    for k in range(7):                   # dust puffs rolling out
+        side = -1 if k % 2 else 1
+        x = cx + side * (6 + 14 * t + k)
+        y = 40 - 3 * math.sin(math.pi * min(1.0, t + k * 0.05)) - k % 3
+        if i >= 1:
+            cv.circle(x, y, 2.4 * (1 - t) + 1, "b" if t < 0.7 else "B")
+    return cv.image()
+
+
+# --- Iron (green) -------------------------------------------------------------
+
+IRON = {**WHITE, "l": "#b0f0a8", "g": "#5fbf5a", "G": "#2e6a2a", "y": "#e8f8a0"}
+
+
+def second_wind(i, n):
+    """Gusts of green wind spiralling up around the knight, leaves riding them."""
+    cv = Canvas(48, 48, IRON)
+    t = i / n
+    for k in range(3):
+        ph = t * 360 + k * 120
+        for s in range(26):
+            a = ph + s * 13
+            y = 44 - s * 1.5
+            r = 15 - s * 0.25
+            x = 24 + math.cos(math.radians(a)) * r
+            front = math.sin(math.radians(a)) > 0
+            if s < 22 and (s + i) % 9 != 0:
+                key = ("W" if s > 14 else "l") if front else ("g" if s > 6 else "G")
+                cv.rect(x, y, x + 1, y, key)
+        lx, ly = 24 + math.cos(math.radians(ph + 300)) * 9, 40 - ((t * 40 + k * 13) % 36)
+        cv.rect(lx, ly, lx + 1, ly, "y")
+        cv.set(lx + 1, ly - 1, "g")
+    return cv.image()
+
+
+def whirlwind(i, n):
+    """A spinning ring of blades: two crescents chasing round, a blur of green steel."""
+    cv = Canvas(48, 48, IRON)
+    rot = i * (360 / n) * 1.5
+    for k in range(2):
+        a0 = rot + k * 180
+
+        def key(kk, q, x, y):
+            if q > 0.75:
+                return "W" if kk > 0.5 else "l"
+            return "g" if kk > 0.35 or dither(x, y, kk * 2) else None
+        band(cv, 24, 24, 13, 19, a0, a0 + 130, key, sy=0.55)
+    band(cv, 24, 24, 6, 9, -180, 180, lambda kk, q, x, y: "G" if dither(x, y, 0.35) else None, sy=0.55)
+    for k in range(4):
+        x, y = polar(24, 24, 21, rot * 1.3 + k * 90)
+        cv.set(x, 24 + (y - 24) * 0.55, "l")
+    return cv.image()
+
+
+def vigil(i, n):
+    """A quiet watch: a faint ring at the feet and motes of green light drifting up (loops)."""
+    cv = Canvas(48, 48, IRON)
+    for x in range(8, 40):
+        for y in range(41, 46):
+            e = ((x + 0.5 - 24) / 15) ** 2 + ((y + 0.5 - 43) / 2.2) ** 2
+            if 0.6 <= e <= 1.0 and (x + i) % 4:
+                cv.set(x, y, "l" if y > 42 else "g")
+    for x, ph in ((12, 0.1), (17, 0.6), (22, 0.3), (27, 0.85), (32, 0.45), (36, 0.7)):
+        p = (ph + i / n) % 1.0
+        y = 42 - p * 30
+        key = "W" if p < 0.25 else ("l" if p < 0.6 else "g")
+        mx = x + math.sin(p * 6) * 1.2
+        cv.rect(mx, y, mx + 1, y + 1, key)
+        if p < 0.5:
+            cv.set(mx, y + 2, "g")
+    return cv.image()
+
+
+# --- Steel (blue) -------------------------------------------------------------
+
+STEEL = {**WHITE, "l": "#a8d0ff", "b": "#4a8fe0", "B": "#24508a", "y": "#ffe070"}
+
+
+def battle_cry(i, n):
+    """A roar: arcs of sound rolling forward from the knight, the air shaking."""
+    cv = Canvas(64, 64, STEEL)
+    t = (i + 1) / n
+    for k in range(3):
+        r = 6 + 34 * t - k * 9
+        if r < 4:
+            continue
+        key = "W" if k == 0 and t < 0.5 else ("l" if k < 2 else "b")
+        band(cv, 14, 32, r - 2.2, r, -55, 55, lambda kk, q, x, y, key=key: key)
+    if i < 2:
+        cv.circle(14, 32, 5 - 2 * i, "l")
+    for k, (a, ln) in enumerate(((-40, 6), (-15, 9), (15, 9), (40, 6))):
+        r0 = 10 + 30 * t
+        cv.line(polar(14, 32, r0, a), polar(14, 32, r0 + ln * (1 - t) + 2, a), "B")
+    return cv.image()
+
+
+def rend(i, n):
+    """A heavy X torn through armor, plates of it breaking off and spinning away."""
+    cv = Canvas(48, 48, STEEL)
+    t = (i + 1) / n
+    reach = 18 * min(1.0, t * 1.8)
+    w = 3 if i < 3 else 1
+    for sx in (-1, 1):
+        if sx == 1 and i == 0:
+            continue
+        a = (24 - reach, 24 - reach * sx)
+        b = (24 + reach, 24 + reach * sx)
+        cv.line(a, b, "b", width=w + 2)
+        cv.line(a, b, "l" if i < 3 else "B", width=w)
+        if i < 3:
+            cv.line(a, b, "W")
+    if 1 <= i <= 2:
+        cv.circle(24, 24, 5 - i, "W")
+    if i >= 2:                           # armor shards
+        for k, a in enumerate((-130, -60, 20, 100, 160, 220)):
+            x, y = polar(24, 24, 8 + 16 * (t - 0.3), a + i * 15)
+            y += 8 * (t - 0.3) ** 2 * 4
+            cv.rect(x, y, x + 1 + k % 2, y + 1, "B" if k % 2 else "l")
+    return cv.image()
+
+
+def riposte(i, n):
+    """A parry: blades clash in a sharp spark, then a quick counter-thrust forward."""
+    cv = Canvas(48, 48, STEEL)
+    if i < 2:
+        cv.line((14, 12), (30, 34), "l", width=2)
+        cv.line((14, 34), (30, 12), "l", width=2)
+        cv.line((14, 12), (30, 34), "W")
+        spark4(cv, 22, 23, 9 if i == 0 else 6, "y" if i == 0 else "l")
+        if i == 0:
+            cv.circle(22, 23, 3, "W")
+    else:
+        t = (i - 1) / (n - 1)
+        tip = 20 + 26 * t
+        cv.line((tip - 18, 24), (tip, 24), "b", width=3)
+        cv.line((tip - 14, 24), (tip, 24), "W")
+        for k, y in enumerate((19, 29)):
+            cv.line((tip - 24, y), (tip - 10, y), "B")
+        if i == 2:
+            spark4(cv, int(tip), 24, 4, "l")
+    return cv.image()
+
+
+# --- Moonsteel (violet and moonlight) -----------------------------------------
+
+MOON = {**WHITE, "l": "#e0b8ff", "v": "#a95fe0", "V": "#5a2a8a", "c": "#c8f0ff"}
+
+
+def moon_flurry(i, n):
+    """A thin crescent-moon cut, glinting stars left behind it."""
+    cv = Canvas(48, 48, MOON)
+    t = (i + 1) / n
+    ang = -60 + 110 * t
+    for y in range(48):
+        for x in range(48):
+            dx, dy = x + 0.5 - 24, y + 0.5 - 24
+            r_out = math.hypot(dx, dy)
+            r_in = math.hypot(dx - 5 * math.cos(math.radians(ang)), dy - 5 * math.sin(math.radians(ang)))
+            if r_out <= 17 - 4 * t and r_in > 15 - 4 * t:
+                cv.set(x, y, "W" if r_in > 17 - 4 * t else ("c" if t < 0.6 else "l"))
+    for k, (x, y) in enumerate(((10, 14), (38, 12), (8, 34), (36, 38), (24, 6))):
+        if (k + i) % 2 == 0:
+            spark4(cv, x, y, 2 if i < n - 1 else 1, "l", "c")
+    return cv.image()
+
+
+def frenzy(i, n):
+    """Blood-violet streaks racing up around the knight: speed, fury."""
+    cv = Canvas(48, 48, {**MOON, "r": "#e04a6a"})
+    t = (i + 1) / n
+    for k, (x, ph) in enumerate(((10, 0.0), (15, 0.5), (20, 0.25), (28, 0.75), (33, 0.1), (38, 0.6))):
+        p = (ph + t) % 1.0
+        y1 = 44 - p * 44
+        ln = 6 + (k % 3) * 3
+        key = "W" if p < 0.3 else ("l" if k % 2 else "r")
+        cv.line((x, y1), (x, min(46, y1 + ln)), key, width=2)
+    if i < 2:
+        ring(cv, 24, 42, 18 * t + 6, 2, "v", sy=0.25)
+    for side in (-1, 1):
+        a = 24 + side * (14 + 3 * math.sin(t * 6))
+        cv.line((a, 18), (a + side * 2, 30), "v", width=2)
+    return cv.image()
+
+
+def moonwell(i, n):
+    """A crescent rising over the knight and pouring light into a pool at his feet."""
+    cv = Canvas(48, 48, MOON)
+    t = (i + 1) / n
+    my = 18 - 8 * min(1.0, t * 1.5)
+    cv.circle(24, my, 7, "c")
+    for y in range(48):
+        for x in range(48):
+            if (x + 0.5 - 27) ** 2 + (y + 0.5 - my + 2) ** 2 <= 6.5 ** 2 and cv.get(x, y) == "c":
+                cv.px[y][x] = None
+    cv.circle(21, my + 1, 1.5, "W")
+    for k in range(4):                   # drops falling to the pool
+        y = my + 8 + ((t * 30 + k * 8) % 26)
+        cv.rect(23 + (k % 2) * 2, y, 23 + (k % 2) * 2, y + 1, "l")
+    ring(cv, 24, 43, 8 + 10 * t, 2, "v", sy=0.3)
+    if i >= 2:
+        ring(cv, 24, 43, 4 + 8 * t, 1.5, "l", sy=0.3)
+    return cv.image()
+
+
+# --- Ashen (amber and fire) ---------------------------------------------------
+
+ASH = {**WHITE, "y": "#ffe0a0", "o": "#f0a040", "O": "#c8501c", "D": "#6a2410", "k": "#3a2a26"}
+
+
+def flame(cv, x, y, h, w, phase):
+    """A tongue of flame from (x, y) upward."""
+    for s in range(int(h)):
+        f = s / h
+        half = w * (1 - f) * (0.7 + 0.3 * math.sin(phase + s * 0.8))
+        xc = x + math.sin(phase + f * 4) * f * 2
+        key = "W" if f < 0.15 and half > 2 else ("y" if f < 0.4 else ("o" if f < 0.7 else "O"))
+        cv.line((xc - half, y - s), (xc + half, y - s), key)
+
+
+def ember_wave(i, n):
+    """A rolling wave of fire bursting up through the enemy and dying into smoke and embers."""
+    cv = Canvas(64, 64, ASH)
+    t = (i + 1) / n
+    h = 30 * math.sin(math.pi * min(1.0, t * 1.2)) + 4
+    for k, dx in enumerate((-14, -7, 0, 7, 14)):
+        flame(cv, 32 + dx, 52, h * (1.0 - abs(dx) / 30), 5, i * 1.3 + k)
+    if i >= n - 2:
+        for k in range(6):
+            cv.circle(20 + k * 5, 52 - h - 4 - (k % 3) * 3, 2, "k")
+    for k in range(8):                   # embers thrown up
+        x = 14 + k * 5 + math.sin(k * 2.1 + i) * 2
+        y = 50 - (t * 60 + k * 11) % 48
+        cv.set(x, y, "y" if k % 2 else "o")
+    band(cv, 32, 52, 12, 26 * t + 4, -180, 180, lambda kk, q, x, y: "O" if q > 0.7 else None, sy=0.2)
+    return cv.image()
+
+
+def bloodrite(i, n):
+    """A blood sigil under the knight, its runes lighting and drops of red rising."""
+    cv = Canvas(48, 48, {**ASH, "r": "#e03a3a", "R": "#7a1418", "p": "#ffb0b0"})
+    t = (i + 1) / n
+    ring(cv, 24, 42, 19, 2, "r", sy=0.3)
+    ring(cv, 24, 42, 13, 1, "o", sy=0.3)
+    lit = int(t * 6)
+    for k in range(6):                   # rune marks round the circle
+        x, y = polar(24, 42, 15.5, k * 60 + i * 10)
+        y = 42 + (y - 42) * 0.3
+        cv.rect(x, y - 1, x, y, "y" if k < lit else "R")
+    for k, x in enumerate((10, 14, 19, 24, 29, 34, 38)):
+        y = 40 - ((t * 36 + k * 9) % 34)
+        cv.rect(x, y, x + 1, y + 2, "r")
+        cv.set(x, y, "p")
+        cv.set(x, y + 3, "R")
+    if i == n // 2:
+        cv.circle(24, 20, 3, "r")
+        cv.set(23, 19, "W")
+    return cv.image()
+
+
+def cinderbrand(i, n):
+    """A brand of cinders: a hot rune flares, then bursts into sparks and ash."""
+    cv = Canvas(48, 48, ASH)
+    t = (i + 1) / n
+    if i < 2:                            # the brand: a burning rune
+        key = "W" if i == 0 else "y"
+        cv.line((24, 14), (24, 34), key, width=2)
+        cv.line((16, 20), (32, 28), "o", width=2)
+        cv.line((16, 28), (32, 20), "o", width=2)
+        cv.circle(24, 24, 3, key)
+    for k in range(12):                  # cinders burst out and fall
+        a = k * 30 + 15
+        r = 6 + 18 * t
+        x, y = polar(24, 24, r, a)
+        y += 12 * t * t
+        if i >= 1:
+            cv.rect(x, y, x + 1, y + 1, "W" if t < 0.4 else ("y" if t < 0.7 else "o"))
+            tx, ty = polar(24, 24, r - 4, a)
+            cv.set(tx, ty + 12 * t * t * 0.8, "O")
+    if 1 <= i <= 3:
+        ring(cv, 24, 24, 4 + 10 * t, 1.5, "o" if i < 3 else "O")
+    return cv.image()
+
+
+# --- Abyssal (red and the void) -----------------------------------------------
+
+VOID = {**WHITE, "p": "#ffb0b0", "r": "#e03a3a", "R": "#7a1418", "K": "#14060c", "m": "#ff5ad2", "M": "#8a1a6a"}
+
+
+def void_rend(i, n):
+    """The void split open: a black rift edged in red, pulling shards in, then slamming shut."""
+    cv = Canvas(64, 64, VOID)
+    t = (i + 1) / n
+    open_ = math.sin(math.pi * min(1.0, t * 1.15))
+    half_w = 1 + 7 * open_
+    for y in range(6, 58):
+        f = (y - 6) / 52
+        w = half_w * math.sin(math.pi * f) + (math.sin(y * 1.7 + i) * 0.8)
+        x0 = 32 + (f - 0.5) * 10 - w
+        x1 = 32 + (f - 0.5) * 10 + w
+        if w <= 0.6:
+            continue
+        cv.line((x0, y), (x1, y), "K")
+        cv.set(x0 - 1, y, "r")
+        cv.set(x1 + 1, y, "r")
+        if (y + i) % 3 == 0:
+            cv.set(x0 - 2, y, "m")
+    if i < 2:
+        cv.line((27, 4), (37, 60), "W", width=2 if i == 0 else 1)
+    for k in range(10):                  # shards sucked into the rift
+        a = k * 36 + 10
+        r = 26 * (1 - t) + 4
+        x, y = polar(32, 32, r, a)
+        cv.rect(x, y, x + 1, y, "p" if k % 2 else "m")
+    if i == n - 1:
+        ring(cv, 32, 32, 20, 1.5, "M")
+    return cv.image()
+
+
+def abyssal_pact(i, n):
+    """A pact sealed in blood: a dark sigil under the knight, tendrils rising round him."""
+    cv = Canvas(64, 64, VOID)
+    t = (i + 1) / n
+    ring(cv, 32, 56, 26 * min(1.0, t * 1.6), 2, "r", sy=0.3)
+    if i >= 1:
+        ring(cv, 32, 56, 19 * min(1.0, t * 1.6), 1, "M", sy=0.3)
+        pts = [polar(32, 56, 22, -90 + k * 144) for k in range(6)]
+        pts = [(x, 56 + (y - 56) * 0.3) for x, y in pts]
+        for a, b in zip(pts, pts[1:]):
+            cv.line(a, b, "R")
+    for k, x in enumerate((12, 20, 44, 52)):         # tendrils
+        h = 40 * math.sin(math.pi * min(1.0, t * 1.1)) * (0.7 + 0.3 * (k % 2))
+        for s in range(int(h)):
+            xx = x + math.sin(s * 0.3 + i + k) * 2.5
+            cv.set(xx, 55 - s, "K" if s < h - 3 else "m")
+            if s % 4 == 0:
+                cv.set(xx + 1, 55 - s, "R")
+    if i >= 2:                           # blood drawn up from the knight
+        for k in range(5):
+            cv.rect(26 + k * 3, 40 - ((t * 40 + k * 7) % 30), 26 + k * 3, 41 - ((t * 40 + k * 7) % 30), "r")
+    return cv.image()
+
+
+def void_heart(i, n):
+    """A dark heart beating once over the knight: red light pulsing out of a black core."""
+    cv = Canvas(48, 48, VOID)
+    s = [0.7, 1.0, 0.85, 1.05, 0.8, 0.6][i]
+
+    def heart(scale, key):
+        for y in range(48):
+            for x in range(48):
+                px, py = (x + 0.5 - 24) / (9 * scale), -(y + 0.5 - 22) / (9 * scale)
+                if (px * px + py * py - 1) ** 3 - px * px * py ** 3 <= 0:
+                    cv.set(x, y, key)
+    heart(s * 1.25, "r" if i in (1, 3) else "R")
+    heart(s, "K")
+    cv.set(21, 19, "m")
+    if i in (1, 3):
+        ring(cv, 24, 23, 16 * s + 3, 1, "m")
+    return cv.image()
+
+
+SKILL_SHEETS = {
+    "cleave": (cleave, 6), "lunge": (lunge, 5), "heavy_blow": (heavy_blow, 6),
+    "second_wind": (second_wind, 8), "whirlwind": (whirlwind, 6), "vigil": (vigil, 6),
+    "battle_cry": (battle_cry, 6), "rend": (rend, 6), "riposte": (riposte, 5),
+    "moon_flurry": (moon_flurry, 5), "frenzy": (frenzy, 6), "moonwell": (moonwell, 8),
+    "ember_wave": (ember_wave, 8), "bloodrite": (bloodrite, 8), "cinderbrand": (cinderbrand, 6),
+    "void_rend": (void_rend, 8), "abyssal_pact": (abyssal_pact, 8), "void_heart": (void_heart, 6),
+}
+
+
+# --- Status markers (8x8, two frames each) ------------------------------------
+
+STATUS_PAL = {**WHITE, "r": "#e03a3a", "R": "#7a1418", "p": "#ffb0b0", "y": "#ffe070", "o": "#f0a040",
+              "O": "#c8501c", "s": "#c8ccd4", "d": "#5a5e66"}
+STATUS = ["bleed", "burn", "stun", "armor_break"]
+
+
+def status_frame(kind, f):
+    cv = Canvas(8, 8, STATUS_PAL)
+    if kind == "bleed":                  # a drop of blood
+        cv.blit(["...r....", "...r....", "..rrr...", ".rrprr..", ".rrrrr..", ".rrrrr..", "..rRr...",
+                 "........"], 1, f)
+    elif kind == "burn":                 # a flickering flame
+        rows = ["...o....", "..oo.o..", "..oyo...", ".ooyyo..", ".oyWyo..", ".oyyyo..", "..OOO...", "........"]
+        cv.blit(rows, 1 if f == 0 else 0, 0, flip=f == 1)
+    elif kind == "stun":                 # a star, turning
+        if f == 0:
+            cv.blit(["...y....", "...y....", "yyyWyyy.", ".yyyyy..", "..yyy...", ".yy.yy..", ".y...y..",
+                     "........"], 0, 0)
+        else:
+            cv.blit([".y...y..", "..yyy...", ".yyWyy..", "yyyyyyy.", ".yyyyy..", "..y.y...", "........",
+                     "........"], 0, 0)
+    elif kind == "armor_break":          # a cracked shield
+        cv.blit(["sssssss.", "ssdsssd.", "sssdsss.", "ssdssss.", ".sssdss.", ".ssdss..", "..sss...",
+                 "...s...."], 0, 0)
+        if f == 1:
+            cv.set(3, 2, "W")
+    cv.outline("O")
+    return cv.image()
+
+
+def status_sheet():
+    frames = [status_frame(k, f) for k in STATUS for f in range(2)]
+    return sheet(frames)
+
+
+def main():
+    root = Path(__file__).resolve().parents[2]
+    out = root / "assets" / "sprites" / "fx" / "skills"
+    out.mkdir(parents=True, exist_ok=True)
+    rows = []
+    for name, (fn, n) in SKILL_SHEETS.items():
+        frames = [fn(i, n) for i in range(n)]
+        sheet(frames).save(out / f"{name}.png")
+        rows.append(frames)
+    status_sheet().save(root / "assets" / "sprites" / "fx" / "status.png")
+    print("wrote", len(rows), "skill fx sheets to", out, "and status.png")
+    if "--preview" in sys.argv:
+        i = sys.argv.index("--preview")
+        path = sys.argv[i + 1] if len(sys.argv) > i + 1 else out / "preview.png"
+        cell = 64
+        prev = Image.new("RGBA", (cell * max(len(r) for r in rows), cell * (len(rows) + 1)), hex_rgba("#2a2530"))
+        for j, r in enumerate(rows):
+            for k, f in enumerate(r):
+                prev.alpha_composite(f, (k * cell + (cell - f.width) // 2, j * cell + (cell - f.height) // 2))
+        st = status_sheet()
+        for k in range(st.width // 8):
+            prev.alpha_composite(st.crop((k * 8, 0, k * 8 + 8, 8)).resize((32, 32), Image.NEAREST),
+                                 (k * cell + 16, len(rows) * cell + 16))
+        prev.resize((prev.width * 3, prev.height * 3), Image.NEAREST).save(path)
+        print("wrote", path)
+
+
+if __name__ == "__main__":
+    main()

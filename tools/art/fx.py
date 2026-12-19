@@ -3,9 +3,9 @@
 Run from the project root:
     python3 tools/art/fx.py [--preview out.png]
 
-Writes assets/sprites/fx/{slash,burst,aura,death,spark}.png: one row of 48x48 frames
-each. Slash, burst and aura are drawn in white and greys so the game can tint
-them to the skill's grade color with `modulate`; death (an enemy bursting into
+Writes assets/sprites/fx/{burst,aura,death,spark}.png: one row of 48x48 frames
+each. Burst (the level-up flash) and aura (the loop under a knight with a buff on)
+are drawn in white and greys so the game can tint them with `modulate`; death (an enemy bursting into
 red bits and spark streaks) is in full color. Spark is the small flash of a
 blow that doesn't kill.
 """
@@ -18,29 +18,6 @@ from pixel import Canvas, dither, preview, sheet
 
 SIZE = 48
 PAL = {"W": "#ffffff", "w": "#d8d8d8", "g": "#9a9a9a", "G": "#5a5a5a"}
-
-
-def slash_frame(i, n=5):
-    """A crescent swipe that sweeps top to bottom, thinning as it fades."""
-    cv = Canvas(SIZE, SIZE, PAL)
-    t = (i + 1) / n
-    end = min(80.0, -80 + 260 * t)                   # leading edge angle
-    start = -80 + 155 * max(0.0, (t - 0.4) / 0.6)    # trailing edge catches up
-    thick = 7 * (1 - t) + 2
-    for y in range(SIZE):
-        for x in range(SIZE):
-            dx, dy = x + 0.5 - 12, y + 0.5 - 24
-            r = math.hypot(dx, dy)
-            a = math.degrees(math.atan2(dy, dx))
-            if start <= a <= end and 22 - thick <= r <= 22:
-                k = (a - start) / max(1.0, end - start)    # 0 at tail, 1 at head
-                if r > 21:
-                    cv.set(x, y, "W")
-                elif k > 0.55:
-                    cv.set(x, y, "w")
-                elif dither(x, y, k * 1.6):
-                    cv.set(x, y, "g")
-    return cv.image()
 
 
 def burst_frame(i, n=5):
@@ -139,7 +116,7 @@ def spark_frame(i, n=3):
     return cv.image()
 
 
-SHEETS = {"slash": (slash_frame, 5), "burst": (burst_frame, 5), "aura": (aura_frame, 4), "death": (death_frame, 6),
+SHEETS = {"burst": (burst_frame, 5), "aura": (aura_frame, 4), "death": (death_frame, 6),
           "spark": (spark_frame, 3)}
 
 
