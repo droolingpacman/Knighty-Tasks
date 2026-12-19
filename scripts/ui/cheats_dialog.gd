@@ -49,6 +49,12 @@ func _setup() -> void:
 	cats.toggled.connect(func(on: bool): Game.state.settings["dev_cats"] = on)
 	box.add_child(cats)
 
+	# What the phone reports about its screen, to tune ScreenFit (folded and unfolded).
+	var screen := UITheme.label(ScreenFit.describe(get_tree().root), 20, UITheme.DIM)
+	screen.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	screen.custom_minimum_size = Vector2(520, 0)
+	box.add_child(screen)
+
 	# Last, set apart and in red: the one that can't be undone.
 	var gap := Control.new()
 	gap.custom_minimum_size = Vector2(0, 16)

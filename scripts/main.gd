@@ -14,6 +14,7 @@ var _strip_stage: Label
 
 
 func _ready() -> void:
+	ScreenFit.install(get_window())
 	theme = UITheme.build()
 	TouchScroll.install(get_tree())
 
