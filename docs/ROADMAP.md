@@ -316,6 +316,8 @@ A short end-of-day reflection, once per day, from 5 PM until midnight. The 8 PM 
 ## Bugs
 
 ## Recently done
+- Skills page (stable build 138): tapping a skill not owned yet opened the last skill's pop-up again (often
+  Lunge); it now opens its own, with its Lv 1 numbers and where to get it.
 - Skills overhaul (stable build 134): skills reach any enemy on screen and cast when they pay off, each
   cast skill has a second effect, each grade has a third skill (passives, a support and an innate one),
   and every damage skill fits a budget per grade (`/skill-table`), with the enemy curve re-tuned so the
