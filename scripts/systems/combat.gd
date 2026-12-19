@@ -72,6 +72,7 @@ var fade_timer := 0.0 ## > 0 while a run ends: the fade plays over its last FADE
 var _attack_cd := 0.0
 var _passive_rng := RandomNumberGenerator.new() ## Riposte's crit rolls when no rng is passed in (tests).
 var _spawn_cd := 0.0
+var _cast_requested := "" ## A skill the player tapped, cast on the next step (request_cast).
 var _next_id := 1
 var _boss_requested := false
 var _trial_requested := false
@@ -461,69 +462,126 @@ func _toughest(sight: Array[Dictionary]) -> Dictionary:
 	return best
 
 
-## Casts each ready skill whose moment has come (see SkillDB for the rules).
+## Casts each ready skill whose moment has come (see SkillDB for the rules), and
+## first the one the player tapped (request_cast), whatever the rules would hold it for.
 func _cast_skills(state: PlayerState, rng: RandomNumberGenerator, events: Array[Dictionary]) -> void:
+	var asked := _cast_requested
+	_cast_requested = ""
+	for sk in skills:
+		if sk["id"] == asked and can_cast_now(asked):
+			_try_cast(sk, true, state, rng, events)
 	for sk in skills:
 		if sk["cd"] > 0.0:
 			continue
-		var sight := _in_sight()
-		if sight.is_empty():
+		if _in_sight().is_empty():
 			return
-		var info := SkillDB.info(sk["id"])
-		if info["kind"] == "passive":
-			continue
-		var eff := SkillDB.effect(sk["id"])
-		var p := SkillDB.power(sk["id"], sk["level"]) / 100.0
-		var target := _toughest(sight)
-		var big := sight.any(func(e): return e["boss"] or e["trial"])
-		match info["kind"]:
-			"strike":
-				if target.is_empty():
+		_try_cast(sk, false, state, rng, events)
+
+
+## The player tapped a skill's icon: it casts on the next step, if it's still ready then.
+## Returns false (and asks nothing) when it can't cast now.
+func request_cast(id: String) -> bool:
+	if not can_cast_now(id):
+		return false
+	_cast_requested = id
+	return true
+
+
+## True if tapping the equipped skill `id` would cast it now: off cooldown, a castable
+## kind, the knight up and fighting with an enemy in sight, and the skill has something
+## to do (the heal: HP to restore or a shield to raise; support: a skill to charge).
+func can_cast_now(id: String) -> bool:
+	var sk := {}
+	for o in skills:
+		if o["id"] == id:
+			sk = o
+	if sk.is_empty() or sk["cd"] > 0.0 or dead_timer > 0.0 or _run_over or _in_sight().is_empty():
+		return false
+	match SkillDB.info(id)["kind"]:
+		"passive", "innate":
+			return false
+		"heal":
+			return hero_hp < stats["hp"] or (shield_time <= 0.0 and SkillDB.effect(id).get("kind") == "shield")
+		"support":
+			return not _waiting(sk).is_empty()
+	return true
+
+
+## The other equipped skills waiting on a cooldown (what a support skill charges).
+func _waiting(sk: Dictionary) -> Array:
+	return skills.filter(func(o): return o != sk and o["cd"] > 0.0 \
+		and SkillDB.info(o["id"])["kind"] != "passive")
+
+
+## Casts `sk` if its moment has come, or with `forced` (a tap) whenever it has something to
+## hit or do. Returns whether it cast.
+func _try_cast(sk: Dictionary, forced: bool, state: PlayerState, rng: RandomNumberGenerator,
+		events: Array[Dictionary]) -> bool:
+	var sight := _in_sight()
+	var info := SkillDB.info(sk["id"])
+	if info["kind"] == "passive" or sight.is_empty():
+		return false
+	var eff := SkillDB.effect(sk["id"])
+	var p := SkillDB.power(sk["id"], sk["level"]) / 100.0
+	var target := _toughest(sight)
+	if forced and target.is_empty(): # a tap aims at the toughest enemy, tough or not
+		target = sight[0]
+		for e in sight:
+			if e["hp"] > target["hp"]:
+				target = e
+	var big := sight.any(func(e): return e["boss"] or e["trial"])
+	match info["kind"]:
+		"strike":
+			if target.is_empty():
+				return false
+			_begin_cast(sk, events)
+			_strike(info, eff, p, target, sight, state, rng, events)
+		"aoe":
+			if sight.size() < 2 and not big and not forced:
+				return false
+			_begin_cast(sk, events)
+			for e in sight:
+				if not enemies.has(e):
 					continue
+				var hit := _roll_hit(p * stats["skill_dmg"], rng)
+				var dealt := _damage(e, hit[0], hit[1], true, state, events)
+				_apply_effect(eff, e, dealt, events)
+		"heal":
+			if hero_hp < stats["hp"] * (1.0 if forced else HEAL_BELOW):
 				_begin_cast(sk, events)
-				_strike(info, eff, p, target, sight, state, rng, events)
-			"aoe":
-				if sight.size() < 2 and not big:
-					continue
+				_heal(stats["hp"] * p, events)
+			elif not target.is_empty() and shield_time <= 0.0 and eff.get("kind") == "shield":
 				_begin_cast(sk, events)
-				for e in sight:
-					if not enemies.has(e):
-						continue
-					var hit := _roll_hit(p * stats["skill_dmg"], rng)
-					var dealt := _damage(e, hit[0], hit[1], true, state, events)
-					_apply_effect(eff, e, dealt, events)
-			"heal":
-				if hero_hp < stats["hp"] * HEAL_BELOW:
-					_begin_cast(sk, events)
-					_heal(stats["hp"] * p, events)
-				elif not target.is_empty() and shield_time <= 0.0 and eff.get("kind") == "shield":
-					_begin_cast(sk, events)
-					shield = stats["hp"] * eff["pct"] / 100.0
-					shield_time = eff["time"]
-					events.append({"type": "shield", "amount": shield})
-			"support":
-				var waiting := skills.filter(func(o): return o != sk and o["cd"] > 0.0 \
-					and SkillDB.info(o["id"])["kind"] != "passive")
-				if target.is_empty() or waiting.is_empty():
-					continue
-				_begin_cast(sk, events)
-				for o in waiting:
-					o["cd"] = maxf(o["cd"] - _cooldown(o["id"]) * p, 0.0)
-			"buff":
-				if target.is_empty():
-					continue
-				_begin_cast(sk, events)
-				buffs = buffs.filter(func(b): return b["id"] != sk["id"]) # recast refreshes
-				buffs.append({"id": sk["id"], "stat": info["stat"], "value": p, "time": info["duration"]})
-				match eff.get("kind", ""):
-					"stun":
-						for e in sight:
-							e["stun"] = eff["time"]
-							events.append({"type": "status", "enemy": e["id"], "status": "stun", "time": eff["time"]})
-					"hp_cost":
-						var cost: float = hero_hp * eff["pct"] / 100.0
-						hero_hp -= cost
-						events.append({"type": "hp_cost", "amount": cost})
+				shield = stats["hp"] * eff["pct"] / 100.0
+				shield_time = eff["time"]
+				events.append({"type": "shield", "amount": shield})
+			else:
+				return false
+		"support":
+			var waiting := _waiting(sk)
+			if target.is_empty() or waiting.is_empty():
+				return false
+			_begin_cast(sk, events)
+			for o in waiting:
+				o["cd"] = maxf(o["cd"] - _cooldown(o["id"]) * p, 0.0)
+		"buff":
+			if target.is_empty():
+				return false
+			_begin_cast(sk, events)
+			buffs = buffs.filter(func(b): return b["id"] != sk["id"]) # recast refreshes
+			buffs.append({"id": sk["id"], "stat": info["stat"], "value": p, "time": info["duration"]})
+			match eff.get("kind", ""):
+				"stun":
+					for e in sight:
+						e["stun"] = eff["time"]
+						events.append({"type": "status", "enemy": e["id"], "status": "stun", "time": eff["time"]})
+				"hp_cost":
+					var cost: float = hero_hp * eff["pct"] / 100.0
+					hero_hp -= cost
+					events.append({"type": "hp_cost", "amount": cost})
+		_:
+			return false
+	return true
 
 
 ## Every-Nth-swing passives, after a swing landed on `target` (which may have died).

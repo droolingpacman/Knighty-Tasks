@@ -327,10 +327,12 @@ func test_every_grade_has_three_skills() -> void:
 
 func test_every_cast_skill_has_a_second_effect_and_a_description() -> void:
 	for id in SkillDB.SKILLS:
-		if SkillDB.SKILLS[id]["kind"] in ["strike", "aoe", "heal", "buff"]:
+		var cast: bool = SkillDB.SKILLS[id]["kind"] in ["strike", "aoe", "heal", "buff"]
+		if cast:
 			assert_false(SkillDB.effect(id).is_empty(), "(%s)" % id)
+		assert_eq(SkillDB.effect_text(id) != "", not SkillDB.effect(id).is_empty(), "(%s)" % id)
 		for lvl in [1, SkillDB.MAX_LEVEL]:
-			assert_true(SkillDB.description(id, lvl).length() > 10, "(%s)" % id)
+			assert_true(SkillDB.numbers(id, lvl).length() > 10, "(%s)" % id)
 		assert_true(SkillDB.cast_rule(id) != "")
 
 
@@ -401,3 +403,56 @@ func test_bleed_on_a_broken_enemy_is_not_raised_twice() -> void:
 	for i in 120:
 		c._tick_statuses(1.0 / 30.0, PlayerState.new(), [])
 	assert_near(after - a["hp"], hit * 0.5, 0.5, "(half the hit, raised once by the tick)")
+
+
+# --- Casting on a tap (request_cast) ----------------------------------------------
+
+func test_a_tap_casts_a_held_strike() -> void:
+	var c := _combat("lunge")
+	var weak := _enemy(c, 50.0, 60.0) # the rules hold Lunge for something tougher
+	assert_true(c.request_cast("lunge"))
+	assert_eq(_casts(_cast(c)), 1, "a tap casts it anyway")
+	assert_true(weak["hp"] < 50.0 or not c.enemies.has(weak))
+	assert_false(c.request_cast("lunge"), "on cooldown now")
+
+
+func test_a_tap_casts_an_area_skill_on_one_enemy() -> void:
+	var c := _combat("cleave")
+	_enemy(c, 5000.0, 60.0)
+	assert_eq(_casts(_cast(c)), 0, "(held for 2+ enemies)")
+	assert_true(c.request_cast("cleave"))
+	assert_eq(_casts(_cast(c)), 1)
+
+
+func test_a_tap_needs_something_to_do() -> void:
+	var c := _combat("rend")
+	assert_false(c.request_cast("rend"), "no enemy in sight")
+	_enemy(c, 5000.0, 60.0)
+	c.skills[0]["cd"] = 1.0
+	assert_false(c.request_cast("rend"), "on cooldown")
+	assert_false(c.request_cast("cleave"), "not equipped")
+	var passive := _combat("heavy_blow")
+	_enemy(passive, 5000.0, 60.0)
+	assert_false(passive.request_cast("heavy_blow"), "passives don't cast")
+	var heal := _combat("second_wind")
+	_enemy(heal, 50.0, 60.0)
+	assert_true(heal.request_cast("second_wind"), "unhurt: it raises a shield")
+	heal.shield_time = 3.0
+	assert_false(heal.request_cast("second_wind"), "shielded and unhurt: nothing to do")
+	heal.hero_hp = 900.0
+	assert_true(heal.request_cast("second_wind"), "a little hurt: a tap heals")
+	_cast(heal)
+	assert_near(heal.hero_hp, 1000.0, 0.001)
+	var moonwell := _combat("moonwell")
+	_enemy(moonwell, 5000.0, 60.0)
+	assert_false(moonwell.request_cast("moonwell"), "no other skill waiting")
+
+
+func test_a_tap_lasts_one_step() -> void:
+	var c := _combat("lunge")
+	_enemy(c, 50.0, 60.0)
+	c.request_cast("lunge")
+	c.enemies.clear()
+	_cast(c) # nothing in sight when it came to cast
+	_enemy(c, 50.0, 60.0)
+	assert_eq(_casts(_cast(c)), 0, "the tap doesn't wait around")
