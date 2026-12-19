@@ -319,6 +319,8 @@ A short end-of-day reflection, once per day, from 5 PM until midnight. The 8 PM 
 ## Bugs
 
 ## Recently done
+- Boss Challenge open at any time (stable build 142): the stage bar's kill counter is gone, Challenge calls
+  the boss whenever no fight is under way (auto-boss still waits for a full run), and the button is smaller.
 - Skills overhaul (stable build 134): skills reach any enemy on screen and cast when they pay off, each
   cast skill has a second effect, each grade has a third skill (passives, a support and an innate one),
   and every damage skill fits a budget per grade (`/skill-table`), with the enemy curve re-tuned so the
