@@ -5,6 +5,37 @@ thoughts go under **Ideas**, problems under **Bugs**. The design behind each sys
 
 ## Next up
 
+### Skills pass 2: tailored skills, their UI and PixelLab art
+The first overhaul gave every skill the same reach (anything on screen) and drew all icons and effects in
+code. This pass tunes each skill on its own, reworks the skill screens and redraws the art in PixelLab.
+Start by going through the skills with the user: decisions first, then the work.
+
+- **Each skill on its own (ask the user first).** Go through the 18 skills one at a time with short
+  multiple-choice questions: what it should feel like, its reach, when it casts, its second effect and its
+  look. Known so far: some skills should be melee only, Cleave first (it sweeps the enemies in sword reach,
+  not the whole screen). Today every skill reaches `Combat.SKILL_RANGE`; give each skill its own reach in
+  `SkillDB.SKILLS` (melee, a few enemies ahead, or the screen) and let `Combat._try_cast` and the casting
+  rules use it. Then re-check the budget (`/skill-table`; a melee area skill hits fewer enemies, so its
+  `AOE_SHARE` scoring may need a reach factor), the year sim (`/sim-year`) and the tests in
+  `test_skill_casting.gd`, and update the skill table in SKILLS_AND_PROMOTIONS.
+- **Skill UI (ask the user what to change).** The Skills page (`SkillsPanel`: slot cards, the collection
+  grid, the details pop-up) and the battle's skill row (`SkillBar`: icon size and place, the cooldown
+  sweep, the ready glow, the buff bar, taps). Known: with six slots the row reaches the enemies' feet on
+  the road. Check each change in screenshots and captures (`skills=`, `cast=`, `tap=ID@N`).
+- **PixelLab icons and effects.** Redraw the 18 skill icons (32×32, now `tools/art/skill_icons.py`) and the
+  effect sheets (now `tools/art/skill_fx.py`) with PixelLab, the way characters and the chest are made:
+  descriptions in a JSON file, `tools/art/pixellab.py` keeps the raw output under `tools/art/pixellab/`,
+  and a script turns it into the game's files (keep the grade-colored frame on icons, square frames on
+  sheets so `BattleView` still reads them). `pixellab.py` only makes characters and props so far: add
+  single images for icons and animations for effects, and log the generations used (paid plan). Compare
+  one icon and one effect side by side with the current ones before doing all 18, and let the user pick.
+- Also left from the first pass: a looping aura per buff instead of the one shared loop tinted by grade,
+  a look for Frenzy's cleave-through hit and for a stunned enemy, a setting to turn the screen shake
+  down, and a listen to the skill sounds on the phone against the music.
+- **Done when** each skill's reach and role are settled with the user and in with tests, the budget and
+  the year sim hold, the reworked skill UI is checked in screenshots and captures, and the icons and
+  effects the user picked are made by PixelLab from scripts in `tools/art`.
+
 ### The Shop (the Summon tab becomes a shop with a shopkeeper)
 Rename the Summon tab and system to the **Shop**, and rebuild the page around a shopkeeper, laid out like
 the shops in idle RPGs of the genre (Slayer Legend's, for example): the keeper at the top, the wares below.
@@ -247,10 +278,6 @@ A short end-of-day reflection, once per day, from 5 PM until midnight. The 8 PM 
 - A release build signed with a private key, and a store listing.
 
 ## Ideas
-- Skill effects, left from the overhaul: a setting to turn the screen shake down; a looping aura per buff
-  instead of the one shared loop tinted by grade; a look of their own for Frenzy's cleave-through hit and
-  for a stunned enemy; a listen to the skill sounds on the phone against the music; with six slots the
-  battle's skill row reaches the enemies' feet (smaller icons or a second row).
 (Unsorted. Add freely; they get sorted into the list above from time to time.)
 - Project skills still worth writing: `/new-character` (the PixelLab pipeline, logging generations used)
   and `/playtest-notes` (notes from the phone
