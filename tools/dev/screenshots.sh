@@ -57,6 +57,7 @@ case "${1:-docs}" in
     ;;
   docs)
     D=docs/screenshots
+    shot $D/home.png 300 5 rich skilled history
     shot $D/today.png 40 0 rich history
     shot $D/journal.png 40 0 rich history journal
     shot $D/gear.png 40 2 rich skilled

@@ -4,14 +4,16 @@ extends SceneTree
 ##
 ## godot --path . --resolution 720x1280 --script res://tools/dev/screenshot.gd -- <out.png> <frames> <tab> [options]
 ##
-## tab: 0 Today, 1 Hero, 2 Gear, 3 Skills, 4 Summon.
+## tab: 0 Today, 1 Hero, 2 Gear, 3 Skills, 4 Summon, 5 Home (the pane with no tab open; the game starts there).
 ## Options (set up the game before the shot):
 ##   rich          currencies, gear summons and enhancements
 ##   wealthy       every top-bar counter in the tens of thousands
 ##   history       five weeks of logged tasks, five done today
 ##   skilled       rank 4, skills summoned/levelled/equipped, techniques bought
 ##   skills=A,B,.. own exactly these skills and equip them in order (raises the rank for the slots)
-##   tap=ID[@N]    tap that skill's icon in the battle row at frame N (default 120; it casts if it can)
+##   tap=ID[@N]    tap that skill's icon at frame N (default 120; it casts if it can), in the row on screen:
+##                 the home pane's slots, or the battle's small row while a tab is open
+##   manual        the AUTO switch off: skills cast only when tapped
 ##   cast=A,B,..   skills= plus a training ground: from frame 20 two dummies that barely hit stand in
 ##                 reach, the knight sits at half HP, and every 1.5 s each skill comes off cooldown
 ##   late          top-grade gear, some awakened
@@ -121,10 +123,15 @@ func _process(_d) -> bool:
 			ScreenFit.dpi_override = d["dpi"] * 0.5
 			DisplayServer.window_set_size(Vector2i(d["size"] / 2))
 			root.size = Vector2i(d["size"] / 2) # xvfb has no window manager to report the resize
+		if a == "manual" and frames == 2:
+			root.get_node("Game").state.settings["auto_skills"] = false
+			for h in root.find_children("*", "HomePanel", true, false):
+				h.auto_switch.set_pressed_no_signal(false)
 		if a.begins_with("tap="):
 			var bits: PackedStringArray = (a.substr(4) + "@120").split("@")
 			if frames == int(bits[1]):
-				root.find_children("*", "SkillBar", true, false)[0].tap_skill(bits[0])
+				var bars = root.find_children("*", "SkillBar", true, false).filter(func(b): return b.is_visible_in_tree())
+				bars[0].tap_skill(bits[0])
 		if a.begins_with("cast=") and frames >= 20:
 			var c = root.get_node("Game").combat
 			if frames == 20:
