@@ -456,3 +456,27 @@ func test_a_tap_lasts_one_step() -> void:
 	_cast(c) # nothing in sight when it came to cast
 	_enemy(c, 50.0, 60.0)
 	assert_eq(_casts(_cast(c)), 0, "the tap doesn't wait around")
+
+
+func test_auto_off_casts_only_on_a_tap() -> void:
+	var c := _combat("lunge")
+	_enemy(c, 1e6, 10.0)
+	var manual := PlayerState.new()
+	manual.settings["auto_skills"] = false
+	var events: Array[Dictionary] = []
+	c._cast_skills(manual, _rng(), events)
+	assert_eq(_casts(events), 0, "AUTO off: a ready skill waits")
+	assert_true(c.request_cast("lunge"))
+	c._cast_skills(manual, _rng(), events)
+	assert_eq(_casts(events), 1, "a tap still casts")
+
+
+func test_auto_is_on_for_new_and_old_saves() -> void:
+	assert_true(PlayerState.new_game().settings["auto_skills"])
+	var d := PlayerState.new_game().to_dict()
+	d["settings"].erase("auto_skills")
+	assert_true(PlayerState.from_dict(d).settings["auto_skills"], "a save from before the switch keeps auto casting")
+	var off := PlayerState.new_game()
+	off.settings["auto_skills"] = false
+	var back := PlayerState.from_dict(JSON.parse_string(JSON.stringify(off.to_dict())))
+	assert_false(back.settings["auto_skills"], "the switch is saved")

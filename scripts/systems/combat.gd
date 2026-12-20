@@ -463,12 +463,15 @@ func _toughest(sight: Array[Dictionary]) -> Dictionary:
 
 ## Casts each ready skill whose moment has come (see SkillDB for the rules), and
 ## first the one the player tapped (request_cast), whatever the rules would hold it for.
+## With the AUTO switch off (settings "auto_skills") only taps cast.
 func _cast_skills(state: PlayerState, rng: RandomNumberGenerator, events: Array[Dictionary]) -> void:
 	var asked := _cast_requested
 	_cast_requested = ""
 	for sk in skills:
 		if sk["id"] == asked and can_cast_now(asked):
 			_try_cast(sk, true, state, rng, events)
+	if not state.settings.get("auto_skills", true):
+		return
 	for sk in skills:
 		if sk["cd"] > 0.0:
 			continue
