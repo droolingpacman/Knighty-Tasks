@@ -129,7 +129,7 @@ so pieces stretch to any size without blurring.
 | `accent` | Crimson plate with gold rivets and trim | The one main action on a screen: Open chest, + New task, Challenge (the boss), Begin Trial, Equip Best, the x30 summon, dialog OK. `UITheme.slim_accent` is the compact form (slim padding, 22 px text, 32 px icon) for Begin Trial; Challenge, in the stage bar, is slimmer still with a 16 px icon |
 | `panel` | Slate frame with an iron border and gold-riveted corner brackets | Dialogs and framed cards |
 | `inset` | A sunken slot | Text boxes and toggle rows |
-| `tab`, `tab_selected` | Iron banner tabs; the picked one turns crimson with a gold edge | The bottom tab bar: five full-width tabs, a menu icon over the label |
+| `tab`, `tab_selected` | Iron banner tabs; the picked one turns crimson with a gold edge | The bottom tab bar: five full-width tabs, 84 px tall (48dp), a 32 px menu icon over a 22 px label |
 | `bar_bg`, `bar_fill` | A dark groove and a light fill tinted in code | Progress bars (gold daily goal and errands, cyan summon levels, green skill copies, violet EXP) |
 | `toggle_*`, `check_*`, `grabber` | A lever switch, a riveted check box, a gold heater shield | Settings |
 
@@ -169,8 +169,9 @@ typical phone. So:
   so a much bigger screen (a foldable opened up) gets more room instead of bigger pixels, while ordinary
   phones keep the plain stretch. Folding or unfolding re-fits at once. Settings › Cheats shows
   what the phone reports; screenshot option `device=` renders the screens in `ScreenFit.DEVICES`.
-- The battle keeps the top part of the screen. A taller screen gives it a third of the extra height
-  (`main.gd` `BATTLE_SHARE`): the road stays at the bottom and more sky shows above, under the stage bar.
+- The menus with the tab bar take the bottom half of the screen and the battle the rest (`main.gd`
+  `MENU_SHARE`), on any screen: the road stays at the bottom of the battle and more sky shows above,
+  under the stage bar. On a wide screen the home pane's skill tiles stop at 112 px and center.
   A wider battle shows more road behind the knight; enemies still walk in at the right edge.
 - On a wide screen the menus add columns rather than stretch (`ReflowGrid`): task rows, Growth rows and
   summon banners go two across, the Gear grades sit side by side and the skill collection widens. Pop-ups

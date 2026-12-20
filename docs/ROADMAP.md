@@ -7,8 +7,8 @@ thoughts go under **Ideas**, problems under **Bugs**. The design behind each sys
 
 ### Screen sizes: finish the Fold8 Ultra and check other phones
 In: `ScreenFit` keeps art and text the same size on any screen (the Fold8 Ultra's cover lays out in
-720 × 1680, the opened inner screen in about 1500 × 1670), the battle takes a third of a taller screen's
-extra height, and the menus add columns on a wide screen (`ReflowGrid`). The user chose "battle on top,
+720 × 1680, the opened inner screen in about 1500 × 1670), the battle takes the top half on any screen
+(the home pane work), and the menus add columns on a wide screen (`ReflowGrid`). The user chose "battle on top,
 wider menus" for the opened Fold.
 - **Confirm on the phone:** Settings › Cheats shows the screen size and density folded and opened. If the
   density isn't about 420, fix `ScreenFit.DEVICES`; check that unfolding mid-game re-lays out without a
@@ -21,24 +21,6 @@ wider menus" for the opened Fold.
   and check every tab on them.
 - **Done when** the user has checked both Fold screens on the phone, the tidy-ups above are in, and every
   tab is checked on the added devices.
-
-### Home pane and half-screen menus
-The layout moves toward the genre's (Slayer Legend's): the battle takes the top half, a slimmer tab bar, and
-with no tab open the bottom half is a **home pane** where the equipped skills are tapped to cast.
-- **Layout.** Menus plus the tab bar take half the canvas (640 of 1280; today 720). `NavBar.HEIGHT`
-  112 → about 80 (32 px icons over 22 px labels, the smallest text allowed). `main.battle_height` becomes
-  half the canvas less the top bar, so taller screens still split their extra height; check the Fold
-  shapes (`device=`) and the wide opened Fold (`ReflowGrid`).
-- **Home pane.** A new page in `Tabs` shown when no tab is picked (NavBar's `current = -1`): six large
-  skill slots (about 104 px, cooldown sweep, ready glow, buff bar, PASSIVE tag, locked slots name their
-  rank), reusing `SkillBar`'s drawing and `Combat.request_cast`. Under the skills: today's chest
-  progress, the top three tasks and "+ New task" (the Today tab keeps the full list and the library). An
-  AUTO switch, on by default: off, skills cast only when tapped (a new saved setting: `/save-change`).
-- **Tabs toggle.** Tapping the open tab's button again closes it and shows the home pane; the app opens on
-  the home pane. While a menu is open the small in-battle `SkillBar` stays so skills can still be tapped;
-  on the home pane it hides. The expand button stays.
-- **Done when** the chosen layout is in with tests for the toggle and the home pane, checked in screenshots
-  on every device and in a capture of casting from the home pane, and DESIGN / ART_DIRECTION describe it.
 
 ### Skills pass 2: tailored skills, their UI and PixelLab art
 The first overhaul gave every skill the same reach (anything on screen) and drew all icons and effects in
@@ -103,15 +85,16 @@ to the level).
 - **Done when** every rank has a crest, it shows in the top bar and on the Promotion page (checked in
   screenshots), and ART_DIRECTION lists the crests.
 
-### Leaner screen: a taller battle and fewer top-bar counters
+### Leaner screen: pages that fit half a screen and fewer top-bar counters
 Give the battle more of the screen and trim what sits around it.
 - **Counters where they're spent.** The top bar shows six counters. Keep Gold and Stars (or whichever few
   are used everywhere) and show the others on the pages that spend them, as the genre does: Scrolls on the
   skill banner, Ingots on Gear (enhancing), Hearts and Crystals beside Power and Vitality training. The
   Today rows already show what each task pays.
-- **A taller battle.** Try raising `BATTLE_HEIGHT` (`scripts/main.gd`, 460 today) by slimming what's below:
-  the sub-tab row, the Today header, row heights and the tab bar, without going under 48dp touch targets or
-  `UITheme.MIN_FONT`. Compare a few heights in screenshots before choosing.
+- **Pages in half a screen.** The menus now get half the screen (the home pane work). Go through each
+  page for what got cramped: the sub-tab row, the Today header and row heights, the Skills slot cards, and
+  the Gear grid (one grade row and a bit shows on a phone), without going under 48dp touch targets or
+  `UITheme.MIN_FONT`.
 - **A smaller expand button.** The corner brackets (`expand`/`collapse` in `tools/art/nav_icons.py`, 68 px in
   the battle's corner) take a lot of the battle. Try a smaller or subtler button (a thin tab on the
   battle's bottom edge, or a small chevron) that still has a 48dp touch area.
@@ -354,6 +337,10 @@ A short end-of-day reflection, once per day, from 5 PM until midnight. The 8 PM 
 ## Bugs
 
 ## Recently done
+- Home pane and half-screen menus, after Slayer Legend's layout: the battle takes the top half, the tab
+  bar is slimmer (84 px, 32 px icons), and with no tab open the bottom half shows the six skill slots as
+  large tiles to tap, an AUTO switch (off: skills cast only on a tap), and the day's chest progress with
+  as many of the next tasks as fit. Tapping the open tab again closes it; the game opens on the home pane.
 - Skills overhaul (stable build 134): skills reach any enemy on screen and cast when they pay off, each
   cast skill has a second effect, each grade has a third skill (passives, a support and an innate one),
   and every damage skill fits a budget per grade (`/skill-table`), with the enemy curve re-tuned so the

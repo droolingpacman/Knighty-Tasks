@@ -24,12 +24,15 @@ lowest grade first. It turns the hundreds of leftover low-grade copies into prog
 **Owned effect:** like gear, every skill you own adds ATK % (0.5% per level for Rusted, doubling each grade
 up to 16% per level for Abyssal), equipped or not.
 
-**Auto-cast:** equipped skills fire on their own when off cooldown, on any enemy on screen (not only one in
+**Auto-cast:** with the home pane's AUTO switch on (settings `auto_skills`, the default), equipped skills fire on their own when off cooldown, on any enemy on screen (not only one in
 sword reach), each kind when it pays off. A skill that waits stays charged. Cooldowns keep ticking while the
 knight walks. Recasting a buff refreshes it.
 
-**Casting on a tap:** the battle shows a row of the equipped skills' icons at the bottom right
-(`SkillBar`). Each darkens with a clockwise sweep and the seconds left while on cooldown, glows in its
+With AUTO off only taps cast; passives still work on their own.
+
+**Casting on a tap:** the home pane shows the six skill slots as large tiles (`SkillBar` in slots mode:
+an empty open slot shows a plus and opens Skills, a locked one names the rank that opens it). While a tab
+is open, a small row of the equipped icons sits at the battle's bottom right instead. Each icon darkens with a clockwise sweep and the seconds left while on cooldown, glows in its
 grade color when a tap would cast it, and has a bar under it while its buff runs. Tapping a glowing icon
 casts the skill on the next frame (`Combat.request_cast`), skipping the rules above: a strike or buff on
 any enemy in sight (the toughest), an area skill on a single enemy, the heal on any lost HP. It still

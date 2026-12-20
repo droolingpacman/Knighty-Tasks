@@ -99,8 +99,11 @@ Time-of-day sorting is planned (roadmap item 12).
 - **Godot 4.8**: a free, open-source game engine. Great 2D tools (animation, particles, tilemaps), and it
   exports to Android.
 - **GDScript**: Godot's Python-like scripting language. All game and app logic is written in it.
-- **Portrait layout**: battle on the top ~40% of the screen, menus below, and a thumb-sized tab bar at the
-  bottom (Today / Hero / Gear / Skills / Summon). The top bar, as in most idle games, has the hero's portrait with
+- **Portrait layout**: as in the genre (Slayer Legend, for one), the battle fills the top half of the
+  screen and the menus with a slim tab bar the bottom half (Today / Hero / Gear / Skills / Summon). With
+  no tab open the bottom half is the **home pane**: the six skill slots as large tiles to tap and cast, an
+  AUTO switch (off: skills cast only when tapped), and the day's chest progress with the next few tasks.
+  Tapping the open tab's button again closes it back to the home pane, where the game starts. The top bar, as in most idle games, has the hero's portrait with
   their level at the left (tap it for Hero › Level), Gold and the five task currencies with a thin EXP bar
   under them, and a menu button at the right holding the Journal and Settings. Combat Power heads the Hero
   tab's stats.
