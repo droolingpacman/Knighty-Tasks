@@ -447,7 +447,7 @@ func test_nav_bar_switches_pages() -> void:
 	assert_false(tabs.tabs_visible, "the TabContainer's own small tabs are hidden")
 	var gear: Array = _buttons(nav, "Gear")
 	assert_eq(gear.size(), 1)
-	assert_true(gear[0].icon != null, "each tab has an icon")
+	assert_true(gear[0].get_node("Icon").texture != null, "each tab has an icon")
 	assert_true(nav.custom_minimum_size.y >= 84, "tabs are at least 48dp tall")
 	gear[0].pressed.emit()
 	assert_eq(tabs.current_tab, 2)
@@ -455,6 +455,36 @@ func test_nav_bar_switches_pages() -> void:
 	assert_false(_buttons(nav, "Today")[0].button_pressed)
 	tabs.current_tab = 1 # switching from code lights the right tab too
 	assert_true(_buttons(nav, "Hero")[0].button_pressed)
+	_buttons(nav, "Hero")[0].pressed.emit()
+	assert_eq(tabs.current_tab, 1, "with no home page a tab stays open")
+	_teardown()
+
+
+func test_tapping_the_open_tab_again_goes_home() -> void:
+	_setup()
+	var host := _panel("res://scripts/ui/sub_tabs.gd")
+	var tabs := TabContainer.new()
+	host.add_child(tabs)
+	for page in ["Today", "Hero", "Home"]:
+		var c := Control.new()
+		c.name = page
+		tabs.add_child(c)
+	tabs.current_tab = 2
+	var nav = load("res://scripts/ui/nav_bar.gd").new()
+	host.add_child(nav)
+	nav.setup(tabs, ["today", "hero"], [], 2)
+	assert_eq(_buttons(nav, "Home").size(), 0, "home has no button")
+	assert_true(nav.at_home())
+	assert_false(_buttons(nav, "Today")[0].button_pressed, "no tab lit at home")
+	_buttons(nav, "Hero")[0].pressed.emit()
+	assert_eq(tabs.current_tab, 1)
+	assert_true(_buttons(nav, "Hero")[0].button_pressed)
+	_buttons(nav, "Hero")[0].pressed.emit()
+	assert_eq(tabs.current_tab, 2, "a second tap closes it")
+	assert_false(_buttons(nav, "Hero")[0].button_pressed)
+	nav.open(0)
+	nav.open(0)
+	assert_eq(tabs.current_tab, 0, "opening from code never closes")
 	_teardown()
 
 
@@ -661,6 +691,79 @@ func test_expand_gives_the_menu_the_battle_space() -> void:
 	assert_false(strip.visible)
 	var nav = main.find_child("Nav", true, false)
 	assert_eq(nav._dots.size(), 5, "every tab can show a red dot")
+	_teardown()
+
+
+func test_the_game_opens_on_the_home_pane() -> void:
+	_setup()
+	var main: Control = load("res://scenes/main.tscn").instantiate()
+	Engine.get_main_loop().root.add_child(main)
+	_nodes.append(main)
+	var nav = main.find_child("Nav", true, false)
+	var tabs: TabContainer = main.find_child("Tabs", true, false)
+	assert_true(nav.at_home())
+	var battle_bar: SkillBar = main.find_children("*", "BattleView", true, false)[0]._skill_bar
+	assert_false(battle_bar.visible, "the battle's small skill row hides at home")
+	var home: HomePanel = main.find_children("*", "HomePanel", true, false)[0]
+	home.open_skills.emit()
+	assert_eq(tabs.current_tab, 3, "an empty slot opens Skills")
+	assert_true(battle_bar.visible, "with a menu open the small row is back")
+	_buttons(nav, "Skills")[0].pressed.emit()
+	assert_true(nav.at_home())
+	home.open_today.emit()
+	assert_eq(tabs.current_tab, 0, "Show all tasks opens Today")
+	_teardown()
+
+
+func test_home_slots_and_auto_switch() -> void:
+	var s := _setup()
+	var home: HomePanel = _panel("res://scripts/ui/home_panel.gd")
+	home.size = Vector2(696, 540)
+	var row := home.skill_row
+	row.size = Vector2(696, 130)
+	var c: Combat = _game.combat
+	var saved := c.skills
+	s.skill_slots = ["rend", "", "", "", "", ""]
+	c.skills = [{"id": "rend", "level": 1, "cd": 0.0}]
+	row._process(0.0)
+	assert_eq(row.icon, SkillBar.slot_size(696.0))
+	assert_true(row.icon >= 100.0, "large tiles on a phone: %s" % row.icon)
+	assert_eq(row.id_at(row.rect_of(0).get_center()), "rend")
+	var empties := [0]
+	row.empty_slot_pressed.connect(func(): empties[0] += 1)
+	var tap := InputEventMouseButton.new()
+	tap.button_index = MOUSE_BUTTON_LEFT
+	tap.pressed = true
+	tap.position = row.rect_of(1).get_center()
+	row._gui_input(tap)
+	assert_eq(empties[0], 1, "an open empty slot asks for Skills")
+	tap.position = row.rect_of(5).get_center() # locked at rank 5
+	row._gui_input(tap)
+	assert_eq(empties[0], 1, "a locked slot does nothing")
+	home.auto_switch.button_pressed = false
+	assert_false(s.settings["auto_skills"], "the switch turns AUTO off")
+	home.set_auto(true)
+	assert_true(home.auto_switch.button_pressed)
+	c.skills = saved
+	_teardown()
+
+
+func test_compact_today_shows_the_next_few_tasks() -> void:
+	_setup()
+	var j: Journal = _game.journal
+	var p: TodayPanel = load("res://scripts/ui/today_panel.gd").new(true)
+	Engine.get_main_loop().root.add_child(p)
+	_nodes.append(p)
+	var rows: int = p._list.get_children().filter(func(n): return n is Button).size()
+	assert_true(rows <= p.shown_limit(), "at most %d tasks: %d" % [p.shown_limit(), rows])
+	p._scroll.size = Vector2(600, 4 * (TodayPanel.COMPACT_ROW + TodayPanel.COMPACT_GAP))
+	assert_eq(p.shown_limit(), 4, "a taller pane fits more")
+	assert_eq(p.find_children("Edit", "Button", true, false).size(), 0, "no edit buttons")
+	var asked := [0]
+	p.show_all_pressed.connect(func(): asked[0] += 1)
+	p._show_all.pressed.emit()
+	assert_eq(asked[0], 1)
+	assert_false(p._all, "the compact list doesn't expand in place")
 	_teardown()
 
 

@@ -1,14 +1,19 @@
 extends Control
 ## Root of the app: currency bar, the battle on top, the menu pages below it and the tab bar at the bottom.
-## (The usual layout for portrait idle games.) The expand button in the battle's corner hands the
-## battle's space to the menus; a slim strip then keeps the stage in view and brings the battle back.
+## (The usual layout for portrait idle games.) The menus and the tab bar take the bottom half of the
+## screen and the battle the rest. With no tab open the bottom half is the home pane (HomePanel: the
+## skills to tap, and today's next tasks); tapping the open tab's button again comes back to it. The
+## expand button in the battle's corner hands the battle's space to the menus; a slim strip then keeps
+## the stage in view and brings the battle back.
 
-## The battle's height on a 1280 px tall canvas; a taller screen gives it this share of the extra.
-const BATTLE_HEIGHT := BattleView.SCENE_HEIGHT
-const BATTLE_SHARE := 1.0 / 3.0
+const BATTLE_HEIGHT := BattleView.SCENE_HEIGHT ## The least the battle gets.
+const MENU_SHARE := 0.5 ## Of the canvas height: the menus with the tab bar.
 const CORNER_BUTTON := Vector2(68, 68)
+const HOME := 5 ## The home pane's page in Tabs: last, so the tabs keep their numbers.
 
 var _battle: BattleView
+var _tabs: TabContainer
+var _nav: NavBar
 var _offline_dialog: AcceptDialog ## The Welcome back screen while it's open.
 var _offline_shown: Array[float] = [0.0, 0.0, 0.0] ## Gold, EXP and seconds it shows.
 var _strip: PanelContainer
@@ -35,6 +40,7 @@ func _ready() -> void:
 
 	_battle = BattleView.new()
 	_battle.custom_minimum_size = Vector2(0, BATTLE_HEIGHT)
+	_battle.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_battle.clip_contents = true
 	layout.add_child(_battle)
 	var expand := UITheme.icon_button("expand", "Bigger menu", CORNER_BUTTON, set_expanded.bind(true))
@@ -44,8 +50,8 @@ func _ready() -> void:
 	layout.add_child(_build_strip())
 
 	var tabs := TabContainer.new()
+	_tabs = tabs
 	tabs.name = "Tabs"
-	tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	layout.add_child(tabs)
 	tabs.add_child(_padded("Today", TodayPanel.new()))
 	var hero := SubTabs.new()
@@ -60,29 +66,44 @@ func _ready() -> void:
 	skills.add_page("Techniques", TechniquesPanel.new(), "techniques")
 	tabs.add_child(_padded("Skills", skills))
 	tabs.add_child(_padded("Summon", SummonPanel.new()))
+	var home := HomePanel.new()
+	tabs.add_child(_padded("Home", home))
+	tabs.current_tab = HOME
 
 	var nav := NavBar.new()
+	_nav = nav
 	nav.name = "Nav"
 	layout.add_child(nav)
-	nav.setup(tabs, ["today", "hero", "gear", "skills", "summon"], ["today", "hero", "gear", "skills_tab", "summon"])
+	nav.setup(tabs, ["today", "hero", "gear", "skills", "summon"], ["today", "hero", "gear", "skills_tab", "summon"], HOME)
+	tabs.tab_changed.connect(func(_i): _sync_skill_bar())
+	_sync_skill_bar()
+	home.open_today.connect(nav.open.bind(0))
+	home.open_skills.connect(func():
+		nav.open(3)
+		skills.show_page(0))
 
-	get_viewport().size_changed.connect(_fit_battle)
-	_fit_battle()
+	get_viewport().size_changed.connect(_fit_menus)
+	_fit_menus()
 	Game.offline_reward.connect(_show_offline_reward)
 	# The hero's portrait in the top bar opens Hero › Level.
 	top.portrait_pressed.connect(func():
-		nav._pick(1)
+		nav.open(1)
 		hero.show_page(1))
 
 
-## The battle's height for the canvas: taller screens (ScreenFit) share their extra height
-## between the battle and the menus.
-static func battle_height(canvas_height: float) -> float:
-	return roundf(BATTLE_HEIGHT + maxf(0.0, canvas_height - ScreenFit.BASE.y) * BATTLE_SHARE)
+## The menu pages' height for the canvas: with the tab bar, half of it. The battle gets the rest.
+static func menu_height(canvas_height: float) -> float:
+	return roundf(canvas_height * MENU_SHARE) - NavBar.HEIGHT
 
 
-func _fit_battle() -> void:
-	_battle.custom_minimum_size.y = battle_height(get_viewport_rect().size.y)
+func _fit_menus() -> void:
+	_tabs.custom_minimum_size.y = menu_height(get_viewport_rect().size.y)
+
+
+## The battle's own small skill row shows only while a menu is open: on the home pane the large
+## slots are there instead.
+func _sync_skill_bar() -> void:
+	_battle.show_skill_bar(not _nav.at_home())
 
 
 ## The slim bar shown in the battle's place while the menu is expanded.
@@ -112,6 +133,7 @@ func _build_strip() -> Control:
 func set_expanded(on: bool) -> void:
 	_battle.visible = not on
 	_strip.visible = on
+	_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL if on else Control.SIZE_FILL
 	_refresh_strip()
 
 

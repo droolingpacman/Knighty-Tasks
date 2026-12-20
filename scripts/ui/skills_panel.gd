@@ -346,7 +346,7 @@ func _refresh_detail() -> void:
 	_detail_effect.text = SkillDB.effect_text(_selected)
 	_detail_effect.visible = _detail_effect.text != ""
 	_detail_rule.text = SkillDB.cast_rule(_selected) + (
-		" Tap its icon in battle to cast it now." if SkillDB.casts(_selected) else "")
+		" Tap its icon on the home pane to cast it now." if SkillDB.casts(_selected) else "")
 	var cd: float = info["cooldown"] * (1.0 - Stats.compute(s)["cdr"])
 	var cd_text := ("Cooldown %.1fs" % cd) if cd > 0.0 else "No cooldown"
 	_detail_stats.text = "%s  ·  Owned: +%s%% ATK" % [cd_text, _num(SkillDB.owned_atk_pct(_selected, lvl))]
@@ -409,7 +409,7 @@ func _refresh_hint() -> void:
 		_hint.text = "No skills yet: summon them with Scrolls on the Summon tab."
 		_hint.add_theme_color_override("font_color", UITheme.DIM)
 	else:
-		var auto := "Tap a skill for details, or its icon in battle to cast it."
+		var auto := "Tap a skill for details. Cast it from the home pane."
 		_hint.text = "%d/%d slots open · %s" % [open, Promotion.SLOT_RANKS.size(), auto] if open < 3 else auto
 		_hint.add_theme_color_override("font_color", UITheme.DIM)
 

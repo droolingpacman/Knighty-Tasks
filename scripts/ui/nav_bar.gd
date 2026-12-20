@@ -1,32 +1,55 @@
 class_name NavBar
 extends HBoxContainer
-## The bottom tab bar: full-width banner buttons with an icon over a label,
-## sized for thumbs (about 64dp tall). Drives a TabContainer whose own tabs are hidden.
+## The bottom tab bar: slim full-width banner buttons with a small icon over a label
+## (48dp tall, the least for a thumb). Drives a TabContainer whose own tabs are hidden.
+## With a home page (setup's `home`), that page has no button: it shows when no tab is
+## open, and tapping the open tab's button again closes it back to home.
 ## A red dot by a tab's icon means something there is waiting (Alerts).
 
-const HEIGHT := 112.0
+const HEIGHT := 84.0
+const ICON_SCALE := 2 ## Nav icons are 16 art px: 32 px here.
 
 var _tabs: TabContainer
+var _home := -1 ## The page shown when no tab is open, or -1 for none.
+var _pages: Array[int] = [] ## The page each button opens.
 var _buttons: Array[Button] = []
+var _icons: Array[TextureRect] = []
 var _dots: Array[TextureRect] = []
 var _alert_keys: Array = []
 
 
-## tabs: the pages to switch. icons: one nav icon name per page (assets/sprites/icons/nav).
-## alert_keys: the Alerts.all() key that lights each tab's dot ("" for none).
-func setup(tabs: TabContainer, icons: Array, alert_keys: Array = []) -> void:
+## tabs: the pages to switch. icons: one nav icon name per button (assets/sprites/icons/nav).
+## alert_keys: the Alerts.all() key that lights each button's dot ("" for none).
+## home: the index of the page with no button, shown when no tab is open (-1: none).
+func setup(tabs: TabContainer, icons: Array, alert_keys: Array = [], home := -1) -> void:
 	_alert_keys = alert_keys
 	_tabs = tabs
+	_home = home
 	_tabs.tabs_visible = false
 	add_theme_constant_override("separation", 0)
 	custom_minimum_size = Vector2(0, HEIGHT)
 	for i in _tabs.get_tab_count():
+		if i == _home:
+			continue
+		var n := _pages.size()
+		_pages.append(i)
 		var b := Button.new()
 		b.name = _tabs.get_tab_title(i)
 		b.text = _tabs.get_tab_title(i)
-		b.icon = UITheme.nav_icon(icons[i])
-		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+		# The icon is a child over the label (the plate pads its top), not the Button's own icon:
+		# Button counts the label's height twice when its icon sits on top.
+		var ic := TextureRect.new()
+		ic.name = "Icon"
+		ic.texture = UITheme.nav_icon(icons[n], ICON_SCALE)
+		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ic.anchor_left = 0.5
+		ic.anchor_right = 0.5
+		ic.offset_left = -16
+		ic.offset_right = 16
+		ic.offset_top = 6
+		ic.offset_bottom = 38
+		b.add_child(ic)
+		_icons.append(ic)
 		b.toggle_mode = true
 		b.focus_mode = Control.FOCUS_NONE
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -39,8 +62,8 @@ func setup(tabs: TabContainer, icons: Array, alert_keys: Array = []) -> void:
 		dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		dot.anchor_left = 0.5
 		dot.anchor_right = 0.5
-		dot.offset_left = 16 # by the icon's top-right corner
-		dot.offset_top = 6
+		dot.offset_left = 10 # by the icon's top-right corner
+		dot.offset_top = 2
 		dot.visible = false
 		b.add_child(dot)
 		_dots.append(dot)
@@ -63,13 +86,27 @@ func refresh_alerts() -> void:
 		_dots[i].visible = key != "" and a.get(key, false)
 
 
+## A tap on a button: opens its page, or closes it back to home if it's already open.
 func _pick(index: int) -> void:
+	if index == _tabs.current_tab and _home >= 0:
+		index = _home
+	open(index)
+
+
+## Shows page `index` (from code: never closes it).
+func open(index: int) -> void:
 	if index != _tabs.current_tab:
 		Sound.play("click")
 	_tabs.current_tab = index
 	_show(index)
 
 
+## True while the home page shows (no tab open).
+func at_home() -> bool:
+	return _home >= 0 and _tabs.current_tab == _home
+
+
 func _show(index: int) -> void:
 	for i in _buttons.size():
-		_buttons[i].set_pressed_no_signal(i == index)
+		_buttons[i].set_pressed_no_signal(_pages[i] == index)
+		_icons[i].modulate = Color.WHITE if _pages[i] == index else Color(0.72, 0.72, 0.72)

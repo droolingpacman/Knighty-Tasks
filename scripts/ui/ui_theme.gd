@@ -165,6 +165,7 @@ static func build() -> Theme:
 	t.set_stylebox("hover", "NavButton", _tab_pad(piece("tab_hover")))
 	t.set_stylebox("pressed", "NavButton", _tab_pad(piece("tab_selected")))
 	t.set_stylebox("hover_pressed", "NavButton", _tab_pad(piece("tab_selected")))
+	t.set_stylebox("disabled", "NavButton", _tab_pad(piece("tab"))) # or Button's thicker plate sets the height
 	t.set_color("font_color", "NavButton", DIM)
 	t.set_color("font_hover_color", "NavButton", TEXT)
 	t.set_color("font_pressed_color", "NavButton", Color("f4ecd8"))
@@ -173,9 +174,9 @@ static func build() -> Theme:
 	t.set_color("icon_hover_color", "NavButton", Color.WHITE)
 	t.set_color("icon_pressed_color", "NavButton", Color.WHITE)
 	t.set_color("icon_hover_pressed_color", "NavButton", Color.WHITE)
-	t.set_constant("outline_size", "NavButton", 6)
+	t.set_constant("outline_size", "NavButton", 2)
 	t.set_constant("h_separation", "NavButton", 2)
-	t.set_font_size("font_size", "NavButton", 24)
+	t.set_font_size("font_size", "NavButton", 22)
 
 	t.set_icon("checked", "CheckButton", _icon("toggle_on"))
 	t.set_icon("unchecked", "CheckButton", _icon("toggle_off"))
@@ -245,8 +246,8 @@ static func _pressed(sb: StyleBoxTexture) -> StyleBoxTexture:
 static func _tab_pad(sb: StyleBoxTexture) -> StyleBoxTexture:
 	sb.content_margin_left = 4
 	sb.content_margin_right = 4
-	sb.content_margin_top = 12
-	sb.content_margin_bottom = 8
+	sb.content_margin_top = 40 # room for NavBar's 32 px icon above the label
+	sb.content_margin_bottom = 4
 	return sb
 
 

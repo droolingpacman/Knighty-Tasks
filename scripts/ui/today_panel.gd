@@ -1,22 +1,36 @@
 class_name TodayPanel
 extends VBoxContainer
 ## "Today" tab: the daily checklist of suggested tasks (learned from your history)
-## and the daily-goal chest. Balances show in the top bar.
+## and the daily-goal chest. Balances show in the top bar. `compact` (the home pane, under the
+## skills): the chest progress on one line, only the next few unchecked tasks in slimmer rows
+## without their edit button, and "Show all tasks" opens the Today tab (show_all_pressed).
+
+signal show_all_pressed
 
 const TASK_COLUMN := 600.0 ## Narrowest a column of task rows gets before the list goes back to fewer columns.
+const COMPACT_ROWS := 3 ## Tasks the home pane shows on a phone; a taller pane fits more.
+const COMPACT_ROW := 60.0
+const COMPACT_GAP := 4.0
+var compact := false
 var _date: Label
 var _goal_bar: ProgressBar
 var _goal_label: Label
 var _chest: Button
 var _list: ReflowGrid ## One column on a phone, two on a wide screen.
 var _show_all: Button
+var _scroll: ScrollContainer
+var _fits := COMPACT_ROWS ## compact: the rows the list has room for.
 var _all := false
 var _today := ""
 
 
+func _init(compact_mode := false) -> void:
+	compact = compact_mode
+
+
 func _ready() -> void:
-	name = "Today"
-	add_theme_constant_override("separation", 8)
+	name = "TodayCompact" if compact else "Today"
+	add_theme_constant_override("separation", 6 if compact else 8)
 
 	# Date + daily goal + chest.
 	var header := HBoxContainer.new()
@@ -27,42 +41,52 @@ func _ready() -> void:
 	left.add_theme_constant_override("separation", 2)
 	header.add_child(left)
 	_date = UITheme.label("", 26)
+	_date.visible = not compact
 	left.add_child(_date)
 	_goal_bar = ProgressBar.new()
 	_goal_bar.custom_minimum_size = Vector2(0, 14)
 	_goal_bar.show_percentage = false
 	_goal_bar.max_value = Journal.DAILY_GOAL
 	_goal_bar.add_theme_stylebox_override("fill", UITheme.bar_fill(UITheme.GOLD))
+	_goal_bar.visible = not compact # the label says it; the home pane is short on room
 	left.add_child(_goal_bar)
 	_goal_label = UITheme.label("", 17, UITheme.DIM)
 	left.add_child(_goal_label)
 	_chest = UITheme.button("Chest", 20)
-	_chest.custom_minimum_size = Vector2(150, 74)
+	_chest.custom_minimum_size = Vector2(150, 56 if compact else 74)
 	_chest.pressed.connect(Game.claim_chest)
 	header.add_child(_chest)
 
 	# Checklist.
 	var scroll := ScrollContainer.new()
+	_scroll = scroll
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	if compact:
+		scroll.resized.connect(_refit)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	add_child(scroll)
 	_list = ReflowGrid.new(TASK_COLUMN)
 	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_list.add_theme_constant_override("h_separation", 12)
-	_list.add_theme_constant_override("v_separation", 6)
+	_list.add_theme_constant_override("v_separation", COMPACT_GAP if compact else 6.0)
 	scroll.add_child(_list)
+	if compact:
+		_list.columns_changed.connect(func(_c): refresh())
 
 	var footer := HBoxContainer.new()
 	footer.add_theme_constant_override("separation", 8)
 	add_child(footer)
 	_show_all = UITheme.button("", 20)
 	_show_all.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_show_all.custom_minimum_size = Vector2(0, 64)
-	_show_all.pressed.connect(func(): _all = not _all; refresh())
+	_show_all.custom_minimum_size = Vector2(0, 56 if compact else 64)
+	if compact:
+		_show_all.pressed.connect(show_all_pressed.emit)
+	else:
+		_show_all.pressed.connect(func(): _all = not _all; refresh())
 	footer.add_child(_show_all)
 	var new_task := UITheme.accent(UITheme.button("+ New task", 20))
 	new_task.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	new_task.custom_minimum_size = Vector2(0, 64)
+	new_task.custom_minimum_size = Vector2(0, 56 if compact else 64)
 	new_task.pressed.connect(func(): TaskEditor.open(self, "", "", DayKey.today()))
 	footer.add_child(new_task)
 
@@ -89,12 +113,12 @@ func refresh() -> void:
 		_chest.disabled = true
 	elif count >= Journal.DAILY_GOAL:
 		_goal_label.text = "%d done today · daily chest ready!" % count
-		_chest.text = "Open\nchest!"
+		_chest.text = "Open chest!" if compact else "Open\nchest!"
 		_chest.disabled = false
 		UITheme.accent(_chest)
 	else:
 		_goal_label.text = "%d/%d tasks for today's chest" % [count, Journal.DAILY_GOAL]
-		_chest.text = "Chest\n%d/%d" % [count, Journal.DAILY_GOAL]
+		_chest.text = ("Chest %d/%d" if compact else "Chest\n%d/%d") % [count, Journal.DAILY_GOAL]
 		_chest.disabled = true
 	if _chest.disabled:
 		_chest.theme_type_variation = ""
@@ -110,14 +134,31 @@ func refresh() -> void:
 	# Unchecked first, finished ones sink to the bottom.
 	var todo := ids.filter(func(id): return not j.is_done(id, _today))
 	var done := ids.filter(func(id): return j.is_done(id, _today))
-	for id in todo + done:
+	var shown: Array = todo.slice(0, shown_limit()) if compact else todo + done
+	for id in shown:
 		_list.add_child(_task_row(id))
+	if compact and shown.is_empty() and not ids.is_empty():
+		_list.add_child(UITheme.label("All of today's suggestions done ✓", 20, UITheme.GOOD))
 	if ids.is_empty():
 		var empty := UITheme.label("Nothing suggested yet. Tap \"Show all tasks\" or add a new one.", 20, UITheme.DIM)
 		empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		empty.size_flags_horizontal = Control.SIZE_EXPAND_FILL # or the grid gives it a 1 px column
 		_list.add_child(empty)
 	_show_all.text = "Show suggested only" if _all else "Show all tasks (%d)" % j.active_ids().size()
+	if compact:
+		_goal_label.text = "Today · " + _goal_label.text
+
+
+## compact: how many tasks to show: as many rows as fit, at least COMPACT_ROWS' worth on a phone.
+func shown_limit() -> int:
+	return maxi(_fits, 1) * maxi(_list.columns, 1)
+
+
+func _refit() -> void:
+	var fits := int((_scroll.size.y + COMPACT_GAP) / (COMPACT_ROW + COMPACT_GAP))
+	if fits != _fits and fits > 0:
+		_fits = fits
+		refresh()
 
 
 ## What a tap does to a task's checked state. Checking works from anywhere on the
@@ -133,7 +174,7 @@ func _task_row(id: String) -> Control:
 	var info: Array = Journal.CATEGORIES[t["category"]]
 
 	var row := Button.new()
-	row.custom_minimum_size = Vector2(0, 82)
+	row.custom_minimum_size = Vector2(0, COMPACT_ROW if compact else 82)
 	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.focus_mode = Control.FOCUS_NONE
 	var bg := UITheme.PANEL_LIGHT.darkened(0.25) if done else UITheme.PANEL_LIGHT
@@ -155,7 +196,7 @@ func _task_row(id: String) -> Control:
 	# The check box is its own touch target: the only place a done task can be unchecked.
 	var check_box := Button.new()
 	check_box.focus_mode = Control.FOCUS_NONE
-	check_box.custom_minimum_size = Vector2(56, 56)
+	check_box.custom_minimum_size = Vector2(46, 46) if compact else Vector2(56, 56)
 	check_box.icon = UITheme.nav_icon("check") if done else null
 	check_box.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	check_box.expand_icon = false
@@ -197,6 +238,8 @@ func _task_row(id: String) -> Control:
 	icon.modulate.a = 0.5 if paid else 1.0
 	h.add_child(icon)
 
+	if compact:
+		return row
 	var edit := UITheme.icon_button("edit", "Edit", Vector2(68, 68), func(): TaskEditor.open(self, id))
 	edit.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	edit.mouse_filter = Control.MOUSE_FILTER_STOP

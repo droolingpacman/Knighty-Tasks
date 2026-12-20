@@ -107,7 +107,7 @@ var _fade := 1.0 ## 0 → 1 while cross-fading.
 var _trial_label: Label
 var _loot: LootPanel
 var _errand: ErrandsCard ## The Squire's Errands tracker, at the right under the stage bar.
-var _skill_bar: SkillBar ## The equipped skills' icons at the bottom right: tap one to cast it.
+var _skill_bar: SkillBar ## The equipped skills' icons at the bottom right while a menu is open: tap one to cast it.
 var _aura: Sprite2D ## Loops under the hero while a buff skill is active.
 var _aura_id := ""
 var _vigil: Sprite2D ## Loops under the hero while Vigil heals.
@@ -1024,3 +1024,8 @@ func _draw_statuses(e: Dictionary, sprite: Node2D) -> void:
 func _bar(r: Rect2, fraction: float, color: Color) -> void:
 	_overlay.draw_rect(r.grow(2), Color("0b0c10"))
 	_overlay.draw_rect(Rect2(r.position, Vector2(r.size.x * clampf(fraction, 0.0, 1.0), r.size.y)), color)
+
+
+## Shows or hides the small row of skill icons (hidden while the home pane's large ones show).
+func show_skill_bar(on: bool) -> void:
+	_skill_bar.visible = on
