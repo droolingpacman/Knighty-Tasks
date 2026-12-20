@@ -22,6 +22,25 @@ wider menus" for the opened Fold.
 - **Done when** the user has checked both Fold screens on the phone, the tidy-ups above are in, and every
   tab is checked on the added devices.
 
+### Home pane and half-screen menus (proposed, waiting on the user's choices)
+The layout moves toward the genre's (Slayer Legend's): the battle takes the top half, a slimmer tab bar, and
+with no tab open the bottom half is a **home pane** where the equipped skills are tapped to cast.
+- **Layout.** Menus plus the tab bar take half the canvas (640 of 1280; today 720). `NavBar.HEIGHT`
+  112 → about 80 (32 px icons over 22 px labels, the smallest text allowed). `main.battle_height` becomes
+  half the canvas less the top bar, so taller screens still split their extra height; check the Fold
+  shapes (`device=`) and the wide opened Fold (`ReflowGrid`).
+- **Home pane.** A new page in `Tabs` shown when no tab is picked (NavBar's `current = -1`): six large
+  skill slots (about 104 px, cooldown sweep, ready glow, buff bar, PASSIVE tag, locked slots name their
+  rank), reusing `SkillBar`'s drawing and `Combat.request_cast`. Choice A (recommended): today's chest
+  progress, the top three tasks and "+ New task" under the skills. Choice B: skills only, bigger tiles.
+  Maybe an AUTO toggle that stops skills casting on their own (a new saved setting: `/save-change`).
+- **Tabs toggle.** Tapping the open tab's button again closes it and shows the home pane; the app opens on
+  the home pane. While a menu is open the small in-battle `SkillBar` stays so skills can still be tapped;
+  on the home pane it hides. The expand button stays.
+- Open questions for the user: A or B; whether Today stays a tab if A puts tasks on the home pane; AUTO.
+- **Done when** the chosen layout is in with tests for the toggle and the home pane, checked in screenshots
+  on every device and in a capture of casting from the home pane, and DESIGN / ART_DIRECTION describe it.
+
 ### Skills pass 2: tailored skills, their UI and PixelLab art
 The first overhaul gave every skill the same reach (anything on screen) and drew all icons and effects in
 code. This pass tunes each skill on its own, reworks the skill screens and redraws the art in PixelLab.
