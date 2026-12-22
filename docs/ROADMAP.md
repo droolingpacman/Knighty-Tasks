@@ -287,7 +287,12 @@ A short end-of-day reflection, once per day, from 5 PM until midnight. The 8 PM 
 - Traveling on the region map jumps to the new stage at once; it could use the runs' fade.
 
 ## Bugs
-None known.
+All rare, found in review:
+- **A rollback cut short** between throwing the bad pack away and putting `prev.pck` back runs the APK's version instead. Finish the
+  move in `Boot._mount` when only `prev.pck` is there, and limit its loop to two passes. Both need a new base, so do them with the next one.
+- **A partly damaged save** takes the default for the damaged value, though the backup may hold the real one. Fill it from the backup.
+- **Before adding a task tier or category:** after a rollback `Journal.from_dict` lowers a tier it doesn't know, and `reward_for` and the
+  Ledger fail on an unknown category. Keep both the way `over_limit` does.
 
 ## Recently done
 In short, newest first. How each works is in the other docs, and the whole story in git.
