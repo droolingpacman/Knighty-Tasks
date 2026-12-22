@@ -54,8 +54,9 @@ Nine grades, each with four tiers (★1 → ★4), for **36 ranks per slot**:
 The grade name doubles as the item's material. The last three grades exist so the year never runs out of
 new gear to chase.
 
-Each grade has its **own weapon look** in battle (shape + blade glow color), so upgrading is visible. From
-Hallowed on, armor gets a towering crested **Aegis** pauldron.
+Each grade is meant to have its **own weapon and armor look** on the knight, so upgrading is visible. Today every
+weapon icon has its own shape, but in battle only the blade's glow and the shoulder plate's color change; wearing
+the real shapes is on the roadmap (Wearable gear).
 
 ### Getting gear: the Shop
 - The **Shop** tab sells summons over the counter of its keeper, [Vesper](VESPER.md):

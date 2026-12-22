@@ -48,7 +48,7 @@ Grim · weathered · lonely · determined · cold neon against rust and ash · a
 - Godot is already set to "nearest" filtering, so pixels stay sharp when scaled up.
 
 ## How the art is made
-Characters, the treasure chest, the Shop and the rank crests are drawn by [PixelLab](https://www.pixellab.ai) (AI pixel art) through
+Characters, the treasure chest, the Shop, the rank crests and the weapon, ring and amulet icons are drawn by [PixelLab](https://www.pixellab.ai) (AI pixel art) through
 its API; everything else is drawn by code. All of it lives in `tools/art/` (requires Python 3 + Pillow). Change a script and run
 `tools/art/build_all.sh` to regenerate everything; every frame updates together. That never calls PixelLab:
 its raw frames are kept in `tools/art/pixellab/`.
@@ -67,21 +67,22 @@ doesn't change that, and an edit that shut the open chest's lid levelled the bas
 detail. So the art script sinks each prop into the road instead (see `chest.py`).
 
 **Single images:** `images.json` describes pictures drawn in one go (the shopkeeper, the shop's shelves, the
-crests), 1 generation each, and the animations made from one. PixelLab's *pixen* model drew the clearest
+crests, the gear icons), 1 generation each, and the animations made from one. PixelLab's *pixen* model drew the clearest
 faces and emblems at these sizes; its Pro Flash model came out darker and muddier at five times the price.
-For the crests, pick the best of a few seeds and keep that `seed` in the file.
+For the crests and icons, pick the best of a few seeds and keep that `seed` in the file. Weapons lie straight on the
+diagonal with the grip at the bottom left, the way the knight holds his sword, so the same art can go in his hand.
 
 | Script | Makes |
 |---|---|
 | `pixel.py` | Shared drawing tools: canvas, lines, polygons, dithering, auto-outline |
 | `pixellab.py` | Draws and animates the characters in `characters.json`, draws the props in `props.json` and the images in `images.json`, with PixelLab (only those not drawn yet; `--redo-anims` redraws a character's animations) |
 | `characters.py` | Sheets from PixelLab's frames: the hero (`hero.png`, 9×3 frames) and the ghoul and wraith (4 frames each, facing left). The hero is *indexed*: the red channel stores a color slot, and each slot belongs to a material (hair, skin, eyes, coat, scarf, armor, blade) or keeps its color (`hero_palette.json`). The game recolors it through a palette texture. `--gif` makes the hero sample below |
-| `hero.py` | The code-drawn layered hero, now used only for the weapon icons' blades and the outfit headgear (see the roadmap) |
+| `hero.py` | The code-drawn layered hero, now used only for the outfit headgear (see the roadmap) |
 | `world.py` | Parallax layers (sky, far, mid, fog, ground) for the first biome, the Ashen Keep: dusk sky + moon, far castle ruins, mid arches & dead trees, cobbled road. Also the shared helpers and `--preview` |
 | `biomes.py` | The seven later biomes, same five layers each (table below) |
 | `cats.py` | The two roadside cats (32×24, facing left, 14 poses: sit, blink, meow, groom, sleep, startle, run, jump, stretch). Poses are drawn once as character maps; the tortoiseshell Maine Coon gets mottled patches, ear tufts and a plume tail, the tuxedo white paws, chest and chin and a stub tail |
 | `icons.py` | Resource icons: coin (Gold), heart, ingot, scroll, crystal, star, and the violet EXP orb kills drop (32×32) |
-| `gear_icons.py` | 36 gear icons: weapon/armor/ring/amulet × 9 grades (32×32), colors match the hero's gear |
+| `gear_icons.py` | 36 gear icons: weapon/armor/ring/amulet × 9 grades (32×32), a design of its own per grade. All from PixelLab except armor, still drawn in code |
 | `nav_icons.py` | Menu icons (16×16, shown at 3×): the five bottom tabs (open book, a figure with a flame in its chest, sword and shield, rune, market stall), the top bar's menu bars and its Past pages book and Settings cog, the Hero growth stats (sword, heart, green cross, bullseye, starburst, chevrons; training adds a cyan up-arrow), the hero level attributes (war hammer for Might, kite shield for Fortitude, coin pouch for Fortune), the red alert dot, the expand/collapse chevrons, the daily chest shut and shining, and the symbols the body font lacks (quill for edit, red X for remove, check mark, crossed swords for power and bosses, fleur-de-lis for trials) |
 | `bold_font.py` | The bold body font: DotGothic16 with its dots joined and strokes thickened (needs `fontTools`) |
 | `skill_icons.py` | 18 skill icons (32×32): a dark rune tile framed in the skill's grade color, with a symbol |
