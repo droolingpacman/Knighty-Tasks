@@ -21,14 +21,10 @@ wider menus" for the opened Fold.
 - **Done when** the user has checked both Fold screens on the phone, the tidy-ups above are in, and every
   tab is checked on the added devices.
 
-### Wearable gear: every weapon in hand, every armor on the knight
-The knight should show the weapon he has equipped and wear any armor he has unlocked, picked on the Look tab. A trial
-of both on his real frames worked.
-- **Weapons as a layer.** Split the sword from the hero's 17 frames and draw the equipped weapon's icon art in his
-  hand instead, at full size (scaled down it loses its shape). The 12 idle and run frames hold the sword on
-  the icons' diagonal, so those only need the hand's position; the 5 attack frames need turned copies, and
-  the slash arc keeps its grade color. The cyan blade is a color of its own, so it can be found and removed
-  in code. `BattleView`, the portrait and the Trial rival all draw through `HeroSprite` or the same sheet.
+### Wearable gear: every armor on the knight
+The equipped weapon shows in the knight's hand, as a layer of its own (`tools/art/weapons.py`). Next, he should wear any
+armor he has unlocked, picked on the Look tab. A trial on his real frames worked.
+- **Check on the phone:** whether each weapon reads in his hand, Eclipsed's dark blade above all.
 - **Armor as whole bodies.** Dress `hero/start.png` in each of the 9 armors with PixelLab's image edit (it kept face,
   hair and sword unchanged), then animate idle, run and attack from it (`animate-pixminimax`, direction
   east; facing south, the legs barely move). About 4 generations per armor plus retries. Each body has the same
@@ -37,7 +33,7 @@ of both on his real frames worked.
 - **Look tab.** An armor picker: "Match equipped" or any armor grade ever owned; looks only, no stats. It adds a
   saved field, so use `/save-change`. Ask the user how it sits with the coat color, the shoulder armor
   switch and the 8 earned outfits.
-- **Done when** all 9 weapons and 9 armors show in every animation, the Look tab picks between unlocked armors, tests
+- **Done when** all 9 armors show in every animation, with any weapon, the Look tab picks between unlocked armors, tests
   cover it, captures of idle, run and attack are checked, and the docs describe it.
 
 ### Icon pass with PixelLab: what's left
@@ -130,7 +126,6 @@ wraith. New characters can go ahead.
   variants need a paid plan); turn outfits into color schemes and drop hair styles; or draw headgear on top
   in code, placed on the head in each frame. `hero.py` still draws the old outfit layers, and
   `test_outfits.gd` still checks them.
-- The hero holds one sword shape whose glow follows the grade: see Wearable gear.
 - Hit and death animations aren't drawn (the hero flashes instead), and the enemies have no attack
   animation: a blow is a lunge drawn in code (`BattleView._enemy_lunge`) until each enemy gets one.
 - **Done when** hair styles and outfits show again, or are replaced, and `hero.py` is gone.

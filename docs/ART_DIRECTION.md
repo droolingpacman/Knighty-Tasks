@@ -69,14 +69,16 @@ detail. So the art script sinks each prop into the road instead (see `chest.py`)
 **Single images:** `images.json` describes pictures drawn in one go (the shopkeeper, the shop's shelves, the
 crests, the gear icons), 1 generation each, and the animations made from one. PixelLab's *pixen* model drew the clearest
 faces and emblems at these sizes; its Pro Flash model came out darker and muddier at five times the price.
-For the crests and icons, pick the best of a few seeds and keep that `seed` in the file. Weapons lie straight on the
-diagonal with the grip at the bottom left, the way the knight holds his sword, so the same art can go in his hand.
+For the crests and icons, pick the best of a few seeds and keep that `seed` in the file. Each weapon is drawn
+twice, as an icon and in his hand (an icon shrunk or pasted into his fist looks wrong), and the two must share blade
+shape, colors and guard: change them together.
 
 | Script | Makes |
 |---|---|
 | `pixel.py` | Shared drawing tools: canvas, lines, polygons, dithering, auto-outline |
 | `pixellab.py` | Draws and animates the characters in `characters.json`, draws the props in `props.json` and the images in `images.json`, with PixelLab (only those not drawn yet; `--redo-anims` redraws a character's animations) |
 | `characters.py` | Sheets from PixelLab's frames: the hero (`hero.png`, 9×3 frames) and the ghoul and wraith (4 frames each, facing left). The hero is *indexed*: the red channel stores a color slot, and each slot belongs to a material (hair, skin, eyes, coat, scarf, armor, blade) or keeps its color (`hero_palette.json`). The game recolors it through a palette texture. `--gif` makes the hero sample below |
+| `weapons.py` | The weapon in the knight's hand, one sheet per grade (9×3 frames, full color) laid over `hero.png`, whose hands are empty. PixelLab redrew the sword in his start frame once per grade (`held` in `images.json`), so each has his scale; the script cuts it out, places it in every frame and turns it for the swing |
 | `hero.py` | The code-drawn layered hero, now used only for the outfit headgear (see the roadmap) |
 | `world.py` | Parallax layers (sky, far, mid, fog, ground) for the first biome, the Ashen Keep: dusk sky + moon, far castle ruins, mid arches & dead trees, cobbled road. Also the shared helpers and `--preview` |
 | `biomes.py` | The seven later biomes, same five layers each (table below) |
