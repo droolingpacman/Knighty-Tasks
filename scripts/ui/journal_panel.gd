@@ -1,6 +1,6 @@
 class_name JournalPanel
 extends VBoxContainer
-## The journal (a dialog from the top bar): a month calendar where each day is shaded by how much you did.
+## "Past pages" (a dialog from the top bar), the journal: a month calendar where each day is shaded by how much you did.
 ## Tap a day to see its log, add tasks you forgot, or remove mistakes.
 
 const CELL := Vector2(84, 64)
@@ -199,15 +199,15 @@ func _add_selected() -> void:
 
 func _copy_backup() -> void:
 	DisplayServer.clipboard_set(JSON.stringify(Game.journal.to_dict()))
-	Game.toast.emit("Journal backup copied. Paste it somewhere safe.", UITheme.CYAN)
+	Game.toast.emit("Ledger backup copied. Paste it somewhere safe.", UITheme.CYAN)
 
 
 func _confirm_restore() -> void:
 	var d := ConfirmationDialog.new()
-	UITheme.frame_dialog(d, "Restore backup", "Replace your whole journal with the backup on the clipboard?")
+	UITheme.frame_dialog(d, "Restore backup", "Replace your whole Ledger, past pages included, with the backup on the clipboard?")
 	d.confirmed.connect(func():
 		if not Game.restore_journal(DisplayServer.clipboard_get()):
-			Game.toast.emit("Clipboard doesn't hold a journal backup.", UITheme.CRIMSON.lightened(0.3))
+			Game.toast.emit("Clipboard doesn't hold a Ledger backup.", UITheme.CRIMSON.lightened(0.3))
 		d.queue_free())
 	d.canceled.connect(d.queue_free)
 	add_child(d)

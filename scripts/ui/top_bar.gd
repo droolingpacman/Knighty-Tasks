@@ -2,7 +2,7 @@ class_name TopBar
 extends PanelContainer
 ## The strip above the battle, laid out as in most idle games: the hero's portrait with their
 ## level and rank crest at the left, Gold and Stars with a thin EXP bar under them, and a menu button
-## at the right that holds the Journal and Settings. The other resources show on the pages that spend
+## at the right that holds Past pages and Settings. The other resources show on the pages that spend
 ## them (CurrencyChip), and Combat Power on the Hero tab.
 
 signal portrait_pressed
@@ -13,7 +13,7 @@ const COUNTERS := ["gold", "stars"]
 const CREST := Vector2(64, 76) ## The crest is 32x32 art at 2x, in a taller touch area.
 const EXP_BAR := 10.0 ## Height of the EXP bar.
 ## The menu's entries: [id, icon, text].
-const MENU := [[0, "journal", "Journal"], [1, "settings", "Settings"]]
+const MENU := [[0, "journal", "Past pages"], [1, "settings", "Settings"]]
 
 var portrait: HeroPortrait
 var menu: PopupMenu

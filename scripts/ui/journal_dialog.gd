@@ -1,6 +1,6 @@
 class_name JournalDialog
 extends AcceptDialog
-## The journal (in the top bar's menu): the month calendar, each day's log and backups.
+## "Past pages" in the top bar's menu, the journal: the month calendar, each day's log and backups.
 
 
 static func open(parent: Node) -> JournalDialog:
@@ -15,7 +15,7 @@ func _setup() -> void:
 	ok_button_text = "Done"
 	confirmed.connect(queue_free)
 	canceled.connect(queue_free)
-	var frame := UITheme.frame_dialog(self, "Journal")
+	var frame := UITheme.frame_dialog(self, "Past pages")
 	var panel := JournalPanel.new()
 	panel.custom_minimum_size = Vector2(640, 990)
 	frame.add_child(panel)

@@ -9,7 +9,7 @@ Writes to assets/sprites/icons/nav/:
     gear.png      a sword over a shield        (Gear tab)
     skills.png    a cyan lightning rune        (Skills tab)
     shop.png      a stall with a striped awning (Shop tab)
-    journal.png   a leather book with a clasp  (top bar menu: Journal)
+    journal.png   a leather book with a clasp  (top bar menu: Past pages)
     settings.png  an iron cog                  (top bar menu: Settings)
     menu.png      three steel bars             (top bar: the menu button)
     stat_*.png    Hero growth rows: atk (sword), hp (heart), regen (green cross),

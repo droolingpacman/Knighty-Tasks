@@ -28,7 +28,7 @@ extends SceneTree
 ##   vesper=TOPIC  she says a line of that topic (VesperLines) that needs no words filled in, at frame 12
 ##   stuck=N       the boss of the current stage has won N times
 ##   settings      open the Settings dialog (settings_end: scrolled to the bottom)
-##   journal       open the Journal dialog
+##   journal       open Past pages (the journal)
 ##   menu          open the top bar's menu
 ##   nav=NAME@N    tap the bottom button NAME (Ledger, Hero, ...) at frame N: a menu sliding open or closed
 ##   expanded      the menu takes the battle's space

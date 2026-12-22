@@ -61,7 +61,7 @@ func _setup(prefill_name: String) -> void:
 	box.add_child(_reward)
 
 	_pin.text = "Pin to the Ledger every day"
-	_hide.text = "Never suggest (still in Journal)"
+	_hide.text = "Never suggest (kept in Past pages)"
 	box.add_child(_pin)
 	box.add_child(_hide)
 

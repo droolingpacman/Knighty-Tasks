@@ -78,7 +78,7 @@ func confirm_reset() -> ConfirmationDialog:
 	d.ok_button_text = "Reset"
 	d.cancel_button_text = "Keep my save"
 	var box := UITheme.frame_dialog(d, "Reset everything?",
-		"This deletes your game progress, tasks, journal history and settings, as if the game were just installed. It can't be undone.")
+		"This deletes your game progress, tasks, past pages and settings, as if the game were just installed. It can't be undone.")
 	var keep := UITheme.label("Kept: the update channel and developer mode.", 22, UITheme.GOOD)
 	keep.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	keep.custom_minimum_size = Vector2(520, 0)
