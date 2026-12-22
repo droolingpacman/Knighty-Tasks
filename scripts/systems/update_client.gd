@@ -117,8 +117,16 @@ static func stage(dir: String, info: Dictionary) -> bool:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(next_info))
 	if DirAccess.rename_absolute(ProjectSettings.globalize_path(next + ".part"), ProjectSettings.globalize_path(next)) != OK:
 		return false
-	Boot.write_json(next_info, info)
-	return Boot.read_json(next_info) == JSON.parse_string(JSON.stringify(info))
+	# Through a temp file: Boot would throw every pack away over an info file cut short.
+	var tmp := next_info + ".tmp"
+	Boot.write_json(tmp, info)
+	var ok: bool = not info.is_empty() and Boot.read_json(tmp) == JSON.parse_string(JSON.stringify(info)) \
+		and DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp), ProjectSettings.globalize_path(next_info)) == OK
+	if not ok:
+		for path in [tmp, next]:
+			if FileAccess.file_exists(path):
+				DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	return ok
 
 
 ## Hands the APK to Android's installer (through the KnightlyNotify plugin).

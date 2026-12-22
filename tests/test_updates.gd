@@ -240,6 +240,21 @@ func test_a_swap_cut_short_is_finished_by_the_next_start() -> void:
 		_clear(dir)
 
 
+## next.json is what makes a download count, so it appears whole or not at all.
+func test_a_download_that_cant_be_recorded_leaves_the_packs_alone() -> void:
+	var dir := "user://test_boot_full"
+	var boot := _test_boot()
+	_fake_pack(boot, dir, 60)
+	DirAccess.copy_absolute(ProjectSettings.globalize_path(dir + "/game.pck"), ProjectSettings.globalize_path(dir + "/next.pck.part"))
+	assert_false(UpdateClient.stage(dir, {}), "(nothing to say which build it is)")
+	assert_false(FileAccess.file_exists(dir + "/next.json"))
+	assert_false(FileAccess.file_exists(dir + "/next.pck"))
+	assert_eq(boot._mount(dir), "mounted")
+	assert_eq(_read(dir, "info.json"), 60)
+	boot.free()
+	_clear(dir)
+
+
 func test_a_download_that_never_finished_is_ignored() -> void:
 	var dir := "user://test_boot_partial"
 	var boot := _test_boot()

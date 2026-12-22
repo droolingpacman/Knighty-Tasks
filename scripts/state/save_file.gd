@@ -10,7 +10,11 @@ const UNREADABLE := ".unreadable" ## A copy of the last damaged file, to recover
 
 
 ## Replaces `path` with `data`. On any failure the file that was there stays, and this returns false.
+## An empty `data` is refused: it's what to_dict gives back when it fails, never a real save.
 static func write(path: String, data: Dictionary) -> bool:
+	if data.is_empty():
+		push_warning("Nothing to save in %s: kept the file as it was." % path)
+		return false
 	var tmp := path + TEMP
 	var f := FileAccess.open(tmp, FileAccess.WRITE)
 	if f == null:
@@ -57,10 +61,12 @@ static func keep_copy(path: String) -> void:
 	DirAccess.copy_absolute(ProjectSettings.globalize_path(path), ProjectSettings.globalize_path(path + UNREADABLE))
 
 
-## The file's JSON value, or null. (JSON.parse_string would log an engine error for a damaged file.)
+## The file's JSON value, or null if it's damaged or empty. (JSON.parse_string would log an engine error for a damaged file.)
 static func _parse(path: String) -> Variant:
 	var json := JSON.new()
-	return json.data if json.parse(FileAccess.get_file_as_string(path)) == OK else null
+	if json.parse(FileAccess.get_file_as_string(path)) != OK:
+		return null
+	return null if json.data is Dictionary and json.data.is_empty() else json.data
 
 
 ## A copy of `saved` without the values a default of another type stands for in `known` (null, text where

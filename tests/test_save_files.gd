@@ -32,12 +32,24 @@ func test_a_save_cut_short_loads_the_backup() -> void:
 	_clear()
 	SaveFile.write(PATH, {"gold": 5})
 	SaveFile.back_up(PATH)
-	for broken in ["", '{"gold": 5, "items": {"weap', "[1, 2]"]:
+	for broken in ["", "{}", '{"gold": 5, "items": {"weap', "[1, 2]"]:
 		_put(PATH, broken)
 		var got := SaveFile.read(PATH)
 		assert_eq(got["status"], "backup", broken)
 		assert_eq(int(got["data"]["gold"]), 5)
 		assert_eq(FileAccess.get_file_as_string(PATH + SaveFile.UNREADABLE), broken, "(the broken file is kept)")
+	_clear()
+
+
+## A script error inside to_dict hands back an empty dictionary: it must not replace a save, or its backup.
+func test_an_empty_save_is_never_written_or_trusted() -> void:
+	_clear()
+	SaveFile.write(PATH, {"gold": 5})
+	SaveFile.back_up(PATH)
+	assert_false(SaveFile.write(PATH, {}))
+	assert_eq(SaveFile.read(PATH)["status"], "ok", "(the save that was there stays)")
+	_put(PATH, "{}")
+	assert_eq(SaveFile.read(PATH)["status"], "backup")
 	_clear()
 
 
