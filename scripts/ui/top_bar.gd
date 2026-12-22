@@ -69,7 +69,7 @@ func _ready() -> void:
 	menu = PopupMenu.new()
 	menu.name = "MenuPopup"
 	menu.add_theme_font_size_override("font_size", 26)
-	menu.add_theme_constant_override("v_separation", 18)
+	menu.add_theme_constant_override("v_separation", 12)
 	menu.add_theme_constant_override("h_separation", 14)
 	for entry in MENU:
 		menu.add_icon_item(UITheme.nav_icon(entry[1]), entry[2], entry[0])

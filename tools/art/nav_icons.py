@@ -9,8 +9,9 @@ Writes to assets/sprites/icons/nav/:
     gear.png      a sword over a shield        (Gear tab)
     skills.png    a lightning bolt in a violet rune circle (Skills tab)
     shop.png      a stall with a striped awning (Shop tab)
-    journal.png   a leather book with a clasp  (top bar menu: Past pages)
+    journal.png   a closed book, a gem on its clasp  (top bar menu: Past pages)
     settings.png  an iron cog                  (top bar menu: Settings)
+    auto.png      a small plain cog            (the AUTO button, where it turns)
     menu.png      three steel bars             (top bar: the menu button)
     stat_*.png    growth rows: atk (sword), hp (heart), regen (green cross),
                   crit_rate (bullseye), crit_dmg (starburst), atk_speed (winged dagger),
@@ -27,7 +28,7 @@ Writes to assets/sprites/icons/nav/:
                   crossed swords (Combat Power, bosses) and a gold fleur-de-lis (trials)
 
 Drawn 16x16 so that shown at 3x they share the menus' pixel size (tools/art/ui.py SCALE), except PixelLab's, shown
-at 2x: the bottom tabs, 32x32 (images.json "nav"), and the stats, 24x24 ("stats").
+at 2x: the bottom tabs, Past pages and Settings, 32x32 (images.json "nav"), and the stats, 24x24 ("stats").
 """
 
 import math
@@ -80,22 +81,7 @@ def chest_ready():
     return cv.image()
 
 
-def journal():
-    cv = Canvas(SIZE, SIZE, PALETTE)
-    cv.rect(3, 2, 13, 14, "b")               # cover
-    cv.rect(3, 2, 4, 14, "B")                # spine
-    cv.rect(12, 3, 13, 13, "P")              # page edges
-    cv.rect(13, 3, 13, 13, "p")
-    cv.rect(6, 5, 10, 7, "B")                # title plate
-    cv.rect(7, 6, 9, 6, "y")
-    cv.rect(11, 8, 14, 10, "y")              # clasp
-    cv.set(14, 9, "Y")
-    cv.rect(3, 14, 13, 14, "B")
-    cv.outline()
-    return cv.image()
-
-
-def settings():
+def auto():
     cv = Canvas(SIZE, SIZE, PALETTE)
     cx = cy = 7.5
     for n in range(8):                       # teeth
@@ -227,9 +213,9 @@ def tab(name):
     return out
 
 
-def drawn(name):
-    """PixelLab's drawing of a stat, 24x24: shown at 2x it takes the same room as these at 3x."""
-    return centered(Image.open(RAW / "stats" / f"{name}.png").convert("RGBA"))
+def drawn(name, folder="stats"):
+    """PixelLab's drawing, shown at 2x: a stat (24x24, the same room as these at 3x) or one of the menu's (32x32)."""
+    return centered(Image.open(RAW / folder / f"{name}.png").convert("RGBA"))
 
 
 def trained(name):
@@ -250,7 +236,7 @@ STATS = ("stat_atk", "stat_hp", "stat_regen", "stat_crit_rate", "stat_crit_dmg",
          "stat_fortitude", "stat_fortune")
 TABS = ("ledger", "self", "gear", "skills", "shop")
 ICONS = {**{name: partial(tab, name) for name in TABS}, "chest_ready": chest_ready,
-         "journal": journal, "settings": settings, "menu": menu, "alert": alert, "expand": expand,
+         **{name: partial(drawn, name, "nav") for name in ("journal", "settings")}, "auto": auto, "menu": menu, "alert": alert, "expand": expand,
          "collapse": collapse, "edit": edit, "remove": remove, "check": check, "power": power, "trial": trial,
          **{name: partial(drawn, name) for name in STATS},
          "stat_power": partial(trained, "stat_atk"), "stat_vitality": partial(trained, "stat_hp")}

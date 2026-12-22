@@ -586,6 +586,14 @@
 				"description": "one bright cyan lightning bolt, solid, with a white shine",
 				"seed": 945
 			},
+			"journal": {
+				"description": "one thick closed old leather-bound journal, dark brown cover with gold corners and a metal clasp, a red ribbon bookmark",
+				"seed": 964
+			},
+			"settings": {
+				"description": "one heavy iron cogwheel with thick teeth and a round hole in the middle, worn steel with gold rivets",
+				"seed": 962
+			},
 			"shop": {
 				"description": "a small wooden market stall with a red and cream striped awning and an empty counter, seen straight on",
 				"seed": 943

@@ -142,7 +142,7 @@ static func _icon(piece_name: String) -> Texture2D:
 
 ## A 16x16 menu icon (tools/art/nav_icons.py) scaled up to the menus' pixel size, or to `scale`
 ## screen pixels per icon pixel for a smaller crisp copy (2: 32 px, for slim buttons). PixelLab's icons are
-## always at 2 screen pixels per pixel: the 24x24 stats take the same room as the rest, the 32x32 bottom tabs more.
+## always at 2 screen pixels per pixel: the 24x24 stats take the same room as the rest, the 32x32 bottom tabs and top bar menu more.
 static func nav_icon(icon_name: String, scale := PX) -> Texture2D:
 	var key := "%s@%d" % [icon_name, scale]
 	if not _nav_icons.has(key):

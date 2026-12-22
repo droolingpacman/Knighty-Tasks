@@ -21,7 +21,7 @@ func _init() -> void:
 	size = SIZE
 	custom_minimum_size = SIZE
 	theme_type_variation = "OverlayButton"
-	_gear.texture = UITheme.nav_icon("settings", 2)
+	_gear.texture = UITheme.nav_icon("auto", 2)
 	_gear.size = Vector2(GEAR, GEAR)
 	_gear.pivot_offset = _gear.size / 2.0
 	_gear.position = Vector2((SIZE.x - GEAR) / 2.0, 10)
