@@ -48,3 +48,13 @@ func test_palette_texture_keeps_fixed_colors() -> void:
 			assert_true(img.get_pixel(i + 1, 0).is_equal_approx(Color(slots[i][0])), "slot %d" % (i + 1))
 			checked = true
 	assert_true(checked, "the palette has fixed colors")
+
+
+func test_every_weapon_grade_has_a_sheet_that_fits_the_hero() -> void:
+	var seen := {}
+	for grade in Balance.GRADES.size():
+		var sheet := HeroSprite.weapon_sheet(grade)
+		assert_eq(sheet.get_size(), HeroSprite.SHEET.get_size(), "grade %d" % grade)
+		seen[sheet.resource_path] = true
+	assert_eq(seen.size(), Balance.GRADES.size())
+	assert_eq(HeroSprite.weapon_sheet(-1), HeroSprite.weapon_sheet(0))

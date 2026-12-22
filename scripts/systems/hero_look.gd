@@ -4,7 +4,7 @@ extends RefCounted
 ##
 ## The hero's sheet is "indexed": each pixel stores a palette slot number instead of a color
 ## (see tools/art/characters.py and assets/sprites/hero/hero_palette.json). Each slot belongs to a
-## material (hair, skin, eyes, coat, scarf, armor, blade) or keeps its color. A shader looks up the
+## material (hair, skin, eyes, coat, scarf, armor, blade: the slash arc) or keeps its color. A shader looks up the
 ## real color, so recoloring is just building a new palette.
 
 const HERO_PALETTE_JSON := "res://assets/sprites/hero/hero_palette.json"
@@ -53,7 +53,7 @@ const SCARVES := [
 	["None", "", ""],
 ]
 
-## Weapon look per gear grade: [blade core, blade glow, glint]. Grade -1 = no weapon equipped.
+## Weapon glow per gear grade, which colors the slash arc: [blade core, blade glow, glint]. Grade -1 = no weapon equipped.
 const BLADE_BY_GRADE := [
 	["#8a7a6a", "#6a5a4a", "#b0a090"], # Rusted
 	["#a3adba", "#c8d0da", "#ffffff"], # Iron: polished

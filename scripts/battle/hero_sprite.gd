@@ -1,6 +1,7 @@
 class_name HeroSprite
 extends Node2D
-## The hero, drawn from one indexed-color sheet that a palette shader recolors.
+## The hero, drawn from one indexed-color sheet that a palette shader recolors, with the equipped
+## weapon's own sheet over it (same frames, in full color, tools/art/weapons.py).
 ## Call apply_look() when appearance or gear changes, play() to switch animation.
 ##
 ## The sheet comes from tools/art/characters.py: 9 columns x 3 rows of 64x64 frames.
@@ -15,6 +16,8 @@ const ANIMS := {
 const ATTACK_HIT_FRAME := 2 ## The frame with the full slash arc, where the blow lands.
 const SHEET := preload("res://assets/sprites/hero/hero.png")
 const SHADER := preload("res://scripts/battle/palette_swap.gdshader")
+const WEAPON_SHEET := "res://assets/sprites/hero/held/weapon_%d.png"
+const WEAPON_SHADER := preload("res://scripts/battle/flash.gdshader")
 
 var anim := "idle"
 var speed_scale := 1.0 ## Multiplies the animation fps.
@@ -23,21 +26,33 @@ var _time := 0.0
 var _frame := 0
 var _sprite := Sprite2D.new()
 var _material := ShaderMaterial.new()
+var _weapon := Sprite2D.new()
+var _weapon_material := ShaderMaterial.new()
 
 
 func _init() -> void:
 	_material.shader = SHADER
 	_sprite.texture = SHEET
-	_sprite.centered = false
-	_sprite.hframes = COLS
-	_sprite.vframes = 3
 	_sprite.material = _material
-	add_child(_sprite)
+	_weapon_material.shader = WEAPON_SHADER
+	_weapon.texture = weapon_sheet(0)
+	_weapon.material = _weapon_material
+	for s: Sprite2D in [_sprite, _weapon]:
+		s.centered = false
+		s.hframes = COLS
+		s.vframes = 3
+		add_child(s)
 
 
-## Recolors the hero for a look and the equipped gear grades (-1 = none).
+## The sheet of the weapon he holds at a gear grade. With none equipped (-1) he keeps the Rusted one.
+static func weapon_sheet(grade: int) -> Texture2D:
+	return load(WEAPON_SHEET % clampi(grade, 0, Balance.GRADES.size() - 1))
+
+
+## Recolors the hero for a look and the equipped gear grades (-1 = none), and hands him the weapon.
 func apply_look(look: Dictionary, weapon_grade: int, armor_grade: int) -> void:
 	_material.set_shader_parameter("palette", HeroLook.palette_texture(look, weapon_grade, armor_grade))
+	_weapon.texture = weapon_sheet(weapon_grade)
 	_apply_frame()
 
 
@@ -70,6 +85,7 @@ func progress() -> float:
 
 func flash(color: Color, amount: float) -> void:
 	_material.set_shader_parameter("flash_color", Color(color, amount))
+	_weapon_material.set_shader_parameter("flash_color", Color(color, amount))
 
 
 func _process(delta: float) -> void:
@@ -91,3 +107,4 @@ func _process(delta: float) -> void:
 
 func _apply_frame() -> void:
 	_sprite.frame = ANIMS[anim]["row"] * COLS + _frame
+	_weapon.frame = _sprite.frame
