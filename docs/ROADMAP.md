@@ -7,14 +7,13 @@ thoughts go under **Ideas**, problems under **Bugs**. The design behind each sys
 
 ### Screen sizes: finish the Fold8 Ultra and check other phones
 In: `ScreenFit` keeps art and text the same size on any screen (the Fold8 Ultra's cover lays out in
-720 × 1680, the opened inner screen in about 1500 × 1670), the battle takes the top half on any screen
-(the home pane work), and the menus add columns on a wide screen (`ReflowGrid`). The user chose "battle on top,
+720 × 1680, the opened inner screen in about 1500 × 1670), the battle takes the top on any screen, and the menus add columns on a wide screen (`ReflowGrid`). The user chose "battle on top,
 wider menus" for the opened Fold.
 - **Confirm on the phone:** Settings › Cheats shows the screen size and density folded and opened. If the
   density isn't about 420, fix `ScreenFit.DEVICES`; check that unfolding mid-game re-lays out without a
   restart (it does in `unfold=`).
 - **Left to tidy when opened:** the knight stands about two thirds across a wide battle (enemies must
-  still enter at the edge; maybe let them fade in nearer instead), the stage bar runs the full width, the
+  still enter at the edge; maybe let them fade in nearer instead), the
   Look tab's pickers and the Summon results box stretch, and banners shown before a resize keep their
   old place. Check the cover's camera hole against the top bar, and the crease against the battle.
 - **Other phones:** add a few common sizes to `ScreenFit.DEVICES` (a 20:9 phone, a small one, a tablet)
@@ -80,30 +79,20 @@ to the level).
 - Draw the crests in `tools/art` (or PixelLab), growing grander up the ranks: plain iron for Recruit, then
   colors and trim that follow the gear grades, up to an ornate one for Legend.
 - Show the current crest in the top bar beside the portrait (tap for Hero › Promotion), and on the
-  Promotion page next to each rank. It needs room in the top bar, so it pairs with **Leaner screen**
-  (moving counters off the bar).
+  Promotion page next to each rank. The top bar has room on every page but Today.
 - **Done when** every rank has a crest, it shows in the top bar and on the Promotion page (checked in
   screenshots), and ART_DIRECTION lists the crests.
 
-### Leaner screen: pages that fit half a screen and fewer top-bar counters
-Give the battle more of the screen and trim what sits around it.
-- **Counters where they're spent.** The top bar shows six counters. Keep Gold and Stars (or whichever few
-  are used everywhere) and show the others on the pages that spend them, as the genre does: Scrolls on the
-  skill banner, Ingots on Gear (enhancing), Hearts and Crystals beside Power and Vitality training. The
-  Today rows already show what each task pays.
-- **Pages in half a screen.** The menus now get half the screen (the home pane work). Go through each
-  page for what got cramped: the sub-tab row, the Today header and row heights, the Skills slot cards, and
-  the Gear grid (one grade row and a bit shows on a phone), without going under 48dp touch targets or
-  `UITheme.MIN_FONT`.
-- **A smaller expand button.** The corner brackets (`expand`/`collapse` in `tools/art/nav_icons.py`, 68 px in
-  the battle's corner) take a lot of the battle. Try a smaller or subtler button (a thin tab on the
-  battle's bottom edge, or a small chevron) that still has a 48dp touch area.
-- **An icon on the daily chest button.** Today's "Chest 0/5" / "Open chest!" button gets a chest icon
-  (closed while filling, glowing when ready), drawn in `tools/art`.
-- Fewer counters also fixes their crowding: today all six drop to 22 px and nearly touch once each reaches
-  five characters ("38.8K").
-- **Done when** each change is checked in screenshots on the main pages, the counters moved off the top bar
-  show where they're spent, and the docs describe the new layout.
+### Leaner screen: what's left
+The pages, top bar and battle overlays got their roomier look (Recently done). Still open:
+- **An icon on the daily chest button.** "Open chest" gets a chest icon, glowing when ready, drawn in
+  `tools/art`.
+- **Pop-ups in the new look.** The detail pop-ups, Journal, Settings and task editor still use the older,
+  boxier spacing.
+- **Fewer red dots.** With a rich save nearly every tab has one, so none stands out; maybe only the bottom
+  tabs, or only for things that can't wait.
+- **The Techniques page** still wraps its effect text in three narrow columns; try rows as on Growth.
+- **Done when** each change is checked in screenshots and the docs describe it.
 
 ### Tasks rework
 Item 12 (smart Today list) covers sorting and export; this is about the list itself.
@@ -330,16 +319,20 @@ A short end-of-day reflection, once per day, from 5 PM until midnight. The 8 PM 
 - Tapping Challenge while a run's chest is out waits for the knight to open it and the fade (about 3 s);
   if that feels slow, the chest could be skipped (or opened at once) when a fight is asked for.
 
-- The boss button in the stage bar is 42 px tall (about 24 dp), well under the 48 dp touch target; check
+- The boss button in the stage plate is 42 px tall (about 24 dp), well under the 48 dp touch target; check
   on the phone whether it's easy enough to hit.
 - Traveling on the region map jumps to the new stage at once; it could use the runs' fade.
 
 ## Bugs
 
 ## Recently done
-- Home pane and half-screen menus, after Slayer Legend's layout: the battle takes the top half, the tab
-  bar is slimmer (84 px, 32 px icons), and with no tab open the bottom half shows the six skill slots as
-  large tiles to tap, an AUTO switch (off: skills cast only on a tap), and the day's chest progress with
+- A roomier interface: pages are flat strips and faint rows instead of framed boxes, with wider margins,
+  small page tabs, centered footer buttons and an expand button in the page's header. The home pane is a
+  little under half the screen and an open tab slides to a little over it. AUTO moved to the battle's
+  corner, the Skills page shows the live slots, the top bar only counts what the open page spends, and the
+  stage and errand sit on small see-through plates.
+- Home pane and slimmer tab bar, after Slayer Legend's layout: with no tab open the bottom shows the six
+  skill slots to tap, an AUTO switch (off: skills cast only on a tap), and the day's chest progress with
   as many of the next tasks as fit. Tapping the open tab again closes it; the game opens on the home pane.
 - Skills overhaul (stable build 134): skills reach any enemy on screen and cast when they pay off, each
   cast skill has a second effect, each grade has a third skill (passives, a support and an innate one),

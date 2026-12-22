@@ -25,7 +25,7 @@ characters, art, sound and world.
 | Feature | Description |
 |---|---|
 | **Today list** | Each day opens to a checklist of suggested tasks. One tap anywhere on a row checks it off; only the check box unchecks it. |
-| **Task library** | Every task you've entered (Today › Show all tasks), with its category and tier; edit, pin, hide or archive it from its row. |
+| **Task library** | Every task you've entered (Today › All tasks), with its category and tier; edit, pin, hide or archive it from its row. |
 | **Journal / calendar** | In the top bar's menu. Month view, where each day shows a colored dot by how much you did. Tap a day to see its log. You can also add tasks you forgot to a past day. |
 | **Smart suggestions** | The app learns what you usually do and puts those tasks on the Today list (see §4). |
 | **Streaks** | "Fed the dogs 30 days in a row" earns bonus rewards and a little flame icon. |
@@ -87,7 +87,7 @@ No AI or cloud needed; simple statistics work well and run entirely on the phone
 3. Also compute **overall daily frequency** (e.g. "Feed dogs": 100% of days).
 4. Score = weighted mix of the two, with more weight on recent weeks.
 5. Tasks above a threshold go on the Today list, most likely first, along with pinned tasks and those added in
-   the last week; **Show all tasks** lists the rest.
+   the last week; **All tasks** lists the rest.
 6. You can **pin** tasks (always show) or **hide** them (never suggest).
 
 Time-of-day sorting is planned (roadmap item 12).
@@ -99,14 +99,16 @@ Time-of-day sorting is planned (roadmap item 12).
 - **Godot 4.8**: a free, open-source game engine. Great 2D tools (animation, particles, tilemaps), and it
   exports to Android.
 - **GDScript**: Godot's Python-like scripting language. All game and app logic is written in it.
-- **Portrait layout**: as in the genre (Slayer Legend, for one), the battle fills the top half of the
-  screen and the menus with a slim tab bar the bottom half (Today / Hero / Gear / Skills / Summon). With
-  no tab open the bottom half is the **home pane**: the six skill slots as large tiles to tap and cast, an
-  AUTO switch (off: skills cast only when tapped), and the day's chest progress with the next few tasks.
-  Tapping the open tab's button again closes it back to the home pane, where the game starts. The top bar, as in most idle games, has the hero's portrait with
-  their level at the left (tap it for Hero › Level), Gold and the five task currencies with a thin EXP bar
-  under them, and a menu button at the right holding the Journal and Settings. Combat Power heads the Hero
-  tab's stats.
+- **Portrait layout**: as in the genre (Slayer Legend, for one), the battle fills the top of the
+  screen and the menus with a slim tab bar the bottom (Today / Hero / Gear / Skills / Summon). With
+  no tab open the bottom is the **home pane**, a little under half the screen: the six skill slots to tap
+  and cast, and the day's chest progress with the next few tasks. The AUTO switch (off: skills cast only
+  when tapped) sits just above it in the battle's corner. Opening a tab slides the menu up a little past
+  half; tapping its button again closes it back to the home pane, where the game starts. The top bar, as in
+  most idle games, has the hero's portrait with their level at the left (tap it for Hero › Level), a thin
+  EXP bar, and a menu button at the right holding the Journal and Settings. Its counters are the ones the
+  open page spends (`PAGE_COUNTERS` in `main.gd`); Today, whose tasks pay every kind, shows all six. Combat
+  Power heads Hero › Growth.
 - **Storage**: JSON save files in the app's private storage (`user://`). A few thousand log entries a year is
   tiny, so no database is needed, and it's easy to back up and export.
 - **Tests**: a small headless test runner (`tests/`) that checks the logic (dates, rewards, suggestions).

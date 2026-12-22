@@ -83,7 +83,7 @@ detail. So the art script sinks each prop into the road instead (see `chest.py`)
 | `chest.py` | The treasure chest's sheet, from PixelLab's closed and open chest: sinks the closed chest into the road so its front corner rests on the knight's line and its nearer base on the cobbles, with a shadow under it, lines the open chest up with it by the base's lowest corner so the body doesn't move as the lid opens, and adds the light pouring out of it as it opens |
 | `fx.py` | In white, tinted in game: the burst ring of a level up and the aura that loops under the knight while a buff lasts (in the buff's grade color); a white star spark for blows that don't kill; and, in full color, the death burst (a flash, spark streaks, red bits that arc and fall) |
 | `skill_fx.py` | One effect sheet per skill (48×48 frames, 64×64 for Battle Cry, Ember Wave, Void Rend and Abyssal Pact), in full color on the skill's grade color: a bloody sweep, a thrust, a ground smash with dust, green gusts, a spinning blade ring, Vigil's rising motes, sound waves, an armor-tearing X, a parry spark and counter, a crescent-moon cut, fury streaks, a moon pouring into a pool, a rolling wall of fire, a blood sigil, a cinder brand, a black rift, a pact sigil with tendrils, and a beating dark heart; and the 8×8 status markers over enemies (blood drop, flame, star, cracked shield) |
-| `ui.py` | The menu kit (below): iron and crimson buttons, riveted frames, banner tabs, bars, lever toggles, the shield slider grip |
+| `ui.py` | The menu kit (below): iron and crimson buttons, riveted frames, tabs, bars, lever toggles, the shield slider grip |
 
 ### Biomes
 The knight crosses a new land every few chapters (`scripts/systems/biomes.gd`). In the year sim the lands
@@ -118,30 +118,42 @@ sky near the horizon are kept lighter and warmer (dusk red) than the characters.
 ![Battle scene](screenshots/battle.png)
 
 ## Menus (UI kit)
-Menus look forged, not flat: everything is drawn at 1 art pixel = 3 screen pixels and cut as nine-patches,
+Menus are calm and dark so the battle and the one main button stand out: ordinary controls are plain iron,
+and rivets, gold and crimson are kept for the main action and dialogs. Everything is drawn at 1 art pixel = 3 screen pixels and cut as nine-patches,
 so pieces stretch to any size without blurring.
 
 ![UI kit](screenshots/ui-kit.png)
 
 | Piece | Look | Used for |
 |---|---|---|
-| `button` | Dark iron plate, steel rivets in the corners, a light top edge | Every ordinary button |
-| `accent` | Crimson plate with gold rivets and trim | The one main action on a screen: Open chest, + New task, Challenge (the boss), Begin Trial, Equip Best, the x30 summon, dialog OK. `UITheme.slim_accent` is the compact form (slim padding, 22 px text, 32 px icon) for Begin Trial; Challenge, in the stage bar, is slimmer still with a 16 px icon |
-| `panel` | Slate frame with an iron border and gold-riveted corner brackets | Dialogs and framed cards |
+| `button` | Plain dark iron plate with one soft light edge | Every ordinary button |
+| `accent` | Crimson plate with gold rivets and trim | The one main action on a screen: Open chest, + New task, Challenge (the boss), Begin Trial, Equip Best, the x30 summon, dialog OK. `UITheme.slim_accent` is the compact form (slim padding, 22 px text, 32 px icon) for Begin Trial; Challenge, in the stage plate, is slimmer still with a 16 px icon |
+| `panel` | Slate frame with an iron border and gold-riveted corner brackets | Dialogs |
 | `inset` | A sunken slot | Text boxes and toggle rows |
-| `tab`, `tab_selected` | Iron banner tabs; the picked one turns crimson with a gold edge | The bottom tab bar: five full-width tabs, 84 px tall (48dp), a 32 px menu icon over a 22 px label |
+| `tab`, `tab_selected` | Flat dark tabs; the picked one turns crimson with a gold edge | The bottom tab bar: five full-width tabs, 84 px tall (48dp), a 48 px menu icon that rises a little over the bar, and a 22 px label |
 | `bar_bg`, `bar_fill` | A dark groove and a light fill tinted in code | Progress bars (gold daily goal and errands, cyan summon levels, green skill copies, violet EXP) |
 | `toggle_*`, `check_*`, `grabber` | A lever switch, a riveted check box, a gold heater shield | Settings |
 
 `UITheme.box(bg, border, ...)` draws the same kind of frame (ink outline, bevelled border, notched corners) in
 any colors at run time, for tiles colored by grade. Results are cached.
 
+**Pages leave room.** Structure is drawn with space and faint tone rather than frames:
+- A page starts with a flat strip (`PageHeader`) holding its small page tabs, or its title, and at the right
+  the expand button. The tabs' plates are drawn small, but each takes taps over the strip's full height.
+- List rows are a faint lift off the page with no border (`UITheme.row`), tinted only to mean something
+  (violet for the hero level, gold for the next rank or an errand). Never put a frame inside a frame.
+- Side margins are 20 px (`UITheme.PAGE_SIDE`), rows sit 8–14 px apart, tiles in a grid 18 px or more.
+- A page's main buttons sit centered at the bottom at their own width, not stretched wall to wall.
+- Icons that act on a row (edit, arrows) stand without a plate (`UITheme.flat_icon_button`).
+- Help text shows only when it has something to say, such as which slot to tap.
+- Anything over the battle (stage, errand, AUTO) sits on a borderless see-through plate (`UITheme.overlay`).
+
 **Collection tiles** (`CollectionTile`, used by the Gear and Skills grids) all read the same way: a frame in
 the grade color, the level in the top-right corner, a cyan **E** when equipped, a bar under the tile with the
 copies toward the next level or merge (gold once only fusing is left), and the name below for skills. Tapping a
 tile opens its details in a pop-up (`DetailDialog`): the framed icon and name, what it does, a copies bar,
 and its actions (Equip, Level up or Enhance, Merge, Awaken, Fuse). The game behind it dims, and tapping
-outside the pop-up closes it. The Gear grid has no names at all: one row of four large tiles per grade with
+outside the pop-up closes it. The Gear grid has no names at all: one row of four tiles per grade with
 a line between grades, locked items as dark silhouettes.
 
 **Red dots** mark where something can be done: a ready chest, affordable training, unspent level points or an
@@ -162,22 +174,22 @@ typical phone. So:
   uses `DIM`, which still has 6:1 contrast on panels. Text over the battle or on tiles gets an ink outline.
 - Lists scroll by dragging anywhere on them, buttons and tiles included; a drag never taps what it started
   on (`TouchScroll`).
-- Anything tapped aims for 48dp (about 84 px) of touch area: buttons are at least 64 px tall, task rows 82 px,
-  and the bottom tabs 112 px.
+- Anything tapped aims for 48dp (about 84 px) of touch area: upgrade buttons are 64 px tall, a page's footer buttons
+  56–60 px with space around them, task rows 80 px (58 px on the home pane) and the bottom tabs 84 px.
 - Screens of any size get the same physical size of art and text (`ScreenFit`): the canvas is at least
   720 × 1280 and grows to about 280 canvas px per inch of glass when that adds at least 20% (`MIN_GAIN`),
   so a much bigger screen (a foldable opened up) gets more room instead of bigger pixels, while ordinary
   phones keep the plain stretch. Folding or unfolding re-fits at once. Settings › Cheats shows
   what the phone reports; screenshot option `device=` renders the screens in `ScreenFit.DEVICES`.
-- The menus with the tab bar take the bottom half of the screen and the battle the rest (`main.gd`
-  `MENU_SHARE`), on any screen: the road stays at the bottom of the battle and more sky shows above,
-  under the stage bar. On a wide screen the home pane's skill tiles stop at 112 px and center.
+- The menus with the tab bar take a set share of the screen's height and the battle the rest, on any
+  screen (`main.gd`: `HOME_SHARE` for the home pane, `MENU_SHARE` for an open tab): the road stays at the bottom of the battle and more sky shows above,
+  under the stage plate. On a wide screen the skill slots stop at 96 px and center.
   A wider battle shows more road behind the knight; enemies still walk in at the right edge.
 - On a wide screen the menus add columns rather than stretch (`ReflowGrid`): task rows, Growth rows and
   summon banners go two across, the Gear grades sit side by side and the skill collection widens. Pop-ups
   keep their phone width. The expand
-  button in the battle's corner lets the menu take the battle's space too, leaving a one-line strip that
-  brings the battle back.
+  button in a page's header lets the menu take the battle's space too, leaving a one-line strip with the
+  stage; the same button brings the battle back.
 
 ## Sound and music
 Like the art, every sound is **made by code** (`tools/audio/`, Python + numpy, ffmpeg for the music files),

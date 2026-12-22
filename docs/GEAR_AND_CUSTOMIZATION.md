@@ -119,12 +119,12 @@ Vitality training (Hearts) is +5% HP and Regen per level.
 
 - Chapters of **10 stages**. Each chapter is a named area of its land and each stage a zone in it, so stage
   6-3 is "Rotwood Hollow III".
-- The **stage bar** across the top of the battle shows the area and zone, the land and stage number, and
+- The **stage plate** at the top middle of the battle shows the stage number, the area and zone, and
   the boss button (crossed swords).
 - **Runs:** a stage is played in runs of **10 enemies**. After the last one the road brings a large
   treasure chest into view, its front turned toward the knight, and he opens it for 2 kills' worth of Gold and EXP (`Balance.CHEST_KILLS`). The
   screen then fades to black and the run starts again at full HP; skill cooldowns and buffs carry over.
-- Tap **Challenge** on the stage bar to fight the stage's boss at any time. The run under way ends in a
+- Tap **Challenge** on the stage plate to fight the stage's boss at any time. The run under way ends in a
   quick fade and the boss comes at once, with a **30-second timer** counting down on the same button.
   Until you tap, the knight keeps farming runs. With *Challenge bosses automatically* (Settings, off by
   default) the boss also comes by itself after a full run's chest, and after a loss it comes again after
@@ -132,7 +132,7 @@ Vitality training (Hearts) is +5% HP and Regen per level.
 - Win: a fade into the next stage, plus first-clear rewards the first time (below). Boss fights have no chest.
 - Lose (timer runs out or the knight falls): a fade back into the same stage's runs; challenge again
   whenever you like.
-- **Region map** (tap the stage bar): a banner for each land, cut from its background, with locked lands
+- **Region map** (tap the stage plate): a banner for each land, cut from its background, with locked lands
   dimmed until their first stage is reached. Tap a land for its stages and tap a stage to go there: any
   cleared stage and the next one. Moving starts the stage afresh; travel waits while a promotion Trial is on.
 - Enemy HP grows ~35% per stage early, settling to ~7% per stage late; damage grows more slowly; gold 9%.
