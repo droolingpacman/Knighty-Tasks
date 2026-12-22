@@ -181,7 +181,7 @@ func refresh() -> void:
 
 
 func _icon_of(slot: String, rank: int) -> Texture2D:
-	return load("res://assets/sprites/icons/gear/%s_%d.png" % [slot, Balance.grade_of(maxi(rank, 0))])
+	return GearDB.icon(slot, maxi(rank, 0))
 
 
 func _stat_label() -> String:

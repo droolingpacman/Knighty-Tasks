@@ -23,7 +23,7 @@ func show_item(state: PlayerState, item_slot: String, item_rank: int) -> void:
 	rank = item_rank
 	var it = state.items.get(GearDB.item_id(slot, rank))
 	var c := GearDB.grade_color(rank)
-	icon_rect.texture = load("res://assets/sprites/icons/gear/%s_%d.png" % [slot, Balance.grade_of(rank)])
+	icon_rect.texture = GearDB.icon(slot, rank)
 	bottom.text = GearDB.stars(rank)
 	if it == null:
 		icon_rect.modulate = Color(0, 0, 0, 0.75)

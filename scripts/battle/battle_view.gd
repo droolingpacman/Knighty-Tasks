@@ -210,7 +210,7 @@ func _ready() -> void:
 
 func _refresh_look() -> void:
 	var s := Game.state
-	hero.apply_look(s.appearance, _grade(s.equipped["weapon"]), _grade(s.equipped["armor"]))
+	hero.apply_look(s.appearance, s.equipped["weapon"], _grade(s.equipped["armor"]))
 
 
 static func _grade(rank: int) -> int:
@@ -374,7 +374,7 @@ func _sync_rival(e: Dictionary) -> void:
 		rival = HeroSprite.new()
 		rival.scale = Vector2(-PIXEL_SCALE, PIXEL_SCALE)
 		var g := clampi(Game.state.rank / 3, 0, 5)
-		rival.apply_look(rival_look(), g, g)
+		rival.apply_look(rival_look(), g * Balance.TIERS_PER_GRADE + maxi(Game.state.rank, 0) % 3, g)
 		rival.set_meta("lift", 0)
 		_world.add_child(rival)
 		_world.move_child(rival, hero.get_index())

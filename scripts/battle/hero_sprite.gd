@@ -49,23 +49,28 @@ func _add(sprite: Sprite2D, shader: Shader) -> void:
 	add_child(sprite)
 
 
-## The sheet of the weapon he holds at a gear grade. With none equipped (-1) he keeps the Rusted one.
-static func weapon_sheet(grade: int) -> Texture2D:
-	return load(WEAPON_SHEET % clampi(grade, 0, Balance.GRADES.size() - 1))
+## The sheet of the weapon he holds, by its rank. With none equipped (-1) he keeps the first one.
+static func weapon_sheet(rank: int) -> Texture2D:
+	return load(WEAPON_SHEET % clampi(rank, 0, Balance.RANKS - 1))
 
 
-## Dresses the hero for a look and the equipped gear grades (-1 = none), and hands him the weapon.
-func apply_look(look: Dictionary, weapon_grade: int, armor_grade: int) -> void:
+## Dresses the hero for a look, the equipped weapon's rank and the armor's grade (-1 = none), and hands him the weapon.
+func apply_look(look: Dictionary, weapon_rank: int, armor_grade: int) -> void:
 	var sheets := HeroLook.sheets(look, armor_grade)
-	var to := HeroLook.targets(look, weapon_grade, armor_grade)
+	var to := HeroLook.targets(look, Balance.grade_of(maxi(weapon_rank, 0)), armor_grade)
 	for layer: String in _layers:
 		var sprite: Sprite2D = _layers[layer]
 		sprite.visible = sheets[layer] != ""
 		if sprite.visible:
 			sprite.texture = load(HeroLook.LAYER % sheets[layer])
 			sprite.material.set_shader_parameter("palette", HeroLook.palette_texture(sheets[layer], to))
-	_weapon.texture = weapon_sheet(weapon_grade)
+	_weapon.texture = weapon_sheet(weapon_rank)
 	_apply_frame()
+
+
+## For the portrait: a big weapon would stick into his face.
+func hide_weapon() -> void:
+	_weapon.visible = false
 
 
 func play(new_anim: String, restart := false) -> void:

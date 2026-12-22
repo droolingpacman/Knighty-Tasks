@@ -64,13 +64,14 @@ func _layer(back: bool) -> Panel:
 
 
 func _ready() -> void:
+	_hero.hide_weapon()
 	Game.look_changed.connect(refresh_look)
 	refresh_look()
 
 
 func refresh_look() -> void:
 	var s := Game.state
-	_hero.apply_look(s.appearance, _grade(s.equipped["weapon"]), _grade(s.equipped["armor"]))
+	_hero.apply_look(s.appearance, s.equipped["weapon"], _grade(s.equipped["armor"]))
 
 
 func show_level(level: int) -> void:

@@ -7,7 +7,7 @@ extends VBoxContainer
 
 const RARE_GRADE := Vesper.RARE_GRADE ## Ashen: pulls this good or better ring a bell, glow, and make Vesper smile.
 const AMOUNTS := [1, 10, 30]
-const BANNER_ICONS := {"weapon": "gear/weapon_3", "armor": "gear/armor_3", "accessory": "gear/ring_3",
+const BANNER_ICONS := {"weapon": "gear/weapon_12", "armor": "gear/armor_3", "accessory": "gear/ring_3",
 	"skill": "skills/moon_flurry"}
 ## Result tiles by how many were pulled: [up to this many, tile size, tiles a row].
 const TILES := [[1, 112.0, 1], [10, 84.0, 5], [30, 50.0, 10]]
@@ -340,7 +340,7 @@ func _result_tile(r: Dictionary, side: float) -> Control:
 	if is_skill:
 		icon.texture = load("res://assets/sprites/icons/skills/%s.png" % r["id"])
 	else:
-		icon.texture = load("res://assets/sprites/icons/gear/%s_%d.png" % [r["slot"], Balance.grade_of(r["rank"])])
+		icon.texture = GearDB.icon(r["slot"], r["rank"])
 	icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 6)
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED

@@ -189,7 +189,7 @@ func refresh() -> void:
 	else:
 		_outfit_next.text = "Next: %s, %s (%d/%d)" % [next["name"], Outfits.requirement(next),
 			mini(Outfits.progress(Game.journal, next), next["goal"]), next["goal"]]
-	_hero.apply_look(look, _grade(s.equipped["weapon"]), _grade(s.equipped["armor"]))
+	_hero.apply_look(look, s.equipped["weapon"], _grade(s.equipped["armor"]))
 	_hero.play(POSES[_pose], false)
 
 

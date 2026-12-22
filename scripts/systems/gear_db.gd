@@ -16,9 +16,18 @@ const STAT_LABELS := {
 const BANNERS := {"weapon": ["weapon"], "armor": ["armor"], "accessory": ["ring", "amulet"]}
 const BANNER_NAMES := {"weapon": "Weapons", "armor": "Armor", "accessory": "Accessories"}
 
+## A weapon has a name and a look of its own per rank; the other slots have one per grade.
 const NAMES := {
-	"weapon": ["Shortsword", "Arming Sword", "Longsword", "Katana", "Runeblade", "Voidglass Edge",
-		"Greatsword", "Reaver", "Worldcleaver"],
+	"weapon": [
+		"Shortsword", "Hatchet", "Spiked Club", "Pitchfork",
+		"Arming Sword", "Mace", "War Axe", "Halberd",
+		"Longsword", "Rapier", "Warhammer", "Partisan",
+		"Katana", "Naginata", "Crescent Axe", "Ringblade",
+		"Runeblade", "Censer", "Greataxe", "Flamberge",
+		"Voidglass Edge", "Trident", "Thornmaul", "Twinfang",
+		"Greatsword", "Morningstar", "Crozier", "Lance",
+		"Reaver", "Kris", "Orbstaff", "Harvester",
+		"Worldcleaver", "Starhammer", "Riftspear", "Genesis Axe"],
 	"armor": ["Coat", "Greatcoat", "Brigandine", "Mantle", "Warplate", "Shroud",
 		"Aegis", "Nightplate", "Carapace"],
 	"ring": ["Band", "Ring", "Signet", "Bloodstone Ring", "Sunfire Signet", "Grave Ring",
@@ -40,7 +49,16 @@ static func parse_id(id: String) -> Array:
 
 ## The grade name doubles as the item's material, e.g. "Moonsteel Katana".
 static func item_name(slot: String, rank: int) -> String:
-	return "%s %s" % [grade_name(rank), NAMES[slot][Balance.grade_of(rank)]]
+	return "%s %s" % [grade_name(rank), NAMES[slot][look_of(slot, rank)]]
+
+
+## Which of a slot's names and icons a rank has.
+static func look_of(slot: String, rank: int) -> int:
+	return rank if slot == "weapon" else Balance.grade_of(rank)
+
+
+static func icon(slot: String, rank: int) -> Texture2D:
+	return load("res://assets/sprites/icons/gear/%s_%d.png" % [slot, look_of(slot, rank)])
 
 
 static func grade_name(rank: int) -> String:

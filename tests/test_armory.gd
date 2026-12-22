@@ -139,8 +139,20 @@ func test_late_grades_exist_with_names_and_looks() -> void:
 	assert_eq(HeroLook.BLADE_BY_GRADE.size(), Balance.GRADES.size())
 	assert_eq(HeroLook.ARMOR_BY_GRADE.size(), Balance.GRADES.size())
 	for slot in GearDB.SLOTS:
-		assert_eq(GearDB.NAMES[slot].size(), Balance.GRADES.size(), slot)
-	assert_eq(GearDB.full_name("weapon", Balance.RANKS - 1), "Primordial Worldcleaver ★★★★")
+		assert_eq(GearDB.NAMES[slot].size(), Balance.RANKS if slot == "weapon" else Balance.GRADES.size(), slot)
+	assert_eq(GearDB.full_name("weapon", Balance.RANKS - 1), "Primordial Genesis Axe ★★★★")
+	assert_eq(GearDB.full_name("armor", Balance.RANKS - 1), "Primordial Carapace ★★★★")
+
+
+func test_every_weapon_has_a_name_and_an_icon_of_its_own() -> void:
+	var names := {}
+	var icons := {}
+	for rank in Balance.RANKS:
+		names[GearDB.item_name("weapon", rank)] = true
+		icons[GearDB.icon("weapon", rank).resource_path] = true
+	assert_eq(names.size(), Balance.RANKS)
+	assert_eq(icons.size(), Balance.RANKS)
+	assert_eq(GearDB.icon("ring", 13), GearDB.icon("ring", 12), "the other slots share a grade's look")
 
 
 func test_late_grades_never_drop_at_summon_level_1() -> void:
