@@ -1,14 +1,14 @@
 class_name NavBar
 extends HBoxContainer
 ## The bottom tab bar: slim full-width flat buttons, each with an icon that rises a
-## little over the bar's top edge and a label (48dp tall, the least for a thumb). Drives a TabContainer whose own tabs are hidden.
+## little over the bar's top edge and a label (55dp tall; a thumb needs 48). Drives a TabContainer whose own tabs are hidden.
 ## With a home page (setup's `home`), that page has no button: it shows when no tab is
 ## open, and tapping the open tab's button again closes it back to home.
 ## A red dot by a tab's icon means something there is waiting (Alerts).
 
-const HEIGHT := 84.0
-const ICON_SCALE := 3 ## Nav icons are 16 art px: 48 px here.
-const RISE := 9 ## How far the icons reach over the bar's top edge.
+const HEIGHT := 96.0
+const ICON := 64 ## The tab icons are 32 art px at 2x.
+const RISE := 11 ## How far a full-height icon reaches over the bar's top edge.
 
 var _tabs: TabContainer
 var _home := -1 ## The page shown when no tab is open, or -1 for none.
@@ -41,14 +41,14 @@ func setup(tabs: TabContainer, icons: Array, alert_keys: Array = [], home := -1)
 		# Button counts the label's height twice when its icon sits on top.
 		var ic := TextureRect.new()
 		ic.name = "Icon"
-		ic.texture = UITheme.nav_icon(icons[n], ICON_SCALE)
+		ic.texture = UITheme.nav_icon(icons[n])
 		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		ic.anchor_left = 0.5
 		ic.anchor_right = 0.5
-		ic.offset_left = -24
-		ic.offset_right = 24
+		ic.offset_left = -ICON / 2.0
+		ic.offset_right = ICON / 2.0
 		ic.offset_top = -RISE
-		ic.offset_bottom = 48 - RISE
+		ic.offset_bottom = ICON - RISE
 		b.add_child(ic)
 		_icons.append(ic)
 		b.toggle_mode = true
@@ -63,8 +63,9 @@ func setup(tabs: TabContainer, icons: Array, alert_keys: Array = [], home := -1)
 		dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		dot.anchor_left = 0.5
 		dot.anchor_right = 0.5
-		dot.offset_left = 18 # by the icon's top-right corner
+		dot.offset_left = 20 # by the icon's top-right corner
 		dot.offset_top = -RISE
+		dot.offset_bottom = 16 - RISE
 		dot.visible = false
 		b.add_child(dot)
 		_dots.append(dot)

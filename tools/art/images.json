@@ -551,5 +551,39 @@
 			"seed": 923
 		}
 	}
-}
+},
+	"nav": {
+		"size": [
+			32,
+			32
+		],
+		"options": {
+			"no_background": true,
+			"detail": "low detail",
+			"outline": "single color black outline"
+		},
+		"style": "Pixel art game menu icon, one single plain object, centered, filling the whole frame, big and bold, thick dark outline, simple shapes, few colors, dark fantasy, no text, no background. ",
+		"images": {
+			"ledger": {
+				"description": "an open book with brown leather covers and blank cream parchment pages, one big green check mark on the right page",
+				"seed": 943
+			},
+			"self": {
+				"description": "a steel knight's helmet seen from the front, dark visor slit, short crimson plume on top",
+				"seed": 942
+			},
+			"gear": {
+				"description": "one steel sword standing diagonally in front of one crimson heater shield with a gold rim",
+				"seed": 942
+			},
+			"skills": {
+				"description": "one bright cyan lightning bolt, solid, with a white shine",
+				"seed": 942
+			},
+			"shop": {
+				"description": "a small wooden market stall with a red and cream striped awning and an empty counter, seen straight on",
+				"seed": 945
+			}
+		}
+	}
 }

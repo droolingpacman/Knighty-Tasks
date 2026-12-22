@@ -141,13 +141,13 @@ static func _icon(piece_name: String) -> Texture2D:
 
 
 ## A 16x16 menu icon (tools/art/nav_icons.py) scaled up to the menus' pixel size, or to `scale`
-## screen pixels per icon pixel for a smaller crisp copy (2: 32 px, for slim buttons). The 24x24 stat icons take
-## the same room as the rest at the menus' pixel size, at 2 screen pixels per pixel.
+## screen pixels per icon pixel for a smaller crisp copy (2: 32 px, for slim buttons). PixelLab's icons are
+## always at 2 screen pixels per pixel: the 24x24 stats take the same room as the rest, the 32x32 bottom tabs more.
 static func nav_icon(icon_name: String, scale := PX) -> Texture2D:
 	var key := "%s@%d" % [icon_name, scale]
 	if not _nav_icons.has(key):
 		var img: Image = load("res://assets/sprites/icons/nav/%s.png" % icon_name).get_image()
-		var k := 2 if img.get_width() == 24 else scale
+		var k := 2 if img.get_width() >= 24 else scale
 		img.resize(img.get_width() * k, img.get_height() * k, Image.INTERPOLATE_NEAREST)
 		_nav_icons[key] = ImageTexture.create_from_image(img)
 	return _nav_icons[key]
@@ -323,7 +323,7 @@ static func _pressed(sb: StyleBoxTexture) -> StyleBoxTexture:
 static func _tab_pad(sb: StyleBoxTexture) -> StyleBoxTexture:
 	sb.content_margin_left = 4
 	sb.content_margin_right = 4
-	sb.content_margin_top = 40 # room for NavBar's icon above the label
+	sb.content_margin_top = 52 # room for NavBar's icon above the label
 	sb.content_margin_bottom = 4
 	return sb
 

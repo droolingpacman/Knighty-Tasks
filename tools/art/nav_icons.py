@@ -5,9 +5,9 @@ Run from the project root:
 
 Writes to assets/sprites/icons/nav/:
     ledger.png    an open book with a check    (Ledger tab)
-    self.png      a figure, a flame in its chest (Self tab)
+    self.png      a plumed knight's helmet     (Self tab)
     gear.png      a sword over a shield        (Gear tab)
-    skills.png    a cyan lightning rune        (Skills tab)
+    skills.png    a cyan lightning bolt        (Skills tab)
     shop.png      a stall with a striped awning (Shop tab)
     journal.png   a leather book with a clasp  (top bar menu: Past pages)
     settings.png  an iron cog                  (top bar menu: Settings)
@@ -26,8 +26,8 @@ Writes to assets/sprites/icons/nav/:
                   symbols the body font lacks: a quill, a red cross, a green check,
                   crossed swords (Combat Power, bosses) and a gold fleur-de-lis (trials)
 
-16x16 so that shown at 3x they share the menus' pixel size (tools/art/ui.py SCALE). The stats are
-PixelLab's (images.json "stats"), 24x24 and shown at 2x; it couldn't beat the others at this size.
+Drawn 16x16 so that shown at 3x they share the menus' pixel size (tools/art/ui.py SCALE), except PixelLab's, shown
+at 2x: the bottom tabs, 32x32 (images.json "nav"), and the stats, 24x24 ("stats").
 """
 
 import math
@@ -52,86 +52,6 @@ PALETTE = {
     "w": "#6a4022", "W": "#9a6436",                                   # wood
     "b": "#5a2a1c", "B": "#7e3e28",                                   # leather
 }
-
-
-def ledger():
-    cv = Canvas(SIZE, SIZE, PALETTE)
-    cv.rect(1, 3, 14, 13, "B")               # cover, showing around the pages
-    cv.rect(1, 13, 14, 13, "b")
-    cv.rect(2, 2, 7, 11, "P")                # left page
-    cv.rect(8, 2, 13, 11, "P")               # right page
-    cv.rect(2, 12, 13, 12, "p")              # page edges
-    cv.rect(7, 3, 8, 12, "p")                # gutter
-    cv.rect(7, 2, 8, 2, "q")
-    for y in (4, 6, 8):
-        cv.line((3, y), (5, y), "i")
-    cv.outline()
-    cv.line((8, 8), (10, 10), "g", 2)        # big check over the right page
-    cv.line((10, 10), (13, 4), "g", 2)
-    cv.outline("G", skip=("O",))
-    return cv.image()
-
-
-def self_():
-    cv = Canvas(SIZE, SIZE, PALETTE)
-    cv.rect(6, 1, 10, 6, "d")                # head
-    cv.rect(5, 2, 11, 5, "d")
-    cv.rect(7, 7, 9, 7, "d")                 # neck
-    cv.polygon([(4, 8), (12, 8), (14, 10), (14, 14), (2, 14), (2, 10)], "d")   # shoulders
-    cv.rect(6, 1, 9, 1, "s")                 # light along the left
-    cv.rect(5, 2, 5, 5, "s")
-    cv.line((2, 10), (4, 8), "s")
-    cv.rect(2, 11, 2, 14, "s")
-    cv.set(8, 8, "y")                        # the flame in the chest
-    cv.rect(7, 9, 8, 9, "y")
-    cv.rect(7, 10, 9, 10, "y")
-    cv.rect(6, 11, 10, 12, "y")
-    cv.rect(7, 13, 9, 13, "y")
-    cv.rect(7, 12, 9, 13, "R")
-    cv.rect(8, 11, 8, 12, "P")
-    cv.outline()
-    return cv.image()
-
-
-def gear():
-    cv = Canvas(SIZE, SIZE, PALETTE)
-    cv.line((2, 2), (11, 11), "S", 2)        # blade
-    cv.line((3, 2), (11, 10), "s")
-    cv.line((9, 13), (13, 9), "Y", 2)        # cross guard
-    cv.line((12, 12), (14, 14), "w", 2)      # grip
-    # small heater shield behind, bottom-left
-    cv.polygon([(1, 8), (8, 8), (8, 11), (4.5, 15), (1, 11)], "r")
-    cv.rect(1, 8, 8, 8, "y")
-    cv.rect(4, 9, 5, 13, "y")
-    cv.rect(1, 9, 2, 11, "R")
-    cv.outline()
-    return cv.image()
-
-
-def skills():
-    cv = Canvas(SIZE, SIZE, PALETTE)
-    cv.polygon([(9, 1), (3, 9), (7, 9), (5, 15), (13, 6), (9, 6), (11, 1)], "k")
-    cv.polygon([(9, 1), (4.5, 7.5), (6.5, 7.5), (10, 2)], "K")
-    cv.polygon([(13, 6), (6, 14), (11, 7)], "l")
-    cv.outline()
-    return cv.image()
-
-
-def shop():
-    cv = Canvas(SIZE, SIZE, PALETTE)
-    for x in (3, 13):                        # posts
-        cv.rect(x, 7, x, 14, "w")
-    cv.rect(4, 8, 12, 10, "i")               # the dark inside
-    cv.rect(2, 11, 14, 14, "W")              # counter
-    cv.rect(2, 13, 14, 14, "w")
-    cv.rect(5, 9, 6, 10, "k")                # wares: a vial and a coin
-    cv.rect(10, 9, 11, 10, "y")
-    for i, x in enumerate(range(1, 15, 2)):  # striped awning with a scalloped hem
-        c = "r" if i % 2 == 0 else "P"
-        cv.rect(x, 2, x + 1, 6 + (i % 2 == 0), c)
-        cv.rect(x, 2, x + 1, 2, "R" if c == "r" else "p")
-    cv.outline()
-    return cv.image()
 
 
 def _chest_body(cv):
@@ -299,6 +219,14 @@ def menu():
     return cv.image()
 
 
+def tab(name):
+    """PixelLab's drawing of a bottom tab, 32x32: shown at 2x, standing on the bottom edge so all five share a line."""
+    im = centered(Image.open(RAW / "nav" / f"{name}.png").convert("RGBA"))
+    out = Image.new("RGBA", im.size)
+    out.paste(im, (0, im.height - im.getbbox()[3]))
+    return out
+
+
 def drawn(name):
     """PixelLab's drawing of a stat, 24x24: shown at 2x it takes the same room as these at 3x."""
     return centered(Image.open(RAW / "stats" / f"{name}.png").convert("RGBA"))
@@ -320,7 +248,8 @@ def trained(name):
 
 STATS = ("stat_atk", "stat_hp", "stat_regen", "stat_crit_rate", "stat_crit_dmg", "stat_atk_speed", "stat_might",
          "stat_fortitude", "stat_fortune")
-ICONS = {"ledger": ledger, "self": self_, "gear": gear, "skills": skills, "shop": shop, "chest_ready": chest_ready,
+TABS = ("ledger", "self", "gear", "skills", "shop")
+ICONS = {**{name: partial(tab, name) for name in TABS}, "chest_ready": chest_ready,
          "journal": journal, "settings": settings, "menu": menu, "alert": alert, "expand": expand,
          "collapse": collapse, "edit": edit, "remove": remove, "check": check, "power": power, "trial": trial,
          **{name: partial(drawn, name) for name in STATS},
