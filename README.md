@@ -17,15 +17,14 @@ becomes a journal of your days.
   open a chest.
 - **Idle auto-battle:** the knight fights on their own, stage after stage, and keeps earning while the
   app is closed.
-- **Gear:** 4 slots and 9 grades from Rusted to Primordial. Summon it in Vesper's shop, then merge, enhance and awaken it.
+- **Gear:** 4 slots and 9 grades from Rusted to Primordial, with 36 different weapons shown in the knight's hands. Summon it in Vesper's shop, then merge, enhance and awaken it.
 - **Skills and promotions:** 18 skills (auto-cast, passive and innate), a passive Techniques tree, and 17 ranks won in Trial
   duels against a rival knight.
 - **Hero level:** kills and every logged task give EXP; each level gives a point for Might, Fortitude or
   Fortune, and Squire's Errands guide a new knight through each system up to Banneret.
 - **A slow burn:** paced (and simulated) to last about a year, with a new tier or upgrade always within
   reach.
-- **Make the knight yours:** hair styles, colors for hair, skin, eyes, coat and cape, any armor you own, plus 8 outfits earned by logging
-  streaks (drawn on the knight in a later update).
+- **Make the knight yours:** hair styles, colors for hair, skin, eyes, coat and cape, any armor you own, plus 8 outfits earned by logging tasks.
 - **8 lands to cross:** from the Ashen Keep to the Abyssal Spire, each with its own background and ambient
   particles.
 - **Evening reminders:** a check-in notification that knows how close you are to today's chest.
@@ -61,7 +60,8 @@ After that the game updates itself from **Settings › Updates** (in the top bar
   `tools/dev/screenshots.sh one OUT.png FRAMES TAB [options]` for one (options are listed in
   `tools/dev/screenshot.gd`), or `tools/dev/screenshots.sh capture OUT.gif FRAMES SECONDS TAB [options]`
   for a GIF of play and a sheet of its frames (Python 3 + Pillow)
-- **Regenerate the art:** `tools/art/build_all.sh`, or one script such as `python3 tools/art/characters.py`;
+- **Regenerate the art:** `tools/art/build_all.sh` (`python3 tools/art/check.py` tells whether the art matches its
+  scripts), or one script such as `python3 tools/art/characters.py`;
   most take `--preview out.png` (Python 3 + Pillow). New characters: `python3 tools/art/pixellab.py` (see
   [How the art is made](docs/ART_DIRECTION.md#how-the-art-is-made))
 - **Regenerate the sound:** `python3 tools/audio/sfx.py [names]` and `python3 tools/audio/music.py`
@@ -78,8 +78,11 @@ After that the game updates itself from **Settings › Updates** (in the top bar
   awakening, outfits
 - [Skills & promotions](docs/SKILLS_AND_PROMOTIONS.md): skills, Techniques, ranks, the 1-year pace
 - [Vesper](docs/VESPER.md): the shopkeeper: her character, voice, looks and how to draw her outfits
-- [Art & sound direction](docs/ART_DIRECTION.md): style, palette, UI kit, biomes, the art and audio scripts
+- [Art & sound direction](docs/ART_DIRECTION.md): style, palette, grades, lands, how art and sound are made
   ([hear the effects](docs/audio/sfx-demo.ogg))
+- [The knight](docs/KNIGHT.md): his layers, armor, capes, hair and outfits, and how to draw more
+- [Weapons](docs/WEAPONS.md): all 36, the slash and the thrust, particles, and how to make more
+- [Menus](docs/MENUS.md): the UI kit, pages, fonts and sizes for a phone
 
 ## Project layout
 

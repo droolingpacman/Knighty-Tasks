@@ -11,7 +11,10 @@ Each fact lives in one document; this file holds only the always-on rules and po
 - Start from the latest stable: at the start of a session and again before every push, `git fetch origin main` and,
   if `main` has commits the branch lacks, `git merge origin/main`, then test. Every push replaces the one
   shared test build, so a branch behind `main` makes shipped work look reverted.
-- Never hand-edit generated files in `assets/`: change the script in `tools/` and regenerate.
+- Never hand-edit generated files in `assets/`: change the script in `tools/` and regenerate. After an art change,
+  `python3 tools/art/check.py` must say all the art matches its scripts.
+- The looks in the art docs are settled. Before adding or changing art, read its document and follow the recipe there; when a
+  look or a way of working changes, change the document in the same push.
 - Look at every UI or art change in a screenshot (`/screenshots`), and motion in a capture (`/capture`). Check
   balance changes with `/sim-year`, and any change to what the game saves with `/save-change`.
 - Raise `build.json` "base" when a change needs a new APK ([Updates](docs/DESIGN.md#updates)). If you change
@@ -36,4 +39,6 @@ Each fact lives in one document; this file holds only the always-on rules and po
 - How the systems work, updates and builds: `docs/DESIGN.md`; gear: `docs/GEAR_AND_CUSTOMIZATION.md`;
   skills, ranks and pacing: `docs/SKILLS_AND_PROMOTIONS.md`
 - Vesper (character, lines, looks, drawing outfits): `docs/VESPER.md`
-- Style, names, UI kit, biomes, sound: `docs/ART_DIRECTION.md`
+- Style, grades, how art is made, lands, shop, crests, sound: `docs/ART_DIRECTION.md`
+- The knight's layers, armor, capes, hair, outfits: `docs/KNIGHT.md`; weapons, attacks, particles: `docs/WEAPONS.md`
+- Menus, UI kit, fonts, phone sizes: `docs/MENUS.md`

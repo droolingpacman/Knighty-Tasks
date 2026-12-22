@@ -54,10 +54,9 @@ Nine grades, each with four tiers (★1 → ★4), for **36 ranks per slot**:
 The grade name doubles as the item's material (Moonsteel Katana). The last three grades exist so the year never runs out of
 new gear to chase.
 
-Every weapon rank is a **different kind of weapon** with its own name and look, in its grade's material and colors, and every
-grade has its own armor. Four star weapons give off particles, and the pointed ones (Pitchfork, Rapier,
-Partisan, Trident, Lance, Riftspear) thrust instead of slashing (same timing and damage). Both show on the knight and match their icons, so upgrading is visible. Rings and amulets share
-a look per grade.
+Every weapon rank is a **different kind of weapon** with its own name and look, and every grade has its own armor. Both
+show on the knight and match their icons, so upgrading is visible. Rings and amulets have a look per grade. How they look
+is in [Weapons](WEAPONS.md) and [The knight](KNIGHT.md#the-armors).
 
 ### Getting gear: the Shop
 - The **Shop** tab sells summons over the counter of its keeper, [Vesper](VESPER.md):
@@ -160,12 +159,10 @@ year, with Grave Knight in its last quarter and the last ranks beyond it. Detail
 
 ## 5. Character customization
 
-The knight is a stack of layers, each storing a **material** per pixel ([How the art is
-made](ART_DIRECTION.md#how-the-art-is-made)), so hair, armor, cape and outfit combine freely and each can change color
-without redrawing the animations. A recolor moves the drawn shades of a material together, so the shading
-survives (`HeroLook.shift`).
+Hair, armor, cape and outfit combine freely, and each can change color ([how he's built](KNIGHT.md#layers)). Picked on
+Self › Look.
 
-| Option | Choices (first pass) |
+| Option | Choices |
 |---|---|
 | Armor shown | Match equipped (the default), Own coat, or any armor grade you own. Looks only: the equipped armor still gives the stats |
 | Hair style | Spiky, Swept, Long tied, Cropped |
@@ -173,11 +170,8 @@ survives (`HeroLook.shift`).
 | Skin tone | 5 tones |
 | Eye color | Steel, Amber, Cyan, Crimson, Violet |
 | Coat color | Black, Ash grey, Midnight blue, Blood red, Forest, Bone white (offered while he wears his own coat) |
-| Cape | Crimson, Ash, Royal blue, Gold, None (no cape), Armor's own. The color shows on every armor, and his collar and trim follow it. Moonsteel, Abyssal and Primordial were drawn with capes of their own, which "Armor's own" shows; other armors show Crimson then |
+| Cape | Crimson, Ash, Royal blue, Gold, None (no cape), Armor's own. "Armor's own" shows the cape Moonsteel, Abyssal and Primordial come with; other armors show Crimson then |
 | Show shoulder armor | On / Off (on his own coat; its color follows your Armor grade; off, it takes the coat's color) |
-
-**Gear shows on the character:** he holds the equipped weapon, the attack's slash arc takes
-its grade's glow color, and he wears the equipped armor unless the Look tab says otherwise.
 
 ### Outfits (earned by logging, never bought)
 Headgear and capes unlocked by your **best logging streak** (days in a row with at least one task logged)
@@ -197,15 +191,3 @@ cape's place in their own color, even with the cape set to None. The armor alway
 | Legend's Helm | 365-day logging streak | plumed gold great helm and cape |
 
 Streaks count your **best ever** run, so a missed day never takes an outfit away.
-
----
-
-## 6. What's built vs later
-
-| Built in this pass | Later |
-|---|---|
-| Growth stats, summon, merge, enhance, equip, owned effects | Companions / pets |
-| Combat, stages, bosses, offline Gold and EXP | More outfits (seasonal, milestone) |
-| Hero recolorable by material, a blade glow per weapon grade, 4 hair styles, 8 outfits earned | |
-| Appearance editor, Training upgrades | |
-| Skills, Techniques, Promotions ([details](SKILLS_AND_PROMOTIONS.md)) | |

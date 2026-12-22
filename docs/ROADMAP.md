@@ -22,13 +22,10 @@ wider menus" for the opened Fold.
   tab is checked on the added devices.
 
 ### The knight's new look: check on the phone
-Steady armors, the Cape option, 36 weapons, hair styles, outfits and the new icons are all in
-([customization](GEAR_AND_CUSTOMIZATION.md#5-character-customization)). Left to judge by eye on the phone:
-- Can the weapons be told apart at a glance, are the big ones a good size, and does any shape or name need a change?
-- Does the thrust (Pitchfork, Rapier, Partisan, Trident, Lance, Riftspear) feel right?
-- Are the four star particles too many, too few, or in the way?
+The weapons, thrust and particles are settled ([Weapons](WEAPONS.md)). Left to judge by eye on the phone:
 - Does any armor, cape or outfit still flicker or leave a stray pixel?
 - Are the new skill, resource and stat icons clear at their size?
+- **Done when** the user has checked these, and fixes are in.
 
 ### Skills pass 2: tailored skills, their UI and PixelLab art
 The first overhaul gave every skill the same reach (anything on screen) and drew all icons and effects in
@@ -254,7 +251,7 @@ A short end-of-day reflection, once per day, from 5 PM until midnight. The 8 PM 
 
 ## Ideas
 (Unsorted. Add freely; they get sorted into the list above from time to time.)
-- Project skills still worth writing: `/new-character` (the PixelLab pipeline, logging generations used)
+- Project skills still worth writing: `/new-character` (enemies and bosses through PixelLab, logging generations used)
   and `/playtest-notes` (notes from the phone
   into Bugs and Ideas).
 - Fortune's Gold % adds to the amulet's, which runs into the thousands late in the year, so for Gold it fades
@@ -275,7 +272,9 @@ A short end-of-day reflection, once per day, from 5 PM until midnight. The 8 PM 
   can uncheck). If it gets in the way, let the box pass touches on and find its tap in the row's handler.
 - The slim Begin Trial button is 56 px tall (about 32 dp), under the 48 dp touch target; check on the phone
   whether it's easy enough to hit.
-- A look of its own for each of the 4 tiers in a grade for armor, rings and amulets too (weapons have one).
+- A look of its own for each star of a grade for armor, rings and amulets too, as weapons have. Armor is the big job: 27 more
+  edits of his 16 poses ([recipe](KNIGHT.md#a-new-armor-or-a-new-look-for-one)), each checked for flicker.
+- More outfits: seasonal ones and new milestones ([recipe](KNIGHT.md#a-new-outfit)).
 - Live fights kill slower than `Combat.seconds_per_kill` estimates in the first two months (the year sim's
   `live:` lines: 8–17 kills a minute against an estimate of 15–24), so offline time and the sim's own
   farming pay more than playing does then. The estimate could count the stops for tough enemies. From
@@ -295,114 +294,22 @@ A short end-of-day reflection, once per day, from 5 PM until midnight. The 8 PM 
 None known.
 
 ## Recently done
-- The knight is built from layers, so hair styles, armor, cape and the eight earned outfits all show together. The armors
-  no longer flicker, and Scarf became Cape: None takes it off, and the picked color works on every armor.
-- 36 weapons, a different kind for each star of a grade, the same as an icon and in his hands, gripped by his gloves.
-  The pointed ones thrust, and four star weapons give off particles.
-- PixelLab gear: all 36 gear icons, a weapon per grade in the knight's hand and an armor per grade on him,
-  with an "Armor shown" picker on the Look tab.
-- [Vesper](VESPER.md) has her own document, and the art tools draw outfits for her as edits of one locked portrait, so
-  her face stays the same.
-- The Hero tab is now Self: looking after yourself is what makes the knight stronger. Its icon is a figure
-  with a flame in its chest. The hero level keeps its name.
-- The Today tab is now the Ledger, the book Vesper keeps talking about, with an open-book icon. The calendar
-  of past days, once the Journal, is now Past pages (the data and code still say journal).
-- Vesper has over 500 lines and reacts to the player: tasks (sometimes by name, never Health ones), streaks,
-  ranks, lands, stubborn bosses, pulls, the hour, holidays and time away. Milestones are told once, and
-  what she said lately is saved so it doesn't come back soon.
-- The Shop and rank crests: the Summon tab is now the Shop, kept by Vesper, with one free pull a day, an odds
-  table and results on her counter. Each of the 18 ranks has a crest, in the top bar and on the Promotion
-  page. The top bar keeps Gold and Stars; the other currencies show where they're spent, and "Open chest" has
-  a chest icon.
-- A roomier interface: pages use space and faint rows instead of framed boxes, with wider margins,
-  small page tabs, centered footer buttons and an expand button in the page's header. The home pane is a
-  little under half the screen and an open tab slides to a little over it. AUTO moved to the battle's
-  corner, the Skills page shows the live slots, and the
-  stage and errand sit on small see-through plates. The home pane is only the skill slots, with
-  their names; tasks live in the Ledger tab. The forged look is in the materials: a stone wall behind the
-  pages, riveted iron bands, gold-trimmed page tabs and studded skill sockets. Pop-ups match: the same
-  wall in a studded frame, the title in an iron band, and the game dimmed behind.
-- Home pane and slimmer tab bar, after Slayer Legend's layout: with no tab open the bottom shows the six
-  skill slots to tap, with an AUTO switch (off: skills cast only on a tap). Tapping the open tab again
-  closes it; the game opens on the home pane.
-- Skills overhaul (stable build 134): skills reach any enemy on screen and cast when they pay off, each
-  cast skill has a second effect, each grade has a third skill (passives, a support and an innate one),
-  and every damage skill fits a budget per grade (`/skill-table`), with the enemy curve re-tuned so the
-  year sim keeps its pace. Each skill has its own effect and sound, with a cast flash, screen shake and
-  hit-stop on big hits, status markers on enemies and dot tick numbers. The Skills page shows slot cards
-  with names and cooldowns and a pop-up with each skill's numbers, second effect and when it casts; a
-  row of skill icons over the battle casts a skill on a tap.
-- Errand tracker over the battle: the goal and its count shared one clipped label, so the count ("3/10")
-  was cut off at the card's right edge. The count has its own label now, long goals wrap to two lines,
-  and a test checks every step fits.
-- Offline earnings on coming back to the game: the Welcome back screen used to show only after the phone
-  had closed the game, since away time was only paid at a cold start. A game Android froze in the
-  background now pays the gap between frames too (`Offline.gap`), once, and a second payout before tapping
-  Collect adds to the open window. Screenshot option `away=N` fakes the freezes.
-- Stage runs: each stage is played in runs of 10 enemies that end with a large treasure chest (2 kills'
-  worth of Gold and EXP, `Balance.CHEST_KILLS`), then a fade to black and a fresh run at full HP, with
-  skill cooldowns and buffs carried over. Challenge (and the Trial) cut the run short with a quick fade and
-  the fight starts at once; boss fights have no chest and fade into the next stage or back into the same
-  one. Offline earnings and the year sim count the chests and the time they take (`Combat.farm_rate`). Art
-  in `tools/art/chest.py`; the `runend` screenshot option shows the end of a run.
-- Three bugs: a build keeps the save keys and ids it doesn't know and writes them back, so an update rolling
-  back to an older build no longer resets the hero level or pays errands twice (`PlayerState.unknown`, also
-  the journal; `base` 2 makes phones install an APK that has it, since a rollback lands on the APK's own
-  build, and the same APK rolls a pack back only after two failed starts in a row, not one); tapping the top bar's menu button while the menu is open closes it instead of flickering;
-  enemies stand still between blows and lunge at the knight on each one, who rocks back, and strike
-  0.5 s after reaching him instead of 1.3 s, so one that takes two blows gets a hit in. The year sim's new
-  `live:` lines run real fights on each report day to check how hard regular enemies hit.
-- Session tooling: `/capture` records play as a GIF with a sheet of its frames (`tools/dev/screenshots.sh
-  capture`, `tools/dev/gif.py`); `/save-change` is a checklist for changes to the saves; ten skills from other
-  projects are kept in `.claude/skills/` (game feel, phone UI layout, saves, GDScript, debugging, TDD,
-  verification, retros), listed in WORKFLOW.
-- Top bar in the genre's layout: the hero's portrait (their current look) with the level hanging under it,
-  opening Self › Level; a thin EXP bar with the percentage under the currencies; the Journal and Settings in
-  a menu behind a button at the right. The level badge over the battle is gone.
-- Hero level (item 5): EXP from kills, offline time, tasks (about 63% of a day's EXP) and the daily chest;
-  a point per level for Might, Fortitude or Fortune with a free reset (Self › Level); the level and an EXP bar
-  on screen; EXP orbs flying to a "+EXP" line in the loot tally; a recommended level per rank on the
-  Promotion page. **Squire's Errands** (renamed from Squire's Orders, since item 11 is Orders): 34 one-time
-  goals up to Banneret, paying a Star and a Scroll each (trials more), shown at the right of the battle. The year sim
-  earns EXP and claims errands, and the ranks keep their days.
-- Quick fixes: a done task unchecks only from its check box (a stray tap or scroll can't undo it); "+ New
-  task" is the one way to add a task (the type-it bar is gone); all six currencies sit on the top bar with
-  icons and Combat Power moved to the Self tab; both trial buttons use a slim accent style like Challenge;
-  a "Reset to a fresh install" cheat (keeps the update channel, developer mode and the update pack).
-- Battle flow: enemies walk in from the edge in packs of 2–3 (one every 2.5 s on average). The knight runs
-  straight through those one blow kills and stops only for tougher ones; bosses and the Trial rival stride in
-  while the knight charges to meet them, instead of standing still through their walk-in. Each swing winds up and
-  its damage lands on the slash frame, and a started swing always plays out (this fixed the cut-short
-  attack). Kills burst into red bits and drop a coin that flies to a "+gold" tally; damage numbers only show
-  for blows that don't kill. Enemy gold went up to keep gold per hour, so the year sim keeps its pace.
-- Characters drawn by PixelLab: a chibi hero (idle, run, a slash attack with a big arc), ghoul and wraith,
-  made by `tools/art/pixellab.py` from text and turned into sheets by `characters.py`. The hero still
-  recolors with the Look options and gear grades (by material). Chosen over rendering free 3D models in
-  Blender after a side-by-side test.
-- Stage bar, Challenge Boss button (auto-boss now off by default), region map with a banner per land and
-  free travel between reached stages, named areas and zones.
-- Fixed good updates being rolled back: a start only counted as working after 10 seconds of play, so a quick
-  look followed by a later restart threw the build away, and Settings then refused it. Leaving the app now
-  confirms the build, and a rolled-back build can be downloaded again ("Try it again").
-- Readability pass: a bold cut of the body font, 22 px minimum text, brighter secondary text, taller
-  buttons and task rows, a full-width bottom tab bar with pixel icons (Today, Hero, Gear, Skills, Summon),
-  and the Journal and Settings as icon buttons in the top bar (since moved into its menu). Pages scroll when
-  they don't fit.
-- Hero growth rows with stat icons and a before → after preview of the real stat, and the stats as a
-  two-column list.
-- Gear and skill collection tiles (level corner, copy bar, names), red-dot alerts on tabs, sub-tabs and tiles,
-  hold to repeat on upgrade buttons, an expand button that gives the menu the battle's space, and pixel
-  icons for the symbols the body font lacked.
-- Skill and gear details open in a pop-up when a tile is tapped, leaving the pages to the collection.
-- A simpler Gear page: large tiles, four to a grade row, no names (they're in the pop-up).
-- Developer mode in Settings with a Cheats menu (Unlock all gear, Unlock all regions and stages, Reset to a
-  fresh install) for testing.
-- Easter egg: two cats (a tortoiseshell Maine Coon and a tuxedo) turn up by the road now and then, with six
-  little scenes, and a cheat to see one every stage.
-- Lists scroll by dragging anywhere on them (before, only the gaps between buttons and tiles worked).
-- Development workflow: a short CLAUDE.md, WORKFLOW.md, chat shortcuts, review and balance helpers,
-  screenshot tooling in `tools/dev`.
-- In-app updates with Stable/Test channels; game-pack updates without reinstalling, with rollback.
-- Medieval menu kit, readable fonts, 8 lands with ambient particles and tinted enemies.
-- Sound and music; daily reminders; streak outfits.
-- Late gear grades with awakening; skill fusion; skills, Techniques and promotions with a 1-year pace.
+In short, newest first. How each works is in the other docs, and the whole story in git.
+- **Art docs and tools:** the knight, weapons and menus have documents of their own with recipes for adding more; tools to try seeds, see every
+  weapon at once and check that the art matches its scripts.
+- **Weapons:** 36, a different kind for each star of a grade, held in his gloves; a thrust for the pointed ones; particles on the four star ones.
+- **The knight in layers:** steady armors, a cape option, hair styles and the eight earned outfits, all combining. Any armor owned can be worn for looks.
+- **PixelLab icons** for gear, skills, resources and stats.
+- **Vesper:** her own document, over 500 lines that react to the player, outfits drawn from one locked portrait.
+- **New names:** the Hero tab is Self, Today is the Ledger, the Journal is Past pages (code still says hero and journal).
+- **The Shop and rank crests:** Vesper's counter, one free pull a day, an odds table, 18 crests.
+- **A roomier interface:** home pane with six skill slots, AUTO switch, slim tab bar, stone and iron pages, dimmed pop-ups.
+- **Skills overhaul:** 18 skills with reach, second effects, a damage budget per grade, their own effects and sounds.
+- **Stage runs:** 10 enemies, a treasure chest and a fade; Challenge any time; region map with free travel.
+- **Offline earnings** also after Android froze the game in the background.
+- **Saves survive a rollback:** unknown keys and ids are kept and written back; two failed starts roll a pack back.
+- **Hero level** and Squire's Errands; the portrait and EXP bar in the top bar.
+- **Battle flow:** packs walk in, weak enemies are cut down on the run, damage lands on the slash frame.
+- **Characters by PixelLab,** chosen over rendering 3D models in Blender after a side-by-side test.
+- **Readability pass,** collection tiles, red dots, hold to repeat, pop-up details, drag to scroll anywhere.
+- **Developer mode** with cheats; two cats by the road; in-app updates with two channels; sound and music; reminders.

@@ -1,5 +1,14 @@
 # Art Direction: Knightly Tasks
 
+The style everything shares, how art and sound are made, and the lands, shop and crests. The rest has its own document:
+
+| Document | Holds |
+|---|---|
+| [The knight](KNIGHT.md) | His layers, armor, capes, hair and outfits, and how to draw more |
+| [Weapons](WEAPONS.md) | The 36 weapons, his attacks, the four star particles, and how to make more |
+| [Vesper](VESPER.md) | The shopkeeper, and how to draw her outfits |
+| [Menus](MENUS.md) | The UI kit, pages, fonts and sizes |
+
 **One-line pitch:** gritty, dark-fantasy pixel art with an anime edge. A lone swordsman climbs a ruined world
 floor by floor, framed by cold, glowing "system" menus, like being trapped inside a game that's trying to
 kill you.
@@ -31,6 +40,21 @@ Grim · weathered · lonely · determined · cold neon against rust and ash · a
 | System UI glow | Cyan | `#4fd1e0` |
 | Gold / rewards | Tarnished gold | `#c9a24a` |
 | Text | Bone white | `#d8d4c8` |
+
+## The nine grades
+Gear, skills, crests and glows all use the grade's color (`Balance.GRADE_COLORS`), and gear its material. A grade is told by both.
+
+| Grade | Color | Material | Rings and amulets |
+|---|---|---|---|
+| Rusted | Grey | Scrap iron, raw wood, worn leather | Crude: a bent copper band, a fang on a cord |
+| Iron | Green | Plain grey metal; green only as a gem | Simple silver with a green gem |
+| Steel | Blue | Bright steel, blue cloth and gems | Polished steel, a seal and a shield, blue gems |
+| Moonsteel | Purple | Pale lavender metal, violet cloth | Dark metal with violet light |
+| Ashen | Orange | Charred grey metal, embers, gold fittings | Gold suns with orange gems |
+| Abyssal | Crimson | Black glass and bone, red cracks | Skulls and hearts, glowing red |
+| Hallowed | Pale gold | White and gold | Halos and reliquaries |
+| Eclipsed | Teal | Black steel, thin teal light | Black suns and moons rimmed in teal |
+| Primordial | Magenta | Living crystal and shell, white-hot inside | Serpent and seed, blazing pink |
 
 ## Technical specs (so the art drops straight into Godot)
 | Asset | Size | Notes |
@@ -69,36 +93,46 @@ detail. So the art script sinks each prop into the road instead (see `chest.py`)
 **Single images:** `images.json` describes pictures drawn in one go (the shopkeeper, the shop's shelves, the
 crests, the icons), 1 generation each, the animations made from one, and edits of one picture. PixelLab's *pixen* model
 drew the clearest faces and emblems at these sizes; its Pro Flash model came out darker and muddier at five times the
-price. For crests and icons, pick the best of a few seeds and keep that `seed` in the file. Icons that name one object
-and say "no people" come out plainest. Unpicked tries are kept in `tools/art/pixellab/candidates/`.
+price. Icons that name one object and say "no people" come out plainest.
 
-**The knight** is a stack of layers with the same 9×3 frames, so any armor goes with any cape, hair, outfit and
-weapon: cape, body, head, headgear, slash arc, weapon, and last his gloves, which close over the weapon's grip. The layers
-are in `assets/sprites/hero/`, and `HeroLook.sheets` picks them. All but the weapon are *indexed*: the red channel stores a
-color slot, and each slot belongs to a material (hair, skin, eyes, coat, scarf (the cape), collar, armor, blade) or keeps
-its color, as the `.json` beside the sheet says. The game recolors them through a palette texture. To add to them:
-- PixelLab edits his picture instead of drawing him anew: all 16 frames at once for armor and mantles, so the poses
-  don't move, and his standing frame alone for a head, which is then laid on every frame. Say what stays; words
-  like "bare head" make it drop his hair.
-- It still draws some parts differently from frame to frame. The scripts take only the new parts and fix the rest; look
-  for flicker with `knight_preview.py --strip` before paying for more tries.
-- A weapon is drawn as an icon and held by him. Both come from one outline in `weapon_shapes.py`, never the icon pasted
-  into his hand. A grade's four are different kinds of weapon sharing its material; tell them apart by outline first.
-  The cutting edge leads the swing, and nothing near his hand is big enough to cover his face.
-  The Pitchfork, Rapier, Partisan, Trident, Lance and Riftspear are thrust (`THRUSTS` in `weapons.py`): his ready and
-  lunge poses with the weapon level, and a dart of light in the grade's glow instead of the slash arc.
-- **Four star weapons** give off particles, a kind per grade (`WeaponMotes`): rust flakes, sparks, glints, moonlight,
-  embers, drips, light, cold smoke and stars. Whole pixels of his, never over his face, more with the grade and as he attacks.
+### Trying seeds
+The same words with another seed give another drawing, so try a few and pick by eye:
+1. Write the image's words in `images.json`: what it is, its colors and material, and what must stay the same.
+2. `python3 tools/art/pixellab.py --tries FOLDER IMAGE SEED SEED SEED` draws each (1 generation) into `candidates/FOLDER/` and
+   puts them side by side in one picture.
+3. `python3 tools/art/pixellab.py --pick FOLDER IMAGE SEED` puts the best in place. Set its `seed` in `images.json`.
+4. Leave the good spares in `candidates/`, delete the side-by-side picture and the bad ones.
 
+A seed gives nearly the same picture again, not exactly. So **the saved drawing is the record**, and it's committed; the words and seed are for
+making the next one. PixelLab is best at shading or changing a picture that's already right, and worst at exact shapes, small sizes and the same thing twice.
+
+### A new icon
+All are 32×32 on their own words in `images.json`: one object, centered, bold, a thick dark outline, no text. Add it to its folder, try seeds, then
+run its script:
+- **Ring or amulet** (`gear`, `gear_icons.py`): the material and color of its [grade](#the-nine-grades). Its look can't be told by outline
+  alone at this size, so let the gem and color do it.
+- **Skill** (`skills`, `skill_icons.py`): what the skill does as one object, not a scene and no people. The script cuts it out and frames it in the grade's color;
+  a cooldown number must read on top.
+- **Resource or stat** (`resources`, `icons.py`; `stats`, 24×24, `nav_icons.py`): one plain thing in bright clear colors.
+- **Menu symbols** at 16×16 are drawn in code (`nav_icons.py`): PixelLab's came out busier.
+
+### Before it goes in
+1. `tools/art/build_all.sh`, then `python3 tools/art/check.py`: it rebuilds everything in a copy and lists any art that isn't what its script makes.
+2. `godot --headless --import`, then the tests.
+3. Look at it in the game: a screenshot, and a capture if it moves. Judge it at the size it has on the phone.
+4. Commit the words, the PixelLab drawing, the script and the built art together.
+
+### The scripts
 | Script | Makes |
 |---|---|
 | `pixel.py` | Shared drawing tools: canvas, lines, polygons, dithering, auto-outline |
-| `pixellab.py` | Draws and animates the characters in `characters.json`, draws the props in `props.json` and the images in `images.json`, with PixelLab (only those not drawn yet; `--redo-anims` redraws a character's animations) |
-| `characters.py` | Sheets from PixelLab's frames: the ghoul and wraith (4 frames each, facing left), and the shared tools that index the knight's layers and stack them. `--gif` makes the hero sample below |
-| `weapons.py` | The 36 weapons: an outline per rank (`weapon_shapes.py`), shaded by PixelLab as icons (`weapons` in `images.json`; `--sketch` draws what it shades), then turned into every frame of his hands and his swing (96×96 frames, full color) |
-| `armor.py` | The knight's body in his own coat and in each grade's armor (`worn` in `images.json`, from `hero/poses.png`), his cape and those of Moonsteel, Abyssal and Primordial, his own head, his gloves and the slash arc |
-| `knight_preview.py` | A check, not art: a GIF of the knight in every armor and weapon, and with `--strip` every frame side by side, to spot flicker |
-| `heads.py` | His other hair styles, and the outfits' headgear and mantles (`heads` and `mantles` in `images.json`). Hair, skin and eyes still recolor |
+| `pixellab.py` | Draws and animates the characters in `characters.json`, the props in `props.json` and the images in `images.json`, with PixelLab (only those not drawn yet; `--tries` and `--pick` to choose a seed; `--redo-anims` redraws a character's animations) |
+| `characters.py` | Sheets from PixelLab's frames: the ghoul and wraith (4 frames each, facing left), and the shared tools that index the knight's layers and stack them. `--gif` makes [the hero sample](screenshots/hero-sample.gif) |
+| `weapons.py` | The held [weapons](WEAPONS.md#files) from the outlines in `weapon_shapes.py`, and the sketches their icons are shaded from |
+| `armor.py` | [The knight's](KNIGHT.md#layers) body, armors, capes, own head, gloves and slash arc |
+| `knight_preview.py` | A check, not art: the knight in every armor (GIF), every frame side by side to spot flicker (`--strip`), and a board of all the weapons (`--weapons`)
+| `check.py` | A check, not art: that all the art is what its scripts make |
+| `heads.py` | His other hair styles, and the outfits' headgear and mantles |
 | `world.py` | Parallax layers (sky, far, mid, fog, ground) for the first biome, the Ashen Keep: dusk sky + moon, far castle ruins, mid arches & dead trees, cobbled road. Also the shared helpers and `--preview` |
 | `biomes.py` | The seven later biomes, same five layers each (table below) |
 | `cats.py` | The two roadside cats (32×24, facing left, 14 poses: sit, blink, meow, groom, sleep, startle, run, jump, stretch). Poses are drawn once as character maps; the tortoiseshell Maine Coon gets mottled patches, ear tufts and a plume tail, the tuxedo white paws, chest and chin and a stub tail |
@@ -112,7 +146,7 @@ its color, as the `.json` beside the sheet says. The game recolors them through 
 | `crests.py` | The 18 rank crests (32×32), centered and with hard edges |
 | `fx.py` | In white, tinted in game: the burst ring of a level up and the aura that loops under the knight while a buff lasts (in the buff's grade color); a white star spark for blows that don't kill; and, in full color, the death burst (a flash, spark streaks, red bits that arc and fall) |
 | `skill_fx.py` | One effect sheet per skill (48×48 frames, 64×64 for Battle Cry, Ember Wave, Void Rend and Abyssal Pact), in full color on the skill's grade color: a bloody sweep, a thrust, a ground smash with dust, green gusts, a spinning blade ring, Vigil's rising motes, sound waves, an armor-tearing X, a parry spark and counter, a crescent-moon cut, fury streaks, a moon pouring into a pool, a rolling wall of fire, a blood sigil, a cinder brand, a black rift, a pact sigil with tendrils, and a beating dark heart; and the 8×8 status markers over enemies (blood drop, flame, star, cracked shield) |
-| `ui.py` | The menu kit (below): iron and crimson buttons, riveted frames, tabs, bars, lever toggles, the shield slider grip |
+| `ui.py` | The [menu kit](MENUS.md): iron and crimson buttons, riveted frames, tabs, bars, lever toggles, the shield slider grip |
 
 ### Biomes
 The knight crosses a new land every few chapters (`scripts/systems/biomes.gd`). In the year sim the lands
@@ -142,8 +176,6 @@ blood-red coat, wearing better gear at higher ranks.
 **Contrast rule:** dark characters vanish against dark backgrounds, so the far layers and the
 sky near the horizon are kept lighter and warmer (dusk red) than the characters.
 
-![Hero sample](screenshots/hero-sample.gif)
-
 ![Battle scene](screenshots/battle.png)
 
 ### The Shop
@@ -160,88 +192,6 @@ Man-at-Arms), green (Sergeant, Knight with a sword), blue (Knight-Errant winged,
 cross), violet (Warden's tower, Paladin's sun, Champion's laurel), crimson (Warlord's axes, Lord Commander's
 crown), then the dark ones: Ashen Knight's horned embers, Grave Knight's skull, Abyssal Knight's eye, Voidbound's void, and
 Legend's white wings, crown and gem.
-
-## Menus (UI kit)
-Menus are iron fittings on a dark stone wall. They stay calm so the battle and the one main button stand
-out: the character is in the materials and trim (stone, rivets, gold studs), not in extra frames. Everything is drawn at 1 art pixel = 3 screen pixels and cut as nine-patches,
-so pieces stretch to any size without blurring.
-
-![UI kit](screenshots/ui-kit.png)
-
-| Piece | Look | Used for |
-|---|---|---|
-| `button` | Dark iron plate with a light top edge and small dull rivets | Every ordinary button |
-| `accent` | Crimson plate with gold rivets and trim | The one main action on a screen: Open chest, + New task, Challenge (the boss), Begin Trial, Equip Best, the x30 summon, dialog OK. `UITheme.slim_accent` is the compact form (slim padding, 22 px text, 32 px icon) for Begin Trial; Challenge, in the stage plate, is slimmer still with a 16 px icon |
-| `panel` | Slate frame with an iron border and gold-riveted corner brackets | Plain framed panels |
-| `dialog` | The stone wall in an iron frame with a gold stud in each corner | Every pop-up and menu, the title in a `band` across its top (`UITheme.frame_dialog`) |
-| `stone` | Courses of dark dressed stone, faint enough to read over | The wall behind every page |
-| `band` | An iron band with gold rivets along its lower edge | The top of every page and of the home pane |
-| `page_tab`, `page_tab_on` | A small sunken plate; the open page's is raised with gold trim | Page tabs in the band; the sunken one also for pick lists and lesser actions (`QuietButton`) |
-| `socket` | An iron ring with a gold stud in each corner | Skill slots on the home pane, empty ones on the Skills page, and the icon in a detail pop-up |
-| `overlay` | See-through, a thin iron edge with gold corner brackets | Anything over the battle: stage, errand, AUTO |
-| `inset` | A sunken slot | Text boxes and toggle rows |
-| `tab`, `tab_selected` | Dark iron tabs with two rivets; the picked one turns crimson with a gold edge | The bottom tab bar: five full-width tabs, 84 px tall (48dp), a 48 px menu icon that rises a little over the bar, and a 22 px label |
-| `bar_bg`, `bar_fill` | A dark groove and a light fill tinted in code | Progress bars (gold daily goal and errands, cyan summon levels, green skill copies, violet EXP) |
-| `toggle_*`, `check_*`, `grabber` | A lever switch, a riveted check box, a gold heater shield | Settings |
-
-`UITheme.box(bg, border, ...)` draws the same kind of frame (ink outline, bevelled border, notched corners) in
-any colors at run time, for tiles colored by grade. Results are cached.
-
-**Pages leave room.** Structure is drawn with space and tone rather than frames:
-- A page starts with the iron band (`PageHeader`) holding its small page tabs, or its title, and at the right
-  the expand button. The tabs' plates are drawn small, but each takes taps over the band's full height.
-- List rows are slate slabs set in the wall, with a lit upper edge but no border (`UITheme.row`), tinted only to mean something
-  (violet for the hero level, gold for the next rank or an errand). Never put a frame inside a frame.
-- Side margins are 20 px (`UITheme.PAGE_SIDE`), rows sit 8–14 px apart, tiles in a grid 18 px or more.
-- A page's main buttons sit centered at the bottom at their own width, not stretched wall to wall.
-- Icons that act on a row (edit, arrows) stand without a plate (`UITheme.flat_icon_button`).
-- Help text shows only when it has something to say, such as which slot to tap.
-- A pop-up dims what it opened from (`Scrim`). Its OK button is crimson only when it does something; one
-  that just closes ("Done", "Close") is plain iron.
-- Anything over the battle (stage, errand, AUTO) sits on a see-through plate (`UITheme.overlay`).
-
-**Collection tiles** (`CollectionTile`, used by the Gear and Skills grids) all read the same way: a frame in
-the grade color, the level in the top-right corner, a cyan **E** when equipped, a bar under the tile with the
-copies toward the next level or merge (gold once only fusing is left), and the name below for skills. Tapping a
-tile opens its details in a pop-up (`DetailDialog`): the name in the band, the icon in a socket, what it does, a copies bar,
-and its actions (Equip, Level up or Enhance, Merge, Awaken, Fuse). The game behind it dims, and tapping
-outside the pop-up closes it. The Gear grid has no names at all: one row of four tiles per grade with
-a line between grades, locked items as dark silhouettes.
-
-**Red dots** mark where something can be done: a ready chest, affordable training, unspent level points or an
-errand to claim, an open promotion trial, a gear merge or upgrade, a skill to level, fuse or slot, a Technique to buy, the Shop's free pull, or enough for an x30 summon. They
-sit on the bottom tabs, the sub-tabs and the tiles themselves, and come from `Alerts` (`scripts/systems/alerts.gd`).
-
-**Upgrade buttons repeat when held** (Growth rows, Techniques, Enhance, skill Level up), speeding up the longer
-they're held (`UITheme.hold_repeat`).
-
-**Font** (`assets/fonts`, SIL Open Font License): **DotGothic16** for all text, in a bold cut made by
-`tools/art/bold_font.py` (the original's one-pixel dotted strokes look thin and grainy on a phone). Its
-slightly Japanese pixel shapes suit the VRMMO mood. Headings are the same font, larger, in gold with an ink
-outline; a blackletter display font was tried for them and was too hard to read on a phone.
-
-**Readability on a phone.** The game is laid out on a 720 px wide canvas, which is about 1.75 px per dp on a
-typical phone. So:
-- Text is never smaller than 22 px (`UITheme.MIN_FONT`, about 12.5sp); body text is 24–26 px. Secondary text
-  uses `DIM`, which still has 6:1 contrast on panels. Text over the battle or on tiles gets an ink outline.
-- Lists scroll by dragging anywhere on them, buttons and tiles included; a drag never taps what it started
-  on (`TouchScroll`).
-- Anything tapped aims for 48dp (about 84 px) of touch area: upgrade buttons are 64 px tall, a page's footer buttons
-  56–60 px with space around them, task rows 80 px and the bottom tabs 84 px.
-- Screens of any size get the same physical size of art and text (`ScreenFit`): the canvas is at least
-  720 × 1280 and grows to about 280 canvas px per inch of glass when that adds at least 20% (`MIN_GAIN`),
-  so a much bigger screen (a foldable opened up) gets more room instead of bigger pixels, while ordinary
-  phones keep the plain stretch. Folding or unfolding re-fits at once. Settings › Cheats shows
-  what the phone reports; screenshot option `device=` renders the screens in `ScreenFit.DEVICES`.
-- The menus with the tab bar take a set share of the screen's height and the battle the rest, on any
-  screen (`main.gd`: `HOME_SHARE` for the home pane, `MENU_SHARE` for an open tab): the road stays at the bottom of the battle and more sky shows above,
-  under the stage plate. On a wide screen the six skill slots stand in one row.
-  A wider battle shows more road behind the knight; enemies still walk in at the right edge.
-- On a wide screen the menus add columns rather than stretch (`ReflowGrid`): task rows, Growth rows and
-  summon banners go two across, the Gear grades sit side by side and the skill collection widens. Pop-ups
-  keep their phone width. The expand
-  button in a page's header lets the menu take the battle's space too, leaving a one-line strip with the
-  stage; the same button brings the battle back.
 
 ## Sound and music
 Like the art, every sound is **made by code** (`tools/audio/`, Python + numpy, ffmpeg for the music files),
