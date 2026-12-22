@@ -61,7 +61,7 @@ func test_fresh_install_starts_over_but_keeps_channel_and_dev_mode() -> void:
 	old.settings["dev_cats"] = true
 	old.settings["music_vol"] = 5
 	old.last_seen = 1000
-	var fresh := Cheats.fresh_install(old, "2026-03-02")
+	var fresh := Cheats.fresh_install(old)
 	var s: PlayerState = fresh["state"]
 	assert_eq(s.settings["update_channel"], "test", "update channel kept")
 	assert_true(s.settings["dev_mode"], "developer mode kept")
@@ -70,9 +70,8 @@ func test_fresh_install_starts_over_but_keeps_channel_and_dev_mode() -> void:
 	expected.settings["dev_mode"] = true
 	assert_eq(JSON.stringify(s.to_dict()), JSON.stringify(expected.to_dict()), "everything else as a new game")
 	var j: Journal = fresh["journal"]
-	assert_eq(JSON.stringify(j.to_dict()), JSON.stringify(Journal.with_starter_tasks("2026-03-02").to_dict()),
-		"the starter tasks, as a first run")
-	assert_true(j.tasks.size() > 0, "(starter tasks present)")
+	assert_eq(JSON.stringify(j.to_dict()), JSON.stringify(Journal.new().to_dict()), "an empty journal, as a first run")
+	assert_true(j.tasks.is_empty(), "no tasks")
 	assert_true(j.logs.is_empty(), "no history")
 	assert_true(j.chests.is_empty(), "no chests claimed")
 

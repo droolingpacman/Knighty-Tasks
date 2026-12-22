@@ -41,15 +41,15 @@ static func last_named_stage() -> int:
 const KEPT_SETTINGS := ["update_channel", "dev_mode"]
 
 
-## The first-run state, as a new install starts: a new game and a journal with
-## the starter tasks, carrying over only KEPT_SETTINGS from `old`.
+## The first-run state, as a new install starts: a new game and an empty
+## journal, carrying over only KEPT_SETTINGS from `old`.
 ## Returns {"state": PlayerState, "journal": Journal}.
-static func fresh_install(old: PlayerState, today: String) -> Dictionary:
+static func fresh_install(old: PlayerState) -> Dictionary:
 	var state := PlayerState.new_game()
 	for key in KEPT_SETTINGS:
 		if old.settings.has(key):
 			state.settings[key] = old.settings[key]
-	return {"state": state, "journal": Journal.with_starter_tasks(today)}
+	return {"state": state, "journal": Journal.new()}
 
 
 ## Deletes the given files (and their ".tmp" leftovers) where they exist.

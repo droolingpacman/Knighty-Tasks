@@ -53,18 +53,6 @@ var unknown := {}
 var save_version := VERSION
 
 
-## A fresh journal with a few starter tasks (edit or archive them freely).
-static func with_starter_tasks(today: String) -> Journal:
-	var j := Journal.new()
-	for t in [
-		["Let the dogs out", "care", 0], ["Fed the dogs dinner", "care", 0],
-		["Went to work", "work", 2], ["Took a shower", "health", 0],
-		["Did the dishes", "chores", 1], ["Worked out", "health", 1], ["Read", "personal", 1],
-	]:
-		j.add_task(t[0], t[1], t[2], today)
-	return j
-
-
 # --- Task library ------------------------------------------------------------
 
 func add_task(name: String, category: String, tier: int, today: String) -> String:

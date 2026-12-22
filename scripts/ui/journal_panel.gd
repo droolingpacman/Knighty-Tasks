@@ -13,6 +13,7 @@ var _grid: GridContainer
 var _day_title: Label
 var _day_list: VBoxContainer
 var _add_pick: OptionButton
+var _add: Button
 var _add_ids: Array = []
 
 
@@ -75,10 +76,10 @@ func _ready() -> void:
 	_add_pick.fit_to_longest_item = false
 	_add_pick.clip_text = true
 	add_row.add_child(_add_pick)
-	var add := UITheme.button("+ Add to day", 18)
-	add.custom_minimum_size = Vector2(170, 64)
-	add.pressed.connect(_add_selected)
-	add_row.add_child(add)
+	_add = UITheme.button("+ Add to day", 18)
+	_add.custom_minimum_size = Vector2(170, 64)
+	_add.pressed.connect(_add_selected)
+	add_row.add_child(_add)
 
 	var backup := HBoxContainer.new()
 	backup.add_theme_constant_override("separation", 12)
@@ -188,7 +189,10 @@ func _refresh_day() -> void:
 	_add_ids = j.active_ids().filter(func(id): return not j.is_done(id, _selected))
 	for id in _add_ids:
 		_add_pick.add_item(j.task_name(id))
+	if _add_ids.is_empty():
+		_add_pick.text = "No tasks to add"
 	_add_pick.disabled = _add_ids.is_empty() or _selected > DayKey.today()
+	_add.disabled = _add_pick.disabled
 
 
 func _add_selected() -> void:

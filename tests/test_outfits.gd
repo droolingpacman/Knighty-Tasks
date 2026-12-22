@@ -5,7 +5,7 @@ const TODAY := "2026-12-16"
 
 
 func _journal_with_streak(days: int, per_day := 1) -> Journal:
-	var j := Journal.with_starter_tasks(DayKey.shift(TODAY, -400))
+	var j := SampleTasks.journal(DayKey.shift(TODAY, -400))
 	var ids := j.tasks.keys()
 	for back in days:
 		for i in per_day:
@@ -25,7 +25,7 @@ func test_best_day_streak_counts_runs() -> void:
 
 
 func test_streak_crosses_month_ends() -> void:
-	var j := Journal.with_starter_tasks("2026-01-01")
+	var j := SampleTasks.journal("2026-01-01")
 	var id: String = j.tasks.keys()[0]
 	for d in ["2026-02-27", "2026-02-28", "2026-03-01", "2026-03-02"]:
 		j.set_done(id, d, true, d)

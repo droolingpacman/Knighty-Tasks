@@ -91,7 +91,7 @@ func test_a_plain_save_keeps_nothing_extra() -> void:
 
 
 func test_journal_keeps_unknown_keys() -> void:
-	var j := Journal.with_starter_tasks("2026-01-01")
+	var j := SampleTasks.journal("2026-01-01")
 	var d: Dictionary = JSON.parse_string(JSON.stringify(j.to_dict()))
 	d["version"] = Journal.VERSION + 1
 	d["future_notes"] = {"2026-01-01": "a good day"}

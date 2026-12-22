@@ -125,8 +125,15 @@ func test_archived_tasks_keep_history() -> void:
 	assert_eq(j.done_on(TODAY), [id])
 
 
+func test_an_empty_journal_survives_saving() -> void:
+	var copy := Journal.from_dict(JSON.parse_string(JSON.stringify(Journal.new().to_dict())))
+	assert_true(copy.tasks.is_empty(), "no tasks are put back")
+	assert_eq(copy.suggestions(TODAY), [])
+	assert_eq(copy.add_task("Dishes", "chores", 0, TODAY), "t1")
+
+
 func test_save_round_trip() -> void:
-	var j := Journal.with_starter_tasks(TODAY)
+	var j := SampleTasks.journal(TODAY)
 	var id := j.find_by_name("Went to work")
 	j.set_done(id, TODAY, true, TODAY)
 	var copy := Journal.from_dict(JSON.parse_string(JSON.stringify(j.to_dict())))

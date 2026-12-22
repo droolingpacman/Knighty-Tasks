@@ -10,6 +10,9 @@ var _goal_bar: ProgressBar
 var _goal_label: Label
 var _chest: Button
 var _list: ReflowGrid ## One column on a phone, two on a wide screen.
+var _scroll: ScrollContainer
+var _footer: HBoxContainer
+var _empty: VBoxContainer ## Invites the player to add a first task; takes the list's place while there are none.
 var _show_all: Button
 var _all := false
 var _today := ""
@@ -51,32 +54,55 @@ func _ready() -> void:
 	header.add_child(_chest)
 
 	# Checklist.
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	add_child(scroll)
+	_scroll = ScrollContainer.new()
+	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	add_child(_scroll)
 	_list = ReflowGrid.new(TASK_COLUMN)
 	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_list.add_theme_constant_override("h_separation", 12)
 	_list.add_theme_constant_override("v_separation", 8)
-	scroll.add_child(_list)
+	_scroll.add_child(_list)
+
+	_empty = VBoxContainer.new()
+	_empty.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_empty.alignment = BoxContainer.ALIGNMENT_CENTER
+	_empty.add_theme_constant_override("separation", 12)
+	add_child(_empty)
+	_empty.add_child(_centered("Your ledger is empty", 28, UITheme.TEXT))
+	_empty.add_child(_centered("What did you get done today? Dishes, a walk, a day's work: "
+		+ "every task you log earns your knight something.", 22, UITheme.DIM))
+	var first := _new_task_button()
+	first.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_empty.add_child(first)
 
 	# One main button in the middle, a quiet one beside it.
-	var footer := HBoxContainer.new()
-	footer.alignment = BoxContainer.ALIGNMENT_CENTER
-	footer.add_theme_constant_override("separation", 16)
-	add_child(footer)
+	_footer = HBoxContainer.new()
+	_footer.alignment = BoxContainer.ALIGNMENT_CENTER
+	_footer.add_theme_constant_override("separation", 16)
+	add_child(_footer)
 	_show_all = UITheme.button("", 22)
 	_show_all.custom_minimum_size = Vector2(220, 60)
 	_show_all.pressed.connect(func(): _all = not _all; refresh())
-	footer.add_child(_show_all)
-	var new_task := UITheme.accent(UITheme.button("+ New task", 24))
-	new_task.custom_minimum_size = Vector2(240, 60)
-	new_task.pressed.connect(func(): TaskEditor.open(self, "", "", DayKey.today()))
-	footer.add_child(new_task)
+	_footer.add_child(_show_all)
+	_footer.add_child(_new_task_button())
 
 	Game.journal_changed.connect(refresh)
 	refresh()
+
+
+func _new_task_button() -> Button:
+	var b := UITheme.accent(UITheme.button("+ New task", 24))
+	b.custom_minimum_size = Vector2(240, 60)
+	b.pressed.connect(func(): TaskEditor.open(self, "", "", DayKey.today()))
+	return b
+
+
+func _centered(text: String, font_size: int, color: Color) -> Label:
+	var l := UITheme.label(text, font_size, color)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	return l
 
 
 func _process(_delta: float) -> void:
@@ -115,6 +141,11 @@ func refresh() -> void:
 	var done := ids.filter(func(id): return j.is_done(id, _today))
 	for id in todo + done:
 		_list.add_child(_task_row(id))
+	# No tasks at all: the invitation, with its own button, in place of the list and the footer.
+	var blank := ids.is_empty() and j.active_ids().is_empty()
+	_empty.visible = blank
+	_scroll.visible = not blank
+	_footer.visible = not blank
 	if ids.is_empty():
 		var empty := UITheme.label("Nothing suggested yet. Tap \"All tasks\" or add a new one.", 20, UITheme.DIM)
 		empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

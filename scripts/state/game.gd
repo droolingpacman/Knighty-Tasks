@@ -153,7 +153,7 @@ func load_journal() -> void:
 				ProjectSettings.globalize_path(JOURNAL_PATH + ".unreadable"))
 			push_warning("Journal unreadable; a copy was kept as journal.json.unreadable.")
 	if journal == null:
-		journal = Journal.with_starter_tasks(DayKey.today())
+		journal = Journal.new()
 		save_journal()
 
 
@@ -283,7 +283,7 @@ func restore_journal(text: String) -> bool:
 ## the battle and the fight start fresh.
 func reset_to_fresh_install() -> void:
 	Cheats.delete_files([SAVE_PATH, JOURNAL_PATH])
-	var fresh := Cheats.fresh_install(state, DayKey.today())
+	var fresh := Cheats.fresh_install(state)
 	state = fresh["state"]
 	Sound.apply_volumes() # the volumes go back to their defaults with the settings
 	journal = fresh["journal"]

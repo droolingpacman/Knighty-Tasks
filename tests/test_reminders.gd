@@ -10,7 +10,7 @@ func _local(hour: int, minute := 0) -> Dictionary:
 
 
 func _journal() -> Journal:
-	return Journal.with_starter_tasks(DayKey.shift(TODAY, -30))
+	return SampleTasks.journal(DayKey.shift(TODAY, -30))
 
 
 func _evening(plan: Array) -> Array:

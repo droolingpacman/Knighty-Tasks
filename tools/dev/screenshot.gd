@@ -8,7 +8,8 @@ extends SceneTree
 ## Options (set up the game before the shot):
 ##   rich          currencies, gear summons and enhancements
 ##   wealthy       every top-bar counter in the tens of thousands
-##   history       five weeks of logged tasks, five done today
+##   tasks         a few sample tasks in the Ledger (a new game has none)
+##   history       the sample tasks with five weeks of logged tasks, five done today
 ##   skilled       rank 4, skills summoned/levelled/equipped, techniques bought
 ##   skills=A,B,.. own exactly these skills and equip them in order (raises the rank for the slots)
 ##   tap=ID[@N]    tap that skill's icon at frame N (default 120; it casts if it can), in the row on screen:
@@ -102,6 +103,9 @@ func _process(_d) -> bool:
 		for c in ["stars", "ingots", "scrolls", "hearts", "crystals"]:
 			g.state.currencies[c] += 38800
 		g.changed.emit()
+	if frames == 2 and (OS.get_cmdline_user_args().has("tasks") or OS.get_cmdline_user_args().has("history")):
+		SampleTasks.add_to(root.get_node("Game").journal, DayKey.today())
+		root.get_node("Game").journal_changed.emit()
 	if frames == 2 and OS.get_cmdline_user_args().has("history"):
 		var g = root.get_node("Game")
 		var j = g.journal

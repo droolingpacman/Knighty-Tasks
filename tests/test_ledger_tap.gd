@@ -1,5 +1,6 @@
 extends TestCase
-## What a tap on a Ledger row or its check box does to a task.
+## The Ledger page: what a tap on a row or its check box does to a task, and the page before
+## there are any tasks. The panel is loaded at runtime because it uses the Game autoload.
 
 
 func test_row_tap_checks_an_undone_task() -> void:
@@ -16,3 +17,34 @@ func test_box_tap_unchecks_a_done_task() -> void:
 
 func test_box_tap_checks_an_undone_task() -> void:
 	assert_true(LedgerPanel.tap_result(false, true))
+
+
+func test_an_empty_ledger_invites_the_first_task() -> void:
+	var root: Window = Engine.get_main_loop().root
+	var game: Node = root.get_node("Game")
+	var saved: Journal = game.journal
+	game.journal = Journal.new()
+	var p: Control = load("res://scripts/ui/ledger_panel.gd").new()
+	root.add_child(p)
+	assert_true(p._empty.visible, "the invitation")
+	assert_false(p._scroll.visible, "no list")
+	assert_eq(_new_task_buttons(p), 1, "one New task button")
+	var id: String = game.journal.add_task("Dishes", "chores", 0, DayKey.today())
+	p.refresh()
+	assert_false(p._empty.visible, "gone once there's a task")
+	assert_true(p._scroll.visible)
+	assert_eq(_new_task_buttons(p), 1, "still one New task button")
+	# Every task archived: back to the invitation, unless one was done today.
+	game.journal.tasks[id]["archived"] = true
+	p.refresh()
+	assert_true(p._empty.visible)
+	game.journal.set_done(id, DayKey.today(), true, DayKey.today())
+	p.refresh()
+	assert_false(p._empty.visible, "today's finished task still shows")
+	p.free()
+	game.journal = saved
+
+
+func _new_task_buttons(p: Control) -> int:
+	return p.find_children("*", "Button", true, false).filter(
+		func(b): return b.text == "+ New task" and b.is_visible_in_tree()).size()
