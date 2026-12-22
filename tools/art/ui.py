@@ -253,6 +253,21 @@ def pages():
             p.rect(x, y, x + 1, y + 1, GOLD["rivet"]); p.set(x, y, GOLD["rivet_hi"])
     p.save("socket", 5)
 
+    # Lamplight on a plate (Vesper's guide): only what the light adds, laid over any piece above. The bevel turns
+    # to bright gold, a rivet of light sits in each corner, and the warmth fades toward the middle.
+    w = 20
+    p = Px(w, w)
+    for i, a in ((2, 105), (3, 72), (4, 44), (5, 24), (6, 10)):
+        for k in range(i, w - i):
+            for x, y in ((k, i), (k, w - 1 - i), (i, k), (w - 1 - i, k)):
+                p.set(x, y, rgba("#e8952e", a))
+    p.hline(2, w - 3, 1, "#ffe08a"); p.vline(1, 2, w - 3, GOLD["trim_hi"])
+    p.hline(2, w - 3, w - 2, GOLD["rivet"]); p.vline(w - 2, 2, w - 3, GOLD["rivet"])
+    for x in (1, w - 2):
+        for y in (1, w - 2):
+            p.set(x, y, "#fff0b8")
+    p.save("lit", 7)
+
     # The see-through plate over the battle: a thin iron edge with gold corner brackets.
     w, h = 16, 14
     p = Px(w, h)
