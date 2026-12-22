@@ -14,7 +14,7 @@ GODOT=${GODOT:-godot}
 USERDATA="$HOME/.local/share/godot/app_userdata/Knightly Tasks"
 
 shot() {
-  rm -f "$USERDATA/save.json" "$USERDATA/journal.json"
+  rm -f "$USERDATA"/save.json* "$USERDATA"/journal.json* # with their backups, or those load instead
   timeout "${SHOT_TIMEOUT:-90}" xvfb-run -a -s "-screen 0 1280x1400x24" "$GODOT" --audio-driver Dummy \
     --path . --rendering-driver opengl3 --resolution 720x1280 ${GODOT_FLAGS:-} \
     --script res://tools/dev/screenshot.gd -- "$@" 2>&1 | grep -E "SCRIPT ERROR|Parse Error" || true
