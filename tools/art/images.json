@@ -648,6 +648,75 @@
 					40
 				],
 				"description": "a long thick fallen log lying horizontally on its side, used as a bench, dark brown bark with a little moss, pale cut end"
+			},
+			"sit_log": {
+				"edit_of": "candidates/camp/knight_from",
+				"style": "%s",
+				"description": "Change his pose: he sits on a short brown log, knees bent in front of him, feet flat on the ground, hands resting on his knees, cape hanging behind him. Same small knight seen from the side facing right, same big head, same spiky dark blue hair and face, same steel and blue armor, same red cape. Empty hands. No ground, no background."
+			},
+			"sit_ground": {
+				"edit_of": "candidates/camp/knight_from",
+				"style": "%s",
+				"description": "Change his pose: he sits on the ground, leaning back a little, one knee raised with his arm resting on it, the other leg stretched out in front, cape spread on the ground behind him. Same small knight seen from the side facing right, same big head, same spiky dark blue hair and face, same steel and blue armor, same red cape. Empty hands. No ground, no background."
+			},
+			"sit_crossed": {
+				"edit_of": "candidates/camp/knight_from",
+				"style": "%s",
+				"description": "Change his pose: he sits cross-legged on the ground, back straight, hands resting on his knees, cape spread on the ground behind him. Same small knight seen from the side facing right, same big head, same spiky dark blue hair and face, same steel and blue armor, same red cape. Empty hands. No ground, no background."
+			},
+			"sit_hug": {
+				"edit_of": "candidates/camp/knight_from",
+				"style": "%s",
+				"description": "Change his pose: he sits on the ground with both knees drawn up to his chest and his arms around his shins, cape wrapped around his shoulders. Same small knight seen from the side facing right, same big head, same spiky dark blue hair and face, same steel and blue armor, same red cape. Empty hands. No ground, no background."
+			},
+			"tree": {
+				"size": [
+					128,
+					256
+				],
+				"description": "one very tall old oak tree, thick gnarled dark trunk with moss and spreading roots, twisting bare lower branches, dark green leafy canopy at the top reaching the upper edge, forest at night"
+			},
+			"pine": {
+				"size": [
+					96,
+					192
+				],
+				"description": "one tall slim dark forest tree, straight mossy trunk, dark muted green leaves, night forest"
+			},
+			"fern": {
+				"size": [
+					48,
+					48
+				],
+				"description": "one lush dark green fern plant with long arching fronds"
+			},
+			"bush": {
+				"size": [
+					64,
+					48
+				],
+				"description": "one low dense dark green leafy bush with small leaves"
+			},
+			"grass": {
+				"size": [
+					48,
+					32
+				],
+				"description": "one clump of tall wild dark green grass with a few thin weeds"
+			},
+			"rock": {
+				"size": [
+					48,
+					32
+				],
+				"description": "one mossy grey boulder with small ferns and grass growing at its foot"
+			},
+			"stump": {
+				"size": [
+					48,
+					48
+				],
+				"description": "one old mossy tree stump with roots and small brown mushrooms growing on it"
 			}
 		}
 	}
