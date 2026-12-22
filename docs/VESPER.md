@@ -24,6 +24,8 @@ quite say so.
 - She asks the knight small favors and pays for them. On the road her voice comes by the lantern's light, and she doesn't
   explain how. She gives her name there, the first time she speaks,
   so in the Shop she never introduces herself.
+- Her grandmother had a saying, or a technique, for most things, and wrote them on the backs of receipts.
+- The training yard behind the shop isn't hers, and she doesn't know who fills the daily chest.
 - She was going to travel, then sat down. She plays the low half of the harpsichord.
 - Her age is never settled in her lines ("older than I look, or younger"), but she's always drawn as an adult.
 
@@ -46,9 +48,13 @@ Calm, dry, short, a little fond. The joke is in what she leaves out.
 - Give a topic several lines, and read them aloud: if it could be anyone's line, it isn't hers.
 
 ## When she speaks
-Outside the Shop she's the player's guide: she asks for each of her favors and gives a hint in her menu ([the
+Outside the Shop she's the player's guide: she asks for each of her favors and keeps it in her menu ([the
 tutorial](DESIGN.md#the-tutorial)). Those lines are in `scripts/systems/vesper_favors.gd` and follow the rules above, but fit two rows of the wider
 bubble as well as her Shop bubble, and the hints put being clear before being dry.
+
+Her menu is where she has room to talk: a short story about each favor (up to five rows) and her thanks for it (up to three), in
+`scripts/systems/vesper_tales.gd`. A story is about her, the shop or the road, never what to tap; that's the hint's job. It holds
+up on the tenth reading, since a favor can take days, and stands on its own: the line she asked with is gone by then.
 
 In the Shop she greets the player and answers a tap (`scripts/systems/vesper.gd`):
 1. **Big news**, each told once: a new rank, land or first of a grade, a boss that fell after 3 or more losses, and

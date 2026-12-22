@@ -85,7 +85,7 @@ Item 12 (smart Ledger list) covers sorting and export; this is about the list it
 The tutorial is in ([how it works](DESIGN.md#the-tutorial)). Left to judge while playing:
 - Whether her lantern at the bottom right is easy to hit and out of the way (above AUTO on the home pane, in the corner under a menu).
 - Whether her bubble is up too long, and whether 20 seconds of her light is right for the later favors, and easy to notice.
-- Any line that sounds wrong for her.
+- Any line that sounds wrong for her, now that each favor has a story and thanks in the menu.
 - **Maybe:** a favor for visiting Past pages (today she only mentions it), and her light on Enhance inside the gear pop-up: it stops at
   the item's tile. New favors go at the end of the chain, so these would come late.
 - Later chains for systems opening after Banneret (Orders, Adventure, relics) reuse the same goal kinds.

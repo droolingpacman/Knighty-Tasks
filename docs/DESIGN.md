@@ -124,10 +124,10 @@ Time-of-day sorting is planned (roadmap item 12).
 - **Her light** ([Lamplight](MENUS.md#pages)) falls on what to tap next: the tab, then the sub-page, then the button, scrolled into view once. It goes
   when the goal moves forward and, after the first three favors, after 20 seconds.
 - **Her menu** (`FavorsDialog`, behind the `FavorButton` at the bottom right of the battle, above AUTO on the home pane) shows the current
-  favor, its progress and pay, a hint from her on where to go, and Claim once it's done. Closing it brings the light back. Claimed
+  favor, her story about it, its progress and pay, a hint on where to go, and Claim, with her thanks, once it's done. Closing it brings the light back. Claimed
   rewards fly to the Stars counter, the Skills tab and the portrait.
 
-A step's words are in `VesperFavors.STEPS`, and where it's done in `VesperFavors.way`. A page takes part through a `guide_target` function that
+A step's words are in `VesperFavors.STEPS` and `VesperTales`, and where it's done in `VesperFavors.way`. A page takes part through a `guide_target` function that
 returns the thing to tap. A new step needs only those, and the tests walk the whole way to each one.
 
 ### Builds
