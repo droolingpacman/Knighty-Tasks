@@ -97,7 +97,11 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     images = {"vesper": vesper(), "shelves": shelves(), "counter": counter()}
     for outfit in outfits():
-        images["vesper_" + outfit] = vesper(RAW / "vesper" / "outfits" / outfit)
+        folder = RAW / "vesper" / "outfits" / outfit
+        if all((folder / anim).is_dir() for anim in ROWS):
+            images["vesper_" + outfit] = vesper(folder)
+        else:
+            print("skipped outfit", outfit, "(not animated yet)")
     for name, im in images.items():
         im.save(out / f"{name}.png")
     print("wrote", ", ".join(images), "to", out)

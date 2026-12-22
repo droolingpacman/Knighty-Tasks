@@ -190,7 +190,8 @@ def generate_prop(name, spec):
 			job[state] = r["background_job_id"]
 			json.dump(job, open(job_path, "w"), indent=1, sort_keys=True)
 			log(name, "drawing", state)
-			open(path, "wb").write(image_of(job[state]))
+			data = image_of(job[state]) # before opening the file: a failed job must not leave an empty one
+			open(path, "wb").write(data)
 		first = first or path
 	log(name, "saved")
 
@@ -255,7 +256,8 @@ def generate_outfits(name, spec, animated):
 			r = call("POST", "/edit-image-pixen", {"image": {"type": "base64",
 				"base64": base64.b64encode(master).decode()}, "description": info["change"] + " " + spec["outfit_keep"],
 				"seed": info["seed"], "no_background": True})
-			open(path, "wb").write(image_of(r["background_job_id"]))
+			data = image_of(r["background_job_id"]) # before opening the file, as above
+			open(path, "wb").write(data)
 		if animated:
 			for anim, (_image, motion, frames) in spec["anims"].items():
 				animate(name, path, os.path.join(folder, anim), motion, frames, info["subject"])
@@ -280,6 +282,11 @@ def main():
 	args = [a for a in sys.argv[1:] if not a.startswith("--")]
 	images = {k: v for k, v in json.load(open(os.path.join(HERE, "images.json"))).items() if not k.startswith("_")}
 	names = args or list(specs) + list(props) + list(images)
+	if "--portraits" in sys.argv:
+		for name in [n for n in names if n in images]:
+			check_locked(name, images[name])
+			generate_outfits(name, images[name], False)
+		return
 	if "--redo-anims" in sys.argv:
 		for name in names:
 			redo_anims(name)
@@ -288,7 +295,7 @@ def main():
 	for name in [n for n in names if n in images]:
 		check_locked(name, images[name])
 		generate_images(name, images[name])
-		generate_outfits(name, images[name], "--portraits" not in sys.argv)
+		generate_outfits(name, images[name], True)
 	for name in [n for n in names if n in specs]:
 		job_path = os.path.join(OUT, name, "job.json")
 		if os.path.exists(job_path) and json.load(open(job_path)).get("exported"):
