@@ -219,8 +219,9 @@ as a new APK (run `tools/raise_base.gd`).
 Today Last Light, the evening check-in, is a pop-up behind the scroll over the battle ([how it works](DESIGN.md#last-light)). The user wants it to be a separate
 screen: a small camp the knight goes to, with someone there to talk to. The questions, pay, rest and saved answers stay as they are.
 Too big for one session, so in three parts, each playable on its own.
-Settled with the user: Camp takes the Shop's place on the bottom bar, and the Shop opens from the camp. Mockups have been shown (pieces in
-`tools/art/pixellab/candidates/camp`, the tab's icon in `candidates/nav`); the user still has to pick the shop front, the icon, the day sky and whether the knight sits or stands.
+Settled with the user: Camp takes the Shop's place on the bottom bar, and the Shop opens from the camp. The user picked shop front
+`shop_12`, tab icon `camp_13` and a grey, overcast day sky, and wants a forest clearing thick with undergrowth. Mockups and pieces are in `tools/art/pixellab/candidates/camp`
+(the icon in `candidates/nav`). Still to pick: how the knight sits (`sit_*`).
 
 **a. The scene.**
 - The Camp tab, or the evening's scroll over the battle, opens a full-screen camp between the top bar and the bottom bar: a quick fade, then the knight walks
@@ -229,7 +230,9 @@ Settled with the user: Camp takes the Shop's place on the bottom bar, and the Sh
 - Tapping the shop front opens the Shop, and leaving the Shop comes back to the camp. The Shop's red dot shows on Camp and on the shop front, and the tutorial's
   light goes by way of Camp (`VesperFavors.way`, `main.gd`'s `guide_step`).
 - The lands are all painted at night or dusk, so the camp has day and dusk skies of its own; the Hollow Cathedral is indoors and needs a distant view from outside.
-- He has no sitting pose: standing behind the log, lowered a little and without his weapon, he looks seated (tried in Steel armor only).
+- He sits by the fire in a drawn pose, not standing behind a log (tried and turned down). One still body per armor and his coat, and its cape, each an edit by PixelLab as
+  the armors are; try his usual head sheets on it, so hair, hoods and helms needn't be drawn again. Breathing can be a pixel's movement in code.
+- The land shows through a gap in the trees. The woods, undergrowth and mist are the camp's own in every land.
 - The camp stands outside Vesper's shop, with the land of the current stage far in the background (`Biomes.layers`).
 - The cats that turn up by the road sometimes turn up here too (`CatCameo` draws and moves them for the road; the camp needs them standing still or settling by the fire).
 - The camp can be visited at any hour; only the check-in keeps to the evening.
