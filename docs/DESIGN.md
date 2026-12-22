@@ -24,10 +24,10 @@ characters, art, sound and world.
 ### A. Task logging (the real-life half)
 | Feature | Description |
 |---|---|
-| **Today list** | Each day opens to a checklist of suggested tasks. One tap anywhere on a row checks it off; only the check box unchecks it. |
-| **Task library** | Every task you've entered (Today › All tasks), with its category and tier; edit, pin, hide or archive it from its row. |
+| **The Ledger** | The first tab. Each day opens to a checklist of suggested tasks. One tap anywhere on a row checks it off; only the check box unchecks it. |
+| **Task library** | Every task you've entered (Ledger › All tasks), with its category and tier; edit, pin, hide or archive it from its row. |
 | **Journal / calendar** | In the top bar's menu. Month view, where each day shows a colored dot by how much you did. Tap a day to see its log. You can also add tasks you forgot to a past day. |
-| **Smart suggestions** | The app learns what you usually do and puts those tasks on the Today list (see §4). |
+| **Smart suggestions** | The app learns what you usually do and puts those tasks in the Ledger (see §4). |
 | **Streaks** | "Fed the dogs 30 days in a row" earns bonus rewards and a little flame icon. |
 
 ### B. The game (the idle half)
@@ -86,7 +86,7 @@ No AI or cloud needed; simple statistics work well and run entirely on the phone
 2. Compute **how often it's done on this weekday** (e.g. "Go to work": 95% of Mondays, 0% of Sundays).
 3. Also compute **overall daily frequency** (e.g. "Feed dogs": 100% of days).
 4. Score = weighted mix of the two, with more weight on recent weeks.
-5. Tasks above a threshold go on the Today list, most likely first, along with pinned tasks and those added in
+5. Tasks above a threshold go in the Ledger, most likely first, along with pinned tasks and those added in
    the last week; **All tasks** lists the rest.
 6. You can **pin** tasks (always show) or **hide** them (never suggest).
 
@@ -100,9 +100,9 @@ Time-of-day sorting is planned (roadmap item 12).
   exports to Android.
 - **GDScript**: Godot's Python-like scripting language. All game and app logic is written in it.
 - **Portrait layout**: as in the genre (Slayer Legend, for one), the battle fills the top of the
-  screen and the menus with a slim tab bar the bottom (Today / Hero / Gear / Skills / Shop). With
+  screen and the menus with a slim tab bar the bottom (Ledger / Hero / Gear / Skills / Shop). With
   no tab open the bottom is the **home pane**, a little under half the screen: the six skill slots
-  to tap and cast (tasks live in the Today tab). The AUTO switch (off: skills cast only
+  to tap and cast (tasks live in the Ledger tab). The AUTO switch (off: skills cast only
   when tapped) sits just above it in the battle's corner. Opening a tab slides the menu up a little past
   half; tapping its button again closes it back to the home pane, where the game starts. The top bar, as in
   most idle games, has the hero's portrait with their level at the left (tap it for Hero › Level), the rank's

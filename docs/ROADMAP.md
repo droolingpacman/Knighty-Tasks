@@ -66,16 +66,16 @@ Start by going through the skills with the user: decisions first, then the work.
 - **Done when** each change is checked in screenshots and the docs describe it.
 
 ### Tasks rework
-Item 12 (smart Today list) covers sorting and export; this is about the list itself.
-- **A fresh save starts empty.** No sample tasks: the Today page shows a short message inviting the player
+Item 12 (smart Ledger list) covers sorting and export; this is about the list itself.
+- **A fresh save starts empty.** No sample tasks: the Ledger page shows a short message inviting the player
   to add their first task, with the "+ New task" button beside it. Check the first-run flow, Squire's
   Errands' "Log your first task" step and the tests that expect the sample tasks.
-- **A lighter edit control.** The quill button on each row (`TodayPanel`, 68 px) is large and crowds the
+- **A lighter edit control.** The quill button on each row (`LedgerPanel`, 68 px) is large and crowds the
   row. Options to try: a small pencil in the row's corner, a long press on the row, or a swipe that shows
   edit and delete. Keep editing as easy to find.
 - Other rough edges in the task list as they come up while reworking it.
 - **Done when** a fresh save shows the empty-list message, the new edit control is checked in screenshots,
-  tests cover the empty start, and DESIGN describes the Today page.
+  tests cover the empty start, and DESIGN describes the Ledger page.
 
 ### Tutorial: Squire's Errands becomes a fuller guide
 - **A new name.** Squire's Errands works but isn't loved; pick a new one with the user (it can't be
@@ -212,7 +212,7 @@ The genre's first big goal: a second permanent ATK/HP multiplier on top of promo
 - **Done when** the design is in SKILLS_AND_PROMOTIONS, banner, merge and enhance work with tests, and the
   re-tuned year sim shows the ranks on the same days and Orders climbing all year.
 
-### 12. Smart Today list: the rest
+### 12. Smart Ledger list: the rest
 - Time-of-day sorting ("Let the dogs out" first in the morning), learned from when tasks get checked.
 - Export the journal to a file (today it's clipboard copy/restore).
 - **Done when** both are in, with tests.
@@ -273,7 +273,7 @@ A short end-of-day reflection, once per day, from 5 PM until midnight. The 8 PM 
 - More cheats as testing needs them (currencies, skip to a rank, max a skill).
 - Combat Power shows only on the Hero tab's Growth page; a header above the Growth / Level / Promotion /
   Look tabs would keep it in view on all four.
-- A drag that starts on a Today row's check box doesn't scroll the list (the box keeps its touch so it
+- A drag that starts on a Ledger row's check box doesn't scroll the list (the box keeps its touch so it
   can uncheck). If it gets in the way, let the box pass touches on and find its tap in the row's handler.
 - The slim Begin Trial button is 56 px tall (about 32 dp), under the 48 dp touch target; check on the phone
   whether it's easy enough to hit.
@@ -296,6 +296,8 @@ A short end-of-day reflection, once per day, from 5 PM until midnight. The 8 PM 
 ## Bugs
 
 ## Recently done
+- The Today tab is now the Ledger, the book Vesper keeps talking about, with an open-book icon. The calendar
+  of past days is still the Journal.
 - Vesper has over 500 lines and reacts to the player: tasks (sometimes by name, never Health ones), streaks,
   ranks, lands, stubborn bosses, pulls, the hour, holidays and time away. Milestones are told once, and
   what she said lately is saved so it doesn't come back soon.
@@ -308,7 +310,7 @@ A short end-of-day reflection, once per day, from 5 PM until midnight. The 8 PM 
   little under half the screen and an open tab slides to a little over it. AUTO moved to the battle's
   corner, the Skills page shows the live slots, and the
   stage and errand sit on small see-through plates. The home pane is only the skill slots, with
-  their names; tasks live in the Today tab. The forged look is in the materials: a stone wall behind the
+  their names; tasks live in the Ledger tab. The forged look is in the materials: a stone wall behind the
   pages, riveted iron bands, gold-trimmed page tabs and studded skill sockets. Pop-ups match: the same
   wall in a studded frame, the title in an iron band, and the game dimmed behind.
 - Home pane and slimmer tab bar, after Slayer Legend's layout: with no tab open the bottom shows the six
