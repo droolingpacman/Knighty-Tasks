@@ -1,6 +1,6 @@
 class_name FiresideButton
 extends Button
-## The scroll at the right of the battle, above Vesper's lantern: opens the evening's Fireside while it can be done
+## The scroll at the right of the battle, above Vesper's lantern: opens the evening's Last Light while it can be done
 ## (Fireside.is_open). Once it's done it stays, with the time the knight's rest still has to run, and opens
 ## the answers; then it goes until the next evening.
 
@@ -16,7 +16,7 @@ var _wait := 0.0
 func _init() -> void:
 	name = "Fireside"
 	focus_mode = Control.FOCUS_NONE
-	tooltip_text = "Fireside"
+	tooltip_text = "Last Light"
 	theme_type_variation = "OverlayButton"
 	_scroll.texture = UITheme.nav_icon("fireside", 2)
 	_scroll.mouse_filter = Control.MOUSE_FILTER_IGNORE

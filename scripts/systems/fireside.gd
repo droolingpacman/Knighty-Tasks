@@ -1,6 +1,6 @@
 class_name Fireside
 extends RefCounted
-## The Fireside: a short look back at the day, once a day from OPENS until midnight. One tap answers each
+## Last Light, first called the Fireside (code and saves keep that name): a short look back at the day, once a day from OPENS until midnight. One tap answers each
 ## question and a note is optional; it pays a little of every task currency and leaves the knight rested,
 ## with more Gold and EXP for two hours. The answers are kept with the journal (Journal.firesides), the rest
 ## with the game save (PlayerState.rested_until).

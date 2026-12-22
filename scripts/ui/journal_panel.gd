@@ -65,7 +65,7 @@ func _ready() -> void:
 	day_row.custom_minimum_size.y = 64 # the scroll's height, so its coming and going moves nothing
 	dbox.add_child(day_row)
 	day_row.add_child(_day_title)
-	_fireside = UITheme.flat_icon_button("fireside", "Fireside", Vector2(84, 64),
+	_fireside = UITheme.flat_icon_button("fireside", "Last Light", Vector2(84, 64),
 		func(): FiresideDialog.open(self, _selected), 2)
 	day_row.add_child(_fireside)
 	var scroll := ScrollContainer.new()

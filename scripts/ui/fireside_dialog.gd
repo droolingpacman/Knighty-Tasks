@@ -1,6 +1,6 @@
 class_name FiresideDialog
 extends ConfirmationDialog
-## The Fireside (see Fireside): six questions with one tap each, a note, and what it pays. For a day that has
+## Last Light (see Fireside): six questions with one tap each, a note, and what it pays. For a day that has
 ## one already it shows the answers instead. "Later" keeps what was picked and written until the game closes.
 
 const WIDTH := 640.0
@@ -32,7 +32,7 @@ func _setup() -> void:
 	ok_button_text = "Close" if done else "Finish"
 	cancel_button_text = "Later"
 	get_cancel_button().visible = not done
-	var box := UITheme.frame_dialog(self, "Fireside")
+	var box := UITheme.frame_dialog(self, "Last Light")
 	box.custom_minimum_size.x = WIDTH
 	box.add_child(_wrapped("%s, %s %d" % [LedgerPanel._weekday_name(DayKey.weekday(day)),
 		LedgerPanel._month_name(day.substr(5, 2).to_int()), day.substr(8, 2).to_int()] if done

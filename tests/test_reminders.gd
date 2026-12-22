@@ -102,6 +102,6 @@ func test_plan_ids_are_known() -> void:
 func test_tonight_mentions_the_fireside_until_its_done() -> void:
 	var j := _journal()
 	var s := PlayerState.new_game()
-	assert_true(_evening(Reminders.plan(s, j, NOW, _local(9), TODAY))[0]["body"].ends_with("The fire is lit, too."))
+	assert_true(_evening(Reminders.plan(s, j, NOW, _local(9), TODAY))[0]["body"].ends_with("Last Light is waiting, too."))
 	j.add_fireside(TODAY, {}, "")
-	assert_false(_evening(Reminders.plan(s, j, NOW, _local(18), TODAY))[0]["body"].contains("fire"))
+	assert_false(_evening(Reminders.plan(s, j, NOW, _local(18), TODAY))[0]["body"].contains("Last Light"))

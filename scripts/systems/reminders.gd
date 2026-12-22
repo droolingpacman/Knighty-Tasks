@@ -6,8 +6,8 @@ extends RefCounted
 ## Two reminders, both on by default and switchable in Settings:
 ## - Evening reminder at REMIND_HOUR (default 8 PM) for the next DAYS_AHEAD days,
 ##   so it keeps coming even if the app isn't opened. Today's says how far you
-##   are from the daily chest or which streak is at risk, and that the Fireside is
-##   lit while it's still to do; it's skipped once the chest is earned.
+##   are from the daily chest or which streak is at risk, and that Last Light is
+##   waiting while it's still to do; it's skipped once the chest is earned.
 ## - Loot full: when offline earnings hit their cap, come back and collect.
 ##
 ## The plan is rebuilt every time the app goes to the background.
@@ -49,7 +49,7 @@ static func plan(state: PlayerState, journal: Journal, now_unix: int, now_local:
 				if body == "":
 					continue
 				if not journal.firesides.has(today): # it opens before the earliest of HOURS, or with it
-					body += " The fire is lit, too."
+					body += " Last Light is waiting, too."
 			out.append({"id": EVENING_ID + k, "title": "Knightly Tasks", "body": body, "at": at})
 	if s.get("remind_loot", true):
 		var hours := Promotion.offline_hours(state.rank)
