@@ -25,7 +25,8 @@ wider menus" for the opened Fold.
 Steady armors, the Cape option, 36 weapons, hair styles, outfits and the new icons are all in
 ([customization](GEAR_AND_CUSTOMIZATION.md#5-character-customization)). Left to judge by eye on the phone:
 - Can the weapons be told apart at a glance, are the big ones a good size, and does any shape or name need a change?
-- The swing is the same for every weapon: do the spears, staffs and lance need a thrust of their own?
+- Does the thrust (Partisan, Trident, Lance, Riftspear) feel right, and should the Pitchfork, Halberd or Rapier have it too?
+- Are the four star particles too many, too few, or in the way?
 - Does any armor, cape or outfit still flicker or leave a stray pixel?
 - Are the new skill, resource and stat icons clear at their size?
 
@@ -297,6 +298,7 @@ None known.
 - The knight is built from layers, so hair styles, armor, cape and the eight earned outfits all show together. The armors
   no longer flicker, and Scarf became Cape: None takes it off, and the picked color works on every armor.
 - 36 weapons, a different kind for each star of a grade, the same as an icon and in his hands, gripped by his gloves.
+  Spears, the trident and the lance thrust, and four star weapons give off particles.
 - PixelLab gear: all 36 gear icons, a weapon per grade in the knight's hand and an armor per grade on him,
   with an "Armor shown" picker on the Look tab.
 - [Vesper](VESPER.md) has her own document, and the art tools draw outfits for her as edits of one locked portrait, so

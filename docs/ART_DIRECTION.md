@@ -85,6 +85,10 @@ its color, as the `.json` beside the sheet says. The game recolors them through 
 - A weapon is drawn as an icon and held by him. Both come from one outline in `weapon_shapes.py`, never the icon pasted
   into his hand. A grade's four are different kinds of weapon sharing its material; tell them apart by outline first.
   The cutting edge leads the swing, and nothing near his hand is big enough to cover his face.
+  The Partisan, Trident, Lance and Riftspear are thrust (`THRUSTS` in `weapons.py`): his ready and lunge poses with
+  the weapon level, and a dart of light in the grade's glow instead of the slash arc.
+- **Four star weapons** give off particles, a kind per grade (`WeaponMotes`): rust flakes, sparks, glints, moonlight,
+  embers, drips, light, cold smoke and stars. Whole pixels of his, never over his face, more with the grade and as he attacks.
 
 | Script | Makes |
 |---|---|
