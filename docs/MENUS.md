@@ -20,7 +20,7 @@ so pieces stretch to any size without blurring.
 | `band` | An iron band with gold rivets along its lower edge | The top of every page and of the home pane |
 | `page_tab`, `page_tab_on` | A small sunken plate; the open page's is raised with gold trim | Page tabs in the band; the sunken one also for pick lists and lesser actions (`QuietButton`) |
 | `socket` | An iron ring with a gold stud in each corner | Skill slots on the home pane, empty ones on the Skills page, and the icon in a detail pop-up |
-| `overlay` | See-through, a thin iron edge with gold corner brackets | Controls over the battle: stage, AUTO, Vesper's face |
+| `overlay` | See-through, a thin iron edge with gold corner brackets | Controls over the battle: stage, AUTO, Vesper's lantern |
 | `inset` | A sunken slot | Text boxes and toggle rows |
 | `tab`, `tab_selected` | Dark iron tabs with two rivets; the picked one turns crimson with a gold edge | The bottom tab bar: five full-width tabs, 96 px tall (55dp), a 64 px icon that rises a little over the bar, and a 22 px label |
 | `bar_bg`, `bar_fill` | A dark groove and a light fill tinted in code | Progress bars (gold daily goal and favors, cyan summon levels, green skill copies, violet EXP) |
@@ -41,7 +41,7 @@ Pages leave room. Structure is drawn with space and tone rather than frames:
 - Help text shows only when it has something to say, such as which slot to tap.
 - A pop-up dims what it opened from (`Scrim`). Its OK button is crimson only when it does something; one
   that just closes ("Done", "Close") is plain iron.
-- Controls over the battle (stage, AUTO, Vesper's face) sit on a see-through plate (`UITheme.overlay`) and stay small: the battle is
+- Controls over the battle (stage, AUTO, Vesper's lantern) sit on a see-through plate (`UITheme.overlay`) and stay small: the battle is
   for the fight. Anything longer goes in a pop-up behind an icon, as Vesper's Favors do (`FavorsDialog`, the current favor
   on parchment with dark ink).
 - The tutorial's outline (`Guide`) is one art pixel of pulsing gold on ink around the thing to tap. Nothing else uses it.

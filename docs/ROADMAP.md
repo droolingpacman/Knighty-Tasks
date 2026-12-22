@@ -83,7 +83,7 @@ Item 12 (smart Ledger list) covers sorting and export; this is about the list it
 
 ### Vesper's Favors: check on the phone
 The tutorial is in ([how it works](DESIGN.md#the-tutorial)). Left to judge while playing:
-- Whether her face at the bottom right is easy to hit and out of the way (above AUTO on the home pane, in the corner under a menu).
+- Whether her lantern at the bottom right is easy to hit and out of the way (above AUTO on the home pane, in the corner under a menu).
 - Whether her bubble is up too long, and whether 20 seconds of outline is right for the later favors.
 - Any line that sounds wrong for her.
 - **Maybe:** a favor for visiting Past pages (today she only mentions it), and an outline on Enhance inside the gear pop-up: the outline stops at
