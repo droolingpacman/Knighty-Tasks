@@ -724,16 +724,16 @@ func test_home_slots() -> void:
 	var home: HomePanel = _panel("res://scripts/ui/home_panel.gd")
 	home.size = Vector2(696, 540)
 	var row := home.skill_row
-	row.size = Vector2(680, 400)
+	row.size = Vector2(680, 340)
 	var c: Combat = _game.combat
 	var saved := c.skills
 	s.skill_slots = ["rend", "", "", "", "", ""]
 	c.skills = [{"id": "rend", "level": 1, "cd": 0.0}]
 	row._process(0.0)
-	assert_eq(row.icon, 128.0, "large tiles on a phone: %s" % row.icon)
+	assert_eq(row.icon, 96.0, "crisp tiles at three pixels per art pixel")
 	assert_eq(row.id_at(row.rect_of(0).get_center()), "rend")
 	assert_eq(row.rect_of(3).position.x, row.rect_of(0).position.x, "two rows of three on a phone")
-	assert_true(row.rect_of(5).end.y + SkillBar.NAME_H <= 400.0, "the names fit too")
+	assert_true(row.rect_of(5).end.y + SkillBar.NAME_H <= 340.0, "the names fit too")
 	assert_eq(SkillBar.large_columns(1460.0), 6, "one row on a wide screen")
 	assert_eq(SkillBar.rank_for_slot(3), 5, "a locked slot names the rank that opens it")
 	var empties := [0]

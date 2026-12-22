@@ -36,20 +36,21 @@ func _setup() -> void:
 	frame.add_child(scroll)
 	var box := VBoxContainer.new()
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	box.add_theme_constant_override("separation", 10)
+	box.add_theme_constant_override("separation", 12)
 	scroll.add_child(box)
 
-	box.add_child(UITheme.title("Sound", 30))
+	_section(box, "Sound")
 	box.add_child(_slider("Music", "music_vol"))
 	box.add_child(_slider("Effects", "sfx_vol"))
 
-	box.add_child(UITheme.title("Battle", 30))
+	_section(box, "Battle")
 	box.add_child(_toggle("Auto-equip better gear", "auto_equip"))
 	box.add_child(_toggle("Challenge bosses automatically", "auto_boss"))
 
-	box.add_child(UITheme.title("Reminders", 30))
+	_section(box, "Reminders")
 	box.add_child(_toggle("Evening check-in", "remind_evening"))
 	var hour_row := HBoxContainer.new()
+	hour_row.add_theme_constant_override("separation", 14)
 	hour_row.add_child(UITheme.label("Remind me at", 22))
 	for h in Reminders.HOURS:
 		_hour.add_item(_hour_text(h))
@@ -83,9 +84,18 @@ func _setup() -> void:
 	_refresh()
 
 
+## A section's heading, with room above it (but for the first).
+func _section(box: VBoxContainer, text: String) -> void:
+	if box.get_child_count() > 0:
+		var gap := Control.new()
+		gap.custom_minimum_size = Vector2(0, 6)
+		box.add_child(gap)
+	box.add_child(UITheme.title(text, 28))
+
+
 ## Settings › Developer: off by default; when on, the Cheats menu is offered.
 func _add_developer(box: VBoxContainer) -> void:
-	box.add_child(UITheme.title("Developer", 30))
+	_section(box, "Developer")
 	box.add_child(_toggle("Developer mode", "dev_mode", false))
 	_cheats = UITheme.button("Cheats", 22)
 	_cheats.custom_minimum_size = Vector2(0, 64)
@@ -102,7 +112,7 @@ func _add_updates(box: VBoxContainer) -> void:
 	_client.progress.connect(func(f: float): _update_button.text = "Downloading… %d%%" % int(f * 100))
 	_client.done.connect(_on_downloaded)
 
-	box.add_child(UITheme.title("Updates", 30))
+	_section(box, "Updates")
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
 	row.add_child(UITheme.label("Channel", 22))

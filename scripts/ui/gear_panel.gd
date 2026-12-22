@@ -100,7 +100,7 @@ func _build_dialog() -> void:
 	_dialog = DetailDialog.new()
 	_dialog.visibility_changed.connect(refresh)
 	add_child(_dialog)
-	_d_effect = _dialog.add_text(24, UITheme.TEXT)
+	_d_effect = _dialog.add_text(24, UITheme.TEXT, true)
 	_d_owned = _dialog.add_text()
 	_dialog.add_bar()
 	_d_awaken = _dialog.add_text()

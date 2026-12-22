@@ -33,6 +33,30 @@ func test_frame_dialog() -> void:
 	var box := UITheme.frame_dialog(d, "Hello", "Some text")
 	assert_true(d.borderless)
 	assert_eq(d.title, "Hello")
-	assert_eq(box.get_child_count(), 3) # heading, divider, text
+	assert_eq(box.get_child_count(), 2) # the title band, text
 	assert_eq(d.get_ok_button().theme_type_variation, "AccentButton")
+	d.free()
+	var closer := AcceptDialog.new()
+	closer.ok_button_text = "Done"
+	UITheme.frame_dialog(closer, "Hello")
+	assert_true(closer.get_ok_button().theme_type_variation != "AccentButton", "a button that only closes stays plain")
+	closer.free()
+
+
+func test_a_pop_up_dims_what_it_opened_from() -> void:
+	var root: Window = Engine.get_main_loop().root
+	var layers := func(at: Node) -> int:
+		return at.get_children().filter(func(c): return c is CanvasLayer and c.layer == Scrim.LAYER).size()
+	var before: int = layers.call(root)
+	var d := AcceptDialog.new()
+	UITheme.frame_dialog(d, "First")
+	root.add_child(d)
+	d.popup_centered()
+	assert_eq(layers.call(root), before + 1, "the game is dimmed")
+	var inner := AcceptDialog.new()
+	UITheme.frame_dialog(inner, "Second")
+	d.add_child(inner)
+	inner.popup_centered()
+	assert_eq(layers.call(d), 1, "a pop-up over a pop-up dims that one")
+	assert_eq(layers.call(root), before + 1, "not the game again")
 	d.free()

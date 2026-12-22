@@ -88,7 +88,7 @@ func _build_dialog() -> void:
 	_dialog = DetailDialog.new()
 	_dialog.visibility_changed.connect(_on_dialog_visibility)
 	add_child(_dialog)
-	_detail_numbers = _dialog.add_text(24, UITheme.TEXT)
+	_detail_numbers = _dialog.add_text(24, UITheme.TEXT, true)
 	_detail_effect = _dialog.add_text(22, UITheme.CYAN)
 	_detail_rule = _dialog.add_text()
 	_detail_stats = _dialog.add_text()

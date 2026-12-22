@@ -9,7 +9,7 @@ extends Control
 
 const BATTLE_HEIGHT := 440.0 ## The least the battle gets.
 const MENU_SHARE := 0.57 ## Of the canvas height: an open menu with the tab bar.
-const HOME_SHARE := 0.42 ## The same for the home pane.
+const HOME_SHARE := 0.38 ## The same for the home pane.
 const SLIDE := 0.16 ## Seconds the menu takes to slide between the two.
 ## The top bar's counters on each page (in Tabs order): what the page spends. Today shows them all,
 ## as tasks pay every kind.
@@ -187,10 +187,28 @@ func _show_offline_reward(gold: float, exp_gain: float, seconds: float) -> void:
 	_offline_dialog = d
 	var h := int(_offline_shown[2]) / 3600
 	var m := (int(_offline_shown[2]) % 3600) / 60
-	UITheme.frame_dialog(d, "Welcome back",
-		"Your knight fought on while you were away (%dh %dm).\n\n+%s Gold\n+%s EXP" % [h, m,
-		Stats.short(_offline_shown[0]), Stats.short(_offline_shown[1])])
 	d.ok_button_text = "Collect"
+	var box := UITheme.frame_dialog(d, "Welcome back",
+		"While you were away, your knight fought on for %dh %dm." % [h, m])
+	var slab := PanelContainer.new()
+	slab.add_theme_stylebox_override("panel", UITheme.row(18, UITheme.GOLD, 0.07))
+	box.add_child(slab)
+	var loot := HBoxContainer.new()
+	loot.alignment = BoxContainer.ALIGNMENT_CENTER
+	loot.add_theme_constant_override("separation", 48)
+	slab.add_child(loot)
+	for entry in [["coin", "+%s Gold" % Stats.short(_offline_shown[0]), UITheme.GOLD],
+			["exp", "+%s EXP" % Stats.short(_offline_shown[1]), UITheme.EXP]]:
+		var part := HBoxContainer.new()
+		part.add_theme_constant_override("separation", 10)
+		var icon := TextureRect.new()
+		icon.texture = load("res://assets/sprites/icons/%s.png" % entry[0])
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.custom_minimum_size = Vector2(36, 36)
+		part.add_child(icon)
+		part.add_child(UITheme.label(entry[1], 28, entry[2]))
+		loot.add_child(part)
 	d.confirmed.connect(d.queue_free)
 	d.canceled.connect(d.queue_free)
 	add_child(d)

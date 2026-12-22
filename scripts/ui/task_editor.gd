@@ -37,7 +37,7 @@ func _setup(prefill_name: String) -> void:
 
 	box.add_child(UITheme.label("Name", 20, UITheme.DIM))
 	_name.placeholder_text = "e.g. Walked the dogs"
-	_name.custom_minimum_size = Vector2(0, 56)
+	_name.custom_minimum_size = Vector2(0, 60)
 	_name.text_changed.connect(func(_t): _update_reward())
 	box.add_child(_name)
 
@@ -46,14 +46,14 @@ func _setup(prefill_name: String) -> void:
 		var info: Array = Journal.CATEGORIES[cat]
 		_category.add_icon_item(load("res://assets/sprites/icons/%s.png" % info[2]),
 			"%s → %s" % [info[0], Journal.CURRENCY_NAMES[info[1]]])
-	_category.custom_minimum_size = Vector2(0, 56)
+	_category.custom_minimum_size = Vector2(0, 60)
 	_category.item_selected.connect(func(_i): _update_reward())
 	box.add_child(_category)
 
 	box.add_child(UITheme.label("Size (decides how much)", 20, UITheme.DIM))
 	for i in Journal.TIERS.size():
 		_tier.add_item("%s  (×%d)" % [Journal.TIERS[i], Journal.TIER_MULT[i]])
-	_tier.custom_minimum_size = Vector2(0, 56)
+	_tier.custom_minimum_size = Vector2(0, 60)
 	_tier.item_selected.connect(func(_i): _update_reward())
 	box.add_child(_tier)
 
@@ -73,6 +73,8 @@ func _setup(prefill_name: String) -> void:
 		_pin.button_pressed = t["pinned"]
 		_hide.button_pressed = t["hidden"]
 		_archive.text = "Archive task (keeps its history)"
+		_archive.theme_type_variation = "QuietButton"
+		_archive.custom_minimum_size = Vector2(0, 60)
 		_archive.pressed.connect(_do_archive)
 		box.add_child(_archive)
 	else:

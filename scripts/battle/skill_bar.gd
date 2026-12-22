@@ -20,9 +20,10 @@ const BAR := 6.0 ## The buff bar under an icon.
 const SWEEP := Color(0.02, 0.02, 0.04, 0.72)
 
 const RING := 9.0 ## The socket's rim around an icon.
-const ART := 32.0 ## Skill icons' pixels; large tiles are a whole multiple, so they stay crisp.
-const LARGE_SCALES := [5, 4, 3]
-const LARGE_GAP := Vector2(44, 22)
+const LARGE_TILE := 96.0 ## 3 screen px per icon px, as in the row.
+const LARGE_TILE_WIDE := 128.0 ## 4, where all six stand in one row.
+const LARGE_GAP := Vector2(64, 22) ## The least between rows; a taller pane spreads them out.
+const LARGE_GAP_MAX := 48.0
 const LARGE_WIDE := 1200.0 ## From this width the large slots stand in one row.
 const NAME_H := 32.0 ## The name under a large slot.
 
@@ -54,20 +55,14 @@ static func large_columns(width: float) -> int:
 	return SLOT_COUNT if width >= LARGE_WIDE else 3
 
 
-## The large tile size: the biggest whole multiple of the art that fits `area`.
-static func large_size(area: Vector2) -> float:
-	var cols := large_columns(area.x)
-	var rows := ceili(float(SLOT_COUNT) / cols)
-	for k in LARGE_SCALES:
-		var s: float = ART * k
-		if cols * (s + 2 * RING) + (cols - 1) * LARGE_GAP.x <= area.x and _block(s, rows) <= area.y:
-			return s
-	return ART * LARGE_SCALES[-1]
+## The space between large rows of `tile` in a pane `height` tall.
+static func large_gap(height: float, tile: float, rows: int) -> float:
+	return floorf(clampf((height - _block(tile, rows, 0.0)) / (rows + 1), LARGE_GAP.y, LARGE_GAP_MAX))
 
 
-## The height of `rows` rows of large tiles with their bars and names.
-static func _block(tile: float, rows: int) -> float:
-	return rows * (tile + 2 * RING + BAR + NAME_H) + (rows - 1) * LARGE_GAP.y
+## The height of `rows` rows of large tiles with their bars and names, `gap` apart.
+static func _block(tile: float, rows: int, gap: float) -> float:
+	return rows * (tile + 2 * RING + BAR + NAME_H) + (rows - 1) * gap
 
 
 func _process(delta: float) -> void:
@@ -80,7 +75,7 @@ func _process(delta: float) -> void:
 		var id := str(Game.state.skill_slots[i]) if i < Game.state.skill_slots.size() else ""
 		ids.append(id if i < _open and fighting.has(id) else "")
 	if large:
-		icon = large_size(size)
+		icon = LARGE_TILE_WIDE if large_columns(size.x) == SLOT_COUNT else LARGE_TILE
 	else:
 		icon = slot_size(size.x)
 		custom_minimum_size.y = icon + BAR + 2 * RING
@@ -99,8 +94,9 @@ func rect_of(i: int) -> Rect2:
 	if large:
 		var cols := large_columns(size.x)
 		var rows := ceili(float(SLOT_COUNT) / cols)
-		var step := Vector2(icon + 2 * RING, icon + 2 * RING + BAR + NAME_H) + LARGE_GAP
-		var start := Vector2((size.x - cols * step.x + LARGE_GAP.x) / 2.0, maxf((size.y - _block(icon, rows)) / 2.0, 0.0))
+		var gap := large_gap(size.y, icon, rows)
+		var step := Vector2(icon + 2 * RING, icon + 2 * RING + BAR + NAME_H) + Vector2(LARGE_GAP.x, gap)
+		var start := Vector2((size.x - cols * step.x + LARGE_GAP.x) / 2.0, maxf((size.y - _block(icon, rows, gap)) / 2.0, 0.0))
 		return Rect2((start + step * Vector2(i % cols, i / cols)).floor() + Vector2(RING, RING), Vector2(icon, icon))
 	var x0 := floorf((size.x - (SLOT_COUNT * icon + (SLOT_COUNT - 1) * GAP)) / 2.0)
 	return Rect2(x0 + i * (icon + GAP), RING, icon, icon)
@@ -239,7 +235,7 @@ func _draw_skill(id: String, rect: Rect2) -> void:
 	if full > 0.0 and left > 0.0:
 		_sweep(r, clampf(left / full, 0.0, 1.0))
 		var text := "%d" % ceili(left) if left >= 1.0 else "%.1f" % left
-		var fs := 40 if large else 30
+		var fs := 30
 		_centered(Vector2(r.get_center().x, r.get_center().y + fs * 0.35), text, fs, UITheme.TEXT)
 	if SkillDB.info(id)["kind"] == "passive":
 		_centered(Vector2(r.get_center().x, r.end.y - 9), "PASSIVE", UITheme.MIN_FONT, UITheme.GOLD)

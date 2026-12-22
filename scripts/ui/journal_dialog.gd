@@ -17,5 +17,5 @@ func _setup() -> void:
 	canceled.connect(queue_free)
 	var frame := UITheme.frame_dialog(self, "Journal")
 	var panel := JournalPanel.new()
-	panel.custom_minimum_size = Vector2(640, 1000)
+	panel.custom_minimum_size = Vector2(640, 990)
 	frame.add_child(panel)

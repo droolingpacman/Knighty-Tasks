@@ -25,13 +25,15 @@ const MIN_FONT := 22
 const SLIM_HEIGHT := 56 ## Height of a slim_accent button standing on its own (Begin Trial).
 const UI_DIR := "res://assets/sprites/ui/%s.png"
 const PAGE_SIDE := 20.0 ## A menu page's side margins.
+const DIALOG_PAD := 26.0 ## A pop-up's inner margin, frame included.
+const DIALOG_FRAME := 12.0 ## The frame's own thickness.
 const PX := 3 ## Screen pixels per art pixel, as in tools/art/ui.py.
 ## Nine-patch cuts in art pixels (tools/art/ui.py MARGINS).
 const MARGINS := {
 	"button": 6, "button_hover": 6, "button_pressed": 6, "button_disabled": 6,
 	"accent": 6, "accent_hover": 6, "accent_pressed": 6,
 	"panel": 8, "inset": 4, "topbar": 4, "tab": 5, "tab_hover": 5, "tab_selected": 5,
-	"stone": 0, "band": 4, "page_tab": 5, "page_tab_on": 5, "socket": 5, "overlay": 5,
+	"stone": 0, "band": 4, "page_tab": 5, "page_tab_on": 5, "socket": 5, "overlay": 5, "dialog": 6,
 	"bar_bg": 3, "bar_fill": 2, "slider": 2, "slider_fill": 2, "scroll": 2, "scroll_grab": 3,
 }
 
@@ -172,6 +174,16 @@ static func build() -> Theme:
 		t.set_color("font_disabled_color", type, DIM.darkened(0.35))
 		t.set_color("font_outline_color", type, INK)
 		t.set_constant("outline_size", type, 4)
+	# "QuietButton": a sunken plate, for picks and lesser actions, so they don't compete with buttons.
+	t.set_type_variation("QuietButton", "Button")
+	for type in ["QuietButton", "OptionButton"]:
+		t.set_stylebox("normal", type, piece("page_tab", 14))
+		t.set_stylebox("hover", type, piece("page_tab", 14, Color(1.2, 1.2, 1.2)))
+		t.set_stylebox("pressed", type, _pressed(piece("page_tab", 14, Color(0.8, 0.8, 0.8))))
+		t.set_stylebox("hover_pressed", type, _pressed(piece("page_tab", 14, Color(0.8, 0.8, 0.8))))
+		t.set_stylebox("disabled", type, piece("page_tab", 14, Color(1, 1, 1, 0.5)))
+	t.set_icon("arrow", "OptionButton", _icon("arrow_down"))
+	t.set_constant("arrow_margin", "OptionButton", 16)
 	t.set_type_variation("AccentButton", "Button")
 	t.set_stylebox("normal", "AccentButton", _plate("accent"))
 	t.set_stylebox("hover", "AccentButton", _plate("accent_hover"))
@@ -242,15 +254,14 @@ static func build() -> Theme:
 	t.set_icon("checked", "CheckBox", _icon("check_on"))
 	t.set_icon("unchecked", "CheckBox", _icon("check_off"))
 	for type in ["CheckButton", "CheckBox"]:
-		t.set_stylebox("normal", type, piece("inset", 10))
-		t.set_stylebox("hover", type, piece("inset", 10))
-		t.set_stylebox("pressed", type, piece("inset", 10))
-		t.set_stylebox("hover_pressed", type, piece("inset", 10))
+		for state in ["normal", "hover", "pressed", "hover_pressed"]:
+			t.set_stylebox(state, type, row(14))
 		t.set_stylebox("focus", type, StyleBoxEmpty.new())
 		t.set_color("font_color", type, TEXT)
 		t.set_color("font_hover_color", type, Color.WHITE)
-		t.set_color("font_pressed_color", type, GOLD)
-		t.set_color("font_hover_pressed_color", type, GOLD)
+		t.set_color("font_pressed_color", type, TEXT) # the lever or tick says it's on
+		t.set_color("font_hover_pressed_color", type, TEXT)
+		t.set_constant("h_separation", type, 14)
 
 	# Slider tracks take their height from the content margins, so keep those.
 	t.set_stylebox("slider", "HSlider", piece("slider"))
@@ -271,15 +282,22 @@ static func build() -> Theme:
 		t.set_color("font_placeholder_color", type, DIM.darkened(0.2))
 		t.set_color("caret_color", type, GOLD)
 
-	t.set_stylebox("panel", "PopupMenu", piece("panel", 12))
+	var menu := piece("dialog", 18)
+	menu.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE
+	menu.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE
+	t.set_stylebox("panel", "PopupMenu", menu)
 	t.set_stylebox("hover", "PopupMenu", box(CRIMSON.darkened(0.3), CRIMSON, 0, 0, 6))
 	t.set_color("font_color", "PopupMenu", TEXT)
 	t.set_color("font_hover_color", "PopupMenu", Color.WHITE)
 
-	# Dialogs are borderless (see frame_dialog): the whole riveted frame is the panel.
-	t.set_stylebox("panel", "AcceptDialog", piece("panel", 20))
+	# Dialogs are borderless (see frame_dialog): the framed stone wall is the panel.
+	var slab := piece("dialog", DIALOG_PAD)
+	slab.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE
+	slab.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE
+	t.set_stylebox("panel", "AcceptDialog", slab)
+	t.set_constant("buttons_separation", "AcceptDialog", 18)
 	t.set_constant("buttons_min_width", "AcceptDialog", 220)
-	t.set_constant("buttons_min_height", "AcceptDialog", 68)
+	t.set_constant("buttons_min_height", "AcceptDialog", 60)
 	return t
 
 
@@ -340,25 +358,43 @@ static func divider() -> TextureRect:
 	return r
 
 
-## Dresses a dialog in the riveted frame with a blackletter heading, in place
-## of the engine's title bar. Returns the box to add the dialog's content to.
+## The iron band across the top of a pop-up with its title in gold, centered. The label is the
+## band's first child.
+static func title_band(text: String) -> PanelContainer:
+	var sb := piece("band", 0)
+	var out := DIALOG_PAD - DIALOG_FRAME # reaches the dialog's frame on three sides
+	sb.expand_margin_left = out
+	sb.expand_margin_right = out
+	sb.expand_margin_top = out
+	sb.content_margin_bottom = 20 # clear of the rivets
+	var band := PanelContainer.new()
+	band.add_theme_stylebox_override("panel", sb)
+	var l := title(text, 32)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	band.add_child(l)
+	return band
+
+
+## Dresses a dialog in the pop-up look: the stone slab, an iron band with the title in place of
+## the engine's title bar, and a dimmed backdrop. Set the button texts first: OK becomes the
+## crimson main action unless it only closes ("Done", "Close"). Returns the box to add the
+## dialog's content to.
 static func frame_dialog(d: AcceptDialog, heading := "", text := "") -> VBoxContainer:
 	d.borderless = true
 	d.title = heading
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 10)
+	box.add_theme_constant_override("separation", 14)
 	if heading != "":
-		var h := title(heading, 36)
-		h.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		box.add_child(h)
-		box.add_child(divider())
+		box.add_child(title_band(heading))
+		Scrim.attach(d)
 	if text != "":
 		var l := label(text, 22)
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.custom_minimum_size = Vector2(520, 0)
 		box.add_child(l)
 	d.add_child(box)
-	accent(d.get_ok_button())
+	if d.ok_button_text not in ["Done", "Close"]:
+		accent(d.get_ok_button())
 	return box
 
 

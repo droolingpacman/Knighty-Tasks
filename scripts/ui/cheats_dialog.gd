@@ -23,7 +23,7 @@ func _setup() -> void:
 	note.custom_minimum_size = Vector2(520, 0)
 
 	var gear := UITheme.button("Unlock all gear", 24)
-	gear.custom_minimum_size = Vector2(0, 72)
+	gear.custom_minimum_size = Vector2(0, 64)
 	gear.pressed.connect(func():
 		var n := Cheats.unlock_all_gear(Game.state)
 		Game.gear_changed()
@@ -32,7 +32,7 @@ func _setup() -> void:
 	box.add_child(gear)
 
 	var stages := UITheme.button("Unlock all regions and stages", 24)
-	stages.custom_minimum_size = Vector2(0, 72)
+	stages.custom_minimum_size = Vector2(0, 64)
 	stages.pressed.connect(func():
 		var n := Cheats.unlock_all_stages(Game.state)
 		Game.changed.emit()
@@ -61,7 +61,7 @@ func _setup() -> void:
 	box.add_child(gap)
 	box.add_child(UITheme.divider())
 	var reset := UITheme.button("Reset to a fresh install", 24)
-	reset.custom_minimum_size = Vector2(0, 72)
+	reset.custom_minimum_size = Vector2(0, 64)
 	reset.add_theme_color_override("font_color", DANGER)
 	reset.add_theme_color_override("font_hover_color", DANGER.lightened(0.25))
 	reset.pressed.connect(confirm_reset)
@@ -75,14 +75,14 @@ func _setup() -> void:
 ## Asks before wiping everything; on yes, Game starts over as a new install.
 func confirm_reset() -> ConfirmationDialog:
 	var d := ConfirmationDialog.new()
+	d.ok_button_text = "Reset"
+	d.cancel_button_text = "Keep my save"
 	var box := UITheme.frame_dialog(d, "Reset everything?",
 		"This deletes your game progress, tasks, journal history and settings, as if the game were just installed. It can't be undone.")
 	var keep := UITheme.label("Kept: the update channel and developer mode.", 22, UITheme.GOOD)
 	keep.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	keep.custom_minimum_size = Vector2(520, 0)
 	box.add_child(keep)
-	d.ok_button_text = "Reset"
-	d.cancel_button_text = "Keep my save"
 	d.confirmed.connect(Game.reset_to_fresh_install)
 	d.canceled.connect(d.queue_free)
 	add_child(d)

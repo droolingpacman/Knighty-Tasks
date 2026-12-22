@@ -18,7 +18,7 @@ var _add_ids: Array = []
 
 func _ready() -> void:
 	name = "Journal"
-	add_theme_constant_override("separation", 6)
+	add_theme_constant_override("separation", 12)
 	var today := DayKey.today()
 	_year = today.substr(0, 4).to_int()
 	_month = today.substr(5, 2).to_int()
@@ -27,7 +27,8 @@ func _ready() -> void:
 	var head := HBoxContainer.new()
 	add_child(head)
 	var prev := UITheme.button("◀", 22)
-	prev.custom_minimum_size = Vector2(76, 64)
+	prev.custom_minimum_size = Vector2(76, 60)
+	prev.theme_type_variation = "FlatIcon"
 	prev.pressed.connect(_shift_month.bind(-1))
 	head.add_child(prev)
 	_title = UITheme.label("", 26)
@@ -35,7 +36,8 @@ func _ready() -> void:
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	head.add_child(_title)
 	var next := UITheme.button("▶", 22)
-	next.custom_minimum_size = Vector2(76, 64)
+	next.custom_minimum_size = Vector2(76, 60)
+	next.theme_type_variation = "FlatIcon"
 	next.pressed.connect(_shift_month.bind(1))
 	head.add_child(next)
 
@@ -49,10 +51,10 @@ func _ready() -> void:
 
 	var detail := PanelContainer.new()
 	detail.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	detail.add_theme_stylebox_override("panel", UITheme.box(UITheme.PANEL_LIGHT, UITheme.BORDER, 1, 6, 8))
+	detail.add_theme_stylebox_override("panel", UITheme.row(14))
 	add_child(detail)
 	var dbox := VBoxContainer.new()
-	dbox.add_theme_constant_override("separation", 4)
+	dbox.add_theme_constant_override("separation", 8)
 	detail.add_child(dbox)
 	_day_title = UITheme.label("", 21, UITheme.CYAN)
 	dbox.add_child(_day_title)
@@ -65,7 +67,7 @@ func _ready() -> void:
 	_day_list.add_theme_constant_override("separation", 2)
 	scroll.add_child(_day_list)
 	var add_row := HBoxContainer.new()
-	add_row.add_theme_constant_override("separation", 6)
+	add_row.add_theme_constant_override("separation", 12)
 	dbox.add_child(add_row)
 	_add_pick = OptionButton.new()
 	_add_pick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -79,15 +81,17 @@ func _ready() -> void:
 	add_row.add_child(add)
 
 	var backup := HBoxContainer.new()
-	backup.add_theme_constant_override("separation", 6)
+	backup.add_theme_constant_override("separation", 12)
 	add_child(backup)
 	var copy := UITheme.button("Copy backup", 18)
 	copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	copy.custom_minimum_size = Vector2(0, 64)
+	copy.theme_type_variation = "QuietButton"
+	copy.custom_minimum_size = Vector2(0, 60)
 	copy.pressed.connect(_copy_backup)
 	backup.add_child(copy)
 	var paste := UITheme.button("Restore from clipboard", 18)
 	paste.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	paste.theme_type_variation = "QuietButton"
 	paste.pressed.connect(_confirm_restore)
 	backup.add_child(paste)
 
@@ -132,21 +136,18 @@ func _day_cell(key: String, day: int, today: String) -> Button:
 	b.focus_mode = Control.FOCUS_NONE
 	b.text = str(day)
 	b.add_theme_font_size_override("font_size", 24)
-	# Shade by how much got done: nothing, some, lots, goal met (gold border).
+	# Shade by how much got done: nothing, some, lots, goal met (gold number).
 	var t := clampf(float(count) / Journal.DAILY_GOAL, 0.0, 1.0)
 	var bg := UITheme.BG.lerp(UITheme.CRIMSON, t * 0.85) if count > 0 else UITheme.BG
-	var border := UITheme.BORDER
-	if count >= Journal.DAILY_GOAL:
-		border = UITheme.GOLD
-	if key == today:
-		border = UITheme.CYAN
-	var width := 3 if key == _selected else 1
-	if key == _selected:
-		border = Color.WHITE
-	b.add_theme_stylebox_override("normal", UITheme.box(bg, border, width, 4, 0))
-	b.add_theme_stylebox_override("hover", UITheme.box(bg.lightened(0.08), border, width, 4, 0))
-	b.add_theme_stylebox_override("pressed", UITheme.box(bg.darkened(0.1), Color.WHITE, 3, 4, 0))
-	b.add_theme_color_override("font_color", UITheme.TEXT if key <= today else UITheme.DIM.darkened(0.3))
+	# Only the selected day and today have a frame.
+	var framed := key == _selected or key == today
+	var border := Color("f4ecd8") if key == _selected else UITheme.CYAN
+	for state in [["normal", 0.0], ["hover", 0.08], ["pressed", 0.16]]:
+		var face := bg.lightened(state[1])
+		b.add_theme_stylebox_override(state[0], UITheme.box(face, border, 2, 4, 0) if framed
+			else UITheme.row(0, face, 1.0))
+	var ink := UITheme.TEXT if key <= today else UITheme.DIM.darkened(0.4)
+	b.add_theme_color_override("font_color", UITheme.GOLD.lightened(0.2) if count >= Journal.DAILY_GOAL else ink)
 	b.pressed.connect(func(): _selected = key; refresh())
 	return b
 
@@ -165,6 +166,7 @@ func _refresh_day() -> void:
 		_day_list.add_child(UITheme.label("Nothing logged.", 19, UITheme.DIM))
 	for id in ids:
 		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 12)
 		var cat: String = j.tasks[id]["category"] if j.tasks.has(id) else "personal"
 		var icon := TextureRect.new()
 		icon.texture = load("res://assets/sprites/icons/%s.png" % Journal.CATEGORIES[cat][2])
@@ -176,8 +178,9 @@ func _refresh_day() -> void:
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		row.add_child(l)
-		var remove := UITheme.icon_button("remove", "Remove", Vector2(64, 56),
-			func(): Game.log_task(id, _selected, false))
+		var remove := UITheme.flat_icon_button("remove", "Remove", Vector2(64, 52),
+			func(): Game.log_task(id, _selected, false), 2)
+		remove.modulate.a = 0.75
 		row.add_child(remove)
 		_day_list.add_child(row)
 

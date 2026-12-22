@@ -1,7 +1,7 @@
 class_name DetailDialog
 extends AcceptDialog
-## The pop-up a collection tile opens (skills, gear): a framed icon with the
-## name and a subtitle, the caller's lines of text, an optional progress bar,
+## The pop-up a collection tile opens (skills, gear): the name in the band, the icon in a socket
+## beside the caller's first lines, the rest of the lines and an optional progress bar on a slab,
 ## and the actions as a two-column grid of buttons above Close.
 ##
 ## Build it once, add text and actions, then call show_for() each time a tile
@@ -11,9 +11,7 @@ extends AcceptDialog
 ## keeps that tap from reaching the buttons underneath.
 
 const WIDTH := 660
-const TEXT_WIDTH := 580
-const SCRIM := Color(0, 0, 0, 0.5)
-const SCRIM_LAYER := 100 ## Above the game, below pop-ups (subwindows draw on top).
+const TEXT_WIDTH := 600
 
 var icon: TextureRect
 var heading: Label
@@ -21,28 +19,32 @@ var subtitle: Label
 var bar: ProgressBar
 var bar_label: Label
 var _icon_frame: PanelContainer
+var _side: VBoxContainer ## Beside the icon: the subtitle and the first line of text.
 var _body: VBoxContainer
 var _actions: GridContainer
-var _scrim_layer: CanvasLayer
-var scrim: ColorRect
+var _dim: Scrim
+var scrim: ColorRect: ## The backdrop; null until the first show.
+	get: return _dim.rect
 
 
 func _ready() -> void:
 	# Not exclusive, so taps outside reach the backdrop instead of being swallowed.
 	exclusive = false
 	transient = true
-	visibility_changed.connect(func(): if scrim != null: scrim.visible = visible)
-	tree_exiting.connect(func(): if _scrim_layer != null: _scrim_layer.queue_free())
 
 
 func _init() -> void:
 	ok_button_text = "Close"
 	var box := UITheme.frame_dialog(self)
-	box.add_theme_constant_override("separation", 12)
-	get_ok_button().theme_type_variation = "" # Close is not the main action here.
+	_dim = Scrim.attach(self, true)
+	var band := UITheme.title_band("")
+	heading = band.get_child(0)
+	heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	heading.custom_minimum_size = Vector2(TEXT_WIDTH, 0)
+	box.add_child(band)
 
 	var head := HBoxContainer.new()
-	head.add_theme_constant_override("separation", 14)
+	head.add_theme_constant_override("separation", 18)
 	box.add_child(head)
 	_icon_frame = PanelContainer.new()
 	head.add_child(_icon_frame)
@@ -54,44 +56,42 @@ func _init() -> void:
 	var names := VBoxContainer.new()
 	names.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	names.alignment = BoxContainer.ALIGNMENT_CENTER
-	names.add_theme_constant_override("separation", 2)
+	names.add_theme_constant_override("separation", 6)
 	head.add_child(names)
-	heading = UITheme.title("", 36)
-	heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	heading.custom_minimum_size = Vector2(TEXT_WIDTH - 130, 0)
-	names.add_child(heading)
+	_side = names
 	subtitle = UITheme.label("", 24, UITheme.DIM)
 	subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	subtitle.custom_minimum_size = Vector2(TEXT_WIDTH - 130, 0)
 	names.add_child(subtitle)
-	box.add_child(UITheme.divider())
-
 	_body = VBoxContainer.new()
 	_body.add_theme_constant_override("separation", 10)
-	box.add_child(_body)
+	var slab := PanelContainer.new()
+	slab.add_theme_stylebox_override("panel", UITheme.row(16))
+	slab.add_child(_body)
+	box.add_child(slab)
 
 	_actions = GridContainer.new()
 	_actions.columns = 2
-	_actions.add_theme_constant_override("h_separation", 10)
-	_actions.add_theme_constant_override("v_separation", 10)
+	_actions.add_theme_constant_override("h_separation", 14)
+	_actions.add_theme_constant_override("v_separation", 12)
 	box.add_child(_actions)
 
 
-## Sets the header: icon framed in the grade color, the name and a subtitle.
+## Sets the header: the icon in its socket, the name in the grade color and a subtitle.
 func set_head(texture: Texture2D, title_text: String, color: Color, sub: String) -> void:
 	icon.texture = texture
-	_icon_frame.add_theme_stylebox_override("panel", UITheme.box(color.darkened(0.8), color, 3, 6, 6))
+	_icon_frame.add_theme_stylebox_override("panel", UITheme.piece("socket", 12))
 	heading.text = title_text
 	heading.add_theme_color_override("font_color", color.lightened(0.15))
 	subtitle.text = sub
 
 
-## Adds a wrapping line of text to the body, in order.
-func add_text(size := 22, color := UITheme.DIM) -> Label:
+## Adds a wrapping line of text to the body, in order, or beside the icon (`side`).
+func add_text(size := 22, color := UITheme.DIM, side := false) -> Label:
 	var l := UITheme.label("", size, color)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.custom_minimum_size = Vector2(TEXT_WIDTH, 0)
-	_body.add_child(l)
+	l.custom_minimum_size = Vector2(TEXT_WIDTH - 140 if side else TEXT_WIDTH - 32, 0)
+	(_side if side else _body).add_child(l)
 	return l
 
 
@@ -102,7 +102,7 @@ func add_bar() -> void:
 	_body.add_child(group)
 	bar_label = UITheme.label("", 22)
 	bar_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	bar_label.custom_minimum_size = Vector2(TEXT_WIDTH, 0)
+	bar_label.custom_minimum_size = Vector2(TEXT_WIDTH - 32, 0)
 	group.add_child(bar_label)
 	bar = ProgressBar.new()
 	bar.custom_minimum_size = Vector2(0, 16)
@@ -124,7 +124,7 @@ func add_action(text: String, action: Callable, accent := false, repeat := false
 	var b := UITheme.button(text, 24)
 	if accent:
 		UITheme.accent(b)
-	b.custom_minimum_size = Vector2(0, 72)
+	b.custom_minimum_size = Vector2(0, 64)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if repeat:
 		UITheme.hold_repeat(b, action)
@@ -138,29 +138,5 @@ func add_action(text: String, action: Callable, accent := false, repeat := false
 func show_for() -> void:
 	if visible:
 		return
-	_ensure_scrim()
-	scrim.visible = true
 	reset_size()
 	popup_centered(Vector2i(WIDTH, 0))
-
-
-## The backdrop lives in the game's viewport, outside any scrolling page.
-func _ensure_scrim() -> void:
-	if _scrim_layer != null:
-		return
-	_scrim_layer = CanvasLayer.new()
-	_scrim_layer.layer = SCRIM_LAYER
-	get_parent().get_viewport().add_child(_scrim_layer)
-	scrim = ColorRect.new()
-	scrim.color = SCRIM
-	scrim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	scrim.mouse_filter = Control.MOUSE_FILTER_STOP
-	scrim.gui_input.connect(_on_scrim_input)
-	_scrim_layer.add_child(scrim)
-
-
-func _on_scrim_input(event: InputEvent) -> void:
-	var tap: bool = (event is InputEventMouseButton and event.pressed) or (event is InputEventScreenTouch and event.pressed)
-	if tap:
-		scrim.accept_event()
-		hide()

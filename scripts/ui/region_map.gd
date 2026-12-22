@@ -28,7 +28,8 @@ func _setup() -> void:
 
 	if s.stage != s.best_stage:
 		var front := UITheme.accent(UITheme.button("To the front: %s" % Biomes.place_name(s.best_stage), 22))
-		front.icon = UITheme.nav_icon("power")
+		front.icon = UITheme.nav_icon("power", 2)
+		front.custom_minimum_size = Vector2(0, 64)
 		front.disabled = Game.combat.trial_active
 		front.pressed.connect(func(): _go(s.best_stage))
 		frame.add_child(front)
@@ -43,7 +44,7 @@ func _setup() -> void:
 	frame.add_child(_scroll)
 	_list = VBoxContainer.new()
 	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_list.add_theme_constant_override("separation", 10)
+	_list.add_theme_constant_override("separation", 14)
 	_scroll.add_child(_list)
 
 	var here := Biomes.index_for_stage(s.stage)
@@ -90,15 +91,15 @@ func _stage_panel(land: int) -> Control:
 	if end < 0: # the last land goes on: show up to the chapter after the deepest one
 		end = maxi(first, (s.best_stage / per + 1) * per)
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 6)
+	box.add_theme_constant_override("separation", 10)
 	for chapter_start in range(first, end, per):
 		var head := UITheme.label("Chapter %d · %s" % [Biomes.chapter_of(chapter_start),
 			Biomes.area_name(chapter_start)], 22, UITheme.GOLD)
 		box.add_child(head)
 		var grid := GridContainer.new()
 		grid.columns = COLUMNS
-		grid.add_theme_constant_override("h_separation", 6)
-		grid.add_theme_constant_override("v_separation", 6)
+		grid.add_theme_constant_override("h_separation", 10)
+		grid.add_theme_constant_override("v_separation", 10)
 		for st in range(chapter_start, chapter_start + per):
 			grid.add_child(_stage_button(st))
 		box.add_child(grid)
@@ -109,7 +110,8 @@ func _stage_button(st: int) -> Button:
 	var s := Game.state
 	var zone := Biomes.zone(st)
 	var b := UITheme.button(zone, 22)
-	b.custom_minimum_size = Vector2(116, 54)
+	b.custom_minimum_size = Vector2(112, 56)
+	b.theme_type_variation = "QuietButton"
 	b.tooltip_text = "%s (stage %s)" % [Biomes.place_name(st), Balance.stage_name(st)]
 	if st > s.best_stage:
 		b.text = "🔒 " + zone
@@ -118,7 +120,7 @@ func _stage_button(st: int) -> Button:
 		b.text = "● " + zone
 		UITheme.accent(b)
 	elif st == s.best_stage: # the next boss to beat
-		b.icon = UITheme.nav_icon("power")
+		b.icon = UITheme.nav_icon("power", 2)
 		b.add_theme_color_override("font_color", UITheme.GOLD)
 	else:
 		b.text = "✔ " + zone
