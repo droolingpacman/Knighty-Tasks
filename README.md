@@ -24,7 +24,7 @@ becomes a journal of your days.
   Fortune, and Squire's Errands guide a new knight through each system up to Banneret.
 - **A slow burn:** paced (and simulated) to last about a year, with a new tier or upgrade always within
   reach.
-- **Make the knight yours:** hair, skin, eye, coat and scarf colors, plus 8 outfits earned by logging
+- **Make the knight yours:** hair styles, colors for hair, skin, eyes, coat and cape, any armor you own, plus 8 outfits earned by logging
   streaks (drawn on the knight in a later update).
 - **8 lands to cross:** from the Ashen Keep to the Abyssal Spire, each with its own background and ambient
   particles.

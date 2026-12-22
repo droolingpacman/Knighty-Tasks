@@ -48,7 +48,7 @@ Grim · weathered · lonely · determined · cold neon against rust and ash · a
 - Godot is already set to "nearest" filtering, so pixels stay sharp when scaled up.
 
 ## How the art is made
-Characters, the treasure chest, the Shop, the rank crests and the gear icons are drawn by [PixelLab](https://www.pixellab.ai) (AI pixel art) through
+Characters, the treasure chest, the Shop, the rank crests and most icons are drawn by [PixelLab](https://www.pixellab.ai) (AI pixel art) through
 its API; everything else is drawn by code. All of it lives in `tools/art/` (requires Python 3 + Pillow). Change a script and run
 `tools/art/build_all.sh` to regenerate everything; every frame updates together. That never calls PixelLab:
 its raw frames are kept in `tools/art/pixellab/`.
@@ -67,31 +67,41 @@ doesn't change that, and an edit that shut the open chest's lid levelled the bas
 detail. So the art script sinks each prop into the road instead (see `chest.py`).
 
 **Single images:** `images.json` describes pictures drawn in one go (the shopkeeper, the shop's shelves, the
-crests, the gear icons), 1 generation each, and the animations made from one. PixelLab's *pixen* model drew the clearest
-faces and emblems at these sizes; its Pro Flash model came out darker and muddier at five times the price.
-For the crests and icons, pick the best of a few seeds and keep that `seed` in the file. Each weapon and
-armor is drawn twice, as an icon and on the knight (an icon shrunk or pasted onto him looks wrong), and the two must
-share shape and colors: change them together. When editing his frames, words like "bare head" or "empty hands" make
-PixelLab drop his hair; say what stays instead, and expect a stray sword (`armor.py` removes it).
-Unpicked tries are kept in `tools/art/pixellab/candidates/`.
+crests, the icons), 1 generation each, the animations made from one, and edits of one picture. PixelLab's *pixen* model
+drew the clearest faces and emblems at these sizes; its Pro Flash model came out darker and muddier at five times the
+price. For crests and icons, pick the best of a few seeds and keep that `seed` in the file. Icons that name one object
+and say "no people" come out plainest. Unpicked tries are kept in `tools/art/pixellab/candidates/`.
+
+**The knight** is a stack of layers with the same 9×3 frames, so any armor goes with any cape, hair, outfit and
+weapon: cape, body, head, headgear, slash arc, weapon, and last his gloves, which close over the weapon's grip. The layers
+are in `assets/sprites/hero/`, and `HeroLook.sheets` picks them. All but the weapon are *indexed*: the red channel stores a
+color slot, and each slot belongs to a material (hair, skin, eyes, coat, scarf (the cape), collar, armor, blade) or keeps
+its color, as the `.json` beside the sheet says. The game recolors them through a palette texture. To add to them:
+- PixelLab edits his picture instead of drawing him anew: all 16 frames at once for armor and mantles, so the poses
+  don't move, and his standing frame alone for a head, which is then laid on every frame. Say what stays; words
+  like "bare head" make it drop his hair.
+- It still draws some parts differently from frame to frame. The scripts take only the new parts and fix the rest; look
+  for flicker with `knight_preview.py --strip` before paying for more tries.
+- A weapon is drawn as an icon and held by him. Both come from one outline in `weapons.py`, never the icon pasted into
+  his hand. Tell grades apart by outline first, then color.
 
 | Script | Makes |
 |---|---|
 | `pixel.py` | Shared drawing tools: canvas, lines, polygons, dithering, auto-outline |
 | `pixellab.py` | Draws and animates the characters in `characters.json`, draws the props in `props.json` and the images in `images.json`, with PixelLab (only those not drawn yet; `--redo-anims` redraws a character's animations) |
-| `characters.py` | Sheets from PixelLab's frames: the hero (`hero.png`, 9×3 frames) and the ghoul and wraith (4 frames each, facing left). The hero is *indexed*: the red channel stores a color slot, and each slot belongs to a material (hair, skin, eyes, coat, scarf, armor, blade) or keeps its color (`hero_palette.json`). The game recolors it through a palette texture. `--gif` makes the hero sample below |
-| `weapons.py` | The weapon in the knight's hand, one sheet per grade (9×3 frames, full color) laid over `hero.png`, whose hands are empty. PixelLab redrew the sword in his start frame once per grade (`held` in `images.json`), so each has his scale; the script cuts it out, places it in every frame and turns it for the swing |
-| `armor.py` | The knight in each grade's armor, one sheet and palette per grade with the same frames as `hero.png`. PixelLab dresses all 16 of his frames in one picture (`worn` in `images.json`, from `hero/poses.png`), so an armor looks the same in every frame and the poses don't move; the script keeps his own head, trims stray bits and puts the slash arc back. Hair, skin, eyes and scarf still recolor (Moonsteel, Abyssal and Primordial have capes of their own) |
+| `characters.py` | Sheets from PixelLab's frames: the ghoul and wraith (4 frames each, facing left), and the shared tools that index the knight's layers and stack them. `--gif` makes the hero sample below |
+| `weapons.py` | The nine weapons: an outline per grade, shaded by PixelLab in one picture (`weapons` in `images.json`; `--sketch` draws what it shades), then turned into every frame of his hands and his swing (96×96 frames, full color) |
+| `armor.py` | The knight's body in his own coat and in each grade's armor (`worn` in `images.json`, from `hero/poses.png`), his cape and those of Moonsteel, Abyssal and Primordial, his own head, his gloves and the slash arc |
 | `knight_preview.py` | A check, not art: a GIF of the knight in every armor and weapon, and with `--strip` every frame side by side, to spot flicker |
-| `hero.py` | The code-drawn layered hero, now used only for the outfit headgear (see the roadmap) |
+| `heads.py` | His other hair styles, and the outfits' headgear and mantles (`heads` and `mantles` in `images.json`). Hair, skin and eyes still recolor |
 | `world.py` | Parallax layers (sky, far, mid, fog, ground) for the first biome, the Ashen Keep: dusk sky + moon, far castle ruins, mid arches & dead trees, cobbled road. Also the shared helpers and `--preview` |
 | `biomes.py` | The seven later biomes, same five layers each (table below) |
 | `cats.py` | The two roadside cats (32×24, facing left, 14 poses: sit, blink, meow, groom, sleep, startle, run, jump, stretch). Poses are drawn once as character maps; the tortoiseshell Maine Coon gets mottled patches, ear tufts and a plume tail, the tuxedo white paws, chest and chin and a stub tail |
-| `icons.py` | Resource icons: coin (Gold), heart, ingot, scroll, crystal, star, and the violet EXP orb kills drop (32×32) |
+| `icons.py` | Resource icons from PixelLab: coin (Gold), heart, ingots, scroll, crystal, star, and the violet EXP orb kills drop (32×32) |
 | `gear_icons.py` | 36 gear icons: weapon/armor/ring/amulet × 9 grades (32×32), a design of its own per grade, from PixelLab |
-| `nav_icons.py` | Menu icons (16×16, shown at 3×): the five bottom tabs (open book, a figure with a flame in its chest, sword and shield, rune, market stall), the top bar's menu bars and its Past pages book and Settings cog, the Hero growth stats (sword, heart, green cross, bullseye, starburst, chevrons; training adds a cyan up-arrow), the hero level attributes (war hammer for Might, kite shield for Fortitude, coin pouch for Fortune), the red alert dot, the expand/collapse chevrons, the daily chest shut and shining, and the symbols the body font lacks (quill for edit, red X for remove, check mark, crossed swords for power and bosses, fleur-de-lis for trials) |
+| `nav_icons.py` | Menu icons. Drawn in code (16×16, shown at 3×), where PixelLab's tries came out busier and smaller: the five bottom tabs (open book, a figure with a flame in its chest, sword and shield, rune, market stall), the top bar's menu bars and its Past pages book and Settings cog, the red alert dot, the expand/collapse chevrons, the daily chest, open and shining, and the symbols the body font lacks (quill for edit, red X for remove, check mark, crossed swords for power and bosses, fleur-de-lis for trials). From PixelLab (24×24, shown at 2×): the Hero growth stats (sword, heart, green cross, bullseye, starburst, winged dagger; training adds a cyan up-arrow) and the hero level attributes (war hammer for Might, blue kite shield for Fortitude, coin pouch for Fortune) |
 | `bold_font.py` | The bold body font: DotGothic16 with its dots joined and strokes thickened (needs `fontTools`) |
-| `skill_icons.py` | 18 skill icons (32×32): a dark rune tile framed in the skill's grade color, with a symbol |
+| `skill_icons.py` | 18 skill icons (32×32): PixelLab's drawing of each skill, cut out and set in a dark tile framed in the skill's grade color. Bold and simple, so the cooldown number reads on top |
 | `chest.py` | The treasure chest's sheet, from PixelLab's closed and open chest: sinks the closed chest into the road so its front corner rests on the knight's line and its nearer base on the cobbles, with a shadow under it, lines the open chest up with it by the base's lowest corner so the body doesn't move as the lid opens, and adds the light pouring out of it as it opens |
 | `shop.py` | The Shop (below): [Vesper's](VESPER.md) sheet and one for each of her outfits, the shelves behind her, dimmed and tiling sideways, and the counter's edge |
 | `crests.py` | The 18 rank crests (32×32), centered and with hard edges |

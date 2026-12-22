@@ -157,20 +157,20 @@ year, with Grave Knight in its last quarter and the last ranks beyond it. Detail
 
 ## 5. Character customization
 
-The knight's sprite sheet stores a **material** per pixel (hair, skin, eyes, coat, scarf, shoulder armor,
-slash arc), so each can change color without redrawing the animations. A recolor moves the drawn shades of a
-material together, so the shading survives (`HeroLook.shift`). Hair styles and outfits change shape, which
-the current sheet can't show yet (see the roadmap).
+The knight is a stack of layers, each storing a **material** per pixel ([How the art is
+made](ART_DIRECTION.md#how-the-art-is-made)), so hair, armor, cape and outfit combine freely and each can change color
+without redrawing the animations. A recolor moves the drawn shades of a material together, so the shading
+survives (`HeroLook.shift`).
 
 | Option | Choices (first pass) |
 |---|---|
 | Armor shown | Match equipped (the default), Own coat, or any armor grade you own. Looks only: the equipped armor still gives the stats |
-| Hair style | Spiky, Swept, Long tied, Hooded (not drawn yet: only Spiky shows) |
+| Hair style | Spiky, Swept, Long tied, Cropped |
 | Hair color | Ink, Ash white, Crimson, Raven blue, Copper, Silver |
 | Skin tone | 5 tones |
 | Eye color | Steel, Amber, Cyan, Crimson, Violet |
 | Coat color | Black, Ash grey, Midnight blue, Blood red, Forest, Bone white (offered while he wears his own coat) |
-| Scarf (the cape) | Crimson, Ash, Royal blue, Gold, None (for now None only gives it the coat's color). Moonsteel, Abyssal and Primordial armor keep a cape color of their own |
+| Cape | Crimson, Ash, Royal blue, Gold, None (no cape), Armor's own. The color shows on every armor, and his collar and trim follow it. Moonsteel, Abyssal and Primordial were drawn with capes of their own, which "Armor's own" shows; other armors show Crimson then |
 | Show shoulder armor | On / Off (on his own coat; its color follows your Armor grade; off, it takes the coat's color) |
 
 **Gear shows on the character:** he holds the equipped weapon, the attack's slash arc takes
@@ -178,16 +178,16 @@ its grade's glow color, and he wears the equipped armor unless the Look tab says
 
 ### Outfits (earned by logging, never bought)
 Headgear and capes unlocked by your **best logging streak** (days in a row with at least one task logged)
-or by **tasks logged overall**. Pick one on Self › Look (it doesn't show on the knight yet; see the
-roadmap). A banner
-announces each new one, and the Look page shows progress toward the next.
+or by **tasks logged overall**. Pick one on Self › Look. A banner announces each new one, and the Look page
+shows progress toward the next. Hoods and helms replace the hair, the mask and the crown go over it, and mantles take the
+cape's place in their own color, even with the cape set to None. The armor always stays.
 
 | Outfit | Earned by | Look |
 |---|---|---|
 | Wayfarer's Hood | 3-day logging streak | brown leather cowl |
 | Squire's Helm | 50 tasks logged | iron nasal helm |
 | Ashen Hood | 30-day logging streak | ash-grey cowl with an ember trim |
-| Bone Mask | 250 tasks logged | half skull mask |
+| Bone Mask | 250 tasks logged | skull mask over the face |
 | Crimson Mantle | 60-day logging streak | long crimson cape, gold clasp |
 | Grave Crown | 1,000 tasks logged | tarnished crown, green gem |
 | Voidwalker Shroud | 180-day logging streak | violet-lit hood and cape |
@@ -203,6 +203,6 @@ Streaks count your **best ever** run, so a missed day never takes an outfit away
 |---|---|
 | Growth stats, summon, merge, enhance, equip, owned effects | Companions / pets |
 | Combat, stages, bosses, offline Gold and EXP | More outfits (seasonal, milestone) |
-| Hero recolorable by material, a blade glow per weapon grade, 8 outfits earned (not drawn yet) | |
+| Hero recolorable by material, a blade glow per weapon grade, 4 hair styles, 8 outfits earned | |
 | Appearance editor, Training upgrades | |
 | Skills, Techniques, Promotions ([details](SKILLS_AND_PROMOTIONS.md)) | |
