@@ -32,7 +32,7 @@ With AUTO off only taps cast; passives still work on their own.
 
 **Casting on a tap:** the home pane and the top of the Skills page show the six skill slots as tiles
 (`SkillBar`: an empty open slot shows a plus, and on the home pane opens Skills; a locked one shows a
-padlock). Each icon darkens with a clockwise sweep and the seconds left while on cooldown, glows in its
+padlock, and on the home pane the rank that opens it). Each icon darkens with a clockwise sweep and the seconds left while on cooldown, glows in its
 grade color when a tap would cast it, and has a bar under it while its buff runs. Tapping a glowing icon
 casts the skill on the next frame (`Combat.request_cast`), skipping the rules above: a strike or buff on
 any enemy in sight (the toughest), an area skill on a single enemy, the heal on any lost HP. It still

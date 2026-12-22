@@ -326,14 +326,16 @@ A short end-of-day reflection, once per day, from 5 PM until midnight. The 8 PM 
 ## Bugs
 
 ## Recently done
-- A roomier interface: pages are flat strips and faint rows instead of framed boxes, with wider margins,
+- A roomier interface: pages use space and faint rows instead of framed boxes, with wider margins,
   small page tabs, centered footer buttons and an expand button in the page's header. The home pane is a
   little under half the screen and an open tab slides to a little over it. AUTO moved to the battle's
   corner, the Skills page shows the live slots, the top bar only counts what the open page spends, and the
-  stage and errand sit on small see-through plates.
+  stage and errand sit on small see-through plates. The home pane is only the skill slots, large and with
+  their names; tasks live in the Today tab. The forged look is in the materials: a stone wall behind the
+  pages, riveted iron bands, gold-trimmed page tabs and studded skill sockets.
 - Home pane and slimmer tab bar, after Slayer Legend's layout: with no tab open the bottom shows the six
-  skill slots to tap, an AUTO switch (off: skills cast only on a tap), and the day's chest progress with
-  as many of the next tasks as fit. Tapping the open tab again closes it; the game opens on the home pane.
+  skill slots to tap, with an AUTO switch (off: skills cast only on a tap). Tapping the open tab again
+  closes it; the game opens on the home pane.
 - Skills overhaul (stable build 134): skills reach any enemy on screen and cast when they pay off, each
   cast skill has a second effect, each grade has a third skill (passives, a support and an innate one),
   and every damage skill fits a budget per grade (`/skill-table`), with the enemy curve re-tuned so the
