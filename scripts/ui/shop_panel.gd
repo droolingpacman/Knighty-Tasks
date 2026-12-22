@@ -1,22 +1,20 @@
 class_name ShopPanel
 extends VBoxContainer
-## The "Shop" tab: Vesper at the top (Shopkeeper), her wares on the counter below. Four sections:
+## The "Shop" tab: Vesper at the top (Shopkeeper), her wares below, all four sections at once:
 ## three gear banners (Weapons, Armor, Accessories) paid with Stars and a Skills banner paid with
 ## Scrolls. Pulling raises a banner's summon level, which improves the odds. A pull's results take
-## the wares' place until they're put away. A wide screen shows all four banners at once.
+## the wares' place until they're put away. A phone lists the banners in rows, a wide screen in cards.
 
 const RARE_GRADE := Vesper.RARE_GRADE ## Ashen: pulls this good or better ring a bell, glow, and make Vesper smile.
 const AMOUNTS := [1, 10, 30]
-const BANNER_ICONS := {"weapon": "gear/weapon_12", "armor": "gear/armor_3", "accessory": "gear/ring_3",
-	"skill": "skills/moon_flurry"}
+const SKILL_ICON := preload("res://assets/sprites/icons/skills/moon_flurry.png") ## Gear banners show the player's best item.
+const ROW_PULL := Vector2(88, 72) ## A pull button in a phone's row: the count over its price.
+const BOTTOM := 12.0 ## The page's margin under the wares (main.gd).
 ## Result tiles by how many were pulled: [up to this many, tile size, tiles a row].
 const TILES := [[1, 112.0, 1], [10, 84.0, 5], [30, 50.0, 10]]
 
 var keeper: Shopkeeper
-var _banner := "weapon" ## The section shown on a phone.
-var _tabs := {}
-var _tab_row: HBoxContainer ## The section picks, standing on the counter beside Vesper.
-var _result_row: HBoxContainer ## Done and Again, in the same place while results are out.
+var _result_row: HBoxContainer ## Done and Again, on the counter beside Vesper while results are out.
 var _grid: ReflowGrid
 var _cards := {}
 var _results: PanelContainer
@@ -40,8 +38,10 @@ func _ready() -> void:
 	keeper.mouse_filter = Control.MOUSE_FILTER_PASS
 	add_child(keeper)
 
-	_tab_row = _counter_row()
-	_result_row = _counter_row()
+	_result_row = HBoxContainer.new()
+	_result_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_result_row.add_theme_constant_override("separation", 8)
+	keeper.counter.add_child(_result_row)
 	_grid = ReflowGrid.new(600.0)
 	_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_grid.add_theme_constant_override("h_separation", 14)
@@ -49,19 +49,6 @@ func _ready() -> void:
 	_grid.columns_changed.connect(func(_n): _show_wares())
 	add_child(_grid)
 	for banner in Shop.BANNERS:
-		var tab := UITheme.button("")
-		tab.tooltip_text = banner_name(banner)
-		tab.toggle_mode = true
-		tab.icon = load("res://assets/sprites/icons/%s.png" % BANNER_ICONS[banner])
-		tab.expand_icon = true
-		tab.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		for state in [["normal", "button"], ["hover", "button_hover"], ["pressed", "accent"],
-				["hover_pressed", "accent"]]:
-			tab.add_theme_stylebox_override(state[0], UITheme.piece(state[1], 8))
-		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		tab.pressed.connect(show_banner.bind(banner))
-		_tab_row.add_child(tab)
-		_tabs[banner] = tab
 		_grid.add_child(_make_card(banner))
 	_build_results()
 
@@ -78,57 +65,81 @@ func _ready() -> void:
 	add_child(timer)
 	refresh()
 	_show_wares()
+	var page := _page()
+	if page:
+		page.resized.connect(_fit_keeper)
 	_greet.call_deferred() # every page is visible for a moment while the game starts
-
-
-func _counter_row() -> HBoxContainer:
-	var row := HBoxContainer.new()
-	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_theme_constant_override("separation", 8)
-	keeper.counter.add_child(row)
-	return row
 
 
 static func banner_name(banner: String) -> String:
 	return "Skills" if banner == Shop.SKILL else GearDB.BANNER_NAMES[banner]
 
 
+## The best item the player has unlocked from a gear banner; a new player sees the plainest.
+static func _banner_icon(banner: String) -> Texture2D:
+	if banner == Shop.SKILL:
+		return SKILL_ICON
+	var best := Armory.best_unlocked(Game.state, banner)
+	return GearDB.icon(best[0], best[1])
+
+
+## A banner's card. On a phone it's one row, with the pulls at the right end (_lay_out moves them).
 func _make_card(banner: String) -> Control:
 	var panel := PanelContainer.new()
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	panel.add_theme_stylebox_override("panel", UITheme.row(14))
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 8)
 	panel.add_child(box)
 
 	var top := HBoxContainer.new()
-	top.add_theme_constant_override("separation", 12)
+	top.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	top.add_theme_constant_override("separation", 8)
 	box.add_child(top)
+	var about := MarginContainer.new() # the info, with a see-through button over it that opens the odds
+	about.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(about)
+	var info := HBoxContainer.new()
+	info.add_theme_constant_override("separation", 10)
+	about.add_child(info)
 	var icon := TextureRect.new()
-	icon.texture = load("res://assets/sprites/icons/%s.png" % BANNER_ICONS[banner])
 	icon.custom_minimum_size = Vector2(64, 64)
 	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	top.add_child(icon)
+	info.add_child(icon)
 
 	var text := VBoxContainer.new()
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	text.add_theme_constant_override("separation", 2)
-	top.add_child(text)
+	info.add_child(text)
 	var head := HBoxContainer.new()
 	text.add_child(head)
-	var title := UITheme.label("", 26)
+	var title := UITheme.label("", 24)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(title)
-	head.add_child(CurrencyChip.new(Shop.currency(banner)))
+	if Shop.currency(banner) != "stars": # Stars are always in the top bar
+		head.add_child(CurrencyChip.new(Shop.currency(banner)))
 	var bar := ProgressBar.new()
 	bar.custom_minimum_size = Vector2(0, 14)
 	bar.show_percentage = false
 	bar.add_theme_stylebox_override("fill", UITheme.bar_fill(UITheme.CYAN))
 	text.add_child(bar)
+	var foot := HBoxContainer.new()
+	text.add_child(foot)
 	var sub := UITheme.label("", 22, UITheme.DIM)
-	text.add_child(sub)
+	sub.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	foot.add_child(sub)
+	var hint := UITheme.label("?", 22, UITheme.CYAN)
+	foot.add_child(hint)
+
+	var tap := Button.new()
+	tap.name = "OddsTap"
+	tap.flat = true
+	tap.focus_mode = Control.FOCUS_NONE
+	tap.tooltip_text = "%s odds" % banner_name(banner)
+	tap.pressed.connect(_show_odds.bind(banner))
+	about.add_child(tap)
 	var odds := UITheme.button("Odds", 22)
 	odds.theme_type_variation = "QuietButton"
 	odds.custom_minimum_size = Vector2(90, 76)
@@ -136,28 +147,44 @@ func _make_card(banner: String) -> Control:
 	odds.pressed.connect(_show_odds.bind(banner))
 	top.add_child(odds)
 
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
-	box.add_child(row)
+	var pulls := HBoxContainer.new()
+	pulls.add_theme_constant_override("separation", 8)
+	box.add_child(pulls)
 	var buttons := {}
 	for count in AMOUNTS:
 		var b := _pull_button(banner, count)
 		b.pressed.connect(_buy.bind(banner, count))
-		row.add_child(b)
+		pulls.add_child(b)
 		buttons[count] = b
-	_cards[banner] = {"panel": panel, "title": title, "bar": bar, "sub": sub, "buttons": buttons}
+	_cards[banner] = {"panel": panel, "box": box, "top": top, "icon": icon, "title": title, "bar": bar, "sub": sub,
+		"hint": hint, "tap": tap, "odds": odds, "pulls": pulls, "buttons": buttons}
 	return panel
 
 
-## A pull's button: how many, then the price with its icon. The big pull is the main action.
+## Lays a card out as a phone's row or, on a wide screen, with an Odds button and its pulls below.
+func _lay_out(card: Dictionary, wide: bool) -> void:
+	card["panel"].add_theme_stylebox_override("panel", UITheme.row(14 if wide else 6))
+	card["panel"].size_flags_vertical = Control.SIZE_FILL if wide else Control.SIZE_EXPAND_FILL
+	card["odds"].visible = wide
+	card["hint"].visible = not wide
+	card["tap"].visible = not wide
+	var home: Control = card["box"] if wide else card["top"]
+	if card["pulls"].get_parent() != home:
+		card["pulls"].reparent(home, false)
+	for b: Button in card["buttons"].values():
+		b.custom_minimum_size = Vector2(0, 76) if wide else ROW_PULL
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL if wide else Control.SIZE_FILL
+		b.size_flags_vertical = Control.SIZE_FILL if wide else Control.SIZE_SHRINK_CENTER
+		b.get_child(0).vertical = not wide
+
+
+## A pull's button: how many, then the price with its icon.
 func _pull_button(banner: String, count: int) -> Button:
 	var b := UITheme.button("", 26)
 	b.name = "x%d" % count
 	b.custom_minimum_size = Vector2(0, 76)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	if count == AMOUNTS[-1]:
-		UITheme.accent(b)
-	var row := HBoxContainer.new()
+	var row := BoxContainer.new() # upright in a phone's row
 	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 0)
@@ -165,36 +192,47 @@ func _pull_button(banner: String, count: int) -> Button:
 	b.add_child(row)
 	var label := UITheme.outlined_label("", 26)
 	label.name = "Count"
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.add_theme_constant_override("outline_size", 4)
 	row.add_child(label)
+	var pay := HBoxContainer.new()
+	pay.name = "Pay"
+	pay.alignment = BoxContainer.ALIGNMENT_CENTER
+	pay.add_theme_constant_override("separation", 0)
+	pay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(pay)
 	var icon := TextureRect.new()
 	icon.name = "Icon"
 	icon.custom_minimum_size = Vector2(32, 32)
 	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(icon)
+	pay.add_child(icon)
 	var price := UITheme.outlined_label("", 26, UITheme.GOLD)
 	price.name = "Price"
 	price.add_theme_constant_override("outline_size", 4)
-	row.add_child(price)
+	pay.add_child(price)
 	_price(b, banner, count)
 	return b
 
 
 ## Writes a pull button's price. A pull that can't be paid for is greyed, but still takes a tap, so
-## Vesper can say what's missing.
+## Vesper can say what's missing. The big pull turns crimson once it can be paid for.
 func _price(b: Button, banner: String, count: int, prefix := "") -> void:
 	var free: bool = count == 1 and Shop.free_ready(Game.state, _today)
-	var row := b.get_child(0)
-	row.get_node("Count").text = "Free pull" if free else "%sx%d  " % [prefix, count]
+	var row: BoxContainer = b.get_child(0)
+	if row.vertical:
+		row.get_node("Count").text = "Free" if free else "x%d" % count
+	else:
+		row.get_node("Count").text = "Free pull" if free else "%sx%d  " % [prefix, count]
 	row.get_node("Count").add_theme_color_override("font_color", UITheme.GOOD if free else UITheme.TEXT)
-	row.get_node("Icon").texture = CurrencyChip.icon_of(Shop.currency(banner))
-	row.get_node("Icon").visible = not free
-	row.get_node("Price").text = str(Shop.cost(banner, count))
-	row.get_node("Price").visible = not free
+	row.get_node("Pay").visible = not free
+	row.get_node("Pay/Icon").texture = CurrencyChip.icon_of(Shop.currency(banner))
+	row.get_node("Pay/Price").text = str(Shop.cost(banner, count))
 	var can := free or Shop.missing(Game.state, banner, count) == 0
 	b.modulate = Color.WHITE if can else Color(0.55, 0.55, 0.55)
+	if b != _again:
+		b.theme_type_variation = "AccentButton" if can and count == AMOUNTS[-1] else ""
 
 
 func _build_results() -> void:
@@ -229,27 +267,41 @@ func _build_results() -> void:
 	_result_row.add_child(_again)
 
 
-func show_banner(banner: String) -> void:
-	_banner = banner
-	_show_wares()
-
-
 func close_results() -> void:
 	_results.visible = false
 	_show_wares()
 
 
-## Lays out the wares: the picked banner on a phone, all of them on a wide screen, or
-## neither while a pull's results are out.
+## Lays out the wares for the screen's width, or hides them while a pull's results are out.
 func _show_wares() -> void:
 	var wide := _grid.columns > 1
 	var out := _results.visible if _results else false
-	_tab_row.visible = not out and not wide
 	_result_row.visible = out
 	_grid.visible = not out
+	_grid.size_flags_vertical = Control.SIZE_FILL if wide else Control.SIZE_EXPAND_FILL
+	_grid.add_theme_constant_override("v_separation", 12 if wide else 6)
 	for banner in _cards:
-		_cards[banner]["panel"].visible = wide or banner == _banner
-		_tabs[banner].set_pressed_no_signal(banner == _banner)
+		_lay_out(_cards[banner], wide)
+	refresh()
+	_fit_keeper()
+
+
+## The scroller main.gd puts the page in, whose height is what the page may take without scrolling.
+func _page() -> ScrollContainer:
+	var n := get_parent()
+	while n and not n is ScrollContainer:
+		n = n.get_parent()
+	return n
+
+
+## Gives Vesper what the wares leave: her full height on most screens, less on a short one.
+func _fit_keeper() -> void:
+	var page := _page()
+	if page == null or _results.visible: # Done and Again need the whole counter
+		keeper.fit_height(Shopkeeper.HEIGHT)
+		return
+	var others := get_combined_minimum_size().y - keeper.custom_minimum_size.y
+	keeper.fit_height(page.size.y - BOTTOM - others)
 
 
 ## Vesper's words as the player walks in. Not while the page is hidden, or her news would go unheard.
@@ -424,19 +476,20 @@ func refresh() -> void:
 		var info: Dictionary = s.summons[banner]
 		var pulls: int = info["pulls"]
 		var lvl := Balance.summon_level(pulls)
+		card["icon"].texture = _banner_icon(banner)
 		card["title"].text = "%s  ·  Lv %d" % [banner_name(banner), lvl]
 		var bar: ProgressBar = card["bar"]
 		var pity := "%s+ in %d" % [Balance.GRADES[Shop.pity_grade(banner, lvl)], Balance.PITY_PULLS - info["pity"]]
 		if lvl >= Balance.SUMMON_LEVEL_PULLS.size():
 			bar.max_value = 1
 			bar.value = 1
-			card["sub"].text = "Max level  ·  " + pity
+			card["sub"].text = "Max level  ·  " + pity if _grid.columns > 1 else pity
 		else:
 			var lo: int = Balance.SUMMON_LEVEL_PULLS[lvl - 1]
 			var hi: int = Balance.SUMMON_LEVEL_PULLS[lvl]
 			bar.max_value = hi - lo
 			bar.value = pulls - lo
-			card["sub"].text = "%d/%d to Lv %d  ·  %s" % [pulls - lo, hi - lo, lvl + 1, pity]
+			card["sub"].text = "%d/%d to Lv %d  ·  %s" % [pulls - lo, hi - lo, lvl + 1, pity] if _grid.columns > 1 else pity
 		for count in card["buttons"]:
 			_price(card["buttons"][count], banner, count)
 	if _results.visible:

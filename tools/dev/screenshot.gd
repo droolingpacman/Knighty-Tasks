@@ -18,7 +18,7 @@ extends SceneTree
 ##                 reach, the knight sits at half HP, and every 1.5 s each skill comes off cooldown
 ##   late          top-grade gear, some awakened
 ##   fusion        two maxed skills, one fused
-##   shop=BANNER   the Shop's section: weapon, armor, accessory or skill
+##   shop=BANNER   the Shop section for pull= and odds: weapon, armor, accessory or skill
 ##   pull=N        pull N from that section at frame 10 (1, 10 or 30; pull_rare: the pity grade is due, at summon level 5)
 ##   odds          open that section's odds
 ##   freeused      today's free pull is taken
@@ -70,6 +70,7 @@ var frames := 0
 var target := 90
 var out := "screenshot.png"
 var tab := -1
+var banner := "weapon" # shop=
 func _initialize():
 	var args := OS.get_cmdline_user_args()
 	if args.size() > 0: out = args[0]
@@ -265,18 +266,16 @@ func _process(_d) -> bool:
 		if frames == 2 and a == "freeused":
 			root.get_node("Game").state.free_pull_day = DayKey.today()
 			root.get_node("Game").changed.emit()
-		if frames == 5 and (a.begins_with("shop=") or a == "odds"):
-			var shop = root.find_children("*", "ShopPanel", true, false)[0]
-			if a == "odds":
-				shop._show_odds(shop._banner)
-			else:
-				shop.show_banner(a.substr(5))
+		if frames == 2 and a.begins_with("shop="):
+			banner = a.substr(5)
+		if frames == 5 and a == "odds":
+			root.find_children("*", "ShopPanel", true, false)[0]._show_odds(banner)
 		if frames == 10 and a.begins_with("pull="):
 			var shop = root.find_children("*", "ShopPanel", true, false)[0]
 			if OS.get_cmdline_user_args().has("pull_rare"):
-				root.get_node("Game").state.summons[shop._banner]["pulls"] = Balance.SUMMON_LEVEL_PULLS[4]
-				root.get_node("Game").state.summons[shop._banner]["pity"] = Balance.PITY_PULLS - 3
-			shop._buy(shop._banner, int(a.substr(5)))
+				root.get_node("Game").state.summons[banner]["pulls"] = Balance.SUMMON_LEVEL_PULLS[4]
+				root.get_node("Game").state.summons[banner]["pity"] = Balance.PITY_PULLS - 3
+			shop._buy(banner, int(a.substr(5)))
 		if frames == 6 and a.begins_with("skill="):
 			root.find_children("*", "SkillsPanel", true, false)[0]._select(a.substr(6))
 	if frames == 20 and OS.get_cmdline_user_args().has("reset"):

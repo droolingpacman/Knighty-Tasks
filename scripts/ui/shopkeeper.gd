@@ -7,6 +7,7 @@ extends Control
 const SCALE := 3 ## Screen pixels per art pixel, as in the battle.
 const FRAME := 96 ## Side of a frame, in art pixels.
 const HEIGHT := FRAME * SCALE
+const LEAST := 196 ## On a short screen: room for her face and the bubble, the rest hidden by the counter.
 const SHEET := preload("res://assets/sprites/shop/vesper.png")
 const SHELVES := preload("res://assets/sprites/shop/shelves.png")
 const COUNTER := preload("res://assets/sprites/shop/counter.png")
@@ -22,7 +23,7 @@ const ROWS := 3 ## Rows of text her bubble holds.
 const PADDING := 14 ## Between the bubble's edge and its text.
 
 var speech: Label
-var counter: HBoxContainer ## Room on the counter beside her, under the bubble: section picks or result buttons.
+var counter: HBoxContainer ## Room on the counter beside her, under the bubble: a pull's result buttons.
 var _bubble: PanelContainer
 var _anim := "idle"
 var _time := 0.0
@@ -61,6 +62,12 @@ func _place() -> void:
 	_bubble.size = Vector2(width, 0)
 	counter.position = Vector2(left, HEIGHT - COUNTER.get_height() * SCALE - COUNTER_ROOM)
 	counter.size = Vector2(width, COUNTER_ROOM)
+
+
+## Takes the height given, between LEAST and HEIGHT; the counter rises to hide what doesn't fit.
+func fit_height(height: float) -> void:
+	custom_minimum_size.y = clampf(floorf(height), LEAST, HEIGHT)
+	queue_redraw()
 
 
 ## Speaks a line from Vesper ({"text", "happy", ...}), smiling if it's a happy one.
@@ -112,7 +119,7 @@ func _draw() -> void:
 	_tile(SHELVES, 0.0)
 	var cell := Rect2(frame_at(_anim, _time) * FRAME, ANIMS[_anim][0] * FRAME, FRAME, FRAME)
 	draw_texture_rect_region(SHEET, Rect2(0, 0, HEIGHT, HEIGHT), cell)
-	_tile(COUNTER, float(HEIGHT - COUNTER.get_height() * SCALE))
+	_tile(COUNTER, float(custom_minimum_size.y - COUNTER.get_height() * SCALE))
 
 
 ## Repeats a texture across the width at `y`.

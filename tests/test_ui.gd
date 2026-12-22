@@ -189,9 +189,6 @@ func test_shop_sells_skill_pulls() -> void:
 	var s := _setup()
 	s.free_pull_day = DayKey.today()
 	var p := _shop()
-	p.show_banner("skill")
-	assert_true(p._cards["skill"]["panel"].visible)
-	assert_false(p._cards["weapon"]["panel"].visible, "one section at a time on a phone")
 	p._cards["skill"]["buttons"][10].pressed.emit()
 	assert_eq(s.currencies["scrolls"], 400 - 10 * SkillBook.SUMMON_COST)
 	assert_eq(s.summons["skill"]["pulls"], 10)
@@ -211,13 +208,13 @@ func test_shop_free_pull_then_vesper_says_what_is_missing() -> void:
 	s.currencies["stars"] = 0
 	var p := _shop()
 	var x1: Button = p._cards["weapon"]["buttons"][1]
-	assert_eq(x1.get_child(0).get_node("Count").text, "Free pull")
+	assert_eq(x1.get_child(0).get_node("Count").text, "Free")
 	assert_true(p.keeper.speech.text in VesperLines.LINES["first_visit"], "a new face hears about it")
 	x1.pressed.emit()
 	assert_eq(s.summons["weapon"]["pulls"], 1)
 	assert_eq(s.currencies["stars"], 0)
 	p.close_results()
-	assert_eq(x1.get_child(0).get_node("Price").text, "1", "the next one has a price")
+	assert_eq(x1.get_child(0).get_node("Pay/Price").text, "1", "the next one has a price")
 	x1.pressed.emit()
 	assert_eq(s.summons["weapon"]["pulls"], 1, "no Stars, no pull")
 	assert_true(p.keeper.speech.text.contains("1 Star"), "she says how many are missing: " + p.keeper.speech.text)
@@ -225,14 +222,56 @@ func test_shop_free_pull_then_vesper_says_what_is_missing() -> void:
 	_teardown()
 
 
-func test_shop_shows_every_banner_on_a_wide_screen() -> void:
+func test_shop_banners_are_rows_on_a_phone_and_cards_on_a_wide_screen() -> void:
 	_setup()
 	var p := _shop()
-	p._grid.columns = 2
-	p._show_wares()
-	assert_false(p._tab_row.visible)
-	for banner in Shop.BANNERS:
-		assert_true(p._cards[banner]["panel"].visible, banner)
+	for columns in [1, 2, 1]: # unfolding and folding again
+		p._grid.columns = columns
+		p._show_wares()
+		for banner in Shop.BANNERS:
+			var card: Dictionary = p._cards[banner]
+			assert_true(card["panel"].visible, banner)
+			assert_eq(card["pulls"].get_parent(), card["top" if columns == 1 else "box"], banner)
+			assert_eq(card["odds"].visible, columns == 2)
+			assert_eq(card["tap"].visible, columns == 1, "a row opens its odds with a tap")
+	_teardown()
+
+
+func test_shop_icons_follow_the_best_item_unlocked() -> void:
+	var s := _setup()
+	var p := _shop()
+	Armory.add_item(s, "weapon", 9, false)
+	Armory.add_item(s, "amulet", 8, false)
+	_game.gear_changed()
+	assert_eq(p._cards["weapon"]["icon"].texture, GearDB.icon("weapon", 9), "unlocked is enough, worn or not")
+	assert_eq(p._cards["accessory"]["icon"].texture, GearDB.icon("amulet", 8), "rings and amulets share a banner")
+	_teardown()
+
+
+func test_the_x30_pull_is_crimson_only_when_it_can_be_paid() -> void:
+	var s := _setup()
+	var p := _shop()
+	var x30: Button = p._cards["weapon"]["buttons"][30]
+	for stars in [Shop.cost("weapon", 30), 0]:
+		s.currencies["stars"] = stars
+		_game.stats_changed()
+		assert_eq(x30.theme_type_variation == &"AccentButton", stars > 0)
+	_teardown()
+
+
+func test_shop_fits_without_scrolling() -> void:
+	_setup()
+	for height in [725.0, 862.0]: # the page on an 18:9 phone and on the Fold's cover
+		var scroll := ScrollContainer.new()
+		scroll.size = Vector2(720, height)
+		scroll.theme = UITheme.build()
+		var p := ShopPanel.new()
+		scroll.add_child(p)
+		Engine.get_main_loop().root.add_child(scroll)
+		_nodes.append(scroll)
+		p._show_wares()
+		var need := p.get_combined_minimum_size().y + ShopPanel.BOTTOM
+		assert_true(need <= height, "%d px of page in %d" % [need, height])
 	_teardown()
 
 
@@ -879,7 +918,7 @@ func test_auto_button_follows_and_sets_the_setting() -> void:
 func test_the_pages_show_what_they_spend() -> void:
 	_setup()
 	var expected := {"top_bar": ["gold", "stars"], "gear_panel": ["ingots"], "growth_panel": ["crystals", "hearts"],
-		"techniques_panel": ["scrolls"]}
+		"techniques_panel": ["scrolls"], "shop_panel": ["scrolls"]}
 	for page in expected:
 		var p := _panel("res://scripts/ui/%s.gd" % page)
 		var keys: Array = p.find_children("*", "CurrencyChip", true, false).map(func(c): return c.key)

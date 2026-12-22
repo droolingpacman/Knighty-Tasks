@@ -131,6 +131,16 @@ static func equip(state: PlayerState, slot: String, rank: int) -> bool:
 	return true
 
 
+## The highest-ranked item ever unlocked from a banner, as [slot, rank]; its plainest item if there's none.
+static func best_unlocked(state: PlayerState, banner: String) -> Array:
+	var slots: Array = GearDB.BANNERS[banner]
+	for rank in range(Balance.RANKS - 1, -1, -1):
+		for slot in slots:
+			if state.items.has(GearDB.item_id(slot, rank)):
+				return [slot, rank]
+	return [slots[0], 0]
+
+
 ## Equips the item with the highest equipped effect in each slot.
 static func equip_best(state: PlayerState) -> void:
 	for slot in GearDB.SLOTS:
