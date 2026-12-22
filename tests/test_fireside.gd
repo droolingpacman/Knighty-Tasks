@@ -66,3 +66,14 @@ func test_the_rest_is_saved() -> void:
 	Fireside.rest(s, NOW)
 	assert_eq(PlayerState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict()))).rested_until, int(NOW) + Fireside.REST_SECONDS)
 	assert_eq(PlayerState.from_dict({}).rested_until, 0)
+
+
+func test_a_clock_set_back_does_not_make_the_rest_endless() -> void:
+	var s := PlayerState.new()
+	Fireside.rest(s, NOW)
+	Fireside.settle(s, NOW)
+	assert_eq(s.rested_until, int(NOW) + Fireside.REST_SECONDS, "a fresh rest is left whole")
+	var back := NOW - 30 * 86400.0
+	Fireside.settle(s, back)
+	assert_near(Fireside.rest_left(s, back + 3600.0), 3600.0, 1.0)
+	assert_eq(Fireside.bonus(s, back + Fireside.REST_SECONDS), 1.0)

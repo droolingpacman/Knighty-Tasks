@@ -55,6 +55,12 @@ static func rest(state: PlayerState, now: float) -> void:
 	state.rested_until = int(now) + REST_SECONDS
 
 
+## Cuts a rest that ends further off than a whole one: the phone's clock was ahead when it began, and has been
+## set back. Left alone it would last until the clock caught up.
+static func settle(state: PlayerState, now: float) -> void:
+	state.rested_until = mini(state.rested_until, int(now) + REST_SECONDS)
+
+
 ## Seconds of rest left. Never more than a whole one, should the phone's clock be set back.
 static func rest_left(state: PlayerState, now: float) -> float:
 	return clampf(state.rested_until - now, 0.0, REST_SECONDS)

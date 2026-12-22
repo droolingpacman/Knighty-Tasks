@@ -42,6 +42,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_catch_up()
+	Fireside.settle(state, Time.get_unix_time_from_system())
 	if _rested != (Fireside.rest_left(state, Time.get_unix_time_from_system()) > 0.0):
 		stats_changed() # it wore off
 	var events := combat.step(minf(delta, MAX_STEP), state, rng)
@@ -141,6 +142,7 @@ func load_game() -> void:
 	_after_load(SAVE_PATH, found["status"], state.damaged, "save")
 	if state.last_seen > 0:
 		var now := Time.get_unix_time_from_system()
+		Fireside.settle(state, now)
 		_pending_offline = Offline.collect(state, now - state.last_seen, now)
 
 

@@ -258,7 +258,7 @@ func _pick_file() -> void:
 	DisplayServer.file_dialog_show("Open a Ledger backup", "", "", false, DisplayServer.FILE_DIALOG_MODE_OPEN_FILE, [],
 		func(ok: bool, paths: PackedStringArray, _filter: int):
 			if ok and not paths.is_empty():
-				confirm_restore(FileAccess.get_file_as_string(paths[0]), "That file isn't a Ledger backup."))
+				confirm_restore(SaveFile.import_text(paths[0]), "That file isn't a Ledger backup."))
 
 
 func _restore_copied() -> void:

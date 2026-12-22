@@ -597,7 +597,7 @@ func test_the_ledger_goes_to_a_file_and_back() -> void:
 	_game.journal = Journal.new()
 	pages.confirm_restore("not a backup", "no")
 	assert_eq(pages.find_children("*", "ConfirmationDialog", true, false).size(), 0)
-	pages.confirm_restore(FileAccess.get_file_as_string(path), "no")
+	pages.confirm_restore(SaveFile.import_text(path), "no")
 	assert_true(_game.journal.tasks.is_empty(), "asks first")
 	pages.find_children("*", "ConfirmationDialog", true, false)[0].confirmed.emit()
 	assert_eq(_game.journal.tasks.size(), 7)

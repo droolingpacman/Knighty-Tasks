@@ -6,6 +6,7 @@ extends RefCounted
 
 const TEMP := ".tmp"
 const BACKUP := ".bak" ## The file as the last good start loaded it.
+const IMPORT_MAX := 32 * 1024 * 1024 ## Bytes.
 const UNREADABLE := ".unreadable" ## A copy of the last damaged file, to recover by hand.
 
 
@@ -70,6 +71,13 @@ static func export_text(path: String, text: String) -> bool:
 	f.store_string(text)
 	f.close()
 	return FileAccess.get_file_as_string(path) == text
+
+
+## The text of a file the player picked, or "" if it can't be read or is over IMPORT_MAX: far more than any
+## backup, so a video picked by mistake doesn't fill the phone's memory.
+static func import_text(path: String) -> String:
+	var f := FileAccess.open(path, FileAccess.READ)
+	return "" if f == null or f.get_length() > IMPORT_MAX else f.get_as_text()
 
 
 ## The file's JSON value, or null if it's damaged or empty. (JSON.parse_string would log an engine error for a damaged file.)
