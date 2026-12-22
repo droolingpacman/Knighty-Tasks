@@ -99,8 +99,17 @@ today (latest first), tasks without a usual time, and those for later (soonest f
 The order is worked out when the page opens, a task changes or the player comes back to the app, never while
 the list is just being read, so a row can't move from under a finger.
 
+### The camp
+The Camp tab opens a clearing by Vesper's shop, over the whole screen but the top bar and the tabs (`CampScreen`; `CampScene` is the picture, `Camp` the rules for
+its light). The knight walks up to the fire and sits, in whatever he wears; a tap skips the walk. The fight goes on unseen and unheard, and Vesper's requests wait.
+- **The Shop is entered from here**, by its front or the sign beside it, and its Back button returns. The Shop's red dot shows on the Camp tab and the sign.
+- **The land being crossed is on the horizon**, and the light follows the clock: day from 8, dusk from 5 PM and at dawn, night from 8 PM.
+- **Snow** lies from December to February, and always in Frostfang Pass. Pumpkins come out for Halloween, a decorated fir for Christmas.
+- One of the cats is sometimes by the fire.
+
 ### Last Light
-From 5 PM until midnight a scroll waits at the right of the battle (`FiresideButton`). It opens six questions with one tap each (mood, energy,
+From 5 PM until midnight a scroll waits at the right of the battle (`FiresideButton`). It leads to the camp, where the evening opens once the knight
+has sat down (at the camp, the Last Light button does): six questions with one tap each (mood, energy,
 sleep, stress, getting things done, time with others) and an optional note. "Later" keeps what's been filled in
 until the game closes. Finishing it, once a day:
 - pays half a Small task's worth of every task currency (`Fireside.reward`);
@@ -118,7 +127,7 @@ The code and the saves call it `Fireside`, its first name. Questions and answers
   exports to Android.
 - **GDScript**: Godot's Python-like scripting language. All game and app logic is written in it.
 - **Portrait layout**: as in the genre (Slayer Legend, for one), the battle fills the top of the
-  screen and the menus with a slim tab bar the bottom (Ledger / Self / Gear / Skills / Shop). With
+  screen and the menus with a slim tab bar the bottom (Ledger / Self / Gear / Skills / [Camp](#the-camp)). With
   no tab open the bottom is the **home pane**, a little under half the screen: the six skill slots
   to tap and cast (tasks live in the Ledger tab). The AUTO switch (off: skills cast only
   when tapped) sits just above it in the battle's corner. Opening a tab slides the menu up a little past

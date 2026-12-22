@@ -216,27 +216,12 @@ Check off tasks without opening the app. Needs native Android work in `native/an
 as a new APK (run `tools/raise_base.gd`).
 
 ### 14. The camp: Last Light as a place of its own
-Today Last Light, the evening check-in, is a pop-up behind the scroll over the battle ([how it works](DESIGN.md#last-light)). The user wants it to be a separate
-screen: a small camp the knight goes to, with someone there to talk to. The questions, pay, rest and saved answers stay as they are.
-Too big for one session, so in three parts, each playable on its own.
-Settled with the user: Camp takes the Shop's place on the bottom bar, and the Shop opens from the camp. The user picked shop front
-`shop_12`, tab icon `camp_13` and a grey, overcast day sky, and wants a forest clearing thick with undergrowth. Mockups and pieces are in `tools/art/pixellab/candidates/camp`
-(the icon in `candidates/nav`). Still to pick: how the knight sits (`sit_*`).
+The check-in is to become a conversation at the camp. Its questions, pay, rest and saved answers stay as they are. In three parts, each playable on its own.
 
-**a. The scene.**
-- The Camp tab, or the evening's scroll over the battle, opens a full-screen camp between the top bar and the bottom bar: a quick fade, then the knight walks
-  the last steps to the fire (a tap skips it).
-  The fight goes on meanwhile, as behind the menus.
-- Tapping the shop front opens the Shop, and leaving the Shop comes back to the camp. The Shop's red dot shows on Camp and on the shop front, and the tutorial's
-  light goes by way of Camp (`VesperFavors.way`, `main.gd`'s `guide_step`).
-- The lands are all painted at night or dusk, so the camp has day and dusk skies of its own; the Hollow Cathedral is indoors and needs a distant view from outside.
-- He sits by the fire in a drawn pose, not standing behind a log (tried and turned down). One still body per armor and his coat, and its cape, each an edit by PixelLab as
-  the armors are; try his usual head sheets on it, so hair, hoods and helms needn't be drawn again. Breathing can be a pixel's movement in code.
-- The land shows through a gap in the trees. The woods, undergrowth and mist are the camp's own in every land.
-- The camp stands outside Vesper's shop, with the land of the current stage far in the background (`Biomes.layers`).
-- The cats that turn up by the road sometimes turn up here too (`CatCameo` draws and moves them for the road; the camp needs them standing still or settling by the fire).
-- The camp can be visited at any hour; only the check-in keeps to the evening.
-- The scene itself changes with the time of day, the season and holidays (day, dusk and night; snow; decorations).
+**a. The scene** is in ([how it works](DESIGN.md#the-camp), [how it's drawn](ART_DIRECTION.md#the-camp)). Last Light still opens as a pop-up there. Check on the phone:
+- Whether the walk to the fire is quick enough to see every time, and the sign easy to find and hit.
+- The camp's music and fire on real speakers, and how loud they are beside the battle's.
+- Whether the opened Fold's wide view looks like one wood.
 
 **b. The one who asks.** A new character, an owl (the user's choice), takes the knight through the check-in as a conversation: a question, the five
 answers to tap, a word back, then the note.
@@ -322,6 +307,7 @@ All rare, found in review:
 
 ## Recently done
 In short, newest first. How each works is in the other docs, and the whole story in git.
+- **The camp:** a clearing by Vesper's shop in place of the Shop tab, with the knight by the fire, the land on the horizon, the hour's light, snow and holidays.
 - **Last Light:** six one-tap questions and a note each evening, with a little pay and two hours' rest; read again in Past pages.
 - **A smarter Ledger:** learns when each task is usually done and puts what's due now first; the journal can be saved to a file.
 - **Vesper's Favors:** the tutorial, once Squire's Errands: Vesper asks for each goal and tells a story about it in a menu behind her lantern, her light shows what to tap, rewards fly.
