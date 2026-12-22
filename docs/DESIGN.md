@@ -11,7 +11,7 @@ auto-battler. Deeper dives: [Gear & customization](GEAR_AND_CUSTOMIZATION.md),
 A small knight runs right on their own, fighting waves of enemies and bosses stage by stage, earning gold
 while you're away (classic idle loop). The twist: the biggest upgrades come from **real life**. Each day the
 app shows you a checklist of the things you usually do. Checking them off earns resources that make your
-knight stronger. Everything you log is saved by date, so the **Journal** (a calendar) shows exactly what you
+knight stronger. Everything you log is saved by date, so **Past pages** (a calendar) shows exactly what you
 got done on any day.
 
 Knightly Tasks belongs to the idle auto-battler genre (games like Slayer Legend), with its own name,
@@ -26,7 +26,7 @@ characters, art, sound and world.
 |---|---|
 | **The Ledger** | The first tab. Each day opens to a checklist of suggested tasks. One tap anywhere on a row checks it off; only the check box unchecks it. |
 | **Task library** | Every task you've entered (Ledger › All tasks), with its category and tier; edit, pin, hide or archive it from its row. |
-| **Journal / calendar** | In the top bar's menu. Month view, where each day shows a colored dot by how much you did. Tap a day to see its log. You can also add tasks you forgot to a past day. |
+| **Past pages** | The journal, in the top bar's menu. Month view, where each day shows a colored dot by how much you did. Tap a day to see its log. You can also add tasks you forgot to a past day. |
 | **Smart suggestions** | The app learns what you usually do and puts those tasks in the Ledger (see §4). |
 | **Streaks** | "Fed the dogs 30 days in a row" earns bonus rewards and a little flame icon. |
 
@@ -72,7 +72,7 @@ keep their weight all year and give about 60% of a typical day's EXP.
 - **Daily goal chest** at 5 tasks: 8 Stars, 15 Ingots, 20 minutes' worth of Gold and 5,000 kills' worth of
   EXP.
 - The journal is saved in its own file, apart from the game save (the developer cheat *Reset to a fresh
-  install* deletes both). **Copy backup** (in the Journal) puts the whole journal
+  install* deletes both). **Copy backup** (in Past pages) puts the whole journal
   on the clipboard as text; **Restore from clipboard** brings it back.
 - The game still progresses slowly without tasks (it's an idle game), but tasks are the fast lane.
 
@@ -107,7 +107,7 @@ Time-of-day sorting is planned (roadmap item 12).
   half; tapping its button again closes it back to the home pane, where the game starts. The top bar, as in
   most idle games, has the hero's portrait with their level at the left (tap it for Hero › Level), the rank's
   crest (tap it for Hero › Promotion), Gold and Stars with a thin EXP bar under them, and a menu button at the
-  right holding the Journal and Settings. The other currencies show where they're spent (`CurrencyChip`): Ingots
+  right holding Past pages and Settings. The other currencies show where they're spent (`CurrencyChip`): Ingots
   on Gear, Hearts and Crystals beside training, Scrolls in the Shop's skill section and on Techniques. Combat
   Power heads Hero › Growth.
 - **Storage**: JSON save files in the app's private storage (`user://`). A few thousand log entries a year is
@@ -177,7 +177,7 @@ the newer `version`. So a rollback to an older build (see [Updates](#updates)) d
 build saved: it waits until the newer build returns. A key never changes shape; a new meaning gets a new key.
 
 Everything is stored **locally on the phone**. The journal can be copied out and restored as JSON from the
-Journal; a file export and optional cloud sync may come later.
+Past pages; a file export and optional cloud sync may come later.
 
 ---
 

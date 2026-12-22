@@ -266,7 +266,7 @@ A short end-of-day reflection, once per day, from 5 PM until midnight. The 8 PM 
   for that, because each promotion's multiplier grows with it.
 - `docs/audio/sfx-demo.ogg` has no generator and lacks the newer effects (level up and others); a small
   script in `tools/audio/` could rebuild it from every effect.
-- A red dot on the top bar's menu and its Journal entry when a task from the journal hasn't been logged in a while.
+- A red dot on the top bar's menu and its Past pages entry when a task from the journal hasn't been logged in a while.
 - Artifact weapons: a "final" item per slot above the top tier, with further upgrades than the tiers below
   and its own levelling system (not copies and merges). Shown as a single gold-framed tile under the grade
   rows. Needs design choices first: how it's unlocked, what it levels with, and what it adds.
@@ -297,7 +297,7 @@ A short end-of-day reflection, once per day, from 5 PM until midnight. The 8 PM 
 
 ## Recently done
 - The Today tab is now the Ledger, the book Vesper keeps talking about, with an open-book icon. The calendar
-  of past days is still the Journal.
+  of past days, once the Journal, is now Past pages (the data and code still say journal).
 - Vesper has over 500 lines and reacts to the player: tasks (sometimes by name, never Health ones), streaks,
   ranks, lands, stubborn bosses, pulls, the hour, holidays and time away. Milestones are told once, and
   what she said lately is saved so it doesn't come back soon.
