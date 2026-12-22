@@ -1,6 +1,7 @@
 class_name HeroSprite
 extends Node2D
-## The hero, drawn from one indexed-color sheet that a palette shader recolors, with the equipped
+## The hero, drawn from an indexed-color sheet (his own, or the one of the armor he wears) that a palette
+## shader recolors, with the equipped
 ## weapon's own sheet over it (same frames, in full color, tools/art/weapons.py).
 ## Call apply_look() when appearance or gear changes, play() to switch animation.
 ##
@@ -44,6 +45,12 @@ func _init() -> void:
 		add_child(s)
 
 
+## His sheet in the armor (or coat) his look asks for.
+static func body_sheet(look: Dictionary, armor_grade: int) -> Texture2D:
+	var worn := HeroLook.worn_grade(look, armor_grade)
+	return SHEET if worn < 0 else load(HeroLook.ARMOR_SHEET % worn)
+
+
 ## The sheet of the weapon he holds at a gear grade. With none equipped (-1) he keeps the Rusted one.
 static func weapon_sheet(grade: int) -> Texture2D:
 	return load(WEAPON_SHEET % clampi(grade, 0, Balance.GRADES.size() - 1))
@@ -52,6 +59,7 @@ static func weapon_sheet(grade: int) -> Texture2D:
 ## Recolors the hero for a look and the equipped gear grades (-1 = none), and hands him the weapon.
 func apply_look(look: Dictionary, weapon_grade: int, armor_grade: int) -> void:
 	_material.set_shader_parameter("palette", HeroLook.palette_texture(look, weapon_grade, armor_grade))
+	_sprite.texture = body_sheet(look, armor_grade)
 	_weapon.texture = weapon_sheet(weapon_grade)
 	_apply_frame()
 

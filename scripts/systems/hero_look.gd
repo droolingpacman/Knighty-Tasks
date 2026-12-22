@@ -11,6 +11,13 @@ const HERO_PALETTE_JSON := "res://assets/sprites/hero/hero_palette.json"
 ## Slot keys of the outfit layers drawn by tools/art/hero.py.
 const PALETTE_JSON := "res://assets/sprites/hero/palette.json"
 const PALETTE_SIZE := 64
+## The hero in each armor grade: a sheet and palette of its own, same frames (tools/art/armor.py).
+const ARMOR_SHEET := "res://assets/sprites/hero/armor/armor_%d.png"
+const ARMOR_PALETTE_JSON := "res://assets/sprites/hero/armor/armor_%d.json"
+
+## What look["worn"] can hold besides "armor_<grade>".
+const WORN_MATCH := "" ## Whatever armor is equipped.
+const WORN_COAT := "coat" ## His own coat, in the colors picked for it.
 
 const HAIR_STYLES := ["Spiky", "Swept", "Long tied", "Hooded"]
 
@@ -82,7 +89,7 @@ const ARMOR_BY_GRADE := [
 static func default_look() -> Dictionary:
 	return {
 		"hair_style": 0, "hair_color": 0, "skin": 1, "eyes": 0,
-		"coat": 0, "scarf": 0, "show_armor": true, "outfit": "",
+		"coat": 0, "scarf": 0, "show_armor": true, "outfit": "", "worn": WORN_MATCH,
 	}
 
 
@@ -96,6 +103,36 @@ static func options() -> Array:
 		["coat", "Coat", _names(COATS)],
 		["scarf", "Scarf", _names(SCARVES)],
 	]
+
+
+## The armor grade the hero shows, or -1 for his own coat. Anything unknown counts as matching what's equipped.
+static func worn_grade(look: Dictionary, armor_grade: int) -> int:
+	var worn := str(look.get("worn", WORN_MATCH))
+	if worn == WORN_COAT:
+		return -1
+	if worn.begins_with("armor_") and worn.substr(6).is_valid_int():
+		var grade := worn.substr(6).to_int()
+		if grade >= 0 and grade < Balance.GRADES.size():
+			return grade
+	return mini(armor_grade, Balance.GRADES.size() - 1)
+
+
+## What the Look page can pick from: match, his coat, and every armor grade in `items` (PlayerState.items).
+static func worn_choices(items: Dictionary) -> Array:
+	var choices := [WORN_MATCH, WORN_COAT]
+	for grade in Balance.GRADES.size():
+		for tier in Balance.TIERS_PER_GRADE:
+			if items.has(GearDB.item_id("armor", grade * Balance.TIERS_PER_GRADE + tier)):
+				choices.append("armor_%d" % grade)
+				break
+	return choices
+
+
+static func worn_name(worn: String) -> String:
+	match worn:
+		WORN_MATCH: return "Match equipped"
+		WORN_COAT: return "Own coat"
+	return GearDB.item_name("armor", worn.substr(6).to_int() * Balance.TIERS_PER_GRADE)
 
 
 static func _names(list: Array) -> Array:
@@ -137,14 +174,16 @@ static func colors(look: Dictionary, weapon_grade: int, armor_grade: int) -> Dic
 	return c
 
 
-static var _hero_palette := {}
+static var _hero_palettes := {}
 
 
-## {"slots": [[color, material], ...], "refs": {material: color}} exported by tools/art/characters.py.
-static func hero_palette() -> Dictionary:
-	if _hero_palette.is_empty():
-		_hero_palette = JSON.parse_string(FileAccess.get_file_as_string(HERO_PALETTE_JSON))
-	return _hero_palette
+## {"slots": [[color, material], ...], "refs": {material: color}} exported by tools/art/characters.py,
+## or by armor.py for the hero in an armor grade.
+static func hero_palette(worn := -1) -> Dictionary:
+	if not _hero_palettes.has(worn):
+		var path := HERO_PALETTE_JSON if worn < 0 else ARMOR_PALETTE_JSON % worn
+		_hero_palettes[worn] = JSON.parse_string(FileAccess.get_file_as_string(path))
+	return _hero_palettes[worn]
 
 
 ## The color each recolorable material should take for a look and the equipped gear grades.
@@ -175,7 +214,7 @@ static func shift(color: Color, ref: Color, target: Color) -> Color:
 ## Builds the palette texture the hero shader reads (one pixel per palette slot; slot 0 is empty).
 static func palette_texture(look: Dictionary, weapon_grade: int, armor_grade: int) -> ImageTexture:
 	var img := Image.create(PALETTE_SIZE, 1, false, Image.FORMAT_RGBA8)
-	var info := hero_palette()
+	var info := hero_palette(worn_grade(look, armor_grade))
 	var refs: Dictionary = info["refs"]
 	var to := targets(look, weapon_grade, armor_grade)
 	var slots: Array = info["slots"]

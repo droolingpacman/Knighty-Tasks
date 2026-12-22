@@ -12,6 +12,7 @@ const FRAME := CROP.size.x * ZOOM + 2 * BORDER ## The square frame, in screen pi
 const SIZE := Vector2(FRAME, FRAME + 8) ## The level hangs 8 px below the frame.
 
 var _material := ShaderMaterial.new()
+var _atlas := AtlasTexture.new()
 var _label: Label
 var _level := 1
 
@@ -22,10 +23,9 @@ func _init() -> void:
 	tooltip_text = "Hero level: kills and tasks give EXP"
 	add_child(_layer(true))
 	var face := TextureRect.new()
-	var atlas := AtlasTexture.new()
-	atlas.atlas = HeroSprite.SHEET
-	atlas.region = CROP
-	face.texture = atlas
+	_atlas.atlas = HeroSprite.SHEET
+	_atlas.region = CROP
+	face.texture = _atlas
 	face.position = Vector2(BORDER, BORDER)
 	face.size = CROP.size * ZOOM
 	face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -72,6 +72,7 @@ func _ready() -> void:
 
 func refresh_look() -> void:
 	var s := Game.state
+	_atlas.atlas = HeroSprite.body_sheet(s.appearance, _grade(s.equipped["armor"]))
 	_material.set_shader_parameter("palette", HeroLook.palette_texture(s.appearance,
 		_grade(s.equipped["weapon"]), _grade(s.equipped["armor"])))
 

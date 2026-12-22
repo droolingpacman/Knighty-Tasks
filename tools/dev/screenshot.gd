@@ -35,6 +35,8 @@ extends SceneTree
 ##   skill=ID      open a skill's pop-up (Skills tab)
 ##   allgear       unlock every item (the cheat)
 ##   weapon=N      equip weapon rank N (after allgear)
+##   slot=NAME     the Gear tab's page: weapon, armor, ring or amulet
+##   armor=N       equip armor rank N (after allgear)
 ##   allstages     open every region and stage (the cheat)
 ##   cheats        open Settings › Cheats (with developer mode on)
 ##   reset_ask     with cheats: tap Reset to a fresh install (the confirm dialog)
@@ -51,6 +53,7 @@ extends SceneTree
 ##   runend        the run's last enemy is next: its kill brings the treasure chest, then the fade
 ##   kills=N       kills done on the current stage (10: auto-boss brings the boss after the run)
 ##   outfit=ID     wear an outfit
+##   worn=ID       show an armor (armor_0 to armor_8) or his own coat (coat)
 ##   sub=N         sub-page of the tab (Self: 0 Growth, 1 Level, 2 Promotion, 3 Look)
 ##   level=N       hero level N, partway to the next, with some points spent
 ##   errand=N      Squire's Errands at step N (errand_ready: its goal is met, so it reads Claim)
@@ -223,6 +226,9 @@ func _process(_d) -> bool:
 		if frames == 3 and a.begins_with("outfit="):
 			root.get_node("Game").state.appearance["outfit"] = a.substr(7)
 			root.get_node("Game").look_changed.emit()
+		if frames == 3 and a.begins_with("worn="):
+			root.get_node("Game").state.appearance["worn"] = a.substr(5)
+			root.get_node("Game").look_changed.emit()
 		if frames == 5 and a.begins_with("cat="):
 			var bits: PackedStringArray = a.substr(4).split(":")
 			var bv = root.find_children("*", "BattleView", true, false)[0]
@@ -234,6 +240,11 @@ func _process(_d) -> bool:
 			Cheats.unlock_all_stages(root.get_node("Game").state)
 		if frames == 4 and a.begins_with("weapon="):
 			root.get_node("Game").state.equipped["weapon"] = int(a.substr(7))
+			root.get_node("Game").gear_changed()
+		if frames == 4 and a.begins_with("slot="):
+			root.find_children("*", "GearPanel", true, false)[0]._select_slot(a.substr(5))
+		if frames == 4 and a.begins_with("armor="):
+			root.get_node("Game").state.equipped["armor"] = int(a.substr(6))
 			root.get_node("Game").gear_changed()
 		if frames == 5 and a == "cheats":
 			root.get_node("Game").state.settings["dev_mode"] = true
