@@ -71,6 +71,12 @@ func _ready() -> void:
 	_greet.call_deferred() # every page is visible for a moment while the game starts
 
 
+## A banner's pull for Vesper's guide: ten if they can be paid for, else one.
+func guide_target(banner: String) -> Control:
+	var ten: bool = not Shop.free_ready(Game.state, DayKey.today()) and Shop.missing(Game.state, banner, 10) == 0
+	return _cards[banner]["buttons"][10 if ten else 1]
+
+
 static func banner_name(banner: String) -> String:
 	return "Skills" if banner == Shop.SKILL else GearDB.BANNER_NAMES[banner]
 

@@ -16,6 +16,7 @@ const HOME := 5 ## The home pane's page in Tabs: last, so the tabs keep their nu
 var _battle: BattleView
 var _tabs: TabContainer
 var _nav: NavBar
+var _shop: ShopPanel
 var _slide: Tween
 var _offline_dialog: AcceptDialog ## The Welcome back screen while it's open.
 var _offline_shown: Array[float] = [0.0, 0.0, 0.0] ## Gold, EXP and seconds it shows.
@@ -65,7 +66,8 @@ func _ready() -> void:
 	skills.add_page("Skills", SkillsPanel.new(), "skills")
 	skills.add_page("Techniques", TechniquesPanel.new(), "techniques")
 	tabs.add_child(_padded("Skills", skills))
-	tabs.add_child(_padded("Shop", ShopPanel.new()))
+	_shop = ShopPanel.new()
+	tabs.add_child(_padded("Shop", _shop))
 	var home := HomePanel.new()
 	tabs.add_child(_padded("Home", home))
 	tabs.current_tab = HOME
@@ -81,6 +83,8 @@ func _ready() -> void:
 		nav.open(3)
 		skills.show_page(0))
 
+	add_child(Guide.new(self, _battle, top, nav)) # over everything else
+
 	get_viewport().size_changed.connect(_fit_menus)
 	_fit_menus()
 	Game.offline_reward.connect(_show_offline_reward)
@@ -91,6 +95,22 @@ func _ready() -> void:
 	top.crest_pressed.connect(func():
 		nav.open(1)
 		hero.show_page(2))
+
+
+## The next thing to tap on a way (VesperFavors.way): the tab, then its sub-page, then the thing itself.
+## null while it can't be seen.
+func guide_step(way: Dictionary) -> Control:
+	if way["page"] == "Battle":
+		return _battle.challenge_button() if _battle.visible else null
+	var page: Node = _tabs.get_node(way["page"])
+	if _tabs.get_current_tab_control() != page:
+		return _nav.find_child(way["page"], true, false)
+	var content: Control = page.get_child(0).get_child(0) # inside _padded's scroll and margin
+	return content.guide_target(way["sub"], way["what"]) if way["sub"] >= 0 else content.guide_target(way["what"])
+
+
+func shopkeeper() -> Shopkeeper:
+	return _shop.keeper
 
 
 ## The lower part's height for the canvas, without the tab bar. The battle gets the rest.

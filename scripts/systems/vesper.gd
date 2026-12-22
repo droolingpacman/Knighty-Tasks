@@ -64,6 +64,7 @@ static func new_memory() -> Dictionary:
 		"boss_stage": -1, "boss_losses": 0, # the boss last lost to, and how often
 		"boss_beaten": -1, # one that fell after STUCK_BOSS losses, not mentioned yet
 		"trial_losses": 0, # at the current rank
+		"favor": -1, # the last of her favors she has asked for (VesperFavors)
 	}
 
 
@@ -84,7 +85,7 @@ static func load_memory(saved: Variant) -> Dictionary:
 			m[key] = str(saved[key])
 	if saved.get("told") is Array:
 		m["told"] = saved["told"].map(func(t): return str(t))
-	for key in ["boss_stage", "boss_beaten"]:
+	for key in ["boss_stage", "boss_beaten", "favor"]:
 		m[key] = _count(saved.get(key), -1)
 	for key in ["boss_losses", "trial_losses"]:
 		m[key] = _count(saved.get(key), 0)

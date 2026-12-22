@@ -1,0 +1,120 @@
+extends TestCase
+## The tutorial on screen (scripts/ui/guide.gd): Vesper's words, the outline and the way to each favor.
+
+var _game: Node
+var _saved: Array
+var _main: Control
+var _guide: Control
+
+
+func _setup() -> PlayerState:
+	_game = Engine.get_main_loop().root.get_node("Game")
+	_saved = [_game.state, _game.journal]
+	_game.state = PlayerState.new_game()
+	_game.journal = Journal.new()
+	_main = load("res://scenes/main.tscn").instantiate()
+	Engine.get_main_loop().root.add_child(_main)
+	_guide = _main.find_child("Guide", true, false)
+	return _game.state
+
+
+func _teardown() -> void:
+	_main.free()
+	_game.state = _saved[0]
+	_game.journal = _saved[1]
+	_game.changed.emit()
+
+
+func test_every_favor_has_a_target_all_the_way() -> void:
+	var s := _setup()
+	var nav: Control = _main.find_child("Nav", true, false)
+	for i in VesperFavors.count():
+		s.errand = i
+		nav.open(5) # home
+		var way := VesperFavors.way(VesperFavors.STEPS[i], s, _game.journal, DayKey.today())
+		var hops := 0
+		while hops < 4: # follow the outline: tab, sub-page, thing
+			var target: Control = _main.guide_step(way)
+			assert_true(target != null and target.is_visible_in_tree(), "favor %d, hop %d: %s" % [i, hops, way])
+			hops += 1
+			if way["page"] == "Battle" or (target.get_parent() != nav and target.theme_type_variation != "PageTab"):
+				break
+			(target as Button).pressed.emit()
+		assert_true(hops < 4, "favor %d never gets there" % i)
+	_teardown()
+
+
+func test_she_asks_once_then_waits_for_progress() -> void:
+	var s := _setup()
+	assert_false(_guide.says.speaking(), "not at once")
+	_guide._follow(5.0)
+	assert_eq(_guide.says.speech.text, VesperFavors.STEPS[0][5])
+	assert_eq(s.vesper["favor"], 0)
+	_guide.says.stop()
+	_guide._follow(5.0)
+	assert_false(_guide.says.speaking(), "asked only once")
+	assert_true(_guide._point > 0.0, "an early favor's outline stays")
+	s.growth["atk"] = 1
+	_guide._follow(0.1)
+	assert_eq(_guide._point, 0.0, "it goes once there's progress")
+	_guide.hint()
+	assert_eq(_guide.says.speech.text, VesperFavors.HINTS["growth"])
+	assert_true(_guide._point > 0.0, "and comes back with a hint")
+	s.growth["atk"] = 5
+	_guide._follow(0.1)
+	assert_eq(_guide._point, 0.0, "done: the card glows instead")
+	_teardown()
+
+
+func test_a_later_outline_goes_by_itself() -> void:
+	var s := _setup()
+	s.errand = 10
+	_guide._follow(5.0)
+	assert_true(_guide._point > 0.0)
+	_guide._follow(_guide.POINT_SECONDS + 1.0)
+	assert_true(_guide._point <= 0.0)
+	_teardown()
+
+
+func test_she_keeps_quiet_during_a_boss_fight() -> void:
+	var s := _setup()
+	var was: bool = _game.combat.boss_active
+	_game.combat.boss_active = true
+	_guide._follow(5.0)
+	assert_false(_guide.says.speaking())
+	assert_eq(s.vesper["favor"], -1, "she'll ask later")
+	_game.combat.boss_active = was
+	_teardown()
+
+
+func test_a_tap_on_the_card_asks_for_a_hint_or_claims() -> void:
+	var s := _setup()
+	var card: Control = _main.find_children("*", "BattleView", true, false)[0].favor_card
+	card.refresh()
+	card.tap()
+	assert_eq(_guide.says.speech.text, VesperFavors.HINTS["growth"])
+	assert_true(_main.find_child("Nav", true, false).at_home(), "a hint doesn't change the page")
+	s.growth["atk"] = 5
+	card.refresh()
+	card.tap()
+	assert_eq(s.errand, 1)
+	assert_false(_guide.says.speaking(), "the old hint is gone")
+	_teardown()
+
+
+func test_her_last_words_come_with_the_last_claim() -> void:
+	var s := _setup()
+	s.errand = VesperFavors.count() - 1
+	s.rank = 6
+	_game.claim_favor()
+	assert_eq(_guide.says.speech.text, VesperFavors.LAST_WORDS)
+	_teardown()
+
+
+func test_in_the_shop_she_speaks_from_her_counter() -> void:
+	_setup()
+	_main.find_child("Nav", true, false).open(4)
+	_guide.hint()
+	assert_eq(_main.shopkeeper().speech.text, VesperFavors.HINTS["growth"])
+	assert_false(_guide.says.speaking(), "not in two places at once")
+	_teardown()

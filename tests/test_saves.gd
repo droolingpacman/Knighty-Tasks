@@ -102,15 +102,15 @@ func test_journal_keeps_unknown_keys() -> void:
 
 func test_values_over_this_builds_limits_survive() -> void:
 	var d := _newer_save()
-	d["errand"] = SquireErrands.count() + 3
+	d["errand"] = VesperFavors.count() + 3
 	d["items"]["weapon_0"]["awaken"] = Balance.AWAKEN_MAX + 2
 	d["skill_slots"] = ["lunge", "", "", "", "", "", "future_skill", "lunge"]
 	var s := PlayerState.from_dict(d)
-	assert_eq(s.errand, SquireErrands.count(), "(this build sees every errand done)")
+	assert_eq(s.errand, VesperFavors.count(), "(this build sees every favor done)")
 	assert_eq(s.items["weapon_0"]["awaken"], Balance.AWAKEN_MAX)
 	assert_eq(s.skill_slots.size(), 6)
 	var out: Dictionary = JSON.parse_string(JSON.stringify(_reload(s).to_dict()))
-	assert_eq(int(out["errand"]), SquireErrands.count() + 3, "(a rollback can't pay errands again)")
+	assert_eq(int(out["errand"]), VesperFavors.count() + 3, "(a rollback can't pay favors again)")
 	assert_eq(int(out["items"]["weapon_0"]["awaken"]), Balance.AWAKEN_MAX + 2)
 	assert_eq(out["skill_slots"].slice(6), ["future_skill", "lunge"], "(slots past this build's count)")
 

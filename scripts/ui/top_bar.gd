@@ -25,6 +25,7 @@ var _menu_was_open := false
 const REOPEN_GUARD_MS := 300
 var _row: HBoxContainer
 var _crest: TextureButton
+var _stars: CurrencyChip
 var _crest_rank := -1
 var _exp_bar: ProgressBar
 var _exp_label: Label
@@ -58,7 +59,10 @@ func _ready() -> void:
 	chips.add_theme_constant_override("separation", 32)
 	middle.add_child(chips)
 	for key in COUNTERS:
-		chips.add_child(CurrencyChip.new(key, 26))
+		var chip := CurrencyChip.new(key, 26)
+		chips.add_child(chip)
+		if key == "stars":
+			_stars = chip
 	middle.add_child(_build_exp())
 
 	var menu_button := UITheme.flat_icon_button("menu", "Menu", BUTTON, _open_menu)
@@ -78,6 +82,10 @@ func _ready() -> void:
 	add_child(menu)
 
 	_show_crest()
+
+
+func stars_chip() -> Control:
+	return _stars
 
 
 ## The thin EXP bar toward the next level, with the percentage at its end.

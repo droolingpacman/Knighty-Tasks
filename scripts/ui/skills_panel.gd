@@ -25,6 +25,7 @@ var _equip: Button
 var _level_up: Button
 var _fuse: Button
 var _fuse_all: Button
+var _best: Button
 var _hint: Label
 var _news := "" ## Last fusion result, shown in the hint until the next action.
 
@@ -54,6 +55,7 @@ func _ready() -> void:
 	level_all.pressed.connect(_on_level_all)
 	actions.add_child(level_all)
 	var best := UITheme.button("Equip best", 22)
+	_best = best
 	best.custom_minimum_size = Vector2(190, 56)
 	best.pressed.connect(_on_equip_best)
 	actions.add_child(best)
@@ -101,6 +103,10 @@ func _build_dialog() -> void:
 	_equip = _dialog.add_action("Equip", _on_equip)
 	_level_up = _dialog.add_action("Level up", _on_level_up, true, true)
 	_fuse = _dialog.add_action("Fuse", _on_fuse, true)
+
+
+func guide_target(_what: String) -> Control:
+	return _best
 
 
 static func _icon_of(id: String) -> Texture2D:

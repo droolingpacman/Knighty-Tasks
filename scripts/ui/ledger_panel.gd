@@ -15,6 +15,8 @@ var _footer: HBoxContainer
 var _empty: VBoxContainer ## Invites the player to add a first task; takes the list's place while there are none.
 var _show_all: Button
 var _all := false
+var _first: Control ## The first unchecked task's row, or null.
+var _new_task: Button ## The New task button on show.
 var _today := ""
 
 
@@ -98,6 +100,13 @@ func _new_task_button() -> Button:
 	return b
 
 
+## For Vesper's guide: the chest, or the first task to check off, or New task while there's none.
+func guide_target(what: String) -> Control:
+	if what == "chest" and _chest.visible:
+		return _chest
+	return _first if is_instance_valid(_first) else _new_task
+
+
 func _centered(text: String, font_size: int, color: Color) -> Label:
 	var l := UITheme.label(text, font_size, color)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -139,13 +148,18 @@ func refresh() -> void:
 	# Unchecked first, finished ones sink to the bottom.
 	var todo := ids.filter(func(id): return not j.is_done(id, _today))
 	var done := ids.filter(func(id): return j.is_done(id, _today))
+	_first = null
 	for id in todo + done:
-		_list.add_child(_task_row(id))
+		var row := _task_row(id)
+		_list.add_child(row)
+		if _first == null and not todo.is_empty():
+			_first = row
 	# No tasks at all: the invitation, with its own button, in place of the list and the footer.
 	var blank := ids.is_empty() and j.active_ids().is_empty()
 	_empty.visible = blank
 	_scroll.visible = not blank
 	_footer.visible = not blank
+	_new_task = (_empty if blank else _footer).get_child(-1)
 	if ids.is_empty():
 		var empty := UITheme.label("Nothing suggested yet. Tap \"All tasks\" or add a new one.", 20, UITheme.DIM)
 		empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

@@ -127,6 +127,11 @@ func _select_rank(rank: int) -> void:
 	_dialog.show_for()
 
 
+## The tile of what's worn in the slot shown, for Vesper's guide.
+func guide_target(_what: String) -> Control:
+	return _cells[Game.state.equipped[_slot]]
+
+
 func _do_equip() -> void:
 	if Armory.equip(Game.state, _slot, _rank):
 		Sound.play("equip")

@@ -160,6 +160,11 @@ func _make_row(key: String, icon_name: String, action: Callable, currency: Strin
 	return panel
 
 
+## The button Vesper's guide points at for a stat or a training.
+func guide_target(what: String) -> Control:
+	return (_training_rows if _training_rows.has(what) else _rows)[what]["buy"]
+
+
 func _train(key: String) -> void:
 	if Growth.train(Game.state, key):
 		Game.stats_changed()

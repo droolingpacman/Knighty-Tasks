@@ -34,7 +34,7 @@ var hero_level := 1
 var hero_exp := 0.0 ## EXP toward the next hero level (saved as "exp").
 ## Hero level points spent per attribute (HeroLevel). Unspent points = level - 1 - these.
 var attributes := {"might": 0, "fortitude": 0, "fortune": 0}
-var errand := 0 ## Squire's Errands: index of the current step (SquireErrands.count() = all done).
+var errand := 0 ## Vesper's Favors: index of the current step (VesperFavors.count() = all done). Saved under its old name.
 
 var stage := 0 ## Current stage index (0 = 1-1).
 var best_stage := 0 ## Highest stage index reached.
@@ -100,7 +100,7 @@ func to_dict() -> Dictionary:
 	if unknown.is_empty() and over_limit.is_empty():
 		return d
 	d = d.duplicate(true) # the kept values must not leak into the live dicts
-	if over_limit.has("errand") and errand == SquireErrands.count():
+	if over_limit.has("errand") and errand == VesperFavors.count():
 		d["errand"] = over_limit["errand"]
 	for id in over_limit.get("awaken", {}):
 		if d["items"].has(id) and d["items"][id]["awaken"] == Balance.AWAKEN_MAX:
@@ -153,7 +153,7 @@ static func from_dict(d: Dictionary) -> PlayerState:
 	s.hero_level = maxi(int(d.get("hero_level", 1)), 1)
 	s.hero_exp = maxf(float(d.get("exp", 0.0)), 0.0)
 	_merge_ints(s.attributes, d.get("attributes", {}))
-	s.errand = clampi(int(d.get("errand", 0)), 0, SquireErrands.count())
+	s.errand = clampi(int(d.get("errand", 0)), 0, VesperFavors.count())
 	if HeroLevel.points_spent(s) > HeroLevel.points_total(s) \
 			or s.attributes.values().any(func(v): return v < 0): # a hand-edited or broken save
 		HeroLevel.reset(s)
@@ -174,7 +174,7 @@ static func from_dict(d: Dictionary) -> PlayerState:
 			s.outfits_seen.append(str(id))
 	s.vesper = Vesper.load_memory(d.get("vesper"))
 	s.save_version = maxi(int(d.get("version", VERSION)), VERSION)
-	if int(d.get("errand", 0)) > SquireErrands.count():
+	if int(d.get("errand", 0)) > VesperFavors.count():
 		s.over_limit["errand"] = int(d["errand"])
 	for id in d.get("items", {}):
 		var saved_awaken := int(d["items"][id].get("awaken", 0))

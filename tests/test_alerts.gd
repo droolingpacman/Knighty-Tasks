@@ -80,7 +80,7 @@ func test_shop_dot_for_the_free_pull() -> void:
 	assert_false(Alerts.all(s, Journal.new(), TODAY)["shop"], "taken")
 
 
-func test_level_dot_for_points_or_a_ready_errand() -> void:
+func test_level_dot_for_points_or_a_ready_favor() -> void:
 	var s := PlayerState.new_game()
 	var j := Journal.new()
 	var today := "2026-03-04"
@@ -90,5 +90,5 @@ func test_level_dot_for_points_or_a_ready_errand() -> void:
 	assert_true(Alerts.all(s, j, today)["self"])
 	HeroLevel.spend(s, "might")
 	assert_false(Alerts.all(s, j, today)["level"])
-	s.growth["atk"] = 5 # the first errand is done
-	assert_true(Alerts.all(s, j, today)["level"], "an errand to claim")
+	s.growth["atk"] = 5 # the first favor is done
+	assert_true(Alerts.all(s, j, today)["level"], "a favor to claim")

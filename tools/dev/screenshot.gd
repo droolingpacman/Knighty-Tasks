@@ -59,7 +59,9 @@ extends SceneTree
 ##   worn=ID       show an armor (armor_0 to armor_8) or his own coat (coat)
 ##   sub=N         sub-page of the tab (Self: 0 Growth, 1 Level, 2 Promotion, 3 Look)
 ##   level=N       hero level N, partway to the next, with some points spent
-##   errand=N      Squire's Errands at step N (errand_ready: its goal is met, so it reads Claim)
+##   quiet         Vesper has already asked for the current favor: no bubble or outline
+##   guide_tap     tap the current favor's card at frame 60 (she gives a hint; with favor_ready: claim it)
+##   favor=N       Vesper's Favors at step N (favor_ready: its goal is met, so it reads Claim)
 ##   burst=N       N shots, 6 frames apart (out_00.png, out_01.png, ...)
 ##   every=K       frames between burst shots (default 6); screenshots.sh capture sets it
 ##   away=N        N two-hour freezes in the background, from frame 30, 10 frames apart (Welcome back)
@@ -319,11 +321,11 @@ func _process(_d) -> bool:
 				HeroLevel.spend(g.state, "might", g.state.hero_level / 2)
 				HeroLevel.spend(g.state, "fortitude", g.state.hero_level / 4)
 				g.stats_changed()
-			if a.begins_with("errand="):
+			if a.begins_with("favor="):
 				var g = root.get_node("Game")
-				g.state.errand = int(a.substr(7))
-				if OS.get_cmdline_user_args().has("errand_ready"):
-					var step: Array = SquireErrands.current(g.state)
+				g.state.errand = int(a.substr(6))
+				if OS.get_cmdline_user_args().has("favor_ready"):
+					var step: Array = VesperFavors.current(g.state)
 					if step[0] == "growth":
 						g.state.growth[step[1]] = step[2]
 				g.changed.emit()
@@ -338,6 +340,17 @@ func _process(_d) -> bool:
 			root.get_node("Game")._offline._last_frame -= 7200.0 # as if Android froze the game
 	if frames == 4 and OS.get_cmdline_user_args().has("map"):
 		load("res://scripts/ui/region_map.gd").open(root.find_children("*", "BattleView", true, false)[0])
+	if frames == 4 and OS.get_cmdline_user_args().has("quiet"):
+		root.get_node("Game").state.vesper["favor"] = root.get_node("Game").state.errand
+	if frames == 60 and OS.get_cmdline_user_args().has("guide_tap"):
+		var at: Vector2 = root.find_children("*", "FavorsCard", true, false).filter(func(c): return c.compact)[0].get_global_rect().get_center()
+		for down in [true, false]: # a real tap, so the rewards fly from it
+			var e := InputEventMouseButton.new()
+			e.button_index = MOUSE_BUTTON_LEFT
+			e.pressed = down
+			e.position = root.get_final_transform() * at
+			e.global_position = e.position
+			Input.parse_input_event(e)
 	if frames == 8 and OS.get_cmdline_user_args().has("settings_end"):
 		for sc in root.find_children("*", "ScrollContainer", true, false):
 			sc.scroll_vertical = 99999

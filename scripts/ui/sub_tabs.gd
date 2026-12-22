@@ -53,6 +53,11 @@ func show_page(index: int) -> void:
 		_buttons[i].set_pressed_no_signal(i == index)
 
 
+## The page's own target for Vesper's guide, or its tab while another page is open.
+func guide_target(index: int, what: String) -> Control:
+	return _pages[index].guide_target(what) if index == _current else _buttons[index]
+
+
 func refresh_alerts() -> void:
 	if not is_inside_tree() or _alert_keys.all(func(k): return k == ""):
 		return

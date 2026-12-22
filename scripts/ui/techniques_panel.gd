@@ -66,6 +66,14 @@ func _card(id: String) -> Control:
 	return panel
 
 
+## The first Technique that can be bought, else the first of all, for Vesper's guide.
+func guide_target(_what: String) -> Control:
+	for id in _cards:
+		if Techniques.can_buy(Game.state, id):
+			return _cards[id]["buy"]
+	return _cards.values()[0]["buy"]
+
+
 func _buy(id: String) -> void:
 	if Techniques.buy(Game.state, id):
 		Sound.play("upgrade")

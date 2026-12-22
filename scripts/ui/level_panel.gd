@@ -2,7 +2,7 @@ class_name LevelPanel
 extends VBoxContainer
 ## Self › Level: the hero level and EXP bar, the points each level gives and the three
 ## attributes they go into (Might, Fortitude, Fortune), a free reset, and the
-## Squire's Errands card.
+## Vesper's Favors card.
 
 ## Attribute -> the Stats.compute key its preview shows.
 const PREVIEW_STAT := {"might": "atk", "fortitude": "hp", "fortune": "exp_find"}
@@ -14,7 +14,7 @@ var _bar: ProgressBar
 var _points: Label
 var _reset: Button
 var _rows := {}
-var errands: ErrandsCard
+var favors: FavorsCard
 
 
 func _ready() -> void:
@@ -37,11 +37,11 @@ func _ready() -> void:
 	for id in HeroLevel.ORDER:
 		add_child(_make_row(id))
 
-	errands = ErrandsCard.new()
-	add_child(errands)
+	favors = FavorsCard.new()
+	add_child(favors)
 
 	Game.changed.connect(refresh)
-	Game.journal_changed.connect(refresh) # task goals of the errand card
+	Game.journal_changed.connect(refresh) # task goals of the favor card
 	refresh()
 
 
@@ -110,6 +110,10 @@ func _make_row(id: String) -> Control:
 	return panel
 
 
+func guide_target(_what: String) -> Control:
+	return _rows["might"]["add"]
+
+
 func _spend(id: String) -> void:
 	if HeroLevel.spend(Game.state, id) > 0:
 		Sound.play("upgrade")
@@ -141,7 +145,7 @@ func refresh() -> void:
 		var p := Growth.preview(s, "attributes", id, 1, stat)
 		r["preview"].text = "%s %s" % [PREVIEW_NAME[id], Stats.change_text(stat, p[0], p[1])]
 		r["add"].disabled = free <= 0
-	errands.refresh()
+	favors.refresh()
 
 
 func _notification(what: int) -> void:

@@ -6,7 +6,7 @@ extends HBoxContainer
 const ICON := 32
 ## currency key -> icon; "gold" is PlayerState.gold, the rest live in PlayerState.currencies.
 const ICONS := {"gold": "coin", "stars": "star", "ingots": "ingot", "scrolls": "scroll", "hearts": "heart",
-	"crystals": "crystal"}
+	"crystals": "crystal", "exp": "exp"}
 
 var key := "gold"
 var amount: Label

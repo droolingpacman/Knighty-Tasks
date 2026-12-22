@@ -1,5 +1,5 @@
 class_name VesperLines
-## Everything Vesper says in the Shop, by topic. Which topic she picks, and when, is in vesper.gd.
+## Everything Vesper says in the Shop, by topic (what she says as the guide is in vesper_favors.gd). Which topic she picks, and when, is in vesper.gd.
 ## Who she is and how she talks: docs/VESPER.md. Read it before writing for her.
 ##
 ## Words filled in: {n} and {N} a number ("seven", "Seven"; digits past twenty), {task} a task's name,
@@ -9,9 +9,9 @@ class_name VesperLines
 
 const LINES := {
 	# --- Big news: each told once ---------------------------------------------------
-	"first_visit": ["A knight. I'm Vesper. The day's first pull is free. Pick a shelf.",
-		"New face. I'm Vesper. First pull of the day is free.",
-		"Come in. Vesper. One free pull a day, and I don't do refunds."],
+	"first_visit": ["So you found the door. The day's first pull is free. Pick a shelf.",
+		"You're taller than you sound. First pull of the day is free.",
+		"Come in. One free pull a day, and I don't do refunds."],
 	"rank_1": ["Squire. So someone does read the paperwork.", "Squire, now. It beats Recruit. Most things do."],
 	"rank_2": ["Man-at-Arms. You have the arms for it, at least.", "Man-at-Arms. A long word for tired. Well earned."],
 	"rank_3": ["Sergeant, is it? I'll have to dust the good shelf.", "Sergeant. Does that mean you shout now? Not in here."],

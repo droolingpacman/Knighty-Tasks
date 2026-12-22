@@ -108,6 +108,10 @@ static func _mult_text(m: float) -> String:
 	return ("%.1f" % m) if m < 100.0 else Stats.short(m)
 
 
+func guide_target(_what: String) -> Control:
+	return _trial_button
+
+
 func _begin_trial() -> void:
 	Game.combat.request_trial()
 	_requested = true
