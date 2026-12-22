@@ -1,6 +1,6 @@
 class_name FavorsDialog
 extends AcceptDialog
-## Vesper's Favors, opened from her face over the battle (FavorButton): what she says about the current one
+## Vesper's Favors, opened from her lantern over the battle (FavorButton): what she says about the current one
 ## (where to go, or that it's done), the favor itself on a parchment note with its progress and pay, and
 ## Claim once it's done. It stays open after a claim only while the next one can be claimed too.
 

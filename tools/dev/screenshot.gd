@@ -60,7 +60,7 @@ extends SceneTree
 ##   sub=N         sub-page of the tab (Self: 0 Growth, 1 Level, 2 Promotion, 3 Look)
 ##   level=N       hero level N, partway to the next, with some points spent
 ##   quiet         Vesper has already asked for the current favor: no bubble or outline
-##   guide_tap     tap Vesper's face over the battle at frame 60, which opens her Favors
+##   guide_tap     tap Vesper's lantern over the battle at frame 60, which opens her Favors
 ##   favor_claim   with guide_tap and favor_ready: claim it at frame 90
 ##   favor=N       Vesper's Favors at step N (favor_ready: its goal is met, so it can be claimed)
 ##   burst=N       N shots, 6 frames apart (out_00.png, out_01.png, ...)

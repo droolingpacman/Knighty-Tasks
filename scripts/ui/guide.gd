@@ -1,7 +1,7 @@
 class_name Guide
 extends Control
 ## The tutorial over the whole screen: Vesper asks for each of her favors as it comes up (VesperSays)
-## and keeps the current one, with a hint, in a menu behind her face over the battle (FavorsDialog), a pulsing gold outline shows what to tap next on the way there, and
+## and keeps the current one, with a hint, in a menu behind her lantern over the battle (FavorsDialog), a pulsing gold outline shows what to tap next on the way there, and
 ## a claimed favor's rewards fly to where they're kept. It never blocks a tap or changes the page itself.
 ##
 ## The outline comes as she asks and after a look at her menu, and goes once the goal moves forward. After the first few
@@ -98,7 +98,7 @@ func _follow(delta: float) -> void:
 	if step.is_empty():
 		return
 	if VesperFavors.is_done(step, s, Game.journal):
-		_point = 0.0 # her face over the battle glows
+		_point = 0.0 # her lantern over the battle glows
 		return
 	if s.vesper["favor"] != s.errand:
 		if _room_to_speak():
