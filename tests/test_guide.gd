@@ -1,5 +1,5 @@
 extends TestCase
-## The tutorial on screen (scripts/ui/guide.gd): Vesper's words, the outline and the way to each favor.
+## The tutorial on screen (scripts/ui/guide.gd): Vesper's words, her light and the way to each favor.
 
 var _game: Node
 var _saved: Array
@@ -33,7 +33,7 @@ func test_every_favor_has_a_target_all_the_way() -> void:
 		nav.open(5) # home
 		var way := VesperFavors.way(VesperFavors.STEPS[i], s, _game.journal, DayKey.today())
 		var hops := 0
-		while hops < 4: # follow the outline: tab, sub-page, thing
+		while hops < 4: # follow her light: tab, sub-page, thing
 			var target: Control = _main.guide_step(way)
 			assert_true(target != null and target.is_visible_in_tree(), "favor %d, hop %d: %s" % [i, hops, way])
 			hops += 1
@@ -53,7 +53,7 @@ func test_she_asks_once_then_waits_for_progress() -> void:
 	_guide.says.stop()
 	_guide._follow(5.0)
 	assert_false(_guide.says.speaking(), "asked only once")
-	assert_true(_guide._point > 0.0, "an early favor's outline stays")
+	assert_true(_guide._point > 0.0, "an early favor's light stays")
 	s.growth["atk"] = 1
 	_guide._follow(0.1)
 	assert_eq(_guide._point, 0.0, "it goes once there's progress")
@@ -66,7 +66,7 @@ func test_she_asks_once_then_waits_for_progress() -> void:
 	_teardown()
 
 
-func test_a_later_outline_goes_by_itself() -> void:
+func test_a_later_light_goes_by_itself() -> void:
 	var s := _setup()
 	s.errand = 10
 	_guide._follow(5.0)
@@ -132,3 +132,30 @@ func test_in_the_shop_she_speaks_from_her_counter() -> void:
 	assert_eq(_main.shopkeeper().speech.text, VesperFavors.STEPS[0][5])
 	assert_false(_guide.says.speaking(), "not in two places at once")
 	_teardown()
+
+
+func test_her_light_is_part_of_what_it_lights() -> void:
+	_setup()
+	_guide._follow(5.0)
+	_guide._find_target(0.0)
+	_guide._light_up(_guide._target)
+	var light: Lamplight = _guide._light
+	assert_eq(light.get_parent(), _guide._target)
+	assert_eq(light.mouse_filter, Control.MOUSE_FILTER_IGNORE)
+	_guide._light_up(_guide._target)
+	assert_eq(_guide._light, light, "one light, not one a frame")
+	_guide._light_up(null)
+	light._process(Lamplight.FADE)
+	assert_true(light.is_queued_for_deletion(), "it fades and goes")
+	_teardown()
+
+
+func test_light_lands_on_the_plate() -> void:
+	var tile := CollectionTile.new(Vector2(100, 100), true)
+	assert_eq(Lamplight.plate_of(tile), Rect2(0, 0, 100, 100), "the frame, not the bar and name under it")
+	tile.free()
+	var tab := Button.new()
+	tab.theme_type_variation = "PageTab"
+	tab.size = Vector2(116, 58)
+	assert_eq(Lamplight.plate_of(tab), Rect2(0, 9, 116, 40), "the small plate, not the tall touch area")
+	tab.free()

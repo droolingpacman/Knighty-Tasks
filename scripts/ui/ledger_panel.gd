@@ -181,6 +181,7 @@ func _task_row(id: String) -> Control:
 	var info: Array = Journal.CATEGORIES[t["category"]]
 
 	var row := Button.new()
+	row.set_meta("no_ink", true) # for Lamplight
 	row.custom_minimum_size = Vector2(0, ROW)
 	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.focus_mode = Control.FOCUS_NONE

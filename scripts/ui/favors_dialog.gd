@@ -1,18 +1,14 @@
 class_name FavorsDialog
 extends AcceptDialog
 ## Vesper's Favors, opened from her lantern over the battle (FavorButton): what she says about the current one
-## (where to go, or that it's done), the favor itself on a parchment note with its progress and pay, and
+## (where to go, or that it's done), the favor itself on a slab with its progress and pay, in the look of the other pop-ups (DetailDialog), and
 ## Claim once it's done. It stays open after a claim only while the next one can be claimed too.
 
 const WIDTH := 620.0
-const PAPER := Color("cdb88d")
-const PAPER_READY := Color("ecd592")
-const PAPER_EDGE := Color("7d6338")
-const INK := Color("2a1e12")
-const INK_DIM := Color("4e3b22")
+const PAD := 16
 
 var speech: Label
-var _note: PanelContainer
+var _slab: PanelContainer
 var _goal: Label
 var _count: Label
 var _bar: ProgressBar
@@ -40,29 +36,38 @@ func _init() -> void:
 	box.add_child(UITheme.title_band("Vesper's Favors"))
 
 	var talk := HBoxContainer.new()
-	talk.add_theme_constant_override("separation", 16)
+	talk.add_theme_constant_override("separation", 18)
 	box.add_child(talk)
-	talk.add_child(VesperSays.face(2))
+	var socket := PanelContainer.new()
+	socket.add_theme_stylebox_override("panel", UITheme.piece("socket", 9))
+	socket.add_child(VesperSays.face(2))
+	talk.add_child(socket)
+	var words := VBoxContainer.new()
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	words.alignment = BoxContainer.ALIGNMENT_CENTER
+	words.add_theme_constant_override("separation", 6)
+	talk.add_child(words)
+	_place = UITheme.label("", 22, UITheme.DIM)
+	words.add_child(_place)
 	speech = UITheme.label("", 24)
 	speech.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	speech.custom_minimum_size.x = WIDTH - VesperSays.FACE.size.x * 2 - 16.0 # or it's first measured 1 px wide, and tall
-	speech.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	talk.add_child(speech)
+	speech.custom_minimum_size.x = WIDTH - VesperSays.FACE.size.x * 2 - 36.0 # or it's first measured 1 px wide, and tall
+	words.add_child(speech)
 
-	_note = PanelContainer.new()
-	box.add_child(_note)
+	_slab = PanelContainer.new()
+	box.add_child(_slab)
 	var lines := VBoxContainer.new()
-	lines.add_theme_constant_override("separation", 10)
-	_note.add_child(lines)
+	lines.add_theme_constant_override("separation", 12)
+	_slab.add_child(lines)
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", 14)
 	lines.add_child(top)
-	_goal = UITheme.label("", 26, INK)
+	_goal = UITheme.label("", 26)
 	_goal.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_goal.custom_minimum_size.x = 440.0
 	_goal.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	top.add_child(_goal)
-	_count = UITheme.label("", 24, INK_DIM)
+	_count = UITheme.label("", 24, UITheme.DIM)
 	top.add_child(_count)
 	_bar = ProgressBar.new()
 	_bar.show_percentage = false
@@ -74,12 +79,12 @@ func _init() -> void:
 	var foot := HBoxContainer.new()
 	foot.add_theme_constant_override("separation", 8)
 	lines.add_child(foot)
+	var pays := UITheme.label("Reward", 22, UITheme.DIM)
+	pays.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	foot.add_child(pays)
 	_stars = _pay(foot, "stars")
+	_stars.custom_minimum_size.x = 34 # sets the two apart
 	_scrolls = _pay(foot, "scrolls")
-	_place = UITheme.label("", 22, INK_DIM)
-	_place.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_place.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	foot.add_child(_place)
 
 	_claim = UITheme.accent(UITheme.button("Claim", 26))
 	_claim.custom_minimum_size = Vector2(240, 68)
@@ -104,8 +109,7 @@ func _pay(parent: Control, currency: String) -> Label:
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	icon.custom_minimum_size = Vector2(32, 32)
 	parent.add_child(icon)
-	var l := UITheme.label("", 24, INK)
-	l.custom_minimum_size.x = 28
+	var l := UITheme.label("", 24)
 	parent.add_child(l)
 	return l
 
@@ -124,8 +128,8 @@ func refresh() -> void:
 	_stars.text = str(step[3])
 	_scrolls.text = str(step[4])
 	_place.text = "Favor %d of %d" % [s.errand + 1, VesperFavors.count()]
-	_note.add_theme_stylebox_override("panel", UITheme.box(PAPER_READY if done else PAPER,
-		UITheme.GOLD if done else PAPER_EDGE, 2, 6, 18))
+	_count.add_theme_color_override("font_color", UITheme.GOLD if done else UITheme.DIM)
+	_slab.add_theme_stylebox_override("panel", UITheme.row(PAD, UITheme.GOLD, 0.12) if done else UITheme.row(PAD))
 	_claim.visible = done
 	reset_size()
 

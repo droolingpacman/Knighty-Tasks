@@ -1,7 +1,7 @@
 class_name FavorButton
 extends Button
 ## Vesper's lantern in the battle's bottom right corner (above AUTO while that shows): opens her Favors
-## (FavorsDialog). It glows, with a red dot, while there's one to claim, and goes once the chain ends.
+## (FavorsDialog). Its flame flares and lights the plate, with a red dot, while there's one to claim, and goes once the chain ends.
 
 const SIDE := 72.0
 const REACH := 8.0 ## Taps count this far outside the plate, for a thumb-sized target.
@@ -9,7 +9,7 @@ const REACH := 8.0 ## Taps count this far outside the plate, for a thumb-sized t
 var _lantern := TextureRect.new()
 var _dot := TextureRect.new()
 var _ready_to_claim := false
-var _glow := 0.0
+var _light: Lamplight
 
 
 func _init() -> void:
@@ -19,6 +19,8 @@ func _init() -> void:
 	size = Vector2(SIDE, SIDE)
 	custom_minimum_size = size
 	theme_type_variation = "OverlayButton"
+	_light = Lamplight.on(self)
+	_light.visible = false
 	_lantern.texture = UITheme.nav_icon("favors")
 	_lantern.position = (size - _lantern.texture.get_size()) / 2.0
 	_lantern.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -33,13 +35,11 @@ func refresh() -> void:
 	visible = not VesperFavors.is_finished(Game.state)
 	_ready_to_claim = VesperFavors.can_claim(Game.state, Game.journal)
 	_dot.visible = _ready_to_claim
+	_light.visible = _ready_to_claim
 
 
-func _process(delta: float) -> void:
-	_glow = _glow + delta * 4.0 if _ready_to_claim else 0.0
-	var beat := sin(_glow) * 0.5 + 0.5 if _ready_to_claim else 0.0
-	self_modulate = Color.WHITE.lerp(Color(1.9, 1.6, 0.9), beat)
-	_lantern.modulate = Color.WHITE.lerp(Color(1.5, 1.4, 1.2), beat) # the flame flares
+func _process(_delta: float) -> void:
+	_lantern.modulate = Color.WHITE.lerp(Color(1.5, 1.4, 1.2), _light.modulate.a if _ready_to_claim else 0.0)
 
 
 func _has_point(point: Vector2) -> bool:

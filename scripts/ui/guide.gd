@@ -1,13 +1,14 @@
 class_name Guide
 extends Control
-## The tutorial over the whole screen: Vesper asks for each of her favors as it comes up (VesperSays)
-## and keeps the current one, with a hint, in a menu behind her lantern over the battle (FavorsDialog), a pulsing gold outline shows what to tap next on the way there, and
-## a claimed favor's rewards fly to where they're kept. It never blocks a tap or changes the page itself.
+## The tutorial: Vesper asks for each of her favors as it comes up (VesperSays) and keeps the current
+## one, with a hint, in a menu behind her lantern over the battle (FavorsDialog). Her light falls on what to tap
+## next on the way there (Lamplight), and a claimed favor's rewards fly to where they're kept. It never blocks a
+## tap or changes the page itself.
 ##
-## The outline comes as she asks and after a look at her menu, and goes once the goal moves forward. After the first few
-## favors it also goes by itself, so a goal that takes days doesn't pulse for days.
+## The light comes as she asks and after a look at her menu, and goes once the goal moves forward. After the first few
+## favors it also goes by itself, so a goal that takes days doesn't glow for days.
 
-const TEACHING := 3 ## Favors whose outline stays until there's progress.
+const TEACHING := 3 ## Favors whose light stays until there's progress.
 const POINT_SECONDS := 20.0 ## How long it stays for the later ones.
 const START_WAIT := 1.2 ## Seconds before her first words...
 const CLAIM_WAIT := 2.4 ## ...and after a claim, so the toast goes first.
@@ -20,13 +21,13 @@ var _battle: BattleView
 var _top: TopBar
 var _nav: NavBar
 var _wait := START_WAIT
-var _point := 0.0 ## Seconds the outline has left.
+var _point := 0.0 ## Seconds the light has left.
 var _from := 0 ## The goal's progress when it began.
 var _step := -1 ## The favor on show when last looked.
 var _target: Control
 var _route := "" ## Which target that is, to scroll it into view once.
 var _settle := 0.0
-var _pulse := 0.0
+var _light: Lamplight ## On the target.
 
 
 func _init(main: Control, battle: BattleView, top: TopBar, nav: NavBar) -> void:
@@ -42,7 +43,7 @@ func _init(main: Control, battle: BattleView, top: TopBar, nav: NavBar) -> void:
 	Game.favor_claimed.connect(_on_claimed)
 
 
-## Opens her menu; the outline shows the way once it closes.
+## Opens her menu; the light shows the way once it closes.
 func open_favors() -> void:
 	if VesperFavors.is_finished(Game.state):
 		return
@@ -84,8 +85,7 @@ func _process(delta: float) -> void:
 		says.advance(delta)
 		_place_bubble()
 	_find_target(delta)
-	_pulse += delta
-	queue_redraw()
+	_light_up(_target)
 
 
 ## Keeps up with the chain: asks for a new favor once, and stops pointing when there's progress.
@@ -142,38 +142,21 @@ func _find_target(delta: float) -> void:
 			_scroll_to(_target)
 
 
+## Moves the light to `target` (null: nowhere).
+func _light_up(target: Control) -> void:
+	if is_instance_valid(_light): # it goes with its control when a list is rebuilt
+		if _light.get_parent() == target:
+			return
+		_light.put_out()
+	_light = Lamplight.on(target) if target else null
+
+
 static func _scroll_to(c: Control) -> void:
 	var p := c.get_parent()
 	while p:
 		if p is ScrollContainer:
 			p.ensure_control_visible(c)
 		p = p.get_parent()
-
-
-## The part of a control that shows, given the lists it scrolls in.
-static func shown_rect(c: Control) -> Rect2:
-	if not c.is_visible_in_tree():
-		return Rect2()
-	var r := c.get_global_rect()
-	var p := c.get_parent()
-	while p:
-		if p is ScrollContainer:
-			r = r.intersection(p.get_global_rect())
-		p = p.get_parent()
-	return r
-
-
-func _draw() -> void:
-	if _target == null or not is_instance_valid(_target):
-		return
-	var r := shown_rect(_target)
-	if r.size.y < _target.size.y * 0.5 or not r.has_area():
-		return
-	var beat := sin(_pulse * 5.0) * 0.5 + 0.5
-	r = r.grow(3.0 + roundf(beat) * 3.0) # steps of one art pixel
-	r = r.intersection(Rect2(Vector2.ZERO, size).grow(-3.0))
-	draw_rect(r, UITheme.INK, false, 9.0)
-	draw_rect(r, UITheme.GOLD.lerp(Color("fff0b8"), beat), false, 3.0)
 
 
 func _on_claimed(reward: Dictionary) -> void:

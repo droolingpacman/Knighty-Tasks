@@ -33,13 +33,14 @@ const MARGINS := {
 	"button": 6, "button_hover": 6, "button_pressed": 6, "button_disabled": 6,
 	"accent": 6, "accent_hover": 6, "accent_pressed": 6,
 	"panel": 8, "inset": 4, "topbar": 4, "tab": 5, "tab_hover": 5, "tab_selected": 5,
-	"stone": 0, "band": 4, "page_tab": 5, "page_tab_on": 5, "socket": 5, "overlay": 5, "dialog": 6,
+	"stone": 0, "band": 4, "page_tab": 5, "page_tab_on": 5, "socket": 5, "overlay": 5, "dialog": 6, "lit": 7,
 	"bar_bg": 3, "bar_fill": 2, "slider": 2, "slider_fill": 2, "scroll": 2, "scroll_grab": 3,
 }
 
 static var _box_cache := {}
 static var _fonts := {}
 static var _nav_icons := {}
+static var _lit: StyleBoxTexture
 
 
 ## A pixel-art frame in any colors: ink outline, a beveled border (light top
@@ -117,6 +118,13 @@ static func row(pad := 12, tint := Color.WHITE, strength := 0.045) -> StyleBoxTe
 ## The see-through plate of things laid over the battle, with gold corner brackets. `lit`: pressed.
 static func overlay(pad := 12, lit := false) -> StyleBoxTexture:
 	return piece("overlay", pad, Color(1.35, 1.3, 1.2) if lit else Color.WHITE)
+
+
+## Vesper's light, laid over a plate (Lamplight).
+static func lit() -> StyleBoxTexture:
+	if _lit == null:
+		_lit = piece("lit", 0)
+	return _lit
 
 
 ## A progress-bar fill in any color.
