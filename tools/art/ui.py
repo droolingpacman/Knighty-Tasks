@@ -254,10 +254,10 @@ def pages():
     p.save("socket", 5)
 
     # Lamplight on a plate (Vesper's guide): only what the light adds, laid over any piece above. The bevel turns
-    # to bright gold, a rivet of light sits in each corner, and the warmth fades toward the middle.
+    # to bright gold, a rivet of light sits in each corner, and the warmth fades before the label, even on a short page tab.
     w = 20
     p = Px(w, w)
-    for i, a in ((2, 105), (3, 72), (4, 44), (5, 24), (6, 10)):
+    for i, a in ((2, 95), (3, 52), (4, 22), (5, 8)):
         for k in range(i, w - i):
             for x, y in ((k, i), (k, w - 1 - i), (i, k), (w - 1 - i, k)):
                 p.set(x, y, rgba("#e8952e", a))
