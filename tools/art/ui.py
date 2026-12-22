@@ -6,8 +6,8 @@ same chunky pixels as the sprites. Each piece is a nine-patch: corners stay
 put, edges and centers stretch, and MARGINS (in art pixels) says where the
 cuts are; scripts/ui/ui_theme.gd uses the same numbers.
 
-Look: plain dark iron for ordinary buttons and tabs, so a full page stays calm;
-crimson with rivets and old gold is kept for the main action.
+Look: dark iron with small rivets on a stone wall, old gold trim on what is picked or
+in use, and crimson with bright rivets only for the main action and the open bottom tab.
 """
 import json
 import random
@@ -26,12 +26,13 @@ IRON_OFF = {"face": "#24272d", "light": "#2e3239", "hi": "#3a3e46", "dark": "#19
 BLOOD = {"face": "#6e1a1a", "light": "#9a2a24", "hi": "#c8483a", "dark": "#3e0c0c", "scratch": "#5a1414"}
 BLOOD_HOVER = {"face": "#7e2020", "light": "#ad3329", "hi": "#dc5a44", "dark": "#460e0e", "scratch": "#681818"}
 BLOOD_DOWN = {"face": "#521212", "light": "#3e0c0c", "hi": "#6e1a1a", "dark": "#8a2420", "scratch": "#481010"}
-# Ordinary buttons and tabs: flat, one soft light edge, no rivets or scratches.
-QUIET = {"face": "#2a2e36", "light": "#434954", "hi": None, "dark": "#1d2026", "scratch": None}
-QUIET_HOVER = {"face": "#323741", "light": "#525966", "hi": None, "dark": "#22262d", "scratch": None}
-QUIET_DOWN = {"face": "#1f2228", "light": "#17191d", "hi": None, "dark": "#3a404c", "scratch": None}
-QUIET_OFF = {"face": "#1c1e23", "light": "#26292f", "hi": None, "dark": "#17191d", "scratch": None}
-TAB = {"face": "#1d1f24", "light": "#292c33", "hi": None, "dark": "#17191d", "scratch": None}
+# Ordinary buttons and tabs: darker than the frames, with small dull rivets, so a full page stays calm.
+QUIET = {"face": "#2b2f37", "light": "#474d59", "hi": "#5b6270", "dark": "#1a1c21", "scratch": "#262a31"}
+QUIET_HOVER = {"face": "#333842", "light": "#565d6a", "hi": "#6c7484", "dark": "#1f2228", "scratch": "#2d313a"}
+QUIET_DOWN = {"face": "#1f2228", "light": "#15171b", "hi": "#2a2e36", "dark": "#3a404c", "scratch": "#1b1d22"}
+QUIET_OFF = {"face": "#1d1f24", "light": "#292c33", "hi": None, "dark": "#16181c", "scratch": None}
+TAB = {"face": "#1f2127", "light": "#343841", "hi": "#434852", "dark": "#141519", "scratch": "#1b1d22"}
+DULL_RIVET = {"rivet": "#3e444f", "rivet_hi": "#828b9a"}
 GOLD = {"rivet": "#a08040", "rivet_hi": "#f0d890", "trim": "#8a6a2a", "trim_hi": "#e0b84a"}
 STEEL_RIVET = {"rivet": "#5a6272", "rivet_hi": "#c8d0da"}
 SLATE = {"face": "#1a1c21", "dot": "#202329", "dot2": "#16181c"}
@@ -112,8 +113,8 @@ def plate(w, h, c, rivets=None, notch=True, seed=1):
 
 
 def buttons():
-    for name, c, riv in (("button", QUIET, None), ("button_hover", QUIET_HOVER, None),
-                         ("button_pressed", QUIET_DOWN, None), ("button_disabled", QUIET_OFF, None),
+    for name, c, riv in (("button", QUIET, DULL_RIVET), ("button_hover", QUIET_HOVER, DULL_RIVET),
+                         ("button_pressed", QUIET_DOWN, DULL_RIVET), ("button_disabled", QUIET_OFF, None),
                          ("accent", BLOOD, GOLD), ("accent_hover", BLOOD_HOVER, GOLD),
                          ("accent_pressed", BLOOD_DOWN, GOLD)):
         p = plate(18, 16, c, riv, seed=len(name))
@@ -164,21 +165,107 @@ def panels():
     p.vline(0, 1, h - 2, INK); p.vline(w - 1, 1, h - 2, INK)
     p.save("inset", 4)
 
-    # Top bar strip: dark iron with a plain lower edge.
+    # Top bar strip: dark iron with a riveted lower edge.
     p = Px(16, 12)
     p.rect(0, 0, 15, 11, "#101216")
-    p.hline(0, 15, 10, IRON["dark"]); p.hline(0, 15, 11, INK)
+    p.hline(0, 15, 8, IRON["dark"]); p.hline(0, 15, 9, IRON["face"]); p.hline(0, 15, 10, IRON["dark"])
+    p.hline(0, 15, 11, INK)
+    rivet(p, 7, 9, STEEL_RIVET)
     p.save("topbar", 4)
 
 
 def tabs():
-    # Bottom tabs: flat dark plates; the selected one is a crimson banner with a gold top edge.
+    # Bottom tabs: dark iron plates; the selected one is a crimson banner with a gold top edge.
     for name, c, top in (("tab", TAB, None), ("tab_hover", QUIET, None), ("tab_selected", BLOOD, GOLD)):
         p = plate(16, 16, c, None, seed=7)
+        if not top:
+            for x in (3, 11):
+                rivet(p, x, 3, DULL_RIVET)
         if top:
             p.hline(1, 14, 1, top["trim_hi"]); p.hline(1, 14, 2, top["trim"])
             p.set(7, 14, top["trim_hi"]); p.set(8, 14, top["trim_hi"]); p.set(7, 13, top["trim"]); p.set(8, 13, top["trim"])
         p.save(name, 5)
+
+
+def pages():
+    """What menu pages are built on: the wall, the band across the top, its tabs, slots and plates."""
+    # The wall behind every page: courses of dark dressed stone, faint enough to read text over.
+    w, h = 40, 24
+    p = Px(w, h)
+    r = random.Random(11)
+    for row in range(2):
+        y0 = row * 12
+        off = 0 if row == 0 else 10
+        for k in range(2):
+            face = ["#131419", "#15161b", "#121318", "#14151a"][row * 2 + k]
+            for y in range(y0, y0 + 12):
+                for x in range(20):
+                    px = (off + k * 20 + x) % w
+                    c = face
+                    if y == y0 + 11 or x == 19:
+                        c = "#0c0d10"  # mortar
+                    elif y == y0 or x == 0:
+                        c = "#1a1b21"  # lit edge
+                    elif r.random() < 0.05:
+                        c = "#17181e" if r.random() < 0.5 else "#101115"
+                    p.set(px, y, c)
+    p.save("stone", 0)
+
+    # The band across the top of a page: iron, a light upper edge, rivets along the lower one.
+    p = Px(24, 14)
+    p.rect(0, 0, 23, 13, "#1c1e24")
+    p.hline(0, 23, 0, INK); p.hline(0, 23, 1, IRON["light"]); p.hline(0, 23, 2, "#262a31")
+    p.hline(0, 23, 10, IRON["dark"]); p.hline(0, 23, 11, IRON["face"]); p.hline(0, 23, 12, IRON["dark"])
+    p.hline(0, 23, 13, INK)
+    rivet(p, 11, 11, GOLD)
+    p.save("band", 4)
+
+    # Page tabs: a sunken plate, and the open page's raised one with gold trim and a pointed gold drop.
+    p = Px(17, 16)
+    p.rect(1, 1, 15, 14, "#17191d")
+    p.hline(1, 15, 1, "#101115"); p.hline(1, 15, 14, "#2a2e36")
+    p.hline(1, 15, 0, INK); p.hline(1, 15, 15, INK); p.vline(0, 1, 14, INK); p.vline(16, 1, 14, INK)
+    p.save("page_tab", 5)
+    p = Px(17, 16)
+    p.rect(1, 1, 15, 14, "#2b2620")
+    p.rect(2, 9, 14, 13, "#241f1b")
+    p.hline(1, 15, 1, GOLD["trim_hi"]); p.hline(1, 15, 2, GOLD["trim"]); p.hline(1, 15, 14, GOLD["trim"])
+    p.vline(1, 2, 13, GOLD["trim"]); p.vline(15, 2, 13, GOLD["trim"])
+    p.hline(1, 15, 0, INK); p.hline(1, 15, 15, INK); p.vline(0, 1, 14, INK); p.vline(16, 1, 14, INK)
+    for x, y in ((2, 3), (14, 3), (2, 13), (14, 13)):
+        p.set(x, y, GOLD["rivet_hi"])
+    p.save("page_tab_on", 5)
+
+    # A socket in the wall for a skill: an iron ring with a gold stud in each corner.
+    w = 18
+    p = Px(w, w)
+    p.rect(0, 0, w - 1, w - 1, INK)
+    p.rect(1, 1, w - 2, w - 2, IRON["face"])
+    p.hline(1, w - 2, 1, IRON["hi"]); p.vline(1, 1, w - 2, IRON["light"])
+    p.hline(1, w - 2, w - 2, IRON["dark"]); p.vline(w - 2, 1, w - 2, IRON["dark"])
+    p.rect(3, 3, w - 4, w - 4, "#0c0d10")
+    p.hline(4, w - 5, w - 4, "#1a1b21")
+    for x in (0, w - 1):  # notched corners
+        for y in (0, w - 1):
+            p.set(x, y, (0, 0, 0, 0))
+    for x in (1, w - 3):
+        for y in (1, w - 3):
+            p.rect(x, y, x + 1, y + 1, GOLD["rivet"]); p.set(x, y, GOLD["rivet_hi"])
+    p.save("socket", 5)
+
+    # The see-through plate over the battle: a thin iron edge with gold corner brackets.
+    w, h = 16, 14
+    p = Px(w, h)
+    p.rect(0, 0, w - 1, h - 1, (9, 9, 14, 150))
+    edge = (74, 81, 93, 190)
+    p.hline(0, w - 1, 0, edge); p.hline(0, w - 1, h - 1, edge); p.vline(0, 0, h - 1, edge); p.vline(w - 1, 0, h - 1, edge)
+    for x, sx in ((0, 1), (w - 1, -1)):
+        for y, sy in ((0, 1), (h - 1, -1)):
+            for k in range(4):
+                p.set(x + sx * k, y, GOLD["trim_hi"] if k < 2 else GOLD["trim"])
+                p.set(x, y + sy * k, GOLD["trim_hi"] if k < 2 else GOLD["trim"])
+            p.set(x + sx, y + sy, GOLD["trim"])
+    p.save("overlay", 5)
 
 
 def bars():
@@ -264,7 +351,7 @@ def divider():
 
 
 def main():
-    buttons(); panels(); tabs(); bars(); toggles(); slider(); scrollbar(); divider()
+    buttons(); panels(); tabs(); pages(); bars(); toggles(); slider(); scrollbar(); divider()
     (OUT / "margins.json").write_text(json.dumps({"scale": SCALE, "margins": MARGINS}, indent=1))
     print(f"wrote {len(MARGINS)} UI pieces to {OUT}")
     # Preview sheet
