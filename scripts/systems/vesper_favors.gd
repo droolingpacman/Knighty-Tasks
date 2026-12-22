@@ -9,7 +9,7 @@ extends RefCounted
 ## step can't be missed and an older save finds the ones it has already done.
 
 ## [kind, key, target, stars, scrolls, what she says as she asks]. Never reorder, insert or remove steps: the
-## save holds the index, so it would skip or pay some twice (add at the end). Her voice: docs/VESPER.md. Kinds: growth (growth[key] levels), stage (deepest
+## save holds the index, so it would skip or pay some twice (add at the end, and to VesperTales). Her voice: docs/VESPER.md. Kinds: growth (growth[key] levels), stage (deepest
 ## stage index), rank, level (hero level), points (level points spent), gear_pulls,
 ## skill_pulls, skills (skills equipped), train (training[key] levels), enhance (the
 ## highest enhance level on any owned gear, so merging up doesn't undo it), techniques (points bought), tasks (paid task logs in
@@ -222,7 +222,7 @@ static func _way(page: String, sub: int, what: String, hint: String) -> Dictiona
 	return {"page": page, "sub": sub, "what": what, "hint": hint}
 
 
-## What Vesper says in her menu about a favor that isn't done: where to go.
+## Where to go for a favor that isn't done, under the goal in Vesper's menu.
 const HINTS := {
 	"growth": "Self, then Growth. The button at the end of the row. Kills bring the Gold.",
 	"train": "Self, then Growth, below the stats. Training has a heading of its own.",
@@ -241,5 +241,4 @@ const HINTS := {
 	"tasks": "The Ledger. Tap a task once it's done.",
 	"no_tasks": "The Ledger. Tap New task and write down something you do. Dishes count.",
 }
-const THANKS := "Done already. Here's what I owe you." ## With one to claim.
 const LAST_WORDS := "That's every favor I had. You know where the shop is." ## After the last claim.

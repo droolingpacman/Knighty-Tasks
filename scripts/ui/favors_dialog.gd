@@ -1,13 +1,16 @@
 class_name FavorsDialog
 extends AcceptDialog
-## Vesper's Favors, opened from her lantern over the battle (FavorButton): what she says about the current one
-## (where to go, or that it's done), the favor itself on a slab with its progress and pay, in the look of the other pop-ups (DetailDialog), and
-## Claim once it's done. It stays open after a claim only while the next one can be claimed too.
+## Vesper's Favors, opened from her lantern over the battle (FavorButton), in the look of the other pop-ups
+## (DetailDialog): her story about the current favor, or her thanks once it's done (VesperTales), then the favor on a
+## slab with its progress, where to go for it and its pay, and Claim. It stays open after a claim only while the next
+## one can be claimed too.
 
 const WIDTH := 620.0
 const PAD := 16
+const SPEECH_WIDTH := WIDTH - 96.0 - 36.0 ## Beside her portrait in its socket.
 
-var speech: Label
+var speech: Label ## Her story about the favor, or her thanks (VesperTales).
+var hint: Label ## Where to go for it.
 var _slab: PanelContainer
 var _goal: Label
 var _count: Label
@@ -41,6 +44,7 @@ func _init() -> void:
 	var socket := PanelContainer.new()
 	socket.add_theme_stylebox_override("panel", UITheme.piece("socket", 9))
 	socket.add_child(VesperSays.face(2))
+	socket.size_flags_vertical = Control.SIZE_SHRINK_BEGIN # square, however long the story
 	talk.add_child(socket)
 	var words := VBoxContainer.new()
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -51,7 +55,7 @@ func _init() -> void:
 	words.add_child(_place)
 	speech = UITheme.label("", 24)
 	speech.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	speech.custom_minimum_size.x = WIDTH - VesperSays.FACE.size.x * 2 - 36.0 # or it's first measured 1 px wide, and tall
+	speech.custom_minimum_size.x = SPEECH_WIDTH # or it's first measured 1 px wide, and tall
 	words.add_child(speech)
 
 	_slab = PanelContainer.new()
@@ -76,6 +80,10 @@ func _init() -> void:
 	_bar.step = 0.0
 	_bar.add_theme_stylebox_override("fill", UITheme.bar_fill(UITheme.GOLD))
 	lines.add_child(_bar)
+	hint = UITheme.label("", 22, UITheme.DIM)
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint.custom_minimum_size.x = WIDTH - PAD * 2
+	lines.add_child(hint)
 	var foot := HBoxContainer.new()
 	foot.add_theme_constant_override("separation", 8)
 	lines.add_child(foot)
@@ -120,8 +128,9 @@ func refresh() -> void:
 	if step.is_empty():
 		return
 	var done := VesperFavors.is_done(step, s, Game.journal)
-	speech.text = VesperFavors.THANKS if done \
-		else VesperFavors.HINTS[VesperFavors.way(step, s, Game.journal, DayKey.today())["hint"]]
+	speech.text = VesperTales.line(s.errand, done)
+	hint.text = VesperFavors.HINTS[VesperFavors.way(step, s, Game.journal, DayKey.today())["hint"]]
+	hint.visible = not done
 	_goal.text = VesperFavors.text(step)
 	_count.text = "Done" if done else "%d/%d" % [VesperFavors.progress(step, s, Game.journal), step[2]]
 	_bar.value = float(VesperFavors.progress(step, s, Game.journal)) / float(step[2])

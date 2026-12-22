@@ -135,7 +135,7 @@ func test_the_steps_keep_their_places() -> void:
 
 
 func test_she_has_words_for_every_favor_and_hint() -> void:
-	var lines := VesperFavors.STEPS.map(func(step): return step[5]) + VesperFavors.HINTS.values() + [VesperFavors.LAST_WORDS, VesperFavors.THANKS]
+	var lines := VesperFavors.STEPS.map(func(step): return step[5]) + VesperFavors.HINTS.values() + [VesperFavors.LAST_WORDS]
 	var seen := {}
 	var width := VesperSays.WIDTH - 2.0 * VesperSays.PAD - VesperSays.FACE.size.x * 2 - VesperSays.GAP
 	for line: String in lines:
@@ -147,6 +147,22 @@ func test_she_has_words_for_every_favor_and_hint() -> void:
 		p.add_string(line, UITheme.font("body"), VesperSays.TEXT_SIZE)
 		assert_true(p.get_line_count() <= VesperSays.ROWS, "too long: " + line)
 		assert_true(Shopkeeper.fits(line), "too long for the Shop: " + line)
+
+
+func test_she_has_a_story_and_thanks_for_every_favor() -> void:
+	assert_eq(VesperTales.TALES.size(), VesperFavors.count())
+	var seen := {}
+	for tale in VesperTales.TALES:
+		assert_eq(tale.size(), 2)
+		for i in 2:
+			var line: String = tale[i]
+			assert_false(seen.has(line), "twice: " + line)
+			seen[line] = true
+			assert_false(line.contains("!"), "she doesn't exclaim: " + line)
+			var p := TextParagraph.new()
+			p.width = FavorsDialog.SPEECH_WIDTH
+			p.add_string(line, UITheme.font("body"), 24)
+			assert_true(p.get_line_count() <= [5, 3][i], "%d rows: %s" % [p.get_line_count(), line])
 
 
 func test_the_way_follows_what_is_missing() -> void:

@@ -95,15 +95,18 @@ func test_her_menu_shows_the_favor_and_pays_it() -> void:
 	assert_false(button._dot.visible, "nothing to claim")
 	button.pressed.emit()
 	var d: Window = _guide.find_children("*", "FavorsDialog", true, false)[0]
-	assert_eq(d.speech.text, VesperFavors.HINTS["growth"], "her hint")
+	assert_eq(d.speech.text, VesperTales.line(0, false))
+	assert_eq(d.hint.text, VesperFavors.HINTS["growth"], "and where to go")
 	assert_false(d._claim.visible)
-	assert_true(d.size.y < 600, "a small menu, not %d px tall" % d.size.y)
+	assert_true(d.size.y < 700, "a small menu, not %d px tall" % d.size.y)
 	assert_true(_main.find_child("Nav", true, false).at_home(), "the page stays as it was")
 	s.growth["atk"] = 5
 	s.growth["hp"] = 5
 	_game.changed.emit()
 	assert_true(button._dot.visible, "one to claim")
 	assert_true(d._claim.visible)
+	assert_eq(d.speech.text, VesperTales.line(0, true), "her thanks")
+	assert_false(d.hint.visible)
 	d._claim.pressed.emit()
 	assert_eq(s.errand, 1)
 	assert_true(d.visible, "open while the next can be claimed too")
