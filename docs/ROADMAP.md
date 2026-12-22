@@ -297,6 +297,8 @@ A short end-of-day reflection, once per day, from 5 PM until midnight. The 8 PM 
 ## Bugs
 
 ## Recently done
+- [Vesper](VESPER.md) has her own document, and the art tools draw outfits for her as edits of one locked portrait, so
+  her face stays the same.
 - The Hero tab is now Self: looking after yourself is what makes the knight stronger. Its icon is a figure
   with a flame in its chest. The hero level keeps its name.
 - The Today tab is now the Ledger, the book Vesper keeps talking about, with an open-book icon. The calendar
