@@ -57,9 +57,9 @@ func test_she_asks_once_then_waits_for_progress() -> void:
 	s.growth["atk"] = 1
 	_guide._follow(0.1)
 	assert_eq(_guide._point, 0.0, "it goes once there's progress")
-	_guide.hint()
-	assert_eq(_guide.says.speech.text, VesperFavors.HINTS["growth"])
-	assert_true(_guide._point > 0.0, "and comes back with a hint")
+	_guide.open_favors()
+	_guide.find_children("*", "FavorsDialog", true, false)[0].hide()
+	assert_true(_guide._point > 0.0, "and comes back after a look at her menu")
 	s.growth["atk"] = 5
 	_guide._follow(0.1)
 	assert_eq(_guide._point, 0.0, "done: the card glows instead")
@@ -87,18 +87,32 @@ func test_she_keeps_quiet_during_a_boss_fight() -> void:
 	_teardown()
 
 
-func test_a_tap_on_the_card_asks_for_a_hint_or_claims() -> void:
+func test_her_menu_shows_the_favor_and_pays_it() -> void:
 	var s := _setup()
-	var card: Control = _main.find_children("*", "BattleView", true, false)[0].favor_card
-	card.refresh()
-	card.tap()
-	assert_eq(_guide.says.speech.text, VesperFavors.HINTS["growth"])
-	assert_true(_main.find_child("Nav", true, false).at_home(), "a hint doesn't change the page")
+	var button: Control = _main.find_children("*", "FavorButton", true, false)[0]
+	button.refresh()
+	assert_true(button.visible)
+	assert_false(button._dot.visible, "nothing to claim")
+	button.pressed.emit()
+	var d: Window = _guide.find_children("*", "FavorsDialog", true, false)[0]
+	assert_eq(d.speech.text, VesperFavors.HINTS["growth"], "her hint")
+	assert_false(d._claim.visible)
+	assert_true(d.size.y < 600, "a small menu, not %d px tall" % d.size.y)
+	assert_true(_main.find_child("Nav", true, false).at_home(), "the page stays as it was")
 	s.growth["atk"] = 5
-	card.refresh()
-	card.tap()
+	s.growth["hp"] = 5
+	_game.changed.emit()
+	assert_true(button._dot.visible, "one to claim")
+	assert_true(d._claim.visible)
+	d._claim.pressed.emit()
 	assert_eq(s.errand, 1)
-	assert_false(_guide.says.speaking(), "the old hint is gone")
+	assert_true(d.visible, "open while the next can be claimed too")
+	d._claim.pressed.emit()
+	assert_eq(s.errand, 2)
+	assert_false(d.visible, "then it closes, and she asks for the next")
+	s.errand = VesperFavors.count()
+	button.refresh()
+	assert_false(button.visible, "gone after the last")
 	_teardown()
 
 
@@ -114,7 +128,7 @@ func test_her_last_words_come_with_the_last_claim() -> void:
 func test_in_the_shop_she_speaks_from_her_counter() -> void:
 	_setup()
 	_main.find_child("Nav", true, false).open(4)
-	_guide.hint()
-	assert_eq(_main.shopkeeper().speech.text, VesperFavors.HINTS["growth"])
+	_guide._follow(5.0)
+	assert_eq(_main.shopkeeper().speech.text, VesperFavors.STEPS[0][5])
 	assert_false(_guide.says.speaking(), "not in two places at once")
 	_teardown()

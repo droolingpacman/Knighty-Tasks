@@ -12,7 +12,7 @@ static func all(state: PlayerState, journal: Journal, today: String) -> Dictiona
 	var a := {
 		"chest": journal.can_claim_chest(today),
 		"growth": training_ready(state),
-		"level": HeroLevel.points_free(state) > 0 or VesperFavors.can_claim(state, journal),
+		"level": HeroLevel.points_free(state) > 0,
 		"promotion": Promotion.can_attempt(state),
 		"gear": gear_ready(state),
 		"skills": skills_ready(state),

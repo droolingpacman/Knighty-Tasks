@@ -1,10 +1,10 @@
 class_name Guide
 extends Control
-## The tutorial over the whole screen: Vesper asks for each of her favors as it comes up and gives a hint
-## when its card is tapped (VesperSays), a pulsing gold outline shows what to tap next on the way there, and
+## The tutorial over the whole screen: Vesper asks for each of her favors as it comes up (VesperSays)
+## and keeps the current one, with a hint, in a menu behind her face over the battle (FavorsDialog), a pulsing gold outline shows what to tap next on the way there, and
 ## a claimed favor's rewards fly to where they're kept. It never blocks a tap or changes the page itself.
 ##
-## The outline comes with each thing she says and goes once the goal moves forward. After the first few
+## The outline comes as she asks and after a look at her menu, and goes once the goal moves forward. After the first few
 ## favors it also goes by itself, so a goal that takes days doesn't pulse for days.
 
 const TEACHING := 3 ## Favors whose outline stays until there's progress.
@@ -27,7 +27,6 @@ var _target: Control
 var _route := "" ## Which target that is, to scroll it into view once.
 var _settle := 0.0
 var _pulse := 0.0
-var _tapped := Vector2.ZERO ## Where the last tap landed.
 
 
 func _init(main: Control, battle: BattleView, top: TopBar, nav: NavBar) -> void:
@@ -39,23 +38,24 @@ func _init(main: Control, battle: BattleView, top: TopBar, nav: NavBar) -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(says)
-	battle.favor_card.hint_asked.connect(hint)
+	battle.favor_button.pressed.connect(open_favors)
 	Game.favor_claimed.connect(_on_claimed)
 
 
-func _input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.pressed:
-		_tapped = make_input_local(event).position
-
-
-## Vesper says where the current favor is done, and the outline shows the way.
-func hint() -> void:
-	var step := VesperFavors.current(Game.state)
-	if step.is_empty() or VesperFavors.is_done(step, Game.state, Game.journal):
+## Opens her menu; the outline shows the way once it closes.
+func open_favors() -> void:
+	if VesperFavors.is_finished(Game.state):
 		return
-	_say(VesperFavors.HINTS[VesperFavors.way(step, Game.state, Game.journal, DayKey.today())["hint"]])
-	Game.state.vesper["favor"] = Game.state.errand # no need to ask for it after this
-	_point_from_here(step)
+	Sound.play("click")
+	says.stop()
+	Game.state.vesper["favor"] = Game.state.errand # the menu says it all
+	var d := FavorsDialog.open(self)
+	d.visibility_changed.connect(func():
+		var step := VesperFavors.current(Game.state)
+		if not d.visible and Game.state.vesper["favor"] == Game.state.errand and not step.is_empty() \
+				and not VesperFavors.is_done(step, Game.state, Game.journal):
+			_step = Game.state.errand
+			_point_from_here(step))
 
 
 ## In the Shop she says it from behind her counter; anywhere else, over the battle.
@@ -98,7 +98,7 @@ func _follow(delta: float) -> void:
 	if step.is_empty():
 		return
 	if VesperFavors.is_done(step, s, Game.journal):
-		_point = 0.0 # its card glows
+		_point = 0.0 # her face over the battle glows
 		return
 	if s.vesper["favor"] != s.errand:
 		if _room_to_speak():
@@ -122,10 +122,8 @@ func _room_to_speak() -> bool:
 
 
 func _place_bubble() -> void:
-	var card := _battle.favor_card
-	var top := card.get_global_rect().end.y if card.visible else _battle.global_position.y + BattleView.BUTTON_Y
 	says.reset_size()
-	says.position = Vector2(roundf((size.x - says.size.x) / 2.0), roundf(top + 8.0))
+	says.position = Vector2(roundf((size.x - says.size.x) / 2.0), roundf(_battle.global_position.y + BattleView.BUTTON_Y - 4.0))
 
 
 func _find_target(delta: float) -> void:
@@ -183,7 +181,7 @@ func _on_claimed(reward: Dictionary) -> void:
 	says.stop()
 	if VesperFavors.is_finished(Game.state):
 		_say(VesperFavors.LAST_WORDS)
-	var from := _tapped # the tap that claimed it
+	var from := _battle.favor_button.get_global_rect().get_center()
 	var bag: Control = _nav.find_child("Skills", true, false) # Scrolls are spent there
 	var n := 0
 	for flight in [["stars", _top.stars_chip()], ["scrolls", bag]]:

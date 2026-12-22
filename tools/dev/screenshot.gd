@@ -60,8 +60,9 @@ extends SceneTree
 ##   sub=N         sub-page of the tab (Self: 0 Growth, 1 Level, 2 Promotion, 3 Look)
 ##   level=N       hero level N, partway to the next, with some points spent
 ##   quiet         Vesper has already asked for the current favor: no bubble or outline
-##   guide_tap     tap the current favor's card at frame 60 (she gives a hint; with favor_ready: claim it)
-##   favor=N       Vesper's Favors at step N (favor_ready: its goal is met, so it reads Claim)
+##   guide_tap     tap Vesper's face over the battle at frame 60, which opens her Favors
+##   favor_claim   with guide_tap and favor_ready: claim it at frame 90
+##   favor=N       Vesper's Favors at step N (favor_ready: its goal is met, so it can be claimed)
 ##   burst=N       N shots, 6 frames apart (out_00.png, out_01.png, ...)
 ##   every=K       frames between burst shots (default 6); screenshots.sh capture sets it
 ##   away=N        N two-hour freezes in the background, from frame 30, 10 frames apart (Welcome back)
@@ -343,14 +344,9 @@ func _process(_d) -> bool:
 	if frames == 4 and OS.get_cmdline_user_args().has("quiet"):
 		root.get_node("Game").state.vesper["favor"] = root.get_node("Game").state.errand
 	if frames == 60 and OS.get_cmdline_user_args().has("guide_tap"):
-		var at: Vector2 = root.find_children("*", "FavorsCard", true, false).filter(func(c): return c.compact)[0].get_global_rect().get_center()
-		for down in [true, false]: # a real tap, so the rewards fly from it
-			var e := InputEventMouseButton.new()
-			e.button_index = MOUSE_BUTTON_LEFT
-			e.pressed = down
-			e.position = root.get_final_transform() * at
-			e.global_position = e.position
-			Input.parse_input_event(e)
+		root.find_children("*", "FavorButton", true, false)[0].pressed.emit()
+	if frames == 90 and OS.get_cmdline_user_args().has("favor_claim"):
+		root.find_children("*", "FavorsDialog", true, false)[0]._on_claim()
 	if frames == 8 and OS.get_cmdline_user_args().has("settings_end"):
 		for sc in root.find_children("*", "ScrollContainer", true, false):
 			sc.scroll_vertical = 99999

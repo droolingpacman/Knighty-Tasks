@@ -945,10 +945,9 @@ func test_boss_button_fits_inside_the_stage_bar() -> void:
 	_teardown()
 
 
-func test_level_panel_spends_resets_and_claims() -> void:
+func test_level_panel_spends_and_resets() -> void:
 	var s := _setup()
 	s.hero_level = 4
-	s.growth["atk"] = 5 # the first favor is done
 	var p := _panel("res://scripts/ui/level_panel.gd")
 	p.refresh()
 	var plus := _buttons(p, "+1")
@@ -957,40 +956,6 @@ func test_level_panel_spends_resets_and_claims() -> void:
 	assert_eq(s.attributes["might"], 1)
 	_buttons(p, "Reset points")[0].pressed.emit()
 	assert_eq(HeroLevel.points_spent(s), 0)
-	var stars: int = s.currencies["stars"]
-	_buttons(p, "Claim")[0].pressed.emit()
-	assert_eq(s.errand, 1)
-	assert_true(s.currencies["stars"] > stars)
-	_teardown()
-
-
-func test_favor_tracker_fits_every_goal_and_count() -> void:
-	# The battle's tracker is a fixed width: each goal fits in two lines beside its count, which
-	# has its own label so a long goal can't push it out of the card. Walking the steps in order,
-	# the card also shrinks back to one line after a two-line goal (BattleView resets its size
-	# each frame, as _settle does).
-	var s := _setup()
-	var card := FavorsCard.new(true)
-	Engine.get_main_loop().root.add_child(card)
-	_nodes.append(card)
-	card.theme = UITheme.build()
-	var one_line := 0.0
-	for i in VesperFavors.count():
-		s.errand = i
-		card.refresh()
-		_settle(card)
-		var goal: Label = card._goal
-		var lines := goal.get_line_count()
-		if i == 0:
-			assert_eq(lines, 1)
-			one_line = card.size.y
-		assert_true(lines <= 2, "favor %d goal takes %d lines" % [i, lines])
-		if lines == 1:
-			assert_eq(card.size.y, one_line, "favor %d: one line, card height" % i)
-		else:
-			assert_true(card.size.y > one_line, "favor %d: two lines, a taller card" % i)
-		assert_false(goal.text.contains("/"), "the count isn't part of the goal")
-		assert_true(card._count.text == "Claim" or card._count.text.contains("/"))
 	_teardown()
 
 

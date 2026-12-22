@@ -222,7 +222,7 @@ static func _way(page: String, sub: int, what: String, hint: String) -> Dictiona
 	return {"page": page, "sub": sub, "what": what, "hint": hint}
 
 
-## What Vesper says when the player taps a goal that isn't done: where to go.
+## What Vesper says in her menu about a favor that isn't done: where to go.
 const HINTS := {
 	"growth": "Self, then Growth. The button at the end of the row. Kills bring the Gold.",
 	"train": "Self, then Growth, below the stats. Training has a heading of its own.",
@@ -241,4 +241,5 @@ const HINTS := {
 	"tasks": "The Ledger. Tap a task once it's done.",
 	"no_tasks": "The Ledger. Tap New task and write down something you do. Dishes count.",
 }
+const THANKS := "Done already. Here's what I owe you." ## With one to claim.
 const LAST_WORDS := "That's every favor I had. You know where the shop is." ## After the last claim.

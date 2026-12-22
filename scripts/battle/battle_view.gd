@@ -106,7 +106,7 @@ var _old_layers := {} ## The biome fading out.
 var _fade := 1.0 ## 0 → 1 while cross-fading.
 var _trial_label: Label
 var _loot: LootPanel
-var favor_card: FavorsCard ## Vesper's current favor, at the right under the stage bar.
+var favor_button: FavorButton ## Opens Vesper's Favors, at the bottom right (above AUTO while that shows).
 var _auto: AutoButton ## The AUTO switch at the bottom right, while the home pane's skill slots show.
 var _aura: Sprite2D ## Loops under the hero while a buff skill is active.
 var _aura_id := ""
@@ -172,11 +172,11 @@ func _ready() -> void:
 	_loot.position = Vector2(20, BUTTON_Y)
 	add_child(_loot)
 
-	favor_card = FavorsCard.new(true)
-	add_child(favor_card)
-	Game.changed.connect(favor_card.refresh)
-	Game.journal_changed.connect(favor_card.refresh)
-	favor_card.refresh()
+	favor_button = FavorButton.new()
+	add_child(favor_button)
+	Game.changed.connect(favor_button.refresh)
+	Game.journal_changed.connect(favor_button.refresh)
+	favor_button.refresh()
 
 	_auto = AutoButton.new()
 	add_child(_auto)
@@ -271,10 +271,7 @@ func _process(delta: float) -> void:
 	_stage_bar.position = Vector2(roundf((size.x - StageBar.WIDTH) / 2.0), 8)
 	_stage_bar.show_progress(s.stage, c)
 	_auto.position = size - AutoButton.SIZE - Vector2(8, 8)
-	favor_card.reset_size() # its goal may have gone from two lines to one
-	favor_card.position = Vector2(size.x - 8 - favor_card.size.x, BUTTON_Y - 4)
-	if (c.trial_active or c.boss_active) and favor_card.visible:
-		favor_card.visible = false # the fight's HP bar gets the space; Game.changed brings it back
+	favor_button.position = size - favor_button.size - Vector2(8, 8 + (AutoButton.SIZE.y + 8 if _auto.visible else 0.0))
 	_sync_biome(delta)
 	_trial_label.text = "TRIAL  %.0fs" % c.trial_timer if c.trial_active else ""
 	_curtain.color.a = c.fade_alpha()
@@ -889,7 +886,7 @@ func _banner(text: String, color: Color) -> void:
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.size = Vector2(size.x, 44)
-	l.position = Vector2(0, BUTTON_Y + 96 + slot * 46) # under the loot tally and the favor
+	l.position = Vector2(0, BUTTON_Y + 96 + slot * 46) # under the loot tally
 	_fx.add_child(l)
 	l.modulate.a = 0.0
 	var t := create_tween()

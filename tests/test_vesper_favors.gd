@@ -135,7 +135,7 @@ func test_the_steps_keep_their_places() -> void:
 
 
 func test_she_has_words_for_every_favor_and_hint() -> void:
-	var lines := VesperFavors.STEPS.map(func(step): return step[5]) + VesperFavors.HINTS.values() + [VesperFavors.LAST_WORDS]
+	var lines := VesperFavors.STEPS.map(func(step): return step[5]) + VesperFavors.HINTS.values() + [VesperFavors.LAST_WORDS, VesperFavors.THANKS]
 	var seen := {}
 	var width := VesperSays.WIDTH - 2.0 * VesperSays.PAD - VesperSays.FACE.size.x * 2 - VesperSays.GAP
 	for line: String in lines:
