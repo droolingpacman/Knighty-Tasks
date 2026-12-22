@@ -34,10 +34,9 @@ Start by going through the skills with the user: decisions first, then the work.
   rules use it. Then re-check the budget (`/skill-table`; a melee area skill hits fewer enemies, so its
   `AOE_SHARE` scoring may need a reach factor), the year sim (`/sim-year`) and the tests in
   `test_skill_casting.gd`, and update the skill table in SKILLS_AND_PROMOTIONS.
-- **Skill UI (ask the user what to change).** The Skills page (`SkillsPanel`: slot cards, the collection
-  grid, the details pop-up) and the battle's skill row (`SkillBar`: icon size and place, the cooldown
-  sweep, the ready glow, the buff bar, taps). Known: with six slots the row reaches the enemies' feet on
-  the road. Check each change in screenshots and captures (`skills=`, `cast=`, `tap=ID@N`).
+- **Skill UI (ask the user what to change).** The Skills page (`SkillsPanel`: the slot row, the
+  collection grid, the details pop-up) and the skill slots (`SkillBar`: icon size and place, the cooldown
+  sweep, the ready glow, the buff bar, taps). Check each change in screenshots and captures (`skills=`, `cast=`, `tap=ID@N`).
 - **PixelLab icons and effects.** Redraw the 18 skill icons (32×32, now `tools/art/skill_icons.py`) and the
   effect sheets (now `tools/art/skill_fx.py`) with PixelLab, the way characters and the chest are made:
   descriptions in a JSON file, `tools/art/pixellab.py` keeps the raw output under `tools/art/pixellab/`,
