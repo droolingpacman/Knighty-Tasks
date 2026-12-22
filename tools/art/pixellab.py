@@ -2,8 +2,12 @@
 and images.json, and keeps the raw frames.
 
 Usage: python3 tools/art/pixellab.py [--redo-anims] [--portraits] [name ...]
+       python3 tools/art/pixellab.py --tries FOLDER IMAGE SEED [SEED ...]
   --redo-anims  delete the named characters' animations on PixelLab and draw them again
   --portraits   draw new outfits' portraits only, to look at before animating them
+  --tries       draw one image of images.json once per seed into candidates/FOLDER/, and all of them side by side in
+                candidates/FOLDER/IMAGE_tries.png. --pick FOLDER IMAGE SEED then keeps one: it's copied into place
+                and its seed must be put in images.json
 
 Each character is drawn from its text description, then animated facing one way. Results go to
 tools/art/pixellab/<name>/ (frames as exported by PixelLab, plus job.json). A character whose folder
@@ -34,6 +38,7 @@ import time
 import urllib.error
 import urllib.request
 import zipfile
+from concurrent.futures import ThreadPoolExecutor
 
 from PIL import Image
 
@@ -201,23 +206,66 @@ def decode(img):
 	return base64.b64decode((img if isinstance(img, str) else img["base64"]).split(",")[-1])
 
 
+def draw(spec, info, seed):
+	"""PNG bytes of one image of images.json: an edit of another picture, or drawn from its words."""
+	style = info.get("style", spec["style"])
+	if "edit_of" in spec:
+		source = base64.b64encode(open(os.path.join(OUT, info.get("edit_of", spec["edit_of"]) + ".png"), "rb").read()).decode()
+		r = call("POST", "/edit-image-pixen", {"image": {"type": "base64", "base64": source},
+			"description": style.replace("%s", info["description"]), "seed": seed, "no_background": True})
+		return image_of(r["background_job_id"])
+	body = {"description": style + info["description"], "image_size": dict(zip(("width", "height"), spec["size"])),
+		**info.get("options", spec["options"])}
+	if seed is not None:
+		body["seed"] = seed
+	return decode(call("POST", "/create-image-pixen", body)["image"])
+
+
+def tries(images, folder, image, seeds):
+	"""Draws an image with several seeds, side by side in the seeds' order (1 generation each; ones already drawn are kept)."""
+	spec = images[folder]
+	target = os.path.join(OUT, "candidates", folder)
+	os.makedirs(target, exist_ok=True)
+	def one(seed):
+		path = os.path.join(target, "%s_%s.png" % (image, seed))
+		if not os.path.exists(path):
+			data = draw(spec, spec["images"][image], int(seed))
+			open(path, "wb").write(data)
+		return Image.open(path).convert("RGBA")
+	with ThreadPoolExecutor(4) as pool:
+		drawn = list(pool.map(one, seeds))
+	zoom = max(1, 256 // drawn[0].width)
+	wide, high = drawn[0].width * zoom + 8, drawn[0].height * zoom + 8
+	board = Image.new("RGB", (wide * len(drawn), high), (58, 46, 60))
+	for i, im in enumerate(drawn):
+		im = im.resize((im.width * zoom, im.height * zoom), Image.NEAREST)
+		board.paste(im, (i * wide + 4, 4), im)
+	path = os.path.join(target, image + "_tries.png")
+	board.save(path)
+	log("seeds", *seeds, "side by side in", path)
+
+
+def pick(folder, image, seed):
+	"""Puts a try in place as the image the art scripts read."""
+	shutil.move(os.path.join(OUT, "candidates", folder, "%s_%s.png" % (image, seed)), os.path.join(OUT, folder, image + ".png"))
+	board = os.path.join(OUT, "candidates", folder, image + "_tries.png")
+	if os.path.exists(board):
+		os.remove(board)
+	log("now set \"seed\": %s for %s in images.json" % (seed, image))
+
+
 def generate_images(name, spec):
 	folder = os.path.join(OUT, name)
 	os.makedirs(folder, exist_ok=True)
 	if "edit_of" in spec:
 		generate_edits(folder, name, spec)
 		return
-	width, height = spec["size"]
 	for image, info in spec["images"].items():
 		path = os.path.join(folder, image + ".png")
 		if os.path.exists(path):
 			continue
-		body = {"description": info.get("style", spec["style"]) + info["description"],
-			"image_size": {"width": width, "height": height}, **info.get("options", spec["options"])}
-		if "seed" in info:
-			body["seed"] = info["seed"]
 		log(name, "drawing", image)
-		data = decode(call("POST", "/create-image-pixen", body)["image"])
+		data = draw(spec, info, info.get("seed"))
 		open(path, "wb").write(data)
 	for anim, (image, motion, frames) in spec.get("anims", {}).items():
 		animate(name, os.path.join(folder, image + ".png"), os.path.join(folder, anim), motion, frames, spec["subject"])
@@ -231,10 +279,7 @@ def generate_edits(folder, name, spec):
 		if os.path.exists(path):
 			continue
 		log(name, "drawing", image)
-		source = base64.b64encode(open(os.path.join(OUT, info.get("edit_of", spec["edit_of"]) + ".png"), "rb").read()).decode()
-		r = call("POST", "/edit-image-pixen", {"image": {"type": "base64", "base64": source},
-			"description": info.get("style", spec["style"]).replace("%s", info["description"]), "seed": info["seed"], "no_background": True})
-		data = image_of(r["background_job_id"]) # before opening the file, as above
+		data = draw(spec, info, info["seed"]) # before opening the file, as above
 		open(path, "wb").write(data)
 	log(name, "saved")
 
@@ -299,6 +344,12 @@ def main():
 	props = {k: v for k, v in json.load(open(os.path.join(HERE, "props.json"))).items() if not k.startswith("_")}
 	args = [a for a in sys.argv[1:] if not a.startswith("--")]
 	images = {k: v for k, v in json.load(open(os.path.join(HERE, "images.json"))).items() if not k.startswith("_")}
+	if "--tries" in sys.argv:
+		tries(images, args[0], args[1], args[2:])
+		return
+	if "--pick" in sys.argv:
+		pick(*args)
+		return
 	names = args or list(specs) + list(props) + list(images)
 	if "--portraits" in sys.argv:
 		for name in [n for n in names if n in images]:

@@ -201,6 +201,28 @@ def stacked(layers, hand, rank):
 	return out
 
 
+def attack_frames(layers, hand, rank):
+	"""The five frames of his attack with a weapon, 112x96: its slash, or its thrust (weapons.THRUST), as HeroSprite
+	plays them. `layers` as for stacked(), the slash arc last."""
+	big, margin = weapons.CELL, weapons.MARGIN
+	thrusts = rank in weapons.THRUSTS
+	whole = None if thrusts else stacked(layers, hand, rank)
+	held = Image.open(os.path.join(ROOT, "assets", "sprites", "hero", "held", "weapon_%d.png" % rank)).convert("RGBA")
+	out = []
+	for n, ((r, c), move, _, _) in enumerate(weapons.THRUST):
+		frame = Image.new("RGBA", (big + 16, big))
+		if not thrusts:
+			frame.paste(whole.crop((n * big, 2 * big, (n + 1) * big, 3 * big)), (8, 0))
+			out.append(frame)
+			continue
+		for im in layers[:-1] + [held, hand]:
+			at, size = ((r, c), FRAME) if im is not held else ((0, weapons.THRUST_COLUMN + n), big)
+			cell = im.crop((at[1] * size, at[0] * size, (at[1] + 1) * size, (at[0] + 1) * size))
+			frame.alpha_composite(cell, (8 + move + (margin if im is not held else 0), margin if im is not held else 0))
+		out.append(frame)
+	return out
+
+
 def sample_gif(path):
 	"""The hero in his drawn colors playing idle, run and attack (docs/screenshots/hero-sample.gif)."""
 	sheet = stacked([in_color(n) for n in ("cape/plain", "body/coat", "head/spiky", "arc")], in_color("hand/coat"), 8)

@@ -1,61 +1,111 @@
-"""A looping picture of the knight in every armor grade, each with its weapon and icon: idle, run and attack.
-Made to spot flicker and mismatches between an icon and what he wears.
+"""Pictures of the knight in his gear, to check by eye before it goes in the game. Not art: nothing reads them.
 
-    python3 tools/art/knight_preview.py out.gif [--strip out.png] [--star 1-4]
-
---strip also writes every idle and run frame side by side, one row per grade, zoomed in below the head.
+    python3 tools/art/knight_preview.py out.gif [--star 1-4]    every armor with a weapon of its grade and both icons:
+                                                                idle, run and attack
+    python3 tools/art/knight_preview.py --strip out.png         every idle and run frame of every armor side by side,
+                                                                zoomed in below the head, to spot flicker
+    python3 tools/art/knight_preview.py --weapons out.png       all 36 weapons: icon, solid outline, held and landing a
+                                                                blow, with names. Can each be told by its outline alone?
 """
 
 import os
+import re
 import sys
 
 from PIL import Image, ImageDraw
 
 import characters
+import weapons
 
-R = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "assets", "sprites", "")
+R = os.path.join(characters.ROOT, "assets", "sprites", "")
 GRADES = ["Rusted", "Iron", "Steel", "Moonsteel", "Ashen", "Abyssal", "Hallowed", "Eclipsed", "Primordial"]
-GLOW = ["#6a5a4a", "#c8d0da", "#4f9fe0", "#a95fe0", "#f0a040", "#e03a3a", "#f0dc8c", "#2fd6b0", "#ff5ad2"]  # HeroLook.BLADE_BY_GRADE
+BACK = (58, 46, 60)
 
 
-def rgb(c):
-	return tuple(int(c[i:i + 2], 16) for i in (1, 3, 5))
+def layers(g):
+	"""What he wears in a grade's armor, with the slash arc in the grade's glow, and his gloves."""
+	glow = weapons.glows()[g][1]
+	return ([characters.in_color(n, {"blade": glow}) for n in ("cape/plain", "body/armor_%d" % g, "head/spiky", "arc")],
+		characters.in_color("hand/armor_%d" % g))
 
 
-def knight(g, star):
-	"""The knight in a grade's armor, with the slash arc in the grade's color and its weapon of a star (0 to 3) in hand."""
-	return characters.stacked([characters.in_color(n, {"blade": rgb(GLOW[g])})
-		for n in ("cape/plain", "body/armor_%d" % g, "head/spiky", "arc")], characters.in_color("hand/armor_%d" % g), g * 4 + star)
+def cell(sheet, r, c):
+	return sheet.crop((c * 96, r * 96, c * 96 + 96, r * 96 + 96))
+
+
+def paste(page, im, at, zoom):
+	im = im.resize((im.width * zoom, im.height * zoom), Image.NEAREST)
+	page.paste(im, at, im)
+
+
+def icon(slot, look):
+	return Image.open(R + "icons/gear/%s_%d.png" % (slot, look)).convert("RGBA")
+
+
+def armors(path, star):
+	knights = []
+	for g in range(9):
+		worn, hand = layers(g)
+		sheet = characters.stacked(worn, hand, g * 4 + star)
+		idle, run = ([cell(sheet, r, c).crop((0, 0, 96, 96)) for c in range(n)] for r, n in ((0, 4), (1, 8)))
+		attack = [f.crop((8, 0, 112, 96)) for f in characters.attack_frames(worn, hand, g * 4 + star)]
+		knights.append(idle * 2 + run * 2 + attack + idle)
+	pages = []
+	for n in range(len(knights[0])):
+		page = Image.new("RGB", (1500, 620), BACK)
+		draw = ImageDraw.Draw(page)
+		for g, frames in enumerate(knights):
+			x, y = g % 5 * 300, g // 5 * 310
+			for i, (slot, look) in enumerate((("weapon", g * 4 + star), ("armor", g))):
+				paste(page, icon(slot, look), (x + 6 + 68 * i, y + 6), 2)
+			paste(page, frames[n].crop((14, 28, 104, 90)), (x + 2, y + 100), 3)
+			draw.text((x + 100, y + 290), GRADES[g], fill="white")
+		pages.append(page)
+	pages[0].save(path, save_all=True, append_images=pages[1:], duration=100, loop=0)
+
+
+def strip(path):
+	page = Image.new("RGB", (12 * 150, 9 * 150), (90, 84, 98))
+	draw = ImageDraw.Draw(page)
+	for g in range(9):
+		sheet = characters.stacked(*layers(g), g * 4)
+		for k, (r, c) in enumerate([(0, c) for c in range(4)] + [(1, c) for c in range(8)]):
+			paste(page, cell(sheet, r, c).crop((24, 46, 60, 78)), (k * 150, g * 150 + 18), 4)
+			draw.text((k * 150 + 4, g * 150 + 4), "%s %s %d" % (GRADES[g], ("idle", "run")[r], c), fill="white")
+	page.save(path)
+
+
+def names():
+	text = open(os.path.join(characters.ROOT, "scripts", "systems", "gear_db.gd")).read()
+	return re.findall(r'"([^"]+)"', text[text.index('"weapon": [', text.index("const NAMES")):].split("]")[0])[1:]
+
+
+def board(path):
+	page = Image.new("RGB", (4 * 470, 9 * 180), BACK)
+	draw = ImageDraw.Draw(page)
+	for rank, name in enumerate(names()):
+		x, y = rank % 4 * 470, rank // 4 * 180
+		worn, hand = layers(rank // 4)
+		im = icon("weapon", rank)
+		paste(page, im, (x + 6, y + 6), 2)
+		solid = Image.new("RGBA", im.size, (235, 230, 220, 255))
+		solid.putalpha(im.getchannel("A"))
+		paste(page, solid, (x + 6, y + 76), 2)
+		paste(page, cell(characters.stacked(worn[:-1], hand, rank), 0, 0).crop((24, 24, 92, 80)), (x + 74, y), 3)
+		paste(page, characters.attack_frames(worn, hand, rank)[2].crop((14, 28, 112, 88)), (x + 272, y + 20), 2)
+		draw.text((x + 8, y + 156), "%s %s, %d star" % (GRADES[rank // 4], name, rank % 4 + 1), fill="white")
+	page.save(path)
 
 
 def main():
-	star = int(sys.argv[sys.argv.index("--star") + 1]) - 1 if "--star" in sys.argv else 0
-	sheets = [knight(g, star) for g in range(9)]
-	idle, run, attack = ([(r, c) for c in range(n)] for r, n in ((0, 4), (1, 8), (2, 5)))
-	frames = []
-	for r, c in idle * 2 + run * 2 + attack + idle:
-		page = Image.new("RGB", (1500, 620), (58, 46, 60))
-		draw = ImageDraw.Draw(page)
-		for g, sheet in enumerate(sheets):
-			x, y = g % 5 * 300, g // 5 * 310
-			for i, slot in enumerate(("weapon", "armor")):
-				look = g * 4 + star if slot == "weapon" else g
-				icon = Image.open(R + f"icons/gear/{slot}_{look}.png").convert("RGBA").resize((64, 64), Image.NEAREST)
-				page.paste(icon, (x + 6 + 68 * i, y + 6), icon)
-			f = sheet.crop((c * 96 + 16, r * 96 + 16, c * 96 + 90, r * 96 + 80)).resize((296, 256), Image.NEAREST)
-			page.paste(f, (x + 2, y + 30), f)
-			draw.text((x + 100, y + 290), GRADES[g], fill="white")
-		frames.append(page)
-	frames[0].save(sys.argv[1], save_all=True, append_images=frames[1:], duration=100, loop=0)
-	if "--strip" in sys.argv:
-		strip = Image.new("RGB", (12 * 150, 9 * 150), (90, 84, 98))
-		draw = ImageDraw.Draw(strip)
-		for g, sheet in enumerate(sheets):
-			for k, (r, c) in enumerate(idle + run):
-				f = sheet.crop((c * 96 + 24, r * 96 + 46, c * 96 + 60, r * 96 + 78)).resize((144, 128), Image.NEAREST)
-				strip.paste(f, (k * 150, g * 150 + 18), f)
-				draw.text((k * 150 + 4, g * 150 + 4), f"{GRADES[g]} {('idle', 'run')[r]} {c}", fill="white")
-		strip.save(sys.argv[sys.argv.index("--strip") + 1])
+	def after(option):
+		return sys.argv[sys.argv.index(option) + 1] if option in sys.argv else None
+	if after("--strip"):
+		strip(after("--strip"))
+	if after("--weapons"):
+		board(after("--weapons"))
+	if len(sys.argv) > 1 and not sys.argv[1].startswith("--"):
+		armors(sys.argv[1], int(after("--star") or 1) - 1)
 
 
 if __name__ == "__main__":

@@ -1,14 +1,14 @@
 # Spare PixelLab drawings
 
 Tries that weren't picked, and samples for work still to come, kept so nobody pays to draw them again. Nothing here is
-read by a script. To use one, copy it over its image one folder up and put its seed in `images.json`, or
-its description too if that differs.
+read by a script. To use one: `python3 tools/art/pixellab.py --pick FOLDER IMAGE SEED`, or copy it over its image one folder
+up when its name isn't `<image>_<seed>`. Then put its seed in `images.json`, and its description too if that differs.
 
 | Folder | Names | What |
 |---|---|---|
 | `icons/` | `<slot>_<grade>_<seed>` | Gear icons, 2 to 4 tries each |
 | `held/` | `<grade>_<seed>`; `r<seed>` is Rusted again | The knight holding each weapon, before they had outlines of their own |
-| `weapons/` | `stars_<seed>` | Shadings of the 2 to 4 star weapons |
+| `weapons/` | `shaded_stars_<seed>` | Shadings of the 2 to 4 star weapons |
 | `heads/`, `mantles/` | `<name>_<seed>` | Hair styles, headgear and mantles; the names in `images.json` |
 | `skills/` | `<skill>_<seed>` | Skill icons. The same words with another seed often draw a creature instead |
 | `worn/` | `<grade>_<seed>` | His 16 frames in each armor. The 201s have a stray sword but good plates |

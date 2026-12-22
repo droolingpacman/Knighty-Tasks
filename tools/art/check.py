@@ -1,0 +1,43 @@
+"""Checks that the art in the game is what its scripts make, so that anything can be drawn again.
+
+    python3 tools/art/check.py      (no network, no cost, about 15 seconds)
+
+Rebuilds everything in a copy of the project, and also the pictures PixelLab's edits start from, then lists what
+differs. A difference means art was edited by hand, or a script was changed without running build_all.sh.
+"""
+
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parents[2]
+STARTS = (("armor.py", "--poses"), ("heads.py", "--standing"), ("weapons.py", "--sketch"))
+
+
+def same(a, b):
+	if a.suffix != ".png":
+		return a.read_bytes() == b.read_bytes()
+	x, y = Image.open(a).convert("RGBA"), Image.open(b).convert("RGBA")
+	return x.size == y.size and x.tobytes() == y.tobytes()
+
+
+def main():
+	with tempfile.TemporaryDirectory() as folder:
+		copy = Path(folder)
+		for part in ("tools/art", "assets", "scripts"):
+			shutil.copytree(ROOT / part, copy / part, ignore=shutil.ignore_patterns("*.import", "__pycache__", "audio"))
+		for script, option in STARTS:
+			subprocess.run([sys.executable, copy / "tools/art" / script, option], check=True, stdout=subprocess.DEVNULL)
+		subprocess.run(["bash", copy / "tools/art/build_all.sh"], check=True, stdout=subprocess.DEVNULL)
+		differ = [str(f.relative_to(copy)) for part in ("assets", "tools/art/pixellab") for f in sorted((copy / part).rglob("*"))
+			if f.suffix in (".png", ".json") and not ((ROOT / f.relative_to(copy)).exists() and same(f, ROOT / f.relative_to(copy)))]
+	print("\n".join(differ) if differ else "All the art matches its scripts.")
+	sys.exit(1 if differ else 0)
+
+
+if __name__ == "__main__":
+	main()

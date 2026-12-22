@@ -252,18 +252,10 @@ def scene(layers, hero_x=40):
         img.alpha_composite(layers[name].crop((0, 0, 240, SKY_H)), (0, 0))
     for x in range(0, 240, GROUND_TILE_W):
         img.alpha_composite(layers["ground"], (x, SKY_H))
-    # The hero in the colors PixelLab drew him (the game recolors him by look).
-    hero_dir = root / "assets" / "sprites" / "hero"
-    slots = json.load(open(hero_dir / "hero_palette.json"))["slots"]
-    hero = Image.open(hero_dir / "hero.png").convert("RGBA").crop((0, 0, 64, 64))
-    px = hero.load()
-    for y in range(64):
-        for x in range(64):
-            if px[x, y][3]:
-                px[x, y] = tuple(int(slots[px[x, y][0] // 4 - 1][0][i:i + 2], 16) for i in (1, 3, 5)) + (255,)
-    held = Image.open(hero_dir / "held" / "weapon_2.png").convert("RGBA").crop((0, 0, 64, 64))
-    hero.alpha_composite(held)
-    img.alpha_composite(hero, (hero_x, SKY_H - 60 + 2))
+    import characters
+    hero = characters.stacked([characters.in_color(n) for n in ("cape/plain", "body/coat", "head/spiky")],
+        characters.in_color("hand/coat"), 8).crop((0, 0, 96, 96))
+    img.alpha_composite(hero, (hero_x - 16, SKY_H - 60 + 2 - 16))
     ghoul = Image.open(root / "assets" / "sprites" / "enemies" / "ghoul_walk.png").convert("RGBA").crop((0, 0, 64, 64))
     img.alpha_composite(ghoul, (160, SKY_H - 60 + 2))
     img.alpha_composite(layers["fog"].crop((0, 0, 240, 30)), (0, SKY_H - 22))
