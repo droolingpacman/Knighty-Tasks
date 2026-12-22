@@ -212,8 +212,8 @@ def generate_images(name, spec):
 		path = os.path.join(folder, image + ".png")
 		if os.path.exists(path):
 			continue
-		body = {"description": spec["style"] + info["description"],
-			"image_size": {"width": width, "height": height}, **spec["options"]}
+		body = {"description": info.get("style", spec["style"]) + info["description"],
+			"image_size": {"width": width, "height": height}, **info.get("options", spec["options"])}
 		if "seed" in info:
 			body["seed"] = info["seed"]
 		log(name, "drawing", image)

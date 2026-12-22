@@ -1,5 +1,5 @@
 {
- "_doc": "Single images for pixellab.py, drawn with PixelLab's pixen model (1 generation each). A folder's 'style' goes before each description and its 'options' into each request; 'seed' picks the variant kept. 'anims' animates an image: name -> [image, motion, frames]. Deleting an image (or an animation's folder) in tools/art/pixellab/<folder>/ redraws it, unless it's 'locked' (its SHA-256). 'outfits' are edits of the image 'outfit_from': name -> change, seed, subject (docs/VESPER.md). 'edit_of' makes a folder's images edits of that picture, 'style' being the instruction.",
+ "_doc": "Single images for pixellab.py, drawn with PixelLab's pixen model (1 generation each). A folder's 'style' goes before each description and its 'options' into each request (an image can have its own of both); 'seed' picks the variant kept. 'anims' animates an image: name -> [image, motion, frames]. Deleting an image (or an animation's folder) in tools/art/pixellab/<folder>/ redraws it, unless it's 'locked' (its SHA-256). 'outfits' are edits of the image 'outfit_from': name -> change, seed, subject (docs/VESPER.md). 'edit_of' makes a folder's images edits of that picture, 'style' being the instruction.",
  "vesper": {
   "size": [
    96,
@@ -355,5 +355,102 @@
     "description": "plain dark magenta plate armor with a magenta shoulder plate edged in hot pink, magenta legs and magenta boots",
     "seed": 603}
   }
- }
+ },
+"skills": {
+	"size": [
+		32,
+		32
+	],
+	"options": {
+		"no_background": false,
+		"detail": "medium detail"
+	},
+	"style": "Fantasy game skill icon, one big bold simple subject filling the square, dark plain background, dark fantasy pixel art, strong contrast, readable at tiny size, no text, no border. ",
+	"images": {
+		"cleave": {
+			"description": "one steel sword blade, diagonal, with a wide curved red slash trail behind it. No people",
+			"seed": 911
+		},
+		"lunge": {
+			"description": "one steel sword pointing right, horizontal, with white speed lines behind it. No people",
+			"seed": 911
+		},
+		"heavy_blow": {
+			"description": "an iron war hammer smashing the ground, cracks and dust",
+			"seed": 901
+		},
+		"second_wind": {
+			"description": "a glowing green heart with swirling green wind",
+			"seed": 901
+		},
+		"whirlwind": {
+			"description": "a spinning steel blade inside a round green whirlwind",
+			"seed": 901
+		},
+		"vigil": {
+			"description": "a lit candle with a calm green flame in the dark",
+			"seed": 903
+		},
+		"battle_cry": {
+			"style": "Pixel art game icon, one single object, centered, big and bold, thick dark outline, strong contrast, no text. ",
+			"options": {
+				"no_background": true
+			},
+			"description": "one curved ivory drinking-horn shaped war horn with golden bands, side view, small blue sound waves at its wide end",
+			"seed": 934
+		},
+		"rend": {
+			"style": "Pixel art game icon, one single object, centered, big and bold, thick dark outline, strong contrast, no text. ",
+			"options": {
+				"no_background": true
+			},
+			"description": "three diagonal bright blue claw scratch marks, parallel, sharp ends",
+			"seed": 933
+		},
+		"riposte": {
+			"description": "two crossed swords with a bright blue spark where they clash",
+			"seed": 901
+		},
+		"moon_flurry": {
+			"description": "a violet crescent moon with thin silver sword slashes",
+			"seed": 901
+		},
+		"frenzy": {
+			"description": "an angry violet eye with sharp violet streaks",
+			"seed": 902
+		},
+		"moonwell": {
+			"description": "a round stone well full of glowing violet water, a small white moon above it",
+			"seed": 911
+		},
+		"ember_wave": {
+			"description": "a rolling wave of orange fire",
+			"seed": 901
+		},
+		"bloodrite": {
+			"description": "a ritual dagger dripping blood into a red circle",
+			"seed": 903
+		},
+		"cinderbrand": {
+			"description": "a sword blade glowing hot orange with embers",
+			"seed": 901
+		},
+		"void_rend": {
+			"style": "Pixel art game icon, one single object, centered, big and bold, thick dark outline, strong contrast, no text. ",
+			"options": {
+				"no_background": true
+			},
+			"description": "one tall crimson glowing tear with jagged edges and pure black inside, like a torn slit",
+			"seed": 932
+		},
+		"abyssal_pact": {
+			"description": "one black clawed hand, open palm up, holding a crimson flame. Only the hand",
+			"seed": 911
+		},
+		"void_heart": {
+			"description": "a black heart with glowing crimson cracks",
+			"seed": 901
+		}
+	}
+}
 }
