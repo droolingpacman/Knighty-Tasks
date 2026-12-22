@@ -162,3 +162,18 @@ func test_light_lands_on_the_plate() -> void:
 	tab.size = Vector2(116, 58)
 	assert_eq(Lamplight.plate_of(tab), Rect2(0, 9, 116, 40), "the small plate, not the tall touch area")
 	tab.free()
+
+
+func test_an_empty_gear_slot_points_to_the_weapons() -> void:
+	var s := _setup()
+	_main.find_child("Nav", true, false).open(2)
+	var ring: Button = _main.find_children("*", "Button", true, false).filter(
+		func(b): return b.theme_type_variation == "PageTab" and b.text == "Ring")[0]
+	assert_eq(s.equipped["ring"], -1)
+	ring.pressed.emit()
+	var way := VesperFavors.way(["enhance", "", 3, 1, 1, ""], s, _game.journal, DayKey.today())
+	var target: Button = _main.guide_step(way)
+	assert_eq(target.text, "Weapon")
+	target.pressed.emit()
+	assert_true(_main.guide_step(way) is CollectionTile, "then what's worn there")
+	_teardown()

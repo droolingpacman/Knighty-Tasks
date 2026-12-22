@@ -127,9 +127,11 @@ func _select_rank(rank: int) -> void:
 	_dialog.show_for()
 
 
-## The tile of what's worn in the slot shown, for Vesper's guide.
+## The tile of what's worn in the slot shown, for Vesper's guide; with nothing worn there, the way to the
+## weapon, since a knight always has one.
 func guide_target(_what: String) -> Control:
-	return _cells[Game.state.equipped[_slot]]
+	var worn: int = Game.state.equipped[_slot]
+	return _cells[worn] if worn >= 0 else _slot_buttons["weapon"]
 
 
 func _do_equip() -> void:
