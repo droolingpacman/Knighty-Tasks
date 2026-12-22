@@ -128,10 +128,22 @@ sky near the horizon are kept lighter and warmer (dusk red) than the characters.
 **Vesper** keeps the shop: an original character, a pale young woman with a black bob under a black lace veil
 and silver circlet, in a high-necked black dress, holding a lantern. She's calm, sleepy and dry, a little
 fond of her wares and of the knight. She stands behind the counter at 3× in front of dim shelves of potions,
-skulls and books, breathing, blinking, her lantern flickering, and smiles with her eyes closed when a pull
-is Ashen or better.
-Her speech bubble reacts (`Shopkeeper.LINES`): a welcome, the free pull waiting, nothing to buy today, a pull, a
-big pull, a rare one, and how many Stars or Scrolls are missing. Lines are short and never cute.
+skulls and books, breathing, blinking, her lantern flickering, and smiles with her eyes closed at a rare pull
+(Ashen or better) and at good news.
+
+She greets the player and answers a tap (`scripts/systems/vesper.gd`; the lines are in `vesper_lines.gd`):
+1. **Big news**, each told once: a new rank, land or first of a grade, a boss that fell after 3 or more losses, and
+   marks in the day streak, tasks logged and hero level.
+2. **Today's events**, each once a day, some of the taps: time away, holidays, the daily goal, tasks and streaks, a boss
+   or Trial that keeps winning, luck at the shelves, the free pull, the hour and the day of the week.
+3. **Small talk**: her wares, the skulls, the shop, the land the knight is in.
+
+At the counter she comments on each pull and on how many Stars or Scrolls are missing. Lines she said lately stay
+away until the rest of their topic has been used.
+
+**Writing lines for her:** calm, dry, short, a little fond. Never cute, and never guilt about tasks not done, time away
+or late nights. A line fits three rows of her bubble. Task names can be anything, so a line quoting one suits
+any name; Health tasks, and names that sound like health, are never quoted.
 
 The four banners stand on the counter beside her as icons; the picked one's card is below. A pull's results take
 the card's place as a grid of tiles, rare ones in a pulsing glow, with Done and Again on the counter.

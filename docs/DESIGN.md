@@ -168,7 +168,7 @@ journal     tasks   id -> name, category, tier, pinned, hidden, archived, create
             chests  day -> true once that day's chest was claimed
 game save   gold, currencies, growth, training, items, equipped, summons, free_pull_day, skills,
             skill_slots, techniques, rank, hero_level, exp, attributes, errand, stage, best_stage, kills,
-            appearance, settings, outfits_seen, last_seen
+            appearance, settings, outfits_seen, last_seen, vesper (what the shopkeeper said and has told)
 ```
 
 Each file carries a `version`. A build keeps what a save holds that it doesn't know (keys, ids, extra skill

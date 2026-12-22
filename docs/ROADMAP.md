@@ -51,23 +51,11 @@ Start by going through the skills with the user: decisions first, then the work.
   the year sim hold, the reworked skill UI is checked in screenshots and captures, and the icons and
   effects the user picked are made by PixelLab from scripts in `tools/art`.
 
-### Vesper's dialog: many more lines, and reactions
-She has 21 lines over 8 occasions (`Shopkeeper.LINES`), so she repeats. Give her a few hundred, many of
-them about what the player has done.
-- **What she reacts to.** Tasks (done today, streaks, the daily goal, the first after a quiet spell, one by
-  name); progress (a new rank or land, a boss that keeps winning, a passed Trial); pulls (a dry spell, a near
-  guarantee, a first of a grade); the moment (late night, early morning, weekends, holidays, a long absence).
-- **Picking a line.** Big news first, then today's events, then small talk. She remembers recent lines, and
-  mentions a milestone once; what she remembers is saved (`/save-change`).
-- **Tone.** As in [The Shop](ART_DIRECTION.md#the-shop): calm, dry, short. Never guilt over missed tasks. Task names can be
-  anything, so quote them only in lines that fit any name, and never for Health tasks. Nothing leaves the phone.
-- Keep the lines in a data file of their own, apart from the code that picks them.
-- **Done when** each occasion has enough lines not to repeat within a visit, tests cover the priorities, the
-  memory and that every line fits her bubble, and screenshots show a few reactions.
-
 ### The Shop and crests: check on the phone
 - **Check on the phone:** whether the section icons on the Shop's counter are clear without labels, and
   whether the expand button in a page's header is easy to hit.
+- **Vesper's lines:** whether she reacts often enough when tapped (`Vesper.EVENT_SHARE`), whether any line sounds
+  wrong for her, and whether a long save's first few greetings catch up on old news too eagerly.
 - **Maybe:** daily deals between task currencies, and a sound of her own for Vesper. The Orders banner (item 11) becomes a fifth section.
 - **Done when** the user has checked these on the phone.
 
@@ -308,6 +296,9 @@ A short end-of-day reflection, once per day, from 5 PM until midnight. The 8 PM 
 ## Bugs
 
 ## Recently done
+- Vesper has over 500 lines and reacts to the player: tasks (sometimes by name, never Health ones), streaks,
+  ranks, lands, stubborn bosses, pulls, the hour, holidays and time away. Milestones are told once, and
+  what she said lately is saved so it doesn't come back soon.
 - The Shop and rank crests: the Summon tab is now the Shop, kept by Vesper, with one free pull a day, an odds
   table and results on her counter. Each of the 18 ranks has a crest, in the top bar and on the Promotion
   page. The top bar keeps Gold and Stars; the other currencies show where they're spent, and "Open chest" has
