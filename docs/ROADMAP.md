@@ -51,41 +51,14 @@ Start by going through the skills with the user: decisions first, then the work.
   the year sim hold, the reworked skill UI is checked in screenshots and captures, and the icons and
   effects the user picked are made by PixelLab from scripts in `tools/art`.
 
-### The Shop (the Summon tab becomes a shop with a shopkeeper)
-Rename the Summon tab and system to the **Shop**, and rebuild the page around a shopkeeper, laid out like
-the shops in idle RPGs of the genre (Slayer Legend's, for example): the keeper at the top, the wares below.
-- **Rename.** The tab label and nav icon (`tools/art/nav_icons.py`), `SummonPanel` (`scripts/ui/summon_panel.gd`)
-  → a shop panel, the alert key, screenshot options and every doc (DESIGN, GEAR_AND_CUSTOMIZATION,
-  SKILLS_AND_PROMOTIONS, ART_DIRECTION, README). Keep the `summons` save key, or migrate it with a test, so
-  old saves keep their banner levels and pity.
-- **The shopkeeper.** An original mascot: a cute medieval goth girl (dark dress and lace, pale skin, black hair
-  with a ribbon or veil, a candle or lantern; her name is the user's choice). A bust portrait at the top of
-  the page with a small idle animation (blink, sway, candle flicker), drawn in PixelLab (paid plan) or in
-  `tools/art`, in the game's pixel style. A speech bubble with short lines that react: a welcome, a big pull,
-  a rare pull, not enough Stars, nothing new today.
-- **The wares.** Sections as sub-tabs or cards: gear banners (Stars), the skill banner (Scrolls), later the
-  Orders banner (item 11). Each banner card shows its art, summon level and progress, pity, and the x1 / x10 /
-  x30 buttons with their costs. Pull results reveal as a grid of tiles, newest first, with a glow for rare
-  grades.
-- Choices for the user first: her name and look; whether the shop also sells things beyond summons (a free
-  daily pull, deals paid with task currencies); whether "summon" stays as the word for a pull inside the shop.
-- **Done when** the tab reads Shop everywhere, old saves keep their summon progress (tested), the keeper shows
-  with her lines in screenshots of each section and a pull result, and ART_DIRECTION describes her.
-
-### Rank crests
-A crest for each of the 18 ranks (Recruit to Legend), as the genre shows beside the portrait (Slayer Legend's dark emblem next
-to the level).
-- Draw the crests in `tools/art` (or PixelLab), growing grander up the ranks: plain iron for Recruit, then
-  colors and trim that follow the gear grades, up to an ornate one for Legend.
-- Show the current crest in the top bar beside the portrait (tap for Hero › Promotion), and on the
-  Promotion page next to each rank. The top bar has room on every page but Today.
-- **Done when** every rank has a crest, it shows in the top bar and on the Promotion page (checked in
-  screenshots), and ART_DIRECTION lists the crests.
+### The Shop and crests: check on the phone
+- **Check on the phone:** whether the section icons on the Shop's counter are clear without labels, and
+  whether the expand button in a page's header is easy to hit.
+- **Maybe:** a few more lines for Vesper (seasonal ones, or for reaching a rank), daily deals between task
+  currencies, and a sound of her own. The Orders banner (item 11) becomes a fifth section.
+- **Done when** the user has checked these on the phone.
 
 ### Leaner screen: what's left
-The pages, top bar and battle overlays got their roomier look (Recently done). Still open:
-- **An icon on the daily chest button.** "Open chest" gets a chest icon, glowing when ready, drawn in
-  `tools/art`.
 - **Fewer red dots.** With a rich save nearly every tab has one, so none stands out; maybe only the bottom
   tabs, or only for things that can't wait.
 - **The Techniques page** still wraps its effect text in three narrow columns; try rows as on Growth.
@@ -120,8 +93,7 @@ Item 12 (smart Today list) covers sorting and export; this is about the list its
 ### 1. Character art: finish the move to PixelLab
 The hero, ghoul and wraith now come from PixelLab ([How the art is made](ART_DIRECTION.md#how-the-art-is-made)).
 It beat rendering free 3D models (KayKit, through Blender), which looked like small 3D and had no ghoul or
-wraith. The account is on the free trial: the last 12 of 40 generations are kept for fixes, so new
-characters wait for a paid plan.
+wraith. The account is on a paid plan now (2,000 generations, about 1,940 left), so new characters can go ahead.
 - **Hair styles and outfits show nothing yet.** The hero stays the base drawing for now; the Look tab keeps
   its 4 hair styles and the 8 earned outfits (headgear and the Crimson Mantle cape) as placeholders, and
   outfits still unlock. Ways to bring them back later:
@@ -323,10 +295,14 @@ A short end-of-day reflection, once per day, from 5 PM until midnight. The 8 PM 
 ## Bugs
 
 ## Recently done
+- The Shop and rank crests: the Summon tab is now the Shop, kept by Vesper, with one free pull a day, an odds
+  table and results on her counter. Each of the 18 ranks has a crest, in the top bar and on the Promotion
+  page. The top bar keeps Gold and Stars; the other currencies show where they're spent, and "Open chest" has
+  a chest icon.
 - A roomier interface: pages use space and faint rows instead of framed boxes, with wider margins,
   small page tabs, centered footer buttons and an expand button in the page's header. The home pane is a
   little under half the screen and an open tab slides to a little over it. AUTO moved to the battle's
-  corner, the Skills page shows the live slots, the top bar only counts what the open page spends, and the
+  corner, the Skills page shows the live slots, and the
   stage and errand sit on small see-through plates. The home pane is only the skill slots, with
   their names; tasks live in the Today tab. The forged look is in the materials: a stone wall behind the
   pages, riveted iron bands, gold-trimmed page tabs and studded skill sockets. Pop-ups match: the same

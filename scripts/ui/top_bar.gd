@@ -1,19 +1,16 @@
 class_name TopBar
 extends PanelContainer
 ## The strip above the battle, laid out as in most idle games: the hero's portrait with their
-## level at the left, the counters the open page spends (show_counters; all six on Today)
-## with a thin EXP bar under them, and a menu button at the right that holds the Journal and
-## Settings. Combat Power shows on the Hero tab.
+## level and rank crest at the left, Gold and Stars with a thin EXP bar under them, and a menu button
+## at the right that holds the Journal and Settings. The other resources show on the pages that spend
+## them (CurrencyChip), and Combat Power on the Hero tab.
 
 signal portrait_pressed
+signal crest_pressed
 
-const BUTTON := Vector2(76, 76)
-## [icon, currency key]; "gold" is PlayerState.gold, the rest live in PlayerState.currencies.
-const COUNTERS := [["coin", "gold"], ["star", "stars"], ["ingot", "ingots"], ["scroll", "scrolls"],
-	["heart", "hearts"], ["crystal", "crystals"]]
-const ICON := 32
-const FONT := 26
-const FONT_TIGHT := 22 ## When long numbers wouldn't fit at FONT (the readability minimum).
+const BUTTON := Vector2(76, 76) ## About 43dp drawn; the bar's padding brings the touch area to 48dp.
+const COUNTERS := ["gold", "stars"]
+const CREST := Vector2(64, 76) ## The crest is 32x32 art at 2x, in a taller touch area.
 const EXP_BAR := 10.0 ## Height of the EXP bar.
 ## The menu's entries: [id, icon, text].
 const MENU := [[0, "journal", "Journal"], [1, "settings", "Settings"]]
@@ -27,9 +24,8 @@ var _menu_closed_at := -100000
 var _menu_was_open := false
 const REOPEN_GUARD_MS := 300
 var _row: HBoxContainer
-var _chips: HBoxContainer
-var _labels := {}
-var _shown: Array = COUNTERS.map(func(c): return c[1]) ## The currency keys on show.
+var _crest: TextureButton
+var _crest_rank := -1
 var _exp_bar: ProgressBar
 var _exp_label: Label
 var _exp_shown := -1.0
@@ -44,16 +40,25 @@ func _ready() -> void:
 	portrait.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	portrait.pressed.connect(portrait_pressed.emit)
 	_row.add_child(portrait)
+	_crest = TextureButton.new()
+	_crest.name = "Crest"
+	_crest.custom_minimum_size = CREST
+	_crest.ignore_texture_size = true
+	_crest.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
+	_crest.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_crest.pressed.connect(func(): Sound.play("click"); crest_pressed.emit())
+	_row.add_child(_crest)
 
 	var middle := VBoxContainer.new()
 	middle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	middle.alignment = BoxContainer.ALIGNMENT_CENTER
 	middle.add_theme_constant_override("separation", 2)
 	_row.add_child(middle)
-	_chips = HBoxContainer.new()
-	middle.add_child(_chips)
-	for entry in COUNTERS:
-		_chips.add_child(_chip(entry[0], entry[1]))
+	var chips := HBoxContainer.new()
+	chips.add_theme_constant_override("separation", 32)
+	middle.add_child(chips)
+	for key in COUNTERS:
+		chips.add_child(CurrencyChip.new(key, 26))
 	middle.add_child(_build_exp())
 
 	var menu_button := UITheme.flat_icon_button("menu", "Menu", BUTTON, _open_menu)
@@ -72,9 +77,7 @@ func _ready() -> void:
 	menu.popup_hide.connect(func(): _menu_closed_at = Time.get_ticks_msec())
 	add_child(menu)
 
-	Game.changed.connect(refresh)
-	resized.connect(_fit)
-	refresh()
+	_show_crest()
 
 
 ## The thin EXP bar toward the next level, with the percentage at its end.
@@ -104,6 +107,8 @@ func _build_exp() -> Control:
 func _process(_delta: float) -> void:
 	var s := Game.state
 	portrait.show_level(s.hero_level)
+	if s.rank != _crest_rank:
+		_show_crest()
 	var p := HeroLevel.progress(s)
 	if p != _exp_shown:
 		_exp_shown = p
@@ -131,64 +136,7 @@ func _on_menu(id: int) -> void:
 			SettingsDialog.open(self)
 
 
-func _chip(icon_name: String, key: String) -> Control:
-	var box := HBoxContainer.new()
-	box.add_theme_constant_override("separation", -2) # The icons have a 3 px transparent margin.
-	box.tooltip_text = "Gold" if key == "gold" else Journal.CURRENCY_NAMES[key]
-	var icon := TextureRect.new()
-	icon.texture = load("res://assets/sprites/icons/%s.png" % icon_name)
-	icon.custom_minimum_size = Vector2(ICON, ICON)
-	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	box.add_child(icon)
-	var l := UITheme.outlined_label("0", FONT)
-	l.add_theme_constant_override("outline_size", 6)
-	_labels[key] = l
-	box.add_child(l)
-	return box
-
-
-## Picks which counters show (keys of COUNTERS).
-func show_counters(keys: Array) -> void:
-	_shown = keys
-	for entry in COUNTERS:
-		_labels[entry[1]].get_parent().visible = entry[1] in keys
-	_fit()
-
-
-func refresh() -> void:
-	var s := Game.state
-	_labels["gold"].text = Stats.short(s.gold)
-	for entry in COUNTERS.slice(1):
-		_labels[entry[1]].text = Stats.short(s.currencies[entry[1]])
-	_fit()
-
-
-## Spreads the counters over the room between the portrait and the menu button, and drops
-## the numbers to FONT_TIGHT when they wouldn't all fit at FONT.
-func _fit() -> void:
-	var width := size.x if size.x > 0 else get_viewport_rect().size.x
-	var room := width - get_theme_stylebox("panel").get_minimum_size().x
-	room -= BUTTON.x + HeroPortrait.SIZE.x + 2 * _row.get_theme_constant("separation")
-	var px := FONT
-	var needed := _needed(px)
-	if needed > room:
-		px = FONT_TIGHT
-		needed = _needed(px)
-	for key in _labels:
-		_labels[key].add_theme_font_size_override("font_size", px)
-	var gap := floori((room - needed) / maxi(_shown.size() - 1, 1))
-	_chips.add_theme_constant_override("separation", clampi(gap, 0, 44))
-
-
-## Width of the counters on show side by side at font size `px`, without gaps.
-func _needed(px: int) -> float:
-	var font: Font = _labels["gold"].get_theme_font("font")
-	var outline: int = _labels["gold"].get_theme_constant("outline_size")
-	var total := 0.0
-	for entry in COUNTERS:
-		if entry[1] not in _shown:
-			continue
-		var text: String = _labels[entry[1]].text
-		total += ICON - 2 + font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + outline
-	return total
+func _show_crest() -> void:
+	_crest_rank = Game.state.rank
+	_crest.texture_normal = Promotion.crest(_crest_rank)
+	_crest.tooltip_text = Promotion.name_of(_crest_rank)

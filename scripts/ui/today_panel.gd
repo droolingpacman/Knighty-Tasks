@@ -41,6 +41,8 @@ func _ready() -> void:
 	_goal_bar.add_theme_stylebox_override("fill", UITheme.bar_fill(UITheme.GOLD))
 	bar_side.add_child(_goal_bar)
 	_chest = UITheme.accent(UITheme.button("Open chest", 22))
+	_chest.name = "Chest"
+	_chest.icon = UITheme.nav_icon("chest_ready")
 	_chest.custom_minimum_size = Vector2(170, 56)
 	_chest.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_chest.pressed.connect(Game.claim_chest)

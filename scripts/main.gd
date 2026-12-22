@@ -11,18 +11,12 @@ const BATTLE_HEIGHT := 440.0 ## The least the battle gets.
 const MENU_SHARE := 0.57 ## Of the canvas height: an open menu with the tab bar.
 const HOME_SHARE := 0.38 ## The same for the home pane.
 const SLIDE := 0.16 ## Seconds the menu takes to slide between the two.
-## The top bar's counters on each page (in Tabs order): what the page spends. Today shows them all,
-## as tasks pay every kind.
-const PAGE_COUNTERS := [["gold", "stars", "ingots", "scrolls", "hearts", "crystals"],
-	["gold", "hearts", "crystals"], ["gold", "stars", "ingots"], ["gold", "scrolls"],
-	["gold", "stars", "scrolls"], ["gold", "stars", "scrolls"]]
 const HOME := 5 ## The home pane's page in Tabs: last, so the tabs keep their numbers.
 
 var _battle: BattleView
 var _tabs: TabContainer
 var _nav: NavBar
 var _slide: Tween
-var _top: TopBar
 var _offline_dialog: AcceptDialog ## The Welcome back screen while it's open.
 var _offline_shown: Array[float] = [0.0, 0.0, 0.0] ## Gold, EXP and seconds it shows.
 var _strip: PanelContainer
@@ -71,7 +65,7 @@ func _ready() -> void:
 	skills.add_page("Skills", SkillsPanel.new(), "skills")
 	skills.add_page("Techniques", TechniquesPanel.new(), "techniques")
 	tabs.add_child(_padded("Skills", skills))
-	tabs.add_child(_padded("Summon", SummonPanel.new()))
+	tabs.add_child(_padded("Shop", ShopPanel.new()))
 	var home := HomePanel.new()
 	tabs.add_child(_padded("Home", home))
 	tabs.current_tab = HOME
@@ -80,9 +74,8 @@ func _ready() -> void:
 	_nav = nav
 	nav.name = "Nav"
 	layout.add_child(nav)
-	nav.setup(tabs, ["today", "hero", "gear", "skills", "summon"], ["today", "hero", "gear", "skills_tab", "summon"], HOME)
+	nav.setup(tabs, ["today", "hero", "gear", "skills", "shop"], ["today", "hero", "gear", "skills_tab", "shop"], HOME)
 	tabs.tab_changed.connect(func(_i): _on_page())
-	_top = top
 	_on_page()
 	home.open_skills.connect(func():
 		nav.open(3)
@@ -91,10 +84,13 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_fit_menus)
 	_fit_menus()
 	Game.offline_reward.connect(_show_offline_reward)
-	# The hero's portrait in the top bar opens Hero › Level.
+	# In the top bar, the hero's portrait opens Hero › Level and the rank crest Hero › Promotion.
 	top.portrait_pressed.connect(func():
 		nav.open(1)
 		hero.show_page(1))
+	top.crest_pressed.connect(func():
+		nav.open(1)
+		hero.show_page(2))
 
 
 ## The lower part's height for the canvas, without the tab bar. The battle gets the rest.
@@ -108,11 +104,9 @@ func _fit_menus() -> void:
 	_tabs.custom_minimum_size.y = menu_height(get_viewport_rect().size.y, _nav.at_home())
 
 
-## A tab opened or closed: the menu slides to its height, the top bar shows what the page spends,
-## and AUTO shows with the home pane's skill slots.
+## A tab opened or closed: the menu slides to its height, and AUTO shows with the home pane's skill slots.
 func _on_page() -> void:
 	_battle.show_auto(_nav.at_home())
-	_top.show_counters(PAGE_COUNTERS[_tabs.current_tab])
 	if _nav.at_home() and _strip.visible:
 		set_expanded(false)
 	if _slide:

@@ -317,7 +317,7 @@ func _refresh_unowned(info: Dictionary) -> void:
 	var cd: float = info["cooldown"] * (1.0 - Stats.compute(Game.state)["cdr"])
 	_detail_stats.text = ("Cooldown %.1fs" % cd) if cd > 0.0 else "No cooldown"
 	_dialog.set_bar(0, 0, "")
-	_detail_next.text = "Summon it with Scrolls on the Summon tab."
+	_detail_next.text = "Summon it with Scrolls in the Shop."
 	_detail_next.visible = true
 	_detail_news.visible = false
 	_equip.visible = false
@@ -335,7 +335,7 @@ func _refresh_hint() -> void:
 		_hint.text = "All slots are full: tap the slot to replace."
 		_hint.add_theme_color_override("font_color", UITheme.CYAN)
 	elif Game.state.skills.is_empty():
-		_hint.text = "No skills yet: summon them with Scrolls on the Summon tab."
+		_hint.text = "No skills yet: summon them with Scrolls in the Shop."
 		_hint.add_theme_color_override("font_color", UITheme.DIM)
 	else:
 		_hint.visible = false

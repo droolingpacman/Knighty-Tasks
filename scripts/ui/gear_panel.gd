@@ -80,6 +80,9 @@ func _ready() -> void:
 	footer.alignment = BoxContainer.ALIGNMENT_CENTER
 	footer.add_theme_constant_override("separation", 16)
 	add_child(footer)
+	var ingots := CurrencyChip.new("ingots", 26) # what Enhance costs
+	ingots.custom_minimum_size = Vector2(130, 0)
+	footer.add_child(ingots)
 	var merge_all := UITheme.button("Merge All", 22)
 	merge_all.custom_minimum_size = Vector2(220, 60)
 	merge_all.pressed.connect(_merge_all)
@@ -194,7 +197,7 @@ func _refresh_dialog() -> void:
 			grade + "  ·  Not found yet")
 		_dialog.icon.modulate = Color(0, 0, 0, 0.7)
 		_d_effect.text = "Equipped: +%s%% %s" % [_pct(Balance.item_effect(_rank, 0)), _stat_label()]
-		_d_owned.text = "Summon or merge copies of the tier below to unlock it."
+		_d_owned.text = "Summon it in the Shop, or merge copies of the tier below."
 		_dialog.set_bar(0, 0, "")
 		_d_awaken.visible = false
 		for b in [_equip, _enhance, _merge, _awaken]:
@@ -230,7 +233,8 @@ func _refresh_dialog() -> void:
 	if lvl >= max_lvl:
 		_enhance.text = "Max level"
 	else:
-		_enhance.text = "Enhance %d" % Balance.enhance_cost(_rank, lvl)
+		_enhance.text = "Enhance %d of %s" % [Balance.enhance_cost(_rank, lvl),
+			Stats.short(s.currencies["ingots"])]
 	_enhance.disabled = not Armory.can_enhance(s, _slot, _rank)
 	_merge.disabled = not Armory.can_merge(s, _slot, _rank)
 	_merge.visible = not last

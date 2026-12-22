@@ -100,14 +100,15 @@ Time-of-day sorting is planned (roadmap item 12).
   exports to Android.
 - **GDScript**: Godot's Python-like scripting language. All game and app logic is written in it.
 - **Portrait layout**: as in the genre (Slayer Legend, for one), the battle fills the top of the
-  screen and the menus with a slim tab bar the bottom (Today / Hero / Gear / Skills / Summon). With
+  screen and the menus with a slim tab bar the bottom (Today / Hero / Gear / Skills / Shop). With
   no tab open the bottom is the **home pane**, a little under half the screen: the six skill slots
   to tap and cast (tasks live in the Today tab). The AUTO switch (off: skills cast only
   when tapped) sits just above it in the battle's corner. Opening a tab slides the menu up a little past
   half; tapping its button again closes it back to the home pane, where the game starts. The top bar, as in
-  most idle games, has the hero's portrait with their level at the left (tap it for Hero › Level), a thin
-  EXP bar, and a menu button at the right holding the Journal and Settings. Its counters are the ones the
-  open page spends (`PAGE_COUNTERS` in `main.gd`); Today, whose tasks pay every kind, shows all six. Combat
+  most idle games, has the hero's portrait with their level at the left (tap it for Hero › Level), the rank's
+  crest (tap it for Hero › Promotion), Gold and Stars with a thin EXP bar under them, and a menu button at the
+  right holding the Journal and Settings. The other currencies show where they're spent (`CurrencyChip`): Ingots
+  on Gear, Hearts and Crystals beside training, Scrolls in the Shop's skill section and on Techniques. Combat
   Power heads Hero › Growth.
 - **Storage**: JSON save files in the app's private storage (`user://`). A few thousand log entries a year is
   tiny, so no database is needed, and it's easy to back up and export.
@@ -165,8 +166,8 @@ journal     tasks   id -> name, category, tier, pinned, hidden, archived, create
             logs    day -> task ids done that day, in the order logged
             paid    day -> task ids that already paid that day
             chests  day -> true once that day's chest was claimed
-game save   gold, currencies, growth, training, items, equipped, summons, skills, skill_slots,
-            techniques, rank, hero_level, exp, attributes, errand, stage, best_stage, kills,
+game save   gold, currencies, growth, training, items, equipped, summons, free_pull_day, skills,
+            skill_slots, techniques, rank, hero_level, exp, attributes, errand, stage, best_stage, kills,
             appearance, settings, outfits_seen, last_seen
 ```
 

@@ -180,6 +180,8 @@ func _spend() -> void:
 				best = stat
 		if best != "" and Growth.buy(s, best, 1) > 0:
 			bought = true
+	# The Shop's free pull, one a day, going round the banners.
+	Shop.pull_free(s, Shop.BANNERS[day_now % Shop.BANNERS.size()], DayKey.shift("2026-01-01", day_now), rng)
 	# Stars: gear summons, spread over the three banners.
 	while s.currencies["stars"] >= 3:
 		for b in ["weapon", "armor", "accessory"]:

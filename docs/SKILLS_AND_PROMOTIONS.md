@@ -10,7 +10,7 @@ live in `scripts/systems/skill_db.gd`, `techniques.gd`, `promotion.gd`, `hero_le
 
 ## 1. Skills
 
-**Getting them:** the **Skills banner** on the Summon tab, 2 Scrolls a pull. It uses the same grade odds,
+**Getting them:** the **Skills banner** in the Shop, 2 Scrolls a pull (or the day's free pull). It uses the same grade odds,
 banner levels and rising pity grade as the gear banners. Skills stop at Abyssal: a Hallowed-or-better roll
 gives an Abyssal skill. A new game starts with *Lunge*.
 
@@ -207,24 +207,25 @@ Sources: [Slayer Legend Wiki](https://slayerlegend.wiki/), [Promotions](https://
 ### Simulated year
 `tests/sim_year.gd` plays a year with a simple, sensible strategy: 90 minutes of active play a day,
 offline the rest, a typical task log (work on weekdays, chores and care daily), points split two Might to
-one Fortitude, and every errand claimed. Days each rank was reached, over 4 seeds:
+one Fortitude, every errand claimed, and the Shop's free pull taken on each banner in turn. Days each rank was reached, over 4 seeds:
 
 | Rank | Day | Rank | Day |
 |---|---|---|---|
-| Squire, Man-at-Arms | 1 | Paladin | 64–93 |
-| Sergeant | 1–2 | Champion | 81–131 |
-| Knight | 4–6 | Warlord | 122–158 |
-| Knight-Errant | 13–15 | Lord Commander | 178–185 |
-| Banneret | 19–30 | Ashen Knight | 241–254 |
-| Templar | 24–42 | Grave Knight | 298–319 |
-| Warden | 34–77 | Abyssal Knight | 357 (1 of 4 seeds) |
+| Squire, Man-at-Arms | 1 | Paladin | 81–87 |
+| Sergeant | 1–3 | Champion | 92–108 |
+| Knight | 6–8 | Warlord | 110–163 |
+| Knight-Errant | 11–15 | Lord Commander | 166–190 |
+| Banneret | 16–26 | Ashen Knight | 208–246 |
+| Templar | 35–50 | Grave Knight | 295–335 |
+| Warden | 54–67 | Abyssal Knight | 358 (2 of 4 seeds) |
 
 Much of the spread comes from summon luck. The 18 skills added power, which the enemy curve took back
 (`ENEMY_HP_RATE_EARLY` 0.30 → 0.305, `ENEMY_HP_RATE_LATE` 0.068 → 0.069): over seeds 1–8 the medians stay
-within a few days of before, except Warlord, about 2 weeks later.
+within a few days of before, except Warlord, about 2 weeks later. The Shop's free pull moves the medians over seeds 1–8 by about a week or less,
+except Warlord, 12 days sooner.
 
-The hero level reaches 29–37 on day 1, 58–67 in week 1, 95–109 on day 30, 147–158 on day 90, 194–202 on
-day 180 and 249–250 on day 365. Tasks and the daily chest give 60–61% of the EXP.
+The hero level reaches 29–33 on day 1, 57–60 in week 1, 98–105 on day 30, 147–154 on day 90, 195–204 on
+day 180 and 250–254 on day 365. Tasks and the daily chest give 60–61% of the EXP.
 
 The weapon reaches a new gear grade along the way too (days in
 [GEAR_AND_CUSTOMIZATION.md](GEAR_AND_CUSTOMIZATION.md#grades-and-tiers)).

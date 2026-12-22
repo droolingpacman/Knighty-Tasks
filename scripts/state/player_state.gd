@@ -21,6 +21,7 @@ var summons := {
 	"weapon": {"pulls": 0, "pity": 0}, "armor": {"pulls": 0, "pity": 0},
 	"accessory": {"pulls": 0, "pity": 0}, "skill": {"pulls": 0, "pity": 0},
 }
+var free_pull_day := "" ## Day key of the last free pull taken in the Shop ("" = never).
 
 ## skill id -> {"count": spare copies, "level": 1..}. Present = owned.
 var skills := {}
@@ -76,6 +77,7 @@ func to_dict() -> Dictionary:
 		"items": items,
 		"equipped": equipped,
 		"summons": summons,
+		"free_pull_day": free_pull_day,
 		"skills": skills,
 		"skill_slots": skill_slots,
 		"techniques": techniques,
@@ -131,6 +133,8 @@ static func from_dict(d: Dictionary) -> PlayerState:
 	for banner in s.summons:
 		var saved: Dictionary = d.get("summons", {}).get(banner, {})
 		s.summons[banner] = {"pulls": int(saved.get("pulls", 0)), "pity": int(saved.get("pity", 0))}
+	var pulled := str(d.get("free_pull_day", ""))
+	s.free_pull_day = pulled if DayKey.is_valid(pulled) else ""
 	for id in d.get("skills", {}):
 		if SkillDB.SKILLS.has(id):
 			var sk: Dictionary = d["skills"][id]

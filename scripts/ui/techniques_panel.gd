@@ -12,7 +12,12 @@ func _ready() -> void:
 	add_theme_constant_override("separation", 14)
 	_summary = UITheme.label("", 20, UITheme.DIM)
 	_summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	add_child(_summary)
+	_summary.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 14)
+	top.add_child(_summary)
+	top.add_child(CurrencyChip.new("scrolls", 26))
+	add_child(top)
 
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL

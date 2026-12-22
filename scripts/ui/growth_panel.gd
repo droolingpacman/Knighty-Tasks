@@ -55,8 +55,14 @@ func _ready() -> void:
 	list.add_child(stats)
 	for stat in STAT_ORDER:
 		stats.add_child(_make_row(stat, "stat_" + stat, _buy.bind(stat), "coin"))
-	var heading := UITheme.title("Training", 26)
+	var heading := HBoxContainer.new()
+	heading.add_theme_constant_override("separation", 20)
 	list.add_child(heading)
+	var heading_text := UITheme.title("Training", 26)
+	heading_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	heading.add_child(heading_text)
+	for key in Balance.TRAINING:
+		heading.add_child(CurrencyChip.new(Balance.TRAINING[key][0]))
 	var training := _row_grid()
 	list.add_child(training)
 	for key in Balance.TRAINING:

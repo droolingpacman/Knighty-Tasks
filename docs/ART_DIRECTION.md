@@ -48,7 +48,7 @@ Grim · weathered · lonely · determined · cold neon against rust and ash · a
 - Godot is already set to "nearest" filtering, so pixels stay sharp when scaled up.
 
 ## How the art is made
-Characters and the treasure chest are drawn by [PixelLab](https://www.pixellab.ai) (AI pixel art) through
+Characters, the treasure chest, the Shop and the rank crests are drawn by [PixelLab](https://www.pixellab.ai) (AI pixel art) through
 its API; everything else is drawn by code. All of it lives in `tools/art/` (requires Python 3 + Pillow). Change a script and run
 `tools/art/build_all.sh` to regenerate everything; every frame updates together. That never calls PixelLab:
 its raw frames are kept in `tools/art/pixellab/`.
@@ -66,10 +66,15 @@ PixelLab draws them looking slightly down, so a box's base is a V; asking for a 
 doesn't change that, and an edit that shut the open chest's lid levelled the base but lost the lock and
 detail. So the art script sinks each prop into the road instead (see `chest.py`).
 
+**Single images:** `images.json` describes pictures drawn in one go (the shopkeeper, the shop's shelves, the
+crests), 1 generation each, and the animations made from one. PixelLab's *pixen* model drew the clearest
+faces and emblems at these sizes; its Pro Flash model came out darker and muddier at five times the price.
+For the crests, pick the best of a few seeds and keep that `seed` in the file.
+
 | Script | Makes |
 |---|---|
 | `pixel.py` | Shared drawing tools: canvas, lines, polygons, dithering, auto-outline |
-| `pixellab.py` | Draws and animates the characters in `characters.json`, and draws the props in `props.json`, with PixelLab (only those not drawn yet; `--redo-anims` redraws a character's animations) |
+| `pixellab.py` | Draws and animates the characters in `characters.json`, draws the props in `props.json` and the images in `images.json`, with PixelLab (only those not drawn yet; `--redo-anims` redraws a character's animations) |
 | `characters.py` | Sheets from PixelLab's frames: the hero (`hero.png`, 9×3 frames) and the ghoul and wraith (4 frames each, facing left). The hero is *indexed*: the red channel stores a color slot, and each slot belongs to a material (hair, skin, eyes, coat, scarf, armor, blade) or keeps its color (`hero_palette.json`). The game recolors it through a palette texture. `--gif` makes the hero sample below |
 | `hero.py` | The code-drawn layered hero, now used only for the weapon icons' blades and the outfit headgear (see the roadmap) |
 | `world.py` | Parallax layers (sky, far, mid, fog, ground) for the first biome, the Ashen Keep: dusk sky + moon, far castle ruins, mid arches & dead trees, cobbled road. Also the shared helpers and `--preview` |
@@ -77,10 +82,12 @@ detail. So the art script sinks each prop into the road instead (see `chest.py`)
 | `cats.py` | The two roadside cats (32×24, facing left, 14 poses: sit, blink, meow, groom, sleep, startle, run, jump, stretch). Poses are drawn once as character maps; the tortoiseshell Maine Coon gets mottled patches, ear tufts and a plume tail, the tuxedo white paws, chest and chin and a stub tail |
 | `icons.py` | Resource icons: coin (Gold), heart, ingot, scroll, crystal, star, and the violet EXP orb kills drop (32×32) |
 | `gear_icons.py` | 36 gear icons: weapon/armor/ring/amulet × 9 grades (32×32), colors match the hero's gear |
-| `nav_icons.py` | Menu icons (16×16, shown at 3×): the five bottom tabs (task list, helm, sword and shield, rune, chest), the top bar's menu bars and its Journal book and Settings cog, the Hero growth stats (sword, heart, green cross, bullseye, starburst, chevrons; training adds a cyan up-arrow), the hero level attributes (war hammer for Might, kite shield for Fortitude, coin pouch for Fortune), the red alert dot, the expand/collapse brackets, and the symbols the body font lacks (quill for edit, red X for remove, check mark, crossed swords for power and bosses, fleur-de-lis for trials) |
+| `nav_icons.py` | Menu icons (16×16, shown at 3×): the five bottom tabs (task list, helm, sword and shield, rune, market stall), the top bar's menu bars and its Journal book and Settings cog, the Hero growth stats (sword, heart, green cross, bullseye, starburst, chevrons; training adds a cyan up-arrow), the hero level attributes (war hammer for Might, kite shield for Fortitude, coin pouch for Fortune), the red alert dot, the expand/collapse chevrons, the daily chest shut and shining, and the symbols the body font lacks (quill for edit, red X for remove, check mark, crossed swords for power and bosses, fleur-de-lis for trials) |
 | `bold_font.py` | The bold body font: DotGothic16 with its dots joined and strokes thickened (needs `fontTools`) |
 | `skill_icons.py` | 18 skill icons (32×32): a dark rune tile framed in the skill's grade color, with a symbol |
 | `chest.py` | The treasure chest's sheet, from PixelLab's closed and open chest: sinks the closed chest into the road so its front corner rests on the knight's line and its nearer base on the cobbles, with a shadow under it, lines the open chest up with it by the base's lowest corner so the body doesn't move as the lid opens, and adds the light pouring out of it as it opens |
+| `shop.py` | The Shop (below): Vesper's sheet (96×96 frames; idle and happy rows), the shelves behind her, dimmed and tiling sideways, and the counter's edge |
+| `crests.py` | The 18 rank crests (32×32), centered and with hard edges |
 | `fx.py` | In white, tinted in game: the burst ring of a level up and the aura that loops under the knight while a buff lasts (in the buff's grade color); a white star spark for blows that don't kill; and, in full color, the death burst (a flash, spark streaks, red bits that arc and fall) |
 | `skill_fx.py` | One effect sheet per skill (48×48 frames, 64×64 for Battle Cry, Ember Wave, Void Rend and Abyssal Pact), in full color on the skill's grade color: a bloody sweep, a thrust, a ground smash with dust, green gusts, a spinning blade ring, Vigil's rising motes, sound waves, an armor-tearing X, a parry spark and counter, a crescent-moon cut, fury streaks, a moon pouring into a pool, a rolling wall of fire, a blood sigil, a cinder brand, a black rift, a pact sigil with tendrils, and a beating dark heart; and the 8×8 status markers over enemies (blood drop, flame, star, cracked shield) |
 | `ui.py` | The menu kit (below): iron and crimson buttons, riveted frames, tabs, bars, lever toggles, the shield slider grip |
@@ -116,6 +123,26 @@ sky near the horizon are kept lighter and warmer (dusk red) than the characters.
 ![Hero sample](screenshots/hero-sample.gif)
 
 ![Battle scene](screenshots/battle.png)
+
+### The Shop
+**Vesper** keeps the shop: an original character, a pale young woman with a black bob under a black lace veil
+and silver circlet, in a high-necked black dress, holding a lantern. She's calm, sleepy and dry, a little
+fond of her wares and of the knight. She stands behind the counter at 3× in front of dim shelves of potions,
+skulls and books, breathing, blinking, her lantern flickering, and smiles with her eyes closed when a pull
+is Ashen or better.
+Her speech bubble reacts (`Shopkeeper.LINES`): a welcome, the free pull waiting, nothing to buy today, a pull, a
+big pull, a rare one, and how many Stars or Scrolls are missing. Lines are short and never cute.
+
+The four banners stand on the counter beside her as icons; the picked one's card is below. A pull's results take
+the card's place as a grid of tiles, rare ones in a pulsing glow, with Done and Again on the counter.
+
+### Rank crests
+One per rank, shown in the top bar and down the Promotion page (ranks more than one step off are dimmed). Colors follow
+the gear grades and trim grows with rank: a rusted blank shield (Recruit), iron with one mark, then two (Squire,
+Man-at-Arms), green (Sergeant, Knight with a sword), blue (Knight-Errant winged, Banneret with a banner, Templar with a
+cross), violet (Warden's tower, Paladin's sun, Champion's laurel), crimson (Warlord's axes, Lord Commander's
+crown), then the dark ones: Ashen Knight's horned embers, Grave Knight's skull, Abyssal Knight's eye, Voidbound's void, and
+Legend's white wings, crown and gem.
 
 ## Menus (UI kit)
 Menus are iron fittings on a dark stone wall. They stay calm so the battle and the one main button stand
@@ -165,7 +192,7 @@ outside the pop-up closes it. The Gear grid has no names at all: one row of four
 a line between grades, locked items as dark silhouettes.
 
 **Red dots** mark where something can be done: a ready chest, affordable training, unspent level points or an
-errand to claim, an open promotion trial, a gear merge or upgrade, a skill to level, fuse or slot, a Technique to buy, or enough for an x30 summon. They
+errand to claim, an open promotion trial, a gear merge or upgrade, a skill to level, fuse or slot, a Technique to buy, the Shop's free pull, or enough for an x30 summon. They
 sit on the bottom tabs, the sub-tabs and the tiles themselves, and come from `Alerts` (`scripts/systems/alerts.gd`).
 
 **Upgrade buttons repeat when held** (Growth rows, Techniques, Enhance, skill Level up), speeding up the longer
