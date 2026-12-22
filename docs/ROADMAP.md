@@ -218,14 +218,21 @@ as a new APK (run `tools/raise_base.gd`).
 ### 14. The camp: Last Light as a place of its own
 Today Last Light, the evening check-in, is a pop-up behind the scroll over the battle ([how it works](DESIGN.md#last-light)). The user wants it to be a separate
 screen: a small camp the knight goes to, with someone there to talk to. The questions, pay, rest and saved answers stay as they are.
-Too big for one session, so in three parts, each playable on its own. Start by asking the user about the open choices.
+Too big for one session, so in three parts, each playable on its own.
+Settled with the user: Camp takes the Shop's place on the bottom bar, and the Shop opens from the camp. Mockups have been shown (pieces in
+`tools/art/pixellab/candidates/camp`, the tab's icon in `candidates/nav`); the user still has to pick the shop front, the icon, the day sky and whether the knight sits or stands.
 
 **a. The scene.**
-- Tapping the scroll plays a transition (a fade, the knight walking off the road; to try) into a full-screen camp, and leaving it plays one back.
+- The Camp tab, or the evening's scroll over the battle, opens a full-screen camp between the top bar and the bottom bar: a quick fade, then the knight walks
+  the last steps to the fire (a tap skips it).
   The fight goes on meanwhile, as behind the menus.
+- Tapping the shop front opens the Shop, and leaving the Shop comes back to the camp. The Shop's red dot shows on Camp and on the shop front, and the tutorial's
+  light goes by way of Camp (`VesperFavors.way`, `main.gd`'s `guide_step`).
+- The lands are all painted at night or dusk, so the camp has day and dusk skies of its own; the Hollow Cathedral is indoors and needs a distant view from outside.
+- He has no sitting pose: standing behind the log, lowered a little and without his weapon, he looks seated (tried in Steel armor only).
 - The camp stands outside Vesper's shop, with the land of the current stage far in the background (`Biomes.layers`).
 - The cats that turn up by the road sometimes turn up here too (`CatCameo` draws and moves them for the road; the camp needs them standing still or settling by the fire).
-- The camp can be visited at any hour; only the check-in keeps to the evening. So it needs a way in when the scroll isn't showing (open: where; the user will decide when the work starts).
+- The camp can be visited at any hour; only the check-in keeps to the evening.
 - The scene itself changes with the time of day, the season and holidays (day, dusk and night; snow; decorations).
 
 **b. The one who asks.** A new character, an owl (the user's choice), takes the knight through the check-in as a conversation: a question, the five
@@ -239,7 +246,7 @@ answers to tap, a word back, then the note.
 
 **c. Making it yours.** Cosmetics for the camp (tent, fire, banner, seat, lights, things lying about), unlocked and picked like the knight's outfits.
 - Only for looks at first. Upgrades that help the knight may come later, so leave room for them.
-- Open: what unlocks them (evenings checked in, streaks, lands reached, a currency).
+- Unlocked by the total of evenings checked in, and a few by reaching new lands; never by streaks, so a missed night costs nothing.
 - What's owned and picked is new save data (`/save-change`).
 
 - **Done when** the check-in happens in the camp with its new character, the camp follows the current land and has its cats, cosmetics can be unlocked
