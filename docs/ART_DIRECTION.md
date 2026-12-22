@@ -73,6 +73,7 @@ For the crests and icons, pick the best of a few seeds and keep that `seed` in t
 armor is drawn twice, as an icon and on the knight (an icon shrunk or pasted onto him looks wrong), and the two must
 share shape and colors: change them together. When editing his frames, words like "bare head" or "empty hands" make
 PixelLab drop his hair; say what stays instead, and expect a stray sword (`armor.py` removes it).
+Unpicked tries are kept in `tools/art/pixellab/candidates/`.
 
 | Script | Makes |
 |---|---|
@@ -81,6 +82,7 @@ PixelLab drop his hair; say what stays instead, and expect a stray sword (`armor
 | `characters.py` | Sheets from PixelLab's frames: the hero (`hero.png`, 9×3 frames) and the ghoul and wraith (4 frames each, facing left). The hero is *indexed*: the red channel stores a color slot, and each slot belongs to a material (hair, skin, eyes, coat, scarf, armor, blade) or keeps its color (`hero_palette.json`). The game recolors it through a palette texture. `--gif` makes the hero sample below |
 | `weapons.py` | The weapon in the knight's hand, one sheet per grade (9×3 frames, full color) laid over `hero.png`, whose hands are empty. PixelLab redrew the sword in his start frame once per grade (`held` in `images.json`), so each has his scale; the script cuts it out, places it in every frame and turns it for the swing |
 | `armor.py` | The knight in each grade's armor, one sheet and palette per grade with the same frames as `hero.png`. PixelLab dresses all 16 of his frames in one picture (`worn` in `images.json`, from `hero/poses.png`), so an armor looks the same in every frame and the poses don't move; the script keeps his own head, trims stray bits and puts the slash arc back. Hair, skin, eyes and scarf still recolor (Moonsteel, Abyssal and Primordial have capes of their own) |
+| `knight_preview.py` | A check, not art: a GIF of the knight in every armor and weapon, and with `--strip` every frame side by side, to spot flicker |
 | `hero.py` | The code-drawn layered hero, now used only for the outfit headgear (see the roadmap) |
 | `world.py` | Parallax layers (sky, far, mid, fog, ground) for the first biome, the Ashen Keep: dusk sky + moon, far castle ruins, mid arches & dead trees, cobbled road. Also the shared helpers and `--preview` |
 | `biomes.py` | The seven later biomes, same five layers each (table below) |

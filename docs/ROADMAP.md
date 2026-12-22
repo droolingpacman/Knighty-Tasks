@@ -21,16 +21,40 @@ wider menus" for the opened Fold.
 - **Done when** the user has checked both Fold screens on the phone, the tidy-ups above are in, and every
   tab is checked on the added devices.
 
-### Wearable gear: check on the phone
-The knight holds the equipped weapon and wears the equipped armor, or any armor he owns, picked on the Look tab.
-- **Check on the phone:** whether each weapon and armor reads in battle (Eclipsed's dark blade above all), and
-  whether any armor flickers while he runs.
-- **Maybe:** pick the weapon shown on the Look tab too, and give the 8 earned outfits looks the same way (item 1).
-- **Done when** the user has checked these on the phone.
+### Wearable gear: flicker, cape and distinct weapons
+The knight holds the equipped weapon and wears the equipped armor, or any armor he owns, picked on the Look tab. Played
+on the phone, these are left, in this order:
+- **Flicker in Ashen, Eclipsed and Primordial.** PixelLab drew parts of these differently from frame to frame.
+  `tools/art/knight_preview.py --strip` shows it: Ashen's shoulder plate changes size, its belt moves and one idle boot is
+  brown; Eclipsed's plate changes shape, its teal lines jump and bits of his own coat show in runs 3 and 7;
+  Primordial's shoulder changes shape and navy coat shows through its waist. Ways to fix it: redraw with more seeds
+  and shorter, plainer descriptions; join the best frames of several tries (spares in
+  `tools/art/pixellab/candidates/worn`); or in `armor.py` recolor leftover coat pixels and paste one frame's shoulder
+  plate onto the others. Steel, Rusted and Iron came out steady and show what works.
+- **The scarf is really a cape.** Rename the option "Cape" (keep the saved key `scarf`). "None" must take it
+  off: today it only gives it the coat's color, so the cape pixels have to be left out and what is
+  behind them drawn.
+- **One rule for cape color.** The picked color works on six armors, but Moonsteel, Abyssal and Primordial force
+  their own (`OWN_CAPE` and `DYED_CAPE` in `armor.py`). Make every armor follow the pick, perhaps with an "Armor's own"
+  choice for those three; ask the user which.
+- **Hair does nothing.** The Hair picker's four styles have no art since the hero moved to PixelLab. Draw them, or
+  hide the picker until they are. `armor.py` always uses his own head, so a style could be a head drawn once
+  over his 16 frames and shared by every armor.
+- **Unlockable outfits.** The 8 earned outfits must show too, and need a rule for how they combine with armor, cape
+  and hair. Suggestion: hoods, helms, masks and crowns replace the hair, mantles replace the cape, and the
+  armor stays. Settle this with the user before drawing hair, since both go on the head.
+- **The weapons look too alike.** Most are the same straight sword in other colors. Look at Slayer Legend's weapons
+  first, for how it tells tiers apart (outline, size, glow, ornament), as inspiration and never to copy. Then
+  give each grade its own outline that reads at the knight's size: for example a broken shortsword, a katana, a
+  jagged glass blade, a huge greatsword, a hooked reaver. The names in `GearDB.NAMES` already suggest these. Show the user the
+  shapes before the final art, and redraw icon and held version together. The held prompts ask for the "same
+  length", which is part of why they match; drop that.
+- **Done when** no armor flickers in a capture, the Look options all do what they say on every armor, outfits
+  show, the nine weapons can be told apart by outline alone, and the user has checked it on the phone.
 
 ### Icon pass with PixelLab: what's left
 The gear icons are done. Next, in order: the 18 skill icons (Skills pass 2;
-a sample of Cleave and Ember Wave as small painted scenes in the grade frame looked good, but keep them
+a sample of Cleave and Ember Wave (`tools/art/pixellab/candidates/sample`) as small painted scenes in the grade frame looked good, but keep them
 simple so the cooldown number reads), the 7 resource icons (the first Gold looked like bronze at 32 px: brighter,
 with a simpler face), then the 23 menu and stat icons (try 24×24 at 2×, one plain object each, and keep any
 old icon the new one doesn't beat). The check, X, red dot, menu bars and chevrons stay code-drawn.
@@ -111,12 +135,7 @@ Item 12 (smart Ledger list) covers sorting and export; this is about the list it
 The hero, ghoul and wraith now come from PixelLab ([How the art is made](ART_DIRECTION.md#how-the-art-is-made)).
 It beat rendering free 3D models (KayKit, through Blender), which looked like small 3D and had no ghoul or
 wraith. New characters can go ahead.
-- **Hair styles and outfits show nothing yet.** The hero stays the base drawing for now; the Look tab keeps
-  its 4 hair styles and the 8 earned outfits (headgear and the Crimson Mantle cape) as placeholders, and
-  outfits still unlock. Ways to bring them back later:
-  draw each as a PixelLab variant of the hero with its own animations (about 4 generations each, so 11
-  variants need a paid plan); turn outfits into color schemes and drop hair styles; or draw headgear on top
-  in code, placed on the head in each frame. `hero.py` still draws the old outfit layers, and
+- **Hair styles and outfits show nothing yet**: see Wearable gear. `hero.py` still draws the old outfit layers, and
   `test_outfits.gd` still checks them.
 - Hit and death animations aren't drawn (the hero flashes instead), and the enemies have no attack
   animation: a blow is a lunge drawn in code (`BattleView._enemy_lunge`) until each enemy gets one.
@@ -308,8 +327,13 @@ A short end-of-day reflection, once per day, from 5 PM until midnight. The 8 PM 
 - Traveling on the region map jumps to the new stage at once; it could use the runs' fade.
 
 ## Bugs
+- Ashen, Eclipsed and Primordial armor flicker as the knight moves (Wearable gear).
+- Look tab: the Hair picker changes nothing, Scarf "None" leaves the cape on, and three armors ignore the scarf
+  color (Wearable gear).
 
 ## Recently done
+- PixelLab gear: all 36 gear icons, a weapon per grade in the knight's hand and an armor per grade on him,
+  with an "Armor shown" picker on the Look tab.
 - [Vesper](VESPER.md) has her own document, and the art tools draw outfits for her as edits of one locked portrait, so
   her face stays the same.
 - The Hero tab is now Self: looking after yourself is what makes the knight stronger. Its icon is a figure

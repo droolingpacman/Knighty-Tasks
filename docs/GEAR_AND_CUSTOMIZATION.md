@@ -165,12 +165,12 @@ the current sheet can't show yet (see the roadmap).
 | Option | Choices (first pass) |
 |---|---|
 | Armor shown | Match equipped (the default), Own coat, or any armor grade you own. Looks only: the equipped armor still gives the stats |
-| Hair style | Spiky, Swept, Long tied, Hooded |
+| Hair style | Spiky, Swept, Long tied, Hooded (not drawn yet: only Spiky shows) |
 | Hair color | Ink, Ash white, Crimson, Raven blue, Copper, Silver |
 | Skin tone | 5 tones |
 | Eye color | Steel, Amber, Cyan, Crimson, Violet |
 | Coat color | Black, Ash grey, Midnight blue, Blood red, Forest, Bone white (offered while he wears his own coat) |
-| Scarf | Crimson, Ash, Royal blue, Gold, None |
+| Scarf (the cape) | Crimson, Ash, Royal blue, Gold, None (for now None only gives it the coat's color). Moonsteel, Abyssal and Primordial armor keep a cape color of their own |
 | Show shoulder armor | On / Off (on his own coat; its color follows your Armor grade; off, it takes the coat's color) |
 
 **Gear shows on the character:** he holds the equipped weapon, the attack's slash arc takes
