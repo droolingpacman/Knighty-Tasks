@@ -356,7 +356,7 @@ func _sync_chest(e: Dictionary) -> void:
 ## The lid flies open in a burst of light, and coins and an EXP orb fly to the loot tally.
 ## The open chest stays where it is until the fade.
 func _open_chest(e: Dictionary) -> void:
-	Sound.play("chest")
+	Sound.play_battle("chest")
 	var chest: Sprite2D = _enemy_sprites.get(e["enemy"])
 	if chest == null:
 		return
@@ -551,7 +551,7 @@ func _show_skill(id: String, targets: Array[Node2D], named := true) -> void:
 		_hit_stop(look["stop"])
 	# Void Heart, an innate skill, beats over the knight with every cast.
 	if named and Game.state.skills.has("void_heart"):
-		Sound.play("skill_void_heart")
+		Sound.play_battle("skill_void_heart")
 		_play_skill_fx("void_heart", _hero_mid() + Vector2(0, -6 * PIXEL_SCALE))
 
 
@@ -590,6 +590,8 @@ func _add_trauma(amount: float) -> void:
 
 ## Freezes the battle for `seconds` (real time) by slowing the whole game to STOP_SCALE.
 func _hit_stop(seconds: float) -> void:
+	if not is_visible_in_tree():
+		return # nothing to feel, and the pages would stutter
 	_stop_left = maxf(_stop_left, seconds)
 	Engine.time_scale = STOP_SCALE
 
@@ -626,7 +628,7 @@ func _sync_vigil() -> void:
 	var on: bool = c.dead_timer <= 0.0 and c.fade_alpha() <= 0.0 and c.hero_hp < c.stats["hp"] \
 		and c.skills.any(func(sk): return sk["id"] == "vigil") and not c._in_sight().is_empty()
 	if on and not _vigil.visible:
-		Sound.play("skill_vigil")
+		Sound.play_battle("skill_vigil")
 	_vigil.visible = on
 	if on:
 		_vigil.frame = int(_time * 8.0) % _vigil.hframes
@@ -662,7 +664,7 @@ func _on_events(events: Array) -> void:
 					continue
 				if not skill:
 					_cast_id = ""
-					Sound.play("crit" if e["crit"] else "hit")
+					Sound.play_battle("crit" if e["crit"] else "hit")
 				var delay := 0.0
 				var spread := Vector2.ZERO
 				if skill and _cast_id != "":
@@ -680,9 +682,9 @@ func _on_events(events: Array) -> void:
 					_float_text(Stats.short(e["dmg"]) + ("!" if crit else ""), _enemy_head(sprite) + spread,
 						color, 34 if crit else 26, delay)
 			"kill":
-				Sound.play("kill")
+				Sound.play_battle("kill")
 				if e.get("boss", false):
-					Sound.play("coin")
+					Sound.play_battle("coin")
 				var sprite: Node2D = _enemy_sprites.get(e["enemy"])
 				if sprite and _cast_id != "" and (e.get("boss", false) or sprite is HeroSprite):
 					_hit_stop(BOSS_HIT_STOP) # a skill fells a boss or the rival
@@ -701,7 +703,7 @@ func _on_events(events: Array) -> void:
 				elif attacker:
 					_enemy_lunge(attacker)
 				_knock_back_hero()
-				Sound.play("hero_hit")
+				Sound.play_battle("hero_hit")
 				hero.flash(Color("ff3030"), 0.6)
 				create_tween().tween_method(func(v): hero.flash(Color("ff3030"), v), 0.6, 0.0, 0.25)
 				if e["dmg"] > 0.0:
@@ -711,17 +713,17 @@ func _on_events(events: Array) -> void:
 			"chest_opened":
 				_open_chest(e)
 			"hero_died":
-				Sound.play("hero_died")
+				Sound.play_battle("hero_died")
 				_banner("Defeated...", Color("ff6060"))
 			"boss_spawned":
-				Sound.play("boss")
+				Sound.play_battle("boss")
 				_banner("BOSS APPROACHES", Color("ff6060"))
 			"boss_failed":
-				Sound.play("boss_failed")
+				Sound.play_battle("boss_failed")
 				_banner("The boss escaped" if e["reason"] == "time" else "Defeated by the boss", Color("ff8a80"))
 			"skill":
 				var id: String = e["id"]
-				Sound.play("skill_" + id)
+				Sound.play_battle("skill_" + id)
 				_cast_id = id
 				_cast_hit = 0
 				var passive: bool = e.get("passive", false) # rides on a swing or a blow taken
@@ -747,26 +749,26 @@ func _on_events(events: Array) -> void:
 						get_tree().create_timer(HEAL_SUM_WAIT).timeout.connect(_float_heal_sum)
 					_heal_sum += e["amount"]
 				else:
-					Sound.play("heal")
+					Sound.play_battle("heal")
 					_float_text("+" + Stats.short(e["amount"]), Vector2(_hero_x(), _ground_y() - 170), HEAL_COLOR, 28)
 			"hp_cost":
 				_float_text("-" + Stats.short(e["amount"]), Vector2(_hero_x(), _ground_y() - 150), Color("ff6060"), 24)
 			"trial_spawned":
-				Sound.play("trial")
+				Sound.play_battle("trial")
 				_loot.clear() # the trial timer takes its place
 				_banner("TRIAL: duel for %s" % Promotion.name_of(e["rank"]), UITheme.GOLD)
 			"trial_failed":
-				Sound.play("trial_failed")
+				Sound.play_battle("trial_failed")
 				_banner("Trial lost: out of time" if e["reason"] == "time" else "Trial lost", Color("ff8a80"))
 			"promoted":
-				Sound.play("promoted")
+				Sound.play_battle("promoted")
 			"level_up":
 				# A violet glow on the knight; the game shows the "Level N!" banner and plays the sound.
 				create_tween().tween_method(func(v): hero.flash(UITheme.EXP.lightened(0.3), v), 0.9, 0.0, 0.6)
 				_play_fx("burst", Vector2(_hero_x(), _ground_y() - 30 * PIXEL_SCALE),
 					UITheme.EXP.lightened(0.2))
 			"stage_clear":
-				Sound.play("stage_clear")
+				Sound.play_battle("stage_clear")
 				var text := Biomes.place_name(e["stage"])
 				var r: Dictionary = e["reward"]
 				if not r.is_empty():

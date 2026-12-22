@@ -1,0 +1,128 @@
+extends TestCase
+## The camp: its light and seasons (Camp), the page (CampScreen) and the way in and out of the Shop.
+
+const HOME := 5
+const CAMP := 4
+const SHOP := 6
+
+var _game: Node
+var _saved: Array
+var _main: Control
+var _nav: Control
+var _camp: Control
+
+
+func _setup() -> PlayerState:
+	_game = Engine.get_main_loop().root.get_node("Game")
+	_saved = [_game.state, _game.journal]
+	_game.state = PlayerState.new_game()
+	_game.journal = Journal.new()
+	_main = load("res://scenes/main.tscn").instantiate()
+	Engine.get_main_loop().root.add_child(_main)
+	_nav = _main.find_child("Nav", true, false)
+	_camp = _main.find_children("*", "CampScreen", true, false)[0]
+	return _game.state
+
+
+func _teardown() -> void:
+	_nav.open(HOME)
+	_main.free()
+	Vesper.clock = {}
+	_game.state = _saved[0]
+	_game.journal = _saved[1]
+	_game.changed.emit()
+
+
+func test_the_hours() -> void:
+	var at := []
+	for hour in [0, 4, 5, 7, 8, 16, 17, 19, 20, 23]:
+		at.append(Camp.time_of(hour))
+	assert_eq(at, ["night", "night", "dusk", "dusk", "day", "day", "dusk", "dusk", "night", "night"])
+
+
+func test_snow_and_decorations() -> void:
+	assert_true(Camp.snows("2026-12-01", "keep"))
+	assert_true(Camp.snows("2027-02-28", "keep"))
+	assert_false(Camp.snows("2027-03-01", "keep"))
+	assert_true(Camp.snows("2026-07-06", "frostpass"), "always in Frostfang")
+	assert_eq(Camp.decoration("2026-10-31"), "pumpkin")
+	assert_eq(Camp.decoration("2026-11-01"), "")
+	assert_eq(Camp.decoration("2026-12-25"), "fir")
+
+
+func test_every_land_has_a_horizon() -> void:
+	for land in Biomes.LIST:
+		assert_eq(Vector2i(Camp.far_layer(land["id"]).get_size()), Vector2i(320, 137), land["id"])
+		assert_true(Camp.night_sky(land["id"]) != null)
+
+
+func test_he_can_sit_in_everything_he_wears() -> void:
+	var look := HeroLook.default_look()
+	for outfit: String in [""] + Outfits.LIST.map(func(o): return o["id"]):
+		look["outfit"] = outfit
+		for grade in range(-1, 9):
+			var worn := SeatedHero.sheets(look, grade)
+			for layer in worn:
+				if worn[layer] == "":
+					continue
+				assert_true(ResourceLoader.exists(HeroLook.LAYER % worn[layer]), "%s, armor %d: %s" % [outfit, grade, worn[layer]])
+				if layer in SeatedHero.DRAWN:
+					assert_true(worn[layer].begins_with("sit/"))
+
+
+func test_the_camp_takes_the_battles_space() -> void:
+	_setup()
+	var battle: Control = _main.find_children("*", "BattleView", true, false)[0]
+	var sound: Node = Engine.get_main_loop().root.get_node("Sound")
+	_nav.open(CAMP)
+	assert_false(battle.visible)
+	assert_true(sound.at_camp)
+	assert_true(_camp.scene.walking(), "he walks up")
+	_camp.scene.skip()
+	assert_false(_camp.scene.walking())
+	assert_true(_camp.scene.knight.visible)
+	_nav.open(HOME)
+	assert_true(battle.visible)
+	assert_false(sound.at_camp)
+	_teardown()
+
+
+func test_the_shop_is_inside_the_camp() -> void:
+	_setup()
+	assert_eq(_nav.find_child("Shop", true, false), null, "no button of its own")
+	_nav.open(CAMP)
+	_camp.scene.skip()
+	_camp.sign_button.pressed.emit()
+	var tabs: TabContainer = _main.find_child("Tabs", true, false)
+	assert_eq(tabs.current_tab, SHOP)
+	assert_true(_nav.find_child("Camp", true, false).button_pressed, "still at the camp")
+	_main.find_children("*", "ShopPanel", true, false)[0].find_child("Back", true, false).pressed.emit()
+	assert_eq(tabs.current_tab, CAMP)
+	assert_false(_camp.scene.walking(), "he never left the fire")
+	_teardown()
+
+
+func test_a_wider_menu_stays_wide_after_the_camp() -> void:
+	_setup()
+	var battle: Control = _main.find_children("*", "BattleView", true, false)[0]
+	_nav.open(0)
+	_main.toggle_expanded()
+	assert_false(battle.visible)
+	_nav.open(CAMP)
+	_nav.open(0)
+	assert_false(battle.visible)
+	_main.toggle_expanded()
+	assert_true(battle.visible)
+	_teardown()
+
+
+func test_the_scroll_leads_to_last_light() -> void:
+	_setup()
+	Vesper.clock = {"day": DayKey.today(), "hour": 18}
+	_main.find_children("*", "FiresideButton", true, false)[0].asked.emit()
+	assert_eq(_main.find_child("Tabs", true, false).current_tab, CAMP)
+	assert_true(_camp.last_light.visible)
+	assert_eq(_camp.find_children("*", "FiresideDialog", true, false).size(), 0, "he sits down first")
+	_camp.scene.skip()
+	assert_eq(_camp.find_children("*", "FiresideDialog", true, false).size(), 1)
+	_teardown()

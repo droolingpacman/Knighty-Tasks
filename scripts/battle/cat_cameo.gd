@@ -119,7 +119,7 @@ func _groom() -> void:
 		_show("sit_meow")
 		if not has_meta("meowed"):
 			set_meta("meowed", true)
-			Sound.play("meow")
+			Sound.play_battle("meow")
 			_say("mew", UITheme.TEXT, 22)
 		if _t > 0.7:
 			_set_phase("done")
@@ -139,7 +139,7 @@ func _startle(dt: float) -> void:
 			_show("startle")
 			if not has_meta("hissed"):
 				set_meta("hissed", true)
-				Sound.play("mrrp")
+				Sound.play_battle("mrrp")
 				_say("!", UITheme.GOLD, 34)
 			if _t > 0.45:
 				_set_phase("leave")
@@ -173,7 +173,7 @@ func _follow_knight(dt: float, moved: float) -> void:
 		"react":
 			if not has_meta("chirped"):
 				set_meta("chirped", true)
-				Sound.play("meow")
+				Sound.play_battle("meow")
 			flip_h = true
 			# Keeps pace with the knight, creeping slowly ahead.
 			world_x += moved

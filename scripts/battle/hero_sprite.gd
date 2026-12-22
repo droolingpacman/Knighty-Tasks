@@ -120,6 +120,12 @@ func flash(color: Color, amount: float) -> void:
 		sprite.material.set_shader_parameter("flash_color", Color(color, amount))
 
 
+## The color of the light on him (his weapon keeps its own).
+func light(color: Color) -> void:
+	for sprite: Sprite2D in _layers.values():
+		sprite.material.set_shader_parameter("light", color)
+
+
 func _process(delta: float) -> void:
 	var a: Dictionary = ANIMS[anim]
 	_time += delta * a["fps"] * speed_scale

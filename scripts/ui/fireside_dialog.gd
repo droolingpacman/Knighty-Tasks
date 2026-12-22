@@ -27,6 +27,14 @@ static func open(parent: Node, for_day: String) -> FiresideDialog:
 	return d
 
 
+## Tonight's Last Light if it can be done now, else the last one's answers. Null if there are none.
+static func open_latest(parent: Node) -> FiresideDialog:
+	var at := Vesper.now()
+	if Fireside.is_open(Game.journal, at["day"], at["hour"]):
+		return open(parent, at["day"])
+	return open(parent, Game.journal.firesides.keys().max()) if not Game.journal.firesides.is_empty() else null # after midnight, last evening's
+
+
 func _setup() -> void:
 	var done: bool = Game.journal.firesides.has(day)
 	ok_button_text = "Close" if done else "Finish"

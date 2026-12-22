@@ -5,18 +5,23 @@ extends Control
 ## screen; opening a tab slides the menu up a little past half, for the room a page needs. Tapping
 ## the open tab's button again comes back home. The expand button in a page's header hands the whole
 ## battle to the menu; a slim strip then keeps the stage in view, and the same
-## button brings the battle back.
+## button brings the battle back. The camp takes that space too, and the Shop is entered from it.
 
 const BATTLE_HEIGHT := 440.0 ## The least the battle gets.
 const MENU_SHARE := 0.57 ## Of the canvas height: an open menu with the tab bar.
 const HOME_SHARE := 0.38 ## The same for the home pane.
 const SLIDE := 0.16 ## Seconds the menu takes to slide between the two.
-const HOME := 5 ## The home pane's page in Tabs: last, so the tabs keep their numbers.
+const CAMP := 4 ## Pages in Tabs: the last of the tabs...
+const HOME := 5 ## ...the home pane...
+const SHOP := 6 ## ...and the Shop, inside the camp. These two have no button, so the tabs keep their numbers.
 
 var _battle: BattleView
 var _tabs: TabContainer
 var _nav: NavBar
 var _shop: ShopPanel
+var _camp: CampScreen
+var _expanded := false ## The menus have the battle's space.
+var _page := HOME ## The page last on show.
 var _slide: Tween
 var _offline_dialog: AcceptDialog ## The Welcome back screen while it's open.
 var _offline_shown: Array[float] = [0.0, 0.0, 0.0] ## Gold, EXP and seconds it shows.
@@ -66,22 +71,30 @@ func _ready() -> void:
 	skills.add_page("Skills", SkillsPanel.new(), "skills")
 	skills.add_page("Techniques", TechniquesPanel.new(), "techniques")
 	tabs.add_child(_padded("Skills", skills))
-	_shop = ShopPanel.new()
-	tabs.add_child(_padded("Shop", _shop))
+	_camp = CampScreen.new()
+	tabs.add_child(_camp)
 	var home := HomePanel.new()
 	tabs.add_child(_padded("Home", home))
+	_shop = ShopPanel.new()
+	tabs.add_child(_padded("Shop", _shop))
 	tabs.current_tab = HOME
 
 	var nav := NavBar.new()
 	_nav = nav
 	nav.name = "Nav"
 	layout.add_child(nav)
-	nav.setup(tabs, ["ledger", "self", "gear", "skills", "shop"], ["ledger", "self", "gear", "skills_tab", "shop"], HOME)
+	nav.setup(tabs, ["ledger", "self", "gear", "skills", "camp"], ["ledger", "self", "gear", "skills_tab", "shop"], HOME, {SHOP: CAMP})
 	tabs.tab_changed.connect(func(_i): _on_page())
 	_on_page()
 	home.open_skills.connect(func():
 		nav.open(3)
 		skills.show_page(0))
+
+	_camp.shop_entered.connect(nav.open.bind(SHOP))
+	_shop.left.connect(nav.open.bind(CAMP))
+	_battle.fireside_button.asked.connect(func():
+		nav.open(CAMP)
+		_camp.arrive(true))
 
 	add_child(Guide.new(self, _battle, top, nav)) # over everything else
 
@@ -98,12 +111,15 @@ func _ready() -> void:
 	Boot.healthy = Game.state != null and Game.journal != null and Game.combat != null # last: everything above worked
 
 
-## The next thing to tap on a way (VesperFavors.way): the tab, then its sub-page, then the thing itself.
+## The next thing to tap on a way (VesperFavors.way): the tab (for the Shop, then its sign in the
+## camp), then its sub-page, then the thing itself.
 ## null while it can't be seen.
 func guide_step(way: Dictionary) -> Control:
 	if way["page"] == "Battle":
 		return _battle.challenge_button() if _battle.visible else null
 	var page: Node = _tabs.get_node(way["page"])
+	if way["page"] == "Shop" and _tabs.current_tab != SHOP:
+		return _camp.sign_button if _tabs.current_tab == CAMP else _nav.find_child("Camp", true, false)
 	if _tabs.get_current_tab_control() != page:
 		return _nav.find_child(way["page"], true, false)
 	var content: Control = page.get_child(0).get_child(0) # inside _padded's scroll and margin
@@ -128,10 +144,19 @@ func _fit_menus() -> void:
 ## A tab opened or closed: the menu slides to its height, and AUTO shows with the home pane's skill slots.
 func _on_page() -> void:
 	_battle.show_auto(_nav.at_home())
-	if _nav.at_home() and _strip.visible:
-		set_expanded(false)
+	var from := _page
+	_page = _tabs.current_tab
+	if _nav.at_home():
+		_expanded = false
+	_share_space()
+	Sound.at_camp = _page == CAMP
+	if _page == CAMP and from != SHOP and from != CAMP: # from the shop he's still by the fire
+		_camp.arrive()
 	if _slide:
 		_slide.kill()
+	if from == CAMP or _page == CAMP: # the camp comes and goes at once, behind its fade
+		_fit_menus()
+		return
 	_slide = create_tween()
 	_slide.tween_property(_tabs, "custom_minimum_size:y", menu_height(get_viewport_rect().size.y, _nav.at_home()),
 		SLIDE).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
@@ -156,15 +181,22 @@ func _build_strip() -> Control:
 
 ## true: the menus take the battle's space (the fight carries on unseen).
 func set_expanded(on: bool) -> void:
-	_battle.visible = not on
-	_strip.visible = on
-	_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL if on else Control.SIZE_FILL
-	get_tree().call_group("page_headers", "show_expanded", on)
-	_refresh_strip()
+	_expanded = on
+	_share_space()
 
 
 func toggle_expanded() -> void:
-	set_expanded(_battle.visible)
+	set_expanded(not _expanded)
+
+
+## Gives the battle's space to the menu or the camp, or back. The camp needs no strip to tell of the fight.
+func _share_space() -> void:
+	var camp := _tabs.current_tab == CAMP
+	_battle.visible = not _expanded and not camp
+	_strip.visible = _expanded and not camp
+	_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL if _expanded or camp else Control.SIZE_FILL
+	get_tree().call_group("page_headers", "show_expanded", _expanded)
+	_refresh_strip()
 
 
 func _refresh_strip() -> void:

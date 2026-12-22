@@ -4,7 +4,7 @@ extends SceneTree
 ##
 ## godot --path . --resolution 720x1280 --script res://tools/dev/screenshot.gd -- <out.png> <frames> <tab> [options]
 ##
-## tab: 0 Ledger, 1 Self, 2 Gear, 3 Skills, 4 Shop, 5 Home (the pane with no tab open; the game starts there).
+## tab: 0 Ledger, 1 Self, 2 Gear, 3 Skills, 4 Camp, 5 Home (the pane with no tab open; the game starts there), 6 Shop.
 ## Options (set up the game before the shot):
 ##   rich          currencies, gear summons and enhancements
 ##   wealthy       every top-bar counter in the tens of thousands
@@ -33,6 +33,7 @@ extends SceneTree
 ##   fireside      open the Fireside (with clock=, in the evening); fireside_filled: answered, with a note;
 ##                 fireside_done: finished, so the button shows the rest left; fireside_past: read it in Past pages
 ##   keyboard=N    with fireside: as if the on-screen keyboard took N canvas pixels
+##   campcat=SCENE with tab 4: the cat by the fire (sit, sleep, groom, or none)
 ##   menu          open the top bar's menu
 ##   nav=NAME@N    tap the bottom button NAME (Ledger, Self, ...) at frame N: a menu sliding open or closed
 ##   expanded      the menu takes the battle's space
@@ -265,6 +266,8 @@ func _process(_d) -> bool:
 		if frames == 3 and a.begins_with("worn="):
 			root.get_node("Game").state.appearance["worn"] = a.substr(5)
 			root.get_node("Game").look_changed.emit()
+		if frames == 5 and a.begins_with("campcat="):
+			root.find_children("*", "CampScene", true, false)[0].set_cat(a.substr(8).replace("none", ""))
 		if frames == 5 and a.begins_with("cat="):
 			var bits: PackedStringArray = a.substr(4).split(":")
 			var bv = root.find_children("*", "BattleView", true, false)[0]

@@ -33,11 +33,11 @@ func test_every_favor_has_a_target_all_the_way() -> void:
 		nav.open(5) # home
 		var way := VesperFavors.way(VesperFavors.STEPS[i], s, _game.journal, DayKey.today())
 		var hops := 0
-		while hops < 4: # follow her light: tab, sub-page, thing
+		while hops < 4: # follow her light: tab, sub-page or the shop's sign, thing
 			var target: Control = _main.guide_step(way)
 			assert_true(target != null and target.is_visible_in_tree(), "favor %d, hop %d: %s" % [i, hops, way])
 			hops += 1
-			if way["page"] == "Battle" or (target.get_parent() != nav and target.theme_type_variation != "PageTab"):
+			if way["page"] == "Battle" or (target.get_parent() != nav and target.name != "ShopSign" and target.theme_type_variation != "PageTab"):
 				break
 			(target as Button).pressed.emit()
 		assert_true(hops < 4, "favor %d never gets there" % i)
@@ -130,7 +130,7 @@ func test_her_last_words_come_with_the_last_claim() -> void:
 
 func test_in_the_shop_she_speaks_from_her_counter() -> void:
 	_setup()
-	_main.find_child("Nav", true, false).open(4)
+	_main.find_child("Nav", true, false).open(6)
 	_guide._follow(5.0)
 	assert_eq(_main.shopkeeper().speech.text, VesperFavors.STEPS[0][5])
 	assert_false(_guide.says.speaking(), "not in two places at once")

@@ -3,7 +3,8 @@ extends Node
 ##
 ##   Sound.play("hit")      plays an effect from assets/audio/sfx/
 ##   Music follows the battle on its own: "boss" during bosses and Trials,
-##   "march" otherwise, with a short crossfade.
+##   "march" otherwise, with a short crossfade. At the camp (at_camp) it's "camp",
+##   with the fire crackling under it.
 ##
 ## Volumes come from Settings (0..100) and live on the "Music" and "SFX" buses.
 
@@ -33,9 +34,12 @@ const SFX := {
 	"chest": [-5.0, 1, 0.5, 0.0], "summon": [-9.0, 1, 0.1, 0.0], "summon_rare": [-6.0, 1, 0.3, 0.0],
 	"upgrade": [-11.0, 3, 0.04, 0.06], "merge": [-8.0, 2, 0.1, 0.03], "awaken": [-6.0, 1, 0.3, 0.0],
 	"equip": [-10.0, 2, 0.05, 0.04], "unlock": [-5.0, 1, 0.5, 0.0], "deny": [-12.0, 1, 0.15, 0.0],
+	"campfire": [-9.0, 1, 0.0, 0.0], # loops while at the camp
 	"meow": [-10.0, 1, 0.5, 0.08], "mrrp": [-9.0, 1, 0.5, 0.06],
 }
 
+var at_camp := false: set = _set_at_camp ## The camp is on screen: its music and fire, and none of the battle's.
+var _campfire := AudioStreamPlayer.new()
 var _players: Array[AudioStreamPlayer] = []
 var _streams := {}
 var _last := {} ## name -> time of last start
@@ -56,6 +60,8 @@ func _ready() -> void:
 		p.bus = "SFX"
 		add_child(p)
 		_players.append(p)
+	_campfire.bus = "SFX"
+	add_child(_campfire)
 	for i in 2:
 		var m := AudioStreamPlayer.new()
 		m.bus = "Music"
@@ -68,7 +74,33 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	var c = Game.combat if Game.combat else null
 	if c != null:
-		set_music("boss" if c.boss_active or c.trial_active else "march")
+		set_music("camp" if at_camp else "boss" if c.boss_active or c.trial_active else "march")
+
+
+func _set_at_camp(on: bool) -> void:
+	if on == at_camp:
+		return
+	at_camp = on
+	if on and _campfire.stream == null:
+		var stream: AudioStreamWAV = _stream(SFX_DIR % "campfire")
+		stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		stream.loop_end = int(stream.get_length() * stream.mix_rate)
+		_campfire.stream = stream
+	if on:
+		_campfire.volume_db = -40.0
+		_campfire.play()
+	var t := create_tween()
+	t.tween_property(_campfire, "volume_db", SFX["campfire"][0] if on else -40.0, FADE)
+	if not on:
+		t.tween_callback(func():
+			if not at_camp:
+				_campfire.stop())
+
+
+## An effect of the battle's: unheard from the camp.
+func play_battle(sfx_name: String) -> void:
+	if not at_camp:
+		play(sfx_name)
 
 
 ## Plays an effect. Silently skips unknown names and sounds over their limits.

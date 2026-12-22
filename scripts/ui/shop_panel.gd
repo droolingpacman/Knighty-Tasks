@@ -1,9 +1,11 @@
 class_name ShopPanel
 extends VBoxContainer
-## The "Shop" tab: Vesper at the top (Shopkeeper), her wares below, all four sections at once:
+## The Shop, entered from the camp (CampScreen): Vesper at the top (Shopkeeper), her wares below, all four sections at once:
 ## three gear banners (Weapons, Armor, Accessories) paid with Stars and a Skills banner paid with
 ## Scrolls. Pulling raises a banner's summon level, which improves the odds. A pull's results take
 ## the wares' place until they're put away. A phone lists the banners in rows, a wide screen in cards.
+
+signal left ## Back to the camp.
 
 const RARE_GRADE := Vesper.RARE_GRADE ## Ashen: pulls this good or better ring a bell, glow, and make Vesper smile.
 const AMOUNTS := [1, 10, 30]
@@ -30,7 +32,9 @@ func _ready() -> void:
 	name = "Shop"
 	_rng.randomize()
 	add_theme_constant_override("separation", 14)
-	add_child(PageHeader.new("Shop"))
+	var header := PageHeader.new("Shop")
+	header.add_back("< Camp", left.emit)
+	add_child(header)
 	keeper = Shopkeeper.new()
 	keeper.gui_input.connect(func(e: InputEvent):
 		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:

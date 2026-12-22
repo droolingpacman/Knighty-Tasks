@@ -1,0 +1,297 @@
+class_name CampScene
+extends Control
+## The picture of the camp: the clearing by Vesper's shop, with the fire going, the knight beside it and the land he's
+## crossing on the horizon, in the light of the hour (Camp). The layers and where they go are tools/art/camp.py's; each
+## wears the camp_light shader, so the fire lights them all alike.
+##
+## arrive() walks the knight up to the fire; he then sits until the next arrival.
+
+signal seated ## The knight has sat down.
+
+const PX := 3.0 ## Canvas pixels per art pixel, as everywhere.
+const WIDTH := 240 ## The camp's own width in art pixels, a phone's; wider screens see more wood at the sides.
+const HEIGHT := 363 ## Rows a phone shows, from row 0.
+const SIDE := 160 ## How far the wide layers go past it at each side...
+const BELOW := 77 ## ...and below; the rest of a taller screen's rows show more treetops.
+const HORIZON := 205
+const FAR := Vector2i(320, 137) ## A land's far layer.
+const MOON := 38 ## The column of a land's sky at the camp's left edge, so that the moon is between the trees...
+const LAND := 15 ## ...and of its far layer.
+const SHOP := Rect2(14, 106, 113, 120)
+const FIRE := Vector2(158, 248) ## The flames' middle.
+const SEAT := Vector2(74, 202) ## The knight's 64x64 frame as he sits.
+const STAND_ROW := 199.0 ## The same frame's row as he walks up...
+const WALK := 46.0 ## ...from this far to the left...
+const WALK_SECONDS := 1.5 ## ...in this time.
+const CAT := Vector2(180, 236)
+const CAT_CHANCE := 0.4
+const DECOR := {"pumpkin": Vector2(63, 231), "fir": Vector2(124, 236)} ## The feet of a holiday's piece, at its left.
+const FIRE_FPS := 9.0
+const SPARKS := 9
+const FLAKES := 90
+
+const SHADER := preload("res://scripts/ui/camp_light.gdshader")
+const ART := "res://assets/sprites/camp/%s.png"
+## The light of each hour: on the camp, on the wood behind (far to near), how strong the fire's is, and the haze over the
+## land on the horizon with how thick it is.
+const LIGHT := {
+	"day": {"tint": Color(0.92, 0.96, 0.94), "woods": ["8b9896", "66746d", "46534a"], "glow": 0.08, "haze": "98a1a6", "thick": 0.62},
+	"dusk": {"tint": Color(0.80, 0.66, 0.64), "woods": ["7a4a46", "4f3338", "30232a"], "glow": 0.55, "haze": "8a5450", "thick": 0.45},
+	"night": {"tint": Color(0.46, 0.50, 0.66), "woods": ["2b2a3c", "1d1f2b", "14161c"], "glow": 1.0, "haze": "000000", "thick": 0.0},
+}
+const SNOW_NIGHT := {"tint": Color(0.60, 0.65, 0.80), "woods": ["3f5472", "2b3c56", "1c283b"]} ## Snow lights up the night.
+const WOODS_GREY := 200.0 / 255.0 ## What the woods' flat color is in their files.
+const ON_KNIGHT := {"day": Color(0.97, 0.98, 0.97), "dusk": Color(1.0, 0.86, 0.78), "night": Color(0.98, 0.82, 0.74)}
+
+var knight := SeatedHero.new()
+var _world := Node2D.new()
+var _dark := ColorRect.new() ## The night above the land's own sky.
+var _walker := HeroSprite.new()
+var _fire: Sprite2D
+var _cat: Sprite2D
+var _cat_scene := ""
+var _air := Node2D.new() ## Sparks and snow.
+var _mists: Array[Sprite2D] = []
+var _lit := {} ## Name -> the piece's Sprite2D.
+var _time := 0.0
+var _walk := -1.0 ## Seconds into the walk up, or -1.
+var _shown := [] ## What the picture was last built for.
+var _snowing := false
+var _at := "day"
+var _glow := 1.0
+var _rng := RandomNumberGenerator.new()
+
+
+func _init() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	clip_contents = true
+	_rng.randomize()
+	_world.scale = Vector2(PX, PX)
+	_dark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_dark.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_dark)
+	add_child(_world)
+	_piece("sky", Vector2(-SIDE, -100))
+	_piece("stars", Vector2(-SIDE, -100))
+	_piece("night", Vector2(-FAR.x, HORIZON - FAR.y))
+	_piece("far", Vector2(-FAR.x, HORIZON - FAR.y))
+	for i in 3:
+		_piece("woods_%d" % i, Vector2(-SIDE, -60))
+		var mist := _piece("mist_%d" % i, Vector2(-SIDE, HORIZON - 46))
+		mist.region_enabled = true
+		mist.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+		_mists.append(mist)
+	_piece("ground", Vector2(-SIDE, 180))
+	_piece("shop", SHOP.position)
+	_piece("shop_lit", SHOP.position)
+	_piece("tree", Vector2(166, 236 - 243))
+	_piece("tent", Vector2(158, 231 - 61))
+	_piece("decor", Vector2.ZERO)
+	_fire = _piece("fire", FIRE - Vector2(24, 34))
+	_fire.hframes = 8
+	_walker.hide_weapon() # put away for the evening
+	_world.add_child(_walker)
+	_world.add_child(knight)
+	_cat = _piece("cat", CAT)
+	_piece("front", Vector2(-SIDE, -100))
+	_piece("canopy", Vector2.ZERO)
+	_air.draw.connect(_draw_air)
+	_world.add_child(_air)
+	resized.connect(_place)
+
+
+func _ready() -> void:
+	Game.look_changed.connect(dress)
+	dress()
+	refresh()
+	_sit()
+
+
+func _piece(piece: String, at: Vector2) -> Sprite2D:
+	var s := Sprite2D.new()
+	s.centered = false
+	s.position = at
+	s.material = ShaderMaterial.new()
+	s.material.shader = SHADER
+	_world.add_child(s)
+	_lit[piece] = s
+	return s
+
+
+## The knight in what he wears now.
+func dress() -> void:
+	var s := Game.state
+	var armor: int = s.equipped["armor"]
+	var grade := -1 if armor < 0 else Balance.grade_of(armor)
+	for hero in [knight, _walker]:
+		hero.apply_look(s.appearance, s.equipped["weapon"], grade)
+
+
+## Sets the picture for the day, the hour and the land, if any of them changed.
+func refresh() -> void:
+	var now := Vesper.now()
+	var land: String = Biomes.for_stage(Game.state.stage)["id"]
+	_at = Camp.time_of(now["hour"])
+	_snowing = Camp.snows(now["day"], land)
+	var decor := Camp.decoration(now["day"])
+	var want := [land, _at, _snowing, decor]
+	if want == _shown:
+		return
+	_shown = want
+	var light: Dictionary = LIGHT[_at].duplicate()
+	if _snowing and _at == "night":
+		light.merge(SNOW_NIGHT, true)
+	_glow = light["glow"]
+	var night := _at == "night"
+	var snow := "_snow" if _snowing else ""
+	_lit["sky"].visible = not night
+	_lit["sky"].texture = load(ART % ("sky_dusk" if _at == "dusk" else "sky_day"))
+	_lit["stars"].visible = night
+	_lit["stars"].texture = load(ART % "stars")
+	_lit["night"].visible = night
+	_tile(_lit["night"], Camp.night_sky(land), MOON)
+	_dark.color = Camp.night_sky(land).get_image().get_pixel(0, 0)
+	_tile(_lit["far"], Camp.far_layer(land), LAND)
+	_lit["far"].material.set_shader_parameter("haze", Color(Color(light["haze"]), light["thick"]))
+	for i in 3:
+		_lit["woods_%d" % i].texture = load(ART % ("woods_%d" % i))
+		_tint("woods_%d" % i, Color(light["woods"][i]) / WOODS_GREY)
+		_mists[i].texture = load(ART % "mist")
+		_mists[i].modulate.a = 0.5
+		_tint("mist_%d" % i, Color(light["woods"][0]))
+	for piece in ["ground", "shop", "tree", "tent", "front"]:
+		_lit[piece].texture = load(ART % (piece + snow))
+	for piece in ["shop_lit", "fire", "canopy"]:
+		_lit[piece].texture = load(ART % piece)
+	_lit["shop_lit"].visible = _at != "day"
+	_lit["decor"].visible = decor != ""
+	if decor != "":
+		_lit["decor"].texture = load(ART % decor)
+		_lit["decor"].position = DECOR[decor] - Vector2(0, _lit["decor"].texture.get_height())
+	for piece in ["ground", "shop", "tree", "tent", "front", "canopy", "cat"]:
+		_tint(piece, light["tint"], _glow)
+	_tint("decor", light["tint"].lerp(Color.WHITE, 0.5), _glow) # they carry lights of their own
+	for hero in [knight, _walker]:
+		hero.light(ON_KNIGHT[_at])
+
+
+func _tint(piece: String, color: Color, glow := 0.0) -> void:
+	_lit[piece].material.set_shader_parameter("tint", Vector3(color.r, color.g, color.b))
+	_lit[piece].material.set_shader_parameter("glow", glow)
+
+
+## A land's layer, repeated across the widest screen.
+static func _tile(sprite: Sprite2D, texture: Texture2D, from: int) -> void:
+	sprite.texture = texture
+	sprite.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	sprite.region_enabled = true
+	sprite.region_rect = Rect2(from, 0, FAR.x * 3, FAR.y)
+
+
+## Fits the camp to the screen: the phone's part in the middle, and a taller screen's extra rows both below and above.
+func _place() -> void:
+	var rows := size.y / PX
+	var top := minf(rows - HEIGHT, 0.0) + maxf(rows - HEIGHT, 0.0) - minf(maxf(rows - HEIGHT, 0.0) * 0.55, BELOW)
+	_world.position = Vector2(roundf((size.x / PX - WIDTH) / 2.0), roundf(top)) * PX
+	_lit["canopy"].position = Vector2(-SIDE, -_world.position.y / PX)
+
+
+## A place in the camp, in this control's pixels.
+func at(spot: Vector2) -> Vector2:
+	return _world.position + spot * PX
+
+
+## The knight walks the last steps to the fire, and a cat may have found it first.
+func arrive() -> void:
+	refresh()
+	_walk = 0.0
+	_walker.visible = true
+	_walker.speed_scale = 0.65
+	_walker.play("run", true)
+	knight.visible = false
+	set_cat(["sit", "sleep", "groom"][_rng.randi() % 3] if _rng.randf() < CAT_CHANCE else "")
+	_step_knight(0.0)
+
+
+func walking() -> bool:
+	return _walk >= 0.0
+
+
+## Ends the walk at once.
+func skip() -> void:
+	if walking():
+		_sit()
+
+
+func _sit() -> void:
+	_walk = -1.0
+	_walker.visible = false
+	knight.visible = true
+	knight.position = SEAT
+	seated.emit()
+
+
+## The cat by the fire: "sit", "sleep", "groom", or "" for none.
+func set_cat(scene: String) -> void:
+	_cat_scene = scene
+	_cat.visible = scene != ""
+	if _cat.visible:
+		_cat.texture = CatCameo.TEX[CatCameo.CATS[_rng.randi() % CatCameo.CATS.size()]]
+		_cat.hframes = _cat.texture.get_width() / CatCameo.FRAME_W
+
+
+func _process(delta: float) -> void:
+	if not is_visible_in_tree():
+		return
+	_time += delta
+	_fire.frame = int(_time * FIRE_FPS) % 8
+	_step_knight(delta)
+	_step_cat()
+	for i in 3:
+		_mists[i].region_rect = Rect2(floorf(_time * (1.5 + i)) + i * 70, 0, 560, 52)
+	var flicker := _glow * (1.0 + 0.05 * sin(_time * 7.3) * sin(_time * 3.1) + 0.03 * sin(_time * 17.0))
+	var origin := get_global_transform_with_canvas() * _world.position
+	for piece: String in _lit:
+		var m: ShaderMaterial = _lit[piece].material
+		m.set_shader_parameter("origin", origin)
+		m.set_shader_parameter("pixel", PX)
+		if m.get_shader_parameter("glow"):
+			m.set_shader_parameter("glow", flicker)
+	_air.queue_redraw()
+
+
+func _step_knight(delta: float) -> void:
+	if not walking():
+		return
+	_walk += delta
+	var left := maxf(1.0 - _walk / WALK_SECONDS, 0.0)
+	_walker.position = Vector2(roundf(SEAT.x - WALK * left), STAND_ROW)
+	if left <= 0.0:
+		_sit()
+
+
+func _step_cat() -> void:
+	match _cat_scene:
+		"sit":
+			_cat.frame = CatCameo.F["sit_blink" if fmod(_time, 3.4) > 3.15 else "sit"]
+		"sleep":
+			_cat.frame = CatCameo.F["sleep1" if fmod(_time, 1.8) < 0.9 else "sleep2"]
+		"groom":
+			var cycle := fmod(_time, 6.0)
+			_cat.frame = CatCameo.F["sit" if cycle > 2.5 else ("groom1" if fmod(cycle, 0.5) < 0.25 else "groom2")]
+
+
+## Sparks over the fire, and falling snow. Each particle's path comes from its number and the time.
+func _draw_air() -> void:
+	for i in SPARKS:
+		var life := fposmod(_time * (0.28 + 0.03 * (i % 4)) + i * 0.37, 1.0)
+		var p := FIRE + Vector2((i * 13) % 26 - 13 + sin(_time * 2.0 + i) * 4.0 * life, -14.0 - life * 78.0)
+		_air.draw_rect(Rect2(p.round(), Vector2.ONE), Color(0.94, 0.63, 0.27, (1.0 - life) * (0.35 if _at == "day" else 1.0)))
+	if _snowing:
+		var rows := size.y / PX
+		var top := -_world.position.y / PX
+		for i in FLAKES:
+			var speed := 14.0 + (i % 5) * 4.0
+			var y := top + fposmod(i * 47.0 + _time * speed, rows)
+			var x := fposmod(i * 83.0 - _time * 5.0 + sin(_time + i) * 4.0, 560.0) - SIDE
+			_air.draw_rect(Rect2(Vector2(x, y).round(), Vector2.ONE), Color(0.9, 0.94, 1.0, 0.85 if i % 3 else 0.5))

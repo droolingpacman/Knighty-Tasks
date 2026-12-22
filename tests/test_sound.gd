@@ -27,7 +27,7 @@ func test_every_skill_effect_has_a_sound() -> void:
 
 
 func test_music_tracks_load() -> void:
-	for track in ["march", "boss"]:
+	for track in ["march", "boss", "camp"]:
 		var stream = load("res://assets/audio/music/%s.ogg" % track)
 		assert_true(stream is AudioStreamOggVorbis, track)
 		assert_true(stream.get_length() > 20.0, track)

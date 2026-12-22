@@ -17,7 +17,7 @@ static func all(state: PlayerState, journal: Journal, today: String) -> Dictiona
 		"gear": gear_ready(state),
 		"skills": skills_ready(state),
 		"techniques": techniques_ready(state),
-		"shop": summon_ready(state) or Shop.free_ready(state, today),
+		"shop": shop_ready(state, today),
 	}
 	a["ledger"] = a["chest"]
 	a["self"] = a["growth"] or a["level"] or a["promotion"]
@@ -61,6 +61,11 @@ static func techniques_ready(state: PlayerState) -> bool:
 		if Techniques.can_buy(state, id):
 			return true
 	return false
+
+
+## Something to pull in the Shop: today's free one, or enough for the big one.
+static func shop_ready(state: PlayerState, today: String) -> bool:
+	return summon_ready(state) or Shop.free_ready(state, today)
 
 
 ## Enough for the big pull on a banner.

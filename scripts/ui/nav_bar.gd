@@ -12,6 +12,7 @@ const RISE := 11 ## How far a full-height icon reaches over the bar's top edge.
 
 var _tabs: TabContainer
 var _home := -1 ## The page shown when no tab is open, or -1 for none.
+var _inside := {} ## A page with no button of its own -> the page whose button stays lit for it.
 var _pages: Array[int] = [] ## The page each button opens.
 var _buttons: Array[Button] = []
 var _icons: Array[TextureRect] = []
@@ -21,16 +22,18 @@ var _alert_keys: Array = []
 
 ## tabs: the pages to switch. icons: one nav icon name per button (assets/sprites/icons/nav).
 ## alert_keys: the Alerts.all() key that lights each button's dot ("" for none).
+## inside: pages reached from another one, which have no button: {page: the page it is in}.
 ## home: the index of the page with no button, shown when no tab is open (-1: none).
-func setup(tabs: TabContainer, icons: Array, alert_keys: Array = [], home := -1) -> void:
+func setup(tabs: TabContainer, icons: Array, alert_keys: Array = [], home := -1, inside := {}) -> void:
 	_alert_keys = alert_keys
 	_tabs = tabs
 	_home = home
+	_inside = inside
 	_tabs.tabs_visible = false
 	add_theme_constant_override("separation", 3)
 	custom_minimum_size = Vector2(0, HEIGHT)
 	for i in _tabs.get_tab_count():
-		if i == _home:
+		if i == _home or _inside.has(i):
 			continue
 		var n := _pages.size()
 		_pages.append(i)
@@ -109,6 +112,7 @@ func at_home() -> bool:
 
 
 func _show(index: int) -> void:
+	index = _inside.get(index, index)
 	for i in _buttons.size():
 		_buttons[i].set_pressed_no_signal(_pages[i] == index)
 		_icons[i].modulate = Color.WHITE if _pages[i] == index else Color(0.72, 0.72, 0.72)

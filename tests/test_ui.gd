@@ -544,8 +544,11 @@ func test_fireside_is_answered_once_and_read_later() -> void:
 	Vesper.clock["hour"] = 18
 	button.refresh()
 	assert_true(button.visible)
+	var asked := [0]
+	button.asked.connect(func(): asked[0] += 1)
 	button.pressed.emit()
-	var d: ConfirmationDialog = button.find_children("*", "FiresideDialog", true, false)[0]
+	assert_eq(asked[0], 1, "off to the camp for it")
+	var d: ConfirmationDialog = load("res://scripts/ui/fireside_dialog.gd").open_latest(button)
 	assert_true(d.get_ok_button().disabled, "nothing answered yet")
 	for q in Fireside.QUESTIONS:
 		var good: Button = d.find_child(q[0], true, false).get_child(3)

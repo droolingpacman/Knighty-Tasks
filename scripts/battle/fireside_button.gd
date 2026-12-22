@@ -1,8 +1,10 @@
 class_name FiresideButton
 extends Button
-## The scroll at the right of the battle, above Vesper's lantern: opens the evening's Last Light while it can be done
-## (Fireside.is_open). Once it's done it stays, with the time the knight's rest still has to run, and opens
+## The scroll at the right of the battle, above Vesper's lantern: the short way to the camp for the evening's Last Light
+## (`asked`; main.gd) while it can be done (Fireside.is_open). Once it's done it stays, with the time the knight's rest still has to run, and opens
 ## the answers; then it goes until the next evening.
+
+signal asked ## To the camp, for Last Light.
 
 const SIDE := 72.0
 const TIMED := Vector2(92, 100) ## With the time under the scroll.
@@ -56,9 +58,9 @@ func _on_pressed() -> void:
 	Sound.play("click")
 	var at := Vesper.now()
 	if Fireside.is_open(Game.journal, at["day"], at["hour"]):
-		FiresideDialog.open(self, at["day"])
-	elif not Game.journal.firesides.is_empty():
-		FiresideDialog.open(self, Game.journal.firesides.keys().max()) # after midnight, last evening's
+		asked.emit()
+	else:
+		FiresideDialog.open_latest(self)
 
 
 func _has_point(point: Vector2) -> bool:

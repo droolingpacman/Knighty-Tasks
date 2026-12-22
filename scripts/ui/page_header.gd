@@ -53,6 +53,18 @@ func add_title(text: String) -> Label:
 	return l
 
 
+## A button at the left end that leaves the page for the one it was opened from.
+func add_back(text: String, action: Callable) -> Button:
+	var b := add_tab(text)
+	b.toggle_mode = false
+	b.name = "Back"
+	b.pressed.connect(func():
+		Sound.play("click")
+		action.call())
+	_row.move_child(b, 0)
+	return b
+
+
 ## A page tab. The caller sets which one is pressed.
 func add_tab(text: String) -> Button:
 	var b := Button.new()
