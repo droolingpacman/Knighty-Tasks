@@ -180,7 +180,9 @@ func test_promotion_panel_requests_trial() -> void:
 
 
 func _shop() -> ShopPanel:
-	return _panel("res://scripts/ui/shop_panel.gd")
+	var p: ShopPanel = _panel("res://scripts/ui/shop_panel.gd")
+	p._greet() # deferred to the next frame in the game
+	return p
 
 
 func test_shop_sells_skill_pulls() -> void:
@@ -210,7 +212,7 @@ func test_shop_free_pull_then_vesper_says_what_is_missing() -> void:
 	var p := _shop()
 	var x1: Button = p._cards["weapon"]["buttons"][1]
 	assert_eq(x1.get_child(0).get_node("Count").text, "Free pull")
-	assert_true(p.keeper.speech.text in Shopkeeper.LINES["free"], "she mentions it")
+	assert_true(p.keeper.speech.text in VesperLines.LINES["first_visit"], "a new face hears about it")
 	x1.pressed.emit()
 	assert_eq(s.summons["weapon"]["pulls"], 1)
 	assert_eq(s.currencies["stars"], 0)
@@ -218,7 +220,7 @@ func test_shop_free_pull_then_vesper_says_what_is_missing() -> void:
 	assert_eq(x1.get_child(0).get_node("Price").text, "1", "the next one has a price")
 	x1.pressed.emit()
 	assert_eq(s.summons["weapon"]["pulls"], 1, "no Stars, no pull")
-	assert_true(p.keeper.speech.text.contains("1 "), "she says how many are missing: " + p.keeper.speech.text)
+	assert_true(p.keeper.speech.text.contains("1 Star"), "she says how many are missing: " + p.keeper.speech.text)
 	assert_false(p._results.visible)
 	_teardown()
 
@@ -234,14 +236,41 @@ func test_shop_shows_every_banner_on_a_wide_screen() -> void:
 	_teardown()
 
 
-func test_shopkeeper_animations_and_lines() -> void:
+func test_shopkeeper_animations() -> void:
 	assert_eq(Shopkeeper.frame_at("idle", 0.0), 0)
 	assert_eq(Shopkeeper.frame_at("idle", 16.0 / Shopkeeper.ANIMS["idle"][2]), 0, "idle loops")
 	assert_eq(Shopkeeper.frame_at("happy", 60.0), 7, "the smile holds")
-	for occasion in Shopkeeper.LINES:
-		assert_true(Shopkeeper.LINES[occasion].size() >= 2, "%s: a line never repeats twice running" % occasion)
-		for line in Shopkeeper.LINES[occasion]:
-			assert_eq(line.contains("%d"), occasion.begins_with("no_"), line)
+
+
+func test_tapping_vesper_gets_a_new_line_each_time() -> void:
+	var s := _setup()
+	var p := _shop()
+	var heard := {}
+	for i in 40:
+		var tap := InputEventMouseButton.new()
+		tap.button_index = MOUSE_BUTTON_LEFT
+		tap.pressed = true
+		p.keeper.gui_input.emit(tap)
+		assert_false(heard.has(p.keeper.speech.text), "repeated: " + p.keeper.speech.text)
+		heard[p.keeper.speech.text] = true
+	assert_eq(s.vesper["marks"]["rank"], s.rank, "her news was among them")
+	_teardown()
+
+
+func test_a_hidden_shop_keeps_her_news() -> void:
+	var s := _setup()
+	var holder := Control.new()
+	holder.visible = false
+	Engine.get_main_loop().root.add_child(holder)
+	_nodes.append(holder)
+	var p: ShopPanel = load("res://scripts/ui/shop_panel.gd").new()
+	holder.add_child(p)
+	p._greet()
+	assert_eq(s.vesper["last_visit"], "", "nobody came in yet")
+	holder.visible = true
+	assert_true(p.keeper.speech.text in VesperLines.LINES["first_visit"], p.keeper.speech.text)
+	assert_eq(s.vesper["last_visit"], DayKey.today(), "she greets when the page opens")
+	_teardown()
 
 
 func test_every_rank_has_a_crest() -> void:

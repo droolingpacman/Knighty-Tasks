@@ -22,6 +22,11 @@ extends SceneTree
 ##   pull=N        pull N from that section at frame 10 (1, 10 or 30; pull_rare: the pity grade is due, at summon level 5)
 ##   odds          open that section's odds
 ##   freeused      today's free pull is taken
+##   clock=DAYTHH  the day and hour Vesper believes it is, e.g. 2026-12-25T02 (the save's own dates don't move)
+##   met           she knows the knight's rank, land, gear and streaks already: no big news to tell
+##   talk=N        tap her N times at frame 12 (talk=TOPIC: until a line of that topic comes up)
+##   vesper=TOPIC  she says a line of that topic (VesperLines) that needs no words filled in, at frame 12
+##   stuck=N       the boss of the current stage has won N times
 ##   settings      open the Settings dialog (settings_end: scrolled to the bottom)
 ##   journal       open the Journal dialog
 ##   menu          open the top bar's menu
@@ -192,6 +197,29 @@ func _process(_d) -> bool:
 	if frames == 4 and OS.get_cmdline_user_args().has("settings"):
 		load("res://scripts/ui/settings_dialog.gd").open(root.find_children("*", "TopBar", true, false)[0])
 	for a in OS.get_cmdline_user_args():
+		if frames == 2 and a.begins_with("clock="):
+			Vesper.clock = {"day": a.substr(6, 10), "hour": int(a.substr(17))}
+		if frames == 3 and a.begins_with("stuck="):
+			var st = root.get_node("Game").state
+			st.vesper["boss_stage"] = st.stage
+			st.vesper["boss_losses"] = int(a.substr(6))
+		if frames == 3 and a == "met":
+			var g = root.get_node("Game")
+			for item in Vesper.news(g.state, g.journal, Vesper.now()):
+				if item.has("mark"):
+					g.state.vesper["marks"][item["mark"]] = item["value"]
+			g.state.vesper["last_visit"] = Vesper.now()["day"]
+		if frames == 12 and a.begins_with("talk="):
+			var g = root.get_node("Game")
+			var until := a.substr(5)
+			for i in (int(until) if until.is_valid_int() else 80):
+				var line := Vesper.tap(g.state, g.journal, Vesper.now(), g.rng)
+				root.find_children("*", "Shopkeeper", true, false)[0].speak(line)
+				if line["topic"] == until:
+					break
+		if frames == 12 and a.begins_with("vesper="):
+			root.find_children("*", "Shopkeeper", true, false)[0].speak(
+				Vesper._say(root.get_node("Game").state, [a.substr(7)], {}, root.get_node("Game").rng))
 		if frames == 3 and a.begins_with("outfit="):
 			root.get_node("Game").state.appearance["outfit"] = a.substr(7)
 			root.get_node("Game").look_changed.emit()

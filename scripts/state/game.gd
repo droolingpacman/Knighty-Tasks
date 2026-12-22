@@ -40,6 +40,7 @@ func _process(delta: float) -> void:
 	_catch_up()
 	var events := combat.step(minf(delta, MAX_STEP), state, rng)
 	if not events.is_empty():
+		Vesper.note_battle(state, events)
 		combat_events.emit(events)
 		for e in events:
 			if e["type"] == "promoted":

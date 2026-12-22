@@ -1,7 +1,8 @@
 class_name Shopkeeper
 extends Control
 ## The top of the Shop: Vesper behind her counter, breathing and blinking by lantern light in front of
-## the shelves, with a speech bubble for what she has to say. Art from tools/art/shop.py.
+## the shelves, with a speech bubble. What she says is picked by Vesper (scripts/systems/vesper.gd).
+## Art from tools/art/shop.py.
 
 const SCALE := 3 ## Screen pixels per art pixel, as in the battle.
 const FRAME := 96 ## Side of a frame, in art pixels.
@@ -16,45 +17,35 @@ const HAPPY_SECONDS := 3.5
 const LETTERS := 45.0 ## Characters a second as she speaks.
 const BUBBLE := Color("14161a")
 
-## What she says, by occasion; one is picked at random, never the same twice running.
-const LINES := {
-	"welcome": ["Mind the candles. And the skulls.", "Still alive? Good. That's good for business.",
-		"Quiet night. Take your time.", "Everything here had an owner once."],
-	"free": ["The day's first pull is free. Pick a shelf.", "One for free today. It's an old custom of the house."],
-	"nothing": ["Nothing for you today. Finish a task or two, then come back.",
-		"Your purse is light. The shelves will wait."],
-	"pull": ["It's yours now. No refunds.", "Here. Still a little warm.", "Good steel. Mostly.", "Wrapped, or as it is?"],
-	"big_pull": ["Thirty at once? I'll fetch a bigger sack.", "You've emptied a whole shelf. I like you."],
-	"rare": ["Oh... I was fond of that one.", "That one hums at night. Look after it.", "Now that is a find."],
-	"no_stars": ["You're %d Stars short. Go and do something for yourself.", "%d more Stars, and it's yours."],
-	"no_scrolls": ["You're %d Scrolls short. Back to work, knight.", "%d more Scrolls, and I'll read it to you."],
-}
+const TEXT_SIZE := 24
+const ROWS := 3 ## Rows of text her bubble holds.
+const PADDING := 14 ## Between the bubble's edge and its text.
 
 var speech: Label
 var counter: HBoxContainer ## Room on the counter beside her, under the bubble: section picks or result buttons.
 var _bubble: PanelContainer
 var _anim := "idle"
 var _time := 0.0
-var _last := ""
 var _typing: Tween
 
 
 func _init() -> void:
 	name = "Shopkeeper"
+	Vesper.fits = fits
 	custom_minimum_size = Vector2(0, HEIGHT)
 	clip_contents = true
 	_bubble = PanelContainer.new()
 	_bubble.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_bubble.add_theme_stylebox_override("panel", UITheme.box(BUBBLE, UITheme.GOLD.darkened(0.4), 1, 6, 14))
+	_bubble.add_theme_stylebox_override("panel", UITheme.box(BUBBLE, UITheme.GOLD.darkened(0.4), 1, 6, PADDING))
 	add_child(_bubble)
 	var box := VBoxContainer.new()
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_bubble.add_child(box)
 	var who := UITheme.label("Vesper", 24, UITheme.GOLD)
 	box.add_child(who)
-	speech = UITheme.label("", 24)
+	speech = UITheme.label("", TEXT_SIZE)
 	speech.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	speech.custom_minimum_size = Vector2(0, 96) # three lines, so the bubble keeps its size
+	speech.custom_minimum_size = Vector2(0, ROWS * UITheme.font("body").get_height(TEXT_SIZE) + (ROWS - 1) * 3) # full, so the bubble keeps its size
 	box.add_child(speech)
 	counter = HBoxContainer.new()
 	counter.add_theme_constant_override("separation", 8)
@@ -66,24 +57,31 @@ func _init() -> void:
 func _place() -> void:
 	var left := float(FRAME * SCALE) + 12.0
 	var width := minf(size.x - left - 8.0, 440.0)
-	_bubble.position = Vector2(left, 14)
+	_bubble.position = Vector2(left, 6)
 	_bubble.size = Vector2(width, 0)
 	counter.position = Vector2(left, HEIGHT - COUNTER.get_height() * SCALE - COUNTER_ROOM)
 	counter.size = Vector2(width, COUNTER_ROOM)
 
 
-## Says a line for the occasion (a LINES key); `number` fills its %d. She smiles for a rare pull.
-func say(occasion: String, number := 0) -> void:
-	var lines: Array = LINES[occasion].filter(func(l): return l != _last)
-	_last = lines[randi() % lines.size()]
-	speech.text = _last % number if _last.contains("%d") else _last
-	_play("happy" if occasion == "rare" else "idle")
+## Speaks a line from Vesper ({"text", "happy", ...}), smiling if it's a happy one.
+func speak(line: Dictionary) -> void:
+	speech.text = line["text"]
+	_play("happy" if line["happy"] else "idle")
 	if _typing:
 		_typing.kill()
 	if is_inside_tree():
 		speech.visible_ratio = 0.0
 		_typing = create_tween()
 		_typing.tween_property(speech, "visible_ratio", 1.0, speech.text.length() / LETTERS)
+
+
+## Whether a line fits the bubble at its narrowest, on a phone's 720 px canvas.
+static func fits(text: String) -> bool:
+	var p := TextParagraph.new()
+	p.break_flags = TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE
+	p.width = ScreenFit.BASE.x - 2.0 * UITheme.PAGE_SIDE - FRAME * SCALE - 20.0 - 2.0 * PADDING
+	p.add_string(text, UITheme.font("body"), TEXT_SIZE)
+	return p.get_line_count() <= ROWS
 
 
 func _play(anim: String) -> void:

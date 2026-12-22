@@ -5,7 +5,7 @@ extends VBoxContainer
 ## Scrolls. Pulling raises a banner's summon level, which improves the odds. A pull's results take
 ## the wares' place until they're put away. A wide screen shows all four banners at once.
 
-const RARE_GRADE := 4 ## Ashen: pulls this good or better ring a bell, glow, and make Vesper smile.
+const RARE_GRADE := Vesper.RARE_GRADE ## Ashen: pulls this good or better ring a bell, glow, and make Vesper smile.
 const AMOUNTS := [1, 10, 30]
 const BANNER_ICONS := {"weapon": "gear/weapon_3", "armor": "gear/armor_3", "accessory": "gear/ring_3",
 	"skill": "skills/moon_flurry"}
@@ -25,16 +25,18 @@ var _tiles: GridContainer
 var _again: Button
 var _last_pull := ["weapon", 1] ## [banner, count] of the results shown.
 var _today := ""
+var _rng := RandomNumberGenerator.new() ## Vesper's choice of words, apart from Game.rng's pulls.
 
 
 func _ready() -> void:
 	name = "Shop"
+	_rng.randomize()
 	add_theme_constant_override("separation", 14)
 	add_child(PageHeader.new("Shop"))
 	keeper = Shopkeeper.new()
 	keeper.gui_input.connect(func(e: InputEvent):
 		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
-			keeper.say("welcome"))
+			keeper.speak(Vesper.tap(Game.state, Game.journal, Vesper.now(), _rng)))
 	keeper.mouse_filter = Control.MOUSE_FILTER_PASS
 	add_child(keeper)
 
@@ -76,7 +78,7 @@ func _ready() -> void:
 	add_child(timer)
 	refresh()
 	_show_wares()
-	_greet()
+	_greet.call_deferred() # every page is visible for a moment while the game starts
 
 
 func _counter_row() -> HBoxContainer:
@@ -250,28 +252,25 @@ func _show_wares() -> void:
 		_tabs[banner].set_pressed_no_signal(banner == _banner)
 
 
-## Vesper's words as the player walks in.
+## Vesper's words as the player walks in. Not while the page is hidden, or her news would go unheard.
 func _greet() -> void:
-	var s := Game.state
-	if Shop.free_ready(s, DayKey.today()):
-		keeper.say("free")
-	elif Shop.BANNERS.all(func(b): return Shop.missing(s, b, 1) > 0):
-		keeper.say("nothing")
-	else:
-		keeper.say("welcome")
+	if is_visible_in_tree():
+		keeper.speak(Vesper.greet(Game.state, Game.journal, Vesper.now(), _rng))
 
 
 ## Pulls from a banner: the free one first, while it lasts.
 func _buy(banner: String, count: int) -> void:
 	var today := DayKey.today()
 	var results: Array
-	if count == 1 and Shop.free_ready(Game.state, today):
+	var level := Balance.summon_level(Game.state.summons[banner]["pulls"])
+	var free := count == 1 and Shop.free_ready(Game.state, today)
+	if free:
 		results = Shop.pull_free(Game.state, banner, today, Game.rng)
 		Game.save_game() # so closing the game can't hand it out twice
 	else:
 		var short := Shop.missing(Game.state, banner, count)
 		if short > 0:
-			keeper.say("no_" + Shop.currency(banner), short)
+			keeper.speak(Vesper.missing(Game.state, Shop.currency(banner), short, _rng))
 			return
 		results = Shop.pull(Game.state, banner, count, Game.rng)
 	_last_pull = [banner, count]
@@ -280,6 +279,7 @@ func _buy(banner: String, count: int) -> void:
 	else:
 		Game.gear_changed()
 	_show_results(banner, results)
+	keeper.speak(Vesper.pulled(Game.state, banner, results, free, level, _rng))
 
 
 func _show_results(banner: String, results: Array) -> void:
@@ -316,7 +316,6 @@ func _show_results(banner: String, results: Array) -> void:
 	_price(_again, banner, results.size(), "Again ")
 	_show_wares()
 	Sound.play("summon_rare" if best >= RARE_GRADE else "summon")
-	keeper.say("rare" if best >= RARE_GRADE else ("big_pull" if results.size() >= AMOUNTS[-1] else "pull"))
 
 
 ## Orders results: by gear rank (grade and tier), or by skill grade.

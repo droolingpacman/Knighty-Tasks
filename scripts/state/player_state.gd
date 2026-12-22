@@ -46,6 +46,8 @@ var settings := {"update_channel": "stable", "update_check": true, "auto_equip":
 var last_seen := 0 ## Unix time of the last save.
 var outfits_seen: Array = [] ## Outfit ids already announced as unlocked.
 
+var vesper := Vesper.new_memory() ## What the shopkeeper remembers (Vesper).
+
 ## What the loaded save held that this build doesn't know, in the save's own shape: keys and ids a newer
 ## build wrote before an update rolled back to this one. Kept out of the live state and written back by
 ## to_dict, so the newer build gets them back. Slots holding an unknown skill, or past this build's
@@ -93,6 +95,7 @@ func to_dict() -> Dictionary:
 		"settings": settings,
 		"outfits_seen": outfits_seen,
 		"last_seen": last_seen,
+		"vesper": vesper,
 	}
 	if unknown.is_empty() and over_limit.is_empty():
 		return d
@@ -169,6 +172,7 @@ static func from_dict(d: Dictionary) -> PlayerState:
 	for id in d.get("outfits_seen", []):
 		if not Outfits.find(str(id)).is_empty():
 			s.outfits_seen.append(str(id))
+	s.vesper = Vesper.load_memory(d.get("vesper"))
 	s.save_version = maxi(int(d.get("version", VERSION)), VERSION)
 	if int(d.get("errand", 0)) > SquireErrands.count():
 		s.over_limit["errand"] = int(d["errand"])

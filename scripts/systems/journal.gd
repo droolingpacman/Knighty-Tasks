@@ -175,6 +175,16 @@ func streak(id: String, day: String) -> int:
 	return n
 
 
+## Days in a row with at least one task logged, ending on `day` (or the day before, if nothing is logged yet on `day`).
+func day_streak(day: String) -> int:
+	var d := day if count_on(day) > 0 else DayKey.shift(day, -1)
+	var n := 0
+	while count_on(d) > 0:
+		n += 1
+		d = DayKey.shift(d, -1)
+	return n
+
+
 # --- Lifetime stats (outfits) --------------------------------------------------
 
 ## Longest run of consecutive days with at least one task logged.
