@@ -81,22 +81,15 @@ Item 12 (smart Ledger list) covers sorting and export; this is about the list it
 - Other rough edges in the task list as they come up while reworking it.
 - **Done when** the new edit control is checked in screenshots and DESIGN describes it.
 
-### Tutorial: Squire's Errands becomes a fuller guide
-- **A new name.** Squire's Errands works but isn't loved; pick a new one with the user (it can't be
-  "Orders", which is item 11).
-- **Better looks.** The battle card and the Self › Level card are plain text in a box. Give the tracker a
-  parchment look, a clear "ready" state and a small reward preview, and a claim effect (reward icons flying
-  to the top bar).
-- **A real tutorial.** Steps that point at what they ask for: highlight the button or tab to tap (a pulsing
-  outline or a pointing hand), a line of explanation the first time each system opens, and steps for
-  logging tasks and the journal. A new game's Ledger is empty, so the first ones are adding a task, then checking it off. Later chains for systems opening after Banneret (Orders, Adventure,
-  relics) reuse the same goal kinds.
-- **Vesper guides the player throughout** (settled with the user): her portrait and a short line of hers go with every step,
-  not just the Shop's. Her lines follow [her document](VESPER.md), which also needs to say why she's there beyond her counter.
-- **Maybe:** tapping a goal that isn't done yet opens the page it needs, instead of the "deny" sound.
-- **Done when** the guide has its new name everywhere (keep the `errand` save key or migrate it with a
-  test), highlights work for each step's target, it's checked in screenshots, and DESIGN and
-  SKILLS_AND_PROMOTIONS describe it.
+### Vesper's Favors: check on the phone
+The tutorial is in ([how it works](DESIGN.md#the-tutorial)). Left to judge while playing:
+- Whether Vesper's bubble is up too long, or in the way of the fight with a menu open (it reaches down to the knight's head), and whether 20
+  seconds of outline is right for the later favors.
+- Whether the parchment card suits the battle, and any line that sounds wrong for her.
+- **Maybe:** a favor for visiting Past pages (today she only mentions it), and an outline on Enhance inside the gear pop-up: the outline stops at
+  the item's tile. New favors go at the end of the chain, so these would come late.
+- Later chains for systems opening after Banneret (Orders, Adventure, relics) reuse the same goal kinds.
+- **Done when** the user has played through the first favors on the phone, and fixes are in.
 
 ### 1. Character art: finish the move to PixelLab
 The hero, ghoul and wraith now come from PixelLab ([How the art is made](ART_DIRECTION.md#how-the-art-is-made)).
@@ -298,6 +291,7 @@ None known.
 
 ## Recently done
 In short, newest first. How each works is in the other docs, and the whole story in git.
+- **Vesper's Favors:** the tutorial, once Squire's Errands: Vesper asks for each goal, an outline shows what to tap, rewards fly.
 - **An empty Ledger to start:** a new game has no sample tasks; the page invites the player to add their first. Adding a task no longer checks it off.
 - **The Shop in rows:** all four banners at once on a phone, icons that follow the best gear unlocked, Stars only in the top bar.
 - **Art docs and tools:** the knight, weapons and menus have documents of their own with recipes for adding more; tools to try seeds, see every
@@ -313,7 +307,7 @@ In short, newest first. How each works is in the other docs, and the whole story
 - **Stage runs:** 10 enemies, a treasure chest and a fade; Challenge any time; region map with free travel.
 - **Offline earnings** also after Android froze the game in the background.
 - **Saves survive a rollback:** unknown keys and ids are kept and written back; two failed starts roll a pack back.
-- **Hero level** and Squire's Errands; the portrait and EXP bar in the top bar.
+- **Hero level** and a chain of small goals; the portrait and EXP bar in the top bar.
 - **Battle flow:** packs walk in, weak enemies are cut down on the run, damage lands on the slash frame.
 - **Characters by PixelLab,** chosen over rendering 3D models in Blender after a side-by-side test.
 - **Readability pass,** collection tiles, red dots, hold to repeat, pop-up details, drag to scroll anywhere.

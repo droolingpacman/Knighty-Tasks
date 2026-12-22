@@ -21,6 +21,9 @@ quite say so.
 - Candles and lace are her two extravagances. She takes her tea black.
 - The skulls are company, and she speaks of them as staff. The small one is a cat.
 - She keeps a ledger of everything, which is where the Ledger tab gets its name.
+- She asks the knight small favors and pays for them. On the road her voice comes by the lantern's light, and she doesn't
+  explain how. She gives her name there, the first time she speaks,
+  so in the Shop she never introduces herself.
 - She was going to travel, then sat down. She plays the low half of the harpsichord.
 - Her age is never settled in her lines ("older than I look, or younger"), but she's always drawn as an adult.
 
@@ -43,7 +46,11 @@ Calm, dry, short, a little fond. The joke is in what she leaves out.
 - Give a topic several lines, and read them aloud: if it could be anyone's line, it isn't hers.
 
 ## When she speaks
-She greets the player and answers a tap (`scripts/systems/vesper.gd`):
+Outside the Shop she's the player's guide: she asks for each of her favors and gives a hint when asked ([the
+tutorial](DESIGN.md#the-tutorial)). Those lines are in `scripts/systems/vesper_favors.gd` and follow the rules above, but fit two rows of the wider
+bubble as well as her Shop bubble, and the hints put being clear before being dry.
+
+In the Shop she greets the player and answers a tap (`scripts/systems/vesper.gd`):
 1. **Big news**, each told once: a new rank, land or first of a grade, a boss that fell after 3 or more losses, and
    marks in the day streak, tasks logged and hero level.
 2. **Today's events**, each once a day, some of the taps: time away, holidays, the daily goal, tasks and streaks, a boss

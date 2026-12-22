@@ -20,10 +20,10 @@ so pieces stretch to any size without blurring.
 | `band` | An iron band with gold rivets along its lower edge | The top of every page and of the home pane |
 | `page_tab`, `page_tab_on` | A small sunken plate; the open page's is raised with gold trim | Page tabs in the band; the sunken one also for pick lists and lesser actions (`QuietButton`) |
 | `socket` | An iron ring with a gold stud in each corner | Skill slots on the home pane, empty ones on the Skills page, and the icon in a detail pop-up |
-| `overlay` | See-through, a thin iron edge with gold corner brackets | Anything over the battle: stage, errand, AUTO |
+| `overlay` | See-through, a thin iron edge with gold corner brackets | Controls over the battle: stage, AUTO |
 | `inset` | A sunken slot | Text boxes and toggle rows |
 | `tab`, `tab_selected` | Dark iron tabs with two rivets; the picked one turns crimson with a gold edge | The bottom tab bar: five full-width tabs, 96 px tall (55dp), a 64 px icon that rises a little over the bar, and a 22 px label |
-| `bar_bg`, `bar_fill` | A dark groove and a light fill tinted in code | Progress bars (gold daily goal and errands, cyan summon levels, green skill copies, violet EXP) |
+| `bar_bg`, `bar_fill` | A dark groove and a light fill tinted in code | Progress bars (gold daily goal and favors, cyan summon levels, green skill copies, violet EXP) |
 | `toggle_*`, `check_*`, `grabber` | A lever switch, a riveted check box, a gold heater shield | Settings |
 
 `UITheme.box(bg, border, ...)` draws the same kind of frame (ink outline, bevelled border, notched corners) in
@@ -34,14 +34,16 @@ Pages leave room. Structure is drawn with space and tone rather than frames:
 - A page starts with the iron band (`PageHeader`) holding its small page tabs, or its title, and at the right
   the expand button. The tabs' plates are drawn small, but each takes taps over the band's full height.
 - List rows are slate slabs set in the wall, with a lit upper edge but no border (`UITheme.row`), tinted only to mean something
-  (violet for the hero level, gold for the next rank or an errand). Never put a frame inside a frame.
+  (violet for the hero level, gold for the next rank). Never put a frame inside a frame.
 - Side margins are 20 px (`UITheme.PAGE_SIDE`), rows sit 8–14 px apart, tiles in a grid 18 px or more.
 - A page's main buttons sit centered at the bottom at their own width, not stretched wall to wall.
 - Icons that act on a row (edit, arrows) stand without a plate (`UITheme.flat_icon_button`).
 - Help text shows only when it has something to say, such as which slot to tap.
 - A pop-up dims what it opened from (`Scrim`). Its OK button is crimson only when it does something; one
   that just closes ("Done", "Close") is plain iron.
-- Anything over the battle (stage, errand, AUTO) sits on a see-through plate (`UITheme.overlay`).
+- Controls over the battle (stage, AUTO) sit on a see-through plate (`UITheme.overlay`). Vesper's current favor is the one
+  exception: a note on parchment with dark ink (`FavorsCard`), brighter with a gold edge once it can be claimed.
+- The tutorial's outline (`Guide`) is one art pixel of pulsing gold on ink around the thing to tap. Nothing else uses it.
 
 - A currency shows in one place at a time: Gold and Stars are always in the top bar, so a page never repeats them. It
   shows only the other currencies it spends (`CurrencyChip`).
@@ -57,7 +59,7 @@ a line between grades, locked items as dark silhouettes.
 
 ## Red dots and held buttons
 **Red dots** mark where something can be done: a ready chest, affordable training, unspent level points or an
-errand to claim, an open promotion trial, a gear merge or upgrade, a skill to level, fuse or slot, a Technique to buy, the Shop's free pull, or enough for an x30 summon. They
+favor to claim, an open promotion trial, a gear merge or upgrade, a skill to level, fuse or slot, a Technique to buy, the Shop's free pull, or enough for an x30 summon. They
 sit on the bottom tabs, the sub-tabs and the tiles themselves, and come from `Alerts` (`scripts/systems/alerts.gd`).
 
 **Upgrade buttons repeat when held** (Growth rows, Techniques, Enhance, skill Level up), speeding up the longer

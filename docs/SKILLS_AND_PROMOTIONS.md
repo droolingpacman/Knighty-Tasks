@@ -4,7 +4,7 @@ Four power sources on top of gear and growth stats, all paced for a **~1 year** 
 auto-cast in battle) and Techniques (a passive tree) are paid with **Scrolls** from *Work* tasks. Promotions
 are earned in battle. The hero level grows from EXP, which kills and every logged task give. All numbers
 live in `scripts/systems/skill_db.gd`, `techniques.gd`, `promotion.gd`, `hero_level.gd`,
-`squire_errands.gd` and `balance.gd`.
+`vesper_favors.gd` and `balance.gd`.
 
 ---
 
@@ -152,14 +152,14 @@ Every rank multiplies ATK and HP **for good**:
 | Voidbound | 27-1 | ×1.6 | ×7.7K | |
 | Legend | 29-1 | ×1.7 | ×13K | |
 
-## 4. Hero level and Squire's Errands
+## 4. Hero level and Vesper's Favors
 
 The genre's third progression track, beside stage and rank. Like there, the level adds a little power
 directly; it mostly marks progress and, later, opens content (Adventure is planned to be gated by it).
 
 **EXP.** Each normal kill gives `kill_exp(stage)` = 2 × 1.09^stage (bosses 4.7×), growing like enemy gold.
 Offline time pays EXP the same way it pays Gold. A paid task gives 2,500 / 7,500 / 20,000 kills' worth at
-the deepest stage reached (Small / Medium / Big), the daily chest 5,000, and each errand 500. On a typical
+the deepest stage reached (Small / Medium / Big), the daily chest 5,000, and each favor 500. On a typical
 day tasks and the daily chest give about 60% of the EXP.
 
 **Levels.** Going from level L to L+1 costs `kill_exp(L) × (10 + 5L²)`: kills at the stage matching the
@@ -177,12 +177,14 @@ There's no cap. A level up glows on the knight with a sound and a banner.
 
 Reset points is free, so there's no wrong choice. A red dot on Self › Level shows unspent points.
 
-**Squire's Errands** (`SquireErrands`) is a one-time chain of 34 small goals, from "Buy ATK 5 times" and
-"Log your first task" through each trial to "Become a Banneret". Each pays a Star and a Scroll (a trial 3 and
+**Vesper's Favors** (`VesperFavors`) is a one-time chain of 34 small goals, from "Buy ATK 5 times" and
+"Check off a task" through each trial to "Become a Banneret". Each pays a Star and a Scroll (a trial 3 and
 2, Banneret 6 and 4: 49 Stars and 42 Scrolls in all) and a little EXP. The rewards and the points are kept small
 because more of either made the first ranks come days early in the year sim. The goals are read from the save and the journal, never counted from
-events, so none can be missed and an older save claims what it has already done. The current errand shows
-at the right of the battle (it pulses gold when done; tap to claim) and as a card on Self › Level.
+events, so none can be missed and an older save claims what it has already done. The current favor shows
+at the right of the battle and as a card on Self › Level. The save holds only the step's number (still under its old key,
+`errand`), so steps are never moved or removed, only added at the end. How Vesper guides the player through them is in
+[DESIGN](DESIGN.md#the-tutorial).
 In the year sim the chain ends on days 16–26, with Banneret.
 
 ## 5. The 1-year pace
@@ -207,7 +209,7 @@ Sources: [Slayer Legend Wiki](https://slayerlegend.wiki/), [Promotions](https://
 ### Simulated year
 `tests/sim_year.gd` plays a year with a simple, sensible strategy: 90 minutes of active play a day,
 offline the rest, a typical task log (work on weekdays, chores and care daily), points split two Might to
-one Fortitude, every errand claimed, and the Shop's free pull taken on each banner in turn. Days each rank was reached, over 4 seeds:
+one Fortitude, every favor claimed, and the Shop's free pull taken on each banner in turn. Days each rank was reached, over 4 seeds:
 
 | Rank | Day | Rank | Day |
 |---|---|---|---|
@@ -257,4 +259,4 @@ the gaps between them, so visible upgrades never dry up.
 | Faster/slower hero levels | `Balance.KILLS_PER_LEVEL_BASE`, `KILLS_PER_LEVEL_SQ` |
 | More or less EXP from tasks | `Balance.TASK_EXP_KILLS`, `CHEST_EXP_KILLS` |
 | Stronger level points | `Balance.ATTRIBUTE_PCT` |
-| Errand goals and rewards | `SquireErrands.STEPS` |
+| Favor goals, rewards and Vesper's words | `VesperFavors.STEPS` |

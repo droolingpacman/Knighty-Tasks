@@ -11,11 +11,11 @@ All numbers live in `scripts/systems/balance.gd` so they're easy to tune.
 | Currency | Source | Spent on |
 |---|---|---|
 | 🪙 **Gold** | Killing enemies and the chest ending each run (also earned offline), the daily chest | **Growth stats** (ATK, HP, Regen, Crit, Crit DMG, Attack Speed) |
-| ⭐ **Stars** | *Personal* tasks, chapter clears, the daily chest, Squire's Errands | **Summoning** gear |
+| ⭐ **Stars** | *Personal* tasks, chapter clears, the daily chest, Vesper's Favors | **Summoning** gear |
 | ⛓️ **Ingots** | *Chores* tasks, boss first-clears, the daily chest | **Enhancing** gear |
 | 💎 **Crystals** | *Health* tasks | **Power training** (ATK %) |
 | ❤️ **Hearts** | *Care* tasks | **Vitality training** (HP %, Regen) |
-| 📜 **Scrolls** | *Work* tasks, chapter clears, Squire's Errands | **Skill summons** and **Techniques** (see [SKILLS_AND_PROMOTIONS.md](SKILLS_AND_PROMOTIONS.md)) |
+| 📜 **Scrolls** | *Work* tasks, chapter clears, Vesper's Favors | **Skill summons** and **Techniques** (see [SKILLS_AND_PROMOTIONS.md](SKILLS_AND_PROMOTIONS.md)) |
 
 The idle half (Gold) gives slow, steady growth. The real-life half (tasks) pays for the big jumps.
 
