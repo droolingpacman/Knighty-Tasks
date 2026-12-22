@@ -51,7 +51,6 @@ PALETTE = {
     "y": "#e0b84a", "Y": "#a07a30",                                   # gold
     "k": "#4fd1e0", "K": "#c8f7fc", "l": "#16707f",                   # rune cyan
     "w": "#6a4022", "W": "#9a6436",                                   # wood
-    "b": "#5a2a1c", "B": "#7e3e28",                                   # leather
 }
 
 
