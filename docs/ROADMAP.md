@@ -225,7 +225,7 @@ Too big for one session, so in three parts, each playable on its own. Start by a
   The fight goes on meanwhile, as behind the menus.
 - The camp stands outside Vesper's shop, with the land of the current stage far in the background (`Biomes.layers`).
 - The cats that turn up by the road sometimes turn up here too (`CatCameo` draws and moves them for the road; the camp needs them standing still or settling by the fire).
-- The camp can be visited at any hour; only the check-in keeps to the evening. So it needs a way in when the scroll isn't showing (open: where).
+- The camp can be visited at any hour; only the check-in keeps to the evening. So it needs a way in when the scroll isn't showing (open: where; the user will decide when the work starts).
 - The scene itself changes with the time of day, the season and holidays (day, dusk and night; snow; decorations).
 
 **b. The one who asks.** A new character, an owl (the user's choice), takes the knight through the check-in as a conversation: a question, the five
