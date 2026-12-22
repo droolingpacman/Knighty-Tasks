@@ -1,7 +1,7 @@
 class_name TodayPanel
 extends VBoxContainer
 ## "Today" tab: the daily checklist of suggested tasks (learned from your history)
-## and the daily-goal chest. Balances show in the top bar.
+## and the daily-goal chest.
 
 const TASK_COLUMN := 600.0 ## Narrowest a column of task rows gets before the list goes back to fewer columns.
 const ROW := 80.0

@@ -183,7 +183,7 @@ Reset points is free, so there's no wrong choice. A red dot on Hero › Level sh
 because more of either made the first ranks come days early in the year sim. The goals are read from the save and the journal, never counted from
 events, so none can be missed and an older save claims what it has already done. The current errand shows
 at the right of the battle (it pulses gold when done; tap to claim) and as a card on Hero › Level.
-In the year sim the chain ends on days 19–30, with Banneret.
+In the year sim the chain ends on days 16–26, with Banneret.
 
 ## 5. The 1-year pace
 

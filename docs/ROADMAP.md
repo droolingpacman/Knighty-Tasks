@@ -14,7 +14,7 @@ wider menus" for the opened Fold.
   restart (it does in `unfold=`).
 - **Left to tidy when opened:** the knight stands about two thirds across a wide battle (enemies must
   still enter at the edge; maybe let them fade in nearer instead), the
-  Look tab's pickers and the Summon results box stretch, and banners shown before a resize keep their
+  Look tab's pickers and the Shop's results stretch, and banners shown before a resize keep their
   old place. Check the cover's camera hole against the top bar, and the crease against the battle.
 - **Other phones:** add a few common sizes to `ScreenFit.DEVICES` (a 20:9 phone, a small one, a tablet)
   and check every tab on them.
@@ -106,7 +106,7 @@ Item 12 (smart Today list) covers sorting and export; this is about the list its
 ### 1. Character art: finish the move to PixelLab
 The hero, ghoul and wraith now come from PixelLab ([How the art is made](ART_DIRECTION.md#how-the-art-is-made)).
 It beat rendering free 3D models (KayKit, through Blender), which looked like small 3D and had no ghoul or
-wraith. The account is on a paid plan now (2,000 generations, about 1,940 left), so new characters can go ahead.
+wraith. New characters can go ahead.
 - **Hair styles and outfits show nothing yet.** The hero stays the base drawing for now; the Look tab keeps
   its 4 hair styles and the 8 earned outfits (headgear and the Crimson Mantle cape) as placeholders, and
   outfits still unlock. Ways to bring them back later:
@@ -216,7 +216,7 @@ ranks on the days in the year sim: new multipliers mean re-tuning the enemy curv
 
 ### 11. Orders (the class ladder)
 The genre's first big goal: a second permanent ATK/HP multiplier on top of promotions.
-- Opens at Templar (days 34–43), starting the mid game. An Orders banner paid with **Stars** (shared with
+- Opens at Templar (days 35–50), starting the mid game. An Orders banner paid with **Stars** (shared with
   gear summons, so the player chooses), with summon levels and pity like the other banners.
 - About 12–15 Order ranks with original names. Merge 5 → 1 of the next rank, enhance with Ingots. The
   equipped Order multiplies ATK and HP; owned ones add a little, like gear.
