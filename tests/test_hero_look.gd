@@ -4,7 +4,15 @@ extends TestCase
 
 ## Every layer sheet the hero can show.
 func _all_sheets() -> Array:
-	var out := ["cape/plain", "arc", "head/spiky", "body/coat", "hand/coat"]
+	var out := ["cape/plain", "arc", "body/coat", "hand/coat"]
+	for style in HeroLook.HAIR_STYLES:
+		out.append("head/" + style[1])
+	for outfit in Outfits.LIST:
+		var look := HeroLook.default_look()
+		look["outfit"] = outfit["id"]
+		for sheet in HeroLook.sheets(look, -1).values():
+			if sheet != "" and not sheet in out:
+				out.append(sheet)
 	for grade in Balance.GRADES.size():
 		out.append("body/armor_%d" % grade)
 		out.append("hand/armor_%d" % grade)
@@ -74,6 +82,32 @@ func test_own_cape_is_saved_and_old_saves_keep_their_color() -> void:
 	d["appearance"].erase("cape_own")
 	d["appearance"]["scarf"] = 3
 	assert_eq(HeroLook.picked(PlayerState.from_dict(d).appearance, "scarf"), 3)
+
+
+func test_hair_style_shows_and_a_broken_one_is_harmless() -> void:
+	var look := HeroLook.default_look()
+	for i in HeroLook.HAIR_STYLES.size():
+		HeroLook.pick(look, "hair_style", i)
+		assert_eq(HeroLook.sheets(look, 2)["head"], "head/" + HeroLook.HAIR_STYLES[i][1])
+	look["hair_style"] = 99
+	assert_true(ResourceLoader.exists(HeroLook.LAYER % HeroLook.sheets(look, 2)["head"]))
+
+
+func test_every_outfit_shows_over_any_armor() -> void:
+	var look := HeroLook.default_look()
+	look["hair_style"] = 2
+	look["scarf"] = HeroLook.CAPE_NONE
+	var plain := HeroLook.sheets(look, 4)
+	for outfit in Outfits.LIST:
+		look["outfit"] = outfit["id"]
+		var sheets := HeroLook.sheets(look, 4)
+		assert_false(sheets == plain, outfit["id"])
+		assert_eq(sheets["body"], plain["body"], "the armor stays")
+		assert_eq(sheets["head"] == plain["head"], not outfit.get("hides_hair", false), "%s and hair" % outfit["id"])
+		assert_eq(sheets["cape"] != "", outfit.has("mantle"), "%s: only mantles bring a cape" % outfit["id"])
+		assert_eq(HeroLook.targets(look, 0, 4)["collar"], outfit.get("mantle", HeroLook.COATS[0][1]))
+	look["outfit"] = "from_a_newer_build"
+	assert_eq(HeroLook.sheets(look, 4), plain)
 
 
 func test_shift_moves_the_ref_onto_the_target() -> void:

@@ -59,7 +59,8 @@ func _ready() -> void:
 	_outfit_label = UITheme.label("", 19)
 	_outfit_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_outfit_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_outfit_label.clip_text = true
+	_outfit_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_outfit_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	orow.add_child(_outfit_label)
 	var onext := UITheme.button("▶", 22)
 	onext.custom_minimum_size = Vector2(64, 64)

@@ -4,33 +4,22 @@ extends RefCounted
 ## tracks: your best logging streak (days in a row with at least one task) and
 ## the total number of tasks you've ever logged. Pick one on Self › Look.
 ##
-## Art: tools/art/hero.py (HEADGEAR, mantle, cape). Colors fill the u/U/v/x slots.
+## Art: tools/art/heads.py. "hides_hair": his head is drawn anew (head/<id>); "over": something lies over his
+## head or shoulders (gear/<id>); "mantle": the color his collar takes to match a mantle that replaces his
+## cape (cape/<id>).
 
 const LIST := [
-	{"id": "wayfarer", "name": "Wayfarer's Hood", "track": "streak", "goal": 3,
-		"front": ["hood"], "cape": false, "hides_hair": true,
-		"colors": ["#5a4632", "#7a6248", "#3a2c20", "#3a2c20"]},
-	{"id": "squire_helm", "name": "Squire's Helm", "track": "total", "goal": 50,
-		"front": ["helm"], "cape": false, "hides_hair": true,
-		"colors": ["#6b7480", "#a3adba", "#454b55", "#a08040"]},
-	{"id": "ashen_hood", "name": "Ashen Hood", "track": "streak", "goal": 30,
-		"front": ["hood"], "cape": false, "hides_hair": true,
-		"colors": ["#4a4c52", "#6a6d75", "#2a2b30", "#f0a040"]},
-	{"id": "bone_mask", "name": "Bone Mask", "track": "total", "goal": 250,
-		"front": ["mask"], "cape": false, "hides_hair": false,
-		"colors": ["#d8d0bc", "#f4ecdc", "#6a6050", "#d8d0bc"]},
+	{"id": "wayfarer", "name": "Wayfarer's Hood", "track": "streak", "goal": 3, "hides_hair": true},
+	{"id": "squire_helm", "name": "Squire's Helm", "track": "total", "goal": 50, "hides_hair": true},
+	{"id": "ashen_hood", "name": "Ashen Hood", "track": "streak", "goal": 30, "hides_hair": true},
+	{"id": "bone_mask", "name": "Bone Mask", "track": "total", "goal": 250, "over": true},
 	{"id": "crimson_mantle", "name": "Crimson Mantle", "track": "streak", "goal": 60,
-		"front": ["mantle"], "cape": true, "hides_hair": false,
-		"colors": ["#7a1717", "#a83030", "#4a0e0e", "#e0b84a"]},
-	{"id": "grave_crown", "name": "Grave Crown", "track": "total", "goal": 1000,
-		"front": ["crown"], "cape": false, "hides_hair": false,
-		"colors": ["#8a7a48", "#c8b880", "#5a4e2c", "#5ae08a"]},
+		"over": true, "mantle": "#6e1226"},
+	{"id": "grave_crown", "name": "Grave Crown", "track": "total", "goal": 1000, "over": true},
 	{"id": "void_shroud", "name": "Voidwalker Shroud", "track": "streak", "goal": 180,
-		"front": ["hood", "mantle"], "cape": true, "hides_hair": true,
-		"colors": ["#24182e", "#3c2a4e", "#120a18", "#a95fe0"]},
+		"hides_hair": true, "over": true, "mantle": "#3a1a52"},
 	{"id": "legend_helm", "name": "Legend's Helm", "track": "streak", "goal": 365,
-		"front": ["greathelm", "mantle"], "cape": true, "hides_hair": true,
-		"colors": ["#c9a24a", "#f4e0a0", "#8a6a2a", "#f4f0e8"]},
+		"hides_hair": true, "over": true, "mantle": "#c9a24a"},
 ]
 
 

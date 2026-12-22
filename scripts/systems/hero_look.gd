@@ -17,7 +17,8 @@ const LAYERS := ["cape", "body", "head", "gear", "arc", "hand"]
 const WORN_MATCH := "" ## Whatever armor is equipped.
 const WORN_COAT := "coat" ## His own coat, in the colors picked for it.
 
-const HAIR_STYLES := ["Spiky", "Swept", "Long tied", "Hooded"]
+## name, sheet in assets/sprites/hero/head/
+const HAIR_STYLES := [["Spiky", "spiky"], ["Swept", "swept"], ["Long tied", "long"], ["Cropped", "cropped"]]
 
 ## name, [base, highlight]
 const HAIR_COLORS := [
@@ -100,6 +101,7 @@ static func default_look() -> Dictionary:
 ## Option lists the appearance editor shows, as [key, label, names].
 static func options() -> Array:
 	return [
+		["hair_style", "Hair", _names(HAIR_STYLES)],
 		["hair_color", "Hair color", _names(HAIR_COLORS)],
 		["skin", "Skin", _names(SKIN_TONES)],
 		["eyes", "Eyes", _names(EYE_COLORS)],
@@ -167,7 +169,8 @@ static func palette_info(sheet: String) -> Dictionary:
 	return _palettes[sheet]
 
 
-## The sheet each of LAYERS shows for a look, or "" for none.
+## The sheet each of LAYERS shows for a look, or "" for none. An outfit goes over the hair or replaces it, and
+## its mantle takes the cape's place, whatever cape is picked.
 static func sheets(look: Dictionary, armor_grade: int) -> Dictionary:
 	var worn := worn_grade(look, armor_grade)
 	var cape := "cape/plain"
@@ -177,11 +180,15 @@ static func sheets(look: Dictionary, armor_grade: int) -> Dictionary:
 	elif int(look["scarf"]) == CAPE_NONE:
 		cape = ""
 	var clothes := "coat" if worn < 0 else "armor_%d" % worn
+	var outfit := Outfits.find(str(look.get("outfit", "")))
+	var hair := clampi(int(look.get("hair_style", 0)), 0, HAIR_STYLES.size() - 1)
+	if outfit.has("mantle"):
+		cape = "cape/" + outfit["id"]
 	return {
 		"cape": cape,
 		"body": "body/" + clothes,
-		"head": "head/spiky",
-		"gear": "",
+		"head": "head/" + (outfit["id"] if outfit.get("hides_hair", false) else HAIR_STYLES[hair][1]),
+		"gear": "gear/" + outfit["id"] if outfit.get("over", false) else "",
 		"arc": "arc",
 		"hand": "hand/" + clothes,
 	}
@@ -195,6 +202,7 @@ static func targets(look: Dictionary, weapon_grade: int, armor_grade: int) -> Di
 	var collar := scarf if scarf != "" else coat
 	if look.get("cape_own", false) and worn in OWN_CAPES:
 		collar = OWN_CAPE_COLLARS[worn]
+	collar = Outfits.find(str(look.get("outfit", ""))).get("mantle", collar)
 	return {
 		"hair": HAIR_COLORS[look["hair_color"]][1],
 		"skin": SKIN_TONES[look["skin"]][1],

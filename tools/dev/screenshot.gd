@@ -53,6 +53,7 @@ extends SceneTree
 ##   runend        the run's last enemy is next: its kill brings the treasure chest, then the fade
 ##   kills=N       kills done on the current stage (10: auto-boss brings the boss after the run)
 ##   outfit=ID     wear an outfit
+##   hair=N        hair style N (0 Spiky, 1 Swept, 2 Long tied, 3 Cropped)
 ##   cape=N        cape choice N (0 Crimson, 1 Ash, 2 Royal blue, 3 Gold, 4 None, 5 Armor's own)
 ##   worn=ID       show an armor (armor_0 to armor_8) or his own coat (coat)
 ##   sub=N         sub-page of the tab (Self: 0 Growth, 1 Level, 2 Promotion, 3 Look)
@@ -226,6 +227,9 @@ func _process(_d) -> bool:
 				Vesper._say(root.get_node("Game").state, [a.substr(7)], {}, root.get_node("Game").rng))
 		if frames == 3 and a.begins_with("cape="):
 			HeroLook.pick(root.get_node("Game").state.appearance, "scarf", a.substr(5).to_int())
+			root.get_node("Game").look_changed.emit()
+		if frames == 3 and a.begins_with("hair="):
+			root.get_node("Game").state.appearance["hair_style"] = a.substr(5).to_int()
 			root.get_node("Game").look_changed.emit()
 		if frames == 3 and a.begins_with("outfit="):
 			root.get_node("Game").state.appearance["outfit"] = a.substr(7)
