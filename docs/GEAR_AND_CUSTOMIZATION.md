@@ -55,8 +55,8 @@ The grade name doubles as the item's material (Moonsteel Katana). The last three
 new gear to chase.
 
 Every weapon rank is a **different kind of weapon** with its own name and look, in its grade's material and colors, and every
-grade has its own armor. Four star weapons give off particles, and spears, the trident and the lance thrust instead of
-slashing (same timing and damage). Both show on the knight and match their icons, so upgrading is visible. Rings and amulets share
+grade has its own armor. Four star weapons give off particles, and the pointed ones (Pitchfork, Rapier,
+Partisan, Trident, Lance, Riftspear) thrust instead of slashing (same timing and damage). Both show on the knight and match their icons, so upgrading is visible. Rings and amulets share
 a look per grade.
 
 ### Getting gear: the Shop
