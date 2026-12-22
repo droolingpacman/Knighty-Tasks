@@ -1,7 +1,6 @@
 class_name VesperLines
 ## Everything Vesper says in the Shop, by topic. Which topic she picks, and when, is in vesper.gd.
-## Her voice: calm, sleepy, dry and short, a little fond of the knight. Never cute, and never guilt
-## about tasks not done, time away or late nights (docs/ART_DIRECTION.md, The Shop).
+## Who she is and how she talks: docs/VESPER.md. Read it before writing for her.
 ##
 ## Words filled in: {n} and {N} a number ("seven", "Seven"; digits past twenty), {task} a task's name,
 ## {stage} "6-10", {rank}, {grade}, {shelf} and {Shelf} "the armor shelf", {stars} "3 Stars", {scrolls} "1 Scroll". Task names can be anything,
@@ -172,7 +171,7 @@ const LINES := {
 	"rich": ["Your purse is making a dent in my counter.", "That's a lot of Stars to carry past a shop.",
 		"You jingle. The shelves have noticed.", "Heavy pockets. I could help with that.",
 		"Saving up? I respect it. I don't profit by it."],
-	"night": ["It's past midnight. I have an excuse. What's yours?", "The middle of the night. The best customers come now.",
+	"night": ["It's past midnight. The candles and I are used to it.", "The middle of the night. The best customers come now.",
 		"Up late, or up early? Don't tell me. I like not knowing.", "At this hour it's just us and the skulls.",
 		"Can't sleep? The candles don't either.", "Quiet, isn't it? This is when the shop's really open.",
 		"The small hours. Everything costs the same. It only feels secret.", "You keep my kind of hours."],
