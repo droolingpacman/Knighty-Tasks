@@ -253,7 +253,71 @@
  		}
  	}
  },
- "worn": {
+ "heads": {
+ 	"edit_of": "hero/standing",
+ 	"style": "%s Same face, same size, same pose, same clothes, same place.",
+ 	"images": {
+ 		"swept": {
+ 			"description": "Change his hair to smooth dark blue hair swept back, sleek, longer at the neck.",
+ 			"seed": 803
+ 		},
+ 		"long": {
+ 			"description": "Change his hair to long dark blue hair tied in a low ponytail that hangs down his back, with a small tie.",
+ 			"seed": 801
+ 		},
+ 		"cropped": {
+ 			"description": "Change his hair to very short cropped dark blue hair, close to the head.",
+ 			"seed": 803
+ 		},
+ 		"wayfarer": {
+ 			"description": "He wears a brown leather hood up over his head, covering his hair. Face visible.",
+ 			"seed": 801
+ 		},
+ 		"squire_helm": {
+ 			"description": "He wears a simple iron nasal helmet, round grey steel with a nose guard, covering his hair. Face visible.",
+ 			"seed": 801
+ 		},
+ 		"ashen_hood": {
+ 			"description": "He wears an ash grey cloth hood up over his head with a glowing orange trim, covering his hair. Face visible.",
+ 			"seed": 803
+ 		},
+ 		"bone_mask": {
+ 			"description": "He wears an ivory skull mask over the upper half of his face, with dark eye sockets. Same hair.",
+ 			"seed": 801
+ 		},
+ 		"grave_crown": {
+ 			"description": "He wears a tarnished gold crown with a green gem on top of his hair. Same hair.",
+ 			"seed": 801
+ 		},
+ 		"void_shroud": {
+ 			"description": "He wears a dark violet hood up over his head with a glowing purple trim, covering his hair, face in shadow.",
+ 			"seed": 802
+ 		},
+ 		"legend_helm": {
+ 			"description": "He wears a golden knight great helm with a tall white plume, covering his whole head.",
+ 			"seed": 803
+ 		}
+ 	}
+ },
+ "mantles": {
+	"edit_of": "hero/poses",
+	"style": "%s Everything else stays the same, same 16 poses in the same places.",
+	"images": {
+		"crimson_mantle": {
+			"description": "Replace his red cape with a heavy dark crimson mantle with a golden trim along its edge and a gold clasp.",
+			"seed": 803
+		},
+		"void_shroud": {
+			"description": "Replace his red cape with a tattered dark violet cape with a glowing purple trim along its edge.",
+			"seed": 801
+		},
+		"legend_helm": {
+			"description": "Replace his red cape with a white cape with a golden trim along its edge.",
+			"seed": 802
+		}
+	}
+},
+"worn": {
   "edit_of": "hero/poses",
   "style": "Replace his coat with %s. Only his clothes below the neck change. Same spiky dark blue hair, no helmet, no hood. Same face, same bright red cape in every pose, same 16 poses in the same places.",
   "images": {
