@@ -240,6 +240,42 @@
    "amulet_8": {
     "description": "magenta seed pod cracked open with blazing pink light inside. Front view of one single necklace, large pendant hanging from a short chain loop at the top.",
     "seed": 101
+   },
+   "armor_0": {
+    "description": "tattered brown leather coat with patches and a frayed hem. Front view of one single empty suit of body armor from neck to waist, no head, no helmet, no person, no legs.",
+    "seed": 102
+   },
+   "armor_1": {
+    "description": "heavy dark charcoal grey greatcoat with a row of iron buttons and riveted iron shoulder plates. Front view of one single empty suit of body armor from neck to waist, no head, no helmet, no person, no legs.",
+    "seed": 102
+   },
+   "armor_2": {
+    "description": "brigandine of polished pale steel plates over dark blue cloth, round steel shoulder plates. Front view of one single empty suit of body armor from neck to waist, no head, no helmet, no person, no legs.",
+    "seed": 102
+   },
+   "armor_3": {
+    "description": "pale lavender steel breastplate over a violet tunic with a violet mantle on the shoulders. Front view of one single empty suit of body armor from neck to waist, no head, no helmet, no person, no legs.",
+    "seed": 103
+   },
+   "armor_4": {
+    "description": "ash grey plate armor with bright orange gold trim and big round grey shoulder plates with gold rims. Front view of one single empty suit of body armor from neck to waist, no head, no helmet, no person, no legs.",
+    "seed": 101
+   },
+   "armor_5": {
+    "description": "black ragged armor with glowing crimson red cracks and torn black cloth. Front view of one single empty suit of body armor from neck to waist, no head, no helmet, no person, no legs.",
+    "seed": 101
+   },
+   "armor_6": {
+    "description": "ivory white plate armor with bright gold trim and golden shoulder plates. Front view of one single empty suit of body armor from neck to waist, no head, no helmet, no person, no legs.",
+    "seed": 102
+   },
+   "armor_7": {
+    "description": "black plate armor with thin glowing teal lines and black shoulder plates with teal rims. Front view of one single empty suit of body armor from neck to waist, no head, no helmet, no person, no legs.",
+    "seed": 101
+   },
+   "armor_8": {
+    "description": "dark magenta segmented shell carapace armor with glowing hot pink seams and small spikes. Front view of one single empty suit of body armor from neck to waist, no head, no helmet, no person, no legs.",
+    "seed": 102
    }
   }
  },
@@ -282,6 +318,48 @@
    "weapon_8": {
     "description": "a wide sword with a white core, thick hot pink glowing blade edges and a dark magenta guard",
     "seed": 104
+   }
+  }
+ },
+ "worn": {
+  "edit_of": "hero/poses",
+  "style": "Replace his coat with %s. Only his clothes below the neck change. Same spiky dark blue hair, no helmet, no hood. Same face, same bright red cape in every pose, same 16 poses in the same places.",
+  "images": {
+   "armor_0": {
+    "description": "a short worn brown leather jerkin with patches, a small brown leather shoulder pad and brown trousers",
+    "seed": 501
+   },
+   "armor_1": {
+    "description": "a dark charcoal grey knee-length coat with iron buttons, a riveted iron shoulder plate and grey boots",
+    "seed": 502
+   },
+   "armor_2": {
+    "description": "a steel blue brigandine: rows of riveted steel plates over blue cloth, polished steel shoulder plates and greaves",
+    "seed": 401
+   },
+   "armor_3": {
+    "description": "a violet tunic and pale lavender steel plates with silver trim",
+    "seed": 401
+   },
+   "armor_4": {
+    "description": "ash grey steel plate armor with bright orange gold trim, a big round grey shoulder plate with a gold rim, grey plate boots",
+    "seed": 401
+   },
+   "armor_5": {
+    "description": "black armor with glowing crimson red cracks and ragged black cloth",
+    "seed": 401
+   },
+   "armor_6": {
+    "description": "ivory white plate armor with gold trim, a tall golden shoulder plate, white cloth",
+    "seed": 401
+   },
+   "armor_7": {
+    "description": "a full suit of black steel plate from neck to feet with thin glowing teal lines, a black shoulder plate with a teal rim, black plate boots",
+    "seed": 401
+   },
+   "armor_8": {
+    "description": "a dark magenta shell armor suit from neck to feet with glowing hot pink seams, a spiked magenta shoulder plate and magenta boots",
+    "seed": 501
    }
   }
  }

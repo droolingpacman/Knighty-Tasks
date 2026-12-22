@@ -110,9 +110,10 @@ def material(rgb, y, top):
 	return ""
 
 
-def index_hero(sheet):
+def index_hero(sheet, materials=None):
 	"""Indexes the hero sheet: each (color, material) pair becomes a palette slot, merging the closest
-	colors of a material until they fit. Returns the indexed image and the palette description."""
+	colors of a material until they fit. Returns the indexed image and the palette description.
+	`materials` ({pixel: material}) says what each pixel is instead of going by its color (armor.py)."""
 	px = sheet.load()
 	tops = {}
 	for cy in range(sheet.height // FRAME):
@@ -125,7 +126,7 @@ def index_hero(sheet):
 			p = px[x, y]
 			if not p[3]:
 				continue
-			key = (p[:3], material(p[:3], y, tops[(x // FRAME, y // FRAME)]))
+			key = (p[:3], materials[(x, y)] if materials else material(p[:3], y, tops[(x // FRAME, y // FRAME)]))
 			if key[1] == "ink":
 				key = (INK, "ink")
 			counts[key] = counts.get(key, 0) + 1
