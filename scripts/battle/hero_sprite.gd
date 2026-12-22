@@ -1,11 +1,11 @@
 class_name HeroSprite
 extends Node2D
-## The hero, drawn as a stack of indexed-color sheets with the same frames (his cape, clothes, head, headgear
-## and slash arc: HeroLook.sheets) that a palette shader recolors, with the equipped weapon's own sheet over
-## them (in full color, tools/art/weapons.py).
+## The hero, drawn as a stack of indexed-color sheets with the same frames (his cape, clothes, head, headgear,
+## slash arc and gloves: HeroLook.sheets) that a palette shader recolors, with the equipped weapon's own sheet
+## (in full color, tools/art/weapons.py) under the gloves that grip it.
 ## Call apply_look() when appearance or gear changes, play() to switch animation.
 ##
-## Sheets are 9 columns x 3 rows of 64x64 frames.
+## Sheets are 9 columns x 3 rows of 64x64 frames; the weapon's are 96x96.
 
 const FRAME := 64
 const COLS := 9
@@ -17,6 +17,7 @@ const ANIMS := {
 const ATTACK_HIT_FRAME := 2 ## The frame with the full slash arc, where the blow lands.
 const SHADER := preload("res://scripts/battle/palette_swap.gdshader")
 const WEAPON_SHEET := "res://assets/sprites/hero/held/weapon_%d.png"
+const WEAPON_MARGIN := 16 ## How far a weapon's frame reaches past his on every side, so long blades fit.
 const WEAPON_SHADER := preload("res://scripts/battle/flash.gdshader")
 
 var anim := "idle"
@@ -31,8 +32,10 @@ var _weapon := Sprite2D.new()
 func _init() -> void:
 	for layer: String in HeroLook.LAYERS:
 		_layers[layer] = Sprite2D.new()
+		if layer == "hand":
+			_add(_weapon, WEAPON_SHADER)
 		_add(_layers[layer], SHADER)
-	_add(_weapon, WEAPON_SHADER)
+	_weapon.position = -Vector2(WEAPON_MARGIN, WEAPON_MARGIN)
 	apply_look(HeroLook.default_look(), 0, -1)
 
 

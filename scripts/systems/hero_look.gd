@@ -10,8 +10,8 @@ extends RefCounted
 const LAYER := "res://assets/sprites/hero/%s.png"
 const LAYER_PALETTE := "res://assets/sprites/hero/%s.json"
 const PALETTE_SIZE := 64
-## Bottom to top. The weapon goes over them all (HeroSprite).
-const LAYERS := ["cape", "body", "head", "gear", "arc"]
+## Bottom to top. The weapon goes just under "hand", the gloves that grip it (HeroSprite).
+const LAYERS := ["cape", "body", "head", "gear", "arc", "hand"]
 
 ## What look["worn"] can hold besides "armor_<grade>".
 const WORN_MATCH := "" ## Whatever armor is equipped.
@@ -176,12 +176,14 @@ static func sheets(look: Dictionary, armor_grade: int) -> Dictionary:
 			cape = "cape/armor_%d" % worn
 	elif int(look["scarf"]) == CAPE_NONE:
 		cape = ""
+	var clothes := "coat" if worn < 0 else "armor_%d" % worn
 	return {
 		"cape": cape,
-		"body": "body/coat" if worn < 0 else "body/armor_%d" % worn,
+		"body": "body/" + clothes,
 		"head": "head/spiky",
 		"gear": "",
 		"arc": "arc",
+		"hand": "hand/" + clothes,
 	}
 
 

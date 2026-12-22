@@ -4,9 +4,10 @@ extends TestCase
 
 ## Every layer sheet the hero can show.
 func _all_sheets() -> Array:
-	var out := ["cape/plain", "arc", "head/spiky", "body/coat"]
+	var out := ["cape/plain", "arc", "head/spiky", "body/coat", "hand/coat"]
 	for grade in Balance.GRADES.size():
 		out.append("body/armor_%d" % grade)
+		out.append("hand/armor_%d" % grade)
 	for grade in HeroLook.OWN_CAPES:
 		out.append("cape/armor_%d" % grade)
 	return out
@@ -98,7 +99,7 @@ func test_every_weapon_grade_has_a_sheet_that_fits_the_hero() -> void:
 	var seen := {}
 	for grade in Balance.GRADES.size():
 		var sheet := HeroSprite.weapon_sheet(grade)
-		assert_eq(sheet.get_size(), Vector2(HeroSprite.COLS, 3) * HeroSprite.FRAME, "grade %d" % grade)
+		assert_eq(sheet.get_size(), Vector2(HeroSprite.COLS, 3) * (HeroSprite.FRAME + 2 * HeroSprite.WEAPON_MARGIN), "grade %d" % grade)
 		seen[sheet.resource_path] = true
 	assert_eq(seen.size(), Balance.GRADES.size())
 	assert_eq(HeroSprite.weapon_sheet(-1), HeroSprite.weapon_sheet(0))
