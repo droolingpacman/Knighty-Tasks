@@ -6,8 +6,8 @@ same chunky pixels as the sprites. Each piece is a nine-patch: corners stay
 put, edges and centers stretch, and MARGINS (in art pixels) says where the
 cuts are; scripts/ui/ui_theme.gd uses the same numbers.
 
-Look: blackened iron with bevels and rivets, crimson and old gold for the
-important bits, faint scratches so nothing looks flat.
+Look: plain dark iron for ordinary buttons and tabs, so a full page stays calm;
+crimson with rivets and old gold is kept for the main action.
 """
 import json
 import random
@@ -26,6 +26,12 @@ IRON_OFF = {"face": "#24272d", "light": "#2e3239", "hi": "#3a3e46", "dark": "#19
 BLOOD = {"face": "#6e1a1a", "light": "#9a2a24", "hi": "#c8483a", "dark": "#3e0c0c", "scratch": "#5a1414"}
 BLOOD_HOVER = {"face": "#7e2020", "light": "#ad3329", "hi": "#dc5a44", "dark": "#460e0e", "scratch": "#681818"}
 BLOOD_DOWN = {"face": "#521212", "light": "#3e0c0c", "hi": "#6e1a1a", "dark": "#8a2420", "scratch": "#481010"}
+# Ordinary buttons and tabs: flat, one soft light edge, no rivets or scratches.
+QUIET = {"face": "#2a2e36", "light": "#434954", "hi": None, "dark": "#1d2026", "scratch": None}
+QUIET_HOVER = {"face": "#323741", "light": "#525966", "hi": None, "dark": "#22262d", "scratch": None}
+QUIET_DOWN = {"face": "#1f2228", "light": "#17191d", "hi": None, "dark": "#3a404c", "scratch": None}
+QUIET_OFF = {"face": "#1c1e23", "light": "#26292f", "hi": None, "dark": "#17191d", "scratch": None}
+TAB = {"face": "#1d1f24", "light": "#292c33", "hi": None, "dark": "#17191d", "scratch": None}
 GOLD = {"rivet": "#a08040", "rivet_hi": "#f0d890", "trim": "#8a6a2a", "trim_hi": "#e0b84a"}
 STEEL_RIVET = {"rivet": "#5a6272", "rivet_hi": "#c8d0da"}
 SLATE = {"face": "#1a1c21", "dot": "#202329", "dot2": "#16181c"}
@@ -84,7 +90,8 @@ def plate(w, h, c, rivets=None, notch=True, seed=1):
     """A beveled metal plate: ink outline, light top-left, dark bottom-right."""
     p = Px(w, h)
     p.rect(1, 1, w - 2, h - 2, c["face"])
-    scratches(p, 3, 3, w - 5, h - 5, c["scratch"], (w * h) // 40, seed)
+    if c["scratch"]:
+        scratches(p, 3, 3, w - 5, h - 5, c["scratch"], (w * h) // 40, seed)
     p.hline(1, w - 2, 1, c["light"])
     p.vline(1, 1, h - 2, c["light"])
     p.hline(2, w - 3, 2, c["hi"]) if c["hi"] else None
@@ -105,8 +112,8 @@ def plate(w, h, c, rivets=None, notch=True, seed=1):
 
 
 def buttons():
-    for name, c, riv in (("button", IRON, STEEL_RIVET), ("button_hover", IRON_HOVER, STEEL_RIVET),
-                         ("button_pressed", IRON_DOWN, STEEL_RIVET), ("button_disabled", IRON_OFF, None),
+    for name, c, riv in (("button", QUIET, None), ("button_hover", QUIET_HOVER, None),
+                         ("button_pressed", QUIET_DOWN, None), ("button_disabled", QUIET_OFF, None),
                          ("accent", BLOOD, GOLD), ("accent_hover", BLOOD_HOVER, GOLD),
                          ("accent_pressed", BLOOD_DOWN, GOLD)):
         p = plate(18, 16, c, riv, seed=len(name))
@@ -157,18 +164,16 @@ def panels():
     p.vline(0, 1, h - 2, INK); p.vline(w - 1, 1, h - 2, INK)
     p.save("inset", 4)
 
-    # Top bar strip: dark iron with a riveted lower edge.
+    # Top bar strip: dark iron with a plain lower edge.
     p = Px(16, 12)
     p.rect(0, 0, 15, 11, "#101216")
-    p.hline(0, 15, 8, IRON["dark"]); p.hline(0, 15, 9, IRON["face"]); p.hline(0, 15, 10, IRON["dark"])
-    p.hline(0, 15, 11, INK)
-    rivet(p, 7, 9, STEEL_RIVET)
+    p.hline(0, 15, 10, IRON["dark"]); p.hline(0, 15, 11, INK)
     p.save("topbar", 4)
 
 
 def tabs():
-    # Bottom tabs: dark iron plates; the selected one is a crimson banner with a gold top edge.
-    for name, c, top in (("tab", IRON_OFF, None), ("tab_hover", IRON, None), ("tab_selected", BLOOD, GOLD)):
+    # Bottom tabs: flat dark plates; the selected one is a crimson banner with a gold top edge.
+    for name, c, top in (("tab", TAB, None), ("tab_hover", QUIET, None), ("tab_selected", BLOOD, GOLD)):
         p = plate(16, 16, c, None, seed=7)
         if top:
             p.hline(1, 14, 1, top["trim_hi"]); p.hline(1, 14, 2, top["trim"])
