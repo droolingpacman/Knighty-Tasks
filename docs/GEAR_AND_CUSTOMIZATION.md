@@ -58,7 +58,7 @@ Each grade has its **own weapon look** in battle (shape + blade glow color), so 
 Hallowed on, armor gets a towering crested **Aegis** pauldron.
 
 ### Getting gear: the Shop
-- The **Shop** tab sells summons over the counter of its keeper, Vesper ([her look](ART_DIRECTION.md#the-shop)):
+- The **Shop** tab sells summons over the counter of its keeper, [Vesper](VESPER.md):
   the three gear banners below, and the Skills banner.
 - **One free pull a day**, on any one banner (`Shop.pull_free`). It counts toward the summon level and pity like
   any other, and comes back at midnight.

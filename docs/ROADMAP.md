@@ -56,6 +56,7 @@ Start by going through the skills with the user: decisions first, then the work.
   whether the expand button in a page's header is easy to hit.
 - **Vesper's lines:** whether she reacts often enough when tapped (`Vesper.EVENT_SHARE`), whether any line sounds
   wrong for her, and whether a long save's first few greetings catch up on old news too eagerly.
+- **Maybe:** seasonal outfits for [Vesper](VESPER.md#a-new-outfit): the drawing recipe works, and showing them by date isn't built.
 - **Maybe:** daily deals between task currencies, and a sound of her own for Vesper. The Orders banner (item 11) becomes a fifth section.
 - **Done when** the user has checked these on the phone.
 

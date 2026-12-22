@@ -77,6 +77,7 @@ After that the game updates itself from **Settings › Updates** (in the top bar
 - [Gear & customization](docs/GEAR_AND_CUSTOMIZATION.md): currencies, grades, summon, merge, enhance,
   awakening, outfits
 - [Skills & promotions](docs/SKILLS_AND_PROMOTIONS.md): skills, Techniques, ranks, the 1-year pace
+- [Vesper](docs/VESPER.md): the shopkeeper: her character, voice, looks and how to draw her outfits
 - [Art & sound direction](docs/ART_DIRECTION.md): style, palette, UI kit, biomes, the art and audio scripts
   ([hear the effects](docs/audio/sfx-demo.ogg))
 

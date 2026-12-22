@@ -35,4 +35,5 @@ Each fact lives in one document; this file holds only the always-on rules and po
 - Commands and project layout: `README.md` (Build from source, Project layout)
 - How the systems work, updates and builds: `docs/DESIGN.md`; gear: `docs/GEAR_AND_CUSTOMIZATION.md`;
   skills, ranks and pacing: `docs/SKILLS_AND_PROMOTIONS.md`
+- Vesper (character, lines, looks, drawing outfits): `docs/VESPER.md`
 - Style, names, UI kit, biomes, sound: `docs/ART_DIRECTION.md`

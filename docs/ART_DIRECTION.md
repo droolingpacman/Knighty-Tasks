@@ -86,7 +86,7 @@ For the crests, pick the best of a few seeds and keep that `seed` in the file.
 | `bold_font.py` | The bold body font: DotGothic16 with its dots joined and strokes thickened (needs `fontTools`) |
 | `skill_icons.py` | 18 skill icons (32×32): a dark rune tile framed in the skill's grade color, with a symbol |
 | `chest.py` | The treasure chest's sheet, from PixelLab's closed and open chest: sinks the closed chest into the road so its front corner rests on the knight's line and its nearer base on the cobbles, with a shadow under it, lines the open chest up with it by the base's lowest corner so the body doesn't move as the lid opens, and adds the light pouring out of it as it opens |
-| `shop.py` | The Shop (below): Vesper's sheet (96×96 frames; idle and happy rows), the shelves behind her, dimmed and tiling sideways, and the counter's edge |
+| `shop.py` | The Shop (below): [Vesper's](VESPER.md) sheet and one for each of her outfits, the shelves behind her, dimmed and tiling sideways, and the counter's edge |
 | `crests.py` | The 18 rank crests (32×32), centered and with hard edges |
 | `fx.py` | In white, tinted in game: the burst ring of a level up and the aura that loops under the knight while a buff lasts (in the buff's grade color); a white star spark for blows that don't kill; and, in full color, the death burst (a flash, spark streaks, red bits that arc and fall) |
 | `skill_fx.py` | One effect sheet per skill (48×48 frames, 64×64 for Battle Cry, Ember Wave, Void Rend and Abyssal Pact), in full color on the skill's grade color: a bloody sweep, a thrust, a ground smash with dust, green gusts, a spinning blade ring, Vigil's rising motes, sound waves, an armor-tearing X, a parry spark and counter, a crescent-moon cut, fury streaks, a moon pouring into a pool, a rolling wall of fire, a blood sigil, a cinder brand, a black rift, a pact sigil with tendrils, and a beating dark heart; and the 8×8 status markers over enemies (blood drop, flame, star, cracked shield) |
@@ -125,25 +125,8 @@ sky near the horizon are kept lighter and warmer (dusk red) than the characters.
 ![Battle scene](screenshots/battle.png)
 
 ### The Shop
-**Vesper** keeps the shop: an original character, a pale young woman with a black bob under a black lace veil
-and silver circlet, in a high-necked black dress, holding a lantern. She's calm, sleepy and dry, a little
-fond of her wares and of the knight. She stands behind the counter at 3× in front of dim shelves of potions,
-skulls and books, breathing, blinking, her lantern flickering, and smiles with her eyes closed at a rare pull
-(Ashen or better) and at good news.
-
-She greets the player and answers a tap (`scripts/systems/vesper.gd`; the lines are in `vesper_lines.gd`):
-1. **Big news**, each told once: a new rank, land or first of a grade, a boss that fell after 3 or more losses, and
-   marks in the day streak, tasks logged and hero level.
-2. **Today's events**, each once a day, some of the taps: time away, holidays, the daily goal, tasks and streaks, a boss
-   or Trial that keeps winning, luck at the shelves, the free pull, the hour and the day of the week.
-3. **Small talk**: her wares, the skulls, the shop, the land the knight is in.
-
-At the counter she comments on each pull and on how many Stars or Scrolls are missing. Lines she said lately stay
-away until the rest of their topic has been used.
-
-**Writing lines for her:** calm, dry, short, a little fond. Never cute, and never guilt about tasks not done, time away
-or late nights. A line fits three rows of her bubble. Task names can be anything, so a line quoting one suits
-any name; Health tasks, and names that sound like health, are never quoted.
+[Vesper](VESPER.md) keeps the shop. She stands behind the counter at 3× in front of dim shelves of potions, skulls and
+books. Her character, looks, lines and outfits are all in her own document.
 
 The four banners stand on the counter beside her as icons; the picked one's card is below. A pull's results take
 the card's place as a grid of tiles, rare ones in a pulsing glow, with Done and Again on the counter.
