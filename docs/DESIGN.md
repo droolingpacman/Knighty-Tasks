@@ -34,7 +34,7 @@ characters, art, sound and world.
 | Feature | Description |
 |---|---|
 | **Auto-combat** | The knight runs right and fights on their own. Enemies walk in from the edge in packs of 2–3, one enemy every 2.5 s on average; one the knight can kill in a single blow is cut down without breaking stride (as long as the next swing is ready), and only tougher ones make the knight stop. Bosses and the Trial rival stride in slowly, and the knight charges to meet them, stopping only once they're in reach. Each swing winds up for about 0.1 s and the damage lands on the slash frame (`Combat`). Damage numbers show only for blows that don't kill; a kill bursts the enemy into red bits, and its coin flies to a "+gold" tally at the top left. An enemy strikes 0.5 s after reaching the knight and then every 1.3 s (a boss every 1 s from the start), so one that takes two blows gets a hit in: it stands still between blows and lunges at the knight on each one, and the knight flashes red and rocks back. Enemies the knight runs through die before they can strike. |
-| **Hero level** | Kills, offline time, logged tasks and the daily chest give EXP; each level gives a point for Might, Fortitude or Fortune (Hero › Level). Kills drop a violet EXP orb beside their coin, which flies to a "+EXP" line under "+gold". The level shows on the hero's portrait in the top bar (§5). See [Skills & promotions](SKILLS_AND_PROMOTIONS.md#4-hero-level-and-squires-errands). |
+| **Hero level** | Kills, offline time, logged tasks and the daily chest give EXP; each level gives a point for Might, Fortitude or Fortune (Self › Level). Kills drop a violet EXP orb beside their coin, which flies to a "+EXP" line under "+gold". The level shows on the hero's portrait in the top bar (§5). See [Skills & promotions](SKILLS_AND_PROMOTIONS.md#4-hero-level-and-squires-errands). |
 | **Squire's Errands** | A one-time chain of 34 small goals that introduces each system as it opens and ends at Banneret, paying Stars and Scrolls. The current one shows at the right of the battle (hidden during boss fights and trials, which need the space for their HP bar) and glows when it can be claimed. |
 | **Stages & bosses** | Stage 1-1 … 1-10 (boss) → 2-1 … Each stage is played in runs of 10 enemies that end with a large treasure chest and a fade to a fresh run at full HP (skill cooldowns carry over). Challenge cuts the run short and the boss comes at once; boss fights have no chest. You can't pass a boss until you're strong enough. Details in [Gear & customization](GEAR_AND_CUSTOMIZATION.md#4-battle-loop). |
 | **Gold upgrades** | Gold from kills buys the growth stats: ATK, HP, HP Regen, Crit Rate, Crit DMG and Attack Speed ([Gear & customization](GEAR_AND_CUSTOMIZATION.md#3-growth-stats-gold)). |
@@ -100,16 +100,16 @@ Time-of-day sorting is planned (roadmap item 12).
   exports to Android.
 - **GDScript**: Godot's Python-like scripting language. All game and app logic is written in it.
 - **Portrait layout**: as in the genre (Slayer Legend, for one), the battle fills the top of the
-  screen and the menus with a slim tab bar the bottom (Ledger / Hero / Gear / Skills / Shop). With
+  screen and the menus with a slim tab bar the bottom (Ledger / Self / Gear / Skills / Shop). With
   no tab open the bottom is the **home pane**, a little under half the screen: the six skill slots
   to tap and cast (tasks live in the Ledger tab). The AUTO switch (off: skills cast only
   when tapped) sits just above it in the battle's corner. Opening a tab slides the menu up a little past
   half; tapping its button again closes it back to the home pane, where the game starts. The top bar, as in
-  most idle games, has the hero's portrait with their level at the left (tap it for Hero › Level), the rank's
-  crest (tap it for Hero › Promotion), Gold and Stars with a thin EXP bar under them, and a menu button at the
+  most idle games, has the hero's portrait with their level at the left (tap it for Self › Level), the rank's
+  crest (tap it for Self › Promotion), Gold and Stars with a thin EXP bar under them, and a menu button at the
   right holding Past pages and Settings. The other currencies show where they're spent (`CurrencyChip`): Ingots
   on Gear, Hearts and Crystals beside training, Scrolls in the Shop's skill section and on Techniques. Combat
-  Power heads Hero › Growth.
+  Power heads Self › Growth.
 - **Storage**: JSON save files in the app's private storage (`user://`). A few thousand log entries a year is
   tiny, so no database is needed, and it's easy to back up and export.
 - **Tests**: a small headless test runner (`tests/`) that checks the logic (dates, rewards, suggestions).

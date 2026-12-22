@@ -121,9 +121,9 @@ A small passive tree bought with Scrolls, one point at a time. Costs grow 12% pe
 
 Scrolls are shared with skill summons, so the player chooses how to split them.
 
-## 3. Promotions (Hero › Promotion)
+## 3. Promotions (Self › Promotion)
 
-Reach a rank's stage, then tap **Begin Trial** on the Hero tab's Promotion page (a red dot on the tab shows
+Reach a rank's stage, then tap **Begin Trial** on the Self tab's Promotion page (a red dot on the tab shows
 when one is open). A rival knight appears (a mirrored knight in a blood-red coat whose gear improves with your rank) and you have **45 seconds** to beat
 it. The rival has 12× the HP and 2.5× the damage of a normal enemy at that stage. Losing costs nothing;
 try again when you're stronger. The Promotion page shows a forecast ("Looks winnable", "Close fight",
@@ -167,7 +167,7 @@ level, more of them each level. Because EXP follows the stage you're on, the lev
 on its own and trails it a little; an old save starts at Lv 1 and quickly climbs to where its stage puts it.
 There's no cap. A level up glows on the knight with a sound and a banner.
 
-**Points.** Each level gives one point for Hero › Level:
+**Points.** Each level gives one point for Self › Level:
 
 | Attribute | Per point | Adds to |
 |---|---|---|
@@ -175,14 +175,14 @@ There's no cap. A level up glows on the knight with a sound and a banner.
 | Fortitude | +1% HP | the same % pool as armor and Vitality training |
 | Fortune | +1% Gold and +1% EXP | Gold found (with the amulet), and EXP from every source |
 
-Reset points is free, so there's no wrong choice. A red dot on Hero › Level shows unspent points.
+Reset points is free, so there's no wrong choice. A red dot on Self › Level shows unspent points.
 
 **Squire's Errands** (`SquireErrands`) is a one-time chain of 34 small goals, from "Buy ATK 5 times" and
 "Log your first task" through each trial to "Become a Banneret". Each pays a Star and a Scroll (a trial 3 and
 2, Banneret 6 and 4: 49 Stars and 42 Scrolls in all) and a little EXP. The rewards and the points are kept small
 because more of either made the first ranks come days early in the year sim. The goals are read from the save and the journal, never counted from
 events, so none can be missed and an older save claims what it has already done. The current errand shows
-at the right of the battle (it pulses gold when done; tap to claim) and as a card on Hero › Level.
+at the right of the battle (it pulses gold when done; tap to claim) and as a card on Self › Level.
 In the year sim the chain ends on days 16–26, with Banneret.
 
 ## 5. The 1-year pace

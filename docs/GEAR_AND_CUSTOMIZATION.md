@@ -106,7 +106,7 @@ Hallowed on, armor gets a towering crested **Aegis** pauldron.
 | Crit DMG | +1% | — |
 | Attack Speed | +0.5% | +150% |
 
-Costs grow exponentially per level, so levels get gradually more expensive. On the Hero tab each row has
+Costs grow exponentially per level, so levels get gradually more expensive. On the Self tab each row has
 the stat's icon and previews the hero's real stat before and after the purchase (for example
 `2.14K → 2.99K`), at the x1 / x10 / x100 amount picked beside the two-column stat summary. When a step is
 too small to change the rounded number, the row shows the gain as a percentage instead.
@@ -178,7 +178,7 @@ grade, and the shoulder plate's color follows armor grade.
 
 ### Outfits (earned by logging, never bought)
 Headgear and capes unlocked by your **best logging streak** (days in a row with at least one task logged)
-or by **tasks logged overall**. Pick one on Hero › Look (it doesn't show on the knight yet; see the
+or by **tasks logged overall**. Pick one on Self › Look (it doesn't show on the knight yet; see the
 roadmap). A banner
 announces each new one, and the Look page shows progress toward the next.
 

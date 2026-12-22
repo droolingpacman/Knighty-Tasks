@@ -80,7 +80,7 @@ Item 12 (smart Ledger list) covers sorting and export; this is about the list it
 ### Tutorial: Squire's Errands becomes a fuller guide
 - **A new name.** Squire's Errands works but isn't loved; pick a new one with the user (it can't be
   "Orders", which is item 11).
-- **Better looks.** The battle card and the Hero › Level card are plain text in a box. Give the tracker a
+- **Better looks.** The battle card and the Self › Level card are plain text in a box. Give the tracker a
   parchment look, a clear "ready" state and a small reward preview, and a claim effect (reward icons flying
   to the top bar).
 - **A real tutorial.** Steps that point at what they ask for: highlight the button or tab to tap (a pulsing
@@ -208,7 +208,7 @@ The genre's first big goal: a second permanent ATK/HP multiplier on top of promo
   gear summons, so the player chooses), with summon levels and pity like the other banners.
 - About 12–15 Order ranks with original names. Merge 5 → 1 of the next rank, enhance with Ingots. The
   equipped Order multiplies ATK and HP; owned ones add a little, like gear.
-- A crest for each Order on the Hero tab; maybe a tabard color on the knight.
+- A crest for each Order on the Self tab; maybe a tabard color on the knight.
 - **Done when** the design is in SKILLS_AND_PROMOTIONS, banner, merge and enhance work with tests, and the
   re-tuned year sim shows the ranks on the same days and Orders climbing all year.
 
@@ -271,7 +271,7 @@ A short end-of-day reflection, once per day, from 5 PM until midnight. The 8 PM 
   and its own levelling system (not copies and merges). Shown as a single gold-framed tile under the grade
   rows. Needs design choices first: how it's unlocked, what it levels with, and what it adds.
 - More cheats as testing needs them (currencies, skip to a rank, max a skill).
-- Combat Power shows only on the Hero tab's Growth page; a header above the Growth / Level / Promotion /
+- Combat Power shows only on the Self tab's Growth page; a header above the Growth / Level / Promotion /
   Look tabs would keep it in view on all four.
 - A drag that starts on a Ledger row's check box doesn't scroll the list (the box keeps its touch so it
   can uncheck). If it gets in the way, let the box pass touches on and find its tap in the row's handler.
@@ -296,6 +296,8 @@ A short end-of-day reflection, once per day, from 5 PM until midnight. The 8 PM 
 ## Bugs
 
 ## Recently done
+- The Hero tab is now Self: looking after yourself is what makes the knight stronger. Its icon is a figure
+  with a flame in its chest. The hero level keeps its name.
 - The Today tab is now the Ledger, the book Vesper keeps talking about, with an open-book icon. The calendar
   of past days, once the Journal, is now Past pages (the data and code still say journal).
 - Vesper has over 500 lines and reacts to the player: tasks (sometimes by name, never Health ones), streaks,
@@ -348,17 +350,17 @@ A short end-of-day reflection, once per day, from 5 PM until midnight. The 8 PM 
   projects are kept in `.claude/skills/` (game feel, phone UI layout, saves, GDScript, debugging, TDD,
   verification, retros), listed in WORKFLOW.
 - Top bar in the genre's layout: the hero's portrait (their current look) with the level hanging under it,
-  opening Hero › Level; a thin EXP bar with the percentage under the currencies; the Journal and Settings in
+  opening Self › Level; a thin EXP bar with the percentage under the currencies; the Journal and Settings in
   a menu behind a button at the right. The level badge over the battle is gone.
 - Hero level (item 5): EXP from kills, offline time, tasks (about 63% of a day's EXP) and the daily chest;
-  a point per level for Might, Fortitude or Fortune with a free reset (Hero › Level); the level and an EXP bar
+  a point per level for Might, Fortitude or Fortune with a free reset (Self › Level); the level and an EXP bar
   on screen; EXP orbs flying to a "+EXP" line in the loot tally; a recommended level per rank on the
   Promotion page. **Squire's Errands** (renamed from Squire's Orders, since item 11 is Orders): 34 one-time
   goals up to Banneret, paying a Star and a Scroll each (trials more), shown at the right of the battle. The year sim
   earns EXP and claims errands, and the ranks keep their days.
 - Quick fixes: a done task unchecks only from its check box (a stray tap or scroll can't undo it); "+ New
   task" is the one way to add a task (the type-it bar is gone); all six currencies sit on the top bar with
-  icons and Combat Power moved to the Hero tab; both trial buttons use a slim accent style like Challenge;
+  icons and Combat Power moved to the Self tab; both trial buttons use a slim accent style like Challenge;
   a "Reset to a fresh install" cheat (keeps the update channel, developer mode and the update pack).
 - Battle flow: enemies walk in from the edge in packs of 2–3 (one every 2.5 s on average). The knight runs
   straight through those one blow kills and stops only for tougher ones; bosses and the Trial rival stride in
