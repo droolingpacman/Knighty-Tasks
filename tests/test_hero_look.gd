@@ -172,12 +172,12 @@ func test_worn_armor_is_saved_and_old_saves_match_equipped() -> void:
 	assert_eq(PlayerState.from_dict(d).appearance["worn"], HeroLook.WORN_MATCH)
 
 
-func test_spears_trident_and_lance_thrust() -> void:
+func test_pointed_weapons_thrust() -> void:
 	var names := []
 	for rank in Balance.RANKS:
 		if HeroSprite.thrusts(rank):
 			names.append(GearDB.NAMES["weapon"][rank])
-	assert_eq(names, ["Partisan", "Trident", "Lance", "Riftspear"])
+	assert_eq(names, ["Pitchfork", "Rapier", "Partisan", "Trident", "Lance", "Riftspear"])
 	var thrust: Dictionary = HeroSprite.moves()["thrust"]
 	assert_eq(thrust["body"].size(), HeroSprite.ANIMS["attack"]["frames"], "it takes as long as the slash")
 	assert_eq(thrust["move"].size(), HeroSprite.ANIMS["attack"]["frames"])
