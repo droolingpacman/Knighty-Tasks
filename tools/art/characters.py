@@ -185,10 +185,10 @@ def in_color(layer, tint=None):
 	return im
 
 
-def stacked(layers, hand, grade):
-	"""The hero's layers in color, bottom to top, holding a grade's weapon in the `hand` layer. 96x96 frames, as the
+def stacked(layers, hand, rank):
+	"""The hero's layers in color, bottom to top, holding the weapon of a rank in the `hand` layer. 96x96 frames, as the
 	weapon has (weapons.CELL)."""
-	held = Image.open(os.path.join(ROOT, "assets", "sprites", "hero", "held", "weapon_%d.png" % grade)).convert("RGBA")
+	held = Image.open(os.path.join(ROOT, "assets", "sprites", "hero", "held", "weapon_%d.png" % rank)).convert("RGBA")
 	big, margin = weapons.CELL, weapons.MARGIN
 	out = Image.new("RGBA", held.size)
 	for im in layers + [held, hand]:
@@ -203,7 +203,7 @@ def stacked(layers, hand, grade):
 
 def sample_gif(path):
 	"""The hero in his drawn colors playing idle, run and attack (docs/screenshots/hero-sample.gif)."""
-	sheet = stacked([in_color(n) for n in ("cape/plain", "body/coat", "head/spiky", "arc")], in_color("hand/coat"), 2)
+	sheet = stacked([in_color(n) for n in ("cape/plain", "body/coat", "head/spiky", "arc")], in_color("hand/coat"), 8)
 	big = weapons.CELL
 	frames = []
 	for row, (_, used) in enumerate(HERO["rows"]):

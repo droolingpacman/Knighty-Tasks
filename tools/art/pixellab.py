@@ -226,14 +226,14 @@ def generate_images(name, spec):
 
 def generate_edits(folder, name, spec):
 	"""Draws each image as an edit of one picture, `edit_of` (1 generation each): the rest of it stays the same."""
-	source = base64.b64encode(open(os.path.join(OUT, spec["edit_of"] + ".png"), "rb").read()).decode()
 	for image, info in spec["images"].items():
 		path = os.path.join(folder, image + ".png")
 		if os.path.exists(path):
 			continue
 		log(name, "drawing", image)
+		source = base64.b64encode(open(os.path.join(OUT, info.get("edit_of", spec["edit_of"]) + ".png"), "rb").read()).decode()
 		r = call("POST", "/edit-image-pixen", {"image": {"type": "base64", "base64": source},
-			"description": spec["style"].replace("%s", info["description"]), "seed": info["seed"], "no_background": True})
+			"description": info.get("style", spec["style"]).replace("%s", info["description"]), "seed": info["seed"], "no_background": True})
 		data = image_of(r["background_job_id"]) # before opening the file, as above
 		open(path, "wb").write(data)
 	log(name, "saved")

@@ -250,7 +250,13 @@
  		"shaded": {
  			"description": "weapons.py --sketch draws the picture this shades",
  			"seed": 705
- 		}
+ 		},
+		"shaded_stars": {
+			"edit_of": "weapons/sketch_stars",
+			"style": "Refine these 27 game weapon icons with crisp pixel shading, metal highlights and small engraved details. Same shapes, same outlines, same colors, same places.",
+			"description": "the 2 to 4 star weapons, drawn the same way",
+			"seed": 706
+		}
  	}
  },
  "heads": {

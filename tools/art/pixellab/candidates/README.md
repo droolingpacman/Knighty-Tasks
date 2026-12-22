@@ -8,6 +8,7 @@ its description too if that differs.
 |---|---|---|
 | `icons/` | `<slot>_<grade>_<seed>` | Gear icons, 2 to 4 tries each |
 | `held/` | `<grade>_<seed>`; `r<seed>` is Rusted again | The knight holding each weapon, before they had outlines of their own |
+| `weapons/` | `stars_<seed>` | Shadings of the 2 to 4 star weapons |
 | `heads/`, `mantles/` | `<name>_<seed>` | Hair styles, headgear and mantles; the names in `images.json` |
 | `skills/` | `<skill>_<seed>` | Skill icons. The same words with another seed often draw a creature instead |
 | `worn/` | `<grade>_<seed>` | His 16 frames in each armor. The 201s have a stray sword but good plates |

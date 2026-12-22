@@ -1,10 +1,10 @@
-"""Builds an icon for every gear slot x grade (32x32).
+"""Builds the gear icons (32x32): one per rank for weapons, one per grade for the rest.
 
 Run from the project root:
     python3 tools/art/gear_icons.py [--preview out.png]
 
-Writes assets/sprites/icons/gear/<slot>_<grade>.png for slot in
-weapon/armor/ring/amulet and grade 0 (Rusted) .. 8 (Primordial).
+Writes assets/sprites/icons/gear/<slot>_<grade>.png for armor/ring/amulet and grade 0 (Rusted) .. 8 (Primordial),
+and weapon_<rank>.png for rank 0 .. 35 (GearDB.look_of).
 
 All are PixelLab's images (images.json, through pixellab.py). The weapons are the shapes he holds, drawn
 big and shaded (weapons.py); the armor on him is a drawing of its own (armor.py) that must match its icon.
@@ -15,6 +15,7 @@ from pathlib import Path
 
 from PIL import Image
 
+import weapons
 from pixel import preview
 
 SIZE = 32
@@ -32,13 +33,10 @@ def centered(im):
     return out
 
 
-def drawn_icon(slot, grade):
+def drawn_icon(slot, look):
     if slot == "weapon":
-        x, y = grade % 4 * SIZE, grade // 4 * SIZE
-        im = Image.open(RAW / "weapons" / "shaded.png").convert("RGBA").crop((x, y, x + SIZE, y + SIZE))
-    else:
-        im = Image.open(RAW / "gear" / f"{slot}_{grade}.png").convert("RGBA")
-    return centered(im)
+        return centered(weapons.shaded(look))
+    return centered(Image.open(RAW / "gear" / f"{slot}_{look}.png").convert("RGBA"))
 
 
 SLOTS = ("weapon", "armor", "ring", "amulet")
@@ -51,9 +49,9 @@ def main():
     rows = []
     for slot in SLOTS:
         row = []
-        for grade in range(GRADES):
-            img = drawn_icon(slot, grade)
-            img.save(out / f"{slot}_{grade}.png")
+        for look in range(weapons.RANKS if slot == "weapon" else GRADES):
+            img = drawn_icon(slot, look)
+            img.save(out / f"{slot}_{look}.png")
             row.append(img)
         rows.append(row)
     print("wrote", sum(len(r) for r in rows), "gear icons to", out)
