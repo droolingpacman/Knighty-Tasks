@@ -2,12 +2,13 @@
 
     march  The everyday battle loop: a slow, grim D-minor march (96 BPM).
     boss   Bosses and promotion Trials: faster, heavier drums (126 BPM).
+    camp   The camp: a quiet lute over a low drone, no drums (60 BPM).
 
 Each track is written as patterns of (beat, length, note) per instrument, rendered
 with synth.py, and wrapped so the reverb tail flows into the start: the file
 loops without a seam.
 
-    python3 tools/audio/music.py [march|boss]
+    python3 tools/audio/music.py [march|boss|camp]
 """
 import sys
 from pathlib import Path
@@ -46,6 +47,14 @@ def lead(note, dur):
 def pluck(note, dur):
     f = note_hz(note)
     return lowpass(osc("square", f, dur, 0.4), 1800) * decay(dur, 9) * 0.45
+
+
+def lute_string(note, dur):
+    """A soft plucked string, its overtones dying first."""
+    f = note_hz(note)
+    dur = max(dur, 2.0)
+    return sum(osc("sine", f * m, dur) * decay(dur, 1.6 + 1.3 * m) * g for m, g in ((1, 1), (2, .5), (3, .3), (4, .14), (5, .08))) \
+        * env(dur, 0.004, 0.05, 1.0, 0.2) * 0.5
 
 
 def kick(_, dur):
@@ -199,7 +208,32 @@ def boss():
     ])
 
 
-TRACKS = {"march": march, "boss": boss}
+def camp():
+    bpm, bars = 60, 20
+    beats = bars * 4
+    # Dm | F | C | Gm | Dm, a bar each: the march's key at rest.
+    chords = [("D2", "D3 A3 D4 F4"), ("F2", "F3 A3 C4 F4"), ("C2", "E3 G3 C4 E4"), ("G2", "D3 G3 Bb3 D4"), ("D2", "D3 A3 D4 A3")]
+    drone, warm, lute = [], [], []
+    for bar in range(bars):
+        root, tones = chords[bar % 5]
+        tones = tones.split()
+        b0 = bar * 4
+        drone.append((b0, 4, root))
+        warm += [(b0, 4, n) for n in tones[:3]]
+        order = (0, 1, 2, 3, 2, 1) if bar % 2 else (0, 2, 1, 3)
+        step = 0.5 if bar % 2 else 1
+        lute += [(b0 + i * step, 2.5, tones[k]) for i, k in enumerate(order)]
+    melody = seq("-:20 A4:2 F4:2 C5:2 A4:2 G4:2 E4:2 D4:2 Bb3:2 A3:3 -:1 "
+                 "-:4 F4:1 G4:1 A4:2 G4:2 E4:2 F4:1 D4:1 G4:2 F4:3 -:1")
+    return render(bpm, beats, [
+        (bass, 0.22, drone, "dry"),
+        (pad, 0.16, warm, "verb"),
+        (lute_string, 0.42, lute, "verb"),
+        (lute_string, 0.55, melody, "verb"),
+    ])
+
+
+TRACKS = {"march": march, "boss": boss, "camp": camp}
 
 
 def main():

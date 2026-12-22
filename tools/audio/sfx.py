@@ -399,6 +399,21 @@ def mrrp():
     return reverb(v * env(dur, a=0.01, d=0.05, s=0.8, r=0.06) * 0.6, 0.2, 0.12)
 
 
+def campfire():
+    """The camp's fire, looped (LOOPS): a low breathing roar, with crackles and now and then a loud snap."""
+    dur = 12.0
+    t = t_axis(dur)
+    out = lowpass(osc("noise", 0, dur), 260) * (0.7 + 0.3 * np.sin(2 * np.pi * t * 3 / dur) * np.sin(2 * np.pi * t * 7 / dur)) * 0.5
+    for i in range(130):
+        loud = 0.9 if i % 13 == 0 else rng.uniform(0.08, 0.35)
+        d = rng.uniform(0.006, 0.03) * (2 if loud > 0.5 else 1)
+        snap = highpass(lowpass(osc("noise", 0, d), rng.uniform(2500, 7000)), 700) * decay(d, 4 / d) * loud
+        at = int(rng.uniform(0, dur - 0.1) * RATE)
+        out[at:at + len(snap)] += snap
+    return out
+
+
+LOOPS = ("campfire",)  # These run on without a gap: no fades at the ends, nothing trimmed.
 SOUNDS = {name: fn for name, fn in list(globals().items())
           if callable(fn) and fn.__module__ == __name__ and name not in
           ("swish", "thud", "ring", "chime", "horn", "drum", "main", "string", "bell", "knock", "_voice", "_noise")}
@@ -407,7 +422,11 @@ SOUNDS = {name: fn for name, fn in list(globals().items())
 def main():
     names = sys.argv[1:] or list(SOUNDS)
     for name in names:
-        x = fade(np.asarray(SOUNDS[name](), dtype=float))
+        x = np.asarray(SOUNDS[name](), dtype=float)
+        if name in LOOPS:
+            save_wav(x, OUT / f"{name}.wav", peak=0.8)
+            continue
+        x = fade(x)
         # Trim trailing near-silence left by reverb tails.
         loud = np.nonzero(np.abs(x) > 0.002 * np.max(np.abs(x)))[0]
         x = fade(x[:loud[-1] + 1], 0.0, 0.02) if len(loud) else x
