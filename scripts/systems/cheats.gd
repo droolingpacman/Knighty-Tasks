@@ -52,9 +52,9 @@ static func fresh_install(old: PlayerState) -> Dictionary:
 	return {"state": state, "journal": Journal.new()}
 
 
-## Deletes the given files (and their ".tmp" leftovers) where they exist.
+## Deletes the given files (and their backups and ".tmp" leftovers) where they exist.
 static func delete_files(paths: Array) -> void:
 	for p in paths:
-		for f in [p, p + ".tmp"]:
+		for f in [p, p + SaveFile.TEMP, p + SaveFile.BACKUP]:
 			if FileAccess.file_exists(f):
 				DirAccess.remove_absolute(ProjectSettings.globalize_path(f))

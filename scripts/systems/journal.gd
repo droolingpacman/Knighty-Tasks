@@ -51,6 +51,7 @@ var next_id := 1
 ## Top-level keys a newer build saved that this one doesn't know, written back unchanged (see PlayerState.unknown).
 var unknown := {}
 var save_version := VERSION
+var damaged := false ## Whether loading had to drop or repair something (not saved).
 
 
 # --- Task library ------------------------------------------------------------
@@ -277,15 +278,36 @@ func to_dict() -> Dictionary:
 	return d
 
 
-static func from_dict(d: Dictionary) -> Journal:
+## Never fails: a damaged task or day is repaired or left out and the rest is kept (see `damaged`).
+static func from_dict(saved: Dictionary) -> Journal:
 	var j := Journal.new()
+	var d := SaveFile.without_damage(saved, j.to_dict())
+	j.damaged = d != saved
 	j.tasks = d.get("tasks", {})
-	for id in j.tasks:
-		j.tasks[id]["tier"] = int(j.tasks[id]["tier"]) # JSON numbers load as floats
+	for id in j.tasks.keys():
+		if not j.tasks[id] is Dictionary:
+			j.tasks.erase(id)
+			j.damaged = true
+			continue
+		var blank := {"name": "(unnamed task)", "category": "personal", "tier": 0,
+			"pinned": false, "hidden": false, "archived": false, "created": "2000-01-01"}
+		var task := SaveFile.without_damage(j.tasks[id], blank)
+		if not task.has_all(blank.keys()):
+			task.merge(blank)
+			j.damaged = true
+		task["tier"] = clampi(int(task["tier"]), 0, TIERS.size() - 1) # JSON numbers load as floats
+		j.tasks[id] = task
 	j.logs = d.get("logs", {})
 	j.paid = d.get("paid", {})
 	j.chests = d.get("chests", {})
-	j.next_id = int(d.get("next_id", j.tasks.size() + 1))
+	for days in [j.logs, j.paid]:
+		for day in days.keys():
+			if not days[day] is Array:
+				days.erase(day)
+				j.damaged = true
+	j.next_id = int(d.get("next_id", 1))
+	for id in j.tasks: # never hand out an id that's taken
+		j.next_id = maxi(j.next_id, str(id).trim_prefix("t").to_int() + 1)
 	j.save_version = maxi(int(d.get("version", VERSION)), VERSION)
 	var known := j.to_dict()
 	for key in d:

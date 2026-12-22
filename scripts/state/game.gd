@@ -24,6 +24,7 @@ var update_plan := {} ## The last update check (Updates.plan), shared with Setti
 
 var _autosave_timer := 0.0
 var _pending_offline := {}
+var _load_notes: Array[String] = [] ## What went wrong loading the saves, told once the screens are up.
 var _offline := Offline.new()
 
 
@@ -34,6 +35,7 @@ func _ready() -> void:
 	combat = Combat.new(Stats.compute(state))
 	# Once the screens are up, announce any outfit earned while away.
 	get_tree().create_timer(1.5).timeout.connect(check_outfits)
+	get_tree().create_timer(1.5).timeout.connect(_tell_load_notes)
 	get_tree().create_timer(4.0).timeout.connect(_check_for_update)
 
 
@@ -123,51 +125,55 @@ func go_to_stage(stage: int) -> bool:
 
 func save_game() -> void:
 	state.last_seen = int(Time.get_unix_time_from_system())
-	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
-	if f:
-		f.store_string(JSON.stringify(state.to_dict()))
+	SaveFile.write(SAVE_PATH, state.to_dict())
 
 
 func load_game() -> void:
-	if not FileAccess.file_exists(SAVE_PATH):
+	var found := SaveFile.read(SAVE_PATH)
+	if found["status"] in ["none", "lost"]:
+		if found["status"] == "lost":
+			_load_notes.append("Your save couldn't be read. Starting over.")
 		return
-	var data = JSON.parse_string(FileAccess.get_file_as_string(SAVE_PATH))
-	if typeof(data) != TYPE_DICTIONARY:
-		push_warning("Save file unreadable; starting fresh.")
-		return
-	state = PlayerState.from_dict(data)
+	state = PlayerState.from_dict(found["data"])
+	_after_load(SAVE_PATH, found["status"], state.damaged, "save")
 	if state.last_seen > 0:
 		_pending_offline = Offline.collect(state, Time.get_unix_time_from_system() - state.last_seen)
+
+
+## Keeps a file that loaded whole as the backup, and a copy of a damaged one; says so in a toast later.
+func _after_load(path: String, status: String, damaged: bool, what: String) -> void:
+	if status == "backup":
+		_load_notes.append("Your %s was damaged. Went back to its last backup." % what)
+	elif damaged:
+		SaveFile.keep_copy(path)
+		_load_notes.append("Part of your %s was damaged. The rest is safe." % what)
+	else:
+		SaveFile.back_up(path)
+
+
+func _tell_load_notes() -> void:
+	for note in _load_notes:
+		toast.emit(note, UITheme.GOLD)
+	_load_notes.clear()
 
 
 # --- Journal -------------------------------------------------------------------
 
 func load_journal() -> void:
-	journal = null
-	if FileAccess.file_exists(JOURNAL_PATH):
-		var data = JSON.parse_string(FileAccess.get_file_as_string(JOURNAL_PATH))
-		if typeof(data) == TYPE_DICTIONARY:
-			journal = Journal.from_dict(data)
-		else:
-			# Never overwrite history we couldn't read: keep a copy to recover by hand.
-			DirAccess.copy_absolute(ProjectSettings.globalize_path(JOURNAL_PATH),
-				ProjectSettings.globalize_path(JOURNAL_PATH + ".unreadable"))
-			push_warning("Journal unreadable; a copy was kept as journal.json.unreadable.")
-	if journal == null:
+	var found := SaveFile.read(JOURNAL_PATH)
+	if found["status"] in ["none", "lost"]:
+		if found["status"] == "lost":
+			_load_notes.append("Your journal couldn't be read. A copy was kept.")
 		journal = Journal.new()
 		save_journal()
+		return
+	journal = Journal.from_dict(found["data"])
+	_after_load(JOURNAL_PATH, found["status"], journal.damaged, "journal")
 
 
 ## Saved right away after every change: this is the data that matters most.
 func save_journal() -> void:
-	var tmp := JOURNAL_PATH + ".tmp"
-	var f := FileAccess.open(tmp, FileAccess.WRITE)
-	if f == null:
-		push_error("Could not save journal.")
-		return
-	f.store_string(JSON.stringify(journal.to_dict()))
-	f.close()
-	DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp), ProjectSettings.globalize_path(JOURNAL_PATH))
+	SaveFile.write(JOURNAL_PATH, journal.to_dict())
 
 
 ## Checks or unchecks a task on a day and pays out any reward.
@@ -271,7 +277,7 @@ static func reward_text(reward: Dictionary) -> String:
 ## Replaces the journal with a backup (JSON text). Returns false if it isn't a valid backup.
 func restore_journal(text: String) -> bool:
 	var data = JSON.parse_string(text)
-	if typeof(data) != TYPE_DICTIONARY or not data.has("tasks") or not data.has("logs"):
+	if not data is Dictionary or not data.get("tasks") is Dictionary or not data.get("logs") is Dictionary:
 		return false
 	journal = Journal.from_dict(data)
 	save_journal()

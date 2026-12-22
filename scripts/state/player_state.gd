@@ -57,6 +57,7 @@ var unknown := {}
 ## -> the saved step, "awaken" -> {item id: saved level}. to_dict writes each back while the live value
 ## still sits at the limit, so a rollback can't pull them down and pay their rewards again.
 var over_limit := {}
+var damaged := false ## Whether loading dropped values of the wrong type (not saved).
 var save_version := VERSION ## The newest VERSION that wrote this save, kept so a newer build won't convert twice.
 
 
@@ -122,8 +123,11 @@ func to_dict() -> Dictionary:
 	return d
 
 
-static func from_dict(d: Dictionary) -> PlayerState:
+## Never fails: a damaged value loads as its default and everything else is kept (see `damaged`).
+static func from_dict(saved_state: Dictionary) -> PlayerState:
 	var s := PlayerState.new()
+	var d := _without_damage(saved_state, s.to_dict())
+	s.damaged = d != saved_state
 	s.gold = float(d.get("gold", 0.0))
 	_merge_ints(s.currencies, d.get("currencies", {}))
 	_merge_ints(s.growth, d.get("growth", {}))
@@ -145,7 +149,7 @@ static func from_dict(d: Dictionary) -> PlayerState:
 	var slots: Array = d.get("skill_slots", [])
 	for i in mini(slots.size(), s.skill_slots.size()):
 		var id := str(slots[i])
-		s.skill_slots[i] = id if SkillDB.SKILLS.has(id) and SkillDB.slotted(id) else "" # innate skills take no slot
+		s.skill_slots[i] = id if s.skills.has(id) and SkillDB.slotted(id) else "" # owned ones only; innate skills take no slot
 	for id in d.get("techniques", {}):
 		if Techniques.LIST.has(id):
 			s.techniques[id] = int(d["techniques"][id])
@@ -182,6 +186,22 @@ static func from_dict(d: Dictionary) -> PlayerState:
 			s.over_limit.get_or_add("awaken", {})[id] = saved_awaken
 	s.unknown = _find_unknown(d, s)
 	return s
+
+
+## `saved` without its values of the wrong type, including those inside items, skills and techniques.
+static func _without_damage(saved: Dictionary, known: Dictionary) -> Dictionary:
+	var out := SaveFile.without_damage(saved, known)
+	var entries := {"items": {"count": 0, "level": 0, "awaken": 0}, "skills": {"count": 0, "level": 0}}
+	for key in entries:
+		for id in out.get(key, {}).keys():
+			if out[key][id] is Dictionary:
+				out[key][id] = SaveFile.without_damage(out[key][id], entries[key])
+			else:
+				out[key].erase(id)
+	for id in out.get("techniques", {}).keys():
+		if Techniques.LIST.has(id) and not (out["techniques"][id] is float or out["techniques"][id] is int):
+			out["techniques"].erase(id)
+	return out
 
 
 ## The parts of save `d` that loading it into `s` dropped (see `unknown`).
