@@ -184,7 +184,7 @@ because more of either made the first ranks come days early in the year sim. The
 events, so none can be missed and an older save claims what it has already done. The save holds only the step's number (still under its old key,
 `errand`), so steps are never moved or removed, only added at the end. How Vesper guides the player through them is in
 [DESIGN](DESIGN.md#the-tutorial).
-In the year sim the chain ends on days 16–26, with Banneret.
+In the year sim the chain ends on days 21–33, with Banneret.
 
 ## 5. The 1-year pace
 
@@ -208,33 +208,34 @@ Sources: [Slayer Legend Wiki](https://slayerlegend.wiki/), [Promotions](https://
 ### Simulated year
 `tests/sim_year.gd` plays a year with a simple, sensible strategy: 90 minutes of active play a day,
 offline the rest, a typical task log (work on weekdays, chores and care daily), points split two Might to
-one Fortitude, every favor claimed, and the Shop's free pull taken on each banner in turn. Days each rank was reached, over 4 seeds:
+one Fortitude, every favor claimed, the Shop's free pull taken on each banner in turn, and the Fireside every evening. Days each rank was reached, over 4 seeds:
 
 | Rank | Day | Rank | Day |
 |---|---|---|---|
-| Squire, Man-at-Arms | 1 | Paladin | 81–87 |
-| Sergeant | 1–3 | Champion | 92–108 |
-| Knight | 6–8 | Warlord | 110–163 |
-| Knight-Errant | 11–15 | Lord Commander | 166–190 |
-| Banneret | 16–26 | Ashen Knight | 208–246 |
-| Templar | 35–50 | Grave Knight | 295–335 |
-| Warden | 54–67 | Abyssal Knight | 358 (2 of 4 seeds) |
+| Squire, Man-at-Arms | 1 | Paladin | 70–86 |
+| Sergeant | 1–3 | Champion | 75–107 |
+| Knight | 5–9 | Warlord | 107–152 |
+| Knight-Errant | 13–15 | Lord Commander | 163–173 |
+| Banneret | 21–33 | Ashen Knight | 192–233 |
+| Templar | 26–44 | Grave Knight | 277–299 |
+| Warden | 50–61 | Abyssal Knight | 331–364 |
 
 Much of the spread comes from summon luck. The 18 skills added power, which the enemy curve took back
 (`ENEMY_HP_RATE_EARLY` 0.30 → 0.305, `ENEMY_HP_RATE_LATE` 0.068 → 0.069): over seeds 1–8 the medians stay
 within a few days of before, except Warlord, about 2 weeks later. The Shop's free pull moves the medians over seeds 1–8 by about a week or less,
-except Warlord, 12 days sooner.
+except Warlord, 12 days sooner. The Fireside moves them over seeds 1–6 by about a week or less up to Lord Commander (Warlord two weeks later)
+and brings the ranks after it 2–4 weeks sooner; the option `no_fireside` runs the year without it.
 
-The hero level reaches 29–33 on day 1, 57–60 in week 1, 98–105 on day 30, 147–154 on day 90, 195–204 on
-day 180 and 250–254 on day 365. Tasks and the daily chest give 60–61% of the EXP.
+The hero level reaches 29–33 on day 1, 59–61 in week 1, 94–110 on day 30, 151–168 on day 90, 200–207 on
+day 180 and 253–262 on day 365. Tasks and the daily chest give 61% of the EXP.
 
 The weapon reaches a new gear grade along the way too (days in
 [GEAR_AND_CUSTOMIZATION.md](GEAR_AND_CUSTOMIZATION.md#grades-and-tiers)).
 
-Abyssal Knight, Voidbound and Legend are past the first year on purpose: a long tail for dedicated players.
-The sim still shows dry spells with no new rank for 8 weeks or more: Lord Commander to Ashen Knight on every
-seed (up to 11 weeks, with only the Bone Wastes or Emberhold in between), and on some seeds Ashen Knight to
-Grave Knight (up to 11 weeks, with only the Eclipsed weapon) or Champion to Warlord. Roadmap item 8's breather is meant to fix them.
+Voidbound and Legend are past the first year on purpose: a long tail for dedicated players.
+The sim still shows dry spells with no new rank for 8 weeks or more: Lord Commander to Ashen Knight on some
+seeds (up to 9 weeks, with only the Bone Wastes or Emberhold in between), and Ashen Knight to
+Grave Knight on every seed (up to 12 weeks, with only the Eclipsed weapon). Roadmap item 8's breather is meant to fix them.
 
 Run it yourself (takes ~30 s):
 ```

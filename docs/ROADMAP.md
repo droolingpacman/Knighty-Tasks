@@ -74,7 +74,6 @@ Start by going through the skills with the user: decisions first, then the work.
 - **Done when** each change is checked in screenshots and the docs describe it.
 
 ### Tasks rework
-Item 12 (smart Ledger list) covers sorting and export; this is about the list itself.
 - **A lighter edit control.** The quill button on each row (`LedgerPanel`, 68 px) is large and crowds the
   row. Options to try: a small pencil in the row's corner, a long press on the row, or a swipe that shows
   edit and delete. Keep editing as easy to find.
@@ -90,6 +89,15 @@ The tutorial is in ([how it works](DESIGN.md#the-tutorial)). Left to judge while
   the item's tile. New favors go at the end of the chain, so these would come late.
 - Later chains for systems opening after Banneret (Orders, Adventure, relics) reuse the same goal kinds.
 - **Done when** the user has played through the first favors on the phone, and fixes are in.
+
+### Smart Ledger and Fireside: check on the phone
+Both are in ([time of day](DESIGN.md#4-learning-which-tasks-to-suggest), [the Fireside](DESIGN.md#the-fireside)). Left to judge while playing:
+- **Files:** Past pages › Back up › Save to a file, then Restore from it. It uses Android's file picker, which can't be tried on a computer.
+- **The note:** whether the Fireside moves clear of the on-screen keyboard.
+- After about a week of checks: whether the Ledger's order feels right, and whether 90 minutes counts as "now" (`Journal.DUE_WINDOW`).
+- Whether the Fireside's pay feels worth it. It's small so the ranks keep their days: twice as much brought them about a tenth sooner in the year sim.
+- **Maybe:** a look back over the answers (mood by week, what goes with a good day), and an evening reminder for the Fireside alone once the chest is earned.
+- **Done when** the user has checked these, and fixes are in.
 
 ### 1. Character art: finish the move to PixelLab
 The hero, ghoul and wraith now come from PixelLab ([How the art is made](ART_DIRECTION.md#how-the-art-is-made)).
@@ -203,33 +211,9 @@ The genre's first big goal: a second permanent ATK/HP multiplier on top of promo
 - **Done when** the design is in SKILLS_AND_PROMOTIONS, banner, merge and enhance work with tests, and the
   re-tuned year sim shows the ranks on the same days and Orders climbing all year.
 
-### 12. Smart Ledger list: the rest
-- Time-of-day sorting ("Let the dogs out" first in the morning), learned from when tasks get checked.
-- Export the journal to a file (today it's clipboard copy/restore).
-- **Done when** both are in, with tests.
-
 ### 13. Home-screen widget
 Check off tasks without opening the app. Needs native Android work in `native/android-notify`, so it ships
 as a new APK (run `tools/raise_base.gd`).
-
-### 14. Evening check-in
-A short end-of-day reflection, once per day, from 5 PM until midnight. The 8 PM reminder is also called the
-"evening check-in" today, so one of the two needs a new name (the user's choice).
-- **Questions.** Five multiple-choice questions, one tap each. Mood today (e.g. great / good / okay / low /
-  rough), plus four alike, for example: energy, sleep last night, stress, how productive the day felt.
-  Then a short free-text note on what went well or badly.
-- **Where.** A small floating scroll icon on the right side of the battle pane while the check-in is open
-  (after 5 PM and not yet done today); tapping it opens the check-in. Draw the icon in `tools/art/`.
-- **Rewards.** Some of each journal currency (start near one Medium task's worth, `Journal.BASE_REWARD` ×
-  `TIER_MULT`, and tune with `/sim-year`), plus +10% gold and +10% EXP income for 2 hours (EXP through `exp_find` in `Stats.compute`). The boost shows
-  while active (timer in the top bar or over the battle) and counts toward offline earnings only for the
-  time it was running.
-- **Journal.** Answers are saved per day with the journal (not the game save). Selecting a day in the
-  journal shows the same scroll icon when that day has a check-in; tapping it shows the answers and note.
-- Maybe: the 8 PM evening reminder mentions the check-in when it's still open.
-- **Done when** the check-in can be done once a day after 5 PM, rewards and the boost apply (with tests for
-  the time window, once-per-day rule and boost expiry), past answers open from the journal, the scroll icon
-  and dialog are checked in screenshots, and DESIGN describes it.
 
 ## Later
 - Progression pass, after items 6–11, roughly in the order they open:
@@ -296,6 +280,8 @@ All rare, found in review:
 
 ## Recently done
 In short, newest first. How each works is in the other docs, and the whole story in git.
+- **The Fireside:** six one-tap questions and a note each evening, with a little pay and two hours' rest; read again in Past pages.
+- **A smarter Ledger:** learns when each task is usually done and puts what's due now first; the journal can be saved to a file.
 - **Vesper's Favors:** the tutorial, once Squire's Errands: Vesper asks for each goal and tells a story about it in a menu behind her lantern, her light shows what to tap, rewards fly.
 - **An empty Ledger to start:** a new game has no sample tasks; the page invites the player to add their first. Adding a task no longer checks it off.
 - **The Shop in rows:** all four banners at once on a phone, icons that follow the best gear unlocked, Stars only in the top bar.

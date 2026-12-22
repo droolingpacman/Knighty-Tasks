@@ -27,8 +27,9 @@ characters, art, sound and world.
 |---|---|
 | **The Ledger** | The first tab. Each day opens to a checklist of suggested tasks. One tap anywhere on a row checks it off; only the check box unchecks it. A new game has no tasks: the page invites the player to add the first one. Adding a task doesn't check it off. |
 | **Task library** | Every task you've entered (Ledger › All tasks), with its category and tier; edit, pin, hide or archive it from its row. |
-| **Past pages** | The journal, in the top bar's menu. Month view, where each day shows a colored dot by how much you did. Tap a day to see its log. You can also add tasks you forgot to a past day. |
-| **Smart suggestions** | The app learns what you usually do and puts those tasks in the Ledger (see §4). |
+| **Past pages** | The journal, in the top bar's menu. Month view, where each day shows a colored dot by how much you did. Tap a day to see its log. You can also add tasks you forgot to a past day, and read the day's Fireside from the scroll beside its title. |
+| **Smart suggestions** | The app learns what you usually do, and when, and puts those tasks in the Ledger with what's due now first (see §4). |
+| **Fireside** | A short look back at the day, once each evening ([below](#the-fireside)). |
 | **Streaks** | "Fed the dogs 30 days in a row" earns bonus rewards and a little flame icon. |
 
 ### B. The game (the idle half)
@@ -73,8 +74,8 @@ keep their weight all year and give about 60% of a typical day's EXP.
 - **Daily goal chest** at 5 tasks: 8 Stars, 15 Ingots, 20 minutes' worth of Gold and 5,000 kills' worth of
   EXP.
 - The journal is saved in its own file, apart from the game save (the developer cheat *Reset to a fresh
-  install* deletes both). **Copy backup** (in Past pages) puts the whole journal
-  on the clipboard as text; **Restore from clipboard** brings it back.
+  install* deletes both). **Back up** (in Past pages) saves the whole journal, Firesides included, to a file wherever the
+  phone's file picker can reach, or copies it as text; **Restore** brings it back from either, after saying what the backup holds.
 - The game still progresses slowly without tasks (it's an idle game), but tasks are the fast lane.
 
 ---
@@ -87,11 +88,27 @@ No AI or cloud needed; simple statistics work well and run entirely on the phone
 2. Compute **how often it's done on this weekday** (e.g. "Go to work": 95% of Mondays, 0% of Sundays).
 3. Also compute **overall daily frequency** (e.g. "Feed dogs": 100% of days).
 4. Score = weighted mix of the two, with more weight on recent weeks.
-5. Tasks above a threshold go in the Ledger, most likely first, along with pinned tasks and those added in
+5. Tasks above a threshold go in the Ledger, along with pinned tasks and those added in
    the last week; **All tasks** lists the rest.
 6. You can **pin** tasks (always show) or **hide** them (never suggest).
 
-Time-of-day sorting is planned (roadmap item 12).
+**What's due now comes first.** Checking a task off for today also notes the time (filling in yesterday doesn't). After 3
+checks a task has a **usual time**: the middle one of its last 14, unless they're scattered over the day
+(`Journal.usual_minute`). Pinned tasks stay on top; then come tasks within 90 minutes of their usual time, those missed earlier
+today (latest first), tasks without a usual time, and those for later (soonest first). Ties go to the most likely.
+The order is worked out when the page opens, a task changes or the player comes back to the app, never while
+the list is just being read, so a row can't move from under a finger.
+
+### The Fireside
+From 5 PM until midnight a scroll waits at the right of the battle (`FiresideButton`). It opens six questions with one tap each (mood, energy,
+sleep, stress, getting things done, time with others) and an optional note. "Later" keeps what's been filled in
+until the game closes. Finishing it, once a day:
+- pays half a Small task's worth of every task currency (`Fireside.reward`);
+- leaves the knight **rested**: +10% Gold and EXP for 2 hours, on top of everything else. The scroll shows the time left, and
+  opens the answers. Time away counts only for the part the rest still covered (`Offline.collect`).
+
+The answers are read again from Past pages. They're part of the journal, so they stay on the phone and are in its backups.
+Questions and answers are in `Fireside.QUESTIONS`: answers are saved by position, so add questions but never reorder.
 
 ---
 
@@ -143,9 +160,9 @@ schedules them with the phone's alarm service and puts them back after a reboot.
 plugin can be included. The rules (what to say, when) are GDScript in `scripts/systems/reminders.gd`, with
 tests. Everything stays on the phone: no server, no account.
 
-- **Evening check-in** (default 8 PM, 5–11 PM in Settings): scheduled a week ahead so it keeps coming
+- **Evening reminder** (default 8 PM, 5–11 PM in Settings): scheduled a week ahead so it keeps coming
   even if the app isn't opened. Tonight's says how far you are from the daily chest or names a streak at
-  risk, and it's skipped once the chest is earned.
+  risk, and mentions the Fireside while it's still to do; it's skipped once the chest is earned.
 - **"Your pack is full"**: when offline earnings hit their cap (8–12 hours).
 - Android 13+ asks for permission the first time a reminder is switched on (Settings › Allow notifications).
 
@@ -184,9 +201,11 @@ journal     tasks   id -> name, category, tier, pinned, hidden, archived, create
             logs    day -> task ids done that day, in the order logged
             paid    day -> task ids that already paid that day
             chests  day -> true once that day's chest was claimed
+            times   day -> task id -> minutes since midnight when it was checked off that day
+            firesides  day -> question id -> answer 1 to 5, and the note
 game save   gold, currencies, growth, training, items, equipped, summons, free_pull_day, skills,
             skill_slots, techniques, rank, hero_level, exp, attributes, errand, stage, best_stage, kills,
-            appearance, settings, outfits_seen, last_seen, vesper (what the shopkeeper said and has told)
+            appearance, settings, outfits_seen, last_seen, rested_until, vesper (what the shopkeeper said and has told)
 ```
 
 Each file carries a `version`. A build keeps what a save holds that it doesn't know (keys, ids, extra skill
@@ -199,8 +218,8 @@ loads a file well keeps it as `.bak`, which the next start falls back to if the 
 A value of the wrong type loads as its default and the rest is kept. Any damaged file is copied to `.unreadable`,
 and a toast tells the player.
 
-Everything is stored **locally on the phone**. The journal can be copied out and restored as JSON from the
-Past pages; a file export and optional cloud sync may come later.
+Everything is stored **locally on the phone**. The journal can be saved to a file or copied out, and restored, as JSON from
+Past pages; optional cloud sync may come later.
 
 ---
 
