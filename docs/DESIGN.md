@@ -101,8 +101,8 @@ Time-of-day sorting is planned (roadmap item 12).
 - **GDScript**: Godot's Python-like scripting language. All game and app logic is written in it.
 - **Portrait layout**: as in the genre (Slayer Legend, for one), the battle fills the top of the
   screen and the menus with a slim tab bar the bottom (Today / Hero / Gear / Skills / Summon). With
-  no tab open the bottom is the **home pane**, a little under half the screen: the six skill slots,
-  large, to tap and cast (tasks live in the Today tab). The AUTO switch (off: skills cast only
+  no tab open the bottom is the **home pane**, a little under half the screen: the six skill slots
+  to tap and cast (tasks live in the Today tab). The AUTO switch (off: skills cast only
   when tapped) sits just above it in the battle's corner. Opening a tab slides the menu up a little past
   half; tapping its button again closes it back to the home pane, where the game starts. The top bar, as in
   most idle games, has the hero's portrait with their level at the left (tap it for Hero › Level), a thin

@@ -128,11 +128,12 @@ so pieces stretch to any size without blurring.
 |---|---|---|
 | `button` | Dark iron plate with a light top edge and small dull rivets | Every ordinary button |
 | `accent` | Crimson plate with gold rivets and trim | The one main action on a screen: Open chest, + New task, Challenge (the boss), Begin Trial, Equip Best, the x30 summon, dialog OK. `UITheme.slim_accent` is the compact form (slim padding, 22 px text, 32 px icon) for Begin Trial; Challenge, in the stage plate, is slimmer still with a 16 px icon |
-| `panel` | Slate frame with an iron border and gold-riveted corner brackets | Dialogs |
+| `panel` | Slate frame with an iron border and gold-riveted corner brackets | Plain framed panels |
+| `dialog` | The stone wall in an iron frame with a gold stud in each corner | Every pop-up and menu, the title in a `band` across its top (`UITheme.frame_dialog`) |
 | `stone` | Courses of dark dressed stone, faint enough to read over | The wall behind every page |
 | `band` | An iron band with gold rivets along its lower edge | The top of every page and of the home pane |
-| `page_tab`, `page_tab_on` | A small sunken plate; the open page's is raised with gold trim | Page tabs in the band |
-| `socket` | An iron ring with a gold stud in each corner | Skill slots on the home pane, and empty ones on the Skills page |
+| `page_tab`, `page_tab_on` | A small sunken plate; the open page's is raised with gold trim | Page tabs in the band; the sunken one also for pick lists and lesser actions (`QuietButton`) |
+| `socket` | An iron ring with a gold stud in each corner | Skill slots on the home pane, empty ones on the Skills page, and the icon in a detail pop-up |
 | `overlay` | See-through, a thin iron edge with gold corner brackets | Anything over the battle: stage, errand, AUTO |
 | `inset` | A sunken slot | Text boxes and toggle rows |
 | `tab`, `tab_selected` | Dark iron tabs with two rivets; the picked one turns crimson with a gold edge | The bottom tab bar: five full-width tabs, 84 px tall (48dp), a 48 px menu icon that rises a little over the bar, and a 22 px label |
@@ -151,12 +152,14 @@ any colors at run time, for tiles colored by grade. Results are cached.
 - A page's main buttons sit centered at the bottom at their own width, not stretched wall to wall.
 - Icons that act on a row (edit, arrows) stand without a plate (`UITheme.flat_icon_button`).
 - Help text shows only when it has something to say, such as which slot to tap.
+- A pop-up dims what it opened from (`Scrim`). Its OK button is crimson only when it does something; one
+  that just closes ("Done", "Close") is plain iron.
 - Anything over the battle (stage, errand, AUTO) sits on a see-through plate (`UITheme.overlay`).
 
 **Collection tiles** (`CollectionTile`, used by the Gear and Skills grids) all read the same way: a frame in
 the grade color, the level in the top-right corner, a cyan **E** when equipped, a bar under the tile with the
 copies toward the next level or merge (gold once only fusing is left), and the name below for skills. Tapping a
-tile opens its details in a pop-up (`DetailDialog`): the framed icon and name, what it does, a copies bar,
+tile opens its details in a pop-up (`DetailDialog`): the name in the band, the icon in a socket, what it does, a copies bar,
 and its actions (Equip, Level up or Enhance, Merge, Awaken, Fuse). The game behind it dims, and tapping
 outside the pop-up closes it. The Gear grid has no names at all: one row of four tiles per grade with
 a line between grades, locked items as dark silhouettes.

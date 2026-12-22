@@ -87,8 +87,6 @@ to the level).
 The pages, top bar and battle overlays got their roomier look (Recently done). Still open:
 - **An icon on the daily chest button.** "Open chest" gets a chest icon, glowing when ready, drawn in
   `tools/art`.
-- **Pop-ups in the new look.** The detail pop-ups, Journal, Settings and task editor still use the older,
-  boxier spacing.
 - **Fewer red dots.** With a rich save nearly every tab has one, so none stands out; maybe only the bottom
   tabs, or only for things that can't wait.
 - **The Techniques page** still wraps its effect text in three narrow columns; try rows as on Growth.
@@ -330,9 +328,10 @@ A short end-of-day reflection, once per day, from 5 PM until midnight. The 8 PM 
   small page tabs, centered footer buttons and an expand button in the page's header. The home pane is a
   little under half the screen and an open tab slides to a little over it. AUTO moved to the battle's
   corner, the Skills page shows the live slots, the top bar only counts what the open page spends, and the
-  stage and errand sit on small see-through plates. The home pane is only the skill slots, large and with
+  stage and errand sit on small see-through plates. The home pane is only the skill slots, with
   their names; tasks live in the Today tab. The forged look is in the materials: a stone wall behind the
-  pages, riveted iron bands, gold-trimmed page tabs and studded skill sockets.
+  pages, riveted iron bands, gold-trimmed page tabs and studded skill sockets. Pop-ups match: the same
+  wall in a studded frame, the title in an iron band, and the game dimmed behind.
 - Home pane and slimmer tab bar, after Slayer Legend's layout: with no tab open the bottom shows the six
   skill slots to tap, with an AUTO switch (off: skills cast only on a tap). Tapping the open tab again
   closes it; the game opens on the home pane.
