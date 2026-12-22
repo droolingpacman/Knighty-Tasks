@@ -158,15 +158,19 @@ tests. Everything stays on the phone: no server, no account.
   (`scripts/state/boot.gd`, loaded before everything else) mounts it from `user://update/` at startup, on top of
   what the APK shipped. Saves are untouched. Boot must stay self-contained (no other game scripts), since it
   runs before any pack is mounted.
-- **APK updates.** `build.json` has a `base` number. Raise it when a change needs a new APK: the Android
-  plugin, the autoload list, project settings or `boot.gd` itself. A build with a new base downloads the APK
+- **Downloads.** A download is checked against the size and checksum in `version.json`, then waits as `next.pck`. The
+  next start swaps it in, so the running game never has its files replaced under it. The pack it replaces is kept as `prev.pck`.
+- **APK updates.** `build.json` has a `base` number. It goes up when a change needs a new APK: the Android
+  plugin, the autoload list, project settings, export settings or `boot.gd` itself. `tools/raise_base.gd` raises it and records
+  a fingerprint of those files in `tests/apk_side.json`; a test fails when they change without it. It takes a new number even for a
+  second change on one branch, since phones may already have the first one's APK. A build with a new base downloads the APK
   and opens Android's installer (through the plugin). These only install over each other when CI signs every
-  APK with the same key (the `DEBUG_KEYSTORE_B64` secret).
-- **Safety.** Boot counts the starts with a pack that aren't confirmed yet. The count clears after 10 seconds
-  of play, or as soon as the app is left or closed (`Game.confirm_pack`), since a quick look on a phone often
-  ends sooner. A pack that fails two starts in a row is thrown away at the next start and the APK's version
-  runs; one start killed by the phone doesn't count against it. Settings still offers that
-  build, as "Try it again", but the startup check doesn't announce it. A pack is also dropped when a
+  APK with the same key (the `DEBUG_KEYSTORE_B64` secret), and Android refuses one with a lower build number.
+- **Safety.** Boot counts the starts with a pack that aren't confirmed yet. The count clears once the main screen is up
+  (`Boot.healthy`) and the game has run for 10 seconds, or is left or closed, since a quick look on a phone often
+  ends sooner. A pack that fails two starts in a row is thrown away at the next start and the last good pack runs, or the
+  APK's version if there's none; one start killed by the phone doesn't count against it. Settings still offers that
+  build, as "Try it again", but the startup check doesn't announce it. Every pack is dropped when a
   different APK gets installed.
 - **Checks.** Optionally at startup (a toast says an update is ready), or with the button in Settings.
   Builds made in the editor (build 0) never check on their own.
@@ -186,7 +190,7 @@ game save   gold, currencies, growth, training, items, equipped, summons, free_p
 ```
 
 Each file carries a `version`. A build keeps what a save holds that it doesn't know (keys, ids, extra skill
-slots) and values above its own limits (favors, awakening) aside, and writes them back unchanged along with
+slots) and values above its own limits (favors, awakening, rank, equipped gear, looks) aside, and writes them back unchanged along with
 the newer `version`. So a rollback to an older build (see [Updates](#updates)) doesn't undo what a newer
 build saved: it waits until the newer build returns. A key never changes shape; a new meaning gets a new key.
 

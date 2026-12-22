@@ -17,8 +17,14 @@ Each fact lives in one document; this file holds only the always-on rules and po
   look or a way of working changes, change the document in the same push.
 - Look at every UI or art change in a screenshot (`/screenshots`), and motion in a capture (`/capture`). Check
   balance changes with `/sim-year`, and any change to what the game saves with `/save-change`.
-- Raise `build.json` "base" when a change needs a new APK ([Updates](docs/DESIGN.md#updates)). If you change
-  `native/`, check it compiles with `javac`; it's only built in CI.
+- Every push updates a phone with a real save on it, so no update may cost progress or stop the next update:
+  - `tests/saves/` holds saves from older builds and must keep loading whole. Never edit those files; add one when
+    the save grows. Write save files only through `SaveFile`.
+  - After changing what only an APK delivers (`boot.gd`, `project.godot`, `export_presets.cfg`, `native/`,
+    `addons/`), run `godot --headless --script res://tools/raise_base.gd`, once for every push that does.
+  - Keep `Boot.healthy = ...` the last line of `main.gd`'s `_ready`: it's how a broken update is told from a good one.
+  - How it all works: [Updates](docs/DESIGN.md#updates), [Data model](docs/DESIGN.md#6-data-model).
+- If you change `native/`, check it compiles with `javac`; it's only built in CI.
 - Small logical commits split by kind (art / code / docs), with a body explaining why. No pull requests unless asked.
 - Never commit secrets or keystores.
 - Docs are public: no dated notes, tutorials or personal notes. Keep them in step with features, one fact in

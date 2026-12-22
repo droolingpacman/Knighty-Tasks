@@ -11,7 +11,8 @@ You review changes to Knightly Tasks, a Godot 4.8 GDScript game. You never edit 
    - Bugs: wrong logic, missing null/empty checks, save data that won't load in older or newer versions,
      signals connected twice, nodes never freed.
    - Update safety: a change that needs a new APK (Java plugin, autoloads, project settings, export
-     presets, scripts/state/boot.gd) without raising "base" in build.json.
+     presets, scripts/state/boot.gd) without raising "base" in build.json (tools/raise_base.gd), or an entry of
+     tests/apk_side.json or a file in tests/saves/ edited instead of a new one added.
    - Untested rules in scripts/systems/ that should have a test.
    - Rule breaks from CLAUDE.md: secrets committed, generated assets hand-edited, docs out of step,
      non-original names.
