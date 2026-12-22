@@ -22,7 +22,7 @@ so pieces stretch to any size without blurring.
 | `socket` | An iron ring with a gold stud in each corner | Skill slots on the home pane, empty ones on the Skills page, and the icon in a detail pop-up |
 | `overlay` | See-through, a thin iron edge with gold corner brackets | Anything over the battle: stage, errand, AUTO |
 | `inset` | A sunken slot | Text boxes and toggle rows |
-| `tab`, `tab_selected` | Dark iron tabs with two rivets; the picked one turns crimson with a gold edge | The bottom tab bar: five full-width tabs, 84 px tall (48dp), a 48 px menu icon that rises a little over the bar, and a 22 px label |
+| `tab`, `tab_selected` | Dark iron tabs with two rivets; the picked one turns crimson with a gold edge | The bottom tab bar: five full-width tabs, 96 px tall (55dp), a 64 px icon that rises a little over the bar, and a 22 px label |
 | `bar_bg`, `bar_fill` | A dark groove and a light fill tinted in code | Progress bars (gold daily goal and errands, cyan summon levels, green skill copies, violet EXP) |
 | `toggle_*`, `check_*`, `grabber` | A lever switch, a riveted check box, a gold heater shield | Settings |
 
@@ -74,7 +74,7 @@ typical phone. So:
 - Lists scroll by dragging anywhere on them, buttons and tiles included; a drag never taps what it started
   on (`TouchScroll`).
 - Anything tapped aims for 48dp (about 84 px) of touch area: upgrade buttons are 64 px tall, a page's footer buttons
-  56–60 px with space around them, task rows 80 px and the bottom tabs 84 px.
+  56–60 px with space around them, task rows 80 px and the bottom tabs 96 px.
 - Screens of any size get the same physical size of art and text (`ScreenFit`): the canvas is at least
   720 × 1280 and grows to about 280 canvas px per inch of glass when that adds at least 20% (`MIN_GAIN`),
   so a much bigger screen (a foldable opened up) gets more room instead of bigger pixels, while ordinary

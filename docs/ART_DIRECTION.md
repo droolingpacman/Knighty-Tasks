@@ -114,7 +114,9 @@ run its script:
 - **Skill** (`skills`, `skill_icons.py`): what the skill does as one object, not a scene and no people. The script cuts it out and frames it in the grade's color;
   a cooldown number must read on top.
 - **Resource or stat** (`resources`, `icons.py`; `stats`, 24×24, `nav_icons.py`): one plain thing in bright clear colors.
-- **Menu symbols** at 16×16 are drawn in code (`nav_icons.py`): PixelLab's came out busier.
+- **Bottom tab** (`nav`, `nav_icons.py`): one plain object that says what the tab is, in few colors. Judge it dimmed too, as a closed tab is. The script stands
+  it on the frame's bottom edge so all five share a line.
+- **Menu symbols** at 16×16 are drawn in code (`nav_icons.py`): PixelLab needs 32×32 to stay plain, and came out busier at 24.
 
 ### Before it goes in
 1. `tools/art/build_all.sh`, then `python3 tools/art/check.py`: it rebuilds everything in a copy and lists any art that isn't what its script makes.
@@ -138,7 +140,7 @@ run its script:
 | `cats.py` | The two roadside cats (32×24, facing left, 14 poses: sit, blink, meow, groom, sleep, startle, run, jump, stretch). Poses are drawn once as character maps; the tortoiseshell Maine Coon gets mottled patches, ear tufts and a plume tail, the tuxedo white paws, chest and chin and a stub tail |
 | `icons.py` | Resource icons from PixelLab: coin (Gold), heart, ingots, scroll, crystal, star, and the violet EXP orb kills drop (32×32) |
 | `gear_icons.py` | The gear icons from PixelLab (32×32): a weapon per rank, and an armor, ring and amulet per grade |
-| `nav_icons.py` | Menu icons. Drawn in code (16×16, shown at 3×), where PixelLab's tries came out busier and smaller: the five bottom tabs (open book, a figure with a flame in its chest, sword and shield, rune, market stall), the top bar's menu bars and its Past pages book and Settings cog, the red alert dot, the expand/collapse chevrons, the daily chest, open and shining, and the symbols the body font lacks (quill for edit, red X for remove, check mark, crossed swords for power and bosses, fleur-de-lis for trials). From PixelLab (24×24, shown at 2×): the Hero growth stats (sword, heart, green cross, bullseye, starburst, winged dagger; training adds a cyan up-arrow) and the hero level attributes (war hammer for Might, blue kite shield for Fortitude, coin pouch for Fortune) |
+| `nav_icons.py` | Menu icons. From PixelLab (32×32, shown at 2×): the five bottom tabs (open book with a check, plumed helmet, sword over shield, lightning bolt, market stall). Drawn in code (16×16, shown at 3×): the top bar's menu bars and its Past pages book and Settings cog, the red alert dot, the expand/collapse chevrons, the daily chest, open and shining, and the symbols the body font lacks (quill for edit, red X for remove, check mark, crossed swords for power and bosses, fleur-de-lis for trials). From PixelLab (24×24, shown at 2×): the Hero growth stats (sword, heart, green cross, bullseye, starburst, winged dagger; training adds a cyan up-arrow) and the hero level attributes (war hammer for Might, blue kite shield for Fortitude, coin pouch for Fortune) |
 | `bold_font.py` | The bold body font: DotGothic16 with its dots joined and strokes thickened (needs `fontTools`) |
 | `skill_icons.py` | 18 skill icons (32×32): PixelLab's drawing of each skill, cut out and set in a dark tile framed in the skill's grade color. Bold and simple, so the cooldown number reads on top |
 | `chest.py` | The treasure chest's sheet, from PixelLab's closed and open chest: sinks the closed chest into the road so its front corner rests on the knight's line and its nearer base on the cobbles, with a shadow under it, lines the open chest up with it by the base's lowest corner so the body doesn't move as the lid opens, and adds the light pouring out of it as it opens |
