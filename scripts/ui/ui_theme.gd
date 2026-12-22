@@ -321,7 +321,7 @@ static func _pressed(sb: StyleBoxTexture) -> StyleBoxTexture:
 static func _tab_pad(sb: StyleBoxTexture) -> StyleBoxTexture:
 	sb.content_margin_left = 4
 	sb.content_margin_right = 4
-	sb.content_margin_top = 40 # room for NavBar's 32 px icon above the label
+	sb.content_margin_top = 40 # room for NavBar's icon above the label
 	sb.content_margin_bottom = 4
 	return sb
 

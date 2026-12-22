@@ -1,7 +1,7 @@
 extends Control
 ## Root of the app: currency bar, the battle on top, the menu pages below it and the tab bar at the bottom.
 ## (The usual layout for portrait idle games.) With no tab open, the lower part is the home pane
-## (HomePanel: the skills to tap, and today's next tasks) and the battle has more than half the
+## (HomePanel: the skill slots to tap) and the battle has more than half the
 ## screen; opening a tab slides the menu up a little past half, for the room a page needs. Tapping
 ## the open tab's button again comes back home. The expand button in a page's header hands the whole
 ## battle to the menu; a slim strip then keeps the stage in view, and the same
@@ -179,6 +179,7 @@ func _padded(tab_name: String, content: Control) -> Control:
 ## are added to the one on screen rather than stacking a second.
 func _show_offline_reward(gold: float, exp_gain: float, seconds: float) -> void:
 	if is_instance_valid(_offline_dialog):
+		_offline_dialog.hide() # or it still counts as the open exclusive pop-up when the new one shows
 		_offline_dialog.queue_free()
 	else:
 		_offline_shown = [0.0, 0.0, 0.0]

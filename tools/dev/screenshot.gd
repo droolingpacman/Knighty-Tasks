@@ -32,6 +32,7 @@ extends SceneTree
 ##   reset         reset to a fresh install for real at frame 20 (after rich, history, stage=...)
 ##   cat=SCENE[:CAT] a cat by the road (sleep, groom, startle, watch, follow, stretch; coon or tux)
 ##   item=N        open the pop-up of item rank N of the shown slot (Gear tab)
+##   pull          an x30 weapon summon at frame 60 (Summon tab)
 ##   editor        open the task editor
 ##   trial         start a promotion trial
 ##   trialwait     the Promotion page's trial button waiting for the rival ("Rival coming…"; it stays waiting)
@@ -213,6 +214,8 @@ func _process(_d) -> bool:
 			root.find_children("*", "GearPanel", true, false)[0]._select_rank(int(a.substr(5)))
 		if frames == 6 and a.begins_with("skill="):
 			root.find_children("*", "SkillsPanel", true, false)[0]._select(a.substr(6))
+	if frames == 60 and OS.get_cmdline_user_args().has("pull"):
+		root.find_children("*", "SummonPanel", true, false)[0]._summon("weapon", 30)
 	if frames == 20 and OS.get_cmdline_user_args().has("reset"):
 		root.get_node("Game").state.settings["update_channel"] = "test"
 		root.get_node("Game").state.settings["dev_mode"] = true

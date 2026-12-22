@@ -35,6 +35,9 @@ func _ready() -> void:
 	_slots = SkillBar.new()
 	_slots.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_slots.slot_chosen.connect(_on_slot)
+	_slots.empty_slot_pressed.connect(func():
+		_news = "Tap a skill below to equip it."
+		refresh())
 	add_child(_slots)
 
 	_hint = UITheme.label("", 22, UITheme.DIM)

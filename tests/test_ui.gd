@@ -179,6 +179,23 @@ func test_promotion_panel_requests_trial() -> void:
 	_teardown()
 
 
+func test_summon_results_get_the_room_they_need() -> void:
+	var s := _setup()
+	s.currencies["stars"] = 100
+	var scroll := ScrollContainer.new()
+	scroll.size = Vector2(680, 500)
+	Engine.get_main_loop().root.add_child(scroll)
+	_nodes.append(scroll)
+	var p: Control = load("res://scripts/ui/summon_panel.gd").new()
+	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(p)
+	p._summon("weapon", 30)
+	assert_eq(p._results.get_child_count(), 30)
+	assert_true(p.get_combined_minimum_size().y > p._results.get_combined_minimum_size().y + 400.0,
+		"the tiles count toward the page's height, so it scrolls to them instead of squeezing them")
+	_teardown()
+
+
 func test_summon_panel_skill_banner() -> void:
 	var s := _setup()
 	var p := _panel("res://scripts/ui/summon_panel.gd")

@@ -38,15 +38,12 @@ func _ready() -> void:
 	_results_title = UITheme.label("", 20, UITheme.DIM)
 	_results_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	res_box.add_child(_results_title)
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	res_box.add_child(scroll)
-	# 10 tiles a row on a phone: needs 676 px of the ~680 a 720 canvas gives, so mind extra padding.
-	_results = ReflowGrid.new(64.0, 20)
+	res_box.add_theme_constant_override("separation", 10)
+	# No scroll of its own: the tiles take the room they need and the page scrolls to them.
+	_results = ReflowGrid.new(52.0, 20)
 	_results.add_theme_constant_override("h_separation", 4)
 	_results.add_theme_constant_override("v_separation", 4)
-	scroll.add_child(_results)
+	res_box.add_child(_results)
 	_odds = UITheme.label("", 17, UITheme.DIM)
 	_odds.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	res_box.add_child(_odds)
@@ -185,6 +182,18 @@ func _show_results(banner: String, results: Array) -> void:
 		_results_title.text = "%s ×%d — best: %s" % [_banner_name(banner), results.size(), GearDB.full_name(top["slot"], top["rank"])]
 		_results_title.add_theme_color_override("font_color", GearDB.grade_color(top["rank"]))
 	_show_odds(banner)
+	_scroll_to_results()
+
+
+## Brings the pulled tiles into view when the banners fill the page.
+func _scroll_to_results() -> void:
+	for _i in 2: # the grid, then the page around it, lay out first
+		await get_tree().process_frame
+	var at: Node = get_parent()
+	while at != null and not at is ScrollContainer:
+		at = at.get_parent()
+	if at != null:
+		at.ensure_control_visible(_results)
 
 
 func _result_tile(r: Dictionary) -> Control:
