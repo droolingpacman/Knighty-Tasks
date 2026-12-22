@@ -1,12 +1,13 @@
 extends SceneTree
 ## Balance check, not a test: simulates a year of a typical player, day by day.
-## Run: godot --headless --script res://tests/sim_year.gd -- [seed] [days]
+## Run: godot --headless --script res://tests/sim_year.gd -- [seed] [days] [no_fireside]
 ##
 ## The model player:
 ## - plays ACTIVE_MINUTES a day (more on day 1); the rest of the day is two
 ##   offline gaps (night + day) that pay gold up to the offline cap
 ## - logs a typical set of ~7 real-life tasks a day (work on weekdays only)
 ##   and opens the daily chest
+## - sits by the Fireside every evening
 ## - spends everything sensibly; boss fights and promotion trials run on the
 ##   real combat engine, normal kills and run chests use the DPS estimate (for speed)
 ##
@@ -56,6 +57,9 @@ func _initialize() -> void:
 			_play_minute(day)
 		_spend()
 		var st := Stats.compute(s)
+		# The evening's Fireside: its pay, and two hours' rest at the start of the night.
+		if not args.has("no_fireside"):
+			_fireside(st)
 		for gap in OFFLINE_GAPS_HOURS:
 			s.gold += Combat.offline_gold(st, s.stage, gap * 3600.0, Promotion.offline_hours(s.rank))
 			_gain(Combat.offline_exp(st, s.stage, gap * 3600.0, Promotion.offline_hours(s.rank)), "kills")
@@ -97,6 +101,14 @@ func _task_income(day: int) -> void:
 		s.currencies[k] += Journal.CHEST_REWARD[k]
 	s.gold += Combat.offline_gold(Stats.compute(s), s.stage, Journal.CHEST_GOLD_MINUTES * 60.0)
 	_gain(HeroLevel.chest_exp(s) * Stats.compute(s)["exp_find"], "tasks")
+
+
+func _fireside(st: Dictionary) -> void:
+	for k in Fireside.reward():
+		s.currencies[k] += Fireside.reward()[k]
+	var rest := Fireside.REST_SECONDS * Fireside.REST_BONUS
+	s.gold += Combat.offline_gold(st, s.stage, rest)
+	_gain(Combat.offline_exp(st, s.stage, rest), "tasks")
 
 
 func _gain(amount: float, source: String) -> void:

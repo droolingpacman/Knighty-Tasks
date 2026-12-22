@@ -150,3 +150,83 @@ func test_guess_category() -> void:
 	assert_eq(Journal.guess_category("Took a shower"), "health")
 	assert_eq(Journal.guess_category("Went to work"), "work")
 	assert_eq(Journal.guess_category("Played guitar"), "personal")
+
+
+# --- Time of day -------------------------------------------------------------
+
+## A task checked off at each of `minutes`, one day each, the latest yesterday.
+func _timed(j: Journal, name: String, minutes: Array) -> String:
+	var id := j.add_task(name, "care", 0, DayKey.shift(TODAY, -minutes.size()))
+	for i in minutes.size():
+		var day := DayKey.shift(TODAY, -1 - i)
+		j.set_done(id, day, true, day, minutes[i])
+	return id
+
+
+func test_usual_time_is_the_middle_of_the_last_checks() -> void:
+	var j := _journal()
+	assert_eq(j.usual_minute(_timed(j, "Once", [480, 480]), TODAY), -1, "too few checks")
+	assert_eq(j.usual_minute(_timed(j, "Dogs", [420, 430, 1200, 425, 415]), TODAY), 420, "one late day doesn't move it")
+	assert_eq(j.usual_minute(_timed(j, "Anytime", [300, 600, 900, 1200]), TODAY), -1, "no settled time")
+	var bed := j.usual_minute(_timed(j, "Bed", [1430, 5, 10, 1435, 0]), TODAY)
+	assert_true(bed >= 1430 or bed <= 10, "both sides of midnight count as close")
+
+
+func test_only_checks_made_that_day_teach_the_time() -> void:
+	var j := _journal()
+	var id := j.add_task("Read", "personal", 0, TODAY)
+	j.set_done(id, DayKey.shift(TODAY, -1), true, TODAY, 600)
+	assert_true(j.times.is_empty(), "filled in a day late")
+	j.set_done(id, TODAY, true, TODAY, 600)
+	assert_eq(j.times, {TODAY: {id: 600}})
+	j.set_done(id, TODAY, false, TODAY, 610)
+	assert_true(j.times.is_empty(), "unchecking forgets it")
+
+
+func test_the_list_puts_what_is_due_now_first() -> void:
+	var j := _journal()
+	var dogs := _timed(j, "Dogs", [420, 420, 420, 420])
+	var lunch := _timed(j, "Lunch", [720, 720, 720, 720])
+	var dinner := _timed(j, "Dinner", [1080, 1080, 1080, 1080])
+	var bed := _timed(j, "Bed", [1320, 1320, 1320, 1320])
+	var any := j.add_task("Any time", "care", 0, TODAY)
+	assert_eq(j.suggestions(TODAY, 430), [dogs, any, lunch, dinner, bed], "morning")
+	assert_eq(j.suggestions(TODAY, 1090), [dinner, lunch, dogs, any, bed], "evening: due, latest missed, any time, later")
+	j.tasks[bed]["pinned"] = true
+	assert_eq(j.suggestions(TODAY, 430)[0], bed, "pinned stays first")
+
+
+func test_times_and_firesides_survive_saving() -> void:
+	var j := _journal()
+	var id := _timed(j, "Dogs", [420, 420, 420])
+	assert_true(j.add_fireside(TODAY, {"mood": 4}, "  A good day. "))
+	assert_false(j.add_fireside(TODAY, {"mood": 1}, ""), "once a day")
+	var copy := Journal.from_dict(JSON.parse_string(JSON.stringify(j.to_dict())))
+	assert_false(copy.damaged)
+	assert_eq(copy.usual_minute(id, TODAY), 420)
+	assert_eq(copy.firesides[TODAY]["note"], "A good day.")
+	assert_eq(Fireside.answer_text(copy.firesides[TODAY], "mood"), "Good")
+	assert_false(copy.add_fireside(TODAY, {"mood": 1}, ""), "still once a day")
+
+
+func test_a_journal_from_before_times_and_firesides_loads() -> void:
+	var d := SampleTasks.journal(TODAY).to_dict()
+	d.erase("times")
+	d.erase("firesides")
+	var j := Journal.from_dict(d)
+	assert_false(j.damaged)
+	assert_eq(j.suggestions(TODAY, 600).size(), 7)
+
+
+func test_damaged_times_and_firesides_cost_only_themselves() -> void:
+	var j := _journal()
+	var id := _timed(j, "Dogs", [420, 420, 420, 420])
+	var d: Dictionary = JSON.parse_string(JSON.stringify(j.to_dict()))
+	d["times"][DayKey.shift(TODAY, -1)] = "x"
+	d["times"][DayKey.shift(TODAY, -2)][id] = null
+	d["firesides"] = {TODAY: 5, "2026-12-01": {"mood": "?", "note": 3}}
+	var copy := Journal.from_dict(d)
+	assert_true(copy.damaged)
+	assert_eq(copy.usual_minute(id, TODAY), -1, "two good checks left")
+	assert_eq(copy.firesides.keys(), ["2026-12-01"])
+	assert_eq(Fireside.answer_text(copy.firesides["2026-12-01"], "mood"), "")

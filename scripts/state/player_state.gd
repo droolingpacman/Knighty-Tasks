@@ -44,6 +44,7 @@ var appearance := HeroLook.default_look()
 var settings := {"update_channel": "stable", "update_check": true, "auto_equip": true, "auto_boss": false, "auto_skills": true, "remind_evening": true, "remind_hour": 20, "remind_loot": true,
 	"music_vol": 60, "sfx_vol": 80, "dev_mode": false, "dev_cats": false}
 var last_seen := 0 ## Unix time of the last save.
+var rested_until := 0 ## Unix time the Fireside's rest wears off (Fireside).
 var outfits_seen: Array = [] ## Outfit ids already announced as unlocked.
 
 var vesper := Vesper.new_memory() ## What the shopkeeper remembers (Vesper).
@@ -97,6 +98,7 @@ func to_dict() -> Dictionary:
 		"settings": settings,
 		"outfits_seen": outfits_seen,
 		"last_seen": last_seen,
+		"rested_until": rested_until,
 		"vesper": vesper,
 	}
 	if unknown.is_empty() and over_limit.is_empty():
@@ -180,6 +182,7 @@ static func from_dict(saved_state: Dictionary) -> PlayerState:
 	if not Updates.CHANNELS.has(s.settings["update_channel"]):
 		s.settings["update_channel"] = "stable"
 	s.last_seen = int(d.get("last_seen", 0))
+	s.rested_until = int(d.get("rested_until", 0))
 	for id in d.get("outfits_seen", []):
 		if not Outfits.find(str(id)).is_empty():
 			s.outfits_seen.append(str(id))

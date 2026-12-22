@@ -17,18 +17,21 @@ func gap(now: float) -> float:
 	return maxf(seconds, 0.0) # a clock set back pays nothing
 
 
-## Pays `state` for `seconds` away, up to its rank's cap (`Promotion.offline_hours`). Returns what
-## was paid, for the Welcome back screen ({gold, exp, seconds, from_level}), or {} if nothing was.
-static func collect(state: PlayerState, seconds: float) -> Dictionary:
+## Pays `state` for `seconds` away until `now` (unix time), up to its rank's cap (`Promotion.offline_hours`).
+## The Fireside's rest counts only for the part of it that fell in the paid time. Returns what was paid, for the Welcome back screen ({gold, exp, seconds, from_level}), or {} if nothing was.
+static func collect(state: PlayerState, seconds: float, now := 0.0) -> Dictionary:
 	if seconds <= MIN_SECONDS:
 		return {}
 	var cap := Promotion.offline_hours(state.rank)
 	var stats := Stats.compute(state)
-	var gold := Combat.offline_gold(stats, state.stage, seconds, cap)
+	var paid := minf(seconds, cap * 3600.0)
+	var rested := Fireside.rested_during(state, now - seconds, paid) if now > 0.0 else 0.0
+	var worth := paid + rested * Fireside.REST_BONUS
+	var gold := Combat.offline_gold(stats, state.stage, worth, INF)
 	if gold <= 0:
 		return {}
-	var exp_gain := Combat.offline_exp(stats, state.stage, seconds, cap)
+	var exp_gain := Combat.offline_exp(stats, state.stage, worth, INF)
 	var from_level := state.hero_level
 	state.gold += gold
 	HeroLevel.add_exp(state, exp_gain)
-	return {"gold": gold, "exp": exp_gain, "seconds": minf(seconds, cap * 3600.0), "from_level": from_level}
+	return {"gold": gold, "exp": exp_gain, "seconds": paid, "from_level": from_level}

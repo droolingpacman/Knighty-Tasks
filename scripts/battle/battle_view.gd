@@ -107,6 +107,7 @@ var _fade := 1.0 ## 0 → 1 while cross-fading.
 var _trial_label: Label
 var _loot: LootPanel
 var favor_button: FavorButton ## Opens Vesper's Favors, at the bottom right (above AUTO while that shows).
+var fireside_button: FiresideButton ## The evening's Fireside, above the lantern.
 var _auto: AutoButton ## The AUTO switch at the bottom right, while the home pane's skill slots show.
 var _aura: Sprite2D ## Loops under the hero while a buff skill is active.
 var _aura_id := ""
@@ -177,6 +178,9 @@ func _ready() -> void:
 	Game.changed.connect(favor_button.refresh)
 	Game.journal_changed.connect(favor_button.refresh)
 	favor_button.refresh()
+
+	fireside_button = FiresideButton.new()
+	add_child(fireside_button)
 
 	_auto = AutoButton.new()
 	add_child(_auto)
@@ -271,7 +275,11 @@ func _process(delta: float) -> void:
 	_stage_bar.position = Vector2(roundf((size.x - StageBar.WIDTH) / 2.0), 8)
 	_stage_bar.show_progress(s.stage, c)
 	_auto.position = size - AutoButton.SIZE - Vector2(8, 8)
-	favor_button.position = size - favor_button.size - Vector2(8, 8 + (AutoButton.SIZE.y + 8 if _auto.visible else 0.0))
+	var corner := 8.0 + (AutoButton.SIZE.y + 8.0 if _auto.visible else 0.0) # what stands below, from the bottom up
+	favor_button.position = size - favor_button.size - Vector2(8, corner)
+	if favor_button.visible:
+		corner += favor_button.size.y + 8.0
+	fireside_button.position = size - fireside_button.size - Vector2(8, corner)
 	_sync_biome(delta)
 	_trial_label.text = "TRIAL  %.0fs" % c.trial_timer if c.trial_active else ""
 	_curtain.color.a = c.fade_alpha()

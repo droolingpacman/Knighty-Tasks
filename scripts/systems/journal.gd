@@ -39,6 +39,13 @@ const LOOKBACK_DAYS := 56
 const SUGGEST_MIN := 0.3
 const NEW_TASK_GRACE_DAYS := 7 ## Brand-new tasks are suggested for a week while history builds up.
 
+## Time of day: a task's usual time is the middle one of the last times it was checked off.
+const TIME_SAMPLES := 14 ## Of its latest checks, within LOOKBACK_DAYS...
+const TIME_MIN_SAMPLES := 3 ## ...and with fewer than this it has no usual time yet.
+const TIME_SPREAD := 150 ## Minutes: checks typically further than this from the middle one mean "any time".
+const DUE_WINDOW := 90 ## Minutes either side of its usual time that a task counts as due now.
+const DAY_MINUTES := 1440
+
 ## id -> {"name", "category", "tier", "pinned", "hidden", "archived", "created"}
 var tasks := {}
 ## day key -> Array of task ids done that day (in the order logged).
@@ -47,6 +54,11 @@ var logs := {}
 var paid := {}
 ## day key -> true once that day's chest was claimed.
 var chests := {}
+## day key -> {task id: minutes since midnight when it was checked off}. Only checks made on the day itself:
+## one filled in later says nothing about when it was done.
+var times := {}
+## day key -> that evening's Fireside: {question id: answer 1 to 5, "note": text}.
+var firesides := {}
 var next_id := 1
 ## Top-level keys a newer build saved that this one doesn't know, written back unchanged (see PlayerState.unknown).
 var unknown := {}
@@ -122,18 +134,25 @@ func count_on(day: String) -> int:
 
 ## Marks a task done (or not) on a day. Returns the currencies earned, which is
 ## empty when unchecking, re-checking (each task pays once per day), or for days
-## older than PAY_DAYS_BACK.
-func set_done(id: String, day: String, done: bool, today: String) -> Dictionary:
+## older than PAY_DAYS_BACK. `minute` is the time of day now (DayKey.minute_now), learned from
+## when the task is checked off for today; -1 leaves it out.
+func set_done(id: String, day: String, done: bool, today: String, minute := -1) -> Dictionary:
 	if not tasks.has(id) or done == is_done(id, day):
 		return {}
 	if not done:
 		logs[day].erase(id)
 		if logs[day].is_empty():
 			logs.erase(day)
+		if times.has(day):
+			times[day].erase(id)
+			if times[day].is_empty():
+				times.erase(day)
 		return {}
 	if not logs.has(day):
 		logs[day] = []
 	logs[day].append(id)
+	if day == today and minute >= 0:
+		times.get_or_add(day, {})[id] = minute
 	if not pays_on(day, today) or id in paid.get(day, []):
 		return {}
 	if not paid.has(day):
@@ -220,6 +239,18 @@ func claim_chest(today: String) -> bool:
 	return true
 
 
+# --- Fireside ----------------------------------------------------------------
+
+## Keeps an evening's answers and note. Once a day: returns false if that day already has them.
+func add_fireside(day: String, answers: Dictionary, note: String) -> bool:
+	if firesides.has(day):
+		return false
+	var entry := answers.duplicate()
+	entry["note"] = note.strip_edges().left(Fireside.NOTE_MAX)
+	firesides[day] = entry
+	return true
+
+
 # --- Suggestions -------------------------------------------------------------
 
 ## How likely the task is today, 0..1: a mix of "done on this weekday" and
@@ -247,17 +278,63 @@ func score(id: String, today: String) -> float:
 	return 0.6 * same[0] / same[1] + 0.4 * any_rate
 
 
+## When the task is usually checked off, in minutes since midnight, or -1 while that isn't known: too
+## few checks yet, or no settled time.
+func usual_minute(id: String, today: String) -> int:
+	var found := []
+	for back in range(1, LOOKBACK_DAYS + 1):
+		var d := DayKey.shift(today, -back)
+		var at = times.get(d, {}).get(id)
+		if (at is int or at is float) and is_done(id, d):
+			found.append(int(at))
+			if found.size() == TIME_SAMPLES:
+				break
+	if found.size() < TIME_MIN_SAMPLES:
+		return -1
+	# The middle one round the clock: the check with the least total distance to the others, so times on both
+	# sides of midnight count as close.
+	var best := -1
+	var best_total := INF
+	for at in found:
+		var total := 0.0
+		for other in found:
+			total += absi(minutes_apart(at, other))
+		if total < best_total:
+			best_total = total
+			best = at
+	var spread := found.map(func(at): return absi(minutes_apart(best, at)))
+	spread.sort()
+	return best if spread[spread.size() / 2] <= TIME_SPREAD else -1
+
+
+## Minutes from `a` to `b` the short way round the clock: negative when `b` is earlier.
+static func minutes_apart(a: int, b: int) -> int:
+	return posmod(b - a + DAY_MINUTES / 2, DAY_MINUTES) - DAY_MINUTES / 2
+
+
+## Where a task stands at `minute`: [group, order within it], both smallest first. Due now comes first, then
+## missed ones (latest first), tasks with no usual time, and those for later (soonest first).
+func _time_place(id: String, today: String, minute: int) -> Array:
+	var usual := usual_minute(id, today) if minute >= 0 else -1
+	if usual < 0:
+		return [2, 0]
+	if absi(usual - minute) <= DUE_WINDOW:
+		return [0, 0]
+	return [1, minute - usual] if usual < minute else [3, usual - minute]
+
+
 ## The Ledger's list: pinned tasks, likely tasks, brand-new tasks, and anything already
-## done today. Most likely first. Hidden and archived tasks are left out unless done.
-func suggestions(today: String) -> Array:
+## done today. Pinned first, then by time of day at `minute` (see _time_place; -1 leaves the time out), then
+## most likely first. Hidden and archived tasks are left out unless done.
+func suggestions(today: String, minute := -1) -> Array:
 	var scored := []
 	for id in active_ids():
 		var t: Dictionary = tasks[id]
 		var s := score(id, today)
 		var is_new := _days_between(t["created"], today) < NEW_TASK_GRACE_DAYS
 		if is_done(id, today) or (not t["hidden"] and (t["pinned"] or s >= SUGGEST_MIN or is_new)):
-			scored.append([id, s + (2.0 if t["pinned"] else 0.0)])
-	scored.sort_custom(func(a, b): return a[1] > b[1])
+			scored.append([id, [0 if t["pinned"] else 1] + _time_place(id, today, minute) + [-s]])
+	scored.sort_custom(func(a, b): return a[1] < b[1])
 	return scored.map(func(e): return e[0])
 
 
@@ -271,7 +348,7 @@ static func _days_between(from_day: String, to_day: String) -> int:
 
 func to_dict() -> Dictionary:
 	var d := {"version": maxi(VERSION, save_version), "tasks": tasks, "logs": logs, "paid": paid,
-		"chests": chests, "next_id": next_id}
+		"chests": chests, "times": times, "firesides": firesides, "next_id": next_id}
 	for key in unknown:
 		if not d.has(key):
 			d[key] = unknown[key]
@@ -300,10 +377,12 @@ static func from_dict(saved: Dictionary) -> Journal:
 	j.logs = d.get("logs", {})
 	j.paid = d.get("paid", {})
 	j.chests = d.get("chests", {})
-	for days in [j.logs, j.paid]:
-		for day in days.keys():
-			if not days[day] is Array:
-				days.erase(day)
+	j.times = d.get("times", {})
+	j.firesides = d.get("firesides", {})
+	for part in [[j.logs, TYPE_ARRAY], [j.paid, TYPE_ARRAY], [j.times, TYPE_DICTIONARY], [j.firesides, TYPE_DICTIONARY]]:
+		for day in part[0].keys():
+			if typeof(part[0][day]) != part[1]:
+				part[0].erase(day)
 				j.damaged = true
 	j.next_id = int(d.get("next_id", 1))
 	for id in j.tasks: # never hand out an id that's taken

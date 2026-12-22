@@ -48,7 +48,7 @@ func _setup() -> void:
 	box.add_child(_toggle("Challenge bosses automatically", "auto_boss"))
 
 	_section(box, "Reminders")
-	box.add_child(_toggle("Evening check-in", "remind_evening"))
+	box.add_child(_toggle("Evening reminder", "remind_evening"))
 	var hour_row := HBoxContainer.new()
 	hour_row.add_theme_constant_override("separation", 14)
 	hour_row.add_child(UITheme.label("Remind me at", 22))
@@ -263,7 +263,7 @@ func _refresh() -> void:
 		_note.text = "Notifications are off for Knightly Tasks. Allow them to get reminders."
 		_allow.visible = true
 	else:
-		_note.text = "Tonight's check-in is skipped once the daily chest is earned."
+		_note.text = "Tonight's reminder is skipped once the daily chest is earned."
 		_allow.visible = false
 
 

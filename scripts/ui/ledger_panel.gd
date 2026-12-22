@@ -90,6 +90,11 @@ func _ready() -> void:
 	_footer.add_child(_new_task_button())
 
 	Game.journal_changed.connect(refresh)
+	# The order follows the time of day. It's brought up to date as the page opens or the player returns to the
+	# app, never while it's being read: a row mustn't move from under a finger.
+	visibility_changed.connect(func():
+		if is_visible_in_tree():
+			refresh())
 	refresh()
 
 
@@ -112,6 +117,11 @@ func _centered(text: String, font_size: int, color: Color) -> Label:
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	return l
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_RESUMED and _list != null:
+		refresh()
 
 
 func _process(_delta: float) -> void:
@@ -139,7 +149,7 @@ func refresh() -> void:
 
 	for c in _list.get_children():
 		c.queue_free()
-	var ids: Array = j.active_ids() if _all else j.suggestions(_today)
+	var ids: Array = j.active_ids() if _all else j.suggestions(_today, DayKey.minute_now())
 	if not _all:
 		# Tasks done today but not suggested (e.g. archived later) still show.
 		for id in j.done_on(_today):

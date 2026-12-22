@@ -16,7 +16,8 @@ static func gear_pct(state: PlayerState, slot: String) -> float:
 	return total
 
 
-static func compute(state: PlayerState) -> Dictionary:
+## `bonus` multiplies Gold and EXP: the Fireside's rest, for a stretch it covers (Fireside.bonus).
+static func compute(state: PlayerState, bonus := 1.0) -> Dictionary:
 	var g := state.growth
 	var rank_mult := Promotion.multiplier(state.rank)
 	var atk_pct: float = gear_pct(state, "weapon") + Balance.POWER_TRAINING_PCT * state.training["power"] \
@@ -35,9 +36,9 @@ static func compute(state: PlayerState) -> Dictionary:
 		+ (gear_pct(state, "ring") + Techniques.total(state, "crit_dmg_pct")) / 100.0
 	s["atk_speed"] = Balance.BASE_ATK_SPEED * (1.0 + Balance.ATK_SPEED_PER_LEVEL * g["atk_speed"]) \
 		* (1.0 + Techniques.total(state, "atk_speed_pct") / 100.0)
-	s["gold_find"] = 1.0 + (gear_pct(state, "amulet") + Techniques.total(state, "gold_pct")
-		+ HeroLevel.pct(state, "fortune")) / 100.0
-	s["exp_find"] = 1.0 + HeroLevel.pct(state, "fortune") / 100.0
+	s["gold_find"] = (1.0 + (gear_pct(state, "amulet") + Techniques.total(state, "gold_pct")
+		+ HeroLevel.pct(state, "fortune")) / 100.0) * bonus
+	s["exp_find"] = (1.0 + HeroLevel.pct(state, "fortune") / 100.0) * bonus
 	s["skill_dmg"] = 1.0 + (Techniques.total(state, "skill_pct") + innate_pct(state)) / 100.0
 	s["cdr"] = minf(Techniques.total(state, "cdr") / 100.0, 0.5) ## Fraction cooldowns are shortened by.
 	s["skills"] = loadout(state)

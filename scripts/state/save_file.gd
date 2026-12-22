@@ -61,6 +61,17 @@ static func keep_copy(path: String) -> void:
 	DirAccess.copy_absolute(ProjectSettings.globalize_path(path), ProjectSettings.globalize_path(path + UNREADABLE))
 
 
+## Writes `text` to a file the player picked (a path, or Android's content:// address) and reads it back
+## to be sure all of it got there.
+static func export_text(path: String, text: String) -> bool:
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	if f == null:
+		return false
+	f.store_string(text)
+	f.close()
+	return FileAccess.get_file_as_string(path) == text
+
+
 ## The file's JSON value, or null if it's damaged or empty. (JSON.parse_string would log an engine error for a damaged file.)
 static func _parse(path: String) -> Variant:
 	var json := JSON.new()

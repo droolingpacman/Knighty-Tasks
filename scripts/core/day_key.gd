@@ -8,6 +8,12 @@ static func today() -> String:
 	return Time.get_date_string_from_system()
 
 
+## Minutes since midnight on the phone's clock, 0 to 1439.
+static func minute_now() -> int:
+	var t := Time.get_time_dict_from_system()
+	return t["hour"] * 60 + t["minute"]
+
+
 ## Returns the day key `days` days after `key` (negative goes back in time).
 static func shift(key: String, days: int) -> String:
 	# Noon avoids any daylight-saving edge cases when adding whole days.

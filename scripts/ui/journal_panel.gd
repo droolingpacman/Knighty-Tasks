@@ -11,6 +11,7 @@ var _selected := ""
 var _title: Label
 var _grid: GridContainer
 var _day_title: Label
+var _fireside: Button ## The scroll beside the day's title, when it has a Fireside to read.
 var _day_list: VBoxContainer
 var _add_pick: OptionButton
 var _add: Button
@@ -58,7 +59,15 @@ func _ready() -> void:
 	dbox.add_theme_constant_override("separation", 8)
 	detail.add_child(dbox)
 	_day_title = UITheme.label("", 21, UITheme.CYAN)
-	dbox.add_child(_day_title)
+	_day_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_day_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	var day_row := HBoxContainer.new()
+	day_row.custom_minimum_size.y = 64 # the scroll's height, so its coming and going moves nothing
+	dbox.add_child(day_row)
+	day_row.add_child(_day_title)
+	_fireside = UITheme.flat_icon_button("fireside", "Fireside", Vector2(84, 64),
+		func(): FiresideDialog.open(self, _selected), 2)
+	day_row.add_child(_fireside)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -84,17 +93,8 @@ func _ready() -> void:
 	var backup := HBoxContainer.new()
 	backup.add_theme_constant_override("separation", 12)
 	add_child(backup)
-	var copy := UITheme.button("Copy backup", 18)
-	copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	copy.theme_type_variation = "QuietButton"
-	copy.custom_minimum_size = Vector2(0, 60)
-	copy.pressed.connect(_copy_backup)
-	backup.add_child(copy)
-	var paste := UITheme.button("Restore from clipboard", 18)
-	paste.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	paste.theme_type_variation = "QuietButton"
-	paste.pressed.connect(_confirm_restore)
-	backup.add_child(paste)
+	backup.add_child(_choices("Back up", [["Save to a file", _save_file, true], ["Copy as text", _copy_backup, false]]))
+	backup.add_child(_choices("Restore", [["From a file", _pick_file, true], ["From copied text", _restore_copied, false]]))
 
 	Game.journal_changed.connect(refresh)
 	refresh()
@@ -113,8 +113,7 @@ func _shift_month(dir: int) -> void:
 
 func refresh() -> void:
 	_title.text = "%s %d" % [LedgerPanel._month_name(_month), _year]
-	for c in _grid.get_children():
-		c.queue_free()
+	_clear(_grid)
 	for wd in ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"]:
 		var l := UITheme.label(wd, 16, UITheme.DIM)
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -128,6 +127,14 @@ func refresh() -> void:
 		var key := "%04d-%02d-%02d" % [_year, _month, day + 1]
 		_grid.add_child(_day_cell(key, day + 1, today))
 	_refresh_day()
+
+
+## Takes the children out at once: left in until they're freed, they'd count beside the new ones and stretch
+## the pop-up for good.
+static func _clear(box: Node) -> void:
+	for c in box.get_children():
+		box.remove_child(c)
+		c.queue_free()
 
 
 func _day_cell(key: String, day: int, today: String) -> Button:
@@ -161,8 +168,8 @@ func _refresh_day() -> void:
 	var label := "%s, %s %d" % [wd, LedgerPanel._month_name(d.substr(5, 2).to_int()), d.substr(8, 2).to_int()]
 	_day_title.text = "%s · %d task%s%s" % [label, ids.size(), "" if ids.size() == 1 else "s",
 		"  ·  chest ✓" if j.chests.has(d) else ""]
-	for c in _day_list.get_children():
-		c.queue_free()
+	_fireside.visible = j.firesides.has(d)
+	_clear(_day_list)
 	if ids.is_empty():
 		_day_list.add_child(UITheme.label("Nothing logged.", 19, UITheme.DIM))
 	for id in ids:
@@ -201,18 +208,82 @@ func _add_selected() -> void:
 	Game.log_task(_add_ids[_add_pick.selected], _selected, true)
 
 
+## A quiet button that opens a short list: [text, what it does, whether it needs the phone's file picker].
+func _choices(text: String, list: Array) -> Button:
+	var b := MenuButton.new()
+	b.text = text
+	b.flat = false
+	b.focus_mode = Control.FOCUS_NONE
+	b.theme_type_variation = "QuietButton"
+	b.add_theme_font_size_override("font_size", 22)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.custom_minimum_size = Vector2(0, 60)
+	var menu := b.get_popup()
+	menu.add_theme_font_size_override("font_size", 26)
+	menu.add_theme_constant_override("v_separation", 20)
+	for i in list.size():
+		menu.add_item(list[i][0], i)
+		menu.set_item_disabled(i, list[i][2] and not DisplayServer.has_feature(DisplayServer.FEATURE_NATIVE_DIALOG_FILE))
+	menu.id_pressed.connect(func(i: int): list[i][1].call())
+	return b
+
+
+func _backup_text() -> String:
+	return JSON.stringify(Game.journal.to_dict())
+
+
 func _copy_backup() -> void:
-	DisplayServer.clipboard_set(JSON.stringify(Game.journal.to_dict()))
+	DisplayServer.clipboard_set(_backup_text())
 	Game.toast.emit("Ledger backup copied. Paste it somewhere safe.", UITheme.CYAN)
 
 
-func _confirm_restore() -> void:
+## Asks the phone where to keep the backup (Downloads, a cloud drive...) and writes it there.
+func _save_file() -> void:
+	DisplayServer.file_dialog_show("Save the Ledger", "", "knightly-ledger-%s.json" % DayKey.today(), false,
+		DisplayServer.FILE_DIALOG_MODE_SAVE_FILE, ["*.json;Ledger backup;application/json"],
+		func(ok: bool, paths: PackedStringArray, _filter: int):
+			if ok and not paths.is_empty():
+				save_to(paths[0]))
+
+
+func save_to(path: String) -> void:
+	if SaveFile.export_text(path, _backup_text()):
+		Game.toast.emit("Ledger saved to a file.", UITheme.CYAN)
+	else:
+		_complain("The file couldn't be saved. Try another folder.")
+
+
+## Any file can be picked: a phone doesn't always know a backup it was sent is JSON.
+func _pick_file() -> void:
+	DisplayServer.file_dialog_show("Open a Ledger backup", "", "", false, DisplayServer.FILE_DIALOG_MODE_OPEN_FILE, [],
+		func(ok: bool, paths: PackedStringArray, _filter: int):
+			if ok and not paths.is_empty():
+				confirm_restore(FileAccess.get_file_as_string(paths[0]), "That file isn't a Ledger backup."))
+
+
+func _restore_copied() -> void:
+	confirm_restore(DisplayServer.clipboard_get(), "Clipboard doesn't hold a Ledger backup.")
+
+
+## Says what's in a backup and asks before it replaces everything; `wrong` is said if it isn't one.
+func confirm_restore(text: String, wrong: String) -> void:
+	var data := Game.read_backup(text)
+	if data.is_empty():
+		_complain(wrong)
+		return
 	var d := ConfirmationDialog.new()
-	UITheme.frame_dialog(d, "Restore backup", "Replace your whole Ledger, past pages included, with the backup on the clipboard?")
+	d.ok_button_text = "Replace"
+	UITheme.frame_dialog(d, "Restore backup",
+		"The backup holds %d tasks and %d logged days. Replace your whole Ledger, past pages included, with it?" % [
+			data["tasks"].size(), data["logs"].size()])
 	d.confirmed.connect(func():
-		if not Game.restore_journal(DisplayServer.clipboard_get()):
-			Game.toast.emit("Clipboard doesn't hold a Ledger backup.", UITheme.CRIMSON.lightened(0.3))
+		if Game.restore_journal(text):
+			Game.toast.emit("Ledger restored.", UITheme.CYAN)
 		d.queue_free())
 	d.canceled.connect(d.queue_free)
 	add_child(d)
 	d.popup_centered()
+
+
+func _complain(text: String) -> void:
+	Game.toast.emit(text, UITheme.CRIMSON.lightened(0.3))

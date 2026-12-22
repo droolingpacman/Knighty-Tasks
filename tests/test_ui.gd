@@ -520,7 +520,7 @@ func test_settings_dialog_changes_reminders() -> void:
 	var host := _panel("res://scripts/ui/sub_tabs.gd")
 	var d: AcceptDialog = load("res://scripts/ui/settings_dialog.gd").open(host)
 	var toggles := d.find_children("*", "CheckButton", true, false)
-	var evening: Array = toggles.filter(func(t): return t.text == "Evening check-in")
+	var evening: Array = toggles.filter(func(t): return t.text == "Evening reminder")
 	assert_eq(evening.size(), 1)
 	assert_true(evening[0].button_pressed)
 	evening[0].button_pressed = false
@@ -529,6 +529,81 @@ func test_settings_dialog_changes_reminders() -> void:
 	hour.select(Reminders.HOURS.find(22))
 	hour.item_selected.emit(hour.selected)
 	assert_eq(s.settings["remind_hour"], 22)
+	_teardown()
+
+
+## The Fireside from the battle's scroll to Past pages, paid once.
+func test_fireside_is_answered_once_and_read_later() -> void:
+	var s := _setup()
+	var journal: Journal = _game.journal
+	var today := DayKey.today()
+	_game.journal = Journal.new()
+	Vesper.clock = {"day": today, "hour": 16}
+	var button: Button = _panel("res://scripts/battle/fireside_button.gd")
+	assert_false(button.visible, "before 5 PM")
+	Vesper.clock["hour"] = 18
+	button.refresh()
+	assert_true(button.visible)
+	button.pressed.emit()
+	var d: ConfirmationDialog = button.find_children("*", "FiresideDialog", true, false)[0]
+	assert_true(d.get_ok_button().disabled, "nothing answered yet")
+	for q in Fireside.QUESTIONS:
+		var good: Button = d.find_child(q[0], true, false).get_child(3)
+		good.button_pressed = true
+		good.pressed.emit()
+	assert_false(d.get_ok_button().disabled)
+	d.note.text = "A fine day."
+	var stars: int = s.currencies["stars"]
+	d.confirmed.emit()
+	assert_eq(s.currencies["stars"], stars + Fireside.reward()["stars"])
+	assert_eq(int(_game.journal.firesides[today]["mood"]), 4)
+	assert_near(_game.combat.stats["gold_find"], Stats.compute(s)["gold_find"] * 1.1, 0.0001)
+	assert_false(_game.finish_fireside(today, {}, ""), "once a day")
+	assert_eq(s.currencies["stars"], stars + Fireside.reward()["stars"])
+	assert_true(button.visible and button._time.text != "", "the rest left")
+	var pages: Control = _panel("res://scripts/ui/journal_panel.gd")
+	assert_true(pages._fireside.visible)
+	pages._selected = DayKey.shift(today, -1)
+	pages.refresh()
+	assert_false(pages._fireside.visible)
+	s.rested_until = 0
+	button.refresh()
+	assert_false(button.visible, "done and worn off")
+	Vesper.clock = {}
+	_game.journal = journal
+	_game.save_journal()
+	_teardown()
+
+
+## Old cells left in beside the new ones would stretch the pop-up a little on every tap.
+func test_tapping_a_day_leaves_past_pages_its_size() -> void:
+	_setup()
+	var pages: Control = _panel("res://scripts/ui/journal_panel.gd")
+	var cells: int = pages._grid.get_child_count()
+	var rows: int = pages._day_list.get_child_count()
+	pages.refresh()
+	assert_eq(pages._grid.get_child_count(), cells)
+	assert_eq(pages._day_list.get_child_count(), rows)
+	_teardown()
+
+
+func test_the_ledger_goes_to_a_file_and_back() -> void:
+	_setup()
+	var journal: Journal = _game.journal
+	var path := "user://test_ledger_backup.json"
+	_game.journal = SampleTasks.journal(DayKey.today())
+	var pages: Control = _panel("res://scripts/ui/journal_panel.gd")
+	pages.save_to(path)
+	_game.journal = Journal.new()
+	pages.confirm_restore("not a backup", "no")
+	assert_eq(pages.find_children("*", "ConfirmationDialog", true, false).size(), 0)
+	pages.confirm_restore(FileAccess.get_file_as_string(path), "no")
+	assert_true(_game.journal.tasks.is_empty(), "asks first")
+	pages.find_children("*", "ConfirmationDialog", true, false)[0].confirmed.emit()
+	assert_eq(_game.journal.tasks.size(), 7)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	_game.journal = journal
+	_game.save_journal()
 	_teardown()
 
 

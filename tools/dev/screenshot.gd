@@ -30,6 +30,9 @@ extends SceneTree
 ##   stuck=N       the boss of the current stage has won N times
 ##   settings      open the Settings dialog (settings_end: scrolled to the bottom)
 ##   journal       open Past pages (the journal)
+##   fireside      open the Fireside (with clock=, in the evening); fireside_filled: answered, with a note;
+##                 fireside_done: finished, so the button shows the rest left; fireside_past: read it in Past pages
+##   keyboard=N    with fireside: as if the on-screen keyboard took N canvas pixels
 ##   menu          open the top bar's menu
 ##   nav=NAME@N    tap the bottom button NAME (Ledger, Self, ...) at frame N: a menu sliding open or closed
 ##   expanded      the menu takes the battle's space
@@ -205,6 +208,23 @@ func _process(_d) -> bool:
 		root.get_child(root.get_child_count() - 1).set_expanded(true)
 	if frames == 4 and OS.get_cmdline_user_args().has("journal"):
 		load("res://scripts/ui/journal_dialog.gd").open(root.find_children("*", "TopBar", true, false)[0])
+	for a in OS.get_cmdline_user_args():
+		if frames == 5 and a.begins_with("fireside"):
+			var g = root.get_node("Game")
+			var day: String = Vesper.now()["day"]
+			var note := "Finally fixed the fence. The dogs were wild all afternoon, but we got a long walk in before dark."
+			var picks := {"mood": 4, "energy": 2, "sleep": 3, "stress": 4, "productive": 5, "connection": 4}
+			if a in ["fireside_done", "fireside_past"]:
+				g.finish_fireside(day, picks, note)
+			if a == "fireside_past":
+				load("res://scripts/ui/fireside_dialog.gd").open(root.find_children("*", "TopBar", true, false)[0], day)
+			if a in ["fireside", "fireside_filled"]:
+				if a == "fireside_filled":
+					load("res://scripts/ui/fireside_dialog.gd")._draft = {"day": day, "answers": picks, "note": note}
+				var d = load("res://scripts/ui/fireside_dialog.gd").open(root.find_children("*", "TopBar", true, false)[0], day)
+				for k in OS.get_cmdline_user_args():
+					if k.begins_with("keyboard="):
+						d.keyboard = float(k.substr(9))
 	if frames == 4 and OS.get_cmdline_user_args().has("menu"):
 		root.find_children("*", "TopBar", true, false)[0]._open_menu()
 	if frames == 4 and OS.get_cmdline_user_args().has("settings"):

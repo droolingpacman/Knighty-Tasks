@@ -97,3 +97,11 @@ func test_reminder_settings_saved() -> void:
 func test_plan_ids_are_known() -> void:
 	for r in Reminders.plan(PlayerState.new_game(), _journal(), NOW, _local(0), TODAY):
 		assert_true(r["id"] in Reminders.all_ids())
+
+
+func test_tonight_mentions_the_fireside_until_its_done() -> void:
+	var j := _journal()
+	var s := PlayerState.new_game()
+	assert_true(_evening(Reminders.plan(s, j, NOW, _local(9), TODAY))[0]["body"].ends_with("The fire is lit, too."))
+	j.add_fireside(TODAY, {}, "")
+	assert_false(_evening(Reminders.plan(s, j, NOW, _local(18), TODAY))[0]["body"].contains("fire"))

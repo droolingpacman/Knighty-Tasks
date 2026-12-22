@@ -26,13 +26,14 @@ var _autosave_timer := 0.0
 var _pending_offline := {}
 var _load_notes: Array[String] = [] ## What went wrong loading the saves, told once the screens are up.
 var _offline := Offline.new()
+var _rested := false ## Whether the fight's stats count the Fireside's rest.
 
 
 func _ready() -> void:
 	rng.randomize()
 	load_game()
 	load_journal()
-	combat = Combat.new(Stats.compute(state))
+	combat = Combat.new(current_stats())
 	# Once the screens are up, announce any outfit earned while away.
 	get_tree().create_timer(1.5).timeout.connect(check_outfits)
 	get_tree().create_timer(1.5).timeout.connect(_tell_load_notes)
@@ -41,6 +42,8 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_catch_up()
+	if _rested != (Fireside.rest_left(state, Time.get_unix_time_from_system()) > 0.0):
+		stats_changed() # it wore off
 	var events := combat.step(minf(delta, MAX_STEP), state, rng)
 	if not events.is_empty():
 		Vesper.note_battle(state, events)
@@ -81,7 +84,8 @@ func _notification(what: int) -> void:
 ## without closing it, and coming back resumes it where it was. (A game the phone closed instead is
 ## paid at the next start, in load_game.)
 func _catch_up() -> void:
-	var paid := Offline.collect(state, _offline.gap(Time.get_unix_time_from_system()))
+	var now := Time.get_unix_time_from_system()
+	var paid := Offline.collect(state, _offline.gap(now), now)
 	if paid.is_empty():
 		return
 	_pending_offline = paid
@@ -95,9 +99,16 @@ func schedule_reminders() -> void:
 	Notifier.sync(Reminders.plan(state, journal, now, Time.get_datetime_dict_from_system(), DayKey.today()), now)
 
 
+## The knight's stats right now, the Fireside's rest included.
+func current_stats() -> Dictionary:
+	var bonus := Fireside.bonus(state, Time.get_unix_time_from_system())
+	_rested = bonus > 1.0
+	return Stats.compute(state, bonus)
+
+
 ## Call after anything that changes stats (upgrades, gear).
 func stats_changed() -> void:
-	combat.set_stats(Stats.compute(state))
+	combat.set_stats(current_stats())
 	changed.emit()
 
 
@@ -129,7 +140,8 @@ func load_game() -> void:
 	state = PlayerState.from_dict(found["data"])
 	_after_load(SAVE_PATH, found["status"], state.damaged, "save")
 	if state.last_seen > 0:
-		_pending_offline = Offline.collect(state, Time.get_unix_time_from_system() - state.last_seen)
+		var now := Time.get_unix_time_from_system()
+		_pending_offline = Offline.collect(state, now - state.last_seen, now)
 
 
 ## Keeps a file that loaded whole as the backup, and a copy of a damaged one; says so in a toast later.
@@ -170,7 +182,7 @@ func save_journal() -> void:
 
 ## Checks or unchecks a task on a day and pays out any reward.
 func log_task(id: String, day: String, done: bool) -> void:
-	var reward := journal.set_done(id, day, done, DayKey.today())
+	var reward := journal.set_done(id, day, done, DayKey.today(), DayKey.minute_now())
 	Sound.play("task_check" if done else "task_uncheck")
 	save_journal()
 	if not reward.is_empty():
@@ -212,7 +224,7 @@ func claim_chest() -> void:
 	Sound.play("chest")
 	save_journal()
 	var reward: Dictionary = Journal.CHEST_REWARD.duplicate()
-	var stats := Stats.compute(state)
+	var stats := current_stats()
 	var gold := Combat.offline_gold(stats, state.stage, Journal.CHEST_GOLD_MINUTES * 60.0)
 	state.gold += gold
 	var exp_gain := grant_exp(HeroLevel.chest_exp(state))
@@ -222,9 +234,24 @@ func claim_chest() -> void:
 	journal_changed.emit()
 
 
+## Ends an evening's Fireside: keeps the answers, pays, and rests the knight. Returns false if `day` had one.
+func finish_fireside(day: String, answers: Dictionary, note: String) -> bool:
+	if not journal.add_fireside(day, answers, note):
+		return false
+	save_journal()
+	Fireside.rest(state, Time.get_unix_time_from_system())
+	stats_changed()
+	grant(Fireside.reward()) # saves the game too
+	Sound.play("unlock")
+	toast.emit("Rested: +%d%% Gold and EXP for %d hours" % [roundi(Fireside.REST_BONUS * 100.0),
+		Fireside.REST_SECONDS / 3600], UITheme.GOLD)
+	journal_changed.emit()
+	return true
+
+
 ## Adds EXP (Fortune applied), announcing any level up. Returns the EXP given.
 func grant_exp(base: float) -> float:
-	var amount: float = base * Stats.compute(state)["exp_find"]
+	var amount: float = base * current_stats()["exp_find"]
 	var from_level := state.hero_level
 	if HeroLevel.add_exp(state, amount) > 0:
 		announce_level(from_level, state.hero_level)
@@ -268,13 +295,22 @@ static func reward_text(reward: Dictionary) -> String:
 
 ## Replaces the journal with a backup (JSON text). Returns false if it isn't a valid backup.
 func restore_journal(text: String) -> bool:
-	var data = JSON.parse_string(text)
-	if not data is Dictionary or not data.get("tasks") is Dictionary or not data.get("logs") is Dictionary:
+	var data := read_backup(text)
+	if data.is_empty():
 		return false
 	journal = Journal.from_dict(data)
 	save_journal()
 	journal_changed.emit()
 	return true
+
+
+## A Ledger backup's data, or {} if the text isn't one.
+static func read_backup(text: String) -> Dictionary:
+	var json := JSON.new() # parse_string would log an engine error for any other text
+	if json.parse(text) != OK or not json.data is Dictionary:
+		return {}
+	var data: Dictionary = json.data
+	return data if data.get("tasks") is Dictionary and data.get("logs") is Dictionary else {}
 
 
 ## Cheats › Reset to a fresh install: deletes the save and the journal and starts over
@@ -287,7 +323,7 @@ func reset_to_fresh_install() -> void:
 	state = fresh["state"]
 	Sound.apply_volumes() # the volumes go back to their defaults with the settings
 	journal = fresh["journal"]
-	combat = Combat.new(Stats.compute(state))
+	combat = Combat.new(current_stats())
 	_pending_offline = {} # no "Welcome back" gold from the old save
 	_autosave_timer = 0.0
 	save_game()
