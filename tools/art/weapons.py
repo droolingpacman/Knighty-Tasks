@@ -12,12 +12,17 @@ pixellab/weapons/sketch.png and sketch_stars.png, which PixelLab shades without 
 The first half takes the sword PixelLab animated the hero with off his frames, for armor.py.
 
 assets/sprites/hero/held/weapon_<rank>.png  9x3 frames of 96x96 in full color, each reaching 16 pixels past the
-                                            hero's 64x64 frame on every side, so long weapons fit.
+                                            hero's 64x64 frame on every side, so long weapons fit. The first
+                                            row's last five cells are the thrust, for the weapons in THRUSTS.
+assets/sprites/hero/held/moves.json         Where the weapon is in each cell, the thrust's frames, and the points
+                                            particles come off the four star weapons (HeroSprite, WeaponMotes).
 """
 
 import colorsys
+import json
 import math
 import os
+import re
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from functools import partial
@@ -40,6 +45,15 @@ CELL, MARGIN = 96, 16  # A held frame, and how far it reaches past the hero's.
 ICON = 32
 # From the old sword's fist to where the blade starts in his gloves, by row, or by cell.
 GRIP = {0: (3, -1), 1: (3, -1), 2: (0, 0)}
+# The weapons he thrusts with instead of slashing (Partisan, Trident, Lance, Riftspear), and how far each slides back
+# through his hands for it: the lance and Riftspear have no bare pole to slide.
+THRUSTS = {11: 9, 21: 9, 27: 2, 34: 3}
+# The thrust's frames, in the first row's free cells: the cell his body is taken from, how far he moves, and the
+# weapon's angle and its slide (1 = all the way back). The third is the one that lands.
+THRUST_COLUMN = 4
+THRUST = [((0, 0), -1, -0.35, 0.5), ((0, 0), -3, -0.06, 1.0), ((2, 2), 6, -0.12, 0.0), ((2, 3), 5, -0.1, 0.1),
+	((0, 0), 2, -0.4, 0.3)]
+STREAKS = {2: 1.0, 3: 0.55}  # Thrust frame -> how strong the streak along the weapon is.
 ARC_FRAMES = (7, 8)  # Frames whose blade color is the slash arc, which stays on the hero (tinted in game).
 
 
@@ -204,17 +218,95 @@ def holds():
 	return out
 
 
+def gripped(frames):
+	"""Where the weapon's own zero point is in each cell, and its angle, from holds()."""
+	return {(r, c): (x + GRIP[r][0], y + GRIP[r][1], angle) for (r, c), ((x, y), angle) in frames.items()}
+
+
+def thrust_grips(rank, grips):
+	"""The same for the cells of a weapon's thrust."""
+	out = {}
+	for n, (body, _, angle, back) in enumerate(THRUST):
+		x, y, _ = grips[body]
+		slide = -THRUSTS[rank] * back
+		out[(0, THRUST_COLUMN + n)] = (x + slide * math.cos(angle), y + slide * math.sin(angle), angle)
+	return out
+
+
+def glows():
+	"""Each grade's weapon glow, from the game (HeroLook.BLADE_BY_GRADE)."""
+	import characters
+
+	text = open(os.path.join(characters.ROOT, "scripts", "systems", "hero_look.gd")).read()
+	rows = re.findall(r'\["(#\w{6})", "(#\w{6})", "(#\w{6})"\]', text[text.index("const BLADE_BY_GRADE"):])[:RANKS // 4]
+	return [[tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) for c in row] for row in rows]
+
+
+def streak(cell, grip, glow, strength):
+	"""The thrust's answer to the slash arc: a long dart of light around the weapon, with lines of speed beside it."""
+	x0, y0, angle = grip
+	ca, sa = math.cos(angle), math.sin(angle)
+	_, color, light = glow
+	pale = tuple((a + b) // 2 for a, b in zip(color, light))
+	px = cell.load()
+	for x in range(CELL):
+		for y in range(CELL):
+			dx, dy = x - MARGIN - x0, y - MARGIN - y0
+			t, s = dx * ca + dy * sa, abs(-dx * sa + dy * ca)
+			k = (t + 6) / 43  # 0 at the back of the dart, 1 at its point.
+			if not 0 <= k <= 1:
+				continue
+			half = 8.5 * strength * min((k / 0.58) ** 1.3, ((1 - k) / 0.42) ** 0.8)
+			if s <= half:
+				px[x, y] = (light if s < half * 0.45 else pale if s < half * 0.75 else color) + (255,)
+			elif y - MARGIN > 58:
+				continue
+			elif strength == 1 and abs(s - 10.5) < 0.6 and 0.1 < k < 0.62 or abs(s - 7) < 0.6 and 0.0 < k < 0.4:
+				px[x, y] = color + (255,)
+
+
+def spark_points(rank):
+	"""Points along a weapon's outline, clear of his hands, for the particles that come off it: [[along, across], ...]."""
+	im = drawn(rank, (48, 48), 0.0, CELL)
+	px = im.load()
+	edge = [(x - 48, y - 48) for x in range(CELL) for y in range(CELL)
+		if px[x, y][3] and px[x, y] != INK and any(px[q] == INK for q in around((x, y))) and x - 48 > 6]
+	far = max(t for t, _ in edge)
+	if rank != 23:  # All of the Twinfang is blade; the others only past the pole.
+		wide = [t for t, s in edge if abs(s) > 1.5]
+		edge = [q for q in edge if q[0] >= min(wide)] if wide else edge
+	return [list(q) for q in edge[::max(1, len(edge) // 24)]] + [[far, 0]]
+
+
 def write_held(out, frames, columns, rank):
 	"""One weapon's sheet, in every frame of his."""
 	sheet = Image.new("RGBA", (columns * CELL, 3 * CELL))
 	done = {}
-	for (r, c), ((x, y), angle) in frames.items():
-		at = GRIP.get((r, c), GRIP[r])
-		key = (x + at[0], y + at[1], angle)
+	grips = gripped(frames)
+	if rank in THRUSTS:
+		grips.update(thrust_grips(rank, grips))
+	for (r, c), key in grips.items():
 		if key not in done:
-			done[key] = drawn(rank, (MARGIN + key[0], MARGIN + key[1]), angle, CELL)
-		sheet.paste(done[key], (c * CELL, r * CELL))
+			done[key] = drawn(rank, (MARGIN + key[0], MARGIN + key[1]), key[2], CELL)
+		cell = Image.new("RGBA", (CELL, CELL))
+		if r == 0 and c - THRUST_COLUMN in STREAKS:
+			streak(cell, key, glows()[rank // 4], STREAKS[c - THRUST_COLUMN])
+		cell.alpha_composite(done[key])
+		sheet.paste(cell, (c * CELL, r * CELL))
 	sheet.save(os.path.join(out, "weapon_%d.png" % rank))
+
+
+def write_moves(path, grips, columns):
+	"""What HeroSprite needs to know about the sheets."""
+	def cells(some):
+		return {str(r * columns + c): [round(v, 3) for v in at] for (r, c), at in sorted(some.items())}
+	info = {
+		"grips": cells(grips),
+		"thrust": {"column": THRUST_COLUMN, "body": [b[0] * columns + b[1] for b, _, _, _ in THRUST],
+			"move": [m for _, m, _, _ in THRUST], "grips": {str(r): cells(thrust_grips(r, grips)) for r in THRUSTS}},
+		"sparks": {str(r): spark_points(r) for r in range(3, RANKS, 4)},
+	}
+	json.dump(info, open(path, "w"), indent=None, separators=(", ", ": "))
 
 
 def main():
@@ -230,7 +322,9 @@ def main():
 	out = os.path.join(characters.ROOT, "assets", "sprites", "hero", "held")
 	os.makedirs(out, exist_ok=True)
 	with ProcessPoolExecutor() as pool:
-		list(pool.map(partial(write_held, out, holds(), characters.HERO["cols"]), range(RANKS)))
+		frames = holds()
+		list(pool.map(partial(write_held, out, frames, characters.HERO["cols"]), range(RANKS)))
+	write_moves(os.path.join(out, "moves.json"), gripped(frames), characters.HERO["cols"])
 	print("wrote", RANKS, "held weapon sheets to", out)
 
 
