@@ -75,15 +75,11 @@ Start by going through the skills with the user: decisions first, then the work.
 
 ### Tasks rework
 Item 12 (smart Ledger list) covers sorting and export; this is about the list itself.
-- **Add a task without checking it off.** "+ New task" in the Ledger always logs the task as done today, so a player
-  filling an empty Ledger with their usual tasks has to uncheck each one (and it has already paid). Maybe a second
-  "Just add" button in `TaskEditor`.
 - **A lighter edit control.** The quill button on each row (`LedgerPanel`, 68 px) is large and crowds the
   row. Options to try: a small pencil in the row's corner, a long press on the row, or a swipe that shows
   edit and delete. Keep editing as easy to find.
 - Other rough edges in the task list as they come up while reworking it.
-- **Done when** the new edit control and adding without logging are checked in screenshots, tests cover the
-  latter, and DESIGN describes both.
+- **Done when** the new edit control is checked in screenshots and DESIGN describes it.
 
 ### Tutorial: Squire's Errands becomes a fuller guide
 - **A new name.** Squire's Errands works but isn't loved; pick a new one with the user (it can't be
@@ -93,10 +89,10 @@ Item 12 (smart Ledger list) covers sorting and export; this is about the list it
   to the top bar).
 - **A real tutorial.** Steps that point at what they ask for: highlight the button or tab to tap (a pulsing
   outline or a pointing hand), a line of explanation the first time each system opens, and steps for
-  logging tasks and the journal. A new game's Ledger is empty, so the first one is adding a task. Later chains for systems opening after Banneret (Orders, Adventure,
+  logging tasks and the journal. A new game's Ledger is empty, so the first ones are adding a task, then checking it off. Later chains for systems opening after Banneret (Orders, Adventure,
   relics) reuse the same goal kinds.
-- **Vesper takes part** (the user's wish). Ask how much: she could be the guide's voice throughout, or greet the player
-  and explain the Shop and a few key moments. Her lines follow [her document](VESPER.md); today she only appears in the Shop.
+- **Vesper guides the player throughout** (settled with the user): her portrait and a short line of hers go with every step,
+  not just the Shop's. Her lines follow [her document](VESPER.md), which also needs to say why she's there beyond her counter.
 - **Maybe:** tapping a goal that isn't done yet opens the page it needs, instead of the "deny" sound.
 - **Done when** the guide has its new name everywhere (keep the `errand` save key or migrate it with a
   test), highlights work for each step's target, it's checked in screenshots, and DESIGN and
@@ -302,7 +298,7 @@ None known.
 
 ## Recently done
 In short, newest first. How each works is in the other docs, and the whole story in git.
-- **An empty Ledger to start:** a new game has no sample tasks; the page invites the player to add their first.
+- **An empty Ledger to start:** a new game has no sample tasks; the page invites the player to add their first. Adding a task no longer checks it off.
 - **The Shop in rows:** all four banners at once on a phone, icons that follow the best gear unlocked, Stars only in the top bar.
 - **Art docs and tools:** the knight, weapons and menus have documents of their own with recipes for adding more; tools to try seeds, see every
   weapon at once and check that the art matches its scripts.

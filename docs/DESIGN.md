@@ -25,7 +25,7 @@ characters, art, sound and world.
 ### A. Task logging (the real-life half)
 | Feature | Description |
 |---|---|
-| **The Ledger** | The first tab. Each day opens to a checklist of suggested tasks. One tap anywhere on a row checks it off; only the check box unchecks it. A new game has no tasks: the page invites the player to add the first one. |
+| **The Ledger** | The first tab. Each day opens to a checklist of suggested tasks. One tap anywhere on a row checks it off; only the check box unchecks it. A new game has no tasks: the page invites the player to add the first one. Adding a task doesn't check it off. |
 | **Task library** | Every task you've entered (Ledger › All tasks), with its category and tier; edit, pin, hide or archive it from its row. |
 | **Past pages** | The journal, in the top bar's menu. Month view, where each day shows a colored dot by how much you did. Tap a day to see its log. You can also add tasks you forgot to a past day. |
 | **Smart suggestions** | The app learns what you usually do and puts those tasks in the Ledger (see §4). |
