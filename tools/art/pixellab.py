@@ -204,6 +204,9 @@ def decode(img):
 def generate_images(name, spec):
 	folder = os.path.join(OUT, name)
 	os.makedirs(folder, exist_ok=True)
+	if "edit_of" in spec:
+		generate_edits(folder, name, spec)
+		return
 	width, height = spec["size"]
 	for image, info in spec["images"].items():
 		path = os.path.join(folder, image + ".png")
@@ -218,6 +221,21 @@ def generate_images(name, spec):
 		open(path, "wb").write(data)
 	for anim, (image, motion, frames) in spec.get("anims", {}).items():
 		animate(name, os.path.join(folder, image + ".png"), os.path.join(folder, anim), motion, frames, spec["subject"])
+	log(name, "saved")
+
+
+def generate_edits(folder, name, spec):
+	"""Draws each image as an edit of one picture, `edit_of` (1 generation each): the rest of it stays the same."""
+	source = base64.b64encode(open(os.path.join(OUT, spec["edit_of"] + ".png"), "rb").read()).decode()
+	for image, info in spec["images"].items():
+		path = os.path.join(folder, image + ".png")
+		if os.path.exists(path):
+			continue
+		log(name, "drawing", image)
+		r = call("POST", "/edit-image-pixen", {"image": {"type": "base64", "base64": source},
+			"description": spec["style"].replace("%s", info["description"]), "seed": info["seed"], "no_background": True})
+		data = image_of(r["background_job_id"]) # before opening the file, as above
+		open(path, "wb").write(data)
 	log(name, "saved")
 
 

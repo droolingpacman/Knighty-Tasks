@@ -261,6 +261,8 @@ def scene(layers, hero_x=40):
         for x in range(64):
             if px[x, y][3]:
                 px[x, y] = tuple(int(slots[px[x, y][0] // 4 - 1][0][i:i + 2], 16) for i in (1, 3, 5)) + (255,)
+    held = Image.open(hero_dir / "held" / "weapon_2.png").convert("RGBA").crop((0, 0, 64, 64))
+    hero.alpha_composite(held)
     img.alpha_composite(hero, (hero_x, SKY_H - 60 + 2))
     ghoul = Image.open(root / "assets" / "sprites" / "enemies" / "ghoul_walk.png").convert("RGBA").crop((0, 0, 64, 64))
     img.alpha_composite(ghoul, (160, SKY_H - 60 + 2))

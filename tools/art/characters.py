@@ -7,6 +7,7 @@ Every sheet has 64x64 frames with the feet on row 59.
 
 assets/sprites/hero/hero.png      Rows idle, run and attack, 9 columns, facing right. The frames are indexed:
                                   the red channel holds palette slot x 4, so the shader can recolor the hero.
+                                  His hands are empty: weapons.py draws the weapon over him.
 assets/sprites/hero/hero_palette.json  {"slots": [[color, material], ...], "refs": {material: color}}. HeroLook
                                   shifts each material's colors so that its ref lands on the chosen color.
 assets/sprites/enemies/ghoul_walk.png, wraith_float.png  4 frames, facing left, in full color.
@@ -18,6 +19,8 @@ import os
 import sys
 
 from PIL import Image
+
+import weapons
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -65,10 +68,20 @@ def placement(frames, anchor):
 	return anchor - (min(cols) + max(cols)) // 2, FEET_ROW - bottom
 
 
-def build_sheet(rows, anchor, cols):
+def hero_frames():
+	"""[(animation, [(PixelLab frame number, image), ...]), ...] as drawn, the old sword in hand."""
+	out = []
+	for anim, used in HERO["rows"]:
+		frames = load("hero", anim)
+		out.append((anim, [(i, frames[i]) for i in used]))
+	return out
+
+
+def build_sheet(rows, anchor, cols, placed_by=None):
+	"""`placed_by`: rows of frames whose feet set the placement instead (for a layer that has no feet)."""
 	sheet = Image.new("RGBA", (cols * FRAME, len(rows) * FRAME))
 	for r, frames in enumerate(rows):
-		dx, dy = placement(frames, anchor)
+		dx, dy = placement((placed_by or rows)[r], anchor)
 		for c, im in enumerate(frames):
 			cell = Image.new("RGBA", (FRAME, FRAME))
 			cell.paste(im, (dx, dy), im)
@@ -156,6 +169,7 @@ def index_hero(sheet):
 
 def sample_gif(indexed, info, path):
 	"""The hero in his drawn colors playing idle, run and attack (docs/screenshots/hero-sample.gif)."""
+	held = Image.open(os.path.join(ROOT, "assets", "sprites", "hero", "held", "weapon_2.png")).convert("RGBA")
 	colors = [tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) for c, _ in info["slots"]]
 	frames = []
 	for row, (_, used) in enumerate(HERO["rows"]):
@@ -168,6 +182,8 @@ def sample_gif(indexed, info, path):
 					for x in range(FRAME):
 						if src[x, y][3]:
 							dst[x, y] = colors[src[x, y][0] // 4 - 1]
+				blade = held.crop((col * FRAME, row * FRAME, (col + 1) * FRAME, (row + 1) * FRAME))
+				img.paste(blade, (0, 0), blade)
 				frames.append(img.resize((FRAME * 3, FRAME * 3), Image.NEAREST))
 	frames[0].save(path, save_all=True, append_images=frames[1:], duration=100, loop=0)
 
@@ -179,7 +195,7 @@ def save_json(obj, path):
 
 
 def main():
-	hero_rows = [[load("hero", anim)[i] for i in frames] for anim, frames in HERO["rows"]]
+	hero_rows = [[weapons.without_sword(f, i, anim == "attack") for i, f in row] for anim, row in hero_frames()]
 	hero = build_sheet(hero_rows, HERO["anchor"], HERO["cols"])
 	indexed, info = index_hero(hero)
 	out = os.path.join(ROOT, "assets", "sprites", "hero")
