@@ -181,8 +181,7 @@ Reset points is free, so there's no wrong choice. A red dot on Self › Level sh
 "Check off a task" through each trial to "Become a Banneret". Each pays a Star and a Scroll (a trial 3 and
 2, Banneret 6 and 4: 49 Stars and 42 Scrolls in all) and a little EXP. The rewards and the points are kept small
 because more of either made the first ranks come days early in the year sim. The goals are read from the save and the journal, never counted from
-events, so none can be missed and an older save claims what it has already done. The current favor shows
-at the right of the battle and as a card on Self › Level. The save holds only the step's number (still under its old key,
+events, so none can be missed and an older save claims what it has already done. The save holds only the step's number (still under its old key,
 `errand`), so steps are never moved or removed, only added at the end. How Vesper guides the player through them is in
 [DESIGN](DESIGN.md#the-tutorial).
 In the year sim the chain ends on days 16–26, with Banneret.

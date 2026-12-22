@@ -83,9 +83,9 @@ Item 12 (smart Ledger list) covers sorting and export; this is about the list it
 
 ### Vesper's Favors: check on the phone
 The tutorial is in ([how it works](DESIGN.md#the-tutorial)). Left to judge while playing:
-- Whether Vesper's bubble is up too long, or in the way of the fight with a menu open (it reaches down to the knight's head), and whether 20
-  seconds of outline is right for the later favors.
-- Whether the parchment card suits the battle, and any line that sounds wrong for her.
+- Whether her face at the bottom right is easy to hit and out of the way (above AUTO on the home pane, in the corner under a menu).
+- Whether her bubble is up too long, and whether 20 seconds of outline is right for the later favors.
+- Any line that sounds wrong for her.
 - **Maybe:** a favor for visiting Past pages (today she only mentions it), and an outline on Enhance inside the gear pop-up: the outline stops at
   the item's tile. New favors go at the end of the chain, so these would come late.
 - Later chains for systems opening after Banneret (Orders, Adventure, relics) reuse the same goal kinds.
