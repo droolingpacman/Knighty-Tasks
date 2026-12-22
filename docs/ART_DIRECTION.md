@@ -114,9 +114,20 @@ run its script:
 - **Skill** (`skills`, `skill_icons.py`): what the skill does as one object, not a scene and no people. The script cuts it out and frames it in the grade's color;
   a cooldown number must read on top.
 - **Resource or stat** (`resources`, `icons.py`; `stats`, 24×24, `nav_icons.py`): one plain thing in bright clear colors.
-- **Bottom tab or top bar menu** (`nav`, `nav_icons.py`): one object that says what it opens. Self is an edit of a drawing (`self_flame`), which gave it the helmet and kept the flame. Judge a tab dimmed too, as a closed tab is. The script stands
-  a tab on the frame's bottom edge so all five share a line.
+- **Bottom tab or top bar menu** (`nav`, `nav_icons.py`): see [the menu icon look](#the-menu-icon-look).
 - **Menu symbols** at 16×16 are drawn in code (`nav_icons.py`): PixelLab needs 32×32 to stay plain, and came out busier at 24.
+
+### The menu icon look
+The five bottom tabs, Past pages and Settings are one settled set, and a new page's icon joins it:
+- **A worn, solid thing from the knight's world**, not a flat symbol: leather, steel, wood, gold rivets and corners, with shading and small
+  details, inside a thick dark outline that fills the frame. An idea is given a body: Skills is a bolt set in a rune circle, Self a knight with a flame in his chest.
+- **One bright spot** on darker materials says what it's for: the green check, the flame, the white bolt, the gem on the clasp.
+- **Colors** come from the [palette](#palette): crimson, tarnished gold, steel, brown leather and wood, with violet for magic.
+- **32×32, shown at 2×** (64 px). At 24×24 PixelLab's came out busy, and at 16×16 only code-drawn symbols read.
+- **It must read dimmed**, as a closed tab is, and beside the others. The script stands a tab on the frame's bottom edge so all five share a
+  line; a menu icon is centered.
+- **Draw six seeds and show the user the board to pick from.** When two are liked, an edit can join them: Self is `self_flame` given the
+  helmet (`edit_of` in `images.json`).
 
 ### Before it goes in
 1. `tools/art/build_all.sh`, then `python3 tools/art/check.py`: it rebuilds everything in a copy and lists any art that isn't what its script makes.

@@ -24,7 +24,7 @@ wider menus" for the opened Fold.
 ### The knight's new look: check on the phone
 The weapons, thrust and particles are settled ([Weapons](WEAPONS.md)). Left to judge by eye on the phone:
 - Does any armor, cape or outfit still flicker or leave a stray pixel?
-- Are the new skill, resource, stat and bottom tab icons clear at their size?
+- Are the new skill, resource, stat, bottom tab and top bar menu icons clear at their size?
 - **Done when** the user has checked these, and fixes are in.
 
 ### Skills pass 2: tailored skills, their UI and PixelLab art

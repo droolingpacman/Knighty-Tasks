@@ -91,6 +91,7 @@ typical phone. So:
   stage; the same button brings the battle back.
 
 ## Changing the menus
-1. Use the pieces above before drawing a new one. A new piece goes in `ui.py` and in the table.
+1. Use the pieces above before drawing a new one. A new piece goes in `ui.py` and in the table. A new page's icon follows
+   [the menu icon look](ART_DIRECTION.md#the-menu-icon-look).
 2. Take screenshots of the page on a phone and opened wide (`tools/dev/screenshots.sh one`, options `device=` and `expanded`), with a rich save (`rich`) and an empty one.
 3. Check that text is at least 22 px, taps have room, and nothing is cut off with long names or big numbers.
