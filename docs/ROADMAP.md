@@ -299,7 +299,7 @@ In short, newest first. How each works is in the other docs, and the whole story
   weapon at once and check that the art matches its scripts.
 - **Weapons:** 36, a different kind for each star of a grade, held in his gloves; a thrust for the pointed ones; particles on the four star ones.
 - **The knight in layers:** steady armors, a cape option, hair styles and the eight earned outfits, all combining. Any armor owned can be worn for looks.
-- **PixelLab icons** for gear, skills, resources, stats and the bottom tabs.
+- **PixelLab icons** for gear, skills, resources, stats, the bottom tabs and the top bar menu.
 - **Vesper:** her own document, over 500 lines that react to the player, outfits drawn from one locked portrait.
 - **New names:** the Hero tab is Self, Today is the Ledger, the Journal is Past pages (code still says hero and journal).
 - **The Shop and rank crests:** Vesper's counter, one free pull a day, an odds table, 18 crests.
