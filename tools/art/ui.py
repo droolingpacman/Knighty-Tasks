@@ -268,6 +268,32 @@ def pages():
     p.save("overlay", 5)
 
 
+def dialogs():
+    """Pop-ups: the stone wall in an iron frame with gold corner studs, and the pick list's arrow."""
+    wall = Image.open(OUT / "stone.png").convert("RGBA")
+    wall = wall.resize((wall.width // SCALE, wall.height // SCALE), Image.NEAREST)
+    m = 6
+    w, h = wall.width + 2 * m, wall.height + 2 * m
+    p = Px(w, h)
+    for y in range(h):
+        for x in range(w):  # the wall runs on under the frame, so the middle tiles without a seam
+            p.set(x, y, wall.getpixel(((x - m) % wall.width, (y - m) % wall.height)))
+    for i, top, low in ((0, INK, INK), (1, IRON["hi"], IRON["dark"]), (2, IRON["face"], IRON["face"]), (3, IRON["dark"], INK)):
+        p.hline(i, w - 1 - i, i, top); p.vline(i, i, h - 1 - i, top)
+        p.hline(i, w - 1 - i, h - 1 - i, low); p.vline(w - 1 - i, i, h - 1 - i, low)
+    for x in (0, w - 5):
+        for y in (0, h - 5):
+            p.rect(x, y, x + 4, y + 4, INK)
+            p.rect(x + 1, y + 1, x + 3, y + 3, GOLD["rivet"])
+            p.hline(x + 1, x + 3, y + 1, GOLD["rivet_hi"]); p.vline(x + 1, y + 1, y + 3, GOLD["trim_hi"])
+            p.set(x + 3, y + 3, GOLD["trim"])
+    p.save("dialog", m)
+    p = Px(9, 5)
+    for i in range(5):
+        p.hline(i, 8 - i, i, GOLD["trim_hi"] if i == 0 else GOLD["rivet"])
+    p.save("arrow_down", 0)
+
+
 def bars():
     # Trough and a light fill that the game tints (StyleBoxTexture.modulate_color).
     p = Px(8, 8)
@@ -351,7 +377,7 @@ def divider():
 
 
 def main():
-    buttons(); panels(); tabs(); pages(); bars(); toggles(); slider(); scrollbar(); divider()
+    buttons(); panels(); tabs(); pages(); dialogs(); bars(); toggles(); slider(); scrollbar(); divider()
     (OUT / "margins.json").write_text(json.dumps({"scale": SCALE, "margins": MARGINS}, indent=1))
     print(f"wrote {len(MARGINS)} UI pieces to {OUT}")
     # Preview sheet

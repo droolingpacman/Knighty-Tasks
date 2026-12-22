@@ -20,6 +20,8 @@
   "page_tab_on": 5,
   "socket": 5,
   "overlay": 5,
+  "dialog": 6,
+  "arrow_down": 0,
   "bar_bg": 3,
   "bar_fill": 2,
   "toggle_off": 0,
