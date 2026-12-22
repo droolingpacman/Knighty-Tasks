@@ -16,6 +16,7 @@ wider menus" for the opened Fold.
   still enter at the edge; maybe let them fade in nearer instead), the
   Look tab's pickers and the Shop's results stretch, and banners shown before a resize keep their
   old place. Check the cover's camera hole against the top bar, and the crease against the battle.
+- **Short 16:9 phones** (`device=phone`): the Shop's fourth row needs a scroll.
 - **Other phones:** add a few common sizes to `ScreenFit.DEVICES` (a 20:9 phone, a small one, a tablet)
   and check every tab on them.
 - **Done when** the user has checked both Fold screens on the phone, the tidy-ups above are in, and every
@@ -55,12 +56,13 @@ Start by going through the skills with the user: decisions first, then the work.
   effects the user picked are made by PixelLab from scripts in `tools/art`.
 
 ### The Shop and crests: check on the phone
-- **Check on the phone:** whether the section icons on the Shop's counter are clear without labels, and
-  whether the expand button in a page's header is easy to hit.
+- **Check on the phone:** whether the Shop's rows are easy to read and tap on the cover screen, whether the "?" is
+  enough to find the odds, and whether the expand button in a page's header is easy to hit.
 - **Vesper's lines:** whether she reacts often enough when tapped (`Vesper.EVENT_SHARE`), whether any line sounds
   wrong for her, and whether a long save's first few greetings catch up on old news too eagerly.
 - **Maybe:** seasonal outfits for [Vesper](VESPER.md#a-new-outfit): the drawing recipe works, and showing them by date isn't built.
-- **Maybe:** daily deals between task currencies, and a sound of her own for Vesper. The Orders banner (item 11) becomes a fifth section.
+- **Maybe:** daily deals between task currencies, and a sound of her own for Vesper. The Orders banner (item 11) becomes a fifth section: a fifth row needs about 90 px,
+  which on the cover has to come from Vesper's height (`Shopkeeper.fit_height`).
 - **Done when** the user has checked these on the phone.
 
 ### Leaner screen: what's left

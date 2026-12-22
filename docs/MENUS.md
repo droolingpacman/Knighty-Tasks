@@ -13,7 +13,7 @@ so pieces stretch to any size without blurring.
 | Piece | Look | Used for |
 |---|---|---|
 | `button` | Dark iron plate with a light top edge and small dull rivets | Every ordinary button |
-| `accent` | Crimson plate with gold rivets and trim | The one main action on a screen: Open chest, + New task, Challenge (the boss), Begin Trial, Equip Best, the x30 summon, dialog OK. `UITheme.slim_accent` is the compact form (slim padding, 22 px text, 32 px icon) for Begin Trial; Challenge, in the stage plate, is slimmer still with a 16 px icon |
+| `accent` | Crimson plate with gold rivets and trim | The one main action on a screen: Open chest, + New task, Challenge (the boss), Begin Trial, Equip Best, an x30 summon once it can be paid for, dialog OK. `UITheme.slim_accent` is the compact form (slim padding, 22 px text, 32 px icon) for Begin Trial; Challenge, in the stage plate, is slimmer still with a 16 px icon |
 | `panel` | Slate frame with an iron border and gold-riveted corner brackets | Plain framed panels |
 | `dialog` | The stone wall in an iron frame with a gold stud in each corner | Every pop-up and menu, the title in a `band` across its top (`UITheme.frame_dialog`) |
 | `stone` | Courses of dark dressed stone, faint enough to read over | The wall behind every page |
@@ -42,6 +42,9 @@ Pages leave room. Structure is drawn with space and tone rather than frames:
 - A pop-up dims what it opened from (`Scrim`). Its OK button is crimson only when it does something; one
   that just closes ("Done", "Close") is plain iron.
 - Anything over the battle (stage, errand, AUTO) sits on a see-through plate (`UITheme.overlay`).
+
+- A currency shows in one place at a time: Gold and Stars are always in the top bar, so a page never repeats them. It
+  shows only the other currencies it spends (`CurrencyChip`).
 
 ## Collection tiles
 The tiles of the Gear and Skills grids (`CollectionTile`) all read the same way: a frame in
@@ -85,7 +88,8 @@ typical phone. So:
   under the stage plate. On a wide screen the six skill slots stand in one row.
   A wider battle shows more road behind the knight; enemies still walk in at the right edge.
 - On a wide screen the menus add columns rather than stretch (`ReflowGrid`): task rows, Growth rows and
-  summon banners go two across, the Gear grades sit side by side and the skill collection widens. Pop-ups
+  summon banners go two across (on a phone the Shop lists its banners in one-line rows, so all four fit without
+  scrolling on 18:9 and taller screens; tapping a row's icon or name opens its odds), the Gear grades sit side by side and the skill collection widens. Pop-ups
   keep their phone width. The expand
   button in a page's header lets the menu take the battle's space too, leaving a one-line strip with the
   stage; the same button brings the battle back.

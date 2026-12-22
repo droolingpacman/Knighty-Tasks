@@ -195,8 +195,9 @@ sky near the horizon are kept lighter and warmer (dusk red) than the characters.
 [Vesper](VESPER.md) keeps the shop. She stands behind the counter at 3× in front of dim shelves of potions, skulls and
 books. Her character, looks, lines and outfits are all in her own document.
 
-The four banners stand on the counter beside her as icons; the picked one's card is below. A pull's results take
-the card's place as a grid of tiles, rare ones in a pulsing glow, with Done and Again on the counter.
+The four banners are listed below her, each gear banner under the icon of the best item the player has unlocked from it
+(rings and amulets share one), so the shop's wares grow with the knight. A pull's results take
+the list's place as a grid of tiles, rare ones in a pulsing glow, with Done and Again on the counter.
 
 ### Rank crests
 One per rank, shown in the top bar and down the Promotion page (ranks more than one step off are dimmed). Colors follow
