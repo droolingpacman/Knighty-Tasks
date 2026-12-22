@@ -73,12 +73,16 @@ func test_reflow_grid_follows_its_parent() -> void:
 	parent.free()
 
 
-func test_menus_take_the_bottom_half() -> void:
+func test_menus_open_past_half_and_home_stays_under_it() -> void:
 	var main := load("res://scripts/main.gd")
-	assert_eq(main.menu_height(1280.0) + NavBar.HEIGHT, 640.0, "a plain phone: half the screen")
-	var cover := _canvas("fold8u_cover").y
-	assert_eq(main.menu_height(cover) + NavBar.HEIGHT, roundf(cover / 2.0), "the tall cover too")
-	assert_true(1280.0 - 640.0 - 100.0 >= BattleView.SCENE_HEIGHT, "the battle's half (less the top bar) fits its scene")
+	for h in [1280.0, _canvas("fold8u_cover").y, _canvas("fold8u_open").y]:
+		var menu: float = (main.menu_height(h) + NavBar.HEIGHT) / h
+		var home: float = (main.menu_height(h, true) + NavBar.HEIGHT) / h
+		assert_near(menu, main.MENU_SHARE, 0.001)
+		assert_near(home, main.HOME_SHARE, 0.001)
+		assert_true(home < 0.5 and menu > 0.5, "the battle leads at home, an open page gets more room")
+	var left: float = 1280.0 - main.menu_height(1280.0) - NavBar.HEIGHT - 100.0
+	assert_true(left >= main.BATTLE_HEIGHT, "under the top bar the battle keeps its least height: %s" % left)
 
 
 func test_small_display_size_setting_keeps_the_plain_stretch() -> void:

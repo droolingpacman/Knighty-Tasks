@@ -1,18 +1,18 @@
 class_name TopBar
 extends PanelContainer
 ## The strip above the battle, laid out as in most idle games: the hero's portrait with their
-## level at the left, Gold and the task currencies (Stars, Ingots, Scrolls, Hearts, Crystals)
+## level at the left, the counters the open page spends (show_counters; all six on Today)
 ## with a thin EXP bar under them, and a menu button at the right that holds the Journal and
 ## Settings. Combat Power shows on the Hero tab.
 
 signal portrait_pressed
 
-const BUTTON := Vector2(76, 76) ## About 43dp drawn; the bar's padding brings the touch area to 48dp.
+const BUTTON := Vector2(76, 76)
 ## [icon, currency key]; "gold" is PlayerState.gold, the rest live in PlayerState.currencies.
 const COUNTERS := [["coin", "gold"], ["star", "stars"], ["ingot", "ingots"], ["scroll", "scrolls"],
 	["heart", "hearts"], ["crystal", "crystals"]]
 const ICON := 32
-const FONT := 24
+const FONT := 26
 const FONT_TIGHT := 22 ## When long numbers wouldn't fit at FONT (the readability minimum).
 const EXP_BAR := 10.0 ## Height of the EXP bar.
 ## The menu's entries: [id, icon, text].
@@ -29,13 +29,14 @@ const REOPEN_GUARD_MS := 300
 var _row: HBoxContainer
 var _chips: HBoxContainer
 var _labels := {}
+var _shown: Array = COUNTERS.map(func(c): return c[1]) ## The currency keys on show.
 var _exp_bar: ProgressBar
 var _exp_label: Label
 var _exp_shown := -1.0
 
 
 func _ready() -> void:
-	add_theme_stylebox_override("panel", UITheme.piece("topbar", 6))
+	add_theme_stylebox_override("panel", UITheme.piece("topbar", 4))
 	_row = HBoxContainer.new()
 	_row.add_theme_constant_override("separation", 8)
 	add_child(_row)
@@ -55,7 +56,7 @@ func _ready() -> void:
 		_chips.add_child(_chip(entry[0], entry[1]))
 	middle.add_child(_build_exp())
 
-	var menu_button := UITheme.icon_button("menu", "Menu", BUTTON, _open_menu)
+	var menu_button := UITheme.flat_icon_button("menu", "Menu", BUTTON, _open_menu)
 	menu_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	menu_button.button_down.connect(func():
 		_menu_was_open = menu.visible or Time.get_ticks_msec() - _menu_closed_at < REOPEN_GUARD_MS)
@@ -147,6 +148,14 @@ func _chip(icon_name: String, key: String) -> Control:
 	return box
 
 
+## Picks which counters show (keys of COUNTERS).
+func show_counters(keys: Array) -> void:
+	_shown = keys
+	for entry in COUNTERS:
+		_labels[entry[1]].get_parent().visible = entry[1] in keys
+	_fit()
+
+
 func refresh() -> void:
 	var s := Game.state
 	_labels["gold"].text = Stats.short(s.gold)
@@ -168,16 +177,18 @@ func _fit() -> void:
 		needed = _needed(px)
 	for key in _labels:
 		_labels[key].add_theme_font_size_override("font_size", px)
-	var gap := floori((room - needed) / (COUNTERS.size() - 1))
-	_chips.add_theme_constant_override("separation", clampi(gap, 0, 24))
+	var gap := floori((room - needed) / maxi(_shown.size() - 1, 1))
+	_chips.add_theme_constant_override("separation", clampi(gap, 0, 44))
 
 
-## Width of the six counters side by side at font size `px`, without gaps.
+## Width of the counters on show side by side at font size `px`, without gaps.
 func _needed(px: int) -> float:
 	var font: Font = _labels["gold"].get_theme_font("font")
 	var outline: int = _labels["gold"].get_theme_constant("outline_size")
 	var total := 0.0
 	for entry in COUNTERS:
+		if entry[1] not in _shown:
+			continue
 		var text: String = _labels[entry[1]].text
 		total += ICON - 2 + font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + outline
 	return total

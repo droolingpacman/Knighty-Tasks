@@ -19,7 +19,7 @@ var errands: ErrandsCard
 
 func _ready() -> void:
 	name = "Level"
-	add_theme_constant_override("separation", 8)
+	add_theme_constant_override("separation", 12)
 	add_child(_build_header())
 
 	var points_row := HBoxContainer.new()
@@ -47,7 +47,7 @@ func _ready() -> void:
 
 func _build_header() -> Control:
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", UITheme.box(UITheme.PANEL_LIGHT, UITheme.EXP.darkened(0.45), 1, 6, 10))
+	panel.add_theme_stylebox_override("panel", UITheme.row(16, UITheme.EXP, 0.08))
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 6)
 	panel.add_child(box)
@@ -77,7 +77,7 @@ func _build_header() -> Control:
 ## One attribute: icon, name and points, a before → after preview, and the "+1" button.
 func _make_row(id: String) -> Control:
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", UITheme.box(UITheme.PANEL_LIGHT, UITheme.BORDER, 1, 6, 8))
+	panel.add_theme_stylebox_override("panel", UITheme.row(12))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	panel.add_child(row)
@@ -98,14 +98,12 @@ func _make_row(id: String) -> Control:
 	top.add_child(title)
 	var pts := UITheme.label("", 22, UITheme.DIM)
 	top.add_child(pts)
-	var preview_box := PanelContainer.new()
-	preview_box.add_theme_stylebox_override("panel", UITheme.box(Color("101216"), UITheme.BORDER, 0, 4, 4))
-	text.add_child(preview_box)
 	var preview := UITheme.label("", 22, UITheme.GOOD)
 	preview.clip_text = true
-	preview_box.add_child(preview)
+	text.add_child(preview)
 	var add := UITheme.button("+1", 26)
-	add.custom_minimum_size = Vector2(120, 76)
+	add.custom_minimum_size = Vector2(120, 64)
+	add.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	UITheme.hold_repeat(add, _spend.bind(id))
 	row.add_child(add)
 	_rows[id] = {"points": pts, "preview": preview, "add": add}

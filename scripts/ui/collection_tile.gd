@@ -68,8 +68,8 @@ func _init(size_px := Vector2(100, 100), named := false) -> void:
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	name_label.clip_text = true
 	name_label.visible = named
-	dot.texture = UITheme.nav_icon("alert")
-	dot.position = Vector2(frame_size.x - 18, -6)
+	dot.texture = UITheme.nav_icon("alert", 2)
+	dot.position = Vector2(frame_size.x - 16, -10)
 	dot.visible = false
 
 

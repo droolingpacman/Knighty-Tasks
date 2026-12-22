@@ -86,7 +86,7 @@ func test_skills_panel_fuses_spares() -> void:
 	assert_eq(s.skills["lunge"]["count"], 7)
 	_buttons(p, "Fuse spares")[0].pressed.emit()
 	assert_eq(s.skills["lunge"]["count"], 2)
-	assert_true(_buttons(p, "Fuse spares")[0].disabled, "nothing left to fuse")
+	assert_false(p._fuse_all.visible, "nothing left to fuse: the button goes")
 	p._dialog.hide()
 	_teardown()
 
@@ -336,15 +336,17 @@ func test_tapping_a_skill_icon_casts_it() -> void:
 	var bar := SkillBar.new()
 	Engine.get_main_loop().root.add_child(bar)
 	_nodes.append(bar)
+	bar.size = Vector2(680, 112)
 	var c: Combat = _game.combat
 	var saved_skills := c.skills
+	var state: PlayerState = _game.state
+	state.skill_slots = ["rend", "heavy_blow", "", "", "", ""]
 	c.skills = [{"id": "rend", "level": 1, "cd": 0.0}, {"id": "heavy_blow", "level": 1, "cd": 0.0}]
 	var ghoul := c._make_enemy("ghoul", 1e9, 1.0, 0.0, false)
 	ghoul["x"] = Combat.ATTACK_RANGE
 	c.enemies.assign([ghoul])
 	bar._process(0.0)
-	assert_eq(bar.size.x, SkillBar.width_for(2))
-	assert_eq(bar.id_at(Vector2(SkillBar.ICON + SkillBar.GAP + 5, 5)), "heavy_blow", "the second icon")
+	assert_eq(bar.id_at(bar.rect_of(1).get_center()), "heavy_blow", "the second slot")
 	assert_false(bar.tap_skill("heavy_blow"), "a passive takes no tap")
 	assert_true(bar.tap_skill("rend"), "a ready skill casts")
 	var events := c.step(0.01, _game.state, _game.rng)
@@ -686,7 +688,7 @@ func test_expand_gives_the_menu_the_battle_space() -> void:
 	main.find_child("Bigger menu", true, false).pressed.emit()
 	assert_false(battle.visible)
 	assert_true(strip.visible)
-	main.find_child("Show battle", true, false).pressed.emit()
+	main.find_child("Bigger menu", true, false).pressed.emit()
 	assert_true(battle.visible)
 	assert_false(strip.visible)
 	var nav = main.find_child("Nav", true, false)
@@ -702,32 +704,35 @@ func test_the_game_opens_on_the_home_pane() -> void:
 	var nav = main.find_child("Nav", true, false)
 	var tabs: TabContainer = main.find_child("Tabs", true, false)
 	assert_true(nav.at_home())
-	var battle_bar: SkillBar = main.find_children("*", "BattleView", true, false)[0]._skill_bar
-	assert_false(battle_bar.visible, "the battle's small skill row hides at home")
+	var auto: AutoButton = main.find_children("*", "AutoButton", true, false)[0]
+	assert_true(auto.visible, "AUTO shows over the skill slots")
 	var home: HomePanel = main.find_children("*", "HomePanel", true, false)[0]
 	home.open_skills.emit()
 	assert_eq(tabs.current_tab, 3, "an empty slot opens Skills")
-	assert_true(battle_bar.visible, "with a menu open the small row is back")
+	assert_false(auto.visible, "and hides under a menu")
+	main.toggle_expanded()
+	assert_false(main._battle.visible)
 	_buttons(nav, "Skills")[0].pressed.emit()
 	assert_true(nav.at_home())
+	assert_true(main._battle.visible, "closing a full-height menu brings the battle back")
 	home.open_today.emit()
-	assert_eq(tabs.current_tab, 0, "Show all tasks opens Today")
+	assert_eq(tabs.current_tab, 0, "All tasks opens Today")
 	_teardown()
 
 
-func test_home_slots_and_auto_switch() -> void:
+func test_home_slots() -> void:
 	var s := _setup()
 	var home: HomePanel = _panel("res://scripts/ui/home_panel.gd")
 	home.size = Vector2(696, 540)
 	var row := home.skill_row
-	row.size = Vector2(696, 130)
+	row.size = Vector2(680, 112)
 	var c: Combat = _game.combat
 	var saved := c.skills
 	s.skill_slots = ["rend", "", "", "", "", ""]
 	c.skills = [{"id": "rend", "level": 1, "cd": 0.0}]
 	row._process(0.0)
-	assert_eq(row.icon, SkillBar.slot_size(696.0))
-	assert_true(row.icon >= 100.0, "large tiles on a phone: %s" % row.icon)
+	assert_eq(row.icon, SkillBar.slot_size(680.0))
+	assert_eq(row.icon, 96.0, "large tiles on a phone: %s" % row.icon)
 	assert_eq(row.id_at(row.rect_of(0).get_center()), "rend")
 	var empties := [0]
 	row.empty_slot_pressed.connect(func(): empties[0] += 1)
@@ -740,11 +745,43 @@ func test_home_slots_and_auto_switch() -> void:
 	tap.position = row.rect_of(5).get_center() # locked at rank 5
 	row._gui_input(tap)
 	assert_eq(empties[0], 1, "a locked slot does nothing")
-	home.auto_switch.button_pressed = false
-	assert_false(s.settings["auto_skills"], "the switch turns AUTO off")
-	home.set_auto(true)
-	assert_true(home.auto_switch.button_pressed)
+	var chosen := []
+	row.slot_chosen.connect(func(i): chosen.append(i))
+	row.choosing = true
+	row._gui_input(tap)
+	tap.position = row.rect_of(0).get_center()
+	row._gui_input(tap)
+	assert_eq(chosen, [0], "while choosing, a tap picks an open slot instead of casting")
 	c.skills = saved
+	_teardown()
+
+
+func test_auto_button_follows_and_sets_the_setting() -> void:
+	var s := _setup()
+	var b := AutoButton.new()
+	Engine.get_main_loop().root.add_child(b)
+	_nodes.append(b)
+	b._process(0.0)
+	assert_true(b.button_pressed, "on by default")
+	b.button_pressed = false
+	assert_false(s.settings["auto_skills"], "a tap turns AUTO off")
+	s.settings["auto_skills"] = true
+	b._process(0.0)
+	assert_true(b.button_pressed, "it follows a change made elsewhere")
+	_teardown()
+
+
+func test_top_bar_shows_only_the_pages_counters() -> void:
+	_setup()
+	var bar := _panel("res://scripts/ui/top_bar.gd")
+	bar.show_counters(["gold", "scrolls"])
+	var on: Array = bar._labels.keys().filter(func(k): return bar._labels[k].get_parent().visible)
+	assert_eq(on, ["gold", "scrolls"])
+	var main := load("res://scripts/main.gd")
+	assert_eq(main.PAGE_COUNTERS.size(), main.HOME + 1, "every page picks its counters")
+	for keys in main.PAGE_COUNTERS:
+		for k in keys:
+			assert_true(bar._labels.has(k), "%s is a counter" % k)
 	_teardown()
 
 

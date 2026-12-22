@@ -1,19 +1,18 @@
 class_name SkillsPanel
 extends VBoxContainer
-## Skills › Skills: the equipped slots and the whole collection. Skills
+## Skills › Skills: the equipped slots (a live SkillBar: a tap casts) and the whole collection. Skills
 ## auto-cast in battle from the equipped slots.
 ##
-## Tap a skill (in the collection or a slot) to open its details in a pop-up.
+## Tap a skill in the collection to open its details in a pop-up.
 ## "Equip" puts it in a free slot, or closes the pop-up and asks you to tap the
 ## slot to replace when all are full. Spare copies of a maxed skill fuse into a
 ## random skill one grade up.
 
-const TILE := 100
-const SLOT_SIZE := Vector2(220, 96) ## A slot card: the icon, the name (up to two lines) and the level and cooldown.
+const TILE := Vector2(96, 96) ## The 32 px icons at 3x; each brings its own grade frame.
 
 var _selected := ""
 var _choosing_slot := false
-var _slot_tiles: Array[Dictionary] = []
+var _slots: SkillBar
 var _grid_tiles := {} ## id -> CollectionTile
 var _dialog: DetailDialog
 var _detail_stats: Label
@@ -31,17 +30,12 @@ var _news := "" ## Last fusion result, shown in the hint until the next action.
 
 
 func _ready() -> void:
-	add_theme_constant_override("separation", 8)
+	add_theme_constant_override("separation", 14)
 
-	var slots_center := CenterContainer.new()
-	add_child(slots_center)
-	var slots := GridContainer.new()
-	slots.columns = 3
-	slots.add_theme_constant_override("h_separation", 8)
-	slots.add_theme_constant_override("v_separation", 8)
-	slots_center.add_child(slots)
-	for i in Promotion.SLOT_RANKS.size():
-		slots.add_child(_slot_tile(i))
+	_slots = SkillBar.new()
+	_slots.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_slots.slot_chosen.connect(_on_slot)
+	add_child(_slots)
 
 	_hint = UITheme.label("", 22, UITheme.DIM)
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -49,21 +43,19 @@ func _ready() -> void:
 	add_child(_hint)
 
 	var actions := HBoxContainer.new()
-	actions.add_theme_constant_override("separation", 8)
+	actions.alignment = BoxContainer.ALIGNMENT_CENTER
+	actions.add_theme_constant_override("separation", 12)
 	add_child(actions)
-	var level_all := UITheme.button("Level all", 21)
-	level_all.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	level_all.custom_minimum_size = Vector2(0, 64)
+	var level_all := UITheme.button("Level all", 22)
+	level_all.custom_minimum_size = Vector2(190, 56)
 	level_all.pressed.connect(_on_level_all)
 	actions.add_child(level_all)
-	var best := UITheme.button("Equip best", 21)
-	best.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	best.custom_minimum_size = Vector2(0, 64)
+	var best := UITheme.button("Equip best", 22)
+	best.custom_minimum_size = Vector2(190, 56)
 	best.pressed.connect(_on_equip_best)
 	actions.add_child(best)
-	_fuse_all = UITheme.button("Fuse spares", 21)
-	_fuse_all.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_fuse_all.custom_minimum_size = Vector2(0, 64)
+	_fuse_all = UITheme.button("Fuse spares", 22)
+	_fuse_all.custom_minimum_size = Vector2(190, 56)
 	_fuse_all.pressed.connect(_on_fuse_all)
 	actions.add_child(_fuse_all)
 
@@ -73,10 +65,14 @@ func _ready() -> void:
 	add_child(scroll)
 	var center := CenterContainer.new()
 	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(center)
+	var inset := MarginContainer.new() # room for the first row's red dots
+	inset.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	inset.add_theme_constant_override("margin_top", 12)
+	inset.add_child(center)
+	scroll.add_child(inset)
 	var grid := ReflowGrid.new(0.0) # 4 columns on a phone, more on a wide screen
-	grid.add_theme_constant_override("h_separation", 56)
-	grid.add_theme_constant_override("v_separation", 12)
+	grid.add_theme_constant_override("h_separation", 72)
+	grid.add_theme_constant_override("v_separation", 22)
 	center.add_child(grid)
 	for id in SkillDB.ids_by_grade():
 		grid.add_child(_grid_tile(id))
@@ -104,47 +100,14 @@ func _build_dialog() -> void:
 	_fuse = _dialog.add_action("Fuse", _on_fuse, true)
 
 
-static func _icon_rect(px: int) -> TextureRect:
-	var icon := TextureRect.new()
-	icon.custom_minimum_size = Vector2(px, px)
-	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return icon
-
-
 static func _icon_of(id: String) -> Texture2D:
 	return load("res://assets/sprites/icons/skills/%s.png" % id)
 
 
-## A slot card: the skill's icon at the left, its name and "Lv N · cooldown" beside it.
-func _slot_tile(i: int) -> Control:
-	var b := Button.new()
-	b.custom_minimum_size = SLOT_SIZE
-	b.pressed.connect(_on_slot.bind(i))
-	var icon := _icon_rect(64)
-	icon.position = Vector2(10, (SLOT_SIZE.y - 64) / 2.0)
-	icon.size = Vector2(64, 64)
-	b.add_child(icon)
-	var label := UITheme.outlined_label("", UITheme.MIN_FONT)
-	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	label.add_theme_constant_override("line_spacing", -4)
-	label.position = Vector2(82, 4)
-	label.size = Vector2(SLOT_SIZE.x - 88, SLOT_SIZE.y - 34)
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	b.add_child(label)
-	var sub := UITheme.label("", UITheme.MIN_FONT, UITheme.DIM)
-	sub.position = Vector2(82, SLOT_SIZE.y - 36)
-	sub.size = Vector2(SLOT_SIZE.x - 88, 28)
-	sub.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	b.add_child(sub)
-	_slot_tiles.append({"button": b, "icon": icon, "label": label, "sub": sub})
-	return b
-
-
 func _grid_tile(id: String) -> Control:
-	var t := CollectionTile.new(Vector2(112, 104), true)
+	var t := CollectionTile.new(TILE, true)
+	t.icon_rect.position = Vector2.ZERO
+	t.icon_rect.size = TILE
 	t.icon_rect.texture = _icon_of(id)
 	t.name_label.text = SkillDB.info(id)["name"]
 	t.pressed.connect(_select.bind(id))
@@ -168,18 +131,14 @@ func _on_dialog_visibility() -> void:
 		refresh()
 
 
+## A slot picked for the chosen skill (SkillBar only asks while `choosing`, and only for open slots).
 func _on_slot(i: int) -> void:
-	var s := Game.state
-	if i >= Promotion.skill_slots(s.rank):
+	if not _choosing_slot or _selected == "" or i >= Promotion.skill_slots(Game.state.rank):
 		return
-	if _choosing_slot and _selected != "":
-		SkillBook.equip(s, i, _selected)
-		_choosing_slot = false
-		_selected = ""
-		Game.stats_changed()
-		return
-	if s.skill_slots[i] != "":
-		_select(s.skill_slots[i])
+	SkillBook.equip(Game.state, i, _selected)
+	_choosing_slot = false
+	_selected = ""
+	Game.stats_changed()
 
 
 func _on_equip() -> void:
@@ -260,42 +219,9 @@ func refresh() -> void:
 	if _dialog == null:
 		return
 	var s := Game.state
-	_fuse_all.disabled = not SkillBook.can_fuse_any(s)
+	_fuse_all.visible = SkillBook.can_fuse_any(s)
+	_slots.choosing = _choosing_slot
 	var open := Promotion.skill_slots(s.rank)
-
-	var cdr: float = Stats.compute(s)["cdr"]
-	for i in _slot_tiles.size():
-		var t: Dictionary = _slot_tiles[i]
-		var b: Button = t["button"]
-		var id: String = s.skill_slots[i]
-		var label: Label = t["label"]
-		var sub: Label = t["sub"]
-		if i >= open:
-			# Locked: the lock and the rank that opens it.
-			t["icon"].texture = null
-			label.text = "🔒 " + Promotion.name_of(Promotion.SLOT_RANKS[i])
-			label.add_theme_color_override("font_color", UITheme.DIM)
-			label.position = Vector2(8, 4)
-			label.size = Vector2(SLOT_SIZE.x - 16, SLOT_SIZE.y - 8)
-			label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			sub.text = ""
-			b.add_theme_stylebox_override("normal", UITheme.box(Color("101216"), UITheme.BORDER, 1, 6, 0))
-			continue
-		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-		label.position = Vector2(82, 4)
-		label.size = Vector2(SLOT_SIZE.x - 88, SLOT_SIZE.y - 34)
-		var border := UITheme.CYAN if _choosing_slot else (SkillDB.grade_color(id) if id != "" else UITheme.BORDER)
-		b.add_theme_stylebox_override("normal", UITheme.box(UITheme.PANEL_LIGHT, border, 2, 6, 0))
-		t["icon"].texture = _icon_of(id) if id != "" else null
-		if id == "":
-			label.text = "Empty"
-			label.add_theme_color_override("font_color", UITheme.DIM)
-			sub.text = "Slot %d" % (i + 1)
-			continue
-		label.text = SkillDB.info(id)["name"]
-		label.add_theme_color_override("font_color", UITheme.TEXT)
-		sub.text = "Lv %d · %s" % [s.skills[id]["level"], cooldown_text(id, cdr)]
-
 	for id in _grid_tiles:
 		var t: CollectionTile = _grid_tiles[id]
 		var owned: bool = s.skills.has(id)
@@ -304,7 +230,7 @@ func refresh() -> void:
 		t.icon_rect.modulate = Color.WHITE if owned else Color(0.25, 0.25, 0.28)
 		t.name_label.add_theme_color_override("font_color", UITheme.TEXT if owned else UITheme.DIM.darkened(0.3))
 		if owned:
-			t.set_frame(color.darkened(0.8), color, 3)
+			t.set_frame(color.darkened(0.8), color, 0)
 			var sk: Dictionary = s.skills[id]
 			if sk["level"] >= SkillDB.MAX_LEVEL:
 				t.corner.text = "MAX"
@@ -317,7 +243,7 @@ func refresh() -> void:
 			t.badge.text = "E" if s.skill_slots.find(id) in range(open) else ""
 			t.dot.visible = SkillBook.can_level(s, id) or SkillBook.can_fuse(s, id)
 		else:
-			t.set_frame(Color("101216"), UITheme.BORDER, 1)
+			t.set_frame(Color("101216"), UITheme.BORDER, 0)
 			t.corner.text = ""
 			t.badge.text = ""
 			t.set_bar(-1.0)
@@ -346,7 +272,7 @@ func _refresh_detail() -> void:
 	_detail_effect.text = SkillDB.effect_text(_selected)
 	_detail_effect.visible = _detail_effect.text != ""
 	_detail_rule.text = SkillDB.cast_rule(_selected) + (
-		" Tap its icon on the home pane to cast it now." if SkillDB.casts(_selected) else "")
+		" Tap it in your skill slots to cast it now." if SkillDB.casts(_selected) else "")
 	var cd: float = info["cooldown"] * (1.0 - Stats.compute(s)["cdr"])
 	var cd_text := ("Cooldown %.1fs" % cd) if cd > 0.0 else "No cooldown"
 	_detail_stats.text = "%s  ·  Owned: +%s%% ATK" % [cd_text, _num(SkillDB.owned_atk_pct(_selected, lvl))]
@@ -396,22 +322,20 @@ func _refresh_unowned(info: Dictionary) -> void:
 	_fuse.visible = false
 
 
+## The line under the slots: only there when it has something to say.
 func _refresh_hint() -> void:
-	var s := Game.state
-	var open := Promotion.skill_slots(s.rank)
+	_hint.visible = true
 	if _news != "" and not _dialog.visible:
 		_hint.text = _news
 		_hint.add_theme_color_override("font_color", UITheme.GOLD)
 	elif _choosing_slot:
 		_hint.text = "All slots are full: tap the slot to replace."
 		_hint.add_theme_color_override("font_color", UITheme.CYAN)
-	elif s.skills.is_empty():
+	elif Game.state.skills.is_empty():
 		_hint.text = "No skills yet: summon them with Scrolls on the Summon tab."
 		_hint.add_theme_color_override("font_color", UITheme.DIM)
 	else:
-		var auto := "Tap a skill for details. Cast it from the home pane."
-		_hint.text = "%d/%d slots open · %s" % [open, Promotion.SLOT_RANKS.size(), auto] if open < 3 else auto
-		_hint.add_theme_color_override("font_color", UITheme.DIM)
+		_hint.visible = false
 
 
 ## "7.0s cooldown" (cut by cooldown reduction `cdr`), or "passive" / "no cooldown" for skills without one.

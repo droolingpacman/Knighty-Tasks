@@ -18,10 +18,11 @@ var _odds: Label
 
 func _ready() -> void:
 	name = "Summon"
-	add_theme_constant_override("separation", 8)
+	add_theme_constant_override("separation", 14)
+	add_child(PageHeader.new("Summon"))
 	var banners := ReflowGrid.new(600.0) # two columns on a wide screen
-	banners.add_theme_constant_override("h_separation", 8)
-	banners.add_theme_constant_override("v_separation", 8)
+	banners.add_theme_constant_override("h_separation", 14)
+	banners.add_theme_constant_override("v_separation", 12)
 	add_child(banners)
 	for banner in GearDB.BANNERS.keys() + [SKILL]:
 		var b := _make_banner(banner)
@@ -30,7 +31,7 @@ func _ready() -> void:
 
 	var res_panel := PanelContainer.new()
 	res_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	res_panel.add_theme_stylebox_override("panel", UITheme.box(Color("101216"), UITheme.BORDER, 1, 6, 8))
+	res_panel.add_theme_stylebox_override("panel", UITheme.row(12, Color.WHITE, 0.02))
 	add_child(res_panel)
 	var res_box := VBoxContainer.new()
 	res_panel.add_child(res_box)
@@ -56,9 +57,9 @@ func _ready() -> void:
 
 func _make_banner(banner: String) -> Control:
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", UITheme.box(UITheme.PANEL_LIGHT, UITheme.BORDER, 1, 6, 8))
+	panel.add_theme_stylebox_override("panel", UITheme.row(14))
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 10)
+	row.add_theme_constant_override("separation", 14)
 	panel.add_child(row)
 
 	var icon := TextureRect.new()
@@ -70,17 +71,24 @@ func _make_banner(banner: String) -> Control:
 
 	var text := VBoxContainer.new()
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	text.add_theme_constant_override("separation", 2)
+	text.alignment = BoxContainer.ALIGNMENT_CENTER
+	text.add_theme_constant_override("separation", 6)
 	row.add_child(text)
-	var title := UITheme.label("", 23)
+	var title := UITheme.label("", 24)
 	text.add_child(title)
 	var bar := ProgressBar.new()
-	bar.custom_minimum_size = Vector2(0, 12)
+	bar.custom_minimum_size = Vector2(0, 26)
 	bar.show_percentage = false
 	bar.add_theme_stylebox_override("fill", UITheme.bar_fill(UITheme.CYAN))
 	text.add_child(bar)
-	var sub := UITheme.label("", 16, UITheme.DIM)
-	sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var pulls := UITheme.outlined_label("", 22) # "70/100", on the bar
+	pulls.add_theme_constant_override("outline_size", 6)
+	pulls.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	pulls.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	pulls.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	bar.add_child(pulls)
+	var sub := UITheme.label("", 22, UITheme.DIM)
+	sub.clip_text = true
 	text.add_child(sub)
 
 	var buttons: Array[Button] = []
@@ -93,14 +101,15 @@ func _make_banner(banner: String) -> Control:
 			b.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		else:
 			b = UITheme.button("x%d\n★%d" % [a, a * Balance.SUMMON_COST], 19)
-		b.custom_minimum_size = Vector2(76, 72)
+		b.custom_minimum_size = Vector2(84, 76)
+		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		if a == AMOUNTS[-1]:
 			UITheme.accent(b) # the big pull
 		b.pressed.connect(_summon.bind(banner, a))
 		b.mouse_entered.connect(_show_odds.bind(banner))
 		row.add_child(b)
 		buttons.append(b)
-	_rows[banner] = {"title": title, "bar": bar, "sub": sub, "buttons": buttons}
+	_rows[banner] = {"title": title, "bar": bar, "pulls": pulls, "sub": sub, "buttons": buttons}
 	return panel
 
 
@@ -209,6 +218,8 @@ func _show_odds(banner: String) -> void:
 	var odds := Balance.grade_odds(lvl)
 	var parts := []
 	for g in odds.size():
+		if odds[g] < 0.005: # would read 0.00%
+			continue
 		parts.append("%s %s%%" % [Balance.GRADES[g], _odds_text(odds[g])])
 	_odds.text = "%s Lv %d odds: %s" % [_banner_name(banner), lvl, ", ".join(parts)]
 
@@ -228,19 +239,19 @@ func refresh() -> void:
 		var info: Dictionary = s.summons[banner]
 		var pulls: int = info["pulls"]
 		var lvl := Balance.summon_level(pulls)
-		r["title"].text = "%s  ·  Lv %d" % [_banner_name(banner), lvl]
+		r["title"].text = "%s  Lv %d" % [_banner_name(banner), lvl]
 		var bar: ProgressBar = r["bar"]
 		if lvl >= Balance.SUMMON_LEVEL_PULLS.size():
 			bar.max_value = 1
 			bar.value = 1
-			r["sub"].text = "Max level · %s+ in %d" % [_pity_name(banner, lvl), Balance.PITY_PULLS - info["pity"]]
+			r["pulls"].text = "MAX"
 		else:
 			var lo: int = Balance.SUMMON_LEVEL_PULLS[lvl - 1]
 			var hi: int = Balance.SUMMON_LEVEL_PULLS[lvl]
 			bar.max_value = hi - lo
 			bar.value = pulls - lo
-			r["sub"].text = "%d/%d to Lv %d · %s+ in %d" % [pulls - lo, hi - lo, lvl + 1,
-				_pity_name(banner, lvl), Balance.PITY_PULLS - info["pity"]]
+			r["pulls"].text = "%d/%d" % [pulls - lo, hi - lo]
+		r["sub"].text = "%s+ in %d" % [_pity_name(banner, lvl), Balance.PITY_PULLS - info["pity"]]
 		var buttons: Array = r["buttons"]
 		for i in AMOUNTS.size():
 			if banner == SKILL:
@@ -248,5 +259,5 @@ func refresh() -> void:
 			else:
 				buttons[i].disabled = s.currencies["stars"] < AMOUNTS[i] * Balance.SUMMON_COST
 	if _results.get_child_count() == 0:
-		_results_title.text = "Stars summon gear and Scrolls summon skills. Both come from your logged tasks; Stars also drop from chapter clears."
+		_results_title.text = "Stars summon gear, Scrolls summon skills. Tasks pay both."
 		_show_odds("weapon")

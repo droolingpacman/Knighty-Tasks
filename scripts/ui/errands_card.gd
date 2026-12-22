@@ -94,9 +94,12 @@ func refresh() -> void:
 		_count.text = "Claim" if _ready else "%d/%d" % [have, step[2]]
 		_count.add_theme_color_override("font_color", UITheme.GOLD if _ready else UITheme.TEXT)
 	_bar.value = float(have) / float(step[2])
-	var border := UITheme.GOLD if _ready else UITheme.BORDER
-	var bg := Color(0.03, 0.03, 0.05, 0.72) if compact else UITheme.PANEL_LIGHT
-	add_theme_stylebox_override("panel", UITheme.box(bg, border, 2 if _ready else 1, 6, 6 if compact else 10))
+	if not compact:
+		add_theme_stylebox_override("panel", UITheme.row(16, UITheme.GOLD, 0.1 if _ready else 0.05))
+	elif not _ready:
+		add_theme_stylebox_override("panel", UITheme.overlay(8, 0.5))
+	else:
+		add_theme_stylebox_override("panel", UITheme.box(Color(0.03, 0.03, 0.05, 0.72), UITheme.GOLD, 2, 6, 8))
 	if not compact:
 		_reward.text = SquireErrands.reward_text(step) + "  " + ("Done!" if _ready else "%d/%d" % [have, step[2]])
 		_claim.disabled = not _ready

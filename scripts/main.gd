@@ -1,19 +1,28 @@
 extends Control
 ## Root of the app: currency bar, the battle on top, the menu pages below it and the tab bar at the bottom.
-## (The usual layout for portrait idle games.) The menus and the tab bar take the bottom half of the
-## screen and the battle the rest. With no tab open the bottom half is the home pane (HomePanel: the
-## skills to tap, and today's next tasks); tapping the open tab's button again comes back to it. The
-## expand button in the battle's corner hands the battle's space to the menus; a slim strip then keeps
-## the stage in view and brings the battle back.
+## (The usual layout for portrait idle games.) With no tab open, the lower part is the home pane
+## (HomePanel: the skills to tap, and today's next tasks) and the battle has more than half the
+## screen; opening a tab slides the menu up a little past half, for the room a page needs. Tapping
+## the open tab's button again comes back home. The expand button in a page's header hands the whole
+## battle to the menu; a slim strip then keeps the stage in view, and the same
+## button brings the battle back.
 
-const BATTLE_HEIGHT := BattleView.SCENE_HEIGHT ## The least the battle gets.
-const MENU_SHARE := 0.5 ## Of the canvas height: the menus with the tab bar.
-const CORNER_BUTTON := Vector2(68, 68)
+const BATTLE_HEIGHT := 440.0 ## The least the battle gets.
+const MENU_SHARE := 0.57 ## Of the canvas height: an open menu with the tab bar.
+const HOME_SHARE := 0.46 ## The same for the home pane.
+const SLIDE := 0.16 ## Seconds the menu takes to slide between the two.
+## The top bar's counters on each page (in Tabs order): what the page spends. Today shows them all,
+## as tasks pay every kind.
+const PAGE_COUNTERS := [["gold", "stars", "ingots", "scrolls", "hearts", "crystals"],
+	["gold", "hearts", "crystals"], ["gold", "stars", "ingots"], ["gold", "scrolls"],
+	["gold", "stars", "scrolls"], ["gold", "stars", "scrolls"]]
 const HOME := 5 ## The home pane's page in Tabs: last, so the tabs keep their numbers.
 
 var _battle: BattleView
 var _tabs: TabContainer
 var _nav: NavBar
+var _slide: Tween
+var _top: TopBar
 var _offline_dialog: AcceptDialog ## The Welcome back screen while it's open.
 var _offline_shown: Array[float] = [0.0, 0.0, 0.0] ## Gold, EXP and seconds it shows.
 var _strip: PanelContainer
@@ -43,10 +52,7 @@ func _ready() -> void:
 	_battle.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_battle.clip_contents = true
 	layout.add_child(_battle)
-	var expand := UITheme.icon_button("expand", "Bigger menu", CORNER_BUTTON, set_expanded.bind(true))
-	_battle.add_child(expand)
-	expand.size = CORNER_BUTTON
-	expand.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_KEEP_SIZE, 10)
+	add_to_group("menu_host") # PageHeader's expand button calls toggle_expanded
 	layout.add_child(_build_strip())
 
 	var tabs := TabContainer.new()
@@ -75,8 +81,9 @@ func _ready() -> void:
 	nav.name = "Nav"
 	layout.add_child(nav)
 	nav.setup(tabs, ["today", "hero", "gear", "skills", "summon"], ["today", "hero", "gear", "skills_tab", "summon"], HOME)
-	tabs.tab_changed.connect(func(_i): _sync_skill_bar())
-	_sync_skill_bar()
+	tabs.tab_changed.connect(func(_i): _on_page())
+	_top = top
+	_on_page()
 	home.open_today.connect(nav.open.bind(0))
 	home.open_skills.connect(func():
 		nav.open(3)
@@ -91,19 +98,29 @@ func _ready() -> void:
 		hero.show_page(1))
 
 
-## The menu pages' height for the canvas: with the tab bar, half of it. The battle gets the rest.
-static func menu_height(canvas_height: float) -> float:
-	return roundf(canvas_height * MENU_SHARE) - NavBar.HEIGHT
+## The lower part's height for the canvas, without the tab bar. The battle gets the rest.
+static func menu_height(canvas_height: float, home := false) -> float:
+	return roundf(canvas_height * (HOME_SHARE if home else MENU_SHARE)) - NavBar.HEIGHT
 
 
 func _fit_menus() -> void:
-	_tabs.custom_minimum_size.y = menu_height(get_viewport_rect().size.y)
+	if _slide:
+		_slide.kill()
+	_tabs.custom_minimum_size.y = menu_height(get_viewport_rect().size.y, _nav.at_home())
 
 
-## The battle's own small skill row shows only while a menu is open: on the home pane the large
-## slots are there instead.
-func _sync_skill_bar() -> void:
-	_battle.show_skill_bar(not _nav.at_home())
+## A tab opened or closed: the menu slides to its height, the top bar shows what the page spends,
+## and AUTO shows with the home pane's skill slots.
+func _on_page() -> void:
+	_battle.show_auto(_nav.at_home())
+	_top.show_counters(PAGE_COUNTERS[_tabs.current_tab])
+	if _nav.at_home() and _strip.visible:
+		set_expanded(false)
+	if _slide:
+		_slide.kill()
+	_slide = create_tween()
+	_slide.tween_property(_tabs, "custom_minimum_size:y", menu_height(get_viewport_rect().size.y, _nav.at_home()),
+		SLIDE).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 
 ## The slim bar shown in the battle's place while the menu is expanded.
@@ -111,16 +128,10 @@ func _build_strip() -> Control:
 	_strip = PanelContainer.new()
 	_strip.name = "BattleStrip"
 	_strip.visible = false
-	_strip.add_theme_stylebox_override("panel", UITheme.piece("topbar", 6))
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 10)
-	_strip.add_child(row)
-	_strip_stage = UITheme.outlined_label("", 24)
-	_strip_stage.add_theme_constant_override("outline_size", 6)
-	_strip_stage.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_strip_stage.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	row.add_child(_strip_stage)
-	row.add_child(UITheme.icon_button("collapse", "Show battle", CORNER_BUTTON, set_expanded.bind(false)))
+	_strip.add_theme_stylebox_override("panel", UITheme.piece("topbar", 8))
+	_strip_stage = UITheme.label("", 22, UITheme.DIM)
+	_strip_stage.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_strip.add_child(_strip_stage)
 	var timer := Timer.new()
 	timer.wait_time = 0.5
 	timer.autostart = true
@@ -134,7 +145,12 @@ func set_expanded(on: bool) -> void:
 	_battle.visible = not on
 	_strip.visible = on
 	_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL if on else Control.SIZE_FILL
+	get_tree().call_group("page_headers", "show_expanded", on)
 	_refresh_strip()
+
+
+func toggle_expanded() -> void:
+	set_expanded(_battle.visible)
 
 
 func _refresh_strip() -> void:
@@ -152,8 +168,9 @@ func _padded(tab_name: String, content: Control) -> Control:
 	var m := MarginContainer.new()
 	m.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	m.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	for side in ["left", "right", "top", "bottom"]:
-		m.add_theme_constant_override("margin_" + side, 12)
+	for side in ["left", "right"]:
+		m.add_theme_constant_override("margin_" + side, int(UITheme.PAGE_SIDE))
+	m.add_theme_constant_override("margin_bottom", 12) # no top margin: the page's header strip starts there
 	m.add_child(content)
 	scroll.add_child(m)
 	return scroll

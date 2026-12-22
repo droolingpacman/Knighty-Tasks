@@ -8,7 +8,7 @@ var _slot := "weapon"
 var _rank := 0 ## The item shown in the pop-up.
 var _slot_buttons := {}
 var _cells: Array[ItemCell] = []
-const ROW_GAP := 24
+const ROW_GAP := 48
 const GRADE_ROW_WIDTH := Balance.TIERS_PER_GRADE * ItemCell.SIZE.x + (Balance.TIERS_PER_GRADE - 1) * ROW_GAP
 
 
@@ -24,20 +24,13 @@ var _awaken: Button
 
 func _ready() -> void:
 	name = "Gear"
-	add_theme_constant_override("separation", 8)
+	add_theme_constant_override("separation", 14)
 
-	var slots := HBoxContainer.new()
-	slots.add_theme_constant_override("separation", 6)
+	var slots := PageHeader.new()
 	add_child(slots)
 	for slot in GearDB.SLOTS:
-		var b := UITheme.button(GearDB.SLOT_NAMES[slot], 20)
-		b.toggle_mode = true
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.custom_minimum_size = Vector2(0, 64)
-		b.expand_icon = false
-		b.add_theme_constant_override("icon_max_width", 40)
+		var b := slots.add_tab(GearDB.SLOT_NAMES[slot])
 		b.pressed.connect(_select_slot.bind(slot))
-		slots.add_child(b)
 		_slot_buttons[slot] = b
 
 
@@ -49,8 +42,12 @@ func _ready() -> void:
 	var rows := ReflowGrid.new(GRADE_ROW_WIDTH)
 	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rows.add_theme_constant_override("h_separation", ROW_GAP)
-	rows.add_theme_constant_override("v_separation", 12)
-	scroll.add_child(rows)
+	rows.add_theme_constant_override("v_separation", 18)
+	var inset := MarginContainer.new() # room for the first row's red dots
+	inset.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	inset.add_theme_constant_override("margin_top", 12)
+	inset.add_child(rows)
+	scroll.add_child(inset)
 	var lines: Array[Control] = []
 	rows.columns_changed.connect(func(n: int):
 		for i in lines.size(): # a divider above each grade but those in the first row
@@ -58,11 +55,11 @@ func _ready() -> void:
 	for grade in Balance.GRADES.size():
 		var group := VBoxContainer.new()
 		group.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		group.add_theme_constant_override("separation", 12)
+		group.add_theme_constant_override("separation", 18)
 		rows.add_child(group)
 		if grade > 0:
 			var line := ColorRect.new()
-			line.color = UITheme.BORDER
+			line.color = Color(UITheme.BORDER, 0.55)
 			line.custom_minimum_size = Vector2(0, 2)
 			line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			group.add_child(line)
@@ -80,15 +77,15 @@ func _ready() -> void:
 			_cells.append(cell)
 
 	var footer := HBoxContainer.new()
-	footer.add_theme_constant_override("separation", 8)
+	footer.alignment = BoxContainer.ALIGNMENT_CENTER
+	footer.add_theme_constant_override("separation", 16)
 	add_child(footer)
 	var merge_all := UITheme.button("Merge All", 22)
-	merge_all.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	merge_all.custom_minimum_size = Vector2(0, 64)
+	merge_all.custom_minimum_size = Vector2(220, 60)
 	merge_all.pressed.connect(_merge_all)
 	footer.add_child(merge_all)
-	var best := UITheme.accent(UITheme.button("Equip Best", 22))
-	best.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var best := UITheme.accent(UITheme.button("Equip Best", 24))
+	best.custom_minimum_size = Vector2(240, 60)
 	best.pressed.connect(_equip_best)
 	footer.add_child(best)
 
@@ -174,8 +171,6 @@ func refresh() -> void:
 	for slot in GearDB.SLOTS:
 		var b: Button = _slot_buttons[slot]
 		b.set_pressed_no_signal(slot == _slot)
-		var eq: int = s.equipped[slot]
-		b.icon = _icon_of(slot, eq) if eq >= 0 else null
 	for i in _cells.size():
 		_cells[i].show_item(s, _slot, i)
 		_cells[i].selected = _dialog.visible and i == _rank

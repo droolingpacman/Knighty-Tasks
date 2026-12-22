@@ -1,6 +1,6 @@
 class_name SubTabs
 extends VBoxContainer
-## A row of toggle buttons that switches between pages, for tabs that hold
+## A page header (PageHeader) whose small tabs switch between pages, for tabs that hold
 ## more than one screen (Hero: Growth / Promotion / Look). A page's button gets
 ## a red dot when its Alerts key is on.
 
@@ -8,13 +8,12 @@ var _buttons: Array[Button] = []
 var _pages: Array[Control] = []
 var _dots: Array[TextureRect] = []
 var _alert_keys: Array[String] = []
-var _bar := HBoxContainer.new()
+var _bar := PageHeader.new()
 var _current := -1
 
 
 func _init() -> void:
-	add_theme_constant_override("separation", 8)
-	_bar.add_theme_constant_override("separation", 6)
+	add_theme_constant_override("separation", 14)
 	add_child(_bar)
 	var timer := Timer.new()
 	timer.wait_time = 0.5
@@ -25,20 +24,16 @@ func _init() -> void:
 
 ## alert_key: the Alerts.all() key that lights this page's dot ("" for none).
 func add_page(title: String, page: Control, alert_key := "") -> void:
-	var b := UITheme.button(title, 24)
-	b.toggle_mode = true
-	b.custom_minimum_size = Vector2(0, 64)
-	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var b := _bar.add_tab(title)
 	var index := _pages.size()
 	b.pressed.connect(show_page.bind(index))
-	_bar.add_child(b)
 	_buttons.append(b)
 	var dot := TextureRect.new()
-	dot.texture = UITheme.nav_icon("alert")
+	dot.texture = UITheme.nav_icon("alert", 2)
 	dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	dot.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	dot.offset_left = -26
-	dot.offset_top = -4
+	dot.offset_left = -20
+	dot.offset_top = 0
 	dot.visible = false
 	b.add_child(dot)
 	_dots.append(dot)

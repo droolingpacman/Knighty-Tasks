@@ -58,15 +58,15 @@ case "${1:-docs}" in
   docs)
     D=docs/screenshots
     shot $D/home.png 300 5 rich skilled history
-    shot $D/today.png 40 0 rich history
+    shot $D/today.png 300 0 rich history
     shot $D/journal.png 40 0 rich history journal
-    shot $D/gear.png 40 2 rich skilled
-    shot $D/skills.png 40 3 rich skilled
-    shot $D/summon.png 40 4 rich skilled
+    shot $D/gear.png 300 2 rich skilled
+    shot $D/skills.png 300 3 rich skilled
+    shot $D/summon.png 300 4 rich skilled
     shot $D/settings.png 40 0 rich settings
-    shot $D/level.png 40 1 rich skilled level=34 errand=11 sub=1
-    shot $D/promotion.png 40 1 rich skilled level=56 sub=2
-    shot $D/outfits.png 40 1 rich history outfit=ashen_hood sub=3
+    shot $D/level.png 300 1 rich skilled level=34 errand=11 sub=1
+    shot $D/promotion.png 300 1 rich skilled level=56 sub=2
+    shot $D/outfits.png 300 1 rich history outfit=ashen_hood sub=3
     shot $D/trial.png 90 1 rich skilled trial crop=top
     shot $D/region_map.png 40 0 stage=62 best=75 map
     shot $D/battle.png 60 0 crop=battle

@@ -19,7 +19,7 @@ var _outfit_next: Label
 
 func _ready() -> void:
 	name = "Look"
-	add_theme_constant_override("separation", 10)
+	add_theme_constant_override("separation", 24)
 
 	var left := VBoxContainer.new()
 	left.custom_minimum_size = Vector2(270, 0)
@@ -52,6 +52,7 @@ func _ready() -> void:
 	left.add_child(orow)
 	var oprev := UITheme.button("◀", 22)
 	oprev.custom_minimum_size = Vector2(64, 64)
+	oprev.theme_type_variation = "FlatIcon"
 	oprev.pressed.connect(_step_outfit.bind(-1))
 	orow.add_child(oprev)
 	_outfit_label = UITheme.label("", 19)
@@ -61,6 +62,7 @@ func _ready() -> void:
 	orow.add_child(_outfit_label)
 	var onext := UITheme.button("▶", 22)
 	onext.custom_minimum_size = Vector2(64, 64)
+	onext.theme_type_variation = "FlatIcon"
 	onext.pressed.connect(_step_outfit.bind(1))
 	orow.add_child(onext)
 	_outfit_next = UITheme.label("", 16, UITheme.DIM)
@@ -93,6 +95,7 @@ func _option_row(key: String, label: String, count: int) -> Control:
 	box.add_child(row)
 	var prev := UITheme.button("◀", 22)
 	prev.custom_minimum_size = Vector2(64, 64)
+	prev.theme_type_variation = "FlatIcon"
 	prev.pressed.connect(_step.bind(key, -1, count))
 	row.add_child(prev)
 	var value := UITheme.label("", 22)
@@ -101,6 +104,7 @@ func _option_row(key: String, label: String, count: int) -> Control:
 	row.add_child(value)
 	var next := UITheme.button("▶", 22)
 	next.custom_minimum_size = Vector2(64, 64)
+	next.theme_type_variation = "FlatIcon"
 	next.pressed.connect(_step.bind(key, 1, count))
 	row.add_child(next)
 	_value_labels[key] = value

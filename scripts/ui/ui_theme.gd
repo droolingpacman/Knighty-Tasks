@@ -24,6 +24,8 @@ const INK := Color("0b0c10")
 const MIN_FONT := 22
 const SLIM_HEIGHT := 56 ## Height of a slim_accent button standing on its own (Begin Trial).
 const UI_DIR := "res://assets/sprites/ui/%s.png"
+const STRIP := Color("1b1d22") ## The strip a page's tabs sit in (PageHeader).
+const PAGE_SIDE := 20.0 ## A menu page's side margins.
 const PX := 3 ## Screen pixels per art pixel, as in tools/art/ui.py.
 ## Nine-patch cuts in art pixels (tools/art/ui.py MARGINS).
 const MARGINS := {
@@ -82,6 +84,35 @@ static func piece(piece_name: String, pad := -1.0, tint := Color.WHITE) -> Style
 	# Repeat the plate's grain and rivet rows instead of smearing them across wide buttons.
 	sb.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
 	sb.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
+	return sb
+
+
+## A list row: a faint lift off the page with no border, so a list reads as lines of text rather
+## than a stack of boxes. `tint` colors the fill (and `edge` a thin line at its left).
+static func row(pad := 12, tint := Color.WHITE, strength := 0.045, edge := Color.TRANSPARENT) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(tint, strength)
+	sb.set_content_margin_all(pad)
+	if edge.a > 0.0:
+		sb.border_color = edge
+		sb.border_width_left = PX
+	return sb
+
+
+## The plate behind a page tab: outlined, and lit when it's the open page.
+static func tab_plate(on: bool) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = INK if on else Color(1, 1, 1, 0.02)
+	sb.border_color = DIM.darkened(0.15) if on else Color(BORDER, 0.55)
+	sb.set_border_width_all(2)
+	return sb
+
+
+## The see-through dark plate of things laid over the battle.
+static func overlay(pad := 8, alpha := 0.55) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.03, 0.03, 0.05, alpha)
+	sb.set_content_margin_all(pad)
 	return sb
 
 
@@ -148,6 +179,28 @@ static func build() -> Theme:
 	t.set_color("font_color", "AccentButton", Color("f4ecd8"))
 	t.set_color("font_hover_color", "AccentButton", Color.WHITE)
 
+	# A page's small tabs (PageHeader draws their plates) and icons that stand without a plate.
+	for type in ["PageTab", "FlatIcon"]:
+		t.set_type_variation(type, "Button")
+		var bare := StyleBoxEmpty.new()
+		bare.content_margin_left = 14 if type == "PageTab" else 0
+		bare.content_margin_right = bare.content_margin_left
+		for state in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+			t.set_stylebox(state, type, bare)
+	t.set_color("font_color", "PageTab", DIM.darkened(0.25))
+	t.set_color("font_hover_color", "PageTab", TEXT)
+	t.set_color("font_pressed_color", "PageTab", Color.WHITE)
+	t.set_color("font_hover_pressed_color", "PageTab", Color.WHITE)
+	t.set_font_size("font_size", "PageTab", 24)
+	t.set_constant("outline_size", "PageTab", 0)
+	# Buttons over the battle: the label along the bottom, an icon child above it.
+	t.set_type_variation("OverlayButton", "Button")
+	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+		var plate := overlay(4, 0.62)
+		plate.content_margin_top = 44
+		t.set_stylebox(state, "OverlayButton", plate)
+	t.set_font_size("font_size", "OverlayButton", 22)
+
 	t.set_stylebox("panel", "PanelContainer", box(PANEL, BORDER, 0, 0, 12))
 	t.set_stylebox("panel", "Panel", piece("panel", 12))
 	t.set_type_variation("FramePanel", "PanelContainer")
@@ -159,7 +212,7 @@ static func build() -> Theme:
 	t.set_stylebox("fill", "ProgressBar", bar_fill(CRIMSON.lightened(0.1)))
 
 	# The bottom nav (NavBar): banner buttons, the picked one a crimson banner with a gold edge.
-	t.set_stylebox("panel", "TabContainer", box(Color("16181c"), BORDER, 0, 0, 0))
+	t.set_stylebox("panel", "TabContainer", box(Color("101115"), BORDER, 0, 0, 0))
 	t.set_type_variation("NavButton", "Button")
 	t.set_stylebox("normal", "NavButton", _tab_pad(piece("tab")))
 	t.set_stylebox("hover", "NavButton", _tab_pad(piece("tab_hover")))
@@ -230,8 +283,8 @@ static func build() -> Theme:
 ## target near 48dp.
 static func _plate(piece_name: String) -> StyleBoxTexture:
 	var sb := piece(piece_name, 12)
-	sb.content_margin_top = 16
-	sb.content_margin_bottom = 16
+	sb.content_margin_top = 12
+	sb.content_margin_bottom = 12
 	return sb
 
 
@@ -249,6 +302,20 @@ static func _tab_pad(sb: StyleBoxTexture) -> StyleBoxTexture:
 	sb.content_margin_top = 40 # room for NavBar's 32 px icon above the label
 	sb.content_margin_bottom = 4
 	return sb
+
+
+## An icon that is a button by itself, with no plate; `size` is its touch area.
+static func flat_icon_button(icon_name: String, tip: String, size: Vector2, action: Callable, scale := PX) -> Button:
+	var b := Button.new()
+	b.name = tip
+	b.icon = nav_icon(icon_name, scale)
+	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	b.tooltip_text = tip
+	b.focus_mode = Control.FOCUS_NONE
+	b.custom_minimum_size = size
+	b.theme_type_variation = "FlatIcon"
+	b.pressed.connect(func(): Sound.play("click"); action.call())
+	return b
 
 
 ## A heading: the body font, larger, in gold with an ink outline. (A blackletter

@@ -1,13 +1,14 @@
 class_name StageBar
 extends Button
-## The bar across the top of the battle: where the knight is ("Rotwood Hollow
-## III"), the land and stage number, and the boss button. Tapping the bar opens
+## The plate at the top middle of the battle: the stage number over where the knight
+## is ("Rotwood Hollow III"), and the boss button. Tapping the bar opens
 ## the region map.
 ##
 ## The boss button (crossed swords) reads "Challenge" whenever the boss can be
 ## called, "Coming…" once asked for, then the fight's countdown.
 
 const HEIGHT := 72.0
+const WIDTH := 500.0
 const BOSS_SIZE := Vector2(160, 42)
 
 var boss_button: Button ## Taps request the boss; the battle view connects it.
@@ -19,8 +20,8 @@ var _map: Label
 
 func _init() -> void:
 	focus_mode = Control.FOCUS_NONE
-	var plate := UITheme.box(Color(0.03, 0.03, 0.05, 0.66), UITheme.BORDER, 2, 6, 8)
-	var lit := UITheme.box(Color(0.10, 0.09, 0.08, 0.78), UITheme.GOLD.darkened(0.3), 2, 6, 8)
+	var plate := UITheme.overlay(8, 0.5)
+	var lit := UITheme.overlay(8, 0.75)
 	add_theme_stylebox_override("normal", plate)
 	add_theme_stylebox_override("hover", lit)
 	add_theme_stylebox_override("pressed", lit)
@@ -29,10 +30,10 @@ func _init() -> void:
 	pressed.connect(func(): Sound.play("click"))
 
 	_place = UITheme.outlined_label("", 24, Color("f4ecd8"))
-	_place.position = Vector2(12, 4)
+	_place.position = Vector2(14, 32)
 	_map = UITheme.outlined_label("▾", 20, UITheme.GOLD)
-	_land = UITheme.outlined_label("", 16, UITheme.DIM.lightened(0.25))
-	_land.position = Vector2(12, 38)
+	_land = UITheme.outlined_label("", 22, UITheme.DIM.lightened(0.25))
+	_land.position = Vector2(14, 4)
 	for c in [_place, _map, _land]:
 		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(c)
@@ -48,8 +49,8 @@ func show_progress(stage: int, c: Combat) -> void:
 	var place := Biomes.place_name(stage)
 	if _place.text != place:
 		_place.text = place
-		_land.text = "%s · Stage %s" % [Biomes.for_stage(stage)["name"], Balance.stage_name(stage)]
-		_map.position = Vector2(_place.position.x + _place.get_minimum_size().x + 4, 8)
+		_land.text = "STAGE " + Balance.stage_name(stage)
+		_map.position = Vector2(_land.position.x + _land.get_minimum_size().x + 6, 4)
 	boss_button.position = Vector2(size.x - BOSS_SIZE.x - 10, (HEIGHT - BOSS_SIZE.y) / 2.0)
 
 	var text := "Challenge"

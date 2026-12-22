@@ -15,13 +15,13 @@ var _requested := false ## Trial asked for; the rival shows up with the next spa
 
 
 func _ready() -> void:
-	add_theme_constant_override("separation", 8)
+	add_theme_constant_override("separation", 14)
 
 	var card := PanelContainer.new()
-	card.add_theme_stylebox_override("panel", UITheme.box(UITheme.PANEL_LIGHT, UITheme.GOLD.darkened(0.45), 2, 6, 10))
+	card.add_theme_stylebox_override("panel", UITheme.row(16, UITheme.GOLD, 0.07))
 	add_child(card)
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 2)
+	box.add_theme_constant_override("separation", 6)
 	card.add_child(box)
 	var top := HBoxContainer.new()
 	box.add_child(top)
@@ -141,13 +141,13 @@ func refresh() -> void:
 	for i in _ladder_rows.size():
 		var r := i + 1
 		var row: Dictionary = _ladder_rows[i]
-		var color := UITheme.PANEL
-		var border := UITheme.BORDER
+		# Earned ranks are tinted green, the next one gold.
+		var style := UITheme.row(8)
 		if r <= s.rank:
-			color = Color("1c2a1e")
+			style = UITheme.row(8, UITheme.GOOD, 0.08)
 		elif r == s.rank + 1:
-			border = UITheme.GOLD
-		row["panel"].add_theme_stylebox_override("panel", UITheme.box(color, border, 1, 4, 6))
+			style = UITheme.row(8, UITheme.GOLD, 0.16)
+		row["panel"].add_theme_stylebox_override("panel", style)
 		row["name"].text = ("✔ " if r <= s.rank else "") + Promotion.name_of(r)
 
 

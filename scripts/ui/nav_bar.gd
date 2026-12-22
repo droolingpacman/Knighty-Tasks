@@ -1,13 +1,14 @@
 class_name NavBar
 extends HBoxContainer
-## The bottom tab bar: slim full-width banner buttons with a small icon over a label
-## (48dp tall, the least for a thumb). Drives a TabContainer whose own tabs are hidden.
+## The bottom tab bar: slim full-width flat buttons, each with an icon that rises a
+## little over the bar's top edge and a label (48dp tall, the least for a thumb). Drives a TabContainer whose own tabs are hidden.
 ## With a home page (setup's `home`), that page has no button: it shows when no tab is
 ## open, and tapping the open tab's button again closes it back to home.
 ## A red dot by a tab's icon means something there is waiting (Alerts).
 
 const HEIGHT := 84.0
-const ICON_SCALE := 2 ## Nav icons are 16 art px: 32 px here.
+const ICON_SCALE := 3 ## Nav icons are 16 art px: 48 px here.
+const RISE := 9 ## How far the icons reach over the bar's top edge.
 
 var _tabs: TabContainer
 var _home := -1 ## The page shown when no tab is open, or -1 for none.
@@ -26,7 +27,7 @@ func setup(tabs: TabContainer, icons: Array, alert_keys: Array = [], home := -1)
 	_tabs = tabs
 	_home = home
 	_tabs.tabs_visible = false
-	add_theme_constant_override("separation", 0)
+	add_theme_constant_override("separation", 3)
 	custom_minimum_size = Vector2(0, HEIGHT)
 	for i in _tabs.get_tab_count():
 		if i == _home:
@@ -44,10 +45,10 @@ func setup(tabs: TabContainer, icons: Array, alert_keys: Array = [], home := -1)
 		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		ic.anchor_left = 0.5
 		ic.anchor_right = 0.5
-		ic.offset_left = -16
-		ic.offset_right = 16
-		ic.offset_top = 6
-		ic.offset_bottom = 38
+		ic.offset_left = -24
+		ic.offset_right = 24
+		ic.offset_top = -RISE
+		ic.offset_bottom = 48 - RISE
 		b.add_child(ic)
 		_icons.append(ic)
 		b.toggle_mode = true
@@ -58,12 +59,12 @@ func setup(tabs: TabContainer, icons: Array, alert_keys: Array = [], home := -1)
 		add_child(b)
 		_buttons.append(b)
 		var dot := TextureRect.new()
-		dot.texture = UITheme.nav_icon("alert")
+		dot.texture = UITheme.nav_icon("alert", 2)
 		dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		dot.anchor_left = 0.5
 		dot.anchor_right = 0.5
-		dot.offset_left = 10 # by the icon's top-right corner
-		dot.offset_top = 2
+		dot.offset_left = 18 # by the icon's top-right corner
+		dot.offset_top = -RISE
 		dot.visible = false
 		b.add_child(dot)
 		_dots.append(dot)

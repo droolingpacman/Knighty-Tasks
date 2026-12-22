@@ -3,7 +3,7 @@ extends Control
 ## Draws the battle that Game.combat simulates: scrolling world, the hero,
 ## enemies, damage numbers, death bursts and loot, the treasure chest and the
 ## fade that end each run, HP bars, the stage bar (with the boss button), the trial timer and the
-## row of skill icons (SkillBar), where a tap casts a skill. It owns no game rules; it only turns Combat state and events into visuals.
+## AUTO switch. It owns no game rules; it only turns Combat state and events into visuals.
 ## The trial itself starts from Hero › Promotion (a red dot shows when one is open).
 
 const PIXEL_SCALE := 3 ## Each art pixel becomes a 3x3 block on screen.
@@ -107,7 +107,7 @@ var _fade := 1.0 ## 0 → 1 while cross-fading.
 var _trial_label: Label
 var _loot: LootPanel
 var _errand: ErrandsCard ## The Squire's Errands tracker, at the right under the stage bar.
-var _skill_bar: SkillBar ## The equipped skills' icons at the bottom right while a menu is open: tap one to cast it.
+var _auto: AutoButton ## The AUTO switch at the bottom right, while the home pane's skill slots show.
 var _aura: Sprite2D ## Loops under the hero while a buff skill is active.
 var _aura_id := ""
 var _vigil: Sprite2D ## Loops under the hero while Vigil heals.
@@ -164,7 +164,6 @@ func _ready() -> void:
 	add_child(_fx)
 
 	_stage_bar = StageBar.new()
-	_stage_bar.position = Vector2(12, 10)
 	_stage_bar.pressed.connect(func(): RegionMap.open(self))
 	_stage_bar.boss_button.pressed.connect(func(): Game.combat.request_boss())
 	add_child(_stage_bar)
@@ -179,8 +178,8 @@ func _ready() -> void:
 	Game.journal_changed.connect(_errand.refresh)
 	_errand.refresh()
 
-	_skill_bar = SkillBar.new()
-	add_child(_skill_bar)
+	_auto = AutoButton.new()
+	add_child(_auto)
 
 	_trial_label = UITheme.outlined_label("", 24, UITheme.GOLD)
 	_trial_label.position = Vector2(20, BUTTON_Y + 6)
@@ -268,11 +267,12 @@ func _process(delta: float) -> void:
 	_sync_vigil()
 	_sync_cat(delta)
 
-	_stage_bar.size = Vector2(size.x - 24, StageBar.HEIGHT)
+	_stage_bar.size = Vector2(StageBar.WIDTH, StageBar.HEIGHT)
+	_stage_bar.position = Vector2(roundf((size.x - StageBar.WIDTH) / 2.0), 8)
 	_stage_bar.show_progress(s.stage, c)
-	_skill_bar.position = Vector2(size.x - 12 - _skill_bar.size.x, size.y - _skill_bar.size.y - 6)
+	_auto.position = size - AutoButton.SIZE
 	_errand.reset_size() # its goal may have gone from two lines to one
-	_errand.position = Vector2(size.x - 12 - _errand.size.x, BUTTON_Y - 4)
+	_errand.position = Vector2(size.x - _errand.size.x, BUTTON_Y - 4)
 	if (c.trial_active or c.boss_active) and _errand.visible:
 		_errand.visible = false # the fight's HP bar gets the space; Game.changed brings it back
 	_sync_biome(delta)
@@ -1026,6 +1026,6 @@ func _bar(r: Rect2, fraction: float, color: Color) -> void:
 	_overlay.draw_rect(Rect2(r.position, Vector2(r.size.x * clampf(fraction, 0.0, 1.0), r.size.y)), color)
 
 
-## Shows or hides the small row of skill icons (hidden while the home pane's large ones show).
-func show_skill_bar(on: bool) -> void:
-	_skill_bar.visible = on
+## Shows or hides the AUTO switch.
+func show_auto(on: bool) -> void:
+	_auto.visible = on

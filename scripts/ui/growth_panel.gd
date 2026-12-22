@@ -1,8 +1,8 @@
 class_name GrowthPanel
 extends VBoxContainer
-## "Hero" tab: Combat Power and the hero's stats in two columns, then the Gold-bought growth stats
-## and task-paid training. Each row previews the real stat before and after the
-## purchase, at the x1 / x10 / x100 amount picked beside the stats.
+## Hero › Growth: Combat Power with the x1 / x10 / x100 amount, then the Gold-bought growth stats
+## and task-paid training, and all the hero's stats at the end of the list. Each row previews the
+## real stat before and after the purchase, at the picked amount.
 
 const STAT_ORDER := ["atk", "hp", "regen", "crit_rate", "crit_dmg", "atk_speed"]
 const AMOUNTS := [1, 10, 100]
@@ -21,21 +21,25 @@ var _amount_buttons: Array[Button] = []
 
 func _ready() -> void:
 	name = "Hero"
-	add_theme_constant_override("separation", 8)
+	add_theme_constant_override("separation", 14)
 
 	var header := HBoxContainer.new()
-	header.add_theme_constant_override("separation", 10)
+	header.add_theme_constant_override("separation", 8)
 	add_child(header)
-	header.add_child(_build_summary())
-	var amounts := VBoxContainer.new()
-	amounts.add_theme_constant_override("separation", 4)
-	header.add_child(amounts)
+	var swords := TextureRect.new()
+	swords.texture = UITheme.nav_icon("power", 2)
+	swords.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	swords.tooltip_text = "Combat Power"
+	header.add_child(swords)
+	_power = UITheme.label("", 32, UITheme.CYAN)
+	_power.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(_power)
 	for a in AMOUNTS:
 		var b := UITheme.button("x%d" % a, 22)
-		b.custom_minimum_size = Vector2(96, 54)
+		b.custom_minimum_size = Vector2(84, 52)
 		b.toggle_mode = true
 		b.pressed.connect(_set_amount.bind(a))
-		amounts.add_child(b)
+		header.add_child(b)
 		_amount_buttons.append(b)
 
 	var scroll := ScrollContainer.new()
@@ -44,20 +48,22 @@ func _ready() -> void:
 	add_child(scroll)
 	var list := VBoxContainer.new()
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	list.add_theme_constant_override("separation", 6)
+	list.add_theme_constant_override("separation", 14)
 	scroll.add_child(list)
 	# One column of rows on a phone, two on a wide screen.
 	var stats := _row_grid()
 	list.add_child(stats)
 	for stat in STAT_ORDER:
-		stats.add_child(_make_row(stat, "stat_" + stat, UITheme.BORDER, _buy.bind(stat), "coin"))
-	var heading := UITheme.label("Training: paid with task rewards", 22, UITheme.CYAN)
+		stats.add_child(_make_row(stat, "stat_" + stat, _buy.bind(stat), "coin"))
+	var heading := UITheme.label("Training", 24, UITheme.DIM)
 	list.add_child(heading)
 	var training := _row_grid()
 	list.add_child(training)
 	for key in Balance.TRAINING:
 		var currency: String = "crystal" if Balance.TRAINING[key][0] == "crystals" else "heart"
-		training.add_child(_make_row(key, "stat_" + key, UITheme.CYAN.darkened(0.5), _train.bind(key), currency, true))
+		training.add_child(_make_row(key, "stat_" + key, _train.bind(key), currency, true))
+	list.add_child(UITheme.label("Stats", 24, UITheme.DIM))
+	list.add_child(_build_summary())
 
 	Game.changed.connect(refresh)
 	_set_amount(1)
@@ -66,8 +72,8 @@ func _ready() -> void:
 func _row_grid() -> ReflowGrid:
 	var grid := ReflowGrid.new(600.0)
 	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	grid.add_theme_constant_override("h_separation", 12)
-	grid.add_theme_constant_override("v_separation", 6)
+	grid.add_theme_constant_override("h_separation", 16)
+	grid.add_theme_constant_override("v_separation", 10)
 	return grid
 
 
@@ -75,35 +81,17 @@ func _row_grid() -> ReflowGrid:
 func _build_summary() -> Control:
 	var panel := PanelContainer.new()
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	panel.add_theme_stylebox_override("panel", UITheme.box(UITheme.PANEL_LIGHT, UITheme.BORDER, 1, 6, 10))
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 6)
-	box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	panel.add_child(box)
-	var power_row := HBoxContainer.new()
-	power_row.add_theme_constant_override("separation", 8)
-	power_row.tooltip_text = "Combat Power"
-	box.add_child(power_row)
-	var swords := TextureRect.new()
-	swords.texture = UITheme.nav_icon("power")
-	swords.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
-	power_row.add_child(swords)
-	var power_name := UITheme.label("Combat Power", 24, UITheme.CYAN)
-	power_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	power_row.add_child(power_name)
-	_power = UITheme.outlined_label("", 30, UITheme.CYAN)
-	_power.add_theme_constant_override("outline_size", 6)
-	power_row.add_child(_power)
+	panel.add_theme_stylebox_override("panel", UITheme.row(16))
 	var columns := HBoxContainer.new()
-	columns.add_theme_constant_override("separation", 28)
-	box.add_child(columns)
+	columns.add_theme_constant_override("separation", 48)
+	panel.add_child(columns)
 	var grids: Array[GridContainer] = []
 	for i in 2:
 		var grid := GridContainer.new()
 		grid.columns = 2
 		grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		grid.add_theme_constant_override("h_separation", 8)
-		grid.add_theme_constant_override("v_separation", 6)
+		grid.add_theme_constant_override("v_separation", 12)
 		columns.add_child(grid)
 		grids.append(grid)
 	for i in SUMMARY.size():
@@ -119,13 +107,12 @@ func _build_summary() -> Control:
 
 
 ## One upgrade row: icon, name and level, a "before → after" preview, and the buy button.
-func _make_row(key: String, icon_name: String, border: Color, action: Callable, currency: String,
-		training := false) -> Control:
+func _make_row(key: String, icon_name: String, action: Callable, currency: String, training := false) -> Control:
 	var panel := PanelContainer.new()
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	panel.add_theme_stylebox_override("panel", UITheme.box(UITheme.PANEL_LIGHT, border, 1, 6, 8))
+	panel.add_theme_stylebox_override("panel", UITheme.row(12))
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 10)
+	row.add_theme_constant_override("separation", 14)
 	panel.add_child(row)
 
 	var icon := TextureRect.new()
@@ -146,15 +133,13 @@ func _make_row(key: String, icon_name: String, border: Color, action: Callable, 
 	top.add_child(title)
 	var level := UITheme.label("", 22, UITheme.DIM)
 	top.add_child(level)
-	var preview_box := PanelContainer.new()
-	preview_box.add_theme_stylebox_override("panel", UITheme.box(Color("101216"), UITheme.BORDER, 0, 4, 4))
-	text.add_child(preview_box)
 	var preview := UITheme.label("", 22, UITheme.GOOD)
 	preview.clip_text = true
-	preview_box.add_child(preview)
+	text.add_child(preview)
 
 	var buy := UITheme.button("", 24)
-	buy.custom_minimum_size = Vector2(170, 76)
+	buy.custom_minimum_size = Vector2(168, 64)
+	buy.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	buy.icon = load("res://assets/sprites/icons/%s.png" % currency)
 	buy.expand_icon = false
 	buy.add_theme_constant_override("icon_max_width", 32)

@@ -12,7 +12,7 @@ extends SceneTree
 ##   skilled       rank 4, skills summoned/levelled/equipped, techniques bought
 ##   skills=A,B,.. own exactly these skills and equip them in order (raises the rank for the slots)
 ##   tap=ID[@N]    tap that skill's icon at frame N (default 120; it casts if it can), in the row on screen:
-##                 the home pane's slots, or the battle's small row while a tab is open
+##                 the home pane's slots, or the Skills page's
 ##   manual        the AUTO switch off: skills cast only when tapped
 ##   cast=A,B,..   skills= plus a training ground: from frame 20 two dummies that barely hit stand in
 ##                 reach, the knight sits at half HP, and every 1.5 s each skill comes off cooldown
@@ -21,6 +21,7 @@ extends SceneTree
 ##   settings      open the Settings dialog (settings_end: scrolled to the bottom)
 ##   journal       open the Journal dialog
 ##   menu          open the top bar's menu
+##   nav=NAME@N    tap the bottom button NAME (Today, Hero, ...) at frame N: a menu sliding open or closed
 ##   expanded      the menu takes the battle's space
 ##   skill=ID      open a skill's pop-up (Skills tab)
 ##   allgear       unlock every item (the cheat)
@@ -125,8 +126,6 @@ func _process(_d) -> bool:
 			root.size = Vector2i(d["size"] / 2) # xvfb has no window manager to report the resize
 		if a == "manual" and frames == 2:
 			root.get_node("Game").state.settings["auto_skills"] = false
-			for h in root.find_children("*", "HomePanel", true, false):
-				h.auto_switch.set_pressed_no_signal(false)
 		if a.begins_with("tap="):
 			var bits: PackedStringArray = (a.substr(4) + "@120").split("@")
 			if frames == int(bits[1]):
@@ -177,6 +176,9 @@ func _process(_d) -> bool:
 		var sp = root.find_children("*", "SkillsPanel", true, false)[0]
 		sp._select("lunge")
 		sp._on_fuse()
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("nav=") and frames == int(a.get_slice("@", 1)):
+			root.find_child("Nav", true, false).find_child(a.trim_prefix("nav=").get_slice("@", 0), true, false).pressed.emit()
 	if frames == 4 and OS.get_cmdline_user_args().has("expanded"):
 		root.get_child(root.get_child_count() - 1).set_expanded(true)
 	if frames == 4 and OS.get_cmdline_user_args().has("journal"):

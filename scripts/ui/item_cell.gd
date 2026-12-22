@@ -5,8 +5,8 @@ extends CollectionTile
 ## bar under the frame (full means it can merge). Locked items are dark silhouettes.
 ## A red dot marks a tile that can merge or beats the item equipped in its slot.
 
-const SIZE := Vector2(148, 140)
-const ICON := 128 ## The 32 px icons at 4x; most leave a margin, so badge and stars stay clear.
+const SIZE := Vector2(120, 124)
+const ICON := 96 ## The 32 px icons at 3x.
 
 var slot := ""
 var rank := 0
@@ -15,7 +15,7 @@ var rank := 0
 func _init() -> void:
 	super(SIZE)
 	icon_rect.size = Vector2(ICON, ICON)
-	icon_rect.position = Vector2((SIZE.x - ICON) / 2, 2)
+	icon_rect.position = Vector2((SIZE.x - ICON) / 2, 8)
 
 
 func show_item(state: PlayerState, item_slot: String, item_rank: int) -> void:
@@ -46,4 +46,4 @@ func show_item(state: PlayerState, item_slot: String, item_rank: int) -> void:
 		set_bar(-1.0)
 	var better := equipped < 0 or Armory.effect_of(state, slot, rank) > Armory.effect_of(state, slot, equipped)
 	dot.visible = Armory.can_merge(state, slot, rank) or better
-	set_frame(c.darkened(0.78), c, 3)
+	set_frame(c.darkened(0.82), c, 3)
