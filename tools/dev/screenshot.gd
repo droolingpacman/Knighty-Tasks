@@ -296,7 +296,7 @@ func _process(_d) -> bool:
 		root.get_node("Game").combat._trial_requested = false
 	if frames == 4 and OS.get_cmdline_user_args().has("editor"):
 		var tp = root.find_children("*", "LedgerPanel", true, false)[0]
-		load("res://scripts/ui/task_editor.gd").open(tp, "", "Walked the dogs", DayKey.today())
+		load("res://scripts/ui/task_editor.gd").open(tp, "", "Walked the dogs")
 	if frames == 3 and tab >= 0:
 		var tcs = root.find_children("*", "TabContainer", true, false)
 		if tcs.size() > 0: tcs[0].current_tab = tab

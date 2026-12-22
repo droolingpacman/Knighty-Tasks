@@ -45,6 +45,26 @@ func test_an_empty_ledger_invites_the_first_task() -> void:
 	game.journal = saved
 
 
+func test_a_new_task_is_added_but_not_checked_off() -> void:
+	var root: Window = Engine.get_main_loop().root
+	var game: Node = root.get_node("Game")
+	var saved: Journal = game.journal
+	game.journal = Journal.new()
+	var p: Control = load("res://scripts/ui/ledger_panel.gd").new()
+	root.add_child(p)
+	var e: Node = load("res://scripts/ui/task_editor.gd").open(p, "", "Walked the dogs")
+	e._save()
+	var today := DayKey.today()
+	var id: String = game.journal.find_by_name("Walked the dogs")
+	assert_true(id != "", "added")
+	assert_false(game.journal.is_done(id, today), "not checked off")
+	assert_eq(game.journal.total_paid(), 0, "nothing paid yet")
+	assert_true(id in game.journal.suggestions(today), "waiting in today's list")
+	p.free()
+	game.journal = saved
+	game.save_journal()
+
+
 func _new_task_buttons(p: Control) -> int:
 	return p.find_children("*", "Button", true, false).filter(
 		func(b): return b.text == "+ New task" and b.is_visible_in_tree()).size()

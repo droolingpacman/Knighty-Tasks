@@ -70,8 +70,8 @@ func _ready() -> void:
 	_empty.add_theme_constant_override("separation", 12)
 	add_child(_empty)
 	_empty.add_child(_centered("Your ledger is empty", 28, UITheme.TEXT))
-	_empty.add_child(_centered("What did you get done today? Dishes, a walk, a day's work: "
-		+ "every task you log earns your knight something.", 22, UITheme.DIM))
+	_empty.add_child(_centered("Add the things you do: dishes, a walk, a day's work. "
+		+ "Check one off when it's done and your knight earns something.", 22, UITheme.DIM))
 	var first := _new_task_button()
 	first.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_empty.add_child(first)
@@ -94,7 +94,7 @@ func _ready() -> void:
 func _new_task_button() -> Button:
 	var b := UITheme.accent(UITheme.button("+ New task", 24))
 	b.custom_minimum_size = Vector2(240, 60)
-	b.pressed.connect(func(): TaskEditor.open(self, "", "", DayKey.today()))
+	b.pressed.connect(func(): TaskEditor.open(self, ""))
 	return b
 
 

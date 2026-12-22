@@ -1,10 +1,9 @@
 class_name TaskEditor
 extends ConfirmationDialog
 ## Popup for creating or editing a task: name, category, tier, pin, hide, archive.
-## For a new task, `log_day` (if set) is the day it gets checked off once saved.
+## A new task is only added, not checked off: that's a tap on its row.
 
 var task_id := "" ## "" = creating a new task.
-var log_day := ""
 
 var _name := LineEdit.new()
 var _category := OptionButton.new()
@@ -15,10 +14,9 @@ var _hide := CheckBox.new()
 var _archive := Button.new()
 
 
-static func open(parent: Node, id: String, prefill_name := "", day := "") -> TaskEditor:
+static func open(parent: Node, id: String, prefill_name := "") -> TaskEditor:
 	var e := TaskEditor.new()
 	e.task_id = id
-	e.log_day = day
 	parent.add_child(e)
 	e._setup(prefill_name)
 	e.popup_centered(Vector2i(620, 0))
@@ -29,7 +27,7 @@ static func open(parent: Node, id: String, prefill_name := "", day := "") -> Tas
 
 func _setup(prefill_name: String) -> void:
 	title = "New task" if task_id == "" else "Edit task"
-	ok_button_text = "Add & check off" if task_id == "" and log_day != "" else "Save"
+	ok_button_text = "Add task" if task_id == "" else "Save"
 	confirmed.connect(_save)
 	canceled.connect(queue_free)
 
@@ -106,10 +104,7 @@ func _save() -> void:
 	t["pinned"] = _pin.button_pressed
 	t["hidden"] = _hide.button_pressed
 	Game.save_journal()
-	if log_day != "":
-		Game.log_task(task_id, log_day, true)
-	else:
-		Game.journal_changed.emit()
+	Game.journal_changed.emit()
 	queue_free()
 
 
