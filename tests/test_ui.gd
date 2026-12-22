@@ -715,8 +715,7 @@ func test_the_game_opens_on_the_home_pane() -> void:
 	_buttons(nav, "Skills")[0].pressed.emit()
 	assert_true(nav.at_home())
 	assert_true(main._battle.visible, "closing a full-height menu brings the battle back")
-	home.open_today.emit()
-	assert_eq(tabs.current_tab, 0, "All tasks opens Today")
+	assert_eq(home.find_children("*", "TodayPanel", true, false).size(), 0, "tasks live in the Today tab only")
 	_teardown()
 
 
@@ -725,15 +724,18 @@ func test_home_slots() -> void:
 	var home: HomePanel = _panel("res://scripts/ui/home_panel.gd")
 	home.size = Vector2(696, 540)
 	var row := home.skill_row
-	row.size = Vector2(680, 112)
+	row.size = Vector2(680, 400)
 	var c: Combat = _game.combat
 	var saved := c.skills
 	s.skill_slots = ["rend", "", "", "", "", ""]
 	c.skills = [{"id": "rend", "level": 1, "cd": 0.0}]
 	row._process(0.0)
-	assert_eq(row.icon, SkillBar.slot_size(680.0))
-	assert_eq(row.icon, 96.0, "large tiles on a phone: %s" % row.icon)
+	assert_eq(row.icon, 128.0, "large tiles on a phone: %s" % row.icon)
 	assert_eq(row.id_at(row.rect_of(0).get_center()), "rend")
+	assert_eq(row.rect_of(3).position.x, row.rect_of(0).position.x, "two rows of three on a phone")
+	assert_true(row.rect_of(5).end.y + SkillBar.NAME_H <= 400.0, "the names fit too")
+	assert_eq(SkillBar.large_columns(1460.0), 6, "one row on a wide screen")
+	assert_eq(SkillBar.rank_for_slot(3), 5, "a locked slot names the rank that opens it")
 	var empties := [0]
 	row.empty_slot_pressed.connect(func(): empties[0] += 1)
 	var tap := InputEventMouseButton.new()
@@ -782,25 +784,6 @@ func test_top_bar_shows_only_the_pages_counters() -> void:
 	for keys in main.PAGE_COUNTERS:
 		for k in keys:
 			assert_true(bar._labels.has(k), "%s is a counter" % k)
-	_teardown()
-
-
-func test_compact_today_shows_the_next_few_tasks() -> void:
-	_setup()
-	var j: Journal = _game.journal
-	var p: TodayPanel = load("res://scripts/ui/today_panel.gd").new(true)
-	Engine.get_main_loop().root.add_child(p)
-	_nodes.append(p)
-	var rows: int = p._list.get_children().filter(func(n): return n is Button).size()
-	assert_true(rows <= p.shown_limit(), "at most %d tasks: %d" % [p.shown_limit(), rows])
-	p._scroll.size = Vector2(600, 4 * (TodayPanel.COMPACT_ROW + TodayPanel.COMPACT_GAP))
-	assert_eq(p.shown_limit(), 4, "a taller pane fits more")
-	assert_eq(p.find_children("Edit", "Button", true, false).size(), 0, "no edit buttons")
-	var asked := [0]
-	p.show_all_pressed.connect(func(): asked[0] += 1)
-	p._show_all.pressed.emit()
-	assert_eq(asked[0], 1)
-	assert_false(p._all, "the compact list doesn't expand in place")
 	_teardown()
 
 

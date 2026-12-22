@@ -24,7 +24,6 @@ const INK := Color("0b0c10")
 const MIN_FONT := 22
 const SLIM_HEIGHT := 56 ## Height of a slim_accent button standing on its own (Begin Trial).
 const UI_DIR := "res://assets/sprites/ui/%s.png"
-const STRIP := Color("1b1d22") ## The strip a page's tabs sit in (PageHeader).
 const PAGE_SIDE := 20.0 ## A menu page's side margins.
 const PX := 3 ## Screen pixels per art pixel, as in tools/art/ui.py.
 ## Nine-patch cuts in art pixels (tools/art/ui.py MARGINS).
@@ -32,6 +31,7 @@ const MARGINS := {
 	"button": 6, "button_hover": 6, "button_pressed": 6, "button_disabled": 6,
 	"accent": 6, "accent_hover": 6, "accent_pressed": 6,
 	"panel": 8, "inset": 4, "topbar": 4, "tab": 5, "tab_hover": 5, "tab_selected": 5,
+	"stone": 0, "band": 4, "page_tab": 5, "page_tab_on": 5, "socket": 5, "overlay": 5,
 	"bar_bg": 3, "bar_fill": 2, "slider": 2, "slider_fill": 2, "scroll": 2, "scroll_grab": 3,
 }
 
@@ -87,33 +87,34 @@ static func piece(piece_name: String, pad := -1.0, tint := Color.WHITE) -> Style
 	return sb
 
 
-## A list row: a faint lift off the page with no border, so a list reads as lines of text rather
-## than a stack of boxes. `tint` colors the fill (and `edge` a thin line at its left).
-static func row(pad := 12, tint := Color.WHITE, strength := 0.045, edge := Color.TRANSPARENT) -> StyleBoxFlat:
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(tint, strength)
+## A list row: a slate slab set in the page's stone wall, with a soft lit upper edge and notched
+## corners but no frame, so a list reads as lines of text rather than a stack of boxes. `tint`
+## colors it by `strength`.
+static func row(pad := 12, tint := Color.WHITE, strength := 0.045) -> StyleBoxTexture:
+	var key := "row|%s|%.3f|%d" % [tint.to_html(), strength, pad]
+	if _box_cache.has(key):
+		return _box_cache[key]
+	var n := 8
+	var face := Color("16181c").lerp(tint, strength)
+	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
+	img.fill(face)
+	for i in n:
+		img.set_pixel(i, 0, face.lerp(tint, 0.09))
+		img.set_pixel(i, n - 1, INK)
+	for c in [Vector2i(0, 0), Vector2i(n - 1, 0), Vector2i(0, n - 1), Vector2i(n - 1, n - 1)]:
+		img.set_pixelv(c, Color(0, 0, 0, 0))
+	img.resize(n * PX, n * PX, Image.INTERPOLATE_NEAREST)
+	var sb := StyleBoxTexture.new()
+	sb.texture = ImageTexture.create_from_image(img)
+	sb.set_texture_margin_all(3 * PX)
 	sb.set_content_margin_all(pad)
-	if edge.a > 0.0:
-		sb.border_color = edge
-		sb.border_width_left = PX
+	_box_cache[key] = sb
 	return sb
 
 
-## The plate behind a page tab: outlined, and lit when it's the open page.
-static func tab_plate(on: bool) -> StyleBoxFlat:
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = INK if on else Color(1, 1, 1, 0.02)
-	sb.border_color = DIM.darkened(0.15) if on else Color(BORDER, 0.55)
-	sb.set_border_width_all(2)
-	return sb
-
-
-## The see-through dark plate of things laid over the battle.
-static func overlay(pad := 8, alpha := 0.55) -> StyleBoxFlat:
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.03, 0.03, 0.05, alpha)
-	sb.set_content_margin_all(pad)
-	return sb
+## The see-through plate of things laid over the battle, with gold corner brackets. `lit`: pressed.
+static func overlay(pad := 12, lit := false) -> StyleBoxTexture:
+	return piece("overlay", pad, Color(1.35, 1.3, 1.2) if lit else Color.WHITE)
 
 
 ## A progress-bar fill in any color.
@@ -187,16 +188,16 @@ static func build() -> Theme:
 		bare.content_margin_right = bare.content_margin_left
 		for state in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
 			t.set_stylebox(state, type, bare)
-	t.set_color("font_color", "PageTab", DIM.darkened(0.25))
+	t.set_color("font_color", "PageTab", DIM.darkened(0.15))
 	t.set_color("font_hover_color", "PageTab", TEXT)
-	t.set_color("font_pressed_color", "PageTab", Color.WHITE)
-	t.set_color("font_hover_pressed_color", "PageTab", Color.WHITE)
+	t.set_color("font_pressed_color", "PageTab", GOLD.lightened(0.35))
+	t.set_color("font_hover_pressed_color", "PageTab", GOLD.lightened(0.35))
 	t.set_font_size("font_size", "PageTab", 24)
 	t.set_constant("outline_size", "PageTab", 0)
 	# Buttons over the battle: the label along the bottom, an icon child above it.
 	t.set_type_variation("OverlayButton", "Button")
 	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
-		var plate := overlay(4, 0.62)
+		var plate := overlay(4, state.ends_with("pressed"))
 		plate.content_margin_top = 44
 		t.set_stylebox(state, "OverlayButton", plate)
 	t.set_font_size("font_size", "OverlayButton", 22)
@@ -212,7 +213,10 @@ static func build() -> Theme:
 	t.set_stylebox("fill", "ProgressBar", bar_fill(CRIMSON.lightened(0.1)))
 
 	# The bottom nav (NavBar): banner buttons, the picked one a crimson banner with a gold edge.
-	t.set_stylebox("panel", "TabContainer", box(Color("101115"), BORDER, 0, 0, 0))
+	var wall := piece("stone", 0)
+	wall.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE # whole pixels: never squeezed to fit
+	wall.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE
+	t.set_stylebox("panel", "TabContainer", wall)
 	t.set_type_variation("NavButton", "Button")
 	t.set_stylebox("normal", "NavButton", _tab_pad(piece("tab")))
 	t.set_stylebox("hover", "NavButton", _tab_pad(piece("tab_hover")))

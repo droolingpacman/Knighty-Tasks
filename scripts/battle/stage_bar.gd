@@ -20,8 +20,8 @@ var _map: Label
 
 func _init() -> void:
 	focus_mode = Control.FOCUS_NONE
-	var plate := UITheme.overlay(8, 0.5)
-	var lit := UITheme.overlay(8, 0.75)
+	var plate := UITheme.overlay()
+	var lit := UITheme.overlay(12, true)
 	add_theme_stylebox_override("normal", plate)
 	add_theme_stylebox_override("hover", lit)
 	add_theme_stylebox_override("pressed", lit)

@@ -1,44 +1,29 @@
 class_name TodayPanel
 extends VBoxContainer
 ## "Today" tab: the daily checklist of suggested tasks (learned from your history)
-## and the daily-goal chest. Balances show in the top bar. `compact` (the home pane, under the
-## skills): the chest progress on one line, only the next few unchecked tasks, a line each, and
-## "All tasks" opens the Today tab (show_all_pressed).
-
-signal show_all_pressed
+## and the daily-goal chest. Balances show in the top bar.
 
 const TASK_COLUMN := 600.0 ## Narrowest a column of task rows gets before the list goes back to fewer columns.
-const COMPACT_ROWS := 3 ## Tasks the home pane shows on a phone; a taller pane fits more.
-const COMPACT_ROW := 58.0
-const COMPACT_GAP := 6.0
 const ROW := 80.0
-var compact := false
 var _date: Label
 var _goal_bar: ProgressBar
 var _goal_label: Label
 var _chest: Button
 var _list: ReflowGrid ## One column on a phone, two on a wide screen.
 var _show_all: Button
-var _scroll: ScrollContainer
-var _fits := COMPACT_ROWS ## compact: the rows the list has room for.
 var _all := false
 var _today := ""
 
 
-func _init(compact_mode := false) -> void:
-	compact = compact_mode
-
-
 func _ready() -> void:
-	name = "TodayCompact" if compact else "Today"
+	name = "Today"
 	add_theme_constant_override("separation", 12)
 
 	# The date, then the daily goal with its chest.
-	var bar_side: Container = VBoxContainer.new()
-	if not compact:
-		var head := PageHeader.new()
-		_date = head.add_title("")
-		add_child(head)
+	var head := PageHeader.new()
+	_date = head.add_title("")
+	add_child(head)
+	var bar_side := VBoxContainer.new()
 	var header := HBoxContainer.new()
 	header.add_theme_constant_override("separation", 20)
 	header.custom_minimum_size.y = 56 # the chest button's height, so its coming and going moves nothing
@@ -63,19 +48,14 @@ func _ready() -> void:
 
 	# Checklist.
 	var scroll := ScrollContainer.new()
-	_scroll = scroll
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	if compact:
-		scroll.resized.connect(_refit)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	add_child(scroll)
 	_list = ReflowGrid.new(TASK_COLUMN)
 	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_list.add_theme_constant_override("h_separation", 12)
-	_list.add_theme_constant_override("v_separation", COMPACT_GAP if compact else 8.0)
+	_list.add_theme_constant_override("v_separation", 8)
 	scroll.add_child(_list)
-	if compact:
-		_list.columns_changed.connect(func(_c): refresh())
 
 	# One main button in the middle, a quiet one beside it.
 	var footer := HBoxContainer.new()
@@ -84,10 +64,7 @@ func _ready() -> void:
 	add_child(footer)
 	_show_all = UITheme.button("", 22)
 	_show_all.custom_minimum_size = Vector2(220, 60)
-	if compact:
-		_show_all.pressed.connect(show_all_pressed.emit)
-	else:
-		_show_all.pressed.connect(func(): _all = not _all; refresh())
+	_show_all.pressed.connect(func(): _all = not _all; refresh())
 	footer.add_child(_show_all)
 	var new_task := UITheme.accent(UITheme.button("+ New task", 24))
 	new_task.custom_minimum_size = Vector2(240, 60)
@@ -108,8 +85,7 @@ func refresh() -> void:
 	var j := Game.journal
 	_today = DayKey.today()
 	var d := Time.get_datetime_dict_from_system()
-	if _date:
-		_date.text = "%s, %s %d" % [_weekday_name(d["weekday"]), _month_name(d["month"]), d["day"]]
+	_date.text = "%s, %s %d" % [_weekday_name(d["weekday"]), _month_name(d["month"]), d["day"]]
 	var count := j.count_on(_today)
 	_goal_bar.value = mini(count, Journal.DAILY_GOAL)
 	# The chest's button is there only when there's a chest to open.
@@ -133,29 +109,14 @@ func refresh() -> void:
 	# Unchecked first, finished ones sink to the bottom.
 	var todo := ids.filter(func(id): return not j.is_done(id, _today))
 	var done := ids.filter(func(id): return j.is_done(id, _today))
-	var shown: Array = todo.slice(0, shown_limit()) if compact else todo + done
-	for id in shown:
+	for id in todo + done:
 		_list.add_child(_task_row(id))
-	if compact and shown.is_empty() and not ids.is_empty():
-		_list.add_child(UITheme.label("All of today's suggestions done ✓", 20, UITheme.GOOD))
 	if ids.is_empty():
 		var empty := UITheme.label("Nothing suggested yet. Tap \"All tasks\" or add a new one.", 20, UITheme.DIM)
 		empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		empty.size_flags_horizontal = Control.SIZE_EXPAND_FILL # or the grid gives it a 1 px column
 		_list.add_child(empty)
 	_show_all.text = "Suggested only" if _all else "All tasks (%d)" % j.active_ids().size()
-
-
-## compact: how many tasks to show: as many rows as fit, at least COMPACT_ROWS' worth on a phone.
-func shown_limit() -> int:
-	return maxi(_fits, 1) * maxi(_list.columns, 1)
-
-
-func _refit() -> void:
-	var fits := int((_scroll.size.y + COMPACT_GAP) / (COMPACT_ROW + COMPACT_GAP))
-	if fits != _fits and fits > 0:
-		_fits = fits
-		refresh()
 
 
 ## What a tap does to a task's checked state. Checking works from anywhere on the
@@ -171,7 +132,7 @@ func _task_row(id: String) -> Control:
 	var info: Array = Journal.CATEGORIES[t["category"]]
 
 	var row := Button.new()
-	row.custom_minimum_size = Vector2(0, COMPACT_ROW if compact else ROW)
+	row.custom_minimum_size = Vector2(0, ROW)
 	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.focus_mode = Control.FOCUS_NONE
 	var lift := 0.02 if done else 0.05
@@ -185,7 +146,7 @@ func _task_row(id: String) -> Control:
 	var h := HBoxContainer.new()
 	h.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	h.offset_left = 12
-	h.offset_right = -16 if compact else 0
+	h.offset_right = 0
 	h.add_theme_constant_override("separation", 14)
 	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(h)
@@ -193,7 +154,7 @@ func _task_row(id: String) -> Control:
 	# The check box is its own touch target: the only place a done task can be unchecked.
 	var check_box := Button.new()
 	check_box.focus_mode = Control.FOCUS_NONE
-	check_box.custom_minimum_size = Vector2(42, 42) if compact else Vector2(52, 52)
+	check_box.custom_minimum_size = Vector2(52, 52)
 	check_box.icon = UITheme.nav_icon("check", 2) if done else null
 	check_box.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	check_box.expand_icon = false
@@ -219,8 +180,7 @@ func _task_row(id: String) -> Control:
 		sub_parts.append("🔥 %d days" % streak)
 	if t["pinned"]:
 		sub_parts.append("📌")
-	if not compact: # one line a task on the home pane
-		text.add_child(UITheme.label("  ".join(sub_parts), 22, UITheme.DIM.darkened(0.15)))
+	text.add_child(UITheme.label("  ".join(sub_parts), 22, UITheme.DIM.darkened(0.15)))
 
 	var reward := j.reward_for(id, _today)
 	var amount: int = reward.values()[0]
@@ -236,8 +196,6 @@ func _task_row(id: String) -> Control:
 	icon.modulate.a = 0.5 if paid else 1.0
 	h.add_child(icon)
 
-	if compact:
-		return row
 	var edit := UITheme.flat_icon_button("edit", "Edit", Vector2(68, ROW), func(): TaskEditor.open(self, id), 2)
 	edit.modulate.a = 0.7
 	edit.size_flags_vertical = Control.SIZE_SHRINK_CENTER

@@ -270,9 +270,9 @@ func _process(delta: float) -> void:
 	_stage_bar.size = Vector2(StageBar.WIDTH, StageBar.HEIGHT)
 	_stage_bar.position = Vector2(roundf((size.x - StageBar.WIDTH) / 2.0), 8)
 	_stage_bar.show_progress(s.stage, c)
-	_auto.position = size - AutoButton.SIZE
+	_auto.position = size - AutoButton.SIZE - Vector2(8, 8)
 	_errand.reset_size() # its goal may have gone from two lines to one
-	_errand.position = Vector2(size.x - _errand.size.x, BUTTON_Y - 4)
+	_errand.position = Vector2(size.x - 8 - _errand.size.x, BUTTON_Y - 4)
 	if (c.trial_active or c.boss_active) and _errand.visible:
 		_errand.visible = false # the fight's HP bar gets the space; Game.changed brings it back
 	_sync_biome(delta)

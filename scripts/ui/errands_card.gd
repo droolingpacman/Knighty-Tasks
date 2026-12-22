@@ -4,7 +4,7 @@ extends PanelContainer
 ## Claim button once it's done. `compact` is the small tracker over the battle, where the
 ## whole card is the button; the full card sits on Hero › Level. Hidden once the chain ends.
 
-const COMPACT_WIDTH := 350.0
+const COMPACT_WIDTH := 358.0
 
 var compact := false
 var _title: Label
@@ -97,9 +97,9 @@ func refresh() -> void:
 	if not compact:
 		add_theme_stylebox_override("panel", UITheme.row(16, UITheme.GOLD, 0.1 if _ready else 0.05))
 	elif not _ready:
-		add_theme_stylebox_override("panel", UITheme.overlay(8, 0.5))
+		add_theme_stylebox_override("panel", UITheme.overlay(12))
 	else:
-		add_theme_stylebox_override("panel", UITheme.box(Color(0.03, 0.03, 0.05, 0.72), UITheme.GOLD, 2, 6, 8))
+		add_theme_stylebox_override("panel", UITheme.box(Color(0.03, 0.03, 0.05, 0.72), UITheme.GOLD, 2, 6, 12))
 	if not compact:
 		_reward.text = SquireErrands.reward_text(step) + "  " + ("Done!" if _ready else "%d/%d" % [have, step[2]])
 		_claim.disabled = not _ready

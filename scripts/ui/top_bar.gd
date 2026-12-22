@@ -36,7 +36,7 @@ var _exp_shown := -1.0
 
 
 func _ready() -> void:
-	add_theme_stylebox_override("panel", UITheme.piece("topbar", 4))
+	add_theme_stylebox_override("panel", UITheme.piece("topbar", 6))
 	_row = HBoxContainer.new()
 	_row.add_theme_constant_override("separation", 8)
 	add_child(_row)

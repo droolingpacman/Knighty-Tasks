@@ -1,12 +1,14 @@
 class_name SkillBar
 extends Control
-## The six skill slots as a row of tiles across the width, on the home pane and at the top of
-## the Skills page. Each skill shows its cooldown as a dark sweep with the seconds left, glows
-## in its grade color when a tap would cast it, and has a bar under it while its buff runs. An
-## empty open slot shows a plus, a locked one a padlock. Tapping a ready skill casts it at once
-## (Combat.request_cast), skipping the rules that hold it for a tough enemy; a tap that can't
-## cast plays the deny sound. Passives show their icon (and Riposte its cooldown) but don't
-## take taps. While `choosing`, a tap picks a slot instead (the Skills page, to replace a skill).
+## The six skill slots, as sockets in the wall: a row across the top of the Skills page, or
+## `large` on the home pane, where they fill the space (two rows of three on a phone, one row on
+## a wide screen) with each skill's name beneath. Each skill shows its cooldown as a dark sweep
+## with the seconds left, glows in its grade color when a tap would cast it, and has a bar under
+## it while its buff runs. An empty open slot shows a plus, a locked one a padlock (and, large,
+## the rank that opens it). Tapping a ready skill casts it at once (Combat.request_cast),
+## skipping the rules that hold it for a tough enemy; a tap that can't cast plays the deny sound.
+## Passives show their icon (and Riposte its cooldown) but don't take taps. While `choosing`, a
+## tap picks a slot instead (the Skills page, to replace a skill).
 
 signal empty_slot_pressed ## An open slot with no skill was tapped.
 signal slot_chosen(index: int) ## `choosing`: an open slot was tapped.
@@ -17,6 +19,14 @@ const GAP := 20.0
 const BAR := 6.0 ## The buff bar under an icon.
 const SWEEP := Color(0.02, 0.02, 0.04, 0.72)
 
+const RING := 9.0 ## The socket's rim around an icon.
+const ART := 32.0 ## Skill icons' pixels; large tiles are a whole multiple, so they stay crisp.
+const LARGE_SCALES := [5, 4, 3]
+const LARGE_GAP := Vector2(44, 22)
+const LARGE_WIDE := 1200.0 ## From this width the large slots stand in one row.
+const NAME_H := 32.0 ## The name under a large slot.
+
+var large := false
 var choosing := false
 var icon := SLOT_MAX ## Tile size, fitted to the width.
 var _ids: Array[String] = [] ## The skill in each slot ("" for an empty or locked one).
@@ -24,17 +34,40 @@ var _open := 0 ## How many slots the rank has opened.
 var _icons := {} ## id -> Texture2D
 var _press := {} ## id -> 0..1, a little pop when tapped
 var _font: Font
+var _socket := UITheme.piece("socket", 0)
 
 
-func _init() -> void:
+func _init(is_large := false) -> void:
+	large = is_large
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_font = UITheme.font()
-	custom_minimum_size = Vector2(SLOT_COUNT * 40.0, SLOT_MAX + BAR + 10)
+	custom_minimum_size = Vector2(SLOT_COUNT * 40.0, 0 if large else SLOT_MAX + BAR + 2 * RING)
 
 
 ## The tile size that fits six across `width`.
 static func slot_size(width: float) -> float:
 	return floorf(clampf((width - (SLOT_COUNT - 1) * GAP) / SLOT_COUNT, 40.0, SLOT_MAX))
+
+
+## How many large slots stand side by side in `width`.
+static func large_columns(width: float) -> int:
+	return SLOT_COUNT if width >= LARGE_WIDE else 3
+
+
+## The large tile size: the biggest whole multiple of the art that fits `area`.
+static func large_size(area: Vector2) -> float:
+	var cols := large_columns(area.x)
+	var rows := ceili(float(SLOT_COUNT) / cols)
+	for k in LARGE_SCALES:
+		var s: float = ART * k
+		if cols * (s + 2 * RING) + (cols - 1) * LARGE_GAP.x <= area.x and _block(s, rows) <= area.y:
+			return s
+	return ART * LARGE_SCALES[-1]
+
+
+## The height of `rows` rows of large tiles with their bars and names.
+static func _block(tile: float, rows: int) -> float:
+	return rows * (tile + 2 * RING + BAR + NAME_H) + (rows - 1) * LARGE_GAP.y
 
 
 func _process(delta: float) -> void:
@@ -46,8 +79,11 @@ func _process(delta: float) -> void:
 	for i in SLOT_COUNT:
 		var id := str(Game.state.skill_slots[i]) if i < Game.state.skill_slots.size() else ""
 		ids.append(id if i < _open and fighting.has(id) else "")
-	icon = slot_size(size.x)
-	custom_minimum_size.y = icon + BAR + 10
+	if large:
+		icon = large_size(size)
+	else:
+		icon = slot_size(size.x)
+		custom_minimum_size.y = icon + BAR + 2 * RING
 	if ids != _ids:
 		_ids = ids
 		for id in _ids:
@@ -60,14 +96,20 @@ func _process(delta: float) -> void:
 
 ## The square of slot `i` (local).
 func rect_of(i: int) -> Rect2:
+	if large:
+		var cols := large_columns(size.x)
+		var rows := ceili(float(SLOT_COUNT) / cols)
+		var step := Vector2(icon + 2 * RING, icon + 2 * RING + BAR + NAME_H) + LARGE_GAP
+		var start := Vector2((size.x - cols * step.x + LARGE_GAP.x) / 2.0, maxf((size.y - _block(icon, rows)) / 2.0, 0.0))
+		return Rect2((start + step * Vector2(i % cols, i / cols)).floor() + Vector2(RING, RING), Vector2(icon, icon))
 	var x0 := floorf((size.x - (SLOT_COUNT * icon + (SLOT_COUNT - 1) * GAP)) / 2.0)
-	return Rect2(x0 + i * (icon + GAP), 4.0, icon, icon)
+	return Rect2(x0 + i * (icon + GAP), RING, icon, icon)
 
 
 ## The slot under `at` (local), or -1.
 func index_at(at: Vector2) -> int:
 	for i in _ids.size():
-		if rect_of(i).grow(GAP / 2.0).has_point(at):
+		if rect_of(i).grow(LARGE_GAP.y / 2.0 + RING if large else GAP / 2.0).has_point(at):
 			return i
 	return -1
 
@@ -120,10 +162,16 @@ func _skill(id: String) -> Dictionary:
 func _draw() -> void:
 	for i in _ids.size():
 		var r := rect_of(i)
+		if large:
+			draw_style_box(_socket, r.grow(RING))
+		elif _ids[i] == "":
+			draw_style_box(_socket, r) # in the row a skill's own frame fills its slot
 		if _ids[i] != "":
 			_draw_skill(_ids[i], r)
 		else:
 			_draw_empty(i, r)
+		if large:
+			_draw_name(i, r)
 		if choosing and i < _open:
 			draw_rect(r.grow(4), UITheme.CYAN, false, 3.0)
 
@@ -131,8 +179,6 @@ func _draw() -> void:
 ## An open slot with nothing in it (a plus), or a locked one (a padlock).
 func _draw_empty(i: int, r: Rect2) -> void:
 	var locked := i >= _open
-	draw_rect(r, Color(1, 1, 1, 0.03 if locked else 0.06))
-	draw_rect(r.grow(-1), Color(UITheme.BORDER, 0.5 if locked else 1.0), false, 2.0)
 	var c := r.get_center().round()
 	var ink := Color(UITheme.DIM, 0.35 if locked else 0.7)
 	if locked: # drawn on the art's 3 px grid
@@ -143,6 +189,27 @@ func _draw_empty(i: int, r: Rect2) -> void:
 	else:
 		draw_rect(Rect2(c + Vector2(-15, -3), Vector2(30, 6)), ink)
 		draw_rect(Rect2(c + Vector2(-3, -15), Vector2(6, 30)), ink)
+
+
+## Under a large slot: the skill's name in its grade's color, or what the slot is waiting for.
+func _draw_name(i: int, r: Rect2) -> void:
+	var text := "Empty"
+	var color := UITheme.DIM
+	if _ids[i] != "":
+		text = SkillDB.info(_ids[i])["name"]
+		color = SkillDB.grade_color(_ids[i]).lightened(0.35)
+	elif i >= _open:
+		text = Promotion.name_of(rank_for_slot(i))
+		color = UITheme.DIM.darkened(0.3)
+	_centered(Vector2(r.get_center().x, r.end.y + RING + BAR + 24), text, UITheme.MIN_FONT, color)
+
+
+## The rank that opens slot `i`.
+static func rank_for_slot(i: int) -> int:
+	var rank := 0
+	while Promotion.skill_slots(rank) <= i and not Promotion.is_max(rank):
+		rank += 1
+	return rank
 
 
 ## `text` centered on x, its baseline at y, with an ink outline.
@@ -172,20 +239,20 @@ func _draw_skill(id: String, rect: Rect2) -> void:
 	if full > 0.0 and left > 0.0:
 		_sweep(r, clampf(left / full, 0.0, 1.0))
 		var text := "%d" % ceili(left) if left >= 1.0 else "%.1f" % left
-		var fs := 30
+		var fs := 40 if large else 30
 		_centered(Vector2(r.get_center().x, r.get_center().y + fs * 0.35), text, fs, UITheme.TEXT)
 	if SkillDB.info(id)["kind"] == "passive":
 		_centered(Vector2(r.get_center().x, r.end.y - 9), "PASSIVE", UITheme.MIN_FONT, UITheme.GOLD)
 	# A pulsing glow when a tap would cast it.
 	if ready:
 		var glow := 0.55 + 0.45 * sin(t * 6.0)
-		draw_rect(r.grow(5), Color(color, 0.35 * glow), false, 4.0)
+		draw_rect(r.grow(RING + 2 if large else 5.0), Color(color, 0.4 * glow), false, 4.0)
 		draw_rect(r.grow(1), color.lightened(0.3 * glow), false, 3.0)
 	# A running buff: a bar under the icon that drains with its time.
 	for b in c.buffs:
 		if b["id"] == id:
 			var frac: float = clampf(b["time"] / SkillDB.info(id)["duration"], 0.0, 1.0)
-			var bar := Rect2(rect.position.x, rect.end.y + 4, rect.size.x, BAR)
+			var bar := Rect2(rect.position.x, rect.end.y + (RING if large else 3.0) + 1, rect.size.x, BAR - 1)
 			draw_rect(bar.grow(1), UITheme.INK)
 			draw_rect(Rect2(bar.position, Vector2(bar.size.x * frac, bar.size.y)), color.lightened(0.2))
 

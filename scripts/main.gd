@@ -9,7 +9,7 @@ extends Control
 
 const BATTLE_HEIGHT := 440.0 ## The least the battle gets.
 const MENU_SHARE := 0.57 ## Of the canvas height: an open menu with the tab bar.
-const HOME_SHARE := 0.46 ## The same for the home pane.
+const HOME_SHARE := 0.42 ## The same for the home pane.
 const SLIDE := 0.16 ## Seconds the menu takes to slide between the two.
 ## The top bar's counters on each page (in Tabs order): what the page spends. Today shows them all,
 ## as tasks pay every kind.
@@ -84,7 +84,6 @@ func _ready() -> void:
 	tabs.tab_changed.connect(func(_i): _on_page())
 	_top = top
 	_on_page()
-	home.open_today.connect(nav.open.bind(0))
 	home.open_skills.connect(func():
 		nav.open(3)
 		skills.show_page(0))

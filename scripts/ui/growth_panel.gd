@@ -55,14 +55,14 @@ func _ready() -> void:
 	list.add_child(stats)
 	for stat in STAT_ORDER:
 		stats.add_child(_make_row(stat, "stat_" + stat, _buy.bind(stat), "coin"))
-	var heading := UITheme.label("Training", 24, UITheme.DIM)
+	var heading := UITheme.title("Training", 26)
 	list.add_child(heading)
 	var training := _row_grid()
 	list.add_child(training)
 	for key in Balance.TRAINING:
 		var currency: String = "crystal" if Balance.TRAINING[key][0] == "crystals" else "heart"
 		training.add_child(_make_row(key, "stat_" + key, _train.bind(key), currency, true))
-	list.add_child(UITheme.label("Stats", 24, UITheme.DIM))
+	list.add_child(UITheme.title("Stats", 26))
 	list.add_child(_build_summary())
 
 	Game.changed.connect(refresh)
