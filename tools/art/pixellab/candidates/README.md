@@ -13,5 +13,5 @@ up when its name isn't `<image>_<seed>`. Then put its seed in `images.json`, and
 | `skills/` | `<skill>_<seed>` | Skill icons. The same words with another seed often draw a creature instead |
 | `worn/` | `<grade>_<seed>` | His 16 frames in each armor. The 201s have a stray sword but good plates |
 | `resources/`, `menu/` | `<icon>_<seed>` | Resource icons, and 24 px menu and stat icons (too busy for the bottom tabs) |
-| `nav/` | `<tab>_<seed>` | Bottom tab icons, 32 px |
+| `nav/` | `<tab>_<seed>` | Bottom tab icons, 32 px. `self_941` to `945` are a helmet alone, from words no longer in `images.json` |
 | `sample/` | `<name>_<seed>` | The first icon sample: Cleave and Ember Wave as painted scenes, the coin, the Gear and Self tabs at 16 and 24 px |

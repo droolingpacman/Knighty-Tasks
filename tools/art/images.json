@@ -1,5 +1,5 @@
 {
- "_doc": "Single images for pixellab.py, drawn with PixelLab's pixen model (1 generation each). A folder's 'style' goes before each description and its 'options' into each request (an image can have its own of both); 'seed' picks the variant kept. 'anims' animates an image: name -> [image, motion, frames]. Deleting an image (or an animation's folder) in tools/art/pixellab/<folder>/ redraws it, unless it's 'locked' (its SHA-256). 'outfits' are edits of the image 'outfit_from': name -> change, seed, subject (docs/VESPER.md). 'edit_of' makes a folder's images edits of that picture, 'style' being the instruction.",
+ "_doc": "Single images for pixellab.py, drawn with PixelLab's pixen model (1 generation each). A folder's 'style' goes before each description and its 'options' into each request (an image can have its own of both); 'seed' picks the variant kept. 'anims' animates an image: name -> [image, motion, frames]. Deleting an image (or an animation's folder) in tools/art/pixellab/<folder>/ redraws it, unless it's 'locked' (its SHA-256). 'outfits' are edits of the image 'outfit_from': name -> change, seed, subject (docs/VESPER.md). 'edit_of' makes a folder's images (or one image) edits of that picture, 'style' being the instruction.",
  "vesper": {
   "size": [
    96,
@@ -566,11 +566,17 @@
 		"images": {
 			"ledger": {
 				"description": "an open book with brown leather covers and blank cream parchment pages, one big green check mark on the right page",
-				"seed": 943
+				"seed": 945
+			},
+			"self_flame": {
+				"description": "a plain dark grey bust silhouette of a person, head and shoulders, no face, with one golden flame glowing in the chest",
+				"seed": 945
 			},
 			"self": {
-				"description": "a steel knight's helmet seen from the front, dark visor slit, short crimson plume on top",
-				"seed": 942
+				"edit_of": "nav/self_flame",
+				"style": "%s",
+				"description": "Replace his head with a steel knight's helmet with a dark visor slit and an orange-red plume. Keep the dark shoulders and the glowing flame in the chest exactly the same.",
+				"seed": 954
 			},
 			"gear": {
 				"description": "one steel sword standing diagonally in front of one crimson heater shield with a gold rim",
@@ -578,11 +584,11 @@
 			},
 			"skills": {
 				"description": "one bright cyan lightning bolt, solid, with a white shine",
-				"seed": 942
+				"seed": 945
 			},
 			"shop": {
 				"description": "a small wooden market stall with a red and cream striped awning and an empty counter, seen straight on",
-				"seed": 945
+				"seed": 943
 			}
 		}
 	}

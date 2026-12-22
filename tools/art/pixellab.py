@@ -209,8 +209,9 @@ def decode(img):
 def draw(spec, info, seed):
 	"""PNG bytes of one image of images.json: an edit of another picture, or drawn from its words."""
 	style = info.get("style", spec["style"])
-	if "edit_of" in spec:
-		source = base64.b64encode(open(os.path.join(OUT, info.get("edit_of", spec["edit_of"]) + ".png"), "rb").read()).decode()
+	edited = info.get("edit_of", spec.get("edit_of"))
+	if edited:
+		source = base64.b64encode(open(os.path.join(OUT, edited + ".png"), "rb").read()).decode()
 		r = call("POST", "/edit-image-pixen", {"image": {"type": "base64", "base64": source},
 			"description": style.replace("%s", info["description"]), "seed": seed, "no_background": True})
 		return image_of(r["background_job_id"])

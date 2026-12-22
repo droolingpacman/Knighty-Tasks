@@ -5,9 +5,9 @@ Run from the project root:
 
 Writes to assets/sprites/icons/nav/:
     ledger.png    an open book with a check    (Ledger tab)
-    self.png      a plumed knight's helmet     (Self tab)
+    self.png      a helmeted knight, a flame in his chest (Self tab)
     gear.png      a sword over a shield        (Gear tab)
-    skills.png    a cyan lightning bolt        (Skills tab)
+    skills.png    a lightning bolt in a violet rune circle (Skills tab)
     shop.png      a stall with a striped awning (Shop tab)
     journal.png   a leather book with a clasp  (top bar menu: Past pages)
     settings.png  an iron cog                  (top bar menu: Settings)
