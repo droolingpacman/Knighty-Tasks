@@ -305,6 +305,8 @@ All rare, found in review:
 - **A rollback cut short** between throwing the bad pack away and putting `prev.pck` back runs the APK's version instead. Finish the
   move in `Boot._mount` when only `prev.pck` is there, and limit its loop to two passes. Both need a new base, so do them with the next one.
 - **A partly damaged save** takes the default for the damaged value, though the backup may hold the real one. Fill it from the backup.
+- **A restored backup can pay again:** one from earlier today lacks what was paid since, so its tasks, chest and Last Light pay a second time. On
+  restore, carry over today's and yesterday's `paid`, `chests` and `firesides`.
 - **Before adding a task tier or category:** after a rollback `Journal.from_dict` lowers a tier it doesn't know, and `reward_for` and the
   Ledger fail on an unknown category. Keep both the way `over_limit` does.
 
