@@ -1,5 +1,5 @@
 {
- "_doc": "Single images for pixellab.py, drawn with PixelLab's pixen model (1 generation each). A folder's 'style' goes before each description and its 'options' into each request (an image can have its own of both); 'seed' picks the variant kept. 'anims' animates an image: name -> [image, motion, frames]. Deleting an image (or an animation's folder) in tools/art/pixellab/<folder>/ redraws it, unless it's 'locked' (its SHA-256). 'outfits' are edits of the image 'outfit_from': name -> change, seed, subject (docs/VESPER.md). 'edit_of' makes a folder's images (or one image) edits of that picture, 'style' being the instruction.",
+ "_doc": "Single images for pixellab.py, drawn with PixelLab's pixen model (1 generation each). A folder's 'style' goes before each description and its 'options' into each request (an image can have its own of both, and its own 'size'); 'seed' picks the variant kept. 'anims' animates an image: name -> [image, motion, frames]. Deleting an image (or an animation's folder) in tools/art/pixellab/<folder>/ redraws it, unless it's 'locked' (its SHA-256). 'outfits' are edits of the image 'outfit_from': name -> change, seed, subject (docs/VESPER.md). 'edit_of' makes a folder's images (or one image) edits of that picture, 'style' being the instruction.",
  "vesper": {
   "size": [
    96,
@@ -602,6 +602,52 @@
 			"shop": {
 				"description": "a small wooden market stall with a red and cream striped awning and an empty counter, seen straight on",
 				"seed": 943
+			},
+			"camp": {
+				"description": "a small brown canvas tent with one big bright golden orange campfire burning in front of it, seen straight on"
+			}
+		}
+	},
+	"camp": {
+		"size": [
+			64,
+			64
+		],
+		"options": {
+			"no_background": true,
+			"view": "side",
+			"outline": "single color black outline",
+			"detail": "medium detail"
+		},
+		"style": "Dark fantasy pixel art game scenery, one single object, seen straight on from the side, standing on flat ground, muted weathered colors, thick dark outline, crisp pixels, no people, no text. ",
+		"images": {
+			"shop": {
+				"size": [
+					128,
+					128
+				],
+				"description": "a small crooked old curiosity shop building front, dark timber and grey stone, steep dark slate roof with a crooked chimney, a round-topped wooden door on the right, one wide window with warm yellow candle light on the left, a hanging wooden sign, a black iron lantern by the door"
+			},
+			"tent": {
+				"size": [
+					80,
+					80
+				],
+				"description": "a small worn canvas ridge tent, faded brown-grey cloth with patches, front flap open to a dark inside, wooden poles, ropes and pegs"
+			},
+			"fire": {
+				"size": [
+					48,
+					48
+				],
+				"description": "a small campfire, bright orange and yellow flames over crossed dark logs in a low ring of grey stones"
+			},
+			"log": {
+				"size": [
+					64,
+					40
+				],
+				"description": "a long thick fallen log lying horizontally on its side, used as a bench, dark brown bark with a little moss, pale cut end"
 			}
 		}
 	}

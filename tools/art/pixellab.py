@@ -215,7 +215,7 @@ def draw(spec, info, seed):
 		r = call("POST", "/edit-image-pixen", {"image": {"type": "base64", "base64": source},
 			"description": style.replace("%s", info["description"]), "seed": seed, "no_background": True})
 		return image_of(r["background_job_id"])
-	body = {"description": style + info["description"], "image_size": dict(zip(("width", "height"), spec["size"])),
+	body = {"description": style + info["description"], "image_size": dict(zip(("width", "height"), info.get("size", spec["size"]))),
 		**info.get("options", spec["options"])}
 	if seed is not None:
 		body["seed"] = seed
