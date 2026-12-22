@@ -248,7 +248,7 @@ STATS = ("stat_atk", "stat_hp", "stat_regen", "stat_crit_rate", "stat_crit_dmg",
          "stat_fortitude", "stat_fortune")
 TABS = ("ledger", "self", "gear", "skills", "shop")
 ICONS = {**{name: partial(tab, name) for name in TABS}, "chest_ready": chest_ready,
-         **{name: partial(drawn, name, "nav") for name in ("journal", "settings")}, "favors": lantern, "auto": auto, "menu": menu, "alert": alert, "expand": expand,
+         **{name: partial(drawn, name, "nav") for name in ("journal", "settings", "fireside")}, "favors": lantern, "auto": auto, "menu": menu, "alert": alert, "expand": expand,
          "collapse": collapse, "edit": edit, "remove": remove, "check": check, "power": power, "trial": trial,
          **{name: partial(drawn, name) for name in STATS},
          "stat_power": partial(trained, "stat_atk"), "stat_vitality": partial(trained, "stat_hp")}
