@@ -4,7 +4,7 @@ extends RefCounted
 ## A dot means "there's something worth tapping here", so each check is about a
 ## choice the player hasn't made yet, not about Gold they could always spend.
 
-const SUMMON_PULL := 30 ## A dot on Summon once the big pull is affordable.
+const SUMMON_PULL := 30 ## A dot on the Shop once the big pull is affordable.
 
 
 ## Dots for the bottom tabs and the pages inside them.
@@ -17,7 +17,7 @@ static func all(state: PlayerState, journal: Journal, today: String) -> Dictiona
 		"gear": gear_ready(state),
 		"skills": skills_ready(state),
 		"techniques": techniques_ready(state),
-		"summon": summon_ready(state),
+		"shop": summon_ready(state) or Shop.free_ready(state, today),
 	}
 	a["today"] = a["chest"]
 	a["hero"] = a["growth"] or a["level"] or a["promotion"]
@@ -63,6 +63,7 @@ static func techniques_ready(state: PlayerState) -> bool:
 	return false
 
 
+## Enough for the big pull on a banner.
 static func summon_ready(state: PlayerState) -> bool:
 	return state.currencies["stars"] >= SUMMON_PULL * Balance.SUMMON_COST \
 		or state.currencies["scrolls"] >= SUMMON_PULL * SkillBook.SUMMON_COST

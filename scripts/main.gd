@@ -4,9 +4,12 @@ extends Control
 ## battle's space to the menus; a slim strip then keeps the stage in view and brings the battle back.
 
 ## The battle's height on a 1280 px tall canvas; a taller screen gives it this share of the extra.
-const BATTLE_HEIGHT := BattleView.SCENE_HEIGHT
+const BATTLE_HEIGHT := 502.0
 const BATTLE_SHARE := 1.0 / 3.0
 const CORNER_BUTTON := Vector2(68, 68)
+const EXPAND_TOUCH := Vector2(84, 84) ## 48dp; only a small plate in its corner shows.
+const EXPAND_PLATE := Vector2(44, 44)
+const PAGE_MARGIN := 8
 
 var _battle: BattleView
 var _offline_dialog: AcceptDialog ## The Welcome back screen while it's open.
@@ -37,10 +40,7 @@ func _ready() -> void:
 	_battle.custom_minimum_size = Vector2(0, BATTLE_HEIGHT)
 	_battle.clip_contents = true
 	layout.add_child(_battle)
-	var expand := UITheme.icon_button("expand", "Bigger menu", CORNER_BUTTON, set_expanded.bind(true))
-	_battle.add_child(expand)
-	expand.size = CORNER_BUTTON
-	expand.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_KEEP_SIZE, 10)
+	_battle.add_child(_build_expand())
 	layout.add_child(_build_strip())
 
 	var tabs := TabContainer.new()
@@ -59,20 +59,23 @@ func _ready() -> void:
 	skills.add_page("Skills", SkillsPanel.new(), "skills")
 	skills.add_page("Techniques", TechniquesPanel.new(), "techniques")
 	tabs.add_child(_padded("Skills", skills))
-	tabs.add_child(_padded("Summon", SummonPanel.new()))
+	tabs.add_child(_padded("Shop", ShopPanel.new()))
 
 	var nav := NavBar.new()
 	nav.name = "Nav"
 	layout.add_child(nav)
-	nav.setup(tabs, ["today", "hero", "gear", "skills", "summon"], ["today", "hero", "gear", "skills_tab", "summon"])
+	nav.setup(tabs, ["today", "hero", "gear", "skills", "shop"], ["today", "hero", "gear", "skills_tab", "shop"])
 
 	get_viewport().size_changed.connect(_fit_battle)
 	_fit_battle()
 	Game.offline_reward.connect(_show_offline_reward)
-	# The hero's portrait in the top bar opens Hero › Level.
+	# In the top bar, the hero's portrait opens Hero › Level and the rank crest Hero › Promotion.
 	top.portrait_pressed.connect(func():
 		nav._pick(1)
 		hero.show_page(1))
+	top.crest_pressed.connect(func():
+		nav._pick(1)
+		hero.show_page(2))
 
 
 ## The battle's height for the canvas: taller screens (ScreenFit) share their extra height
@@ -83,6 +86,31 @@ static func battle_height(canvas_height: float) -> float:
 
 func _fit_battle() -> void:
 	_battle.custom_minimum_size.y = battle_height(get_viewport_rect().size.y)
+
+
+## The button in the battle's bottom-left corner that gives the menu its space: a small plate, so it
+## hides little of the fight, inside a full-size touch area.
+func _build_expand() -> Button:
+	var b := Button.new()
+	b.name = "Bigger menu"
+	b.tooltip_text = "Bigger menu"
+	b.focus_mode = Control.FOCUS_NONE
+	for state in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
+		b.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+	b.size = EXPAND_TOUCH
+	b.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_KEEP_SIZE)
+	b.pressed.connect(func(): Sound.play("click"); set_expanded(true))
+	var plate := PanelContainer.new()
+	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	plate.add_theme_stylebox_override("panel", UITheme.box(Color(UITheme.BG, 0.8), UITheme.BORDER, 1, 6, 6))
+	plate.size = EXPAND_PLATE
+	b.add_child(plate)
+	plate.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_KEEP_SIZE, 6)
+	var icon := TextureRect.new()
+	icon.texture = UITheme.nav_icon("expand", 2)
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	plate.add_child(icon)
+	return b
 
 
 ## The slim bar shown in the battle's place while the menu is expanded.
@@ -131,7 +159,7 @@ func _padded(tab_name: String, content: Control) -> Control:
 	m.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	m.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	for side in ["left", "right", "top", "bottom"]:
-		m.add_theme_constant_override("margin_" + side, 12)
+		m.add_theme_constant_override("margin_" + side, PAGE_MARGIN)
 	m.add_child(content)
 	scroll.add_child(m)
 	return scroll

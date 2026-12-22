@@ -36,8 +36,9 @@ func _ready() -> void:
 	left.add_child(_goal_bar)
 	_goal_label = UITheme.label("", 17, UITheme.DIM)
 	left.add_child(_goal_label)
-	_chest = UITheme.button("Chest", 20)
-	_chest.custom_minimum_size = Vector2(150, 74)
+	_chest = UITheme.button("", 24)
+	_chest.name = "Chest"
+	_chest.custom_minimum_size = Vector2(150, 76)
 	_chest.pressed.connect(Game.claim_chest)
 	header.add_child(_chest)
 
@@ -86,15 +87,18 @@ func refresh() -> void:
 	if j.chests.has(_today):
 		_goal_label.text = "%d done today · chest claimed ✓" % count
 		_chest.text = "Claimed"
+		_chest.icon = null
 		_chest.disabled = true
 	elif count >= Journal.DAILY_GOAL:
 		_goal_label.text = "%d done today · daily chest ready!" % count
-		_chest.text = "Open\nchest!"
+		_chest.text = "Open!"
+		_chest.icon = UITheme.nav_icon("chest_ready")
 		_chest.disabled = false
 		UITheme.accent(_chest)
 	else:
 		_goal_label.text = "%d/%d tasks for today's chest" % [count, Journal.DAILY_GOAL]
-		_chest.text = "Chest\n%d/%d" % [count, Journal.DAILY_GOAL]
+		_chest.text = "%d/%d" % [count, Journal.DAILY_GOAL]
+		_chest.icon = UITheme.nav_icon("chest")
 		_chest.disabled = true
 	if _chest.disabled:
 		_chest.theme_type_variation = ""

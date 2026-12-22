@@ -1,0 +1,43 @@
+class_name CurrencyChip
+extends HBoxContainer
+## A resource's icon with how much the player holds: Gold and Stars in the top bar, the others on
+## the pages that spend them. Keeps itself up to date.
+
+const ICON := 32
+## currency key -> icon; "gold" is PlayerState.gold, the rest live in PlayerState.currencies.
+const ICONS := {"gold": "coin", "stars": "star", "ingots": "ingot", "scrolls": "scroll", "hearts": "heart",
+	"crystals": "crystal"}
+
+var key := "gold"
+var amount: Label
+var _icon: TextureRect
+
+
+func _init(currency := "gold", font_size := 24) -> void:
+	add_theme_constant_override("separation", 0) # The icons have a 3 px transparent margin.
+	size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_icon = TextureRect.new()
+	_icon.custom_minimum_size = Vector2(ICON, ICON)
+	_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	add_child(_icon)
+	amount = UITheme.outlined_label("0", font_size)
+	amount.add_theme_constant_override("outline_size", 6)
+	add_child(amount)
+	key = currency
+	_icon.texture = icon_of(currency)
+	tooltip_text = "Gold" if currency == "gold" else Journal.CURRENCY_NAMES[currency]
+
+
+func _ready() -> void:
+	Game.changed.connect(refresh)
+	refresh()
+
+
+static func icon_of(currency: String) -> Texture2D:
+	return load("res://assets/sprites/icons/%s.png" % ICONS[currency])
+
+
+func refresh() -> void:
+	var s := Game.state
+	amount.text = Stats.short(s.gold if key == "gold" else float(s.currencies[key]))

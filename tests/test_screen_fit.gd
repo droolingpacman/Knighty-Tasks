@@ -75,10 +75,10 @@ func test_reflow_grid_follows_its_parent() -> void:
 
 func test_battle_takes_a_share_of_extra_height() -> void:
 	var main := load("res://scripts/main.gd")
-	assert_eq(main.battle_height(1280.0), BattleView.SCENE_HEIGHT, "a plain phone keeps the design height")
+	assert_eq(main.battle_height(1280.0), main.BATTLE_HEIGHT, "a plain phone keeps the design height")
 	var cover := main.battle_height(_canvas("fold8u_cover").y) as float
-	assert_true(cover > BattleView.SCENE_HEIGHT + 100.0, "the tall cover grows the battle: %s" % cover)
-	assert_true(cover < BattleView.SCENE_HEIGHT + 200.0, "but the menus keep most of the extra")
+	assert_true(cover > main.BATTLE_HEIGHT + 100.0, "the tall cover grows the battle: %s" % cover)
+	assert_true(cover < main.BATTLE_HEIGHT + 200.0, "but the menus keep most of the extra")
 
 
 func test_small_display_size_setting_keeps_the_plain_stretch() -> void:

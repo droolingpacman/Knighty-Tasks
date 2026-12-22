@@ -1,5 +1,5 @@
 extends TestCase
-## Smoke tests for the Skills, Techniques, Promotion and Summon screens: build
+## Smoke tests for the Skills, Techniques, Promotion and Shop screens: build
 ## them against a throwaway save, press their buttons and make sure nothing
 ## errors and the state changes the way the button says.
 ##
@@ -179,15 +179,89 @@ func test_promotion_panel_requests_trial() -> void:
 	_teardown()
 
 
-func test_summon_panel_skill_banner() -> void:
+func _shop() -> ShopPanel:
+	return _panel("res://scripts/ui/shop_panel.gd")
+
+
+func test_shop_sells_skill_pulls() -> void:
 	var s := _setup()
-	var p := _panel("res://scripts/ui/summon_panel.gd")
-	p.refresh()
-	var x10: Array = _buttons(p, "x10\n%d" % (10 * SkillBook.SUMMON_COST))
-	assert_eq(x10.size(), 1)
-	x10[0].pressed.emit()
+	s.free_pull_day = DayKey.today()
+	var p := _shop()
+	p.show_banner("skill")
+	assert_true(p._cards["skill"]["panel"].visible)
+	assert_false(p._cards["weapon"]["panel"].visible, "one section at a time on a phone")
+	p._cards["skill"]["buttons"][10].pressed.emit()
 	assert_eq(s.currencies["scrolls"], 400 - 10 * SkillBook.SUMMON_COST)
 	assert_eq(s.summons["skill"]["pulls"], 10)
+	assert_true(p._results.visible, "the results take the counter")
+	assert_false(p._grid.visible)
+	assert_eq(p._tiles.get_child_count(), 10)
+	p._again.pressed.emit()
+	assert_eq(s.summons["skill"]["pulls"], 20, "Again repeats the pull")
+	assert_eq(p._tiles.get_child_count(), 10, "only the newest pull shows")
+	p.close_results()
+	assert_true(p._grid.visible, "back to the wares")
+	_teardown()
+
+
+func test_shop_free_pull_then_vesper_says_what_is_missing() -> void:
+	var s := _setup()
+	s.currencies["stars"] = 0
+	var p := _shop()
+	var x1: Button = p._cards["weapon"]["buttons"][1]
+	assert_eq(x1.get_child(0).get_node("Count").text, "Free pull")
+	assert_true(p.keeper.speech.text in Shopkeeper.LINES["free"], "she mentions it")
+	x1.pressed.emit()
+	assert_eq(s.summons["weapon"]["pulls"], 1)
+	assert_eq(s.currencies["stars"], 0)
+	p.close_results()
+	assert_eq(x1.get_child(0).get_node("Price").text, "1", "the next one has a price")
+	x1.pressed.emit()
+	assert_eq(s.summons["weapon"]["pulls"], 1, "no Stars, no pull")
+	assert_true(p.keeper.speech.text.contains("1 "), "she says how many are missing: " + p.keeper.speech.text)
+	assert_false(p._results.visible)
+	_teardown()
+
+
+func test_shop_shows_every_banner_on_a_wide_screen() -> void:
+	_setup()
+	var p := _shop()
+	p._grid.columns = 2
+	p._show_wares()
+	assert_false(p._tab_row.visible)
+	for banner in Shop.BANNERS:
+		assert_true(p._cards[banner]["panel"].visible, banner)
+	_teardown()
+
+
+func test_shopkeeper_animations_and_lines() -> void:
+	assert_eq(Shopkeeper.frame_at("idle", 0.0), 0)
+	assert_eq(Shopkeeper.frame_at("idle", 16.0 / Shopkeeper.ANIMS["idle"][2]), 0, "idle loops")
+	assert_eq(Shopkeeper.frame_at("happy", 60.0), 7, "the smile holds")
+	for occasion in Shopkeeper.LINES:
+		assert_true(Shopkeeper.LINES[occasion].size() >= 2, "%s: a line never repeats twice running" % occasion)
+		for line in Shopkeeper.LINES[occasion]:
+			assert_eq(line.contains("%d"), occasion.begins_with("no_"), line)
+
+
+func test_every_rank_has_a_crest() -> void:
+	for r in Promotion.RANKS.size():
+		var crest := Promotion.crest(r)
+		assert_true(crest != null, Promotion.name_of(r))
+		assert_eq(crest.get_size(), Vector2(32, 32))
+
+
+func test_top_bar_crest_follows_the_rank() -> void:
+	var s := _setup()
+	var bar := _panel("res://scripts/ui/top_bar.gd")
+	assert_eq(bar._crest.texture_normal, Promotion.crest(s.rank))
+	s.rank += 1
+	bar._process(0.0)
+	assert_eq(bar._crest.texture_normal, Promotion.crest(s.rank))
+	var opened := [false]
+	bar.crest_pressed.connect(func(): opened[0] = true)
+	bar._crest.pressed.emit()
+	assert_true(opened[0], "tapping it asks for Hero › Promotion")
 	_teardown()
 
 

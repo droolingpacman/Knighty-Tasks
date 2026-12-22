@@ -1,10 +1,10 @@
 class_name NavBar
 extends HBoxContainer
 ## The bottom tab bar: full-width banner buttons with an icon over a label,
-## sized for thumbs (about 64dp tall). Drives a TabContainer whose own tabs are hidden.
+## sized for thumbs (about 55dp tall). Drives a TabContainer whose own tabs are hidden.
 ## A red dot by a tab's icon means something there is waiting (Alerts).
 
-const HEIGHT := 112.0
+const HEIGHT := 96.0
 
 var _tabs: TabContainer
 var _buttons: Array[Button] = []

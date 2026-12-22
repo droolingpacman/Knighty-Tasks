@@ -245,8 +245,8 @@ static func _pressed(sb: StyleBoxTexture) -> StyleBoxTexture:
 static func _tab_pad(sb: StyleBoxTexture) -> StyleBoxTexture:
 	sb.content_margin_left = 4
 	sb.content_margin_right = 4
-	sb.content_margin_top = 12
-	sb.content_margin_bottom = 8
+	sb.content_margin_top = 8
+	sb.content_margin_bottom = 4
 	return sb
 
 

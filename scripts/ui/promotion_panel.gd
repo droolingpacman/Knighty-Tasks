@@ -4,6 +4,7 @@ extends VBoxContainer
 ## to start the Trial duel, and the whole ladder below.
 
 var _rank_label: Label
+var _crest: TextureRect
 var _mult_label: Label
 var _next_title: Label
 var _next_info: Label
@@ -24,7 +25,10 @@ func _ready() -> void:
 	box.add_theme_constant_override("separation", 2)
 	card.add_child(box)
 	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 10)
 	box.add_child(top)
+	_crest = _crest_rect()
+	top.add_child(_crest)
 	_rank_label = UITheme.label("", 32, UITheme.GOLD)
 	_rank_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(_rank_label)
@@ -65,25 +69,38 @@ func _ready() -> void:
 	refresh()
 
 
+## A crest at 2x its 32 px art.
+static func _crest_rect() -> TextureRect:
+	var t := TextureRect.new()
+	t.custom_minimum_size = Vector2(64, 64)
+	t.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	return t
+
+
 func _ladder_row(r: int) -> Control:
 	var panel := PanelContainer.new()
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	panel.add_child(row)
+	var crest := _crest_rect()
+	crest.texture = Promotion.crest(r)
+	row.add_child(crest)
 	var name_label := UITheme.label(Promotion.name_of(r), 21)
-	name_label.custom_minimum_size = Vector2(210, 0)
+	name_label.custom_minimum_size = Vector2(188, 0)
 	row.add_child(name_label)
 	var stage := UITheme.label("Stage %s" % Balance.stage_name(Promotion.required_stage(r)), 18, UITheme.DIM)
-	stage.custom_minimum_size = Vector2(130, 0)
+	stage.custom_minimum_size = Vector2(120, 0)
 	row.add_child(stage)
 	var mult := UITheme.label("×%s" % _mult_text(Promotion.rank_multiplier(r)), 18, UITheme.GOLD)
-	mult.custom_minimum_size = Vector2(80, 0)
+	mult.custom_minimum_size = Vector2(62, 0)
 	row.add_child(mult)
 	var unlock := UITheme.label(Promotion.RANKS[r][2], 17, UITheme.CYAN)
 	unlock.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	unlock.clip_text = true
 	row.add_child(unlock)
-	_ladder_rows.append({"panel": panel, "name": name_label})
+	_ladder_rows.append({"panel": panel, "name": name_label, "crest": crest})
 	return panel
 
 
@@ -110,6 +127,7 @@ func refresh() -> void:
 		return
 	var s := Game.state
 	var c := Game.combat
+	_crest.texture = Promotion.crest(s.rank)
 	_rank_label.text = Promotion.name_of(s.rank)
 	_mult_label.text = "ATK & HP ×%s" % _mult_text(Promotion.multiplier(s.rank))
 	if Promotion.is_max(s.rank):
@@ -148,6 +166,7 @@ func refresh() -> void:
 		elif r == s.rank + 1:
 			border = UITheme.GOLD
 		row["panel"].add_theme_stylebox_override("panel", UITheme.box(color, border, 1, 4, 6))
+		row["crest"].modulate = Color.WHITE if r <= s.rank + 1 else Color(0.5, 0.5, 0.55) # ranks still far off
 		row["name"].text = ("✔ " if r <= s.rank else "") + Promotion.name_of(r)
 
 

@@ -5,8 +5,10 @@ const TODAY := "2026-12-16"
 
 
 func test_a_new_game_has_nothing_waiting() -> void:
-	var a := Alerts.all(PlayerState.new(), Journal.new(), TODAY)
-	for key in ["today", "hero", "gear", "skills_tab", "summon"]:
+	var s := PlayerState.new()
+	s.free_pull_day = TODAY
+	var a := Alerts.all(s, Journal.new(), TODAY)
+	for key in ["today", "hero", "gear", "skills_tab", "shop"]:
 		assert_false(a[key], key)
 
 
@@ -69,6 +71,13 @@ func test_summon_dot_needs_the_big_pull() -> void:
 	assert_false(Alerts.summon_ready(s))
 	s.currencies["stars"] += 1
 	assert_true(Alerts.summon_ready(s))
+
+
+func test_shop_dot_for_the_free_pull() -> void:
+	var s := PlayerState.new()
+	assert_true(Alerts.all(s, Journal.new(), TODAY)["shop"], "today's free pull waits")
+	s.free_pull_day = TODAY
+	assert_false(Alerts.all(s, Journal.new(), TODAY)["shop"], "taken")
 
 
 func test_level_dot_for_points_or_a_ready_errand() -> void:

@@ -61,7 +61,7 @@ case "${1:-docs}" in
     shot $D/journal.png 40 0 rich history journal
     shot $D/gear.png 40 2 rich skilled
     shot $D/skills.png 40 3 rich skilled
-    shot $D/summon.png 40 4 rich skilled
+    shot $D/shop.png 90 4 rich skilled
     shot $D/settings.png 40 0 rich settings
     shot $D/level.png 40 1 rich skilled level=34 errand=11 sub=1
     shot $D/promotion.png 40 1 rich skilled level=56 sub=2

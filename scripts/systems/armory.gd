@@ -26,6 +26,11 @@ static func summon(state: PlayerState, banner: String, count: int, rng: RandomNu
 	if state.currencies["stars"] < cost:
 		return []
 	state.currencies["stars"] -= cost
+	return draw(state, banner, count, rng)
+
+
+## The pulls of summon() without paying (the Shop takes the price, or none for the free pull).
+static func draw(state: PlayerState, banner: String, count: int, rng: RandomNumberGenerator) -> Array:
 	var info: Dictionary = state.summons[banner]
 	var results := []
 	for i in count:

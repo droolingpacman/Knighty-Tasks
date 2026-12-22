@@ -11,6 +11,11 @@ static func summon(state: PlayerState, count: int, rng: RandomNumberGenerator) -
 	if state.currencies["scrolls"] < SUMMON_COST * count:
 		return []
 	state.currencies["scrolls"] -= SUMMON_COST * count
+	return draw(state, count, rng)
+
+
+## The pulls of summon() without paying (the Shop takes the price, or none for the free pull).
+static func draw(state: PlayerState, count: int, rng: RandomNumberGenerator) -> Array:
 	var info: Dictionary = state.summons["skill"]
 	var results := []
 	for i in count:

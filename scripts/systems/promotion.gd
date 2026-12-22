@@ -42,6 +42,11 @@ static func name_of(rank: int) -> String:
 	return RANKS[rank][0]
 
 
+## The rank's crest (32x32, tools/art/crests.py), its file named after the rank: "man_at_arms".
+static func crest(rank: int) -> Texture2D:
+	return load("res://assets/sprites/icons/crests/%s.png" % name_of(rank).to_lower().replace(" ", "_").replace("-", "_"))
+
+
 static func is_max(rank: int) -> bool:
 	return rank >= RANKS.size() - 1
 
