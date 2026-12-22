@@ -225,19 +225,21 @@ Too big for one session, so in three parts, each playable on its own. Start by a
   The fight goes on meanwhile, as behind the menus.
 - The camp stands outside Vesper's shop, with the land of the current stage far in the background (`Biomes.layers`).
 - The cats that turn up by the road sometimes turn up here too (`CatCameo` draws and moves them for the road; the camp needs them standing still or settling by the fire).
-- Open: whether the camp can be visited at any hour, with the check-in only in the evening.
+- The camp can be visited at any hour; only the check-in keeps to the evening. So it needs a way in when the scroll isn't showing (open: where).
+- The scene itself changes with the time of day, the season and holidays (day, dusk and night; snow; decorations).
 
 **b. The one who asks.** A new character, an owl (the user's choice), takes the knight through the check-in as a conversation: a question, the five
 answers to tap, a word back, then the note.
 - A document, a portrait and lines of its own, as [Vesper](VESPER.md) has, and a voice unlike hers.
 - It notices what she does: the hour, the weekday, holidays, the player's streaks and news. `Vesper.holiday`, `_hour_topics` and the
   memory of what was said are hers alone today; share them rather than copy them.
-- In the shop only her lines follow the time and date, never the room. Open: whether the camp's scene changes too (dusk to night, snow, holiday decorations).
-- Open: the owl's name and nature (a calm, kind listener beside Vesper's dry humor?), how it knows her, and whether its words answer what was
+- It comes by only for the evening check-in; at other hours the camp is the knight's own (and the cats').
+- Open, for when the work starts: the owl's name and nature (a calm, kind listener beside Vesper's dry humor?), how it knows her, and whether its words answer what was
   picked (a rough day needs a gentle one). Draw a few owls for the user to choose from.
 
 **c. Making it yours.** Cosmetics for the camp (tent, fire, banner, seat, lights, things lying about), unlocked and picked like the knight's outfits.
-- Open: what unlocks them (evenings checked in, streaks, lands reached, a currency) and whether any help the knight or all are for looks.
+- Only for looks at first. Upgrades that help the knight may come later, so leave room for them.
+- Open: what unlocks them (evenings checked in, streaks, lands reached, a currency).
 - What's owned and picked is new save data (`/save-change`).
 
 - **Done when** the check-in happens in the camp with its new character, the camp follows the current land and has its cats, cosmetics can be unlocked
