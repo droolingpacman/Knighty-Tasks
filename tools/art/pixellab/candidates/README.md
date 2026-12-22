@@ -7,6 +7,9 @@ its description too if that differs.
 | Folder | Names | What |
 |---|---|---|
 | `icons/` | `<slot>_<grade>_<seed>` | Gear icons, 2 to 4 tries each |
-| `held/` | `<grade>_<seed>`; `r<seed>` is Rusted again | The knight holding each weapon |
+| `held/` | `<grade>_<seed>`; `r<seed>` is Rusted again | The knight holding each weapon, before they had outlines of their own |
+| `heads/`, `mantles/` | `<name>_<seed>` | Hair styles, headgear and mantles; the names in `images.json` |
+| `skills/` | `<skill>_<seed>` | Skill icons. The same words with another seed often draw a creature instead |
 | `worn/` | `<grade>_<seed>` | His 16 frames in each armor. The 201s have a stray sword but good plates |
+| `resources/`, `menu/` | `<icon>_<seed>` | Resource icons, and 24 px menu and stat icons (the bottom tabs' old icons read better) |
 | `sample/` | `<name>_<seed>` | The first icon sample: Cleave and Ember Wave as painted scenes, the coin, the Gear and Self tabs at 16 and 24 px |

@@ -14,7 +14,7 @@ var _icon: TextureRect
 
 
 func _init(currency := "gold", font_size := 24) -> void:
-	add_theme_constant_override("separation", 0) # The icons have a 3 px transparent margin.
+	add_theme_constant_override("separation", 4)
 	size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_icon = TextureRect.new()
 	_icon.custom_minimum_size = Vector2(ICON, ICON)

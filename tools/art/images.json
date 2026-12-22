@@ -452,5 +452,98 @@
 			"seed": 901
 		}
 	}
+},
+"resources": {
+	"size": [
+		32,
+		32
+	],
+	"options": {
+		"no_background": true,
+		"detail": "medium detail"
+	},
+	"style": "Pixel art game icon, one single plain object, centered, big and bold, thick dark outline, simple shapes, bright clear colors, no text, no background. ",
+	"images": {
+		"coin": {
+			"description": "one shiny bright yellow gold coin seen from the front, with a simple diamond stamped in the middle",
+			"seed": 923
+		},
+		"heart": {
+			"description": "one plump red heart with a white shine",
+			"seed": 922
+		},
+		"ingot": {
+			"description": "a stack of three shiny silver metal ingot bars, two below and one on top",
+			"seed": 933,
+			"options": {
+				"no_background": true
+			}
+		},
+		"scroll": {
+			"description": "one rolled parchment scroll with a red wax seal",
+			"seed": 923
+		},
+		"crystal": {
+			"description": "one bright cyan crystal shard cluster",
+			"seed": 923
+		},
+		"star": {
+			"description": "one golden five pointed star",
+			"seed": 923
+		},
+		"exp": {
+			"description": "one glowing violet orb with a white shine",
+			"seed": 921
+		}
+	}
+},
+"stats": {
+	"size": [
+		24,
+		24
+	],
+	"options": {
+		"no_background": true,
+		"detail": "low detail"
+	},
+	"style": "Pixel art game icon, one single plain object, centered, big and bold, thick dark outline, simple shapes, bright clear colors, no text, no background. ",
+	"images": {
+		"stat_atk": {
+			"description": "one short steel sword, diagonal",
+			"seed": 921
+		},
+		"stat_hp": {
+			"description": "one red heart",
+			"seed": 922
+		},
+		"stat_regen": {
+			"description": "one green plus cross",
+			"seed": 921
+		},
+		"stat_crit_rate": {
+			"description": "a red and white archery target",
+			"seed": 921
+		},
+		"stat_crit_dmg": {
+			"description": "a jagged orange explosion burst",
+			"seed": 921
+		},
+		"stat_atk_speed": {
+			"description": "a steel dagger with a white wing",
+			"seed": 921
+		},
+		"stat_might": {
+			"description": "an iron war hammer",
+			"seed": 921
+		},
+		"stat_fortitude": {
+			"description": "a blue kite shield with a steel rim",
+			"seed": 923
+		},
+		"stat_fortune": {
+			"description": "a brown coin pouch full of gold coins",
+			"seed": 923
+		}
+	}
 }
 }

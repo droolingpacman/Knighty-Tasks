@@ -23,18 +23,22 @@ RAW = Path(__file__).resolve().parent / "pixellab"
 GRADES = 9
 
 
+def centered(im):
+    """A PixelLab drawing with hard edges, centered on its frame."""
+    im.putalpha(im.getchannel("A").point(lambda a: 255 if a >= 128 else 0))
+    drawn = im.crop(im.getbbox())
+    out = Image.new("RGBA", im.size)
+    out.paste(drawn, ((im.width - drawn.width) // 2, (im.height - drawn.height) // 2))
+    return out
+
+
 def drawn_icon(slot, grade):
-    """PixelLab's icon with hard edges, centered on its frame."""
     if slot == "weapon":
         x, y = grade % 4 * SIZE, grade // 4 * SIZE
         im = Image.open(RAW / "weapons" / "shaded.png").convert("RGBA").crop((x, y, x + SIZE, y + SIZE))
     else:
         im = Image.open(RAW / "gear" / f"{slot}_{grade}.png").convert("RGBA")
-    im.putalpha(im.getchannel("A").point(lambda a: 255 if a >= 128 else 0))
-    drawn = im.crop(im.getbbox())
-    out = Image.new("RGBA", (SIZE, SIZE))
-    out.paste(drawn, ((SIZE - drawn.width) // 2, (SIZE - drawn.height) // 2))
-    return out
+    return centered(im)
 
 
 SLOTS = ("weapon", "armor", "ring", "amulet")

@@ -1,4 +1,4 @@
-"""Draws the 16x16 menu icons: the bottom tabs and the top-bar buttons.
+"""Makes the menu icons: the bottom tabs, the top-bar buttons and the stats.
 
 Run from the project root:
     python3 tools/art/nav_icons.py [--preview out.png]
@@ -13,26 +13,31 @@ Writes to assets/sprites/icons/nav/:
     settings.png  an iron cog                  (top bar menu: Settings)
     menu.png      three steel bars             (top bar: the menu button)
     stat_*.png    growth rows: atk (sword), hp (heart), regen (green cross),
-                  crit_rate (bullseye), crit_dmg (starburst), atk_speed (chevrons),
+                  crit_rate (bullseye), crit_dmg (starburst), atk_speed (winged dagger),
                   power and vitality (the sword and heart with a cyan training arrow)
                   hero level points: might (war hammer), fortitude (kite shield),
                   fortune (coin pouch)
     alert.png     the red dot on tabs and tiles with something waiting (8x8)
     expand.png    a double chevron up          (give the menu the battle's space)
     collapse.png  a double chevron down        (bring the battle back)
-    chest.png, chest_ready.png
-                  the daily chest: shut while it fills, thrown open and shining when ready
+    chest_ready.png
+                  the daily chest, thrown open and shining
     edit.png, remove.png, check.png, power.png, trial.png
                   symbols the body font lacks: a quill, a red cross, a green check,
                   crossed swords (Combat Power, bosses) and a gold fleur-de-lis (trials)
 
-16x16 so that shown at 3x they share the menus' pixel size (tools/art/ui.py SCALE).
+16x16 so that shown at 3x they share the menus' pixel size (tools/art/ui.py SCALE). The stats are
+PixelLab's (images.json "stats"), 24x24 and shown at 2x; it couldn't beat the others at this size.
 """
 
 import math
 import sys
+from functools import partial
 from pathlib import Path
 
+from PIL import Image
+
+from gear_icons import RAW, centered
 from pixel import Canvas, preview
 
 SIZE = 16
@@ -139,17 +144,6 @@ def _chest_body(cv):
     cv.set(8, 10, "O")
 
 
-def chest():
-    cv = Canvas(SIZE, SIZE, PALETTE)
-    cv.polygon([(2, 7), (4, 4), (12, 4), (14, 7)], "W")
-    cv.rect(2, 6, 14, 7, "w")
-    for x in (2, 14):
-        cv.rect(x, 6, x, 7, "Y")
-    _chest_body(cv)
-    cv.outline()
-    return cv.image()
-
-
 def chest_ready():
     cv = Canvas(SIZE, SIZE, PALETTE)
     cv.rect(2, 2, 14, 4, "w")                # lid thrown back
@@ -192,107 +186,6 @@ def settings():
     cv.recolor_where(lambda x, y, k: "S" if x + y < 12 else ("d" if x + y > 17 else None))
     cv.circle(cx, cy, 2, "O")        # axle hole
     cv.circle(cx, cy, 1.2, "d")
-    cv.outline()
-    return cv.image()
-
-
-def stat_atk():
-    cv = Canvas(SIZE, SIZE, PALETTE)
-    cv.line((12, 2), (5, 9), "S", 2)         # blade, tip top-right
-    cv.line((13, 2), (6, 9), "s")
-    cv.line((3, 8), (8, 13), "y", 2)         # cross guard
-    cv.line((4, 11), (2, 13), "w", 2)        # grip
-    cv.set(1, 14, "Y")                       # pommel
-    cv.outline()
-    return cv.image()
-
-
-def _heart(cv, key="r", hi="R"):
-    for y in range(SIZE):
-        for x in range(SIZE):
-            u, v = (x + 0.5 - 8) / 6.2, -(y + 0.5 - 8.5) / 6.2
-            if (u * u + v * v - 1) ** 3 - u * u * v ** 3 <= 0:
-                cv.set(x, y, key)
-    cv.rect(4, 4, 5, 5, hi)
-
-
-def stat_hp():
-    cv = Canvas(SIZE, SIZE, PALETTE)
-    _heart(cv)
-    cv.outline()
-    return cv.image()
-
-
-def stat_regen():
-    cv = Canvas(SIZE, SIZE, PALETTE)
-    cv.rect(6, 2, 9, 13, "g")                # green cross
-    cv.rect(2, 6, 13, 9, "g")
-    cv.rect(6, 2, 6, 13, "P"); cv.rect(2, 6, 13, 6, "P")
-    cv.rect(9, 7, 9, 13, "G"); cv.rect(7, 9, 13, 9, "G")
-    cv.outline()
-    return cv.image()
-
-
-def stat_crit_rate():
-    cv = Canvas(SIZE, SIZE, PALETTE)
-    cv.circle(7.5, 7.5, 6.5, "r")            # bullseye
-    cv.circle(7.5, 7.5, 4.6, "P")
-    cv.circle(7.5, 7.5, 2.8, "r")
-    cv.rect(7, 7, 8, 8, "P")
-    cv.outline()
-    return cv.image()
-
-
-def stat_crit_dmg():
-    cv = Canvas(SIZE, SIZE, PALETTE)
-    pts = []
-    for n in range(16):                      # jagged starburst
-        a = n * math.pi / 8
-        r = 7 if n % 2 == 0 else 3.6
-        pts.append((7.5 + r * math.cos(a), 7.5 + r * math.sin(a)))
-    cv.polygon(pts, "y")
-    cv.circle(7.5, 7.5, 3, "R")
-    cv.circle(7, 7, 1.4, "P")
-    cv.outline()
-    return cv.image()
-
-
-def stat_atk_speed():
-    cv = Canvas(SIZE, SIZE, PALETTE)
-    for x0, k in ((1, "d"), (5, "s"), (9, "S")):  # three chevrons, faster toward the front
-        cv.line((x0, 3), (x0 + 4, 7), k, 2)
-        cv.line((x0 + 4, 8), (x0, 12), k, 2)
-    cv.outline()
-    return cv.image()
-
-
-def _train_arrow(cv):
-    cv.set(12, 1, "K")                       # cyan up-arrow in the corner
-    cv.rect(11, 2, 13, 2, "k")
-    cv.rect(10, 3, 14, 3, "k")
-    cv.rect(11, 4, 13, 7, "k")
-    cv.rect(12, 2, 12, 7, "K")
-
-
-def stat_power():
-    cv = Canvas(SIZE, SIZE, PALETTE)
-    cv.line((9, 5), (4, 10), "S", 2)
-    cv.line((2, 9), (6, 13), "y", 2)
-    cv.line((3, 12), (1, 14), "w", 2)
-    _train_arrow(cv)
-    cv.outline()
-    return cv.image()
-
-
-def stat_vitality():
-    cv = Canvas(SIZE, SIZE, PALETTE)
-    for y in range(SIZE):
-        for x in range(SIZE):
-            u, v = (x + 0.5 - 6.5) / 5.4, -(y + 0.5 - 10) / 5.4
-            if (u * u + v * v - 1) ** 3 - u * u * v ** 3 <= 0:
-                cv.set(x, y, "r")
-    cv.rect(3, 6, 4, 7, "R")
-    _train_arrow(cv)
     cv.outline()
     return cv.image()
 
@@ -363,42 +256,6 @@ def check():
     return cv.image()
 
 
-def stat_might():
-    cv = Canvas(SIZE, SIZE, PALETTE)
-    cv.line((2, 14), (10, 6), "w", 2)        # haft, from bottom-left
-    cv.line((3, 14), (10, 7), "W")
-    cv.polygon([(7, 4), (11, 0), (15, 4), (11, 8)], "s")  # square hammer head, turned 45 degrees
-    cv.line((8, 4), (11, 1), "S")
-    cv.line((11, 7), (14, 4), "d")
-    cv.set(1, 15, "Y")                       # butt cap
-    cv.outline()
-    return cv.image()
-
-
-def stat_fortitude():
-    cv = Canvas(SIZE, SIZE, PALETTE)
-    cv.polygon([(2, 2), (13, 2), (13, 8), (7.5, 14.5), (2, 8)], "s")  # kite shield
-    cv.polygon([(2, 2), (7, 2), (7, 13), (2, 8)], "S")                 # lit left half
-    cv.rect(7, 3, 8, 12, "r")                                          # crimson cross
-    cv.rect(3, 6, 12, 7, "r")
-    cv.rect(7, 3, 7, 12, "R"); cv.rect(3, 6, 12, 6, "R")
-    cv.outline()
-    return cv.image()
-
-
-def stat_fortune():
-    cv = Canvas(SIZE, SIZE, PALETTE)
-    cv.circle(7.5, 10, 5.2, "B")             # leather pouch
-    cv.circle(6, 9, 2.2, "W")
-    cv.rect(5, 4, 10, 5, "b")                # gathered neck and tie
-    cv.rect(4, 2, 11, 3, "B")
-    cv.set(12, 3, "b"); cv.set(13, 4, "b")   # string end
-    cv.circle(11.5, 12.5, 2.6, "y")          # a coin spilling out
-    cv.set(11, 12, "P"); cv.set(12, 14, "Y"); cv.set(13, 13, "Y")
-    cv.outline()
-    return cv.image()
-
-
 def power():
     cv = Canvas(SIZE, SIZE, PALETTE)
     for flip in (False, True):               # two swords crossed, tips up
@@ -442,14 +299,32 @@ def menu():
     return cv.image()
 
 
-ICONS = {"ledger": ledger, "self": self_, "gear": gear, "skills": skills, "shop": shop,
-         "chest": chest, "chest_ready": chest_ready,
-         "journal": journal, "settings": settings, "menu": menu,
-         "stat_atk": stat_atk, "stat_hp": stat_hp, "stat_regen": stat_regen, "stat_crit_rate": stat_crit_rate,
-         "stat_crit_dmg": stat_crit_dmg, "stat_atk_speed": stat_atk_speed, "stat_power": stat_power,
-         "stat_vitality": stat_vitality, "stat_might": stat_might, "stat_fortitude": stat_fortitude,
-         "stat_fortune": stat_fortune, "alert": alert, "expand": expand, "collapse": collapse,
-         "edit": edit, "remove": remove, "check": check, "power": power, "trial": trial}
+def drawn(name):
+    """PixelLab's drawing of a stat, 24x24: shown at 2x it takes the same room as these at 3x."""
+    return centered(Image.open(RAW / "stats" / f"{name}.png").convert("RGBA"))
+
+
+def trained(name):
+    """A stat's icon with a cyan up-arrow in the corner, for the Training rows."""
+    im = drawn(name)
+    cv = Canvas(im.width, im.height, PALETTE)
+    cv.rect(18, 2, 18, 9, "K")
+    for y, half in ((3, 1), (4, 2), (5, 3)):
+        cv.rect(18 - half, y, 18 + half, y, "k")
+    cv.rect(17, 6, 19, 10, "k")
+    cv.rect(18, 2, 18, 9, "K")
+    cv.outline()
+    im.alpha_composite(cv.image())
+    return im
+
+
+STATS = ("stat_atk", "stat_hp", "stat_regen", "stat_crit_rate", "stat_crit_dmg", "stat_atk_speed", "stat_might",
+         "stat_fortitude", "stat_fortune")
+ICONS = {"ledger": ledger, "self": self_, "gear": gear, "skills": skills, "shop": shop, "chest_ready": chest_ready,
+         "journal": journal, "settings": settings, "menu": menu, "alert": alert, "expand": expand,
+         "collapse": collapse, "edit": edit, "remove": remove, "check": check, "power": power, "trial": trial,
+         **{name: partial(drawn, name) for name in STATS},
+         "stat_power": partial(trained, "stat_atk"), "stat_vitality": partial(trained, "stat_hp")}
 
 
 def main():

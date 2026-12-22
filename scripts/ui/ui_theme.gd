@@ -141,12 +141,14 @@ static func _icon(piece_name: String) -> Texture2D:
 
 
 ## A 16x16 menu icon (tools/art/nav_icons.py) scaled up to the menus' pixel size, or to `scale`
-## screen pixels per icon pixel for a smaller crisp copy (2: 32 px, for slim buttons).
+## screen pixels per icon pixel for a smaller crisp copy (2: 32 px, for slim buttons). The 24x24 stat icons take
+## the same room as the rest at the menus' pixel size, at 2 screen pixels per pixel.
 static func nav_icon(icon_name: String, scale := PX) -> Texture2D:
 	var key := "%s@%d" % [icon_name, scale]
 	if not _nav_icons.has(key):
 		var img: Image = load("res://assets/sprites/icons/nav/%s.png" % icon_name).get_image()
-		img.resize(img.get_width() * scale, img.get_height() * scale, Image.INTERPOLATE_NEAREST)
+		var k := 2 if img.get_width() == 24 else scale
+		img.resize(img.get_width() * k, img.get_height() * k, Image.INTERPOLATE_NEAREST)
 		_nav_icons[key] = ImageTexture.create_from_image(img)
 	return _nav_icons[key]
 
