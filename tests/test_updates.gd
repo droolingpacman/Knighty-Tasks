@@ -120,7 +120,7 @@ func test_a_confirmed_start_resets_the_count() -> void:
 	var boot := _test_boot()
 	_fake_pack(boot, dir)
 	assert_eq(boot._mount(dir), "mounted")
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(dir.path_join("booting"))) # Game.confirm_pack
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(dir.path_join("booting"))) # Boot.confirm
 	assert_eq(boot._mount(dir), "mounted")
 	assert_eq(boot._mount(dir), "mounted")
 	assert_eq(Boot.failed_starts(dir.path_join("booting")), 2)
@@ -147,3 +147,146 @@ func test_no_pack_mounts_nothing() -> void:
 	assert_eq(boot._mount(dir), "")
 	assert_eq(Boot.failed_starts(dir.path_join("booting")), 0)
 	boot.free()
+
+
+func _read(dir: String, file: String) -> int:
+	return int(Boot.read_json(dir.path_join(file)).get("build", -1))
+
+
+## A finished download beside the running pack, as UpdateClient leaves it.
+func _stage(boot: Node, dir: String, build: int) -> void:
+	_fake_pack(boot, dir + "_download", build)
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(dir))
+	DirAccess.rename_absolute(ProjectSettings.globalize_path(dir + "_download/game.pck"), ProjectSettings.globalize_path(dir + "/next.pck.part"))
+	assert_true(UpdateClient.stage(dir, Boot.read_json(dir + "_download/info.json")))
+	_clear(dir + "_download")
+
+
+func _confirm(boot: Node, dir: String) -> void:
+	boot.healthy = true
+	boot.confirm(dir)
+
+
+func test_a_download_waits_for_the_next_start() -> void:
+	var dir := "user://test_boot_next"
+	var boot := _test_boot()
+	_fake_pack(boot, dir, 60)
+	boot._mount(dir)
+	_confirm(boot, dir)
+	var before := FileAccess.get_sha256(dir + "/game.pck")
+	_stage(boot, dir, 61)
+	assert_eq(_read(dir, "info.json"), 60, "(the running pack isn't touched)")
+	assert_eq(FileAccess.get_sha256(dir + "/game.pck"), before)
+	assert_eq(boot._mount(dir), "mounted")
+	assert_eq(_read(dir, "info.json"), 61)
+	assert_eq(_read(dir, "prev.json"), 60)
+	assert_false(FileAccess.file_exists(dir + "/next.pck"))
+	assert_eq(Boot.failed_starts(dir + "/booting"), 1)
+	boot.free()
+	_clear(dir)
+
+
+func test_a_broken_update_goes_back_to_the_pack_before() -> void:
+	var dir := "user://test_boot_back"
+	var boot := _test_boot()
+	_fake_pack(boot, dir, 60)
+	boot._mount(dir)
+	_confirm(boot, dir)
+	_stage(boot, dir, 61)
+	boot._mount(dir)
+	boot._mount(dir)
+	assert_eq(boot._mount(dir), "rolled_back")
+	assert_true(boot.mounted, "(the pack before runs, not the APK's version)")
+	assert_eq(_read(dir, "info.json"), 60)
+	assert_eq(_read(dir, "bad.json"), 61)
+	boot._mount(dir)
+	assert_eq(boot._mount(dir), "rolled_back", "(and if that fails too, the APK's)")
+	assert_false(boot.mounted)
+	assert_eq(_read(dir, "bad.json"), 61, "(the newest bad build stays known)")
+	boot.free()
+	_clear(dir)
+
+
+func test_an_update_over_an_unconfirmed_pack_keeps_the_older_good_one() -> void:
+	var dir := "user://test_boot_chain"
+	var boot := _test_boot()
+	_fake_pack(boot, dir, 60)
+	boot._mount(dir)
+	_confirm(boot, dir)
+	_stage(boot, dir, 61)
+	boot._mount(dir) # never confirmed
+	_stage(boot, dir, 62)
+	assert_eq(boot._mount(dir), "mounted")
+	assert_eq(_read(dir, "info.json"), 62)
+	assert_eq(_read(dir, "prev.json"), 60)
+	boot.free()
+	_clear(dir)
+
+
+## The swap is several steps; the phone can close the game between any two.
+func test_a_swap_cut_short_is_finished_by_the_next_start() -> void:
+	var dir := "user://test_boot_cut"
+	for steps in 4:
+		var boot := _test_boot()
+		_fake_pack(boot, dir, 60)
+		_stage(boot, dir, 61)
+		var moves := [["game.pck", "prev.pck"], ["info.json", "prev.json"], ["next.pck", "game.pck"]]
+		for m in moves.slice(0, steps):
+			DirAccess.rename_absolute(ProjectSettings.globalize_path(dir.path_join(m[0])), ProjectSettings.globalize_path(dir.path_join(m[1])))
+		assert_eq(boot._mount(dir), "mounted", "after %d steps" % steps)
+		assert_eq(_read(dir, "info.json"), 61)
+		assert_eq(_read(dir, "prev.json"), 60)
+		boot.free()
+		_clear(dir)
+
+
+func test_a_download_that_never_finished_is_ignored() -> void:
+	var dir := "user://test_boot_partial"
+	var boot := _test_boot()
+	_fake_pack(boot, dir, 60)
+	DirAccess.copy_absolute(ProjectSettings.globalize_path(dir + "/game.pck"), ProjectSettings.globalize_path(dir + "/next.pck"))
+	assert_eq(boot._mount(dir), "mounted")
+	assert_eq(_read(dir, "info.json"), 60)
+	assert_false(FileAccess.file_exists(dir + "/next.pck"))
+	boot.free()
+	_clear(dir)
+
+
+func test_a_pack_is_confirmed_only_once_the_main_screen_is_up() -> void:
+	var dir := "user://test_boot_healthy"
+	var boot := _test_boot()
+	_fake_pack(boot, dir)
+	boot._mount(dir)
+	boot.confirm(dir)
+	assert_eq(Boot.failed_starts(dir + "/booting"), 1, "(a black screen isn't a good start)")
+	_confirm(boot, dir)
+	assert_eq(Boot.failed_starts(dir + "/booting"), 0)
+	boot.free()
+	_clear(dir)
+
+
+func test_a_new_apk_drops_every_pack() -> void:
+	var dir := "user://test_boot_apk"
+	var boot := _test_boot()
+	_fake_pack(boot, dir, 60)
+	_stage(boot, dir, 61)
+	boot.apk = {"build": 70, "base": 3}
+	assert_eq(boot._mount(dir), "discarded")
+	for file in DirAccess.get_files_at(dir):
+		assert_false(file.ends_with(".pck"), file)
+	boot.free()
+	_clear(dir)
+
+
+func test_only_the_file_the_manifest_describes_is_installed() -> void:
+	var path := "user://test_download.bin"
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	f.store_string("a pack")
+	f.close()
+	var sum := FileAccess.get_sha256(path)
+	assert_true(Updates.is_intact(path, {"pack_size": 6, "pack_sha256": sum}, "pack"))
+	assert_true(Updates.is_intact(path, {"pack_size": 6.0}, "pack"), "(older manifests have no checksum)")
+	assert_false(Updates.is_intact(path, {"pack_size": 7, "pack_sha256": sum}, "pack"), "cut short")
+	assert_false(Updates.is_intact(path, {"pack_size": 6, "pack_sha256": "other"}, "pack"), "another build")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	assert_false(Updates.is_intact(path, {}, "pack"), "missing")

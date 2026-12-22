@@ -72,7 +72,7 @@ func _notification(what: int) -> void:
 	if what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_CLOSE_REQUEST, NOTIFICATION_APPLICATION_FOCUS_OUT]:
 		save_game()
 		schedule_reminders()
-		confirm_pack()
+		Boot.confirm() # a quick look often ends before Boot's own timer
 	elif what in [NOTIFICATION_APPLICATION_RESUMED, NOTIFICATION_APPLICATION_FOCUS_IN]:
 		Notifier.cancel_all() # Back in the app: no "pack is full" while playing.
 
@@ -87,14 +87,6 @@ func _catch_up() -> void:
 	_pending_offline = paid
 	stats_changed()
 	save_game()
-
-
-## Tells Boot the mounted update pack works, so the next start keeps it. Boot also does this
-## after 10 seconds of play, but on a phone a quick look often ends sooner: leaving the app
-## shows the game got up and running, and without this a later restart would roll it back.
-func confirm_pack() -> void:
-	if Boot.pack_status == "mounted":
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(Boot.BOOTING))
 
 
 ## Hands the phone the next week of reminders (see Reminders).

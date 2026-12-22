@@ -144,7 +144,7 @@ func _set_plan(plan: Dictionary) -> void:
 	_plan = plan
 	var text := "Stable: finished builds from the main branch. Test: the newest work in progress, which may be rough."
 	if Boot.pack_status == "rolled_back":
-		text = "The last update didn't start, so the game went back to the version before it."
+		text = "The last update didn't start, so the game went back to the version before it. Your progress is safe."
 	_stage = "check"
 	_update_button.text = "Check for updates"
 	_update_button.disabled = false
@@ -188,8 +188,8 @@ func _on_checked(plan: Dictionary) -> void:
 func _on_downloaded(ok: bool, text: String) -> void:
 	_update_button.disabled = false
 	if not ok:
-		_stage = "download"
-		_update_button.text = "Try again"
+		_stage = "check" # not straight to the download: a newer build may have replaced the one it knew
+		_update_button.text = "Check again"
 		_update_note.text = text
 	elif text == "restart":
 		_stage = "restart"

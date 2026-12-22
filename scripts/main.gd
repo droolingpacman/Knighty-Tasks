@@ -95,6 +95,7 @@ func _ready() -> void:
 	top.crest_pressed.connect(func():
 		nav.open(1)
 		hero.show_page(2))
+	Boot.healthy = Game.state != null and Game.journal != null and Game.combat != null # last: everything above worked
 
 
 ## The next thing to tap on a way (VesperFavors.way): the tab, then its sub-page, then the thing itself.

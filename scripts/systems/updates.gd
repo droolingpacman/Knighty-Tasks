@@ -48,6 +48,19 @@ static func plan(manifest: Dictionary, running: Dictionary, apk: Dictionary, cha
 	return plan
 
 
+## Whether a downloaded file is the one the manifest describes: whole, and not from a build published
+## between the check and the download. `kind`: "pack" or "apk". Older manifests have no checksum, only a size.
+static func is_intact(path: String, manifest: Dictionary, kind: String) -> bool:
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f == null:
+		return false
+	var size := f.get_length()
+	f.close()
+	if manifest.has(kind + "_size") and size != int(manifest[kind + "_size"]):
+		return false
+	return not manifest.has(kind + "_sha256") or FileAccess.get_sha256(path) == manifest[kind + "_sha256"]
+
+
 ## "Build 57 · Test · a1b2c3d", or "Local build" for one made in the editor.
 static func describe(info: Dictionary) -> String:
 	var b := int(info.get("build", 0))

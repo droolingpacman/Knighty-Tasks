@@ -54,7 +54,8 @@ jobs:
     permissions:
       contents: write # publish to the stable/test releases
     concurrency:
-      group: build-${{ github.ref }}
+      # One publisher per channel: two branches uploading to "test" at once would mix their files.
+      group: ${{ github.event_name == 'pull_request' && github.ref || github.ref == 'refs/heads/main' && 'publish-stable' || 'publish-test' }}
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
@@ -162,10 +163,12 @@ jobs:
         run: |
           ~/godot/godot --headless --export-pack "Android" build/KnightlyTasks.pck
           python3 - <<PY
-          import json, os
+          import hashlib, json, os
           d = json.load(open("build.json"))
           d["pack_size"] = os.path.getsize("build/KnightlyTasks.pck")
           d["apk_size"] = os.path.getsize("build/KnightlyTasks.apk")
+          for kind, file in (("pack", "KnightlyTasks.pck"), ("apk", "KnightlyTasks.apk")):
+              d[kind + "_sha256"] = hashlib.sha256(open("build/" + file, "rb").read()).hexdigest()
           json.dump(d, open("build/version.json", "w"), indent="\t")
           print(d)
           PY

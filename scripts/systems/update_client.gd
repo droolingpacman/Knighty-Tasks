@@ -47,7 +47,7 @@ func download(manifest: Dictionary, channel: String, kind: String) -> void:
 	_manifest = manifest
 	_channel = channel
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(Boot.DIR))
-	var target := Boot.PACK + ".part" if kind == "pack" else Updates.APK_PATH
+	var target := Boot.NEXT_PACK + ".part" if kind == "pack" else Updates.APK_PATH
 	_http.download_file = ProjectSettings.globalize_path(target)
 	var file := Updates.PACK_FILE if kind == "pack" else Updates.APK_FILE
 	if _http.request(Updates.url(channel, file)) != OK:
@@ -89,26 +89,36 @@ func _on_completed(result: int, code: int, _headers: PackedStringArray, body: Pa
 			if not ok:
 				done.emit(false, "Download failed (error %d)." % (code if code else result))
 				return
+			if not Updates.is_intact(Boot.NEXT_PACK + ".part", _manifest, "pack"):
+				done.emit(false, "The download was incomplete, or a newer build came out meanwhile. Check for updates again.")
+				return
 			_install_pack()
 		"apk":
 			if not ok:
 				done.emit(false, "Download failed (error %d)." % (code if code else result))
 				return
+			if not Updates.is_intact(Updates.APK_PATH, _manifest, "apk"):
+				done.emit(false, "The download was incomplete, or a newer build came out meanwhile. Check for updates again.")
+				return
 			done.emit(true, install_apk())
 
 
-## Swaps the downloaded pack in. Boot mounts it at the next start.
+## Leaves the downloaded pack for Boot to swap in at the next start, whether that's "Restart now" or days later.
+## The running pack stays as it is: the game is still reading from it.
 func _install_pack() -> void:
-	var dir := ProjectSettings.globalize_path(Boot.DIR)
-	DirAccess.remove_absolute(dir.path_join("game.pck"))
-	DirAccess.remove_absolute(dir.path_join("booting"))
-	DirAccess.remove_absolute(dir.path_join("bad.json"))
-	var err := DirAccess.rename_absolute(dir.path_join("game.pck.part"), dir.path_join("game.pck"))
-	if err != OK:
-		done.emit(false, "Couldn't save the update.")
-		return
-	Boot.write_json(Boot.INFO, Updates.pack_info(_manifest, Boot.apk))
-	done.emit(true, "restart")
+	var ok := stage(Boot.DIR, Updates.pack_info(_manifest, Boot.apk))
+	done.emit(ok, "restart" if ok else "Couldn't save the update.")
+
+
+static func stage(dir: String, info: Dictionary) -> bool:
+	var next := dir.path_join(Boot.NEXT_PACK.get_file())
+	var next_info := dir.path_join(Boot.NEXT_INFO.get_file())
+	if FileAccess.file_exists(next_info): # an earlier download that was never started
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(next_info))
+	if DirAccess.rename_absolute(ProjectSettings.globalize_path(next + ".part"), ProjectSettings.globalize_path(next)) != OK:
+		return false
+	Boot.write_json(next_info, info)
+	return Boot.read_json(next_info) == JSON.parse_string(JSON.stringify(info))
 
 
 ## Hands the APK to Android's installer (through the KnightlyNotify plugin).
