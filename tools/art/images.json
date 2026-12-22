@@ -1,0 +1,118 @@
+{
+ "_doc": "Single images for pixellab.py, drawn with PixelLab's pixen model (1 generation each). A folder's 'style' goes before each description and its 'options' into each request; 'seed' picks the variant kept. 'anims' animates an image: name -> [image, motion, frames]. Deleting an image (or an animation's folder) in tools/art/pixellab/<folder>/ redraws it.",
+ "vesper": {
+  "size": [
+   96,
+   96
+  ],
+  "options": {
+   "no_background": true
+  },
+  "style": "Bust portrait of a cute medieval goth shopkeeper, a young adult woman in anime pixel art style, facing the viewer, head and shoulders down to the waist, pale skin, black hair, high-necked long-sleeved black dress with lace, dark fantasy, muted colors, cool moonlight and warm candle glow, crisp pixels. ",
+  "images": {
+   "portrait": {
+    "description": "Short bob hair under a black lace veil with a silver circlet, pale cyan eyes, calm sleepy expression, holding a small iron lantern."
+   }
+  },
+  "subject": "bust portrait of a young woman in a black lace veil holding a lantern",
+  "anims": {
+   "idle": [
+    "portrait",
+    "She stays still, breathing gently, and slowly blinks once; the lantern flame flickers. Her head and hands stay in place.",
+    16
+   ],
+   "happy": [
+    "portrait",
+    "She closes her eyes and smiles warmly, tilting her head slightly, then holds the smile. Her hands stay in place.",
+    8
+   ]
+  }
+ },
+ "shop": {
+  "size": [
+   256,
+   96
+  ],
+  "options": {
+   "view": "side"
+  },
+  "style": "",
+  "images": {
+   "shelves": {
+    "description": "Interior back wall of a dark medieval curiosity shop at night, seen straight on, no people, wide shelves crowded with potion bottles, books, skulls, swords and helmets, candles with warm glow, dark wood and stone, dim muted colors, gothic dark fantasy background"
+   }
+  }
+ },
+ "crests": {
+  "size": [
+   32,
+   32
+  ],
+  "options": {
+   "no_background": true,
+   "detail": "medium detail",
+   "outline": "single color black outline"
+  },
+  "style": "Heraldic rank crest emblem, a single shield badge centered, front view, symmetrical, flat icon, dark fantasy, thick dark outline, bold simple shapes readable at tiny size, no text. ",
+  "images": {
+   "recruit": {
+    "description": "small plain dull rusty iron shield, dented and scratched, blank, no symbol",
+    "seed": 102
+   },
+   "squire": {
+    "description": "plain iron shield with one steel chevron"
+   },
+   "man_at_arms": {
+    "description": "iron shield with two steel chevrons and rivets"
+   },
+   "sergeant": {
+    "description": "steel shield with three chevrons, green field"
+   },
+   "knight": {
+    "description": "steel shield with an upright sword, green field"
+   },
+   "knight_errant": {
+    "description": "steel shield with a sword and one small wing on each side, blue field"
+   },
+   "banneret": {
+    "description": "large blue shield with a white banner flag on it, silver trim, filling the frame",
+    "seed": 102
+   },
+   "templar": {
+    "description": "blue and silver shield with a bold cross, silver trim"
+   },
+   "warden": {
+    "description": "blue violet shield shaped like a castle tower, silver trim"
+   },
+   "paladin": {
+    "description": "violet shield with a golden sunburst, gold trim"
+   },
+   "champion": {
+    "description": "violet shield with a golden laurel wreath around it"
+   },
+   "warlord": {
+    "description": "crimson shield with two crossed axes behind it, gold trim"
+   },
+   "lord_commander": {
+    "description": "crimson shield under a golden crown, gold trim"
+   },
+   "ashen_knight": {
+    "description": "charcoal grey shield with glowing orange ember cracks and small horns"
+   },
+   "grave_knight": {
+    "description": "black shield with a pale skull, bone trim"
+   },
+   "abyssal_knight": {
+    "description": "black shield with a glowing cyan eye and dark curved horns"
+   },
+   "voidbound": {
+    "description": "large black crystal shield filling the frame, a swirling glowing purple void in the middle, spiked violet rim",
+    "seed": 100
+   },
+   "legend": {
+    "description": "large brilliant white and gold winged shield filling the frame, great spread white feathered wings, golden crown on top, glowing cyan gem in the middle",
+    "seed": 103
+   }
+  }
+ }
+}

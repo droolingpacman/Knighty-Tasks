@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://oguwegav2y0s"
-path="res://.godot/imported/summon.png-09c2f4c9ba49444625ff4c4240fb88b9.ctex"
+uid="uid://xk8op5mhgcbx"
+path="res://.godot/imported/lord_commander.png-4841a0d12fd2eaf3b94ed7c79ea857c8.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/icons/nav/summon.png"
-dest_files=["res://.godot/imported/summon.png-09c2f4c9ba49444625ff4c4240fb88b9.ctex"]
+source_file="res://assets/sprites/icons/crests/lord_commander.png"
+dest_files=["res://.godot/imported/lord_commander.png-4841a0d12fd2eaf3b94ed7c79ea857c8.ctex"]
 
 [params]
 

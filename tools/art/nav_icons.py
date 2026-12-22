@@ -8,7 +8,7 @@ Writes to assets/sprites/icons/nav/:
     hero.png      a great helm with a plume    (Hero tab)
     gear.png      a sword over a shield        (Gear tab)
     skills.png    a cyan lightning rune        (Skills tab)
-    summon.png    a gold-bound chest           (Summon tab)
+    shop.png      a stall with a striped awning (Shop tab)
     journal.png   a leather book with a clasp  (top bar menu: Journal)
     settings.png  an iron cog                  (top bar menu: Settings)
     menu.png      three steel bars             (top bar: the menu button)
@@ -18,8 +18,10 @@ Writes to assets/sprites/icons/nav/:
                   Hero level points: might (war hammer), fortitude (kite shield),
                   fortune (coin pouch)
     alert.png     the red dot on tabs and tiles with something waiting (8x8)
-    expand.png    corner brackets pointing out (give the menu the battle's space)
-    collapse.png  corner brackets pointing in (bring the battle back)
+    expand.png    a double chevron up          (give the menu the battle's space)
+    collapse.png  a double chevron down        (bring the battle back)
+    chest.png, chest_ready.png
+                  Today's daily chest: shut while it fills, thrown open and shining when ready
     edit.png, remove.png, check.png, power.png, trial.png
                   symbols the body font lacks: a quill, a red cross, a green check,
                   crossed swords (Combat Power, bosses) and a gold fleur-de-lis (trials)
@@ -101,19 +103,57 @@ def skills():
     return cv.image()
 
 
-def summon():
+def shop():
     cv = Canvas(SIZE, SIZE, PALETTE)
-    cv.polygon([(2, 6), (4, 3), (12, 3), (14, 6)], "W")   # lid
-    cv.rect(2, 6, 14, 7, "w")
-    cv.rect(2, 8, 14, 14, "W")                            # body
+    for x in (3, 13):                        # posts
+        cv.rect(x, 7, x, 14, "w")
+    cv.rect(4, 8, 12, 10, "i")               # the dark inside
+    cv.rect(2, 11, 14, 14, "W")              # counter
+    cv.rect(2, 13, 14, 14, "w")
+    cv.rect(5, 9, 6, 10, "k")                # wares: a vial and a coin
+    cv.rect(10, 9, 11, 10, "y")
+    for i, x in enumerate(range(1, 15, 2)):  # striped awning with a scalloped hem
+        c = "r" if i % 2 == 0 else "P"
+        cv.rect(x, 2, x + 1, 6 + (i % 2 == 0), c)
+        cv.rect(x, 2, x + 1, 2, "R" if c == "r" else "p")
+    cv.outline()
+    return cv.image()
+
+
+def _chest_body(cv):
+    cv.rect(2, 8, 14, 14, "W")
     cv.rect(2, 11, 14, 14, "w")
-    cv.rect(2, 7, 14, 8, "y")                             # gold band
     for x in (2, 14):
-        cv.rect(x, 4, x, 14, "Y")
-    cv.rect(7, 7, 9, 10, "y")                             # lock
-    cv.set(8, 9, "O")
-    cv.set(6, 4, "K"); cv.set(10, 1, "K"); cv.set(13, 2, "K"); cv.set(3, 1, "K")  # glints
-    cv.outline(skip=("K",))
+        cv.rect(x, 8, x, 14, "Y")
+    cv.rect(2, 8, 14, 8, "y")
+    cv.rect(7, 8, 9, 11, "y")                # lock
+    cv.set(8, 10, "O")
+
+
+def chest():
+    cv = Canvas(SIZE, SIZE, PALETTE)
+    cv.polygon([(2, 7), (4, 4), (12, 4), (14, 7)], "W")
+    cv.rect(2, 6, 14, 7, "w")
+    for x in (2, 14):
+        cv.rect(x, 6, x, 7, "Y")
+    _chest_body(cv)
+    cv.outline()
+    return cv.image()
+
+
+def chest_ready():
+    cv = Canvas(SIZE, SIZE, PALETTE)
+    cv.rect(2, 2, 14, 4, "w")                # lid thrown back
+    cv.rect(2, 2, 14, 2, "W")
+    for x in (2, 14):
+        cv.rect(x, 2, x, 4, "Y")
+    cv.rect(3, 5, 13, 7, "y")                # gold heaped inside
+    for x in (4, 7, 8, 11):
+        cv.set(x, 5, "P")
+    _chest_body(cv)
+    cv.outline()
+    for x, y in ((1, 0), (8, 0), (15, 0), (5, 1), (11, 1)):  # light
+        cv.set(x, y, "y")
     return cv.image()
 
 
@@ -263,30 +303,24 @@ def alert():
     return cv.image()
 
 
-def _brackets(inward):
+def _chevrons(up):
     cv = Canvas(SIZE, SIZE, PALETTE)
-    for sx in (0, 1):
-        for sy in (0, 1):
-            # Elbow at the icon's corner (out) or near its middle (in).
-            ex = (1 if sx == 0 else 14) if not inward else (5 if sx == 0 else 10)
-            ey = (1 if sy == 0 else 14) if not inward else (5 if sy == 0 else 10)
-            dx = 1 if (sx == 0) != inward else -1
-            dy = 1 if (sy == 0) != inward else -1
-            for i in range(5):
-                cv.set(ex + dx * i, ey, "S")
-                cv.set(ex + dx * i, ey + dy, "s")
-                cv.set(ex, ey + dy * i, "S")
-                cv.set(ex + dx, ey + dy * i, "s")
+    for top, lit in ((3, "S"), (8, "s")):
+        for i in range(6):
+            y = top + (5 - i if up else i)
+            for x in (2 + i, 13 - i):
+                cv.set(x, y, lit)
+                cv.set(x, y + 1, "d" if lit == "s" else "s")
     cv.outline()
     return cv.image()
 
 
 def expand():
-    return _brackets(False)
+    return _chevrons(True)
 
 
 def collapse():
-    return _brackets(True)
+    return _chevrons(False)
 
 
 def edit():
@@ -399,7 +433,8 @@ def menu():
     return cv.image()
 
 
-ICONS = {"today": today, "hero": hero, "gear": gear, "skills": skills, "summon": summon,
+ICONS = {"today": today, "hero": hero, "gear": gear, "skills": skills, "shop": shop,
+         "chest": chest, "chest_ready": chest_ready,
          "journal": journal, "settings": settings, "menu": menu,
          "stat_atk": stat_atk, "stat_hp": stat_hp, "stat_regen": stat_regen, "stat_crit_rate": stat_crit_rate,
          "stat_crit_dmg": stat_crit_dmg, "stat_atk_speed": stat_atk_speed, "stat_power": stat_power,

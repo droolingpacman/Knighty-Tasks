@@ -1,5 +1,5 @@
-"""Generates characters and props with the PixelLab API from characters.json and props.json, and keeps
-the raw frames.
+"""Generates characters, props and single images with the PixelLab API from characters.json, props.json
+and images.json, and keeps the raw frames.
 
 Usage: python3 tools/art/pixellab.py [--redo-anims] [name ...]
   --redo-anims  delete the named characters' animations on PixelLab and draw them again
@@ -12,6 +12,10 @@ game sheets. Costs about 2 generations per character and 1 per animation (up to 
 A prop is drawn as a map object, one image per state (closed, open...), each costing 1 generation; the
 states after the first take their colors from the first so they match. They go to
 tools/art/pixellab/<name>/<state>.png, and chest.py and the like build sheets from them.
+
+images.json holds folders of single images (the shopkeeper, the shop's shelves, the rank crests), 1
+generation each, and animations made from them. They go to tools/art/pixellab/<folder>/<image>.png and
+<folder>/<animation>/NN.png; shop.py and crests.py turn them into game art.
 
 The API key is never stored here: requests carry a placeholder that the session's network proxy
 replaces with the saved key (or set PIXELLAB_API_KEY when running elsewhere).
@@ -189,6 +193,42 @@ def generate_prop(name, spec):
 	log(name, "saved")
 
 
+def decode(img):
+	"""PNG bytes of an image as the API returns it (a base64 string or an object holding one)."""
+	return base64.b64decode((img if isinstance(img, str) else img["base64"]).split(",")[-1])
+
+
+def generate_images(name, spec):
+	folder = os.path.join(OUT, name)
+	os.makedirs(folder, exist_ok=True)
+	width, height = spec["size"]
+	for image, info in spec["images"].items():
+		path = os.path.join(folder, image + ".png")
+		if os.path.exists(path):
+			continue
+		body = {"description": spec["style"] + info["description"],
+			"image_size": {"width": width, "height": height}, **spec["options"]}
+		if "seed" in info:
+			body["seed"] = info["seed"]
+		log(name, "drawing", image)
+		data = decode(call("POST", "/create-image-pixen", body)["image"])
+		open(path, "wb").write(data)
+	for anim, (image, motion, frames) in spec.get("anims", {}).items():
+		target = os.path.join(folder, anim)
+		if os.path.isdir(target):
+			continue
+		first = base64.b64encode(open(os.path.join(folder, image + ".png"), "rb").read()).decode()
+		log(name, "animating", anim)
+		r = call("POST", "/animate-pixminimax", {"first_frame": {"type": "base64", "base64": first},
+			"description": motion, "frame_count": frames, "no_background": True, "direction": "south",
+			"drift_threshold": 0, "subject_description": spec["subject"]})
+		drawn = wait(r["background_job_id"])["last_response"]["images"]
+		os.makedirs(target)
+		for i, img in enumerate(drawn):
+			open(os.path.join(target, "%02d.png" % i), "wb").write(decode(img))
+	log(name, "saved")
+
+
 def redo_anims(name):
 	"""Deletes a character's animations, on PixelLab and here, so the next run draws them again."""
 	folder = os.path.join(OUT, name)
@@ -206,12 +246,15 @@ def main():
 	specs = {k: v for k, v in json.load(open(os.path.join(HERE, "characters.json"))).items() if not k.startswith("_")}
 	props = {k: v for k, v in json.load(open(os.path.join(HERE, "props.json"))).items() if not k.startswith("_")}
 	args = [a for a in sys.argv[1:] if not a.startswith("--")]
-	names = args or list(specs) + list(props)
+	images = {k: v for k, v in json.load(open(os.path.join(HERE, "images.json"))).items() if not k.startswith("_")}
+	names = args or list(specs) + list(props) + list(images)
 	if "--redo-anims" in sys.argv:
 		for name in names:
 			redo_anims(name)
 	for name in [n for n in names if n in props]:
 		generate_prop(name, props[name])
+	for name in [n for n in names if n in images]:
+		generate_images(name, images[name])
 	for name in [n for n in names if n in specs]:
 		job_path = os.path.join(OUT, name, "job.json")
 		if os.path.exists(job_path) and json.load(open(job_path)).get("exported"):
