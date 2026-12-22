@@ -14,5 +14,6 @@ up when its name isn't `<image>_<seed>`. Then put its seed in `images.json`, and
 | `worn/` | `<grade>_<seed>` | His 16 frames in each armor. The 201s have a stray sword but good plates |
 | `resources/`, `menu/` | `<icon>_<seed>` | Resource icons, and 24 px menu and stat icons (too busy for the bottom tabs) |
 | `nav/` | `<icon>_<seed>` | Bottom tab and top bar menu icons, 32 px. `self_941` to `945` are a helmet alone, from words no longer in `images.json` |
-| `camp/` | `<piece>_<seed>` | The camp's shop front, tent, fire, log, trees and plants. Some have bits of ground or scenery to cut away. `sit_*`: ways for the knight to sit, edits of `knight_from`. `mockup_*`: the scene the user was shown, at its real size |
+| `camp/` | `<piece>_<seed>` | The camp's shop front, tent, fire, log, trees and plants. Some have bits of ground or scenery to cut away. `sit_*`: ways for the knight to sit, edits of `sit/from`. `mockup_*`: the scene the user was shown, at its real size |
+| `sit/` | `<armor>_<seed>` | The knight sitting, in each armor |
 | `sample/` | `<name>_<seed>` | The first icon sample: Cleave and Ember Wave as painted scenes, the coin, the Gear and Self tabs at 16 and 24 px |

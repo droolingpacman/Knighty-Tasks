@@ -604,7 +604,8 @@
 				"seed": 943
 			},
 			"camp": {
-				"description": "a small brown canvas tent with one big bright golden orange campfire burning in front of it, seen straight on"
+				"description": "a small brown canvas tent with one big bright golden orange campfire burning in front of it, seen straight on",
+				"seed": 13
 			}
 		}
 	},
@@ -626,97 +627,168 @@
 					128,
 					128
 				],
-				"description": "a small crooked old curiosity shop building front, dark timber and grey stone, steep dark slate roof with a crooked chimney, a round-topped wooden door on the right, one wide window with warm yellow candle light on the left, a hanging wooden sign, a black iron lantern by the door"
+				"description": "a small crooked old curiosity shop building front, dark timber and grey stone, steep dark slate roof with a crooked chimney, a round-topped wooden door on the right, one wide window with warm yellow candle light on the left, a hanging wooden sign, a black iron lantern by the door",
+				"seed": 12
 			},
 			"tent": {
 				"size": [
 					80,
 					80
 				],
-				"description": "a small worn canvas ridge tent, faded brown-grey cloth with patches, front flap open to a dark inside, wooden poles, ropes and pegs"
+				"description": "a small worn canvas ridge tent, faded brown-grey cloth with patches, front flap open to a dark inside, wooden poles, ropes and pegs",
+				"seed": 14
 			},
 			"fire": {
 				"size": [
 					48,
 					48
 				],
-				"description": "a small campfire, bright orange and yellow flames over crossed dark logs in a low ring of grey stones"
-			},
-			"log": {
-				"size": [
-					64,
-					40
-				],
-				"description": "a long thick fallen log lying horizontally on its side, used as a bench, dark brown bark with a little moss, pale cut end"
-			},
-			"sit_log": {
-				"edit_of": "candidates/camp/knight_from",
-				"style": "%s",
-				"description": "Change his pose: he sits on a short brown log, knees bent in front of him, feet flat on the ground, hands resting on his knees, cape hanging behind him. Same small knight seen from the side facing right, same big head, same spiky dark blue hair and face, same steel and blue armor, same red cape. Empty hands. No ground, no background."
-			},
-			"sit_ground": {
-				"edit_of": "candidates/camp/knight_from",
-				"style": "%s",
-				"description": "Change his pose: he sits on the ground, leaning back a little, one knee raised with his arm resting on it, the other leg stretched out in front, cape spread on the ground behind him. Same small knight seen from the side facing right, same big head, same spiky dark blue hair and face, same steel and blue armor, same red cape. Empty hands. No ground, no background."
-			},
-			"sit_crossed": {
-				"edit_of": "candidates/camp/knight_from",
-				"style": "%s",
-				"description": "Change his pose: he sits cross-legged on the ground, back straight, hands resting on his knees, cape spread on the ground behind him. Same small knight seen from the side facing right, same big head, same spiky dark blue hair and face, same steel and blue armor, same red cape. Empty hands. No ground, no background."
-			},
-			"sit_hug": {
-				"edit_of": "candidates/camp/knight_from",
-				"style": "%s",
-				"description": "Change his pose: he sits on the ground with both knees drawn up to his chest and his arms around his shins, cape wrapped around his shoulders. Same small knight seen from the side facing right, same big head, same spiky dark blue hair and face, same steel and blue armor, same red cape. Empty hands. No ground, no background."
+				"description": "a small campfire, bright orange and yellow flames over crossed dark logs in a low ring of grey stones",
+				"seed": 13
 			},
 			"tree": {
 				"size": [
 					128,
 					256
 				],
-				"description": "one very tall old oak tree, thick gnarled dark trunk with moss and spreading roots, twisting bare lower branches, dark green leafy canopy at the top reaching the upper edge, forest at night"
+				"description": "one very tall old oak tree, thick gnarled dark trunk with moss and spreading roots, twisting bare lower branches, dark green leafy canopy at the top reaching the upper edge, forest at night",
+				"seed": 21
+			},
+			"tree_2": {
+				"size": [
+					128,
+					256
+				],
+				"description": "one very tall old oak tree, thick gnarled dark trunk with moss and spreading roots, twisting bare lower branches, dark green leafy canopy at the top reaching the upper edge, forest at night",
+				"seed": 23
 			},
 			"pine": {
 				"size": [
 					96,
 					192
 				],
-				"description": "one tall slim dark forest tree, straight mossy trunk, dark muted green leaves, night forest"
+				"description": "one tall slim dark forest tree, straight mossy trunk, dark muted green leaves, night forest",
+				"seed": 22
 			},
 			"fern": {
 				"size": [
 					48,
 					48
 				],
-				"description": "one lush dark green fern plant with long arching fronds"
+				"description": "one lush dark green fern plant with long arching fronds",
+				"seed": 22
+			},
+			"fern_2": {
+				"size": [
+					48,
+					48
+				],
+				"description": "one lush dark green fern plant with long arching fronds",
+				"seed": 21
 			},
 			"bush": {
 				"size": [
 					64,
 					48
 				],
-				"description": "one low dense dark green leafy bush with small leaves"
+				"description": "one low dense dark green leafy bush with small leaves",
+				"seed": 22
 			},
 			"grass": {
 				"size": [
 					48,
 					32
 				],
-				"description": "one clump of tall wild dark green grass with a few thin weeds"
+				"description": "one clump of tall wild dark green grass with a few thin weeds",
+				"seed": 21
 			},
 			"rock": {
 				"size": [
 					48,
 					32
 				],
-				"description": "one mossy grey boulder with small ferns and grass growing at its foot"
+				"description": "one mossy grey boulder with small ferns and grass growing at its foot",
+				"seed": 21
 			},
 			"stump": {
 				"size": [
 					48,
 					48
 				],
-				"description": "one old mossy tree stump with roots and small brown mushrooms growing on it"
+				"description": "one old mossy tree stump with roots and small brown mushrooms growing on it",
+				"seed": 21
+			},
+			"pumpkin": {
+				"size": [
+					32,
+					32
+				],
+				"description": "one carved Halloween pumpkin lantern with a crooked grin, warm candle light glowing inside, dull orange",
+				"seed": 41
+			},
+			"fir": {
+				"size": [
+					48,
+					64
+				],
+				"description": "one small young fir tree decorated for Christmas with a few red baubles, tiny warm candles and a gold star on top, dark green",
+				"seed": 43
+			}
+		},
+		"subject": "a small campfire of logs in a ring of grey stones",
+		"anims": {
+			"flames": [
+				"fire",
+				"The flames flicker and dance upward, small tongues of fire rising and breaking off. The stones and the logs stay completely still.",
+				8
+			]
+		}
+	},
+	"sit": {
+		"edit_of": "sit/armor_2",
+		"style": "Replace his steel and blue armor with %s. Only his clothes below the neck change. Same spiky dark blue hair, no helmet, no hood, same face, same bright red cape, same hands, exactly the same sitting pose in the same place.",
+		"images": {
+			"armor_2": {
+				"edit_of": "sit/from",
+				"style": "%s",
+				"description": "Change his pose: he sits on the ground, leaning back a little, one knee raised with his arm resting on it, the other leg stretched out in front, cape spread on the ground behind him. Same small knight seen from the side facing right, same big head, same spiky dark blue hair and face, same steel and blue armor, same red cape. Empty hands. No ground, no background.",
+				"seed": 22
+			},
+			"coat": {
+				"description": "a long black coat with a dark grey trim and brown leather belt, black trousers and brown boots, no metal armor",
+				"seed": 31
+			},
+			"armor_0": {
+				"description": "a short worn brown leather jerkin with patches, a small brown leather shoulder pad and brown trousers",
+				"seed": 31
+			},
+			"armor_1": {
+				"description": "a dark charcoal grey knee-length coat with iron buttons, a riveted iron shoulder plate and grey boots",
+				"seed": 31
+			},
+			"armor_3": {
+				"description": "a violet tunic and pale lavender steel plates with silver trim",
+				"seed": 32
+			},
+			"armor_4": {
+				"description": "plain ash grey steel plate armor with a thin orange edge, a small round grey shoulder plate, grey plate boots",
+				"seed": 31
+			},
+			"armor_5": {
+				"description": "black armor with glowing crimson red cracks and ragged black cloth",
+				"seed": 31
+			},
+			"armor_6": {
+				"description": "ivory white plate armor with gold trim, a tall golden shoulder plate, white cloth",
+				"seed": 31
+			},
+			"armor_7": {
+				"description": "plain black steel plate armor and black boots, a black shoulder plate with a teal edge",
+				"seed": 31
+			},
+			"armor_8": {
+				"description": "plain dark magenta plate armor with a magenta shoulder plate edged in hot pink, magenta legs and magenta boots",
+				"seed": 31
 			}
 		}
 	}
