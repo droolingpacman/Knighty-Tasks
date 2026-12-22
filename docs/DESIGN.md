@@ -27,9 +27,9 @@ characters, art, sound and world.
 |---|---|
 | **The Ledger** | The first tab. Each day opens to a checklist of suggested tasks. One tap anywhere on a row checks it off; only the check box unchecks it. A new game has no tasks: the page invites the player to add the first one. Adding a task doesn't check it off. |
 | **Task library** | Every task you've entered (Ledger › All tasks), with its category and tier; edit, pin, hide or archive it from its row. |
-| **Past pages** | The journal, in the top bar's menu. Month view, where each day shows a colored dot by how much you did. Tap a day to see its log. You can also add tasks you forgot to a past day, and read the day's Fireside from the scroll beside its title. |
+| **Past pages** | The journal, in the top bar's menu. Month view, where each day shows a colored dot by how much you did. Tap a day to see its log. You can also add tasks you forgot to a past day, and read the day's Last Light from the scroll beside its title. |
 | **Smart suggestions** | The app learns what you usually do, and when, and puts those tasks in the Ledger with what's due now first (see §4). |
-| **Fireside** | A short look back at the day, once each evening ([below](#the-fireside)). |
+| **Last Light** | A short look back at the day, once each evening ([below](#last-light)). |
 | **Streaks** | "Fed the dogs 30 days in a row" earns bonus rewards and a little flame icon. |
 
 ### B. The game (the idle half)
@@ -74,7 +74,7 @@ keep their weight all year and give about 60% of a typical day's EXP.
 - **Daily goal chest** at 5 tasks: 8 Stars, 15 Ingots, 20 minutes' worth of Gold and 5,000 kills' worth of
   EXP.
 - The journal is saved in its own file, apart from the game save (the developer cheat *Reset to a fresh
-  install* deletes both). **Back up** (in Past pages) saves the whole journal, Firesides included, to a file wherever the
+  install* deletes both). **Back up** (in Past pages) saves the whole journal, evenings included, to a file wherever the
   phone's file picker can reach, or copies it as text; **Restore** brings it back from either, after saying what the backup holds.
 - The game still progresses slowly without tasks (it's an idle game), but tasks are the fast lane.
 
@@ -99,7 +99,7 @@ today (latest first), tasks without a usual time, and those for later (soonest f
 The order is worked out when the page opens, a task changes or the player comes back to the app, never while
 the list is just being read, so a row can't move from under a finger.
 
-### The Fireside
+### Last Light
 From 5 PM until midnight a scroll waits at the right of the battle (`FiresideButton`). It opens six questions with one tap each (mood, energy,
 sleep, stress, getting things done, time with others) and an optional note. "Later" keeps what's been filled in
 until the game closes. Finishing it, once a day:
@@ -108,7 +108,7 @@ until the game closes. Finishing it, once a day:
   opens the answers. Time away counts only for the part the rest still covered (`Offline.collect`).
 
 The answers are read again from Past pages. They're part of the journal, so they stay on the phone and are in its backups.
-Questions and answers are in `Fireside.QUESTIONS`: answers are saved by position, so add questions but never reorder.
+The code and the saves call it `Fireside`, its first name. Questions and answers are in `Fireside.QUESTIONS`: answers are saved by position, so add questions but never reorder.
 
 ---
 
@@ -162,7 +162,7 @@ tests. Everything stays on the phone: no server, no account.
 
 - **Evening reminder** (default 8 PM, 5–11 PM in Settings): scheduled a week ahead so it keeps coming
   even if the app isn't opened. Tonight's says how far you are from the daily chest or names a streak at
-  risk, and mentions the Fireside while it's still to do; it's skipped once the chest is earned.
+  risk, and mentions Last Light while it's still to do; it's skipped once the chest is earned.
 - **"Your pack is full"**: when offline earnings hit their cap (8–12 hours).
 - Android 13+ asks for permission the first time a reminder is switched on (Settings › Allow notifications).
 

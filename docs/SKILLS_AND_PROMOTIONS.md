@@ -208,7 +208,7 @@ Sources: [Slayer Legend Wiki](https://slayerlegend.wiki/), [Promotions](https://
 ### Simulated year
 `tests/sim_year.gd` plays a year with a simple, sensible strategy: 90 minutes of active play a day,
 offline the rest, a typical task log (work on weekdays, chores and care daily), points split two Might to
-one Fortitude, every favor claimed, the Shop's free pull taken on each banner in turn, and the Fireside every evening. Days each rank was reached, over 4 seeds:
+one Fortitude, every favor claimed, the Shop's free pull taken on each banner in turn, and Last Light every evening. Days each rank was reached, over 4 seeds:
 
 | Rank | Day | Rank | Day |
 |---|---|---|---|
@@ -223,7 +223,7 @@ one Fortitude, every favor claimed, the Shop's free pull taken on each banner in
 Much of the spread comes from summon luck. The 18 skills added power, which the enemy curve took back
 (`ENEMY_HP_RATE_EARLY` 0.30 → 0.305, `ENEMY_HP_RATE_LATE` 0.068 → 0.069): over seeds 1–8 the medians stay
 within a few days of before, except Warlord, about 2 weeks later. The Shop's free pull moves the medians over seeds 1–8 by about a week or less,
-except Warlord, 12 days sooner. The Fireside moves them over seeds 1–6 by about a week or less up to Lord Commander (Warlord two weeks later)
+except Warlord, 12 days sooner. Last Light moves them over seeds 1–6 by about a week or less up to Lord Commander (Warlord two weeks later)
 and brings the ranks after it 2–4 weeks sooner; the option `no_fireside` runs the year without it.
 
 The hero level reaches 29–33 on day 1, 59–61 in week 1, 94–110 on day 30, 151–168 on day 90, 200–207 on

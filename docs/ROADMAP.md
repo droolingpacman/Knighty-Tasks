@@ -90,13 +90,13 @@ The tutorial is in ([how it works](DESIGN.md#the-tutorial)). Left to judge while
 - Later chains for systems opening after Banneret (Orders, Adventure, relics) reuse the same goal kinds.
 - **Done when** the user has played through the first favors on the phone, and fixes are in.
 
-### Smart Ledger and Fireside: check on the phone
-Both are in ([time of day](DESIGN.md#4-learning-which-tasks-to-suggest), [the Fireside](DESIGN.md#the-fireside)). Left to judge while playing:
+### Smart Ledger and Last Light: check on the phone
+Both are in ([time of day](DESIGN.md#4-learning-which-tasks-to-suggest), [Last Light](DESIGN.md#last-light)). Left to judge while playing:
 - **Files:** Past pages › Back up › Save to a file, then Restore from it. It uses Android's file picker, which can't be tried on a computer.
-- **The note:** whether the Fireside moves clear of the on-screen keyboard.
+- **The note:** whether Last Light moves clear of the on-screen keyboard.
 - After about a week of checks: whether the Ledger's order feels right, and whether 90 minutes counts as "now" (`Journal.DUE_WINDOW`).
-- Whether the Fireside's pay feels worth it. It's small so the ranks keep their days: twice as much brought them about a tenth sooner in the year sim.
-- **Maybe:** a look back over the answers (mood by week, what goes with a good day), and an evening reminder for the Fireside alone once the chest is earned.
+- Whether Last Light's pay feels worth it. It's small so the ranks keep their days: twice as much brought them about a tenth sooner in the year sim.
+- **Maybe:** a look back over the answers (mood by week, what goes with a good day), and an evening reminder for Last Light alone once the chest is earned.
 - **Done when** the user has checked these, and fixes are in.
 
 ### 1. Character art: finish the move to PixelLab
@@ -215,6 +215,34 @@ The genre's first big goal: a second permanent ATK/HP multiplier on top of promo
 Check off tasks without opening the app. Needs native Android work in `native/android-notify`, so it ships
 as a new APK (run `tools/raise_base.gd`).
 
+### 14. The camp: Last Light as a place of its own
+Today Last Light, the evening check-in, is a pop-up behind the scroll over the battle ([how it works](DESIGN.md#last-light)). The user wants it to be a separate
+screen: a small camp the knight goes to, with someone there to talk to. The questions, pay, rest and saved answers stay as they are.
+Too big for one session, so in three parts, each playable on its own. Start by asking the user about the open choices.
+
+**a. The scene.**
+- Tapping the scroll plays a transition (a fade, the knight walking off the road; to try) into a full-screen camp, and leaving it plays one back.
+  The fight goes on meanwhile, as behind the menus.
+- The camp stands outside Vesper's shop, with the land of the current stage far in the background (`Biomes.layers`).
+- The cats that turn up by the road sometimes turn up here too (`CatCameo` draws and moves them for the road; the camp needs them standing still or settling by the fire).
+- Open: whether the camp can be visited at any hour, with the check-in only in the evening.
+
+**b. The one who asks.** A new character, an owl (the user's choice), takes the knight through the check-in as a conversation: a question, the five
+answers to tap, a word back, then the note.
+- A document, a portrait and lines of its own, as [Vesper](VESPER.md) has, and a voice unlike hers.
+- It notices what she does: the hour, the weekday, holidays, the player's streaks and news. `Vesper.holiday`, `_hour_topics` and the
+  memory of what was said are hers alone today; share them rather than copy them.
+- In the shop only her lines follow the time and date, never the room. Open: whether the camp's scene changes too (dusk to night, snow, holiday decorations).
+- Open: the owl's name and nature (a calm, kind listener beside Vesper's dry humor?), how it knows her, and whether its words answer what was
+  picked (a rough day needs a gentle one). Draw a few owls for the user to choose from.
+
+**c. Making it yours.** Cosmetics for the camp (tent, fire, banner, seat, lights, things lying about), unlocked and picked like the knight's outfits.
+- Open: what unlocks them (evenings checked in, streaks, lands reached, a currency) and whether any help the knight or all are for looks.
+- What's owned and picked is new save data (`/save-change`).
+
+- **Done when** the check-in happens in the camp with its new character, the camp follows the current land and has its cats, cosmetics can be unlocked
+  and placed, all of it is checked in screenshots and captures on both Fold screens, and the docs describe it.
+
 ## Later
 - Progression pass, after items 6–11, roughly in the order they open:
   - **Land relics** (from Templar–Warden): each land's boss drops blueprints for that land's relic, a passive
@@ -280,7 +308,7 @@ All rare, found in review:
 
 ## Recently done
 In short, newest first. How each works is in the other docs, and the whole story in git.
-- **The Fireside:** six one-tap questions and a note each evening, with a little pay and two hours' rest; read again in Past pages.
+- **Last Light:** six one-tap questions and a note each evening, with a little pay and two hours' rest; read again in Past pages.
 - **A smarter Ledger:** learns when each task is usually done and puts what's due now first; the journal can be saved to a file.
 - **Vesper's Favors:** the tutorial, once Squire's Errands: Vesper asks for each goal and tells a story about it in a menu behind her lantern, her light shows what to tap, rewards fly.
 - **An empty Ledger to start:** a new game has no sample tasks; the page invites the player to add their first. Adding a task no longer checks it off.
