@@ -54,8 +54,7 @@ Nine grades, each with four tiers (★1 → ★4), for **36 ranks per slot**:
 The grade name doubles as the item's material. The last three grades exist so the year never runs out of
 new gear to chase.
 
-Each grade has its **own weapon** in the knight's hand, matching its icon, so upgrading is visible. Armor so far only
-changes the shoulder plate's color; wearing each armor is on the roadmap (Wearable gear).
+Each grade has its **own weapon and armor** on the knight, matching their icons, so upgrading is visible.
 
 ### Getting gear: the Shop
 - The **Shop** tab sells summons over the counter of its keeper, [Vesper](VESPER.md):
@@ -165,16 +164,17 @@ the current sheet can't show yet (see the roadmap).
 
 | Option | Choices (first pass) |
 |---|---|
+| Armor shown | Match equipped (the default), Own coat, or any armor grade you own. Looks only: the equipped armor still gives the stats |
 | Hair style | Spiky, Swept, Long tied, Hooded |
 | Hair color | Ink, Ash white, Crimson, Raven blue, Copper, Silver |
 | Skin tone | 5 tones |
 | Eye color | Steel, Amber, Cyan, Crimson, Violet |
-| Coat color | Black, Ash grey, Midnight blue, Blood red, Forest, Bone white |
+| Coat color | Black, Ash grey, Midnight blue, Blood red, Forest, Bone white (offered while he wears his own coat) |
 | Scarf | Crimson, Ash, Royal blue, Gold, None |
-| Show shoulder armor | On / Off (its color follows your Armor grade; off, it takes the coat's color) |
+| Show shoulder armor | On / Off (on his own coat; its color follows your Armor grade; off, it takes the coat's color) |
 
 **Gear shows on the character:** he holds the equipped weapon, the attack's slash arc takes
-its grade's glow color, and the shoulder plate's color follows armor grade.
+its grade's glow color, and he wears the equipped armor unless the Look tab says otherwise.
 
 ### Outfits (earned by logging, never bought)
 Headgear and capes unlocked by your **best logging streak** (days in a row with at least one task logged)

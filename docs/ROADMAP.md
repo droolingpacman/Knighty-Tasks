@@ -21,23 +21,15 @@ wider menus" for the opened Fold.
 - **Done when** the user has checked both Fold screens on the phone, the tidy-ups above are in, and every
   tab is checked on the added devices.
 
-### Wearable gear: every armor on the knight
-The equipped weapon shows in the knight's hand, as a layer of its own (`tools/art/weapons.py`). Next, he should wear any
-armor he has unlocked, picked on the Look tab. A trial on his real frames worked.
-- **Check on the phone:** whether each weapon reads in his hand, Eclipsed's dark blade above all.
-- **Armor as whole bodies.** Dress `hero/start.png` in each of the 9 armors with PixelLab's image edit (it kept face,
-  hair and sword unchanged), then animate idle, run and attack from it (`animate-pixminimax`, direction
-  east; facing south, the legs barely move). About 4 generations per armor plus retries. Each body has the same
-  materials, so hair, skin and eyes still recolor, and any weapon goes on top.
-- **Armor icons** come after, drawn to match the worn armor; `gear_icons.py` still draws them in code.
-- **Look tab.** An armor picker: "Match equipped" or any armor grade ever owned; looks only, no stats. It adds a
-  saved field, so use `/save-change`. Ask the user how it sits with the coat color, the shoulder armor
-  switch and the 8 earned outfits.
-- **Done when** all 9 armors show in every animation, with any weapon, the Look tab picks between unlocked armors, tests
-  cover it, captures of idle, run and attack are checked, and the docs describe it.
+### Wearable gear: check on the phone
+The knight holds the equipped weapon and wears the equipped armor, or any armor he owns, picked on the Look tab.
+- **Check on the phone:** whether each weapon and armor reads in battle (Eclipsed's dark blade above all), and
+  whether any armor flickers while he runs.
+- **Maybe:** pick the weapon shown on the Look tab too, and give the 8 earned outfits looks the same way (item 1).
+- **Done when** the user has checked these on the phone.
 
 ### Icon pass with PixelLab: what's left
-Weapons, rings and amulets are done. Next, in order: armor (with Wearable gear), the 18 skill icons (Skills pass 2;
+The gear icons are done. Next, in order: the 18 skill icons (Skills pass 2;
 a sample of Cleave and Ember Wave as small painted scenes in the grade frame looked good, but keep them
 simple so the cooldown number reads), the 7 resource icons (the first Gold looked like bronze at 32 px: brighter,
 with a simpler face), then the 23 menu and stat icons (try 24×24 at 2×, one plain object each, and keep any
