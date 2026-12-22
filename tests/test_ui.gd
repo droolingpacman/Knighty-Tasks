@@ -290,7 +290,7 @@ func test_top_bar_crest_follows_the_rank() -> void:
 	var opened := [false]
 	bar.crest_pressed.connect(func(): opened[0] = true)
 	bar._crest.pressed.emit()
-	assert_true(opened[0], "tapping it asks for Hero › Promotion")
+	assert_true(opened[0], "tapping it asks for Self › Promotion")
 	_teardown()
 
 
@@ -542,13 +542,13 @@ func test_nav_bar_switches_pages() -> void:
 	var host := _panel("res://scripts/ui/sub_tabs.gd")
 	var tabs := TabContainer.new()
 	host.add_child(tabs)
-	for page in ["Ledger", "Hero", "Gear"]:
+	for page in ["Ledger", "Self", "Gear"]:
 		var c := Control.new()
 		c.name = page
 		tabs.add_child(c)
 	var nav = load("res://scripts/ui/nav_bar.gd").new()
 	host.add_child(nav)
-	nav.setup(tabs, ["ledger", "hero", "gear"])
+	nav.setup(tabs, ["ledger", "self", "gear"])
 	assert_false(tabs.tabs_visible, "the TabContainer's own small tabs are hidden")
 	var gear: Array = _buttons(nav, "Gear")
 	assert_eq(gear.size(), 1)
@@ -559,8 +559,8 @@ func test_nav_bar_switches_pages() -> void:
 	assert_true(gear[0].button_pressed)
 	assert_false(_buttons(nav, "Ledger")[0].button_pressed)
 	tabs.current_tab = 1 # switching from code lights the right tab too
-	assert_true(_buttons(nav, "Hero")[0].button_pressed)
-	_buttons(nav, "Hero")[0].pressed.emit()
+	assert_true(_buttons(nav, "Self")[0].button_pressed)
+	_buttons(nav, "Self")[0].pressed.emit()
 	assert_eq(tabs.current_tab, 1, "with no home page a tab stays open")
 	_teardown()
 
@@ -570,23 +570,23 @@ func test_tapping_the_open_tab_again_goes_home() -> void:
 	var host := _panel("res://scripts/ui/sub_tabs.gd")
 	var tabs := TabContainer.new()
 	host.add_child(tabs)
-	for page in ["Ledger", "Hero", "Home"]:
+	for page in ["Ledger", "Self", "Home"]:
 		var c := Control.new()
 		c.name = page
 		tabs.add_child(c)
 	tabs.current_tab = 2
 	var nav = load("res://scripts/ui/nav_bar.gd").new()
 	host.add_child(nav)
-	nav.setup(tabs, ["ledger", "hero"], [], 2)
+	nav.setup(tabs, ["ledger", "self"], [], 2)
 	assert_eq(_buttons(nav, "Home").size(), 0, "home has no button")
 	assert_true(nav.at_home())
 	assert_false(_buttons(nav, "Ledger")[0].button_pressed, "no tab lit at home")
-	_buttons(nav, "Hero")[0].pressed.emit()
+	_buttons(nav, "Self")[0].pressed.emit()
 	assert_eq(tabs.current_tab, 1)
-	assert_true(_buttons(nav, "Hero")[0].button_pressed)
-	_buttons(nav, "Hero")[0].pressed.emit()
+	assert_true(_buttons(nav, "Self")[0].button_pressed)
+	_buttons(nav, "Self")[0].pressed.emit()
 	assert_eq(tabs.current_tab, 2, "a second tap closes it")
-	assert_false(_buttons(nav, "Hero")[0].button_pressed)
+	assert_false(_buttons(nav, "Self")[0].button_pressed)
 	nav.open(0)
 	nav.open(0)
 	assert_eq(tabs.current_tab, 0, "opening from code never closes")
@@ -653,7 +653,7 @@ func test_top_bar_shows_the_hero_level() -> void:
 	tap.button_index = MOUSE_BUTTON_LEFT
 	tap.pressed = true
 	bar.portrait._gui_input(tap)
-	assert_true(opened[0], "tapping the portrait asks for Hero › Level")
+	assert_true(opened[0], "tapping the portrait asks for Self › Level")
 	_teardown()
 
 

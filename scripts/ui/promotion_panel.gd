@@ -1,6 +1,6 @@
 class_name PromotionPanel
 extends VBoxContainer
-## Hero › Promotion: your rank, what the next one needs and gives, a button
+## Self › Promotion: your rank, what the next one needs and gives, a button
 ## to start the Trial duel, and the whole ladder below.
 
 var _rank_label: Label

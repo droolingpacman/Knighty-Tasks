@@ -1,7 +1,7 @@
 class_name SubTabs
 extends VBoxContainer
 ## A page header (PageHeader) whose small tabs switch between pages, for tabs that hold
-## more than one screen (Hero: Growth / Promotion / Look). A page's button gets
+## more than one screen (Self: Growth / Promotion / Look). A page's button gets
 ## a red dot when its Alerts key is on.
 
 var _buttons: Array[Button] = []

@@ -5,17 +5,17 @@ Run from the project root:
 
 Writes to assets/sprites/icons/nav/:
     ledger.png    an open book with a check    (Ledger tab)
-    hero.png      a great helm with a plume    (Hero tab)
+    self.png      a figure, a flame in its chest (Self tab)
     gear.png      a sword over a shield        (Gear tab)
     skills.png    a cyan lightning rune        (Skills tab)
     shop.png      a stall with a striped awning (Shop tab)
     journal.png   a leather book with a clasp  (top bar menu: Past pages)
     settings.png  an iron cog                  (top bar menu: Settings)
     menu.png      three steel bars             (top bar: the menu button)
-    stat_*.png    Hero growth rows: atk (sword), hp (heart), regen (green cross),
+    stat_*.png    growth rows: atk (sword), hp (heart), regen (green cross),
                   crit_rate (bullseye), crit_dmg (starburst), atk_speed (chevrons),
                   power and vitality (the sword and heart with a cyan training arrow)
-                  Hero level points: might (war hammer), fortitude (kite shield),
+                  hero level points: might (war hammer), fortitude (kite shield),
                   fortune (coin pouch)
     alert.png     the red dot on tabs and tiles with something waiting (8x8)
     expand.png    a double chevron up          (give the menu the battle's space)
@@ -67,17 +67,23 @@ def ledger():
     return cv.image()
 
 
-def hero():
+def self_():
     cv = Canvas(SIZE, SIZE, PALETTE)
-    cv.polygon([(4, 4), (12, 4), (13, 7), (13, 14), (3, 14), (3, 7)], "s")   # helm
-    cv.rect(3, 4, 4, 14, "S")                                                # lit side
-    cv.rect(12, 6, 12, 14, "d")                                              # dark side
-    cv.rect(8, 4, 8, 14, "d")                                                # ridge
-    cv.rect(4, 7, 12, 8, "O")                                                # eye slit
-    cv.rect(8, 10, 8, 12, "O")                                               # breaths
-    cv.rect(6, 11, 6, 12, "O"); cv.rect(10, 11, 10, 12, "O")
-    cv.rect(6, 1, 10, 3, "r")                                                # plume
-    cv.rect(7, 1, 8, 1, "R")
+    cv.rect(6, 1, 10, 6, "d")                # head
+    cv.rect(5, 2, 11, 5, "d")
+    cv.rect(7, 7, 9, 7, "d")                 # neck
+    cv.polygon([(4, 8), (12, 8), (14, 10), (14, 14), (2, 14), (2, 10)], "d")   # shoulders
+    cv.rect(6, 1, 9, 1, "s")                 # light along the left
+    cv.rect(5, 2, 5, 5, "s")
+    cv.line((2, 10), (4, 8), "s")
+    cv.rect(2, 11, 2, 14, "s")
+    cv.set(8, 8, "y")                        # the flame in the chest
+    cv.rect(7, 9, 8, 9, "y")
+    cv.rect(7, 10, 9, 10, "y")
+    cv.rect(6, 11, 10, 12, "y")
+    cv.rect(7, 13, 9, 13, "y")
+    cv.rect(7, 12, 9, 13, "R")
+    cv.rect(8, 11, 8, 12, "P")
     cv.outline()
     return cv.image()
 
@@ -436,7 +442,7 @@ def menu():
     return cv.image()
 
 
-ICONS = {"ledger": ledger, "hero": hero, "gear": gear, "skills": skills, "shop": shop,
+ICONS = {"ledger": ledger, "self": self_, "gear": gear, "skills": skills, "shop": shop,
          "chest": chest, "chest_ready": chest_ready,
          "journal": journal, "settings": settings, "menu": menu,
          "stat_atk": stat_atk, "stat_hp": stat_hp, "stat_regen": stat_regen, "stat_crit_rate": stat_crit_rate,

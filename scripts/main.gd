@@ -59,7 +59,7 @@ func _ready() -> void:
 	hero.add_page("Level", LevelPanel.new(), "level")
 	hero.add_page("Promotion", PromotionPanel.new(), "promotion")
 	hero.add_page("Look", LookPanel.new())
-	tabs.add_child(_padded("Hero", hero))
+	tabs.add_child(_padded("Self", hero))
 	tabs.add_child(_padded("Gear", GearPanel.new()))
 	var skills := SubTabs.new()
 	skills.add_page("Skills", SkillsPanel.new(), "skills")
@@ -74,7 +74,7 @@ func _ready() -> void:
 	_nav = nav
 	nav.name = "Nav"
 	layout.add_child(nav)
-	nav.setup(tabs, ["ledger", "hero", "gear", "skills", "shop"], ["ledger", "hero", "gear", "skills_tab", "shop"], HOME)
+	nav.setup(tabs, ["ledger", "self", "gear", "skills", "shop"], ["ledger", "self", "gear", "skills_tab", "shop"], HOME)
 	tabs.tab_changed.connect(func(_i): _on_page())
 	_on_page()
 	home.open_skills.connect(func():
@@ -84,7 +84,7 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_fit_menus)
 	_fit_menus()
 	Game.offline_reward.connect(_show_offline_reward)
-	# In the top bar, the hero's portrait opens Hero › Level and the rank crest Hero › Promotion.
+	# In the top bar, the hero's portrait opens Self › Level and the rank crest Self › Promotion.
 	top.portrait_pressed.connect(func():
 		nav.open(1)
 		hero.show_page(1))

@@ -8,7 +8,7 @@ func test_a_new_game_has_nothing_waiting() -> void:
 	var s := PlayerState.new()
 	s.free_pull_day = TODAY
 	var a := Alerts.all(s, Journal.new(), TODAY)
-	for key in ["ledger", "hero", "gear", "skills_tab", "shop"]:
+	for key in ["ledger", "self", "gear", "skills_tab", "shop"]:
 		assert_false(a[key], key)
 
 
@@ -29,7 +29,7 @@ func test_training_and_trial_light_hero() -> void:
 	t.best_stage = Promotion.required_stage(t.rank + 1)
 	var a := Alerts.all(t, Journal.new(), TODAY)
 	assert_true(a["promotion"])
-	assert_true(a["hero"])
+	assert_true(a["self"])
 
 
 func test_gear_dot_for_merges_and_better_items() -> void:
@@ -87,7 +87,7 @@ func test_level_dot_for_points_or_a_ready_errand() -> void:
 	assert_false(Alerts.all(s, j, today)["level"])
 	s.hero_level = 2
 	assert_true(Alerts.all(s, j, today)["level"], "a free point")
-	assert_true(Alerts.all(s, j, today)["hero"])
+	assert_true(Alerts.all(s, j, today)["self"])
 	HeroLevel.spend(s, "might")
 	assert_false(Alerts.all(s, j, today)["level"])
 	s.growth["atk"] = 5 # the first errand is done

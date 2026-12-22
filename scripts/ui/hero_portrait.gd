@@ -1,7 +1,7 @@
 class_name HeroPortrait
 extends Control
 ## The hero's face at the left of the top bar, in their current look, with "Lv 42" hanging over
-## the frame's bottom edge. Tapping it opens Hero › Level (the main screen connects `pressed`).
+## the frame's bottom edge. Tapping it opens Self › Level (the main screen connects `pressed`).
 
 signal pressed
 

@@ -3,7 +3,7 @@ extends PanelContainer
 ## The strip above the battle, laid out as in most idle games: the hero's portrait with their
 ## level and rank crest at the left, Gold and Stars with a thin EXP bar under them, and a menu button
 ## at the right that holds Past pages and Settings. The other resources show on the pages that spend
-## them (CurrencyChip), and Combat Power on the Hero tab.
+## them (CurrencyChip), and Combat Power on the Self tab.
 
 signal portrait_pressed
 signal crest_pressed

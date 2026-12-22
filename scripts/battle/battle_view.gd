@@ -4,7 +4,7 @@ extends Control
 ## enemies, damage numbers, death bursts and loot, the treasure chest and the
 ## fade that end each run, HP bars, the stage bar (with the boss button), the trial timer and the
 ## AUTO switch. It owns no game rules; it only turns Combat state and events into visuals.
-## The trial itself starts from Hero › Promotion (a red dot shows when one is open).
+## The trial itself starts from Self › Promotion (a red dot shows when one is open).
 
 const PIXEL_SCALE := 3 ## Each art pixel becomes a 3x3 block on screen.
 const BOSS_SCALE := 5

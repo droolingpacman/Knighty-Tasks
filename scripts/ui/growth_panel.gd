@@ -1,6 +1,6 @@
 class_name GrowthPanel
 extends VBoxContainer
-## Hero › Growth: Combat Power with the x1 / x10 / x100 amount, then the Gold-bought growth stats
+## Self › Growth: Combat Power with the x1 / x10 / x100 amount, then the Gold-bought growth stats
 ## and task-paid training, and all the hero's stats at the end of the list. Each row previews the
 ## real stat before and after the purchase, at the picked amount.
 
@@ -20,7 +20,7 @@ var _amount_buttons: Array[Button] = []
 
 
 func _ready() -> void:
-	name = "Hero"
+	name = "Growth"
 	add_theme_constant_override("separation", 14)
 
 	var header := HBoxContainer.new()

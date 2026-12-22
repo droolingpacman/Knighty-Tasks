@@ -2,7 +2,7 @@ class_name ErrandsCard
 extends PanelContainer
 ## The current Squire's Errand: what to do, how far along it is and what it pays, with a
 ## Claim button once it's done. `compact` is the small tracker over the battle, where the
-## whole card is the button; the full card sits on Hero › Level. Hidden once the chain ends.
+## whole card is the button; the full card sits on Self › Level. Hidden once the chain ends.
 
 const COMPACT_WIDTH := 358.0
 

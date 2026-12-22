@@ -2,7 +2,7 @@ class_name Outfits
 extends RefCounted
 ## Outfits: headgear and capes earned by logging tasks, never bought. Two
 ## tracks: your best logging streak (days in a row with at least one task) and
-## the total number of tasks you've ever logged. Pick one on Hero › Look.
+## the total number of tasks you've ever logged. Pick one on Self › Look.
 ##
 ## Art: tools/art/hero.py (HEADGEAR, mantle, cape). Colors fill the u/U/v/x slots.
 

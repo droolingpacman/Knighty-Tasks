@@ -4,7 +4,7 @@ extends SceneTree
 ##
 ## godot --path . --resolution 720x1280 --script res://tools/dev/screenshot.gd -- <out.png> <frames> <tab> [options]
 ##
-## tab: 0 Ledger, 1 Hero, 2 Gear, 3 Skills, 4 Shop, 5 Home (the pane with no tab open; the game starts there).
+## tab: 0 Ledger, 1 Self, 2 Gear, 3 Skills, 4 Shop, 5 Home (the pane with no tab open; the game starts there).
 ## Options (set up the game before the shot):
 ##   rich          currencies, gear summons and enhancements
 ##   wealthy       every top-bar counter in the tens of thousands
@@ -30,7 +30,7 @@ extends SceneTree
 ##   settings      open the Settings dialog (settings_end: scrolled to the bottom)
 ##   journal       open Past pages (the journal)
 ##   menu          open the top bar's menu
-##   nav=NAME@N    tap the bottom button NAME (Ledger, Hero, ...) at frame N: a menu sliding open or closed
+##   nav=NAME@N    tap the bottom button NAME (Ledger, Self, ...) at frame N: a menu sliding open or closed
 ##   expanded      the menu takes the battle's space
 ##   skill=ID      open a skill's pop-up (Skills tab)
 ##   allgear       unlock every item (the cheat)
@@ -51,7 +51,7 @@ extends SceneTree
 ##   runend        the run's last enemy is next: its kill brings the treasure chest, then the fade
 ##   kills=N       kills done on the current stage (10: auto-boss brings the boss after the run)
 ##   outfit=ID     wear an outfit
-##   sub=N         sub-page of the tab (Hero: 0 Growth, 1 Level, 2 Promotion, 3 Look)
+##   sub=N         sub-page of the tab (Self: 0 Growth, 1 Level, 2 Promotion, 3 Look)
 ##   level=N       hero level N, partway to the next, with some points spent
 ##   errand=N      Squire's Errands at step N (errand_ready: its goal is met, so it reads Claim)
 ##   burst=N       N shots, 6 frames apart (out_00.png, out_01.png, ...)

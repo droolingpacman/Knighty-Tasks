@@ -105,7 +105,7 @@ static func text(step: Array) -> String:
 		"stage": return "Reach stage %s" % Balance.stage_name(n)
 		"rank": return "Become a %s" % Promotion.name_of(n) if n == 6 else "Win the %s trial" % Promotion.name_of(n)
 		"level": return "Reach hero level %d" % n
-		"points": return "Spend a level point (Hero › Level)" if n == 1 else "Spend %d level points" % n
+		"points": return "Spend a level point (Self › Level)" if n == 1 else "Spend %d level points" % n
 		"gear_pulls": return "Summon gear %d times" % n
 		"skill_pulls": return "Summon skills %d times" % n
 		"skills": return "Equip %d skills" % n

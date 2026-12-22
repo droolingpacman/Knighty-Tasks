@@ -1,6 +1,6 @@
 class_name LevelPanel
 extends VBoxContainer
-## Hero › Level: the hero level and EXP bar, the points each level gives and the three
+## Self › Level: the hero level and EXP bar, the points each level gives and the three
 ## attributes they go into (Might, Fortitude, Fortune), a free reset, and the
 ## Squire's Errands card.
 
