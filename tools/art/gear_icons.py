@@ -1,14 +1,15 @@
-"""Draws an icon for every gear slot x grade (32x32).
+"""Builds an icon for every gear slot x grade (32x32).
 
 Run from the project root:
     python3 tools/art/gear_icons.py [--preview out.png]
 
 Writes assets/sprites/icons/gear/<slot>_<grade>.png for slot in
-weapon/armor/ring/amulet and grade 0 (Common) .. 5 (Mythic).
+weapon/armor/ring/amulet and grade 0 (Rusted) .. 8 (Primordial).
 
-Weapons reuse the exact blade painters from hero.py, so the icon matches
-the sword the knight swings. Colors per grade mirror HeroLook in
-scripts/systems/hero_look.gd; keep the two in sync.
+Weapons, rings and amulets are PixelLab's images (images.json "gear", through
+pixellab.py). Armor is still drawn here, until each grade's armor is drawn on
+the knight; its colors mirror HeroLook.ARMOR_BY_GRADE in
+scripts/systems/hero_look.gd, so keep the two in sync.
 """
 
 import sys
@@ -16,23 +17,11 @@ from pathlib import Path
 
 from PIL import Image
 
-import hero
 from pixel import Canvas, preview
 
 SIZE = 32
+RAW = Path(__file__).resolve().parent / "pixellab" / "gear"
 
-# Mirrors HeroLook.BLADE_BY_GRADE: blade core, glow, glint.
-BLADE = [
-    ("#8a7a6a", "#6a5a4a", "#b0a090"),
-    ("#a3adba", "#c8d0da", "#ffffff"),
-    ("#b4bdc9", "#4f9fe0", "#c8e8ff"),
-    ("#c0b8d8", "#a95fe0", "#efd8ff"),
-    ("#e8d8b0", "#f0a040", "#fff0c0"),
-    ("#2a1830", "#e03a3a", "#ffc0c0"),
-    ("#f4efe0", "#f0dc8c", "#ffffff"),
-    ("#1a2228", "#2fd6b0", "#c8fff0"),
-    ("#fff0fa", "#ff5ad2", "#ffffff"),
-]
 # Mirrors HeroLook.ARMOR_BY_GRADE: base, highlight, shadow.
 ARMOR = [
     ("#5a4a3a", "#7a6a5a", "#3a3028"),
@@ -45,45 +34,15 @@ ARMOR = [
     ("#1e2a30", "#3a8a80", "#0e1418"),
     ("#6a2a60", "#e070c8", "#3a1034"),
 ]
-# Ring/amulet metal (base, light, dark) and gem (base, light) per grade.
-METAL = [
-    ("#9a6a40", "#c8946a", "#6a4424"),  # copper
-    ("#a8b0b8", "#e0e6ec", "#6a7078"),  # silver
-    ("#8a98b0", "#c8d4e8", "#556078"),  # steel
-    ("#4a4458", "#7a7090", "#2a2636"),  # blackened iron
-    ("#d0a040", "#ffe080", "#8a6420"),  # gold
-    ("#2a1a24", "#5a3048", "#140a10"),  # void
-    ("#e8e0c8", "#ffffff", "#a89a70"),  # white gold
-    ("#1e2a30", "#3a6a68", "#0e1418"),  # eclipse iron
-    ("#6a2a60", "#e070c8", "#3a1034"),  # primordial
-]
-GEM = [
-    None,
-    ("#4aa84a", "#a0f0a0"),
-    ("#3a7ae0", "#a8d0ff"),
-    ("#9a40d0", "#e0a8ff"),
-    ("#f08a20", "#ffe0a0"),
-    ("#e02a3a", "#ffb0b8"),
-    ("#f0dc8c", "#fff8d8"),
-    ("#2fd6b0", "#c8fff0"),
-    ("#ff5ad2", "#ffd0f4"),
-]
 
 
-def weapon_icon(grade):
-    """Paints the hero's blade for `grade` pointing up-right, then fits it in 32x32."""
-    cv = Canvas(64, 64, dict(hero.PALETTE))
-    core, glow, glint = BLADE[grade]
-    cv.palette.update({"M": core, "c": glow, "C": glint})
-    # A fake pose that puts the hand at (8, 52) with the blade at 45 degrees.
-    pose = {"bob": 0, "lean": 0, "elbow": (-24, 21), "hand": (0, 0), "angle": 45}
-    hero.paint_weapon(hero.WEAPONS[grade])(cv, pose)
-    cv.outline(skip=("c", "C"))
-    img = cv.image()
-    box = img.getbbox()
-    crop = img.crop(box)
-    out = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
-    out.alpha_composite(crop, ((SIZE - crop.width) // 2, (SIZE - crop.height) // 2))
+def drawn_icon(slot, grade):
+    """PixelLab's icon with hard edges, centered on its frame."""
+    im = Image.open(RAW / f"{slot}_{grade}.png").convert("RGBA")
+    im.putalpha(im.getchannel("A").point(lambda a: 255 if a >= 128 else 0))
+    drawn = im.crop(im.getbbox())
+    out = Image.new("RGBA", (SIZE, SIZE))
+    out.paste(drawn, ((SIZE - drawn.width) // 2, (SIZE - drawn.height) // 2))
     return out
 
 
@@ -124,49 +83,8 @@ def armor_icon(grade):
     return cv.image()
 
 
-def ring_icon(grade):
-    base, light, dark = METAL[grade]
-    cv = Canvas(SIZE, SIZE, {"m": base, "n": light, "d": dark,
-                             "g": GEM[grade][0] if GEM[grade] else base,
-                             "G": GEM[grade][1] if GEM[grade] else light})
-    for y in range(SIZE):
-        for x in range(SIZE):
-            r = ((x + 0.5 - 16) ** 2 + ((y + 0.5 - 19) * 1.15) ** 2) ** 0.5
-            if 7.5 <= r <= 11:
-                cv.set(x, y, "n" if x + y < 30 else ("d" if x + y > 38 else "m"))
-    if GEM[grade]:
-        cv.polygon([(12, 9), (16, 4), (20, 9), (16, 13)], "g")  # gem setting on top
-        cv.line((14, 8), (16, 6), "G")
-    else:
-        cv.rect(13, 7, 19, 9, "m")
-        cv.line((13, 7), (18, 7), "n")
-    cv.outline()
-    return cv.image()
-
-
-def amulet_icon(grade):
-    base, light, dark = METAL[grade]
-    cv = Canvas(SIZE, SIZE, {"m": base, "n": light, "d": dark, "c": "#6a6a70",
-                             "g": GEM[grade][0] if GEM[grade] else "#d8d0b8",
-                             "G": GEM[grade][1] if GEM[grade] else "#f4eedc"})
-    for i in range(0, 13, 2):                                   # chain
-        cv.set(6 + i, 4 + i, "c")
-        cv.set(26 - i, 4 + i, "c")
-    if grade == 0:                                              # bone charm
-        cv.polygon([(13, 16), (19, 16), (18, 27), (14, 27)], "g")
-        cv.line((14, 17), (14, 25), "G")
-        cv.rect(12, 15, 20, 16, "c")
-    else:
-        cv.polygon([(16, 14), (24, 21), (16, 30), (8, 21)], "m")   # setting
-        cv.line((9, 21), (16, 14), "n")
-        cv.line((16, 30), (24, 21), "d")
-        cv.polygon([(16, 17), (21, 21), (16, 26), (11, 21)], "g")  # gem
-        cv.line((13, 20), (16, 18), "G")
-    cv.outline()
-    return cv.image()
-
-
-PAINTERS = {"weapon": weapon_icon, "armor": armor_icon, "ring": ring_icon, "amulet": amulet_icon}
+SLOTS = ("weapon", "armor", "ring", "amulet")
+GRADES = len(ARMOR)
 
 
 def main():
@@ -174,10 +92,10 @@ def main():
     out = root / "assets" / "sprites" / "icons" / "gear"
     out.mkdir(parents=True, exist_ok=True)
     rows = []
-    for slot, painter in PAINTERS.items():
+    for slot in SLOTS:
         row = []
-        for grade in range(len(BLADE)):
-            img = painter(grade)
+        for grade in range(GRADES):
+            img = armor_icon(grade) if slot == "armor" else drawn_icon(slot, grade)
             img.save(out / f"{slot}_{grade}.png")
             row.append(img)
         rows.append(row)

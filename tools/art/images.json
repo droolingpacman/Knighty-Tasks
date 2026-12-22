@@ -120,5 +120,127 @@
     "seed": 103
    }
   }
+ },
+ "gear": {
+  "size": [
+   32,
+   32
+  ],
+  "options": {
+   "no_background": true,
+   "detail": "medium detail",
+   "outline": "single color black outline"
+  },
+  "style": "Game inventory icon, single object centered filling the frame, dark fantasy, weathered worn metal, muted colors, thick dark outline, bold simple shapes readable at tiny size, no text. ",
+  "images": {
+   "weapon_0": {
+    "description": "chipped rusted iron shortsword, short wide blade, brown rust, plain crossguard, leather grip. One single weapon, perfectly straight pose on the diagonal, grip at the bottom left and tip at the top right.",
+    "seed": 102
+   },
+   "weapon_1": {
+    "description": "plain iron arming sword, straight medium grey blade, simple straight crossguard. One single weapon, perfectly straight pose on the diagonal, grip at the bottom left and tip at the top right.",
+    "seed": 102
+   },
+   "weapon_2": {
+    "description": "polished steel longsword, long blade with a bright blue edge, blue gem in the crossguard. One single weapon, perfectly straight pose on the diagonal, grip at the bottom left and tip at the top right.",
+    "seed": 102
+   },
+   "weapon_3": {
+    "description": "katana, slender slightly curved single-edged pale violet moonlit blade, small round guard, purple wrapped long grip. One single weapon, perfectly straight pose on the diagonal, grip at the bottom left and tip at the top right.",
+    "seed": 102
+   },
+   "weapon_4": {
+    "description": "runeblade, broad ash grey blade with glowing orange runes down the middle, gold crossguard. One single weapon, perfectly straight pose on the diagonal, grip at the bottom left and tip at the top right.",
+    "seed": 103
+   },
+   "weapon_5": {
+    "description": "jagged black glass sword, dark obsidian blade with serrated edges and glowing crimson cracks, spiked guard. One single weapon, perfectly straight pose on the diagonal, grip at the bottom left and tip at the top right.",
+    "seed": 103
+   },
+   "weapon_6": {
+    "description": "holy greatsword, very wide pale ivory and gold blade, winged golden crossguard. One single weapon, perfectly straight pose on the diagonal, grip at the bottom left and tip at the top right.",
+    "seed": 103
+   },
+   "weapon_7": {
+    "description": "reaver, wide black hooked cleaver-like sword blade with a glowing teal edge, dark grip. One single weapon, perfectly straight pose on the diagonal, grip at the bottom left and tip at the top right.",
+    "seed": 102
+   },
+   "weapon_8": {
+    "description": "worldcleaver, massive oversized greatsword, white blade with blazing hot pink energy edges, ornate dark magenta guard. One single weapon, perfectly straight pose on the diagonal, grip at the bottom left and tip at the top right.",
+    "seed": 102
+   },
+   "ring_0": {
+    "description": "plain bent corroded copper ring band, no gem. Front view of one single ring standing upright, jewelry, large open hole in the middle.",
+    "seed": 103
+   },
+   "ring_1": {
+    "description": "silver ring with a small round green gem. Front view of one single ring standing upright, jewelry, large open hole in the middle.",
+    "seed": 101
+   },
+   "ring_2": {
+    "description": "steel signet ring with a flat square blue engraved seal. Front view of one single ring standing upright, jewelry, large open hole in the middle.",
+    "seed": 101
+   },
+   "ring_3": {
+    "description": "blackened iron ring with a violet gem held by claws. Front view of one single ring standing upright, jewelry, large open hole in the middle.",
+    "seed": 103
+   },
+   "ring_4": {
+    "description": "golden signet ring with a blazing orange sun gem and rays. Front view of one single ring standing upright, jewelry, large open hole in the middle.",
+    "seed": 103
+   },
+   "ring_5": {
+    "description": "dark bone ring with a tiny skull with red gem eyes. Front view of one single ring standing upright, jewelry, large open hole in the middle.",
+    "seed": 103
+   },
+   "ring_6": {
+    "description": "white gold ring with a floating golden halo and pale yellow gem. Front view of one single ring standing upright, jewelry, large open hole in the middle.",
+    "seed": 103
+   },
+   "ring_7": {
+    "description": "black eclipse ring with a black round stone rimmed in glowing teal. Front view of one single ring standing upright, jewelry, large open hole in the middle.",
+    "seed": 103
+   },
+   "ring_8": {
+    "description": "ouroboros ring, a magenta serpent biting its own tail, glowing pink eye. Front view of one single ring standing upright, jewelry, large open hole in the middle.",
+    "seed": 101
+   },
+   "amulet_0": {
+    "description": "crude charm, a yellowed animal fang on a frayed leather cord. Front view of one single necklace, large pendant hanging from a short chain loop at the top.",
+    "seed": 102
+   },
+   "amulet_1": {
+    "description": "round silver pendant with a green gem. Front view of one single necklace, large pendant hanging from a short chain loop at the top.",
+    "seed": 101
+   },
+   "amulet_2": {
+    "description": "steel amulet shaped like a small kite shield with a blue gem. Front view of one single necklace, large pendant hanging from a short chain loop at the top.",
+    "seed": 102
+   },
+   "amulet_3": {
+    "description": "oval blackened iron locket with a violet ghost glow inside. Front view of one single necklace, large pendant hanging from a short chain loop at the top.",
+    "seed": 101
+   },
+   "amulet_4": {
+    "description": "golden sun shaped talisman with an orange gem. Front view of one single necklace, large pendant hanging from a short chain loop at the top.",
+    "seed": 103
+   },
+   "amulet_5": {
+    "description": "anatomical dark crimson heart wrapped in black iron, glowing red. Front view of one single necklace, large pendant hanging from a short chain loop at the top.",
+    "seed": 103
+   },
+   "amulet_6": {
+    "description": "ivory and gold holy reliquary shaped like a cross with a pale yellow glow. Front view of one single necklace, large pendant hanging from a short chain loop at the top.",
+    "seed": 102
+   },
+   "amulet_7": {
+    "description": "black crescent moon sigil with a glowing teal gem. Front view of one single necklace, large pendant hanging from a short chain loop at the top.",
+    "seed": 102
+   },
+   "amulet_8": {
+    "description": "magenta seed pod cracked open with blazing pink light inside. Front view of one single necklace, large pendant hanging from a short chain loop at the top.",
+    "seed": 101
+   }
+  }
  }
 }
