@@ -54,8 +54,9 @@ var vesper := Vesper.new_memory() ## What the shopkeeper remembers (Vesper).
 ## slot count, are kept by index.
 var unknown := {}
 ## Saved values above this build's own limits, clamped on load (a newer build may allow more): "errand"
-## -> the saved step, "awaken" -> {item id: saved level}. to_dict writes each back while the live value
-## still sits at the limit, so a rollback can't pull them down and pay their rewards again.
+## -> the saved step, "awaken" -> {item id: saved level}, "rank" -> the saved rank, "equipped" and
+## "appearance" -> {key: [saved value, value used instead]}. to_dict writes each back while the live value
+## is still the one used instead, so a rollback can't pull them down and pay their rewards again.
 var over_limit := {}
 var damaged := false ## Whether loading dropped values of the wrong type (not saved).
 var save_version := VERSION ## The newest VERSION that wrote this save, kept so a newer build won't convert twice.
@@ -103,6 +104,12 @@ func to_dict() -> Dictionary:
 	d = d.duplicate(true) # the kept values must not leak into the live dicts
 	if over_limit.has("errand") and errand == VesperFavors.count():
 		d["errand"] = over_limit["errand"]
+	if over_limit.has("rank") and rank == Promotion.RANKS.size() - 1:
+		d["rank"] = over_limit["rank"]
+	for part in ["equipped", "appearance"]:
+		for key in over_limit.get(part, {}):
+			if d[part][key] == over_limit[part][key][1]:
+				d[part][key] = over_limit[part][key][0]
 	for id in over_limit.get("awaken", {}):
 		if d["items"].has(id) and d["items"][id]["awaken"] == Balance.AWAKEN_MAX:
 			d["items"][id]["awaken"] = over_limit["awaken"][id]
@@ -153,7 +160,7 @@ static func from_dict(saved_state: Dictionary) -> PlayerState:
 	for id in d.get("techniques", {}):
 		if Techniques.LIST.has(id):
 			s.techniques[id] = int(d["techniques"][id])
-	s.rank = int(d.get("rank", 0))
+	s.rank = clampi(int(d.get("rank", 0)), 0, Promotion.RANKS.size() - 1)
 	s.hero_level = maxi(int(d.get("hero_level", 1)), 1)
 	s.hero_exp = maxf(float(d.get("exp", 0.0)), 0.0)
 	_merge_ints(s.attributes, d.get("attributes", {}))
@@ -161,8 +168,8 @@ static func from_dict(saved_state: Dictionary) -> PlayerState:
 	if HeroLevel.points_spent(s) > HeroLevel.points_total(s) \
 			or s.attributes.values().any(func(v): return v < 0): # a hand-edited or broken save
 		HeroLevel.reset(s)
-	s.stage = int(d.get("stage", 0))
-	s.best_stage = int(d.get("best_stage", 0))
+	s.stage = maxi(int(d.get("stage", 0)), 0)
+	s.best_stage = maxi(int(d.get("best_stage", 0)), s.stage)
 	s.kills = int(d.get("kills", 0))
 	for key in s.appearance:
 		if d.get("appearance", {}).has(key):
@@ -180,12 +187,45 @@ static func from_dict(saved_state: Dictionary) -> PlayerState:
 	s.save_version = maxi(int(d.get("version", VERSION)), VERSION)
 	if int(d.get("errand", 0)) > VesperFavors.count():
 		s.over_limit["errand"] = int(d["errand"])
+	if int(d.get("rank", 0)) > s.rank:
+		s.over_limit["rank"] = int(d["rank"])
+	s._limit_equipped()
+	s._limit_look()
 	for id in d.get("items", {}):
 		var saved_awaken := int(d["items"][id].get("awaken", 0))
 		if saved_awaken > Balance.AWAKEN_MAX:
 			s.over_limit.get_or_add("awaken", {})[id] = saved_awaken
 	s.unknown = _find_unknown(d, s)
 	return s
+
+
+## An equipped item this build doesn't have, or that isn't owned: wears the best owned one instead.
+func _limit_equipped() -> void:
+	for slot in equipped:
+		var saved: int = equipped[slot]
+		if saved == -1 or (saved >= 0 and saved < Balance.RANKS and items.has(GearDB.item_id(slot, saved))):
+			continue
+		equipped[slot] = -1
+		for r in Balance.RANKS:
+			if items.has(GearDB.item_id(slot, r)):
+				equipped[slot] = r
+		if saved >= Balance.RANKS:
+			over_limit.get_or_add("equipped", {})[slot] = [saved, equipped[slot]]
+
+
+## The look is saved as positions in HeroLook's lists: one past the end of a list shows the default.
+func _limit_look() -> void:
+	var usual := HeroLook.default_look()
+	var sizes := {"hair_style": HeroLook.HAIR_STYLES.size(), "hair_color": HeroLook.HAIR_COLORS.size(),
+		"skin": HeroLook.SKIN_TONES.size(), "eyes": HeroLook.EYE_COLORS.size(), "coat": HeroLook.COATS.size(),
+		"scarf": HeroLook.SCARVES.size()}
+	for key in sizes:
+		var saved := int(appearance[key])
+		if saved >= 0 and saved < sizes[key]:
+			continue
+		appearance[key] = usual[key]
+		if saved >= sizes[key]:
+			over_limit.get_or_add("appearance", {})[key] = [saved, usual[key]]
 
 
 ## `saved` without its values of the wrong type, including those inside items, skills and techniques.

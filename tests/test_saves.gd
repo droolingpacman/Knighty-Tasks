@@ -128,3 +128,65 @@ func test_broken_slot_entries_are_not_kept() -> void:
 	d["skill_slots"] = ["lunge", null, 5, ""]
 	var out := PlayerState.from_dict(d).to_dict()
 	assert_eq(out["skill_slots"], ["lunge", "", "", "", "", ""])
+
+
+## Values past this build's lists and tables, as a build with more of them would save.
+func _beyond() -> Dictionary:
+	var d := _newer_save()
+	d["rank"] = Promotion.RANKS.size() + 1
+	d["equipped"]["weapon"] = Balance.RANKS + 2
+	d["items"]["weapon_%d" % (Balance.RANKS + 2)] = {"count": 0, "level": 1}
+	d["items"]["weapon_3"] = {"count": 0, "level": 1}
+	d["appearance"]["skin"] = HeroLook.SKIN_TONES.size() + 1
+	return d
+
+
+func test_ranks_gear_and_looks_past_this_builds_tables_survive() -> void:
+	var s := PlayerState.from_dict(_beyond())
+	assert_eq(s.rank, Promotion.RANKS.size() - 1)
+	assert_eq(s.equipped["weapon"], 3, "(the best one this build has)")
+	assert_eq(s.appearance["skin"], HeroLook.default_look()["skin"])
+	Stats.compute(s)
+	HeroLook.targets(s.appearance, 0, 0)
+	var out: Dictionary = JSON.parse_string(JSON.stringify(_reload(s).to_dict()))
+	assert_eq(int(out["rank"]), Promotion.RANKS.size() + 1)
+	assert_eq(int(out["equipped"]["weapon"]), Balance.RANKS + 2)
+	assert_eq(int(out["appearance"]["skin"]), HeroLook.SKIN_TONES.size() + 1)
+
+
+func test_a_new_choice_on_the_older_build_wins() -> void:
+	var s := PlayerState.from_dict(_beyond())
+	s.equipped["weapon"] = 0
+	s.appearance["skin"] = 0
+	assert_eq(s.to_dict()["equipped"]["weapon"], 0)
+	assert_eq(s.to_dict()["appearance"]["skin"], 0)
+
+
+## tests/saves holds a full save and journal from each time the save grew, written by the build of that day. All
+## of it must still load as what it was. If this fails, an update would cost players something: map the old
+## key or id in from_dict and check the mapped value here; don't edit the old file.
+func test_saves_from_older_builds_load_whole() -> void:
+	var files := DirAccess.get_files_at("res://tests/saves")
+	assert_true(files.size() >= 3)
+	for file in files:
+		var old: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/saves/" + file))
+		var s := PlayerState.from_dict(old["save"])
+		assert_false(s.damaged, file)
+		assert_eq(s.unknown, {}, file + ": something saved is no longer known")
+		assert_eq(s.over_limit, {}, file + ": something saved is now past a limit")
+		_assert_kept(old["save"], JSON.parse_string(JSON.stringify(s.to_dict())), file)
+		var j := Journal.from_dict(old["journal"])
+		assert_false(j.damaged, file)
+		_assert_kept(old["journal"], JSON.parse_string(JSON.stringify(j.to_dict())), file + " journal")
+		Stats.compute(s)
+
+
+## Everything in `old` is in `now`, unchanged. (`now` may hold more: what was added since.)
+func _assert_kept(old: Variant, now: Variant, at: String) -> void:
+	if old is Dictionary and now is Dictionary:
+		for key in old:
+			assert_true(now.has(key), "%s.%s is gone" % [at, key])
+			if now.has(key):
+				_assert_kept(old[key], now[key], "%s.%s" % [at, key])
+	else:
+		assert_eq(now, old, at)

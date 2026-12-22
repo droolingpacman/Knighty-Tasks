@@ -1,0 +1,961 @@
+{
+	"journal": {
+		"chests": {
+			"2026-12-02": true
+		},
+		"logs": {
+			"2026-12-02": [
+				"t1",
+				"t2",
+				"t3",
+				"t4",
+				"t5"
+			]
+		},
+		"next_id": 6,
+		"paid": {
+			"2026-12-02": [
+				"t1",
+				"t2",
+				"t3",
+				"t4",
+				"t5"
+			]
+		},
+		"tasks": {
+			"t1": {
+				"archived": false,
+				"category": "care",
+				"created": "2026-12-01",
+				"hidden": false,
+				"name": "A task for care",
+				"pinned": false,
+				"tier": 1
+			},
+			"t2": {
+				"archived": false,
+				"category": "chores",
+				"created": "2026-12-01",
+				"hidden": false,
+				"name": "A task for chores",
+				"pinned": false,
+				"tier": 1
+			},
+			"t3": {
+				"archived": false,
+				"category": "work",
+				"created": "2026-12-01",
+				"hidden": false,
+				"name": "A task for work",
+				"pinned": false,
+				"tier": 1
+			},
+			"t4": {
+				"archived": false,
+				"category": "health",
+				"created": "2026-12-01",
+				"hidden": false,
+				"name": "A task for health",
+				"pinned": false,
+				"tier": 1
+			},
+			"t5": {
+				"archived": false,
+				"category": "personal",
+				"created": "2026-12-01",
+				"hidden": false,
+				"name": "A task for personal",
+				"pinned": false,
+				"tier": 1
+			}
+		},
+		"version": 1
+	},
+	"save": {
+		"appearance": {
+			"coat": 5,
+			"eyes": 4,
+			"hair_color": 5,
+			"hair_style": 3,
+			"outfit": "legend_helm",
+			"scarf": 4,
+			"show_armor": true,
+			"skin": 4
+		},
+		"attributes": {
+			"fortitude": 5,
+			"fortune": 5,
+			"might": 5
+		},
+		"best_stage": 55,
+		"currencies": {
+			"crystals": 17,
+			"hearts": 17,
+			"ingots": 17,
+			"scrolls": 17,
+			"stars": 17
+		},
+		"equipped": {
+			"amulet": 35,
+			"armor": 35,
+			"ring": 35,
+			"weapon": 35
+		},
+		"errand": 12,
+		"exp": 250.0,
+		"gold": 123456.5,
+		"growth": {
+			"atk": 9,
+			"atk_speed": 9,
+			"crit_dmg": 9,
+			"crit_rate": 9,
+			"hp": 9,
+			"regen": 9
+		},
+		"hero_level": 31,
+		"items": {
+			"amulet_0": {
+				"awaken": 1,
+				"count": 0,
+				"level": 2
+			},
+			"amulet_1": {
+				"awaken": 1,
+				"count": 1,
+				"level": 2
+			},
+			"amulet_10": {
+				"awaken": 1,
+				"count": 10,
+				"level": 2
+			},
+			"amulet_11": {
+				"awaken": 1,
+				"count": 11,
+				"level": 2
+			},
+			"amulet_12": {
+				"awaken": 1,
+				"count": 12,
+				"level": 2
+			},
+			"amulet_13": {
+				"awaken": 1,
+				"count": 13,
+				"level": 2
+			},
+			"amulet_14": {
+				"awaken": 1,
+				"count": 14,
+				"level": 2
+			},
+			"amulet_15": {
+				"awaken": 1,
+				"count": 15,
+				"level": 2
+			},
+			"amulet_16": {
+				"awaken": 1,
+				"count": 16,
+				"level": 2
+			},
+			"amulet_17": {
+				"awaken": 1,
+				"count": 17,
+				"level": 2
+			},
+			"amulet_18": {
+				"awaken": 1,
+				"count": 18,
+				"level": 2
+			},
+			"amulet_19": {
+				"awaken": 1,
+				"count": 19,
+				"level": 2
+			},
+			"amulet_2": {
+				"awaken": 1,
+				"count": 2,
+				"level": 2
+			},
+			"amulet_20": {
+				"awaken": 1,
+				"count": 20,
+				"level": 2
+			},
+			"amulet_21": {
+				"awaken": 1,
+				"count": 21,
+				"level": 2
+			},
+			"amulet_22": {
+				"awaken": 1,
+				"count": 22,
+				"level": 2
+			},
+			"amulet_23": {
+				"awaken": 1,
+				"count": 23,
+				"level": 2
+			},
+			"amulet_24": {
+				"awaken": 1,
+				"count": 24,
+				"level": 2
+			},
+			"amulet_25": {
+				"awaken": 1,
+				"count": 25,
+				"level": 2
+			},
+			"amulet_26": {
+				"awaken": 1,
+				"count": 26,
+				"level": 2
+			},
+			"amulet_27": {
+				"awaken": 1,
+				"count": 27,
+				"level": 2
+			},
+			"amulet_28": {
+				"awaken": 1,
+				"count": 28,
+				"level": 2
+			},
+			"amulet_29": {
+				"awaken": 1,
+				"count": 29,
+				"level": 2
+			},
+			"amulet_3": {
+				"awaken": 1,
+				"count": 3,
+				"level": 2
+			},
+			"amulet_30": {
+				"awaken": 1,
+				"count": 30,
+				"level": 2
+			},
+			"amulet_31": {
+				"awaken": 1,
+				"count": 31,
+				"level": 2
+			},
+			"amulet_32": {
+				"awaken": 1,
+				"count": 32,
+				"level": 2
+			},
+			"amulet_33": {
+				"awaken": 1,
+				"count": 33,
+				"level": 2
+			},
+			"amulet_34": {
+				"awaken": 1,
+				"count": 34,
+				"level": 2
+			},
+			"amulet_35": {
+				"awaken": 1,
+				"count": 35,
+				"level": 2
+			},
+			"amulet_4": {
+				"awaken": 1,
+				"count": 4,
+				"level": 2
+			},
+			"amulet_5": {
+				"awaken": 1,
+				"count": 5,
+				"level": 2
+			},
+			"amulet_6": {
+				"awaken": 1,
+				"count": 6,
+				"level": 2
+			},
+			"amulet_7": {
+				"awaken": 1,
+				"count": 7,
+				"level": 2
+			},
+			"amulet_8": {
+				"awaken": 1,
+				"count": 8,
+				"level": 2
+			},
+			"amulet_9": {
+				"awaken": 1,
+				"count": 9,
+				"level": 2
+			},
+			"armor_0": {
+				"awaken": 1,
+				"count": 0,
+				"level": 2
+			},
+			"armor_1": {
+				"awaken": 1,
+				"count": 1,
+				"level": 2
+			},
+			"armor_10": {
+				"awaken": 1,
+				"count": 10,
+				"level": 2
+			},
+			"armor_11": {
+				"awaken": 1,
+				"count": 11,
+				"level": 2
+			},
+			"armor_12": {
+				"awaken": 1,
+				"count": 12,
+				"level": 2
+			},
+			"armor_13": {
+				"awaken": 1,
+				"count": 13,
+				"level": 2
+			},
+			"armor_14": {
+				"awaken": 1,
+				"count": 14,
+				"level": 2
+			},
+			"armor_15": {
+				"awaken": 1,
+				"count": 15,
+				"level": 2
+			},
+			"armor_16": {
+				"awaken": 1,
+				"count": 16,
+				"level": 2
+			},
+			"armor_17": {
+				"awaken": 1,
+				"count": 17,
+				"level": 2
+			},
+			"armor_18": {
+				"awaken": 1,
+				"count": 18,
+				"level": 2
+			},
+			"armor_19": {
+				"awaken": 1,
+				"count": 19,
+				"level": 2
+			},
+			"armor_2": {
+				"awaken": 1,
+				"count": 2,
+				"level": 2
+			},
+			"armor_20": {
+				"awaken": 1,
+				"count": 20,
+				"level": 2
+			},
+			"armor_21": {
+				"awaken": 1,
+				"count": 21,
+				"level": 2
+			},
+			"armor_22": {
+				"awaken": 1,
+				"count": 22,
+				"level": 2
+			},
+			"armor_23": {
+				"awaken": 1,
+				"count": 23,
+				"level": 2
+			},
+			"armor_24": {
+				"awaken": 1,
+				"count": 24,
+				"level": 2
+			},
+			"armor_25": {
+				"awaken": 1,
+				"count": 25,
+				"level": 2
+			},
+			"armor_26": {
+				"awaken": 1,
+				"count": 26,
+				"level": 2
+			},
+			"armor_27": {
+				"awaken": 1,
+				"count": 27,
+				"level": 2
+			},
+			"armor_28": {
+				"awaken": 1,
+				"count": 28,
+				"level": 2
+			},
+			"armor_29": {
+				"awaken": 1,
+				"count": 29,
+				"level": 2
+			},
+			"armor_3": {
+				"awaken": 1,
+				"count": 3,
+				"level": 2
+			},
+			"armor_30": {
+				"awaken": 1,
+				"count": 30,
+				"level": 2
+			},
+			"armor_31": {
+				"awaken": 1,
+				"count": 31,
+				"level": 2
+			},
+			"armor_32": {
+				"awaken": 1,
+				"count": 32,
+				"level": 2
+			},
+			"armor_33": {
+				"awaken": 1,
+				"count": 33,
+				"level": 2
+			},
+			"armor_34": {
+				"awaken": 1,
+				"count": 34,
+				"level": 2
+			},
+			"armor_35": {
+				"awaken": 1,
+				"count": 35,
+				"level": 2
+			},
+			"armor_4": {
+				"awaken": 1,
+				"count": 4,
+				"level": 2
+			},
+			"armor_5": {
+				"awaken": 1,
+				"count": 5,
+				"level": 2
+			},
+			"armor_6": {
+				"awaken": 1,
+				"count": 6,
+				"level": 2
+			},
+			"armor_7": {
+				"awaken": 1,
+				"count": 7,
+				"level": 2
+			},
+			"armor_8": {
+				"awaken": 1,
+				"count": 8,
+				"level": 2
+			},
+			"armor_9": {
+				"awaken": 1,
+				"count": 9,
+				"level": 2
+			},
+			"ring_0": {
+				"awaken": 1,
+				"count": 0,
+				"level": 2
+			},
+			"ring_1": {
+				"awaken": 1,
+				"count": 1,
+				"level": 2
+			},
+			"ring_10": {
+				"awaken": 1,
+				"count": 10,
+				"level": 2
+			},
+			"ring_11": {
+				"awaken": 1,
+				"count": 11,
+				"level": 2
+			},
+			"ring_12": {
+				"awaken": 1,
+				"count": 12,
+				"level": 2
+			},
+			"ring_13": {
+				"awaken": 1,
+				"count": 13,
+				"level": 2
+			},
+			"ring_14": {
+				"awaken": 1,
+				"count": 14,
+				"level": 2
+			},
+			"ring_15": {
+				"awaken": 1,
+				"count": 15,
+				"level": 2
+			},
+			"ring_16": {
+				"awaken": 1,
+				"count": 16,
+				"level": 2
+			},
+			"ring_17": {
+				"awaken": 1,
+				"count": 17,
+				"level": 2
+			},
+			"ring_18": {
+				"awaken": 1,
+				"count": 18,
+				"level": 2
+			},
+			"ring_19": {
+				"awaken": 1,
+				"count": 19,
+				"level": 2
+			},
+			"ring_2": {
+				"awaken": 1,
+				"count": 2,
+				"level": 2
+			},
+			"ring_20": {
+				"awaken": 1,
+				"count": 20,
+				"level": 2
+			},
+			"ring_21": {
+				"awaken": 1,
+				"count": 21,
+				"level": 2
+			},
+			"ring_22": {
+				"awaken": 1,
+				"count": 22,
+				"level": 2
+			},
+			"ring_23": {
+				"awaken": 1,
+				"count": 23,
+				"level": 2
+			},
+			"ring_24": {
+				"awaken": 1,
+				"count": 24,
+				"level": 2
+			},
+			"ring_25": {
+				"awaken": 1,
+				"count": 25,
+				"level": 2
+			},
+			"ring_26": {
+				"awaken": 1,
+				"count": 26,
+				"level": 2
+			},
+			"ring_27": {
+				"awaken": 1,
+				"count": 27,
+				"level": 2
+			},
+			"ring_28": {
+				"awaken": 1,
+				"count": 28,
+				"level": 2
+			},
+			"ring_29": {
+				"awaken": 1,
+				"count": 29,
+				"level": 2
+			},
+			"ring_3": {
+				"awaken": 1,
+				"count": 3,
+				"level": 2
+			},
+			"ring_30": {
+				"awaken": 1,
+				"count": 30,
+				"level": 2
+			},
+			"ring_31": {
+				"awaken": 1,
+				"count": 31,
+				"level": 2
+			},
+			"ring_32": {
+				"awaken": 1,
+				"count": 32,
+				"level": 2
+			},
+			"ring_33": {
+				"awaken": 1,
+				"count": 33,
+				"level": 2
+			},
+			"ring_34": {
+				"awaken": 1,
+				"count": 34,
+				"level": 2
+			},
+			"ring_35": {
+				"awaken": 1,
+				"count": 35,
+				"level": 2
+			},
+			"ring_4": {
+				"awaken": 1,
+				"count": 4,
+				"level": 2
+			},
+			"ring_5": {
+				"awaken": 1,
+				"count": 5,
+				"level": 2
+			},
+			"ring_6": {
+				"awaken": 1,
+				"count": 6,
+				"level": 2
+			},
+			"ring_7": {
+				"awaken": 1,
+				"count": 7,
+				"level": 2
+			},
+			"ring_8": {
+				"awaken": 1,
+				"count": 8,
+				"level": 2
+			},
+			"ring_9": {
+				"awaken": 1,
+				"count": 9,
+				"level": 2
+			},
+			"weapon_0": {
+				"awaken": 1,
+				"count": 0,
+				"level": 2
+			},
+			"weapon_1": {
+				"awaken": 1,
+				"count": 1,
+				"level": 2
+			},
+			"weapon_10": {
+				"awaken": 1,
+				"count": 10,
+				"level": 2
+			},
+			"weapon_11": {
+				"awaken": 1,
+				"count": 11,
+				"level": 2
+			},
+			"weapon_12": {
+				"awaken": 1,
+				"count": 12,
+				"level": 2
+			},
+			"weapon_13": {
+				"awaken": 1,
+				"count": 13,
+				"level": 2
+			},
+			"weapon_14": {
+				"awaken": 1,
+				"count": 14,
+				"level": 2
+			},
+			"weapon_15": {
+				"awaken": 1,
+				"count": 15,
+				"level": 2
+			},
+			"weapon_16": {
+				"awaken": 1,
+				"count": 16,
+				"level": 2
+			},
+			"weapon_17": {
+				"awaken": 1,
+				"count": 17,
+				"level": 2
+			},
+			"weapon_18": {
+				"awaken": 1,
+				"count": 18,
+				"level": 2
+			},
+			"weapon_19": {
+				"awaken": 1,
+				"count": 19,
+				"level": 2
+			},
+			"weapon_2": {
+				"awaken": 1,
+				"count": 2,
+				"level": 2
+			},
+			"weapon_20": {
+				"awaken": 1,
+				"count": 20,
+				"level": 2
+			},
+			"weapon_21": {
+				"awaken": 1,
+				"count": 21,
+				"level": 2
+			},
+			"weapon_22": {
+				"awaken": 1,
+				"count": 22,
+				"level": 2
+			},
+			"weapon_23": {
+				"awaken": 1,
+				"count": 23,
+				"level": 2
+			},
+			"weapon_24": {
+				"awaken": 1,
+				"count": 24,
+				"level": 2
+			},
+			"weapon_25": {
+				"awaken": 1,
+				"count": 25,
+				"level": 2
+			},
+			"weapon_26": {
+				"awaken": 1,
+				"count": 26,
+				"level": 2
+			},
+			"weapon_27": {
+				"awaken": 1,
+				"count": 27,
+				"level": 2
+			},
+			"weapon_28": {
+				"awaken": 1,
+				"count": 28,
+				"level": 2
+			},
+			"weapon_29": {
+				"awaken": 1,
+				"count": 29,
+				"level": 2
+			},
+			"weapon_3": {
+				"awaken": 1,
+				"count": 3,
+				"level": 2
+			},
+			"weapon_30": {
+				"awaken": 1,
+				"count": 30,
+				"level": 2
+			},
+			"weapon_31": {
+				"awaken": 1,
+				"count": 31,
+				"level": 2
+			},
+			"weapon_32": {
+				"awaken": 1,
+				"count": 32,
+				"level": 2
+			},
+			"weapon_33": {
+				"awaken": 1,
+				"count": 33,
+				"level": 2
+			},
+			"weapon_34": {
+				"awaken": 1,
+				"count": 34,
+				"level": 2
+			},
+			"weapon_35": {
+				"awaken": 1,
+				"count": 35,
+				"level": 2
+			},
+			"weapon_4": {
+				"awaken": 1,
+				"count": 4,
+				"level": 2
+			},
+			"weapon_5": {
+				"awaken": 1,
+				"count": 5,
+				"level": 2
+			},
+			"weapon_6": {
+				"awaken": 1,
+				"count": 6,
+				"level": 2
+			},
+			"weapon_7": {
+				"awaken": 1,
+				"count": 7,
+				"level": 2
+			},
+			"weapon_8": {
+				"awaken": 1,
+				"count": 8,
+				"level": 2
+			},
+			"weapon_9": {
+				"awaken": 1,
+				"count": 9,
+				"level": 2
+			}
+		},
+		"kills": 3,
+		"last_seen": 1797800000,
+		"outfits_seen": [
+			"wayfarer",
+			"squire_helm",
+			"ashen_hood",
+			"bone_mask",
+			"crimson_mantle",
+			"grave_crown",
+			"void_shroud",
+			"legend_helm"
+		],
+		"rank": 4,
+		"settings": {
+			"auto_boss": false,
+			"auto_equip": false,
+			"dev_cats": false,
+			"dev_mode": false,
+			"music_vol": 60,
+			"remind_evening": true,
+			"remind_hour": 21,
+			"remind_loot": true,
+			"sfx_vol": 80,
+			"update_channel": "stable",
+			"update_check": true
+		},
+		"skill_slots": [
+			"cleave",
+			"lunge",
+			"second_wind",
+			"whirlwind",
+			"",
+			""
+		],
+		"skills": {
+			"abyssal_pact": {
+				"count": 2,
+				"level": 3
+			},
+			"battle_cry": {
+				"count": 2,
+				"level": 3
+			},
+			"bloodrite": {
+				"count": 2,
+				"level": 3
+			},
+			"cleave": {
+				"count": 2,
+				"level": 3
+			},
+			"ember_wave": {
+				"count": 2,
+				"level": 3
+			},
+			"frenzy": {
+				"count": 2,
+				"level": 3
+			},
+			"lunge": {
+				"count": 2,
+				"level": 3
+			},
+			"moon_flurry": {
+				"count": 2,
+				"level": 3
+			},
+			"rend": {
+				"count": 2,
+				"level": 3
+			},
+			"second_wind": {
+				"count": 2,
+				"level": 3
+			},
+			"void_rend": {
+				"count": 2,
+				"level": 3
+			},
+			"whirlwind": {
+				"count": 2,
+				"level": 3
+			}
+		},
+		"stage": 52,
+		"summons": {
+			"accessory": {
+				"pity": 7,
+				"pulls": 40
+			},
+			"armor": {
+				"pity": 7,
+				"pulls": 40
+			},
+			"skill": {
+				"pity": 7,
+				"pulls": 40
+			},
+			"weapon": {
+				"pity": 7,
+				"pulls": 40
+			}
+		},
+		"techniques": {
+			"arcana": 1,
+			"butcher": 1,
+			"focus": 1,
+			"fortune": 1,
+			"iron_hide": 1,
+			"keen_eye": 1,
+			"mastery": 1,
+			"plunder": 1,
+			"quick_mind": 1,
+			"rhythm": 1,
+			"sharpen": 1,
+			"tenacity": 1
+		},
+		"training": {
+			"power": 6,
+			"vitality": 6
+		},
+		"version": 1
+	}
+}
