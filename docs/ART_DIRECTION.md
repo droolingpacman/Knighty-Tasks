@@ -82,15 +82,16 @@ its color, as the `.json` beside the sheet says. The game recolors them through 
   like "bare head" make it drop his hair.
 - It still draws some parts differently from frame to frame. The scripts take only the new parts and fix the rest; look
   for flicker with `knight_preview.py --strip` before paying for more tries.
-- A weapon is drawn as an icon and held by him. Both come from one outline in `weapons.py`, never the icon pasted into
-  his hand. Tell grades apart by outline first, then color.
+- A weapon is drawn as an icon and held by him. Both come from one outline in `weapon_shapes.py`, never the icon pasted
+  into his hand. A grade's four are different kinds of weapon sharing its material; tell them apart by outline first.
+  The cutting edge leads the swing, and nothing near his hand is big enough to cover his face.
 
 | Script | Makes |
 |---|---|
 | `pixel.py` | Shared drawing tools: canvas, lines, polygons, dithering, auto-outline |
 | `pixellab.py` | Draws and animates the characters in `characters.json`, draws the props in `props.json` and the images in `images.json`, with PixelLab (only those not drawn yet; `--redo-anims` redraws a character's animations) |
 | `characters.py` | Sheets from PixelLab's frames: the ghoul and wraith (4 frames each, facing left), and the shared tools that index the knight's layers and stack them. `--gif` makes the hero sample below |
-| `weapons.py` | The nine weapons: an outline per grade, shaded by PixelLab in one picture (`weapons` in `images.json`; `--sketch` draws what it shades), then turned into every frame of his hands and his swing (96×96 frames, full color) |
+| `weapons.py` | The 36 weapons: an outline per rank (`weapon_shapes.py`), shaded by PixelLab as icons (`weapons` in `images.json`; `--sketch` draws what it shades), then turned into every frame of his hands and his swing (96×96 frames, full color) |
 | `armor.py` | The knight's body in his own coat and in each grade's armor (`worn` in `images.json`, from `hero/poses.png`), his cape and those of Moonsteel, Abyssal and Primordial, his own head, his gloves and the slash arc |
 | `knight_preview.py` | A check, not art: a GIF of the knight in every armor and weapon, and with `--strip` every frame side by side, to spot flicker |
 | `heads.py` | His other hair styles, and the outfits' headgear and mantles (`heads` and `mantles` in `images.json`). Hair, skin and eyes still recolor |
@@ -98,7 +99,7 @@ its color, as the `.json` beside the sheet says. The game recolors them through 
 | `biomes.py` | The seven later biomes, same five layers each (table below) |
 | `cats.py` | The two roadside cats (32×24, facing left, 14 poses: sit, blink, meow, groom, sleep, startle, run, jump, stretch). Poses are drawn once as character maps; the tortoiseshell Maine Coon gets mottled patches, ear tufts and a plume tail, the tuxedo white paws, chest and chin and a stub tail |
 | `icons.py` | Resource icons from PixelLab: coin (Gold), heart, ingots, scroll, crystal, star, and the violet EXP orb kills drop (32×32) |
-| `gear_icons.py` | 36 gear icons: weapon/armor/ring/amulet × 9 grades (32×32), a design of its own per grade, from PixelLab |
+| `gear_icons.py` | The gear icons from PixelLab (32×32): a weapon per rank, and an armor, ring and amulet per grade |
 | `nav_icons.py` | Menu icons. Drawn in code (16×16, shown at 3×), where PixelLab's tries came out busier and smaller: the five bottom tabs (open book, a figure with a flame in its chest, sword and shield, rune, market stall), the top bar's menu bars and its Past pages book and Settings cog, the red alert dot, the expand/collapse chevrons, the daily chest, open and shining, and the symbols the body font lacks (quill for edit, red X for remove, check mark, crossed swords for power and bosses, fleur-de-lis for trials). From PixelLab (24×24, shown at 2×): the Hero growth stats (sword, heart, green cross, bullseye, starburst, winged dagger; training adds a cyan up-arrow) and the hero level attributes (war hammer for Might, blue kite shield for Fortitude, coin pouch for Fortune) |
 | `bold_font.py` | The bold body font: DotGothic16 with its dots joined and strokes thickened (needs `fontTools`) |
 | `skill_icons.py` | 18 skill icons (32×32): PixelLab's drawing of each skill, cut out and set in a dark tile framed in the skill's grade color. Bold and simple, so the cooldown number reads on top |

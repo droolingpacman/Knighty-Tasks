@@ -22,9 +22,10 @@ wider menus" for the opened Fold.
   tab is checked on the added devices.
 
 ### The knight's new look: check on the phone
-Steady armors, the Cape option, nine weapon shapes, hair styles, outfits and the new icons are all in
+Steady armors, the Cape option, 36 weapons, hair styles, outfits and the new icons are all in
 ([customization](GEAR_AND_CUSTOMIZATION.md#5-character-customization)). Left to judge by eye on the phone:
-- Can the nine weapons be told apart at a glance, and are the big ones (from Hallowed up) a good size?
+- Can the weapons be told apart at a glance, are the big ones a good size, and does any shape or name need a change?
+- The swing is the same for every weapon: do the spears, staffs and lance need a thrust of their own?
 - Does any armor, cape or outfit still flicker or leave a stray pixel?
 - Are the new skill, resource and stat icons clear at their size?
 
@@ -273,7 +274,7 @@ A short end-of-day reflection, once per day, from 5 PM until midnight. The 8 PM 
   can uncheck). If it gets in the way, let the box pass touches on and find its tap in the row's handler.
 - The slim Begin Trial button is 56 px tall (about 32 dp), under the 48 dp touch target; check on the phone
   whether it's easy enough to hit.
-- A look of its own for each of the 4 tiers in a grade (today the tiers share their grade's weapon and icon).
+- A look of its own for each of the 4 tiers in a grade for armor, rings and amulets too (weapons have one).
 - Live fights kill slower than `Combat.seconds_per_kill` estimates in the first two months (the year sim's
   `live:` lines: 8–17 kills a minute against an estimate of 15–24), so offline time and the sim's own
   farming pay more than playing does then. The estimate could count the stops for tough enemies. From
@@ -295,7 +296,7 @@ None known.
 ## Recently done
 - The knight is built from layers, so hair styles, armor, cape and the eight earned outfits all show together. The armors
   no longer flicker, and Scarf became Cape: None takes it off, and the picked color works on every armor.
-- Nine weapons with outlines of their own, the same as an icon and in his hands, gripped by his gloves.
+- 36 weapons, a different kind for each star of a grade, the same as an icon and in his hands, gripped by his gloves.
 - PixelLab gear: all 36 gear icons, a weapon per grade in the knight's hand and an armor per grade on him,
   with an "Armor shown" picker on the Look tab.
 - [Vesper](VESPER.md) has her own document, and the art tools draw outfits for her as edits of one locked portrait, so

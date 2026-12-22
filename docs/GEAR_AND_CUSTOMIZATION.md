@@ -37,24 +37,26 @@ in your bag.
 ### Grades and tiers
 Nine grades, each with four tiers (★1 → ★4), for **36 ranks per slot**:
 
-| Grade | Color | Example weapon | Weapon first equipped* |
+| Grade | Color | Weapons, ★1 to ★4 | Weapon first equipped* |
 |---|---|---|---|
-| Rusted | grey | Rusted Shortsword | day 1 |
-| Iron | green | Iron Arming Sword | day 1 |
-| Steel | blue | Steel Longsword | days 1–9 |
-| Moonsteel | purple | Moonsteel Katana | days 8–14 |
-| Ashen | orange | Ashen Runeblade | days 24–34 |
-| Abyssal | crimson | Abyssal Voidglass Edge | days 68–78 |
-| Hallowed | pale gold | Hallowed Greatsword | days 113–165 |
-| Eclipsed | teal | Eclipsed Reaver | days 266–276 |
-| Primordial | magenta | Primordial Worldcleaver | days 333–340 |
+| Rusted | grey | Shortsword, Hatchet, Spiked Club, Pitchfork | day 1 |
+| Iron | green | Arming Sword, Mace, War Axe, Halberd | day 1 |
+| Steel | blue | Longsword, Rapier, Warhammer, Partisan | days 1–9 |
+| Moonsteel | purple | Katana, Naginata, Crescent Axe, Ringblade | days 8–14 |
+| Ashen | orange | Runeblade, Censer, Greataxe, Flamberge | days 24–34 |
+| Abyssal | crimson | Voidglass Edge, Trident, Thornmaul, Twinfang | days 68–78 |
+| Hallowed | pale gold | Greatsword, Morningstar, Crozier, Lance | days 113–165 |
+| Eclipsed | teal | Reaver, Kris, Orbstaff, Harvester | days 266–276 |
+| Primordial | magenta | Worldcleaver, Starhammer, Riftspear, Genesis Axe | days 333–340 |
 
 \* From `tests/sim_year.gd`: a simulated year of steady task logging, seeds 1–4, counting drops and merges.
 
-The grade name doubles as the item's material. The last three grades exist so the year never runs out of
+The grade name doubles as the item's material (Moonsteel Katana). The last three grades exist so the year never runs out of
 new gear to chase.
 
-Each grade has its **own weapon and armor** on the knight, matching their icons, so upgrading is visible.
+Every weapon rank is a **different kind of weapon** with its own name and look, in its grade's material and colors, and every
+grade has its own armor. Both show on the knight and match their icons, so upgrading is visible. Rings and amulets share
+a look per grade.
 
 ### Getting gear: the Shop
 - The **Shop** tab sells summons over the counter of its keeper, [Vesper](VESPER.md):
