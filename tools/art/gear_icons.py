@@ -6,8 +6,8 @@ Run from the project root:
 Writes assets/sprites/icons/gear/<slot>_<grade>.png for slot in
 weapon/armor/ring/amulet and grade 0 (Rusted) .. 8 (Primordial).
 
-All are PixelLab's images (images.json "gear", through pixellab.py). Weapons and armor also show on
-the knight, in drawings of their own (weapons.py, armor.py) that must match these.
+All are PixelLab's images (images.json, through pixellab.py). The weapons are the shapes he holds, drawn
+big and shaded (weapons.py); the armor on him is a drawing of its own (armor.py) that must match its icon.
 """
 
 import sys
@@ -18,14 +18,18 @@ from PIL import Image
 from pixel import preview
 
 SIZE = 32
-RAW = Path(__file__).resolve().parent / "pixellab" / "gear"
+RAW = Path(__file__).resolve().parent / "pixellab"
 
 GRADES = 9
 
 
 def drawn_icon(slot, grade):
     """PixelLab's icon with hard edges, centered on its frame."""
-    im = Image.open(RAW / f"{slot}_{grade}.png").convert("RGBA")
+    if slot == "weapon":
+        x, y = grade % 4 * SIZE, grade // 4 * SIZE
+        im = Image.open(RAW / "weapons" / "shaded.png").convert("RGBA").crop((x, y, x + SIZE, y + SIZE))
+    else:
+        im = Image.open(RAW / "gear" / f"{slot}_{grade}.png").convert("RGBA")
     im.putalpha(im.getchannel("A").point(lambda a: 255 if a >= 128 else 0))
     drawn = im.crop(im.getbbox())
     out = Image.new("RGBA", (SIZE, SIZE))

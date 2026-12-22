@@ -185,26 +185,34 @@ def in_color(layer, tint=None):
 	return im
 
 
-def stacked(layers, grade):
-	"""The hero's layers in color, bottom to top, with a grade's weapon in his hand."""
-	held = os.path.join(ROOT, "assets", "sprites", "hero", "held", "weapon_%d.png" % grade)
-	out = Image.new("RGBA", (HERO["cols"] * FRAME, len(HERO["rows"]) * FRAME))
-	for im in layers + [Image.open(held).convert("RGBA")]:
-		out.alpha_composite(im)
+def stacked(layers, hand, grade):
+	"""The hero's layers in color, bottom to top, holding a grade's weapon in the `hand` layer. 96x96 frames, as the
+	weapon has (weapons.CELL)."""
+	held = Image.open(os.path.join(ROOT, "assets", "sprites", "hero", "held", "weapon_%d.png" % grade)).convert("RGBA")
+	big, margin = weapons.CELL, weapons.MARGIN
+	out = Image.new("RGBA", held.size)
+	for im in layers + [held, hand]:
+		if im is held:
+			out.alpha_composite(held)
+			continue
+		for i in range(HERO["cols"] * len(HERO["rows"])):
+			c, r = i % HERO["cols"], i // HERO["cols"]
+			out.alpha_composite(im.crop((c * FRAME, r * FRAME, (c + 1) * FRAME, (r + 1) * FRAME)), (c * big + margin, r * big + margin))
 	return out
 
 
 def sample_gif(path):
 	"""The hero in his drawn colors playing idle, run and attack (docs/screenshots/hero-sample.gif)."""
-	sheet = stacked([in_color(n) for n in ("cape/plain", "body/coat", "head/spiky", "arc")], 2)
+	sheet = stacked([in_color(n) for n in ("cape/plain", "body/coat", "head/spiky", "arc")], in_color("hand/coat"), 2)
+	big = weapons.CELL
 	frames = []
 	for row, (_, used) in enumerate(HERO["rows"]):
 		for _ in range(2 if row < 2 else 1):
 			for col in range(len(used)):
-				img = Image.new("RGB", (FRAME, FRAME), (16, 18, 22))
-				one = sheet.crop((col * FRAME, row * FRAME, (col + 1) * FRAME, (row + 1) * FRAME))
+				img = Image.new("RGB", (big, big), (16, 18, 22))
+				one = sheet.crop((col * big, row * big, (col + 1) * big, (row + 1) * big))
 				img.paste(one, (0, 0), one)
-				frames.append(img.resize((FRAME * 3, FRAME * 3), Image.NEAREST))
+				frames.append(img.crop((8, 24, big, 80)).resize(((big - 8) * 3, 56 * 3), Image.NEAREST))
 	frames[0].save(path, save_all=True, append_images=frames[1:], duration=100, loop=0)
 
 

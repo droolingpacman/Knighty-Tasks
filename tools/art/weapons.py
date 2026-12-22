@@ -1,14 +1,18 @@
-"""The weapon in the knight's hand: one sheet per gear grade, drawn over the hero's sheet.
+"""The knight's nine weapons: one shape per gear grade, used for both the weapon in his hand and its icon, so
+the two always match.
 
-Run from anywhere (no network, no cost), after pixellab.py:
-    python3 tools/art/weapons.py [--preview out.png]
+Run from anywhere (no network, no cost):
+    python3 tools/art/weapons.py [--sketch]
 
-PixelLab redrew the sword in the hero's start frame once per grade (images.json "held", edits of
-hero/start.png), so each weapon has the knight's scale and shading, and matches its icon
-(gear_icons.py). This cuts the weapon out of that picture and puts it in the hand in every frame,
-turned to the old sword's angle in the attack. characters.py takes the old sword off the hero.
+SHAPES holds each weapon as flat colored parts. The held one is drawn from them at his scale in every frame, at the
+angle his hands hold it, so it stays sharp when it swings; armor.py's "hand" layer goes over it, which closes his
+fingers around the grip. --sketch draws them at icon size into pixellab/weapons/sketch.png, which PixelLab
+shades without moving anything (images.json "weapons"); gear_icons.py cuts the icons from that.
 
-assets/sprites/hero/held/weapon_<grade>.png  9x3 frames of 64x64, lined up with hero.png, in full color.
+The first half takes the sword PixelLab animated the hero with off his frames, for armor.py.
+
+assets/sprites/hero/held/weapon_<grade>.png  9x3 frames of 96x96 in full color, each reaching 16 pixels past the
+                                             hero's 64x64 frame on every side, so long blades fit.
 """
 
 import colorsys
@@ -23,12 +27,13 @@ RAW = os.path.join(HERE, "pixellab")
 GRADES = 9
 INK = (11, 12, 16, 255)
 GLOVE = (98, 66, 46, 255)
-PAD = 8  # start.png is the hero's base drawing with this margin (characters.json sword.pad).
-HAND = (33, 36)  # The fist in start.png, and the sword's tip there.
-TIP = (48, 20)
 # Attack frame -> fist and sword tip. The other animations hold the sword as start.png does.
 SWINGS = {4: ((41, 31), (31, 14)), 6: ((36, 24), (14, 21)), 7: ((52, 39), (70, 43)), 8: ((52, 38), (69, 43))}
-LIFT = {7: (34, 48, 56)}  # Added to a grade's dark pixels: Eclipsed's black blade was lost against the night.
+REST = -math.pi / 4  # The angle he holds a weapon at when he isn't swinging.
+CELL, MARGIN = 96, 16  # A held frame, and how far it reaches past the hero's.
+ICON = 32
+# From the old sword's fist to where the blade starts in his gloves, by row, or by cell.
+GRIP = {0: (3, -1), 1: (3, -1), 2: (0, 0)}
 ARC_FRAMES = (7, 8)  # Frames whose blade color is the slash arc, which stays on the hero (tinted in game).
 
 
@@ -117,101 +122,173 @@ def without_sword(im, index, swinging):
 	return im
 
 
-def cut_out(grade):
-	"""The weapon's pixels, without its outline or the fist, keyed by their place from the hand."""
-	held = Image.open(os.path.join(RAW, "held", "weapon_%d.png" % grade)).convert("RGBA")
-	bare = Image.new("RGBA", held.size)
-	bare.paste(Image.open(os.path.join(RAW, "hero", "Idle", "rotations", "east.png")).convert("RGBA"), (PAD, PAD))
-	new = {}
-	for x in range(HAND[0] - 1, held.width):
-		for y in range(8, HAND[1] + 4):
-			p, b = held.getpixel((x, y)), bare.getpixel((x, y))
-			if p[3] < 128 or (b[3] > 128 and sum(abs(p[i] - b[i]) for i in range(3)) < 40):
+def part(light, dark, outline):
+	"""A flat piece of a weapon: its outline as (along the blade, across it) from his hand, in his pixels. The side the
+	cutting edge is on (across > 0, which leads the swing) takes the dark color, the other the light."""
+	return light, dark or light, outline
+
+
+def bar(start, end, half):
+	return [(start, -half), (end, -half), (end, half), (start, half)]
+
+
+def mirrored(half):
+	return half + [(t, -s) for t, s in reversed(half)]
+
+
+def curve(middle, halves):
+	"""A band along a bent line, `halves` wide to each side at each point."""
+	upper, lower = [], []
+	for i, (t, s) in enumerate(middle):
+		a, b = middle[max(0, i - 1)], middle[min(len(middle) - 1, i + 1)]
+		length = math.hypot(b[0] - a[0], b[1] - a[1])
+		nx, ny = -(b[1] - a[1]) / length, (b[0] - a[0]) / length
+		upper.append((t + nx * halves[i], s + ny * halves[i]))
+		lower.append((t - nx * halves[i], s - ny * halves[i]))
+	return upper + lower[::-1]
+
+
+SHAPES = [
+	[  # Rusted Shortsword: chipped, its tip broken off
+		part((112, 76, 48), (80, 52, 36), bar(-4, 1, 0.8)), part((120, 84, 58), (86, 56, 40), bar(1, 2.6, 2.8)),
+		part((176, 168, 156), (128, 116, 106), [(2.6, -1.7), (6, -1.7), (6.8, -0.9), (7.6, -1.7), (13.4, -1.7), (14.2, -0.2), (15.6, -0.9), (16.8, 1.7), (11.8, 1.7), (11, 0.8), (10, 1.7), (2.6, 1.7)]),
+		part((176, 96, 48), (140, 70, 36), [(3, 0.2), (6, -0.6), (7, 1.7), (4, 1.7)]), part((176, 96, 48), (140, 70, 36), [(10.5, -1.7), (12.5, -1.7), (12.6, 0.4), (11.4, 0.2)])
+	],
+	[  # Iron Arming Sword
+		part((84, 58, 44), (62, 42, 34), bar(-4.5, 1, 0.8)), part((150, 156, 166), (104, 110, 122), bar(-6, -4.5, 1.2)), part((150, 156, 166), (104, 110, 122), bar(1, 2.4, 4)),
+		part((214, 220, 228), (140, 148, 160), mirrored([(2.4, -1.5), (18, -1.5), (21.5, 0)])), part((112, 118, 130), None, [(3, -0.45), (15, -0.45), (15, 0.45), (3, 0.45)])
+	],
+	[  # Steel Longsword: slim, wide guard, blue edge
+		part((60, 78, 140), (40, 50, 98), bar(-6.5, 1, 0.8)), part((206, 214, 228), (140, 150, 172), bar(-8, -6.5, 1.3)),
+		part((206, 214, 228), (140, 150, 172), mirrored([(1, -1), (1.2, -4), (3.6, -6.2), (4.6, -5.4), (2.8, -1.4)])),
+		part((240, 246, 252), (176, 190, 210), mirrored([(2.6, -1.7), (20, -1.4), (27, 0)])), part((72, 164, 250), (40, 110, 220), [(3.5, 0.75), (19, 0.7), (24, 0.35), (20, 1.5), (3.5, 1.8)]),
+		part((90, 190, 255), (40, 110, 220), mirrored([(-0.2, 0), (1.4, -1.5), (3, 0)]))
+	],
+	[  # Moonsteel Katana
+		part((122, 76, 176), (84, 48, 130), bar(-8.5, 1.2, 0.85)), part((206, 190, 236), None, bar(-5.8, -5, 0.5)), part((206, 190, 236), None, bar(-2.6, -1.8, 0.5)), part((226, 206, 140), (176, 150, 90), bar(1.2, 2.4, 2.2)),
+		part((212, 196, 246), None, curve([(2.4, 0), (9, 0.6), (15, 0.4), (21, -1), (26, -3.7), (29, -6)], [1.3, 1.35, 1.3, 1.2, 0.95, 0.1])), part((255, 255, 255), None, curve([(3, 0.9), (9, 1.5), (15, 1.3), (21, -0.1), (26, -3), (28, -5)], [0.42]*6))
+	],
+	[  # Ashen Runeblade: hooks at the base, glowing runes
+		part((96, 66, 50), (68, 46, 38), bar(-5.5, 1, 0.85)), part((236, 184, 76), (178, 124, 44), bar(-7, -5.5, 1.3)), part((236, 184, 76), (178, 124, 44), mirrored([(1, -1), (1, -4.6), (3.2, -5.2), (3, -2)])),
+		part((158, 162, 172), (100, 104, 116), mirrored([(3, -2.2), (5, -2), (6.4, -4.6), (8.6, -2.3), (20, -2.7), (26, 0)])),
+		part((255, 158, 40), (250, 120, 24), bar(4, 22, 0.5)), part((255, 158, 40), None, [(9.5, -1.7), (10.6, -1.7), (11.6, 0), (10.5, 0)]), part((255, 158, 40), None, [(13.6, 0), (14.7, 0), (13.6, 1.8), (12.5, 1.8)]), part((255, 158, 40), None, [(17.3, -1.7), (18.4, -1.7), (19.4, 0), (18.3, 0)])
+	],
+	[  # Abyssal Voidglass Edge: shards
+		part((86, 50, 62), (58, 34, 44), bar(-5.5, 1, 0.8)), part((150, 30, 42), (100, 18, 32), mirrored([(1.2, 0), (1, -2.2), (4.8, -5), (2.8, -1.6)])),
+		part((255, 52, 52), (214, 24, 36), [(2.2, -1.9), (7, -1.7), (8.4, -4.4), (10.8, -1.9), (14, -1.9), (15.6, -4), (17.8, -1.5), (28, 0.8), (19.6, 2), (17.6, 4.2), (15.6, 2.1), (12, 2.2), (10, 4.8), (8, 2), (2.2, 1.9)]),
+		part((74, 62, 88), (46, 38, 58), [(2.4, -0.9), (7.8, -0.8), (8.8, -2.8), (10.4, -0.9), (15, -0.8), (15.9, -2.4), (17.2, -0.6), (25, 0.7), (19, 1.1), (17.4, 2.6), (16, 1.2), (11.4, 1.2), (10, 3.2), (8.8, 1), (2.4, 0.9)])
+	],
+	[  # Hallowed Greatsword: winged guard
+		part((176, 124, 60), (128, 86, 42), bar(-7.5, 1, 0.9)), part((255, 220, 110), (206, 156, 60), bar(-9.4, -7.5, 1.5)),
+		part((255, 220, 110), (206, 156, 60), mirrored([(1.2, 0), (1, -3.8), (3, -5.4), (6.4, -6.4), (5, -4.2), (3.8, -3), (3.8, 0)])),
+		part((255, 252, 240), (222, 208, 176), mirrored([(3.4, -2.7), (23, -2.7), (29, 0)])), part((250, 204, 92), None, bar(4, 22, 0.5)), part((250, 204, 92), None, mirrored([(6, 0), (7.4, -1.6), (8.8, 0)]))
+	],
+	[  # Eclipsed Reaver: a hook
+		part((74, 78, 96), (50, 52, 68), bar(-7, 1, 0.85)), part((40, 232, 220), (22, 160, 160), bar(-8.4, -7, 1.1)), part((98, 104, 126), (64, 68, 86), mirrored([(1, -1.2), (1.6, -3.4), (3, -1.2)])),
+		part((40, 240, 226), (28, 200, 194), curve([(2.6, 0), (9, 0), (15, -1.4), (20, -1.8), (24.4, 0.6), (26.6, 5.6), (25.4, 11)], [1.6, 1.9, 2.6, 3, 2.8, 2, 0.1])),
+		part((84, 90, 112), (52, 56, 74), curve([(2.6, -0.5), (9, -0.6), (15, -2.1), (20, -2.6), (25, 0), (27, 5), (25.8, 9)], [1.1, 1.3, 1.9, 2.1, 1.9, 1.1, 0.1])),
+		part((40, 240, 226), (28, 200, 194), [(10.5, 1.2), (14, 1.2), (11, 5)])
+	],
+	[  # Primordial Worldcleaver: coming apart
+		part((150, 48, 122), (104, 26, 86), bar(-8, 1, 1)), part((255, 120, 206), (200, 50, 150), bar(-10, -8, 1.6)),
+		part((176, 48, 140), (120, 28, 98), mirrored([(1.4, 0), (1.2, -3.6), (4.6, -6.2), (4, -2.6)])),
+		part((255, 84, 186), (222, 36, 146), [(3.4, -2.4), (8, -2.6), (10, -4.4), (12, -2.8), (22, -3.4), (24, -5.2), (26, -3), (32, -0.4), (27, 2.6), (25, 4.6), (22.6, 3.2), (13, 2.8), (11, 4.8), (9, 2.6), (3.4, 2.4)]),
+		part((255, 250, 255), (255, 214, 242), mirrored([(4, -0.9), (22, -1.5), (28, 0)])),
+		part((255, 120, 206), (222, 36, 146), [(29.6, -5), (32.6, -4.4), (30.4, -2.8)]), part((255, 120, 206), (222, 36, 146), [(28.8, 4.2), (31.6, 3.4), (30.6, 5.8)])
+	],
+]
+
+
+def within(p, outline):
+	x, y = p
+	hit = False
+	for (xi, yi), (xj, yj) in zip(outline, outline[-1:] + outline[:-1]):
+		if (yi > y) != (yj > y) and x < (xj - xi) * (y - yi) / (yj - yi) + xi:
+			hit = not hit
+	return hit
+
+
+def drawn(grade, hand, angle, size, scale=1.0):
+	"""A weapon with its ink outline. Each pixel takes the color most of its area lands on, so edges stay hard."""
+	im = Image.new("RGBA", (size, size))
+	px = im.load()
+	ca, sa = math.cos(angle), math.sin(angle)
+	n = 4
+	for x in range(size):
+		for y in range(size):
+			if math.hypot(x - hand[0], y - hand[1]) > 38 * scale:
 				continue
-			new[(x, y)] = p[:3] + (255,)
-	stack = [max(new, key=lambda q: q[0] - q[1])]
-	weapon = set(stack)
-	while stack:
-		for q in around(stack.pop(), True):
-			if q in new and q not in weapon:
-				weapon.add(q)
-				stack.append(q)
-	outline = {q for q in weapon if is_dark(new[q]) and any(n not in weapon for n in around(q))}
-	out = {}
-	for x, y in weapon - outline:
-		dx, dy = x - HAND[0], y - HAND[1]
-		if dx <= 1 and dy >= 0 and (dx < 0 or is_fist(new[(x, y)])):
-			continue  # The fist: the hero's own glove shows instead.
-		c = new[(x, y)]
-		if grade in LIFT and max(c[:3]) < 70:
-			c = tuple(a + b for a, b in zip(c, LIFT[grade])) + (255,)
-		out[(dx, dy)] = c
-	return out
-
-
-def turned(weapon, degrees):
-	"""The weapon turned about the hand. Each pixel takes the color most of its area lands on, so edges stay hard."""
-	a = math.radians(degrees)
-	ca, sa = math.cos(a), math.sin(a)
-	out = {}
-	for tx in range(-34, 35):
-		for ty in range(-34, 35):
 			votes = {}
-			for i in range(4):
-				for j in range(4):
-					x, y = tx + (i - 1.5) / 4, ty + (j - 1.5) / 4
-					c = weapon.get((round(x * ca + y * sa), round(-x * sa + y * ca)))
-					if c:
+			for i in range(n * n):
+				dx = (x + (i % n + 0.5) / n - hand[0] - 0.5) / scale
+				dy = (y + (i // n + 0.5) / n - hand[1] - 0.5) / scale
+				t, s = dx * ca + dy * sa, -dx * sa + dy * ca
+				for light, dark, outline in reversed(SHAPES[grade]):
+					if within((t, s), outline):
+						c = light if s < 0 else dark
 						votes[c] = votes.get(c, 0) + 1
-			if sum(votes.values()) >= 8:
-				out[(tx, ty)] = max(votes, key=votes.get)
-	return out
+						break
+			if sum(votes.values()) >= 0.42 * n * n:
+				px[x, y] = max(votes, key=votes.get) + (255,)
+	solid = [(x, y) for x in range(size) for y in range(size) if px[x, y][3]]
+	for q in solid:
+		for near in around(q):
+			if inside(im, near) and not px[near][3]:
+				px[near] = INK
+	return im
 
 
-def held_frame(weapon, im, index, swinging):
-	"""The weapon alone, on the canvas of the hero frame `im` (still holding the old sword), inked where it
-	meets empty space."""
-	hand = grip(im, index, swinging)
-	if swinging:
-		tip = SWINGS[index][1]
-		weapon = turned(weapon, math.degrees(math.atan2(tip[1] - hand[1], tip[0] - hand[0])
-			- math.atan2(TIP[1] - HAND[1], TIP[0] - HAND[0])))
-	body = without_sword(im, index, swinging)
-	out = Image.new("RGBA", im.size)
-	placed = {(hand[0] + x, hand[1] + y): c for (x, y), c in weapon.items()}
-	for q in placed:
-		for n in around(q):
-			if n not in placed and inside(out, n) and not body.getpixel(n)[3]:
-				out.putpixel(n, INK)
-	for q, c in placed.items():
-		if inside(out, q):
-			out.putpixel(q, c)
+def icon(grade):
+	"""The weapon filling an icon, grip at the bottom left."""
+	r = math.sqrt(0.5)
+	corners = [((t + s) * r, (s - t) * r) for _, _, outline in SHAPES[grade] for t, s in outline]
+	xs, ys = [x for x, _ in corners], [y for _, y in corners]
+	scale = min(1.45, (ICON - 2.5) / max(max(xs) - min(xs), max(ys) - min(ys)))
+	mid = [(ICON - 1) / 2 - (max(v) + min(v)) / 2 * scale for v in (xs, ys)]
+	return drawn(grade, mid, -math.pi / 4, ICON, scale)
+
+
+def holds():
+	"""Where each frame's hand is in its 64x64 cell, and the weapon's angle: {(row, column): (hand, angle)}."""
+	import characters
+
+	out = {}
+	for r, (anim, row) in enumerate(characters.hero_frames()):
+		dx, dy = characters.placement([f for _, f in row], characters.HERO["anchor"])
+		for c, (i, f) in enumerate(row):
+			x, y = grip(f, i, anim == "attack")
+			angle = REST
+			if anim == "attack":
+				tip = SWINGS[i][1]
+				angle = math.atan2(tip[1] - y, tip[0] - x)
+			out[(r, c)] = ((x + dx, y + dy), angle)
 	return out
 
 
 def main():
 	import characters
 
-	rows = characters.hero_frames()
+	if "--sketch" in sys.argv:
+		sketch = Image.new("RGBA", (4 * ICON, 3 * ICON))
+		for grade in range(GRADES):
+			sketch.paste(icon(grade), (grade % 4 * ICON, grade // 4 * ICON))
+		os.makedirs(os.path.join(RAW, "weapons"), exist_ok=True)
+		sketch.save(os.path.join(RAW, "weapons", "sketch.png"))
+		return
 	out = os.path.join(characters.ROOT, "assets", "sprites", "hero", "held")
 	os.makedirs(out, exist_ok=True)
-	hero = characters.build_sheet([[f for _, f in row] for _, row in rows], characters.HERO["anchor"], characters.HERO["cols"])
-	previews = []
+	frames = holds()
 	for grade in range(GRADES):
-		weapon = cut_out(grade)
-		frames = [[held_frame(weapon, f, i, anim == "attack") for i, f in row] for anim, row in rows]
-		sheet = characters.build_sheet(frames, characters.HERO["anchor"], characters.HERO["cols"],
-			[[f for _, f in row] for _, row in rows])
+		sheet = Image.new("RGBA", (characters.HERO["cols"] * CELL, 3 * CELL))
+		done = {}
+		for (r, c), ((x, y), angle) in frames.items():
+			at = GRIP.get((r, c), GRIP[r])
+			key = (x + at[0], y + at[1], angle)
+			if key not in done:
+				done[key] = drawn(grade, (MARGIN + key[0], MARGIN + key[1]), angle, CELL)
+			sheet.paste(done[key], (c * CELL, r * CELL))
 		sheet.save(os.path.join(out, "weapon_%d.png" % grade))
-		bare = characters.build_sheet([[without_sword(f, i, anim == "attack") for i, f in row] for anim, row in rows],
-			characters.HERO["anchor"], characters.HERO["cols"]) if not previews else bare
-		previews.append(Image.alpha_composite(bare, sheet))
 	print("wrote", GRADES, "held weapon sheets to", out)
-	if "--preview" in sys.argv:
-		all_ = Image.new("RGBA", (hero.width, hero.height * GRADES), (70, 66, 78, 255))
-		for i, p in enumerate(previews):
-			all_.alpha_composite(p, (0, i * hero.height))
-		all_.resize((all_.width * 3, all_.height * 3), Image.NEAREST).save(sys.argv[sys.argv.index("--preview") + 1])
 
 
 if __name__ == "__main__":

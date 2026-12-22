@@ -25,7 +25,7 @@ def rgb(c):
 def knight(g):
 	"""The knight in a grade's armor, with the slash arc in the grade's color and its weapon in hand."""
 	return characters.stacked([characters.in_color(n, {"blade": rgb(GLOW[g])})
-		for n in ("cape/plain", "body/armor_%d" % g, "head/spiky", "arc")], g)
+		for n in ("cape/plain", "body/armor_%d" % g, "head/spiky", "arc")], characters.in_color("hand/armor_%d" % g), g)
 
 
 def main():
@@ -33,15 +33,16 @@ def main():
 	idle, run, attack = ([(r, c) for c in range(n)] for r, n in ((0, 4), (1, 8), (2, 5)))
 	frames = []
 	for r, c in idle * 2 + run * 2 + attack + idle:
-		page = Image.new("RGB", (1300, 540), (58, 46, 60))
+		page = Image.new("RGB", (1500, 620), (58, 46, 60))
 		draw = ImageDraw.Draw(page)
 		for g, sheet in enumerate(sheets):
-			x, y = g % 5 * 260, g // 5 * 270
-			icon = Image.open(R + f"icons/gear/armor_{g}.png").convert("RGBA").resize((64, 64), Image.NEAREST)
-			page.paste(icon, (x + 6, y + 10), icon)
-			f = sheet.crop((c * 64, r * 64, c * 64 + 64, r * 64 + 64)).resize((256, 256), Image.NEAREST)
-			page.paste(f, (x + 4, y - 15), f)
-			draw.text((x + 100, y + 245), GRADES[g], fill="white")
+			x, y = g % 5 * 300, g // 5 * 310
+			for i, slot in enumerate(("weapon", "armor")):
+				icon = Image.open(R + f"icons/gear/{slot}_{g}.png").convert("RGBA").resize((64, 64), Image.NEAREST)
+				page.paste(icon, (x + 6 + 68 * i, y + 6), icon)
+			f = sheet.crop((c * 96 + 16, r * 96 + 16, c * 96 + 90, r * 96 + 80)).resize((296, 256), Image.NEAREST)
+			page.paste(f, (x + 2, y + 30), f)
+			draw.text((x + 100, y + 290), GRADES[g], fill="white")
 		frames.append(page)
 	frames[0].save(sys.argv[1], save_all=True, append_images=frames[1:], duration=100, loop=0)
 	if "--strip" in sys.argv:
@@ -49,7 +50,7 @@ def main():
 		draw = ImageDraw.Draw(strip)
 		for g, sheet in enumerate(sheets):
 			for k, (r, c) in enumerate(idle + run):
-				f = sheet.crop((c * 64 + 8, r * 64 + 30, c * 64 + 44, r * 64 + 62)).resize((144, 128), Image.NEAREST)
+				f = sheet.crop((c * 96 + 24, r * 96 + 46, c * 96 + 60, r * 96 + 78)).resize((144, 128), Image.NEAREST)
 				strip.paste(f, (k * 150, g * 150 + 18), f)
 				draw.text((k * 150 + 4, g * 150 + 4), f"{GRADES[g]} {('idle', 'run')[r]} {c}", fill="white")
 		strip.save(sys.argv[sys.argv.index("--strip") + 1])

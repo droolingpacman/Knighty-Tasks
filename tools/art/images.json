@@ -133,42 +133,6 @@
   },
   "style": "Game inventory icon, single object centered filling the frame, dark fantasy, weathered worn metal, muted colors, thick dark outline, bold simple shapes readable at tiny size, no text. ",
   "images": {
-   "weapon_0": {
-    "description": "chipped rusted iron shortsword, short wide blade, brown rust, plain crossguard, leather grip. One single weapon, perfectly straight pose on the diagonal, grip at the bottom left and tip at the top right.",
-    "seed": 102
-   },
-   "weapon_1": {
-    "description": "plain iron arming sword, straight medium grey blade, simple straight crossguard. One single weapon, perfectly straight pose on the diagonal, grip at the bottom left and tip at the top right.",
-    "seed": 102
-   },
-   "weapon_2": {
-    "description": "polished steel longsword, long blade with a bright blue edge, blue gem in the crossguard. One single weapon, perfectly straight pose on the diagonal, grip at the bottom left and tip at the top right.",
-    "seed": 102
-   },
-   "weapon_3": {
-    "description": "katana, slender slightly curved single-edged pale violet moonlit blade, small round guard, purple wrapped long grip. One single weapon, perfectly straight pose on the diagonal, grip at the bottom left and tip at the top right.",
-    "seed": 102
-   },
-   "weapon_4": {
-    "description": "runeblade, broad ash grey blade with glowing orange runes down the middle, gold crossguard. One single weapon, perfectly straight pose on the diagonal, grip at the bottom left and tip at the top right.",
-    "seed": 103
-   },
-   "weapon_5": {
-    "description": "jagged black glass sword, dark obsidian blade with serrated edges and glowing crimson cracks, spiked guard. One single weapon, perfectly straight pose on the diagonal, grip at the bottom left and tip at the top right.",
-    "seed": 103
-   },
-   "weapon_6": {
-    "description": "holy greatsword, very wide pale ivory and gold blade, winged golden crossguard. One single weapon, perfectly straight pose on the diagonal, grip at the bottom left and tip at the top right.",
-    "seed": 101
-   },
-   "weapon_7": {
-    "description": "reaver, wide black hooked cleaver-like sword blade with a glowing teal edge, dark grip. One single weapon, perfectly straight pose on the diagonal, grip at the bottom left and tip at the top right.",
-    "seed": 102
-   },
-   "weapon_8": {
-    "description": "worldcleaver, massive oversized greatsword, white blade with blazing hot pink energy edges, ornate dark magenta guard. One single weapon, perfectly straight pose on the diagonal, grip at the bottom left and tip at the top right.",
-    "seed": 103
-   },
    "ring_0": {
     "description": "plain bent corroded copper ring band, no gem. Front view of one single ring standing upright, jewelry, large open hole in the middle.",
     "seed": 103
@@ -279,47 +243,15 @@
    }
   }
  },
- "held": {
-  "edit_of": "hero/start",
-  "style": "Replace the glowing sword in his hand with %s, same length and same angle, held in his fist. Keep the knight exactly the same.",
-  "images": {
-   "weapon_0": {
-    "description": "an old grey steel sword with patches of orange-brown rust on the blade and a brown crossguard",
-    "seed": 101
-   },
-   "weapon_1": {
-    "description": "a plain grey iron sword with a straight crossguard",
-    "seed": 101
-   },
-   "weapon_2": {
-    "description": "a silver steel longsword with one bright blue edge and a reddish copper guard",
-    "seed": 103
-   },
-   "weapon_3": {
-    "description": "a slender pale violet katana with a purple grip",
-    "seed": 102
-   },
-   "weapon_4": {
-    "description": "a broad grey sword with glowing orange runes along the blade and a gold crossguard",
-    "seed": 101
-   },
-   "weapon_5": {
-    "description": "a jagged black sword with glowing red cracks",
-    "seed": 101
-   },
-   "weapon_6": {
-    "description": "a wide ivory and gold holy greatsword with a small winged gold guard",
-    "seed": 102
-   },
-   "weapon_7": {
-    "description": "a black sword whose tip curls into a big hook, with a glowing teal edge",
-    "seed": 103
-   },
-   "weapon_8": {
-    "description": "a wide sword with a white core, thick hot pink glowing blade edges and a dark magenta guard",
-    "seed": 104
-   }
-  }
+ "weapons": {
+ 	"edit_of": "weapons/sketch",
+ 	"style": "Refine these nine game sword icons with crisp pixel shading, metal highlights and small engraved details. Same shapes, same outlines, same colors, same places.",
+ 	"images": {
+ 		"shaded": {
+ 			"description": "weapons.py --sketch draws the picture this shades",
+ 			"seed": 705
+ 		}
+ 	}
  },
  "worn": {
   "edit_of": "hero/poses",

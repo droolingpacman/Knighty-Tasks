@@ -16,6 +16,7 @@ assets/sprites/hero/body/coat.png, armor_<grade>.png   Material "collar" is the 
                                                        coat's trim: cape color, or coat color with no cape.
 assets/sprites/hero/cape/plain.png, armor_<grade>.png  Behind the body; the plain one is material "scarf".
 assets/sprites/hero/head/spiky.png                     His own hair and face; heads.py makes the others.
+assets/sprites/hero/hand/coat.png, armor_<grade>.png   His gloves again, over the weapon, closed around its grip.
 assets/sprites/hero/arc.png                            Material "blade": the weapon's glow.
 """
 
@@ -354,12 +355,21 @@ def poses(hero=None, rows=None):
 		hero, rows = bare_hero()
 	first = Pose(hero, rows, (0, 0))
 	out = {}
+	holds = weapons.holds()
 	for rc in CELLS:
 		out[rc] = Pose(hero, rows, rc, first)
 		out[rc].line = sword_line(rows, rc)
+		out[rc].fist = holds[rc][0]
 		if rc[0] == 0:  # Only his cape moves while he stands, so the rest is the first frame's.
 			out[rc].body, out[rc].solid, out[rc].head = first.body, first.solid, first.head
 	return out
+
+
+def gloves(pose, colors, mats):
+	"""The part of a dressed body that goes over the weapon's grip."""
+	hx, hy = pose.fist
+	mine = [q for q, c in pose.body.items() if abs(q[0] - hx - 1) <= 4 and abs(q[1] - hy) <= 4 and is_brown(c)]
+	return {q: colors[q] for q in mine if q in colors}, {q: mats.get(q, "") for q in mine}
 
 
 def write(name, cells):
@@ -385,7 +395,9 @@ def main():
 		write_poses(bare_hero()[0])
 		return
 	parts = poses()
-	write("body/coat", {rc: (p.body, {q: coat_material(c, q[1]) for q, c in p.body.items()}) for rc, p in parts.items()})
+	coat = {rc: (p.body, {q: coat_material(c, q[1]) for q, c in p.body.items()}) for rc, p in parts.items()}
+	write("body/coat", coat)
+	write("hand/coat", {rc: gloves(parts[rc], *coat[rc]) for rc in coat})
 	write("cape/plain", {rc: (behind(p, p.cape), "scarf") for rc, p in parts.items()})
 	write("head/spiky", {rc: (p.head, {q: head_material(c) for q, c in p.head.items()})
 		for rc, p in parts.items()})
@@ -395,6 +407,7 @@ def main():
 		made = {rc: dress(grade, parts[rc], in_grid(grid, n)) for n, rc in enumerate(CELLS)}
 		made.update({rc: made[(0, 0)][:2] + (made[rc][2],) for rc in CELLS if rc[0] == 0})
 		write("body/armor_%d" % grade, {rc: m[:2] for rc, m in made.items()})
+		write("hand/armor_%d" % grade, {rc: gloves(parts[rc], *made[rc][:2]) for rc in made})
 		if grade in OWN_CAPE:
 			write("cape/armor_%d" % grade, {rc: (behind(parts[rc], {q: dyed(grade, c) for q, c in m[2].items()}), "")
 				for rc, m in made.items()})
