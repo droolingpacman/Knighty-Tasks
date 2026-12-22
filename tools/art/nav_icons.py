@@ -217,6 +217,19 @@ def drawn(name, folder="stats"):
     return centered(Image.open(RAW / folder / f"{name}.png").convert("RGBA"))
 
 
+def lantern():
+    """Vesper's lantern, for her Favors. The drawing's blue iron turns the near-black grey of the one she holds."""
+    im = drawn("favors", "nav")
+    px = im.load()
+    for y in range(im.height):
+        for x in range(im.width):
+            r, g, b, a = px[x, y]
+            if a and b > r:
+                grey = round(0.3 * r + 0.5 * g + 0.2 * b)
+                px[x, y] = (grey + 3, grey, grey, a)
+    return im
+
+
 def trained(name):
     """A stat's icon with a cyan up-arrow in the corner, for the Training rows."""
     im = drawn(name)
@@ -235,7 +248,7 @@ STATS = ("stat_atk", "stat_hp", "stat_regen", "stat_crit_rate", "stat_crit_dmg",
          "stat_fortitude", "stat_fortune")
 TABS = ("ledger", "self", "gear", "skills", "shop")
 ICONS = {**{name: partial(tab, name) for name in TABS}, "chest_ready": chest_ready,
-         **{name: partial(drawn, name, "nav") for name in ("journal", "settings")}, "auto": auto, "menu": menu, "alert": alert, "expand": expand,
+         **{name: partial(drawn, name, "nav") for name in ("journal", "settings")}, "favors": lantern, "auto": auto, "menu": menu, "alert": alert, "expand": expand,
          "collapse": collapse, "edit": edit, "remove": remove, "check": check, "power": power, "trial": trial,
          **{name: partial(drawn, name) for name in STATS},
          "stat_power": partial(trained, "stat_atk"), "stat_vitality": partial(trained, "stat_hp")}

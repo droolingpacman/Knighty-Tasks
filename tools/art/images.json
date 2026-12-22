@@ -564,6 +564,7 @@
 		},
 		"style": "Pixel art game menu icon, one single plain object, centered, filling the whole frame, big and bold, thick dark outline, simple shapes, few colors, dark fantasy, no text, no background. ",
 		"images": {
+			"favors": {"description": "a black iron hand lantern with a round carrying ring on top, clear glass panes and one bright warm golden flame inside, seen straight on", "seed": 943},
 			"ledger": {
 				"description": "an open book with brown leather covers and blank cream parchment pages, one big green check mark on the right page",
 				"seed": 945
