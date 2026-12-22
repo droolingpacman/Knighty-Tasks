@@ -95,12 +95,13 @@ const CATEGORY_HINTS := {
 }
 
 
-## Best guess at a category for a new task name ("personal" if nothing matches).
+## Best guess at a category for a new task name ("personal" if nothing matches). Hints match from the start
+## of a word: "medication" isn't about a cat.
 static func guess_category(name: String) -> String:
 	var n := " " + name.to_lower() + " "
 	for cat in ["care", "chores", "health", "work"]:
 		for hint in CATEGORY_HINTS[cat]:
-			if n.contains(hint):
+			if n.contains(" " + hint):
 				return cat
 	return "personal"
 

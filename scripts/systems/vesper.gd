@@ -30,6 +30,14 @@ const FIRST_GRADE := 2 ## Steel: the first grade worth remarking on.
 const SMALL_TALK := ["tap", "skulls", "wares", "shop", "herself", "advice", "fond", "knighthood"]
 const SHELVES := {"weapon": "the weapon shelf", "armor": "the armor shelf", "accessory": "the trinket shelf",
 	"skill": "the bookshelf"}
+## Parts of words that make a task's name private, whatever it's filed under. Too many is fine: she has other lines.
+const PRIVATE_WORDS := ["medic", "meds", " med ", "pill", "prescri", "pharma", "vitamin", "dose", "inject", "insulin",
+	"inhaler", "vaccin", "antidep", "antibio", "doctor", " dr ", " dr.", "dentist", "dental", "teeth", "tooth", "floss",
+	"therap", "counsel", "psych", "mental", "clinic", "hospital", "surg", "physio", "rehab", "detox", "sober", "drink",
+	"alcohol", "smok", "vape", "nicotine", " aa ", " na ", "blood", "glucose", "sugar", "scan", "x-ray", "mri", "checkup",
+	"check-up", "check up", "symptom", "pain", "sick", "cancer", "chemo", "dialysis", "diabet", "diagnos", "anxi", "depress",
+	"panic", "weigh", "calorie", "diet", "fasting", "period", "pregnan", "fertil", "birth control", "condom", "sex", "std",
+	"hiv", "shower", "bath", "gym", "workout", "exercis", "yoga", "sleep", "nurse", "hospice", "funeral", "wound", "bandage"]
 const NUMBERS := ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven",
 	"twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"]
 ## Dates she notices, by month and day. Easter, Thanksgiving and Friday the 13th move: see holiday().
@@ -125,7 +133,10 @@ static func greet(state: PlayerState, journal: Journal, at: Dictionary, rng: Ran
 
 ## On a tap: news, else often something from today, else small talk.
 static func tap(state: PlayerState, journal: Journal, at: Dictionary, rng: RandomNumberGenerator) -> Dictionary:
-	var line := _reaction(state, journal, at, rng, EVENT_SHARE)
+	var back: bool = state.vesper["last_visit"] != "" \
+		and Journal._days_between(state.vesper["last_visit"], at["day"]) >= AWAY_DAYS
+	var line := _reaction(state, journal, at, rng, 1.0 if back else EVENT_SHARE)
+	state.vesper["last_visit"] = at["day"] # the page may have been open since another day
 	if not line.is_empty():
 		return line
 	var land: String = Biomes.for_stage(state.stage)["id"]
@@ -254,7 +265,7 @@ static func events(state: PlayerState, journal: Journal, at: Dictionary) -> Arra
 		var t: Dictionary = journal.tasks[id]
 		if int(t["tier"]) >= BIG_TIER:
 			second.append(_event("big_task"))
-		if t["category"] != "health":
+		if t.get("category", "") != "health" and Journal.CATEGORIES.has(t.get("category", "")):
 			third.append(_event(t["category"]))
 		if quotable(t):
 			var run := journal.streak(id, day)
@@ -300,8 +311,10 @@ static func _luck(state: PlayerState, banner: String) -> Dictionary:
 
 ## Whether a task may be quoted by name: never a Health task, nor one that sounds like it.
 static func quotable(task: Dictionary) -> bool:
-	return task["category"] != "health" and Journal.guess_category(task["name"]) != "health" \
-		and task["name"].strip_edges() != ""
+	var category: String = task.get("category", "")
+	var padded := " %s " % str(task["name"]).to_lower()
+	return category != "health" and Journal.CATEGORIES.has(category) and task["name"].strip_edges() != "" \
+		and Journal.guess_category(task["name"]) != "health" and not PRIVATE_WORDS.any(func(w): return padded.contains(w))
 
 
 ## Nothing logged on the days just before `day`, though there was something earlier.

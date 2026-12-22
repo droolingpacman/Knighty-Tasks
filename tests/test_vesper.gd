@@ -228,6 +228,39 @@ func test_health_tasks_are_never_named_or_hinted_at() -> void:
 		assert_false(text.contains("shower") or text.contains("meds"), text)
 
 
+func test_names_that_sound_like_health_stay_private() -> void:
+	assert_eq(Journal.guess_category("Took medication"), "health", "not a cat")
+	for name in ["Took medication", "Cleaned teeth", "Called the therapist", "Called doctor", "Visited the psychiatrist",
+			"Therapy", "Doctor appointment", "Dentist", "Took pills", "Took antidepressants", "Insulin", "Blood test",
+			"Picked up prescription", "Went to rehab", "AA meeting", "Dr. Smith", "No drinking"]:
+		for category in Journal.CATEGORIES:
+			assert_false(Vesper.quotable({"name": name, "category": category}), "%s as %s" % [name, category])
+	for name in ["Did the dishes", "Walked the dogs", "Went to work", "Read", "Called mom", "Mowed the lawn"]:
+		assert_true(Vesper.quotable({"name": name, "category": "chores"}), name)
+
+
+func test_an_unknown_category_is_passed_over() -> void:
+	var s := _regular()
+	var j := Journal.new()
+	j.tasks[_log(j, "Read", "personal")]["category"] = "future_category"
+	j.tasks["t9"] = {"name": "Swept", "tier": 0}
+	j.logs[DAY].append("t9")
+	assert_eq(_topics(s, j), [[], ["tasks_today"], []])
+
+
+func test_a_tap_counts_as_a_visit() -> void:
+	var s := _regular()
+	var day := DAY
+	for i in 8: # the app stays open on the Shop, so nobody "walks in"
+		day = DayKey.shift(day, 1)
+		s.free_pull_day = day
+		for n in 5:
+			assert_false(Vesper.tap(s, Journal.new(), {"day": day, "hour": 11}, _rng(n))["topic"].begins_with("away"))
+	day = DayKey.shift(day, 6)
+	s.free_pull_day = day
+	assert_eq(Vesper.tap(s, Journal.new(), {"day": day, "hour": 11}, _rng())["topic"], "away", "after days without one")
+
+
 func test_task_names_that_do_not_fit_are_left_out() -> void:
 	var s := _regular()
 	var j := Journal.new()
