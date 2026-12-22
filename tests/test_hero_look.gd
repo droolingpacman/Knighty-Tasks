@@ -170,3 +170,40 @@ func test_worn_armor_is_saved_and_old_saves_match_equipped() -> void:
 	assert_eq(PlayerState.from_dict(d).appearance["worn"], "armor_0")
 	d["appearance"].erase("worn")
 	assert_eq(PlayerState.from_dict(d).appearance["worn"], HeroLook.WORN_MATCH)
+
+
+func test_spears_trident_and_lance_thrust() -> void:
+	var names := []
+	for rank in Balance.RANKS:
+		if HeroSprite.thrusts(rank):
+			names.append(GearDB.NAMES["weapon"][rank])
+	assert_eq(names, ["Partisan", "Trident", "Lance", "Riftspear"])
+	var thrust: Dictionary = HeroSprite.moves()["thrust"]
+	assert_eq(thrust["body"].size(), HeroSprite.ANIMS["attack"]["frames"], "it takes as long as the slash")
+	assert_eq(thrust["move"].size(), HeroSprite.ANIMS["attack"]["frames"])
+	var hero := HeroSprite.new()
+	for rank: int in [27, 26]:
+		hero.apply_look(HeroLook.default_look(), rank, -1)
+		hero.play("attack", true)
+		for f in HeroSprite.ANIMS["attack"]["frames"]:
+			hero._frame = f
+			hero._apply_frame()
+			var cell := HeroSprite.FRAME + 2 * HeroSprite.WEAPON_MARGIN
+			var at := Vector2i(hero._weapon.frame_coords) * cell
+			var held := HeroSprite.weapon_sheet(rank).get_image().get_region(Rect2i(at, Vector2i(cell, cell)))
+			assert_true(held.get_used_rect().has_area(), "rank %d holds its weapon in frame %d" % [rank, f])
+			assert_eq(hero._weapon.frame_coords.y, 0 if rank == 27 else 2)
+	hero.free()
+
+
+func test_only_four_star_weapons_give_off_particles() -> void:
+	var hero := HeroSprite.new()
+	assert_eq(WeaponMotes.KINDS.size(), Balance.GRADES.size())
+	for rank in Balance.RANKS:
+		hero.apply_look(HeroLook.default_look(), rank, -1)
+		assert_eq(WeaponMotes.has_motes(rank), rank % 4 == 3, "rank %d" % rank)
+		assert_eq(hero._motes._points.size() > 5, rank % 4 == 3, "rank %d" % rank)
+		if WeaponMotes.has_motes(rank):
+			hero._motes._spawn()
+			assert_eq(hero._motes.count(), 1, "the last weapon's are gone")
+	hero.free()

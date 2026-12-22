@@ -3,6 +3,8 @@ extends Node2D
 ## The hero, drawn as a stack of indexed-color sheets with the same frames (his cape, clothes, head, headgear,
 ## slash arc and gloves: HeroLook.sheets) that a palette shader recolors, with the equipped weapon's own sheet
 ## (in full color, tools/art/weapons.py) under the gloves that grip it.
+## A weapon he thrusts with swaps the slash for frames put together from his other poses, and a four star one gives
+## off particles (WeaponMotes); moves.json beside the weapon sheets describes both.
 ## Call apply_look() when appearance or gear changes, play() to switch animation.
 ##
 ## Sheets are 9 columns x 3 rows of 64x64 frames; the weapon's are 96x96.
@@ -17,6 +19,8 @@ const ANIMS := {
 const ATTACK_HIT_FRAME := 2 ## The frame with the full slash arc, where the blow lands.
 const SHADER := preload("res://scripts/battle/palette_swap.gdshader")
 const WEAPON_SHEET := "res://assets/sprites/hero/held/weapon_%d.png"
+const MOVES := "res://assets/sprites/hero/held/moves.json"
+const NO_ARC := 0 ## A frame of the arc's sheet with nothing in it.
 const WEAPON_MARGIN := 16 ## How far a weapon's frame reaches past his on every side, so long blades fit.
 const WEAPON_SHADER := preload("res://scripts/battle/flash.gdshader")
 
@@ -27,6 +31,10 @@ var _time := 0.0
 var _frame := 0
 var _layers := {} ## HeroLook.LAYERS name -> Sprite2D
 var _weapon := Sprite2D.new()
+var _thrusts := false ## He thrusts with the weapon he holds.
+var _motes := WeaponMotes.new()
+
+static var _moves := {}
 
 
 func _init() -> void:
@@ -35,7 +43,7 @@ func _init() -> void:
 		if layer == "hand":
 			_add(_weapon, WEAPON_SHADER)
 		_add(_layers[layer], SHADER)
-	_weapon.position = -Vector2(WEAPON_MARGIN, WEAPON_MARGIN)
+	add_child(_motes)
 	apply_look(HeroLook.default_look(), 0, -1)
 
 
@@ -54,6 +62,17 @@ static func weapon_sheet(rank: int) -> Texture2D:
 	return load(WEAPON_SHEET % clampi(rank, 0, Balance.RANKS - 1))
 
 
+## The weapon sheets' moves.json: where the weapon is in each frame, the thrust, and where particles come off.
+static func moves() -> Dictionary:
+	if _moves.is_empty():
+		_moves = JSON.parse_string(FileAccess.get_file_as_string(MOVES))
+	return _moves
+
+
+static func thrusts(rank: int) -> bool:
+	return moves()["thrust"]["grips"].has(str(rank))
+
+
 ## Dresses the hero for a look, the equipped weapon's rank and the armor's grade (-1 = none), and hands him the weapon.
 func apply_look(look: Dictionary, weapon_rank: int, armor_grade: int) -> void:
 	var sheets := HeroLook.sheets(look, armor_grade)
@@ -65,12 +84,15 @@ func apply_look(look: Dictionary, weapon_rank: int, armor_grade: int) -> void:
 			sprite.texture = load(HeroLook.LAYER % sheets[layer])
 			sprite.material.set_shader_parameter("palette", HeroLook.palette_texture(sheets[layer], to))
 	_weapon.texture = weapon_sheet(weapon_rank)
+	_thrusts = thrusts(weapon_rank)
+	_motes.set_weapon(weapon_rank)
 	_apply_frame()
 
 
 ## For the portrait: a big weapon would stick into his face.
 func hide_weapon() -> void:
 	_weapon.visible = false
+	_motes.visible = false
 
 
 func play(new_anim: String, restart := false) -> void:
@@ -82,7 +104,7 @@ func play(new_anim: String, restart := false) -> void:
 	_apply_frame()
 
 
-## Plays the attack so that its slash frame shows `windup` seconds from now.
+## Plays the attack so that the frame its blow lands on shows `windup` seconds from now.
 func swing(windup: float) -> void:
 	speed_scale = ATTACK_HIT_FRAME / (ANIMS["attack"]["fps"] * maxf(windup, 0.01))
 	play("attack", true)
@@ -116,6 +138,19 @@ func _process(delta: float) -> void:
 
 
 func _apply_frame() -> void:
-	var frame: int = ANIMS[anim]["row"] * COLS + _frame
-	for sprite in _layers.values() + [_weapon]:
-		sprite.frame = frame
+	var body: int = ANIMS[anim]["row"] * COLS + _frame
+	var held := body
+	var arc := body
+	var move := 0.0
+	if _thrusts and anim == "attack":
+		var thrust: Dictionary = moves()["thrust"]
+		body = int(thrust["body"][_frame])
+		held = int(thrust["column"]) + _frame
+		move = thrust["move"][_frame]
+		arc = NO_ARC
+	for layer: String in _layers:
+		_layers[layer].frame = arc if layer == "arc" else body
+		_layers[layer].position.x = move
+	_weapon.frame = held
+	_weapon.position = Vector2(move - WEAPON_MARGIN, -WEAPON_MARGIN)
+	_motes.follow(held, move, anim)
