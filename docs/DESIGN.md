@@ -190,6 +190,11 @@ slots) and values above its own limits (favors, awakening) aside, and writes the
 the newer `version`. So a rollback to an older build (see [Updates](#updates)) doesn't undo what a newer
 build saved: it waits until the newer build returns. A key never changes shape; a new meaning gets a new key.
 
+Both files are written by `SaveFile`: to a temp file that replaces the real one only once it's whole. A start that
+loads a file well keeps it as `.bak`, which the next start falls back to if the file is missing or unreadable.
+A value of the wrong type loads as its default and the rest is kept. Any damaged file is copied to `.unreadable`,
+and a toast tells the player.
+
 Everything is stored **locally on the phone**. The journal can be copied out and restored as JSON from the
 Past pages; a file export and optional cloud sync may come later.
 

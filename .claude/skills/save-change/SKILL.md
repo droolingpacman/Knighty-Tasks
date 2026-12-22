@@ -36,10 +36,11 @@ saying why.
 5. **Test it** in the system's test file (`tests/test_*.gd`):
    - round trip: `PlayerState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))` keeps the value;
    - an old save: a dict without the new key, or with the old key or id, loads as intended;
-   - a broken value is clamped, if the field can break something.
+   - a broken value is clamped, if the field can break something. Values of the wrong type are already dropped by
+     `SaveFile.without_damage`, using `to_dict()` of a new state as the pattern, so a field must keep one type.
 6. **Update the docs.** The key list in DESIGN.md (Data model) and the system's own doc.
 7. **APK or pack.** Save changes ship in a game pack. Raise `base` in `build.json` only if the change
    also touches something the APK holds ([Updates](../../../docs/DESIGN.md#updates) lists what).
 
-For general patterns (atomic writes, backups, migration chains), see the `save-systems` skill. Note that
-`save_game()` writes `save.json` in place, while `save_journal()` writes a temp file and renames it.
+For general patterns (atomic writes, backups, migration chains), see the `save-systems` skill. Both files
+go through `SaveFile` (temp file, rename, backup at each good start); never write them another way.

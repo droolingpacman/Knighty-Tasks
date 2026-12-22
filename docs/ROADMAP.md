@@ -287,7 +287,13 @@ A short end-of-day reflection, once per day, from 5 PM until midnight. The 8 PM 
 - Traveling on the region map jumps to the new stage at once; it could use the runs' fade.
 
 ## Bugs
-None known.
+- **Playing on after an update downloads:** `UpdateClient._install_pack` replaces `game.pck` while the running game still
+  reads art and scripts from it, at the old file's offsets, so anything loaded before the restart can be garbled or
+  fail. Keep the new pack aside and swap it in at the restart, or at the next start if the player just closes the game.
+- **Test build 103's APK rolls back too easily:** it has base 2 but the older `boot.gd` (one failed start is enough), and
+  packs can't replace that file. Raising base to 3 replaces it, and gives every rollback the newer save code.
+- **A rollback from a build with more ranks, gear grades or looks:** `rank`, `equipped` and the look's list positions aren't limited on
+  load, so an older build would read past its tables. Limit them with `over_limit` before adding any.
 
 ## Recently done
 In short, newest first. How each works is in the other docs, and the whole story in git.
@@ -307,6 +313,7 @@ In short, newest first. How each works is in the other docs, and the whole story
 - **Stage runs:** 10 enemies, a treasure chest and a fade; Challenge any time; region map with free travel.
 - **Offline earnings** also after Android froze the game in the background.
 - **Saves survive a rollback:** unknown keys and ids are kept and written back; two failed starts roll a pack back.
+- **Saves survive damage:** whole-file writes, a backup from each good start, and one bad value costs only itself.
 - **Hero level** and a chain of small goals; the portrait and EXP bar in the top bar.
 - **Battle flow:** packs walk in, weak enemies are cut down on the run, damage lands on the slash frame.
 - **Characters by PixelLab,** chosen over rendering 3D models in Blender after a side-by-side test.
