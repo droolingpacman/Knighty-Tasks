@@ -8,6 +8,9 @@ Each fact lives in one document; this file holds only the always-on rules and po
   `godot --headless --import` first after asset changes). New tests: `tests/test_*.gd` extending `TestCase`.
   "ObjectDB instances leaked" at exit is harmless.
 - Work and push on the session's `claude/...` branch. Never update `main` (stable) unless the user says so.
+- Start from the latest stable: at the start of a session and again before every push, `git fetch origin main` and,
+  if `main` has commits the branch lacks, `git merge origin/main`, then test. Every push replaces the one
+  shared test build, so a branch behind `main` makes shipped work look reverted.
 - Never hand-edit generated files in `assets/`: change the script in `tools/` and regenerate.
 - Look at every UI or art change in a screenshot (`/screenshots`), and motion in a capture (`/capture`). Check
   balance changes with `/sim-year`, and any change to what the game saves with `/save-change`.
