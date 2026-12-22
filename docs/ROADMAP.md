@@ -291,7 +291,7 @@ None known.
 
 ## Recently done
 In short, newest first. How each works is in the other docs, and the whole story in git.
-- **Vesper's Favors:** the tutorial, once Squire's Errands: Vesper asks for each goal, her light shows what to tap, rewards fly.
+- **Vesper's Favors:** the tutorial, once Squire's Errands: Vesper asks for each goal and tells a story about it in a menu behind her lantern, her light shows what to tap, rewards fly.
 - **An empty Ledger to start:** a new game has no sample tasks; the page invites the player to add their first. Adding a task no longer checks it off.
 - **The Shop in rows:** all four banners at once on a phone, icons that follow the best gear unlocked, Stars only in the top bar.
 - **Art docs and tools:** the knight, weapons and menus have documents of their own with recipes for adding more; tools to try seeds, see every
