@@ -121,10 +121,10 @@ Time-of-day sorting is planned (roadmap item 12).
 `Guide` (`scripts/ui/guide.gd`) lies over the whole screen and never blocks a tap or changes the page:
 - **Vesper asks** for each favor once, in a bubble over the battle (`VesperSays`; in the Shop, from behind her counter). She waits
   while a boss fight, a Trial or a pop-up is on. Tapping the bubble sends it away.
-- **A pulsing gold outline** shows what to tap next: the tab, then the sub-page, then the button, scrolled into view once. It goes
+- **Her light** ([Lamplight](MENUS.md#pages)) falls on what to tap next: the tab, then the sub-page, then the button, scrolled into view once. It goes
   when the goal moves forward and, after the first three favors, after 20 seconds.
 - **Her menu** (`FavorsDialog`, behind the `FavorButton` at the bottom right of the battle, above AUTO on the home pane) shows the current
-  favor, its progress and pay, a hint from her on where to go, and Claim once it's done. Closing it brings the outline back. Claimed
+  favor, its progress and pay, a hint from her on where to go, and Claim once it's done. Closing it brings the light back. Claimed
   rewards fly to the Stars counter, the Skills tab and the portrait.
 
 A step's words are in `VesperFavors.STEPS`, and where it's done in `VesperFavors.way`. A page takes part through a `guide_target` function that

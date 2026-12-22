@@ -84,9 +84,9 @@ Item 12 (smart Ledger list) covers sorting and export; this is about the list it
 ### Vesper's Favors: check on the phone
 The tutorial is in ([how it works](DESIGN.md#the-tutorial)). Left to judge while playing:
 - Whether her lantern at the bottom right is easy to hit and out of the way (above AUTO on the home pane, in the corner under a menu).
-- Whether her bubble is up too long, and whether 20 seconds of outline is right for the later favors.
+- Whether her bubble is up too long, and whether 20 seconds of her light is right for the later favors, and easy to notice.
 - Any line that sounds wrong for her.
-- **Maybe:** a favor for visiting Past pages (today she only mentions it), and an outline on Enhance inside the gear pop-up: the outline stops at
+- **Maybe:** a favor for visiting Past pages (today she only mentions it), and her light on Enhance inside the gear pop-up: it stops at
   the item's tile. New favors go at the end of the chain, so these would come late.
 - Later chains for systems opening after Banneret (Orders, Adventure, relics) reuse the same goal kinds.
 - **Done when** the user has played through the first favors on the phone, and fixes are in.
@@ -291,7 +291,7 @@ None known.
 
 ## Recently done
 In short, newest first. How each works is in the other docs, and the whole story in git.
-- **Vesper's Favors:** the tutorial, once Squire's Errands: Vesper asks for each goal, an outline shows what to tap, rewards fly.
+- **Vesper's Favors:** the tutorial, once Squire's Errands: Vesper asks for each goal, her light shows what to tap, rewards fly.
 - **An empty Ledger to start:** a new game has no sample tasks; the page invites the player to add their first. Adding a task no longer checks it off.
 - **The Shop in rows:** all four banners at once on a phone, icons that follow the best gear unlocked, Stars only in the top bar.
 - **Art docs and tools:** the knight, weapons and menus have documents of their own with recipes for adding more; tools to try seeds, see every
