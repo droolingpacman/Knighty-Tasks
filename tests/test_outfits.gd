@@ -52,23 +52,6 @@ func test_requirements_read_well() -> void:
 	assert_eq(Outfits.requirement(Outfits.find("bone_mask")), "250 tasks logged")
 
 
-func test_every_outfit_has_art() -> void:
-	for o in Outfits.LIST:
-		for piece in o["front"]:
-			assert_true(ResourceLoader.exists("res://assets/sprites/hero/outfit_%s.png" % piece), piece)
-		assert_eq(o["colors"].size(), 4, o["id"])
-	assert_true(ResourceLoader.exists("res://assets/sprites/hero/outfit_back_cape.png"))
-
-
-func test_outfit_colors_reach_palette() -> void:
-	var look := HeroLook.default_look()
-	look["outfit"] = "ashen_hood"
-	var c := HeroLook.colors(look, 0, 0)
-	assert_eq(c["x"], "#f0a040")
-	look["outfit"] = "nonexistent"
-	HeroLook.colors(look, 0, 0) # unknown ids are ignored
-
-
 func test_outfits_seen_saved() -> void:
 	var s := PlayerState.new_game()
 	s.outfits_seen = ["wayfarer", "bogus"]

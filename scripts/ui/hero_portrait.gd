@@ -11,8 +11,7 @@ const BORDER := 3 ## One art pixel, as on the other frames.
 const FRAME := CROP.size.x * ZOOM + 2 * BORDER ## The square frame, in screen pixels.
 const SIZE := Vector2(FRAME, FRAME + 8) ## The level hangs 8 px below the frame.
 
-var _material := ShaderMaterial.new()
-var _atlas := AtlasTexture.new()
+var _hero := HeroSprite.new()
 var _label: Label
 var _level := 1
 
@@ -22,18 +21,17 @@ func _init() -> void:
 	custom_minimum_size = SIZE
 	tooltip_text = "Hero level: kills and tasks give EXP"
 	add_child(_layer(true))
-	var face := TextureRect.new()
-	_atlas.atlas = HeroSprite.SHEET
-	_atlas.region = CROP
-	face.texture = _atlas
+	var face := Control.new()
 	face.position = Vector2(BORDER, BORDER)
 	face.size = CROP.size * ZOOM
-	face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	face.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_material.shader = HeroSprite.SHADER
-	face.material = _material
+	face.clip_contents = true
 	face.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(face)
+	_hero.scale = Vector2(ZOOM, ZOOM)
+	_hero.position = -CROP.position * ZOOM
+	_hero.process_mode = Node.PROCESS_MODE_DISABLED # He holds still for it.
+	_hero.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	face.add_child(_hero)
 	add_child(_layer(false)) # The border goes over the face, so the hair can't hide it.
 	_label = UITheme.outlined_label("Lv 1", 22)
 	_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -72,9 +70,7 @@ func _ready() -> void:
 
 func refresh_look() -> void:
 	var s := Game.state
-	_atlas.atlas = HeroSprite.body_sheet(s.appearance, _grade(s.equipped["armor"]))
-	_material.set_shader_parameter("palette", HeroLook.palette_texture(s.appearance,
-		_grade(s.equipped["weapon"]), _grade(s.equipped["armor"])))
+	_hero.apply_look(s.appearance, _grade(s.equipped["weapon"]), _grade(s.equipped["armor"]))
 
 
 func show_level(level: int) -> void:

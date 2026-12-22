@@ -2,18 +2,16 @@ class_name HeroLook
 extends RefCounted
 ## Appearance options for the hero, and how they become a color palette.
 ##
-## The hero's sheet is "indexed": each pixel stores a palette slot number instead of a color
-## (see tools/art/characters.py and assets/sprites/hero/hero_palette.json). Each slot belongs to a
-## material (hair, skin, eyes, coat, scarf, armor, blade: the slash arc) or keeps its color. A shader looks up the
-## real color, so recoloring is just building a new palette.
+## The hero is a stack of layers (cape, body, head, headgear, slash arc), drawn by tools/art/armor.py and
+## heads.py. Each sheet is "indexed": a pixel stores a palette slot number instead of a color, and the .json
+## beside it says what color and material each slot is (hair, skin, eyes, coat, scarf, collar, armor, blade,
+## or none to keep its color). A shader looks up the real color, so recoloring is just building a new palette.
 
-const HERO_PALETTE_JSON := "res://assets/sprites/hero/hero_palette.json"
-## Slot keys of the outfit layers drawn by tools/art/hero.py.
-const PALETTE_JSON := "res://assets/sprites/hero/palette.json"
+const LAYER := "res://assets/sprites/hero/%s.png"
+const LAYER_PALETTE := "res://assets/sprites/hero/%s.json"
 const PALETTE_SIZE := 64
-## The hero in each armor grade: a sheet and palette of its own, same frames (tools/art/armor.py).
-const ARMOR_SHEET := "res://assets/sprites/hero/armor/armor_%d.png"
-const ARMOR_PALETTE_JSON := "res://assets/sprites/hero/armor/armor_%d.json"
+## Bottom to top. The weapon goes over them all (HeroSprite).
+const LAYERS := ["cape", "body", "head", "gear", "arc"]
 
 ## What look["worn"] can hold besides "armor_<grade>".
 const WORN_MATCH := "" ## Whatever armor is equipped.
@@ -51,14 +49,20 @@ const COATS := [
 	["Forest", "#1e3020", "#304a32", "#142216"],
 	["Bone white", "#b8b2a4", "#d8d2c4", "#8e887c"],
 ]
-## name, [base, shadow]. The coat's inner lining follows the scarf color.
+## The cape's colors, saved as look["scarf"]: name, [base, shadow]. His collar and his coat's trim follow it.
 const SCARVES := [
 	["Crimson", "#9a1e1e", "#5e1010"],
 	["Ash", "#5a5a60", "#3a3a40"],
 	["Royal blue", "#2a4ab0", "#1a2e70"],
 	["Gold", "#c9a24a", "#8a6a2a"],
-	["None", "", ""],
+	["None", "", ""], # No cape at all.
 ]
+const CAPE_NONE := 4
+## One more choice, saved as look["cape_own"]: the cape an armor was drawn with, for the grades that have one.
+## A key of its own, since builds from before it would crash on a sixth scarf.
+const CAPE_OWN := "Armor's own"
+const OWN_CAPES := [3, 5, 8]
+const OWN_CAPE_COLLARS := {3: "#4e1d80", 5: "#1c1d24", 8: "#7c1252"}
 
 ## Weapon glow per gear grade, which colors the slash arc: [blade core, blade glow, glint]. Grade -1 = no weapon equipped.
 const BLADE_BY_GRADE := [
@@ -89,20 +93,34 @@ const ARMOR_BY_GRADE := [
 static func default_look() -> Dictionary:
 	return {
 		"hair_style": 0, "hair_color": 0, "skin": 1, "eyes": 0,
-		"coat": 0, "scarf": 0, "show_armor": true, "outfit": "", "worn": WORN_MATCH,
+		"coat": 0, "scarf": 0, "cape_own": false, "show_armor": true, "outfit": "", "worn": WORN_MATCH,
 	}
 
 
 ## Option lists the appearance editor shows, as [key, label, names].
 static func options() -> Array:
 	return [
-		["hair_style", "Hair", HAIR_STYLES],
 		["hair_color", "Hair color", _names(HAIR_COLORS)],
 		["skin", "Skin", _names(SKIN_TONES)],
 		["eyes", "Eyes", _names(EYE_COLORS)],
 		["coat", "Coat", _names(COATS)],
-		["scarf", "Scarf", _names(SCARVES)],
+		["scarf", "Cape", _names(SCARVES) + [CAPE_OWN]],
 	]
+
+
+## Which of options()' names a look has picked.
+static func picked(look: Dictionary, key: String) -> int:
+	if key == "scarf" and look.get("cape_own", false):
+		return SCARVES.size()
+	return int(look[key])
+
+
+static func pick(look: Dictionary, key: String, index: int) -> void:
+	if key == "scarf":
+		look["cape_own"] = index >= SCARVES.size()
+		if look["cape_own"]:
+			index = 0 # An armor with no cape of its own shows Crimson.
+	look[key] = index
 
 
 ## The armor grade the hero shows, or -1 for his own coat. Anything unknown counts as matching what's equipped.
@@ -139,63 +157,49 @@ static func _names(list: Array) -> Array:
 	return list.map(func(entry): return entry[0])
 
 
-static var _palette_info := {}
+static var _palettes := {}
 
 
-## {"keys": {key: index}, "defaults": {key: "#rrggbb"}} exported by tools/art/hero.py.
-static func palette_info() -> Dictionary:
-	if _palette_info.is_empty():
-		var text := FileAccess.get_file_as_string(PALETTE_JSON)
-		_palette_info = JSON.parse_string(text)
-	return _palette_info
+## {"slots": [[color, material], ...], "refs": {material: color}} of a layer's sheet, such as "body/coat".
+static func palette_info(sheet: String) -> Dictionary:
+	if not _palettes.has(sheet):
+		_palettes[sheet] = JSON.parse_string(FileAccess.get_file_as_string(LAYER_PALETTE % sheet))
+	return _palettes[sheet]
 
 
-## Final key -> color mapping for a look and the equipped gear grades (-1 = none).
-static func colors(look: Dictionary, weapon_grade: int, armor_grade: int) -> Dictionary:
-	var c: Dictionary = palette_info()["defaults"].duplicate()
-	var hair: Array = HAIR_COLORS[look["hair_color"]]
-	c["h"] = hair[1]; c["H"] = hair[2]
-	var skin: Array = SKIN_TONES[look["skin"]]
-	c["s"] = skin[1]; c["S"] = skin[2]
-	c["e"] = EYE_COLORS[look["eyes"]][1]
-	var coat: Array = COATS[look["coat"]]
-	c["k"] = coat[1]; c["K"] = coat[2]; c["j"] = coat[3]
-	var scarf: Array = SCARVES[look["scarf"]]
-	if scarf[1] != "":
-		c["r"] = scarf[1]; c["R"] = scarf[2]; c["g"] = scarf[1]
-	var blade: Array = BLADE_BY_GRADE[clampi(weapon_grade, 0, BLADE_BY_GRADE.size() - 1)]
-	c["M"] = blade[0]; c["c"] = blade[1]; c["C"] = blade[2]
-	var armor: Array = ARMOR_BY_GRADE[clampi(armor_grade, 0, ARMOR_BY_GRADE.size() - 1)]
-	c["m"] = armor[0]; c["n"] = armor[1]; c["d"] = armor[2]
-	var outfit := Outfits.find(str(look.get("outfit", "")))
-	if not outfit.is_empty():
-		var oc: Array = outfit["colors"]
-		c["u"] = oc[0]; c["U"] = oc[1]; c["v"] = oc[2]; c["x"] = oc[3]
-	return c
+## The sheet each of LAYERS shows for a look, or "" for none.
+static func sheets(look: Dictionary, armor_grade: int) -> Dictionary:
+	var worn := worn_grade(look, armor_grade)
+	var cape := "cape/plain"
+	if look.get("cape_own", false):
+		if worn in OWN_CAPES:
+			cape = "cape/armor_%d" % worn
+	elif int(look["scarf"]) == CAPE_NONE:
+		cape = ""
+	return {
+		"cape": cape,
+		"body": "body/coat" if worn < 0 else "body/armor_%d" % worn,
+		"head": "head/spiky",
+		"gear": "",
+		"arc": "arc",
+	}
 
 
-static var _hero_palettes := {}
-
-
-## {"slots": [[color, material], ...], "refs": {material: color}} exported by tools/art/characters.py,
-## or by armor.py for the hero in an armor grade.
-static func hero_palette(worn := -1) -> Dictionary:
-	if not _hero_palettes.has(worn):
-		var path := HERO_PALETTE_JSON if worn < 0 else ARMOR_PALETTE_JSON % worn
-		_hero_palettes[worn] = JSON.parse_string(FileAccess.get_file_as_string(path))
-	return _hero_palettes[worn]
-
-
-## The color each recolorable material should take for a look and the equipped gear grades.
+## The color each recolorable material should take for a look and the equipped gear grades (-1 = none).
 static func targets(look: Dictionary, weapon_grade: int, armor_grade: int) -> Dictionary:
 	var coat: String = COATS[look["coat"]][1]
 	var scarf: String = SCARVES[look["scarf"]][1]
+	var worn := worn_grade(look, armor_grade)
+	var collar := scarf if scarf != "" else coat
+	if look.get("cape_own", false) and worn in OWN_CAPES:
+		collar = OWN_CAPE_COLLARS[worn]
 	return {
 		"hair": HAIR_COLORS[look["hair_color"]][1],
 		"skin": SKIN_TONES[look["skin"]][1],
 		"eyes": EYE_COLORS[look["eyes"]][1],
 		"coat": coat,
 		"scarf": scarf if scarf != "" else coat,
+		"collar": collar,
 		"armor": ARMOR_BY_GRADE[clampi(armor_grade, 0, ARMOR_BY_GRADE.size() - 1)][0] \
 			if look.get("show_armor", true) and armor_grade >= 0 else coat, # Hidden: the coat covers it.
 		"blade": BLADE_BY_GRADE[clampi(weapon_grade, 0, BLADE_BY_GRADE.size() - 1)][1],
@@ -211,12 +215,11 @@ static func shift(color: Color, ref: Color, target: Color) -> Color:
 	return Color.from_hsv(h, s, v)
 
 
-## Builds the palette texture the hero shader reads (one pixel per palette slot; slot 0 is empty).
-static func palette_texture(look: Dictionary, weapon_grade: int, armor_grade: int) -> ImageTexture:
+## The palette texture the shader reads for a layer's sheet (one pixel per slot; slot 0 is empty).
+static func palette_texture(sheet: String, to: Dictionary) -> ImageTexture:
 	var img := Image.create(PALETTE_SIZE, 1, false, Image.FORMAT_RGBA8)
-	var info := hero_palette(worn_grade(look, armor_grade))
+	var info := palette_info(sheet)
 	var refs: Dictionary = info["refs"]
-	var to := targets(look, weapon_grade, armor_grade)
 	var slots: Array = info["slots"]
 	for i in slots.size():
 		var color := Color(slots[i][0])

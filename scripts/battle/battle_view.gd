@@ -433,8 +433,8 @@ func spawn_cat(which := "", what := "") -> CatCameo:
 
 
 static func rival_look() -> Dictionary:
-	return {"hair_style": 3, "hair_color": 0, "skin": 0, "eyes": 3,
-		"coat": 3, "scarf": 4, "show_armor": true, "worn": HeroLook.WORN_COAT}
+	return {"hair_style": 0, "hair_color": 0, "skin": 0, "eyes": 3,
+		"coat": 3, "scarf": 0, "show_armor": true, "worn": HeroLook.WORN_COAT}
 
 
 ## Shows a looping aura under the hero while any buff skill is active.

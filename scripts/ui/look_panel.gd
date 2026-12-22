@@ -1,7 +1,7 @@
 class_name LookPanel
 extends HBoxContainer
 ## "Look" tab: a big preview of the hero and ◀ ▶ pickers for the armor he shows, hair, skin, eyes,
-## coat and scarf (the coat only while he wears it), plus outfits earned by logging tasks (see Outfits).
+## coat and cape (the coat only while he wears it), plus outfits earned by logging tasks (see Outfits).
 ## Equipped weapon and armor grades show on the preview too.
 
 const PREVIEW_SCALE := 4
@@ -47,7 +47,7 @@ func _ready() -> void:
 	random.pressed.connect(_randomize)
 	buttons.add_child(random)
 
-	left.add_child(UITheme.label("Outfit (earned by logging tasks)", 17, UITheme.DIM))
+	left.add_child(UITheme.label("Outfit (from logging)", 17, UITheme.DIM))
 	var orow := HBoxContainer.new()
 	orow.add_theme_constant_override("separation", 6)
 	left.add_child(orow)
@@ -104,6 +104,7 @@ func _option_row(key: String, label: String, step: Callable) -> Control:
 	var value := UITheme.label("", 22)
 	value.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	value.clip_text = true # A long armor name must not push the arrows off the screen.
 	row.add_child(value)
 	var next := UITheme.button("▶", 22)
 	next.custom_minimum_size = Vector2(64, 64)
@@ -117,7 +118,7 @@ func _option_row(key: String, label: String, step: Callable) -> Control:
 
 func _step(dir: int, key: String, count: int) -> void:
 	var look: Dictionary = Game.state.appearance
-	look[key] = posmod(int(look[key]) + dir, count)
+	HeroLook.pick(look, key, posmod(HeroLook.picked(look, key) + dir, count))
 	Game.look_changed.emit()
 
 
@@ -142,7 +143,7 @@ func _step_outfit(dir: int) -> void:
 func _randomize() -> void:
 	var look: Dictionary = Game.state.appearance
 	for opt in HeroLook.options():
-		look[opt[0]] = Game.rng.randi() % opt[2].size()
+		HeroLook.pick(look, opt[0], Game.rng.randi() % opt[2].size())
 	Game.look_changed.emit()
 
 
@@ -171,7 +172,7 @@ func refresh() -> void:
 	var s := Game.state
 	var look: Dictionary = s.appearance
 	for opt in HeroLook.options():
-		_value_labels[opt[0]].text = str(opt[2][int(look[opt[0]])])
+		_value_labels[opt[0]].text = str(opt[2][HeroLook.picked(look, opt[0])])
 	var worn := str(look.get("worn", ""))
 	_value_labels["worn"].text = HeroLook.worn_name(worn if worn in HeroLook.worn_choices(s.items) else "")
 	var own_coat := HeroLook.worn_grade(look, _grade(s.equipped["armor"])) < 0

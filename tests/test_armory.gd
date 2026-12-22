@@ -141,7 +141,6 @@ func test_late_grades_exist_with_names_and_looks() -> void:
 	for slot in GearDB.SLOTS:
 		assert_eq(GearDB.NAMES[slot].size(), Balance.GRADES.size(), slot)
 	assert_eq(GearDB.full_name("weapon", Balance.RANKS - 1), "Primordial Worldcleaver ★★★★")
-	assert_eq(HeroSprite.armor_shape(7), "aegis")
 
 
 func test_late_grades_never_drop_at_summon_level_1() -> void:

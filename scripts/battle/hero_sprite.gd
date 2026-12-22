@@ -1,11 +1,11 @@
 class_name HeroSprite
 extends Node2D
-## The hero, drawn from an indexed-color sheet (his own, or the one of the armor he wears) that a palette
-## shader recolors, with the equipped
-## weapon's own sheet over it (same frames, in full color, tools/art/weapons.py).
+## The hero, drawn as a stack of indexed-color sheets with the same frames (his cape, clothes, head, headgear
+## and slash arc: HeroLook.sheets) that a palette shader recolors, with the equipped weapon's own sheet over
+## them (in full color, tools/art/weapons.py).
 ## Call apply_look() when appearance or gear changes, play() to switch animation.
 ##
-## The sheet comes from tools/art/characters.py: 9 columns x 3 rows of 64x64 frames.
+## Sheets are 9 columns x 3 rows of 64x64 frames.
 
 const FRAME := 64
 const COLS := 9
@@ -15,7 +15,6 @@ const ANIMS := {
 	"attack": {"row": 2, "frames": 5, "fps": 20.0, "loop": false}, ## Wind-up 2, slash, follow-through 2.
 }
 const ATTACK_HIT_FRAME := 2 ## The frame with the full slash arc, where the blow lands.
-const SHEET := preload("res://assets/sprites/hero/hero.png")
 const SHADER := preload("res://scripts/battle/palette_swap.gdshader")
 const WEAPON_SHEET := "res://assets/sprites/hero/held/weapon_%d.png"
 const WEAPON_SHADER := preload("res://scripts/battle/flash.gdshader")
@@ -25,30 +24,26 @@ var speed_scale := 1.0 ## Multiplies the animation fps.
 var then_anim := "idle" ## What a one-shot animation (the attack) turns into when it ends.
 var _time := 0.0
 var _frame := 0
-var _sprite := Sprite2D.new()
-var _material := ShaderMaterial.new()
+var _layers := {} ## HeroLook.LAYERS name -> Sprite2D
 var _weapon := Sprite2D.new()
-var _weapon_material := ShaderMaterial.new()
 
 
 func _init() -> void:
-	_material.shader = SHADER
-	_sprite.texture = SHEET
-	_sprite.material = _material
-	_weapon_material.shader = WEAPON_SHADER
-	_weapon.texture = weapon_sheet(0)
-	_weapon.material = _weapon_material
-	for s: Sprite2D in [_sprite, _weapon]:
-		s.centered = false
-		s.hframes = COLS
-		s.vframes = 3
-		add_child(s)
+	for layer: String in HeroLook.LAYERS:
+		_layers[layer] = Sprite2D.new()
+		_add(_layers[layer], SHADER)
+	_add(_weapon, WEAPON_SHADER)
+	apply_look(HeroLook.default_look(), 0, -1)
 
 
-## His sheet in the armor (or coat) his look asks for.
-static func body_sheet(look: Dictionary, armor_grade: int) -> Texture2D:
-	var worn := HeroLook.worn_grade(look, armor_grade)
-	return SHEET if worn < 0 else load(HeroLook.ARMOR_SHEET % worn)
+func _add(sprite: Sprite2D, shader: Shader) -> void:
+	var material := ShaderMaterial.new()
+	material.shader = shader
+	sprite.material = material
+	sprite.centered = false
+	sprite.hframes = COLS
+	sprite.vframes = 3
+	add_child(sprite)
 
 
 ## The sheet of the weapon he holds at a gear grade. With none equipped (-1) he keeps the Rusted one.
@@ -56,19 +51,18 @@ static func weapon_sheet(grade: int) -> Texture2D:
 	return load(WEAPON_SHEET % clampi(grade, 0, Balance.GRADES.size() - 1))
 
 
-## Recolors the hero for a look and the equipped gear grades (-1 = none), and hands him the weapon.
+## Dresses the hero for a look and the equipped gear grades (-1 = none), and hands him the weapon.
 func apply_look(look: Dictionary, weapon_grade: int, armor_grade: int) -> void:
-	_material.set_shader_parameter("palette", HeroLook.palette_texture(look, weapon_grade, armor_grade))
-	_sprite.texture = body_sheet(look, armor_grade)
+	var sheets := HeroLook.sheets(look, armor_grade)
+	var to := HeroLook.targets(look, weapon_grade, armor_grade)
+	for layer: String in _layers:
+		var sprite: Sprite2D = _layers[layer]
+		sprite.visible = sheets[layer] != ""
+		if sprite.visible:
+			sprite.texture = load(HeroLook.LAYER % sheets[layer])
+			sprite.material.set_shader_parameter("palette", HeroLook.palette_texture(sheets[layer], to))
 	_weapon.texture = weapon_sheet(weapon_grade)
 	_apply_frame()
-
-
-## Shoulder armor shape by armor grade (tools/art/hero.py ARMOR_SHAPES).
-static func armor_shape(armor_grade: int) -> String:
-	if armor_grade >= 6:
-		return "aegis"
-	return "spiked" if armor_grade >= 3 else "plate"
 
 
 func play(new_anim: String, restart := false) -> void:
@@ -92,8 +86,8 @@ func progress() -> float:
 
 
 func flash(color: Color, amount: float) -> void:
-	_material.set_shader_parameter("flash_color", Color(color, amount))
-	_weapon_material.set_shader_parameter("flash_color", Color(color, amount))
+	for sprite in _layers.values() + [_weapon]:
+		sprite.material.set_shader_parameter("flash_color", Color(color, amount))
 
 
 func _process(delta: float) -> void:
@@ -114,5 +108,6 @@ func _process(delta: float) -> void:
 
 
 func _apply_frame() -> void:
-	_sprite.frame = ANIMS[anim]["row"] * COLS + _frame
-	_weapon.frame = _sprite.frame
+	var frame: int = ANIMS[anim]["row"] * COLS + _frame
+	for sprite in _layers.values() + [_weapon]:
+		sprite.frame = frame
