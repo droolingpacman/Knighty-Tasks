@@ -100,10 +100,11 @@ Time-of-day sorting is planned (roadmap item 12).
   exports to Android.
 - **GDScript**: Godot's Python-like scripting language. All game and app logic is written in it.
 - **Portrait layout**: battle on the top ~40% of the screen, menus below, and a thumb-sized tab bar at the
-  bottom (Today / Hero / Gear / Skills / Summon). The top bar, as in most idle games, has the hero's portrait with
-  their level at the left (tap it for Hero › Level), Gold and the five task currencies with a thin EXP bar
-  under them, and a menu button at the right holding the Journal and Settings. Combat Power heads the Hero
-  tab's stats.
+  bottom (Today / Hero / Gear / Skills / Shop). The top bar, as in most idle games, has the hero's portrait with
+  their level at the left (tap it for Hero › Level) and the rank's crest (tap it for Hero › Promotion), Gold and
+  Stars with a thin EXP bar under them, and a menu button at the right holding the Journal and Settings. Combat Power heads the Hero
+  tab's stats. The other currencies show where they're spent (`CurrencyChip`): Ingots on Gear, Hearts and
+  Crystals beside training, Scrolls in the Shop's skill section and on Techniques.
 - **Storage**: JSON save files in the app's private storage (`user://`). A few thousand log entries a year is
   tiny, so no database is needed, and it's easy to back up and export.
 - **Tests**: a small headless test runner (`tests/`) that checks the logic (dates, rewards, suggestions).
@@ -160,8 +161,8 @@ journal     tasks   id -> name, category, tier, pinned, hidden, archived, create
             logs    day -> task ids done that day, in the order logged
             paid    day -> task ids that already paid that day
             chests  day -> true once that day's chest was claimed
-game save   gold, currencies, growth, training, items, equipped, summons, skills, skill_slots,
-            techniques, rank, hero_level, exp, attributes, errand, stage, best_stage, kills,
+game save   gold, currencies, growth, training, items, equipped, summons, free_pull_day, skills,
+            skill_slots, techniques, rank, hero_level, exp, attributes, errand, stage, best_stage, kills,
             appearance, settings, outfits_seen, last_seen
 ```
 

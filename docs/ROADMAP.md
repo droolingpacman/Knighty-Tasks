@@ -53,56 +53,17 @@ Start by going through the skills with the user: decisions first, then the work.
   the year sim hold, the reworked skill UI is checked in screenshots and captures, and the icons and
   effects the user picked are made by PixelLab from scripts in `tools/art`.
 
-### The Shop (the Summon tab becomes a shop with a shopkeeper)
-Rename the Summon tab and system to the **Shop**, and rebuild the page around a shopkeeper, laid out like
-the shops in idle RPGs of the genre (Slayer Legend's, for example): the keeper at the top, the wares below.
-- **Rename.** The tab label and nav icon (`tools/art/nav_icons.py`), `SummonPanel` (`scripts/ui/summon_panel.gd`)
-  → a shop panel, the alert key, screenshot options and every doc (DESIGN, GEAR_AND_CUSTOMIZATION,
-  SKILLS_AND_PROMOTIONS, ART_DIRECTION, README). Keep the `summons` save key, or migrate it with a test, so
-  old saves keep their banner levels and pity.
-- **The shopkeeper.** An original mascot: a cute medieval goth girl (dark dress and lace, pale skin, black hair
-  with a ribbon or veil, a candle or lantern; her name is the user's choice). A bust portrait at the top of
-  the page with a small idle animation (blink, sway, candle flicker), drawn in PixelLab (paid plan) or in
-  `tools/art`, in the game's pixel style. A speech bubble with short lines that react: a welcome, a big pull,
-  a rare pull, not enough Stars, nothing new today.
-- **The wares.** Sections as sub-tabs or cards: gear banners (Stars), the skill banner (Scrolls), later the
-  Orders banner (item 11). Each banner card shows its art, summon level and progress, pity, and the x1 / x10 /
-  x30 buttons with their costs. Pull results reveal as a grid of tiles, newest first, with a glow for rare
-  grades.
-- Choices for the user first: her name and look; whether the shop also sells things beyond summons (a free
-  daily pull, deals paid with task currencies); whether "summon" stays as the word for a pull inside the shop.
-- **Done when** the tab reads Shop everywhere, old saves keep their summon progress (tested), the keeper shows
-  with her lines in screenshots of each section and a pull result, and ART_DIRECTION describes her.
-
-### Rank crests
-A crest for each of the 18 ranks (Recruit to Legend), as the genre shows beside the portrait (Slayer Legend's dark emblem next
-to the level).
-- Draw the crests in `tools/art` (or PixelLab), growing grander up the ranks: plain iron for Recruit, then
-  colors and trim that follow the gear grades, up to an ornate one for Legend.
-- Show the current crest in the top bar beside the portrait (tap for Hero › Promotion), and on the
-  Promotion page next to each rank. It needs room in the top bar, so it pairs with **Leaner screen**
-  (moving counters off the bar).
-- **Done when** every rank has a crest, it shows in the top bar and on the Promotion page (checked in
-  screenshots), and ART_DIRECTION lists the crests.
-
-### Leaner screen: a taller battle and fewer top-bar counters
-Give the battle more of the screen and trim what sits around it.
-- **Counters where they're spent.** The top bar shows six counters. Keep Gold and Stars (or whichever few
-  are used everywhere) and show the others on the pages that spend them, as the genre does: Scrolls on the
-  skill banner, Ingots on Gear (enhancing), Hearts and Crystals beside Power and Vitality training. The
-  Today rows already show what each task pays.
-- **A taller battle.** Try raising `BATTLE_HEIGHT` (`scripts/main.gd`, 460 today) by slimming what's below:
-  the sub-tab row, the Today header, row heights and the tab bar, without going under 48dp touch targets or
-  `UITheme.MIN_FONT`. Compare a few heights in screenshots before choosing.
-- **A smaller expand button.** The corner brackets (`expand`/`collapse` in `tools/art/nav_icons.py`, 68 px in
-  the battle's corner) take a lot of the battle. Try a smaller or subtler button (a thin tab on the
-  battle's bottom edge, or a small chevron) that still has a 48dp touch area.
-- **An icon on the daily chest button.** Today's "Chest 0/5" / "Open chest!" button gets a chest icon
-  (closed while filling, glowing when ready), drawn in `tools/art`.
-- Fewer counters also fixes their crowding: today all six drop to 22 px and nearly touch once each reaches
-  five characters ("38.8K").
-- **Done when** each change is checked in screenshots on the main pages, the counters moved off the top bar
-  show where they're spent, and the docs describe the new layout.
+### The Shop, crests and leaner screen: check on the phone
+In: the Shop with Vesper and a free daily pull, a crest per rank, only Gold and Stars in the top bar, a taller
+battle (502 px), a small expand button and a chest icon on the daily chest.
+- **Check on the phone:** whether 502 px of battle leaves the lists enough room (`BATTLE_HEIGHT` in
+  `scripts/main.gd`), whether the small expand button is easy to hit, and whether the section icons on the
+  Shop's counter are clear without labels.
+- **The Skills page** now shows about one row of its collection below the slots; Skills pass 2 should slim what sits
+  above it.
+- **Maybe:** a few more lines for Vesper (seasonal ones, or for reaching a rank), daily deals between task
+  currencies, and a sound of her own. The Orders banner (item 11) becomes a fifth section.
+- **Done when** the user has checked these on the phone.
 
 ### Tasks rework
 Item 12 (smart Today list) covers sorting and export; this is about the list itself.
@@ -133,8 +94,7 @@ Item 12 (smart Today list) covers sorting and export; this is about the list its
 ### 1. Character art: finish the move to PixelLab
 The hero, ghoul and wraith now come from PixelLab ([How the art is made](ART_DIRECTION.md#how-the-art-is-made)).
 It beat rendering free 3D models (KayKit, through Blender), which looked like small 3D and had no ghoul or
-wraith. The account is on the free trial: the last 12 of 40 generations are kept for fixes, so new
-characters wait for a paid plan.
+wraith. The account is on a paid plan now (2,000 generations, about 1,940 left), so new characters can go ahead.
 - **Hair styles and outfits show nothing yet.** The hero stays the base drawing for now; the Look tab keeps
   its 4 hair styles and the 8 earned outfits (headgear and the Crimson Mantle cape) as placeholders, and
   outfits still unlock. Ways to bring them back later:

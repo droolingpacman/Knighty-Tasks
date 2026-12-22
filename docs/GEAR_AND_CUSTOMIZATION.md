@@ -41,13 +41,13 @@ Nine grades, each with four tiers (★1 → ★4), for **36 ranks per slot**:
 |---|---|---|---|
 | Rusted | grey | Rusted Shortsword | day 1 |
 | Iron | green | Iron Arming Sword | day 1 |
-| Steel | blue | Steel Longsword | days 1–8 |
-| Moonsteel | purple | Moonsteel Katana | days 4–14 |
-| Ashen | orange | Ashen Runeblade | days 26–32 |
-| Abyssal | crimson | Abyssal Voidglass Edge | days 81–82 |
-| Hallowed | pale gold | Hallowed Greatsword | days 163–172 |
-| Eclipsed | teal | Eclipsed Reaver | days 277–284 |
-| Primordial | magenta | Primordial Worldcleaver | days 340–354 |
+| Steel | blue | Steel Longsword | days 1–9 |
+| Moonsteel | purple | Moonsteel Katana | days 8–14 |
+| Ashen | orange | Ashen Runeblade | days 24–34 |
+| Abyssal | crimson | Abyssal Voidglass Edge | days 68–78 |
+| Hallowed | pale gold | Hallowed Greatsword | days 113–165 |
+| Eclipsed | teal | Eclipsed Reaver | days 266–276 |
+| Primordial | magenta | Primordial Worldcleaver | days 333–340 |
 
 \* From `tests/sim_year.gd`: a simulated year of steady task logging, seeds 1–4, counting drops and merges.
 
@@ -57,7 +57,11 @@ new gear to chase.
 Each grade has its **own weapon look** in battle (shape + blade glow color), so upgrading is visible. From
 Hallowed on, armor gets a towering crested **Aegis** pauldron.
 
-### Getting gear: Summon
+### Getting gear: the Shop
+- The **Shop** tab sells summons over the counter of its keeper, Vesper ([her look](ART_DIRECTION.md#the-shop)):
+  the three gear banners below, and the Skills banner.
+- **One free pull a day**, on any one banner (`Shop.pull_free`). It counts toward the summon level and pity like
+  any other, and comes back at midnight.
 - Pay **1 Star per pull** (×1, ×10 or ×30 at once). Each slot type has its own banner: Weapons, Armor,
   Accessories.
 - **Summon level** (1–10) goes up as you pull on a banner (50, 150, 300 … 2,250 pulls). Each level has its own
@@ -72,7 +76,8 @@ Hallowed on, armor gets a towering crested **Aegis** pauldron.
 
 - **Pity:** if 100 pulls in a row give nothing of the banner's pity grade or better, the next pull is
   guaranteed it. The pity grade rises with summon level: Moonsteel (levels 1–2), Ashen (3–4), Abyssal (5–6),
-  Hallowed (7–8), Eclipsed (9), Primordial (10). The Summon screen shows "<grade>+ in N".
+  Hallowed (7–8), Eclipsed (9), Primordial (10). Each banner shows "<grade>+ in N", and its
+  **Odds** button lists the odds at this summon level and the next.
 - Tier odds within a grade: ★1 50%, ★2 30%, ★3 15%, ★4 5%.
 
 ### Improving gear
