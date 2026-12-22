@@ -1,5 +1,5 @@
 {
- "_doc": "Single images for pixellab.py, drawn with PixelLab's pixen model (1 generation each). A folder's 'style' goes before each description and its 'options' into each request; 'seed' picks the variant kept. 'anims' animates an image: name -> [image, motion, frames]. Deleting an image (or an animation's folder) in tools/art/pixellab/<folder>/ redraws it.",
+ "_doc": "Single images for pixellab.py, drawn with PixelLab's pixen model (1 generation each). A folder's 'style' goes before each description and its 'options' into each request; 'seed' picks the variant kept. 'anims' animates an image: name -> [image, motion, frames]. Deleting an image (or an animation's folder) in tools/art/pixellab/<folder>/ redraws it, unless it's 'locked' (its SHA-256). 'outfits' are edits of the image 'outfit_from': name -> change, seed, subject (docs/VESPER.md).",
  "vesper": {
   "size": [
    96,
@@ -26,7 +26,13 @@
     "She closes her eyes and smiles warmly, tilting her head slightly, then holds the smile. Her hands stay in place.",
     8
    ]
-  }
+  },
+  "locked": {
+   "portrait": "08e1c5056b4e4d9f6956da7abf2098bdcae101d0cfb518f58a96415cc10214c8"
+  },
+  "outfit_from": "portrait",
+  "outfit_keep": "Keep her face, eyes, expression, black bob hair, pose, hand and lantern exactly the same.",
+  "outfits": {}
  },
  "shop": {
   "size": [

@@ -1,15 +1,19 @@
 """Builds the Shop's art from PixelLab's images (images.json, through pixellab.py).
 
 Run from the project root:
-    python3 tools/art/shop.py [--preview out.png]
+    python3 tools/art/shop.py [--preview out.png] [--outfits out.png]
 
 Writes to assets/sprites/shop/:
     vesper.png   the shopkeeper, 96x96 frames in two rows: idle (16: breathing, a blink, the lantern's
                  flame) and happy (8: she smiles, eyes closed; the last frames hold)
+    vesper_<outfit>.png  the same sheet for each of her outfits in images.json (docs/VESPER.md)
     shelves.png  the shop's back wall, dimmed so she stands out in front of it; tiles sideways
     counter.png  the counter's edge along the bottom of the scene, drawn here; tiles sideways
+
+--outfits draws a sheet to compare her outfits with the original, and prints how much her face changed.
 """
 
+import json
 import sys
 from pathlib import Path
 
@@ -19,6 +23,7 @@ from pixel import Canvas, hex_rgba, sheet
 
 HERE = Path(__file__).resolve().parent
 RAW = HERE / "pixellab"
+FACE = (38, 26, 59, 43)         # her eyes, nose and mouth in the portrait: the part no outfit may change
 ROWS = {"idle": 16, "happy": 8}
 NIGHT = hex_rgba("#0d0f14")     # what the wall fades toward (the palette's void)
 DIM = 0.52                      # how far it fades
@@ -26,9 +31,13 @@ GREY = 0.35                     # how much of its color it loses
 WOOD = {"w": "#4a2f22", "W": "#6e4a33", "v": "#2e1d17", "y": "#c9a24a", "Y": "#7d6430"}
 
 
-def vesper():
+def outfits():
+    return list(json.loads((HERE / "images.json").read_text())["vesper"]["outfits"])
+
+
+def vesper(folder=RAW / "vesper"):
     """One row per animation. PixelLab's frame 0 is the still portrait, so the loops start at 1."""
-    rows = [sheet([Image.open(RAW / "vesper" / name / ("%02d.png" % i)).convert("RGBA")
+    rows = [sheet([Image.open(folder / name / ("%02d.png" % i)).convert("RGBA")
                    for i in range(1, count + 1)]) for name, count in ROWS.items()]
     out = Image.new("RGBA", (max(r.width for r in rows), sum(r.height for r in rows)))
     y = 0
@@ -36,6 +45,23 @@ def vesper():
         out.paste(r, (0, y))
         y += r.height
     return out
+
+
+def compare(path):
+    """Her original portrait and each outfit's side by side at 4x, then their animations' last frames below."""
+    folders = [RAW / "vesper"] + [RAW / "vesper" / "outfits" / o for o in outfits()]
+    out = Image.new("RGBA", (384 * len(folders), 768), hex_rgba("#3c3746"))
+    master = Image.open(folders[0] / "portrait.png").convert("RGBA").crop(FACE)
+    for i, folder in enumerate(folders):
+        for y, name in ((0, "portrait.png"), (384, "happy/%02d.png" % ROWS["happy"])):
+            if (folder / name).exists():
+                im = Image.open(folder / name).convert("RGBA").resize((384, 384), Image.NEAREST)
+                out.alpha_composite(im, (384 * i, y))
+        face = Image.open(folder / "portrait.png").convert("RGBA").crop(FACE)
+        moved = sum(max(abs(a - b) for a, b in zip(face.getpixel((x, y)), master.getpixel((x, y)))) > 24
+                    for x in range(face.width) for y in range(face.height))
+        print("%s: %d of %d face pixels changed" % (folder.name, moved, face.width * face.height))
+    out.save(path)
 
 
 def shelves():
@@ -65,9 +91,13 @@ def counter():
 
 
 def main():
+    if "--outfits" in sys.argv:
+        return compare(sys.argv[sys.argv.index("--outfits") + 1])
     out = HERE.parents[1] / "assets" / "sprites" / "shop"
     out.mkdir(parents=True, exist_ok=True)
     images = {"vesper": vesper(), "shelves": shelves(), "counter": counter()}
+    for outfit in outfits():
+        images["vesper_" + outfit] = vesper(RAW / "vesper" / "outfits" / outfit)
     for name, im in images.items():
         im.save(out / f"{name}.png")
     print("wrote", ", ".join(images), "to", out)

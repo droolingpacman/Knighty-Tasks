@@ -1,8 +1,9 @@
 """Generates characters, props and single images with the PixelLab API from characters.json, props.json
 and images.json, and keeps the raw frames.
 
-Usage: python3 tools/art/pixellab.py [--redo-anims] [name ...]
+Usage: python3 tools/art/pixellab.py [--redo-anims] [--portraits] [name ...]
   --redo-anims  delete the named characters' animations on PixelLab and draw them again
+  --portraits   draw new outfits' portraits only, to look at before animating them
 
 Each character is drawn from its text description, then animated facing one way. Results go to
 tools/art/pixellab/<name>/ (frames as exported by PixelLab, plus job.json). A character whose folder
@@ -15,12 +16,14 @@ tools/art/pixellab/<name>/<state>.png, and chest.py and the like build sheets fr
 
 images.json holds folders of single images (the shopkeeper, the shop's shelves, the rank crests), 1
 generation each, and animations made from them. They go to tools/art/pixellab/<folder>/<image>.png and
-<folder>/<animation>/NN.png; shop.py and crests.py turn them into game art.
+<folder>/<animation>/NN.png; shop.py and crests.py turn them into game art. A folder's outfits are edits of
+one locked image, so the face stays the same: see docs/VESPER.md.
 
 The API key is never stored here: requests carry a placeholder that the session's network proxy
 replaces with the saved key (or set PIXELLAB_API_KEY when running elsewhere).
 """
 import base64
+import hashlib
 import io
 import json
 import math
@@ -165,9 +168,8 @@ def generate(name, spec):
 
 
 def image_of(job_id):
-	"""The PNG a finished map-object job made."""
-	img = wait(job_id)["last_response"]["image"]
-	return base64.b64decode(img if isinstance(img, str) else img["base64"])
+	"""The PNG a finished one-image job made."""
+	return decode(wait(job_id)["last_response"]["image"])
 
 
 def generate_prop(name, spec):
@@ -214,19 +216,49 @@ def generate_images(name, spec):
 		data = decode(call("POST", "/create-image-pixen", body)["image"])
 		open(path, "wb").write(data)
 	for anim, (image, motion, frames) in spec.get("anims", {}).items():
-		target = os.path.join(folder, anim)
-		if os.path.isdir(target):
-			continue
-		first = base64.b64encode(open(os.path.join(folder, image + ".png"), "rb").read()).decode()
-		log(name, "animating", anim)
+		animate(name, os.path.join(folder, image + ".png"), os.path.join(folder, anim), motion, frames, spec["subject"])
+	log(name, "saved")
+
+
+def animate(name, image, target, motion, frames, subject):
+	"""Animates an image into target/NN.png (00 is the image itself), unless that folder is already there."""
+	if not os.path.isdir(target):
+		first = base64.b64encode(open(image, "rb").read()).decode()
+		log(name, "animating", os.path.basename(target))
 		r = call("POST", "/animate-pixminimax", {"first_frame": {"type": "base64", "base64": first},
 			"description": motion, "frame_count": frames, "no_background": True, "direction": "south",
-			"drift_threshold": 0, "subject_description": spec["subject"]})
+			"drift_threshold": 0, "subject_description": subject})
 		drawn = wait(r["background_job_id"])["last_response"]["images"]
 		os.makedirs(target)
 		for i, img in enumerate(drawn):
 			open(os.path.join(target, "%02d.png" % i), "wb").write(decode(img))
-	log(name, "saved")
+
+
+def check_locked(name, spec):
+	"""Stops if a locked image is missing or changed: everything else of that character is made from it."""
+	for image, digest in spec.get("locked", {}).items():
+		path = os.path.join(OUT, name, image + ".png")
+		if not os.path.exists(path) or hashlib.sha256(open(path, "rb").read()).hexdigest() != digest:
+			raise SystemExit("%s is locked but missing or changed. Get it back with: git restore %s" % (path, path))
+
+
+def generate_outfits(name, spec, animated):
+	"""Draws each outfit as an edit of the locked image (outfits/<outfit>/portrait.png, 1 generation), then, if
+	`animated`, its animations. Without it the portrait can be looked at first."""
+	for outfit, info in spec.get("outfits", {}).items():
+		folder = os.path.join(OUT, name, "outfits", outfit)
+		path = os.path.join(folder, "portrait.png")
+		if not os.path.exists(path):
+			os.makedirs(folder, exist_ok=True)
+			master = open(os.path.join(OUT, name, spec["outfit_from"] + ".png"), "rb").read()
+			log(name, "dressing", outfit)
+			r = call("POST", "/edit-image-pixen", {"image": {"type": "base64",
+				"base64": base64.b64encode(master).decode()}, "description": info["change"] + " " + spec["outfit_keep"],
+				"seed": info["seed"], "no_background": True})
+			open(path, "wb").write(image_of(r["background_job_id"]))
+		if animated:
+			for anim, (_image, motion, frames) in spec["anims"].items():
+				animate(name, path, os.path.join(folder, anim), motion, frames, info["subject"])
 
 
 def redo_anims(name):
@@ -254,7 +286,9 @@ def main():
 	for name in [n for n in names if n in props]:
 		generate_prop(name, props[name])
 	for name in [n for n in names if n in images]:
+		check_locked(name, images[name])
 		generate_images(name, images[name])
+		generate_outfits(name, images[name], "--portraits" not in sys.argv)
 	for name in [n for n in names if n in specs]:
 		job_path = os.path.join(OUT, name, "job.json")
 		if os.path.exists(job_path) and json.load(open(job_path)).get("exported"):
