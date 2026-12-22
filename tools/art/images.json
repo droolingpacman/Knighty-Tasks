@@ -342,9 +342,8 @@
     "seed": 401
    },
    "armor_4": {
-    "description": "ash grey steel plate armor with bright orange gold trim, a big round grey shoulder plate with a gold rim, grey plate boots",
-    "seed": 401
-   },
+    "description": "plain ash grey steel plate armor with a thin orange edge, a small round grey shoulder plate, grey plate boots",
+    "seed": 602},
    "armor_5": {
     "description": "black armor with glowing crimson red cracks and ragged black cloth",
     "seed": 401
@@ -354,13 +353,11 @@
     "seed": 401
    },
    "armor_7": {
-    "description": "a full suit of black steel plate from neck to feet with thin glowing teal lines, a black shoulder plate with a teal rim, black plate boots",
-    "seed": 401
-   },
+    "description": "plain black steel plate armor and black boots, a black shoulder plate with a teal edge",
+    "seed": 602},
    "armor_8": {
-    "description": "a dark magenta shell armor suit from neck to feet with glowing hot pink seams, a spiked magenta shoulder plate and magenta boots",
-    "seed": 501
-   }
+    "description": "plain dark magenta plate armor with a magenta shoulder plate edged in hot pink, magenta legs and magenta boots",
+    "seed": 603}
   }
  }
 }

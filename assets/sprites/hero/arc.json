@@ -1,0 +1,55 @@
+{
+ "slots": [
+  [
+   "#6ed6e8",
+   "blade"
+  ],
+  [
+   "#95d2d3",
+   "blade"
+  ],
+  [
+   "#aec9d3",
+   "blade"
+  ],
+  [
+   "#78e5f4",
+   "blade"
+  ],
+  [
+   "#8ddde8",
+   "blade"
+  ],
+  [
+   "#91e7ef",
+   "blade"
+  ],
+  [
+   "#a4e6ee",
+   "blade"
+  ],
+  [
+   "#c7dce0",
+   "blade"
+  ],
+  [
+   "#cbfeff",
+   "blade"
+  ],
+  [
+   "#e2fcff",
+   "blade"
+  ],
+  [
+   "#f5fffd",
+   "blade"
+  ],
+  [
+   "#0b0c10",
+   "ink"
+  ]
+ ],
+ "refs": {
+  "blade": "#6ed6e8"
+ }
+}

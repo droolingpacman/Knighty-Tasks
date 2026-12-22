@@ -6,11 +6,12 @@ Made to spot flicker and mismatches between an icon and what he wears.
 --strip also writes every idle and run frame side by side, one row per grade, zoomed in below the head.
 """
 
-import json
 import os
 import sys
 
 from PIL import Image, ImageDraw
+
+import characters
 
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "assets", "sprites", "")
 GRADES = ["Rusted", "Iron", "Steel", "Moonsteel", "Ashen", "Abyssal", "Hallowed", "Eclipsed", "Primordial"]
@@ -22,21 +23,9 @@ def rgb(c):
 
 
 def knight(g):
-	"""The grade's armor sheet in its drawn colors, the slash arc in the grade's, and its weapon in hand."""
-	im = Image.open(R + f"hero/armor/armor_{g}.png").convert("RGBA")
-	slots = json.load(open(R + f"hero/armor/armor_{g}.json"))["slots"]
-	px = im.load()
-	for y in range(im.height):
-		for x in range(im.width):
-			if px[x, y][3]:
-				color, material = slots[px[x, y][0] // 4 - 1]
-				c = rgb(color)
-				if material == "blade":
-					w = min(1, max(0, (c[0] - 110) / 125))
-					c = tuple(round(q * (1 - w) + 255 * w) for q in rgb(GLOW[g]))
-				px[x, y] = c + (255,)
-	im.alpha_composite(Image.open(R + f"hero/held/weapon_{g}.png").convert("RGBA"))
-	return im
+	"""The knight in a grade's armor, with the slash arc in the grade's color and its weapon in hand."""
+	return characters.stacked([characters.in_color(n, {"blade": rgb(GLOW[g])})
+		for n in ("cape/plain", "body/armor_%d" % g, "head/spiky", "arc")], g)
 
 
 def main():

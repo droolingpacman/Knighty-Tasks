@@ -5,11 +5,10 @@ Run from anywhere (no network, no cost):
 
 Every sheet has 64x64 frames with the feet on row 59.
 
-assets/sprites/hero/hero.png      Rows idle, run and attack, 9 columns, facing right. The frames are indexed:
-                                  the red channel holds palette slot x 4, so the shader can recolor the hero.
-                                  His hands are empty: weapons.py draws the weapon over him.
-assets/sprites/hero/hero_palette.json  {"slots": [[color, material], ...], "refs": {material: color}}. HeroLook
-                                  shifts each material's colors so that its ref lands on the chosen color.
+Here it writes the enemies; armor.py takes the hero's frames apart into layers with the tools below. His sheets
+have rows idle, run and attack, 9 columns, facing right, and are indexed: the red channel holds palette slot x 4,
+so the shader can recolor him. The .json beside a sheet is its palette: {"slots": [[color, material], ...],
+"refs": {material: color}}. HeroLook shifts each material's colors so that its ref lands on the chosen color.
 assets/sprites/enemies/ghoul_walk.png, wraith_float.png  4 frames, facing left, in full color.
 """
 
@@ -168,23 +167,43 @@ def index_hero(sheet, materials=None):
 	return out, info
 
 
-def sample_gif(indexed, info, path):
+def in_color(layer, tint=None):
+	"""A layer of the hero (such as "body/coat") in its drawn colors, or a material in `tint`'s color instead."""
+	path = os.path.join(ROOT, "assets", "sprites", "hero", layer)
+	im = Image.open(path + ".png").convert("RGBA")
+	info = json.load(open(path + ".json"))
+	px = im.load()
+	for y in range(im.height):
+		for x in range(im.width):
+			if px[x, y][3]:
+				color, mat = info["slots"][px[x, y][0] // 4 - 1]
+				c = [int(color[i:i + 2], 16) for i in (1, 3, 5)]
+				if tint and mat in tint:
+					ref = [int(info["refs"][mat][i:i + 2], 16) for i in (1, 3, 5)]
+					c = [min(255, max(0, round(t * max(c) / max(ref)))) for t in tint[mat]]
+				px[x, y] = tuple(c) + (255,)
+	return im
+
+
+def stacked(layers, grade):
+	"""The hero's layers in color, bottom to top, with a grade's weapon in his hand."""
+	held = os.path.join(ROOT, "assets", "sprites", "hero", "held", "weapon_%d.png" % grade)
+	out = Image.new("RGBA", (HERO["cols"] * FRAME, len(HERO["rows"]) * FRAME))
+	for im in layers + [Image.open(held).convert("RGBA")]:
+		out.alpha_composite(im)
+	return out
+
+
+def sample_gif(path):
 	"""The hero in his drawn colors playing idle, run and attack (docs/screenshots/hero-sample.gif)."""
-	held = Image.open(os.path.join(ROOT, "assets", "sprites", "hero", "held", "weapon_2.png")).convert("RGBA")
-	colors = [tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) for c, _ in info["slots"]]
+	sheet = stacked([in_color(n) for n in ("cape/plain", "body/coat", "head/spiky", "arc")], 2)
 	frames = []
 	for row, (_, used) in enumerate(HERO["rows"]):
 		for _ in range(2 if row < 2 else 1):
 			for col in range(len(used)):
-				cell = indexed.crop((col * FRAME, row * FRAME, (col + 1) * FRAME, (row + 1) * FRAME))
 				img = Image.new("RGB", (FRAME, FRAME), (16, 18, 22))
-				src, dst = cell.load(), img.load()
-				for y in range(FRAME):
-					for x in range(FRAME):
-						if src[x, y][3]:
-							dst[x, y] = colors[src[x, y][0] // 4 - 1]
-				blade = held.crop((col * FRAME, row * FRAME, (col + 1) * FRAME, (row + 1) * FRAME))
-				img.paste(blade, (0, 0), blade)
+				one = sheet.crop((col * FRAME, row * FRAME, (col + 1) * FRAME, (row + 1) * FRAME))
+				img.paste(one, (0, 0), one)
 				frames.append(img.resize((FRAME * 3, FRAME * 3), Image.NEAREST))
 	frames[0].save(path, save_all=True, append_images=frames[1:], duration=100, loop=0)
 
@@ -196,13 +215,7 @@ def save_json(obj, path):
 
 
 def main():
-	hero_rows = [[weapons.without_sword(f, i, anim == "attack") for i, f in row] for anim, row in hero_frames()]
-	hero = build_sheet(hero_rows, HERO["anchor"], HERO["cols"])
-	indexed, info = index_hero(hero)
-	out = os.path.join(ROOT, "assets", "sprites", "hero")
-	indexed.save(os.path.join(out, "hero.png"))
-	save_json(info, os.path.join(out, "hero_palette.json"))
-	sheets = [hero]
+	sheets = []
 	for name, e in ENEMIES.items():
 		frames = [load(name, e["anim"])[i] for i in e["frames"]]
 		sheet = build_sheet([frames], e["anchor"], len(frames))
@@ -218,8 +231,7 @@ def main():
 			y += s.height
 		prev.resize((prev.width * 3, prev.height * 3), Image.NEAREST).save(path)
 	if "--gif" in sys.argv:
-		sample_gif(indexed, info, sys.argv[sys.argv.index("--gif") + 1])
-	print("hero: %d palette slots" % len(info["slots"]))
+		sample_gif(sys.argv[sys.argv.index("--gif") + 1])
 
 
 if __name__ == "__main__":

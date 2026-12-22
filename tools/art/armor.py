@@ -1,20 +1,25 @@
-"""The knight wearing each grade's armor: one recolorable sheet per grade, with the same frames as hero.png.
+"""The knight's clothes and capes, as layers: his own coat and each grade's armor without head or cape, his cape,
+the capes three armors were drawn with, his head, and the slash arc. The game stacks them (HeroSprite), so any
+armor goes with any cape, hair and outfit.
 
 Run from anywhere (no network, no cost), after pixellab.py:
-    python3 tools/art/armor.py [--poses] [--preview out.png]
+    python3 tools/art/armor.py [--poses]
 
 --poses only writes pixellab/hero/poses.png, all 16 of the hero's frames in a 4x4 grid, his hands empty and
-the slash arc left out. PixelLab dresses that whole picture at once (images.json "worn"), so an armor looks the
-same in every frame and each pose stays where it was, which keeps the held weapons (weapons.py) lined up.
+the slash arc left out. PixelLab dresses that whole picture at once (images.json "worn"), so each pose stays
+where it was, which keeps the held weapons (weapons.py) lined up. It still draws some parts differently from
+frame to frame, so only what covers the body is taken from it, FIXES recolors bits of coat it left, and
+PLATES are shoulder plates laid on every idle and run frame at the same place.
 
-PixelLab still slips now and then (a turned head, a sword of its own), so only the clothes are taken from it:
-the head is always the hero's own, and nothing may stick out far from his outline.
-
-assets/sprites/hero/armor/armor_<grade>.png  9x3 frames of 64x64, indexed like hero.png (characters.py).
-assets/sprites/hero/armor/armor_<grade>.json  Its palette. Hair, skin, eyes, scarf and slash arc keep their
-                                              materials; the armor's own colors are fixed.
+All sheets are 9x3 frames of 64x64, indexed (characters.py), each with a palette beside it (.json):
+assets/sprites/hero/body/coat.png, armor_<grade>.png   Material "collar" is the scarf at his neck and the
+                                                       coat's trim: cape color, or coat color with no cape.
+assets/sprites/hero/cape/plain.png, armor_<grade>.png  Behind the body; the plain one is material "scarf".
+assets/sprites/hero/head/spiky.png                     His own hair and face; heads.py makes the others.
+assets/sprites/hero/arc.png                            Material "blade": the weapon's glow.
 """
 
+import colorsys
 import math
 import os
 import sys
@@ -27,13 +32,53 @@ import weapons
 GRADES = 9
 F = characters.FRAME
 POSES = os.path.join(characters.RAW, "hero", "poses.png")
+OUT = os.path.join(characters.ROOT, "assets", "sprites", "hero")
 # Sheet cells (row, column) in the grid's reading order. The attack's last frame is its fourth again.
 CELLS = [(0, c) for c in range(4)] + [(1, c) for c in range(8)] + [(2, c) for c in range(4)]
 REPEATED = {(2, 4): (2, 3)}
-HEAD = 17  # Rows from the top of the hair that are always the hero's own.
-DYED_CAPE = {8: ((64, 10, 46), (124, 18, 82))}  # The red cape PixelLab left is dyed: its dark and light shade.
-SPREAD = 3  # How far armor may stick out from the hero's outline.
-OWN_CAPE = (3, 5)  # Grades whose cape is part of the armor, not the scarf the player colors.
+TOP, HEAD = 22, 17  # First row of the hair in the first frame, and how many rows from there are his head.
+# How far the head has moved in each cell since the first, and the shoulder.
+HEAD_AT = {(0, 0): (0, 0), (0, 1): (0, 0), (0, 2): (0, 0), (0, 3): (0, 0), (1, 0): (2, 1), (1, 1): (2, 1), (1, 2): (2, 0),
+	(1, 3): (2, 1), (1, 4): (2, 1), (1, 5): (2, 0), (1, 6): (2, 1), (1, 7): (2, 1), (2, 0): (-1, 0), (2, 1): (-1, 0),
+	(2, 2): (0, 0), (2, 3): (0, 0)}
+SHOULDER_AT = {(0, 0): (0, 0), (0, 1): (0, 0), (0, 2): (0, 0), (0, 3): (0, 0), (1, 0): (2, 1), (1, 1): (2, 2), (1, 2): (2, 1),
+	(1, 3): (2, 2), (1, 4): (1, 2), (1, 5): (1, 1), (1, 6): (1, 2), (1, 7): (2, 1), (2, 2): (3, 2), (2, 3): (3, 2)}
+CUT_HAIR = ((2, 0), (2, 2))  # The old sword or its arc runs through his hair here: the first frame's head is used.
+CRUMBS = {(1, 7): [(x, y) for x in range(24, 31) for y in range(44, 50)]}  # Bits of cape edge beside his back.
+SPREAD = 2  # How far armor may stick out from his body.
+OWN_CAPE = (3, 5, 8)  # Grades drawn with a cape of their own, offered as "Armor's own".
+DYED_CAPE = {8: ((64, 10, 46), (124, 18, 82))}  # PixelLab left this one red: its dark and light shade.
+# Leftovers of the coat PixelLab didn't cover, by grade: navy cloth, brown boots (and gloves with "gloves") as
+# (dark, light), and the red hem.
+FIXES = {
+	1: {"coat": ((30, 31, 36), (66, 68, 72))},
+	2: {"boots": ((58, 74, 98), (150, 178, 205))},
+	6: {"boots": ((150, 92, 24), (236, 178, 66))},
+	4: {"coat": ((50, 54, 71), (91, 97, 111)), "boots": ((71, 76, 93), (137, 140, 148)), "trim": (228, 83, 21)},
+	7: {"coat": ((22, 23, 29), (44, 46, 56)), "boots": ((24, 25, 31), (58, 61, 72)), "gloves": True, "trim": (30, 170, 170)},
+	8: {"coat": ((52, 5, 32), (83, 8, 50)), "boots": ((83, 8, 50), (150, 20, 85)), "trim": (207, 26, 108)},
+}
+# Shoulder plates by grade: top left corner in the first frame, colors, and the shape.
+PLATES = {
+	4: ((29, 39), {"#": characters.INK, "o": (253, 138, 11), "O": (199, 80, 12), "h": (173, 178, 188), "l": (128, 133, 141),
+		"m": (92, 103, 120), "d": (60, 68, 84)}, [
+		"..#####..",
+		".#ooooo#.",
+		"#olhhlmo#",
+		"#olhllmo#",
+		"#ollmmdo#",
+		"#OdmmddO#",
+		".#OOOOO#.",
+		"..#####.."]),
+	7: ((29, 39), {"#": characters.INK, "o": (40, 238, 233), "O": (23, 165, 169), "l": (65, 70, 85), "m": (37, 38, 47)}, [
+		"..#####..",
+		".#ooooo#.",
+		"#oollmoO#",
+		"#olmmmmO#",
+		"#OmmmmmO#",
+		"#OO###OO#",
+		".##...##."]),
+}
 
 
 def cell(im, rc):
@@ -87,31 +132,35 @@ def off_line(q, line):
 	return abs((q[0] - ax) * -uy + (q[1] - ay) * ux) if along > 3 else None
 
 
-def dressed(own, armor, line):
-	"""One frame: {pixel: (color, whether it's the hero's own)}."""
-	top = own.getbbox()[1]
-	solid = {(x, y) for x in range(F) for y in range(F) if own.getpixel((x, y))[3]}
-	near = {(x + i, y + j) for x, y in solid for i in range(-SPREAD, SPREAD + 1) for j in range(-SPREAD, SPREAD + 1)}
-	out = {}
-	for y in range(F):
-		for x in range(F):
-			q = (x, y)
-			mine, theirs = own.getpixel(q), armor.getpixel(q)
-			keep = y < top + HEAD
-			if not keep and y < top + HEAD + 3 and mine[3]:  # The chin hangs a little lower than the hair's back.
-				keep = characters.material(mine[:3], y, top) in ("skin", "eyes")
-			if not keep and line:
-				d = off_line(q, line)
-				keep = d is not None and d < 3.5
-			if keep and mine[3]:
-				out[q] = (mine[:3], True)
-			elif not keep and theirs[3] >= 128 and q in near:
-				out[q] = (theirs[:3], False)
-	return largest(out)
+def pixels(im):
+	px = im.load()
+	return {(x, y): px[x, y][:3] for x in range(im.width) for y in range(im.height) if px[x, y][3] >= 128}
 
 
-def largest(pixels):
-	todo, best = set(pixels), set()
+def hsv(c):
+	h, s, v = colorsys.rgb_to_hsv(*[k / 255 for k in c])
+	return h * 360, s, v
+
+
+def is_ink(c):
+	return max(c) < 36
+
+
+def is_red(c):
+	"""The cape's reds, down to its near-black lining."""
+	h, s, v = hsv(c)
+	return (h >= 325 or h < 5) and s > 0.72 and v >= 0.14
+
+
+def is_arm(c):
+	"""Glove or steel sleeve, for the frame that raises them in front of his face."""
+	h, s, v = hsv(c)
+	return (h < 30 and 0.3 < s < 0.62 and 0.17 < v < 0.62) or (180 <= h <= 226 and s < 0.42 and v > 0.3)
+
+
+def groups(todo):
+	"""Connected groups (corners count), largest first."""
+	todo, found = set(todo), []
 	while todo:
 		stack = [todo.pop()]
 		blob = set(stack)
@@ -121,71 +170,235 @@ def largest(pixels):
 					todo.remove(q)
 					blob.add(q)
 					stack.append(q)
-		if len(blob) > len(best):
-			best = blob
-	return {q: pixels[q] for q in best}
+		found.append(blob)
+	return sorted(found, key=len, reverse=True)
 
 
-def build(grade, hero, rows):
-	"""(sheet, {pixel: material}) of the hero in a grade's armor, in full color."""
-	grid = Image.open(os.path.join(characters.RAW, "worn", "armor_%d.png" % grade)).convert("RGBA")
-	sheet = Image.new("RGBA", hero.size)
+class Pose:
+	"""One of his 16 frames taken apart: {pixel: color} for head, cape, body and arc."""
+
+	def __init__(self, hero, rows, rc, first=None):
+		full = cell(hero, rc)
+		own = pixels(without_arc(full, rc))
+		self.rc = rc
+		self.arc = {q: c for q, c in pixels(full).items() if q not in own}
+		line = sword_line(rows, rc)
+		if line and rc[1] >= 2:  # The arc's own outline.
+			for q in [q for q, c in own.items() if is_ink(c) and q[0] > line[0][0] and off_line(q, line) is not None]:
+				self.arc[q] = own.pop(q)
+		self.dx, self.dy = HEAD_AT[rc]
+		chin = TOP + HEAD + self.dy
+		self.arms = {}
+		if rc == (2, 1):
+			raised = {q for q, c in own.items() if TOP + 12 <= q[1] < chin and 20 < q[0] < 42 and is_arm(c)}
+			self.arms = {q: own[q] for g in groups(raised) if len(g) > 5 for q in g}
+		self.chin = chin
+		if first and rc in CUT_HAIR:
+			self.head = {(x + self.dx, y + self.dy): c for (x, y), c in first.head.items()}
+			own = {q: c for q, c in own.items() if q[1] >= chin and q not in self.head}
+		else:
+			self.head = {q: c for q, c in own.items() if q not in self.arms and not is_red(c)
+				and (q[1] < chin or (q[1] < chin + 3 and characters.material(c, q[1], TOP) in ("skin", "eyes")))}
+			if rc not in CUT_HAIR:
+				self.head = {q: self.head[q] for q in groups(self.head)[0]}
+		rest = {q: c for q, c in own.items() if q not in self.head and (q[1] >= chin or q in self.arms or is_red(c)
+			or is_ink(c) and any(is_red(own.get(n, (0, 0, 0))) for n in weapons.around(q, True)))}
+		core = 29 + self.dx
+		self.cape = {}
+		for blob in groups(q for q, c in rest.items() if is_red(c)):
+			if min(x for x, _ in blob) < core - 1 and len(blob) > 16:
+				self.cape.update({q: rest[q] for q in blob})
+		self.body = {q: c for q, c in rest.items() if q not in self.cape and q not in CRUMBS.get(rc, ())}
+		for q, c in self.body.items():
+			if 185 <= hsv(c)[0] <= 215 and hsv(c)[1] > 0.4 and hsv(c)[2] > 0.6:  # A shard of the old sword.
+				self.body[q] = (35, 38, 73)
+		inked(self.body, self.head)
+		self.solid = set(self.body)
+
+
+def inked(body, head):
+	"""Drops outline that no longer borders anything of the body, then outlines what lies bare."""
+	for q in [q for q, c in body.items() if is_ink(c)]:
+		if not any(n in body and not is_ink(body[n]) for n in weapons.around(q, True)):
+			del body[q]
+	keep = groups(body)[0] if body else set()
+	for q in [q for q in body if q not in keep]:
+		del body[q]
+	for q in [q for q, c in body.items() if not is_ink(c)]:
+		for n in weapons.around(q):
+			if n not in body and n not in head:
+				body[n] = characters.INK
+
+
+def outlined(shape):
+	out = dict(shape)
+	for q in shape:
+		for n in weapons.around(q):
+			if n not in out:
+				out[n] = characters.INK
+	return out
+
+
+def behind(pose, cape):
+	"""The cape with its outline, reaching in under the body so that nothing shows between them."""
+	out = outlined(cape)
+	covered = pose.solid | set(pose.head)
+	for y in {y for _, y in cape}:
+		x = max(x for x, yy in cape if yy == y)
+		if x > 38:
+			continue
+		reach = [i for i in range(1, 6) if (x + i, y) in covered]
+		for i in range(1, max(reach, default=0) + 1):
+			out[(x + i, y)] = cape[(x, y)]
+	return out
+
+
+def ramp(c, dark, light, top):
+	k = min(1.0, max(0.0, max(c) / top))
+	return tuple(round(a + (b - a) * k) for a, b in zip(dark, light))
+
+
+def is_navy(c):
+	h, s, v = hsv(c)
+	return 218 <= h <= 246 and s > 0.4 and v < 0.6 and not is_ink(c)
+
+
+def is_brown(c):
+	h, s, v = hsv(c)
+	return (h < 34 or h > 350) and 0.12 < s < 0.7 and 0.13 < v < 0.65
+
+
+def dress(grade, pose, grid):
+	"""A pose's body in a grade's armor: ({pixel: color}, {pixel: material}, the armor's own cape)."""
+	theirs = pixels(grid)
+	fixes = FIXES.get(grade, {})
+	near = {(x + i, y + j) for x, y in pose.solid for i in range(-SPREAD, SPREAD + 1) for j in range(-SPREAD, SPREAD + 1)}
+	line = pose.line
+	body, mats, cape = dict(pose.arms), {}, {}
+	mats.update({q: "" for q in body})
+	for q, c in theirs.items():
+		if q in pose.head or q in body:
+			continue
+		sword = off_line(q, line) if line else None
+		if sword is not None and sword < 3.5:
+			if q in pose.solid and pose.rc[1] < 2:
+				body[q], mats[q] = pose.body[q], ""
+			continue
+		if q[1] < pose.chin and q not in pose.cape:
+			continue
+		if q in pose.cape or q not in pose.solid and own_cape(grade, c):
+			if not is_ink(c) or grade == 5:
+				cape[q] = c
+			continue
+		if q not in near or (q[0] < 29 + pose.dx and q not in pose.solid and is_ink(c)):
+			continue
+		mat = ""
+		boots = q[1] >= 53
+		mine = pose.body.get(q)
+		if grade == 7 and mine and is_ink(c) and not is_ink(mine):  # Its black plate, not outline.
+			c = (36, 37, 46)
+		if is_ink(c):
+			mat = "ink"
+		elif mine and characters.material(mine, q[1], TOP) == "skin" and characters.material(c, q[1], TOP) == "skin":
+			mat = "skin"
+		elif is_red(c) and hsv(c)[0] > 338 and grade not in OWN_CAPE or is_red(c) and grade == 8 and hsv(c)[0] > 342:
+			if "trim" in fixes and q[1] > pose.chin + 7:
+				c = fixes["trim"]
+			else:
+				mat = "collar"
+		elif "coat" in fixes and is_navy(c):
+			c = ramp(c, *fixes["coat"], 100)
+		elif "boots" in fixes and (boots or fixes.get("gloves")) and is_brown(c):
+			c = ramp(c, *fixes["boots"], 130)
+		body[q], mats[q] = c, mat
+	if grade in PLATES and pose.rc in SHOULDER_AT:
+		(px, py), colors, rows = PLATES[grade]
+		dx, dy = SHOULDER_AT[pose.rc]
+		for j, row in enumerate(rows):
+			for i, k in enumerate(row):
+				if k != ".":
+					body[(px + dx + i, py + dy + j)] = colors[k]
+					mats[(px + dx + i, py + dy + j)] = ""
+	inked(body, pose.head)
+	return body, {q: "ink" if is_ink(c) else mats.get(q, "") for q, c in body.items()}, cape
+
+
+def own_cape(grade, c):
+	h, s, v = hsv(c)
+	if grade == 5:
+		return True
+	if grade == 3:
+		return 250 <= h <= 290 and s > 0.6 and v < 0.62
+	return is_red(c) and (h > 338 or grade != 8)
+
+
+def coat_material(c, y):
+	mat = characters.material(c, y, 0)
+	return "collar" if mat == "scarf" else "" if mat in ("hair", "eyes", "blade") else mat
+
+
+def head_material(c):
+	mat = characters.material(c, 0, 0)
+	return {"blade": "eyes", "armor": "", "scarf": ""}.get(mat, mat)
+
+
+def dyed(grade, c):
+	if grade not in DYED_CAPE:
+		return c
+	dark, light = DYED_CAPE[grade]
+	return ramp(tuple(max(0, k - 90) for k in c), dark, light, 90)
+
+
+def poses(hero=None, rows=None):
+	if not hero:
+		hero, rows = bare_hero()
+	first = Pose(hero, rows, (0, 0))
+	out = {}
+	for rc in CELLS:
+		out[rc] = Pose(hero, rows, rc, first)
+		out[rc].line = sword_line(rows, rc)
+		if rc[0] == 0:  # Only his cape moves while he stands, so the rest is the first frame's.
+			out[rc].body, out[rc].solid, out[rc].head = first.body, first.solid, first.head
+	return out
+
+
+def write(name, cells):
+	"""Writes one layer from {cell: ({pixel: color}, {pixel: material})}."""
+	sheet = Image.new("RGBA", (characters.HERO["cols"] * F, 3 * F))
 	materials = {}
-	colors = {p[:3] for _, p in hero.getcolors(hero.width * hero.height) if p[3]}
-	scarf = {c for c in colors if characters.material(c, 0, 0) == "scarf"}
-	cells = {rc: n for n, rc in enumerate(CELLS)}
-	for rc in CELLS + list(REPEATED):
-		src = REPEATED.get(rc, rc)
-		full = cell(hero, src)
-		own = without_arc(full, src)
-		top = own.getbbox()[1]
-		pixels = dressed(own, in_grid(grid, cells[src]), sword_line(rows, src))
-		ox, oy = rc[1] * F, rc[0] * F
-		for (x, y), (rgb, mine) in pixels.items():
-			sheet.putpixel((ox + x, oy + y), rgb + (255,))
-			mat = characters.material(rgb, y, top)
-			if not mine and mat != "ink":
-				red = mat == "scarf" and min(sum((a - b) ** 2 for a, b in zip(rgb, s)) for s in scarf) < 400
-				mat = "scarf" if red and grade not in OWN_CAPE and grade not in DYED_CAPE else ""
-				if red and grade in DYED_CAPE:
-					dark, light = DYED_CAPE[grade]
-					k = min(1.0, max(0.0, (max(rgb) - 90) / 90))
-					sheet.putpixel((ox + x, oy + y), tuple(round(a + (b - a) * k) for a, b in zip(dark, light)) + (255,))
-			materials[(ox + x, oy + y)] = mat
-		for x in range(F):  # The slash arc goes back on top.
-			for y in range(F):
-				p = full.getpixel((x, y))
-				if p[3] and not own.getpixel((x, y))[3]:
-					sheet.putpixel((ox + x, oy + y), p)
-					materials[(ox + x, oy + y)] = "blade"
-	return sheet, materials
+	for rc in list(cells) + [r for r in REPEATED if REPEATED[r] in cells]:
+		colors, mats = cells[REPEATED.get(rc, rc)]
+		for (x, y), c in colors.items():
+			if 0 <= x < F and 0 <= y < F:
+				at = (rc[1] * F + x, rc[0] * F + y)
+				sheet.putpixel(at, tuple(c) + (255,))
+				materials[at] = "ink" if is_ink(c) else mats.get((x, y), "") if isinstance(mats, dict) else mats
+	indexed, info = characters.index_hero(sheet, materials)
+	path = os.path.join(OUT, name)
+	os.makedirs(os.path.dirname(path), exist_ok=True)
+	indexed.save(path + ".png")
+	characters.save_json(info, path + ".json")
 
 
 def main():
-	hero, rows = bare_hero()
 	if "--poses" in sys.argv:
-		write_poses(hero)
+		write_poses(bare_hero()[0])
 		return
-	out = os.path.join(characters.ROOT, "assets", "sprites", "hero", "armor")
-	os.makedirs(out, exist_ok=True)
-	sheets = []
+	parts = poses()
+	write("body/coat", {rc: (p.body, {q: coat_material(c, q[1]) for q, c in p.body.items()}) for rc, p in parts.items()})
+	write("cape/plain", {rc: (behind(p, p.cape), "scarf") for rc, p in parts.items()})
+	write("head/spiky", {rc: (p.head, {q: head_material(c) for q, c in p.head.items()})
+		for rc, p in parts.items()})
+	write("arc", {rc: (p.arc, "blade") for rc, p in parts.items() if p.arc and rc[1] >= 2})
 	for grade in range(GRADES):
-		sheet, materials = build(grade, hero, rows)
-		indexed, info = characters.index_hero(sheet, materials)
-		indexed.save(os.path.join(out, "armor_%d.png" % grade))
-		characters.save_json(info, os.path.join(out, "armor_%d.json" % grade))
-		sheets.append(sheet)
-	print("wrote", GRADES, "worn armor sheets to", out)
-	if "--preview" in sys.argv:
-		strip = [rc for rc in CELLS]
-		prev = Image.new("RGBA", (len(strip) * 48, GRADES * 48), (90, 84, 98, 255))
-		for g, sheet in enumerate(sheets):
-			held = Image.open(os.path.join(characters.ROOT, "assets", "sprites", "hero", "held", "weapon_%d.png" % g)).convert("RGBA")
-			both = Image.alpha_composite(sheet, held)
-			for i, rc in enumerate(strip):
-				f = cell(both, rc).crop((8, 16, 64, 62))
-				prev.alpha_composite(f, (i * 48, g * 48))
-		prev.resize((prev.width * 3, prev.height * 3), Image.NEAREST).save(sys.argv[sys.argv.index("--preview") + 1])
+		grid = Image.open(os.path.join(characters.RAW, "worn", "armor_%d.png" % grade)).convert("RGBA")
+		made = {rc: dress(grade, parts[rc], in_grid(grid, n)) for n, rc in enumerate(CELLS)}
+		made.update({rc: made[(0, 0)][:2] + (made[rc][2],) for rc in CELLS if rc[0] == 0})
+		write("body/armor_%d" % grade, {rc: m[:2] for rc, m in made.items()})
+		if grade in OWN_CAPE:
+			write("cape/armor_%d" % grade, {rc: (behind(parts[rc], {q: dyed(grade, c) for q, c in m[2].items()}), "")
+				for rc, m in made.items()})
+	print("wrote the knight's layers to", OUT)
 
 
 if __name__ == "__main__":
