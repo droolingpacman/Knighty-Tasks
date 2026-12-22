@@ -4,7 +4,7 @@ extends SceneTree
 ##
 ## godot --path . --resolution 720x1280 --script res://tools/dev/screenshot.gd -- <out.png> <frames> <tab> [options]
 ##
-## tab: 0 Today, 1 Hero, 2 Gear, 3 Skills, 4 Shop, 5 Home (the pane with no tab open; the game starts there).
+## tab: 0 Ledger, 1 Hero, 2 Gear, 3 Skills, 4 Shop, 5 Home (the pane with no tab open; the game starts there).
 ## Options (set up the game before the shot):
 ##   rich          currencies, gear summons and enhancements
 ##   wealthy       every top-bar counter in the tens of thousands
@@ -30,7 +30,7 @@ extends SceneTree
 ##   settings      open the Settings dialog (settings_end: scrolled to the bottom)
 ##   journal       open the Journal dialog
 ##   menu          open the top bar's menu
-##   nav=NAME@N    tap the bottom button NAME (Today, Hero, ...) at frame N: a menu sliding open or closed
+##   nav=NAME@N    tap the bottom button NAME (Ledger, Hero, ...) at frame N: a menu sliding open or closed
 ##   expanded      the menu takes the battle's space
 ##   skill=ID      open a skill's pop-up (Skills tab)
 ##   allgear       unlock every item (the cheat)
@@ -273,7 +273,7 @@ func _process(_d) -> bool:
 		root.find_children("*", "PromotionPanel", true, false)[0]._begin_trial()
 		root.get_node("Game").combat._trial_requested = false
 	if frames == 4 and OS.get_cmdline_user_args().has("editor"):
-		var tp = root.find_children("*", "TodayPanel", true, false)[0]
+		var tp = root.find_children("*", "LedgerPanel", true, false)[0]
 		load("res://scripts/ui/task_editor.gd").open(tp, "", "Walked the dogs", DayKey.today())
 	if frames == 3 and tab >= 0:
 		var tcs = root.find_children("*", "TabContainer", true, false)

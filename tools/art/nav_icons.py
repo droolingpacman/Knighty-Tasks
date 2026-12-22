@@ -4,7 +4,7 @@ Run from the project root:
     python3 tools/art/nav_icons.py [--preview out.png]
 
 Writes to assets/sprites/icons/nav/:
-    today.png     a task list with a check     (Today tab)
+    ledger.png    an open book with a check    (Ledger tab)
     hero.png      a great helm with a plume    (Hero tab)
     gear.png      a sword over a shield        (Gear tab)
     skills.png    a cyan lightning rune        (Skills tab)
@@ -21,7 +21,7 @@ Writes to assets/sprites/icons/nav/:
     expand.png    a double chevron up          (give the menu the battle's space)
     collapse.png  a double chevron down        (bring the battle back)
     chest.png, chest_ready.png
-                  Today's daily chest: shut while it fills, thrown open and shining when ready
+                  the daily chest: shut while it fills, thrown open and shining when ready
     edit.png, remove.png, check.png, power.png, trial.png
                   symbols the body font lacks: a quill, a red cross, a green check,
                   crossed swords (Combat Power, bosses) and a gold fleur-de-lis (trials)
@@ -49,17 +49,20 @@ PALETTE = {
 }
 
 
-def today():
+def ledger():
     cv = Canvas(SIZE, SIZE, PALETTE)
-    cv.rect(2, 2, 11, 13, "P")               # page
-    cv.rect(2, 2, 2, 13, "p")
-    cv.rect(1, 1, 12, 2, "q")                # top roll
-    cv.rect(1, 1, 12, 1, "p")
-    for y in (5, 8, 11):
-        cv.line((4, y), (9 - (y == 11) * 2, y), "i")
+    cv.rect(1, 3, 14, 13, "B")               # cover, showing around the pages
+    cv.rect(1, 13, 14, 13, "b")
+    cv.rect(2, 2, 7, 11, "P")                # left page
+    cv.rect(8, 2, 13, 11, "P")               # right page
+    cv.rect(2, 12, 13, 12, "p")              # page edges
+    cv.rect(7, 3, 8, 12, "p")                # gutter
+    cv.rect(7, 2, 8, 2, "q")
+    for y in (4, 6, 8):
+        cv.line((3, y), (5, y), "i")
     cv.outline()
-    cv.line((5, 9), (8, 12), "g", 2)         # big check over the corner, outlined in dark green
-    cv.line((8, 12), (13, 5), "g", 2)
+    cv.line((8, 8), (10, 10), "g", 2)        # big check over the right page
+    cv.line((10, 10), (13, 4), "g", 2)
     cv.outline("G", skip=("O",))
     return cv.image()
 
@@ -433,7 +436,7 @@ def menu():
     return cv.image()
 
 
-ICONS = {"today": today, "hero": hero, "gear": gear, "skills": skills, "shop": shop,
+ICONS = {"ledger": ledger, "hero": hero, "gear": gear, "skills": skills, "shop": shop,
          "chest": chest, "chest_ready": chest_ready,
          "journal": journal, "settings": settings, "menu": menu,
          "stat_atk": stat_atk, "stat_hp": stat_hp, "stat_regen": stat_regen, "stat_crit_rate": stat_crit_rate,

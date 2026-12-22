@@ -53,7 +53,7 @@ func _ready() -> void:
 	_tabs = tabs
 	tabs.name = "Tabs"
 	layout.add_child(tabs)
-	tabs.add_child(_padded("Today", TodayPanel.new()))
+	tabs.add_child(_padded("Ledger", LedgerPanel.new()))
 	var hero := SubTabs.new()
 	hero.add_page("Growth", GrowthPanel.new(), "growth")
 	hero.add_page("Level", LevelPanel.new(), "level")
@@ -74,7 +74,7 @@ func _ready() -> void:
 	_nav = nav
 	nav.name = "Nav"
 	layout.add_child(nav)
-	nav.setup(tabs, ["today", "hero", "gear", "skills", "shop"], ["today", "hero", "gear", "skills_tab", "shop"], HOME)
+	nav.setup(tabs, ["ledger", "hero", "gear", "skills", "shop"], ["ledger", "hero", "gear", "skills_tab", "shop"], HOME)
 	tabs.tab_changed.connect(func(_i): _on_page())
 	_on_page()
 	home.open_skills.connect(func():

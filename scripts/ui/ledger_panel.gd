@@ -1,6 +1,6 @@
-class_name TodayPanel
+class_name LedgerPanel
 extends VBoxContainer
-## "Today" tab: the daily checklist of suggested tasks (learned from your history)
+## "Ledger" tab: the daily checklist of suggested tasks (learned from your history)
 ## and the daily-goal chest.
 
 const TASK_COLUMN := 600.0 ## Narrowest a column of task rows gets before the list goes back to fewer columns.
@@ -16,12 +16,14 @@ var _today := ""
 
 
 func _ready() -> void:
-	name = "Today"
+	name = "Ledger"
 	add_theme_constant_override("separation", 12)
 
-	# The date, then the daily goal with its chest.
-	var head := PageHeader.new()
+	# The page's name and date, then the daily goal with its chest.
+	var head := PageHeader.new("Ledger")
 	_date = head.add_title("")
+	_date.add_theme_color_override("font_color", UITheme.DIM)
+	_date.add_theme_font_size_override("font_size", 24)
 	add_child(head)
 	var bar_side := VBoxContainer.new()
 	var header := HBoxContainer.new()
@@ -87,7 +89,7 @@ func refresh() -> void:
 	var j := Game.journal
 	_today = DayKey.today()
 	var d := Time.get_datetime_dict_from_system()
-	_date.text = "%s, %s %d" % [_weekday_name(d["weekday"]), _month_name(d["month"]), d["day"]]
+	_date.text = " %s, %s %d" % [_weekday_name(d["weekday"]), _month_name(d["month"]), d["day"]]
 	var count := j.count_on(_today)
 	_goal_bar.value = mini(count, Journal.DAILY_GOAL)
 	# The chest's button is there only when there's a chest to open.

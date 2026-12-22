@@ -19,7 +19,7 @@ static func all(state: PlayerState, journal: Journal, today: String) -> Dictiona
 		"techniques": techniques_ready(state),
 		"shop": summon_ready(state) or Shop.free_ready(state, today),
 	}
-	a["today"] = a["chest"]
+	a["ledger"] = a["chest"]
 	a["hero"] = a["growth"] or a["level"] or a["promotion"]
 	a["skills_tab"] = a["skills"] or a["techniques"]
 	return a

@@ -111,7 +111,7 @@ func _shift_month(dir: int) -> void:
 
 
 func refresh() -> void:
-	_title.text = "%s %d" % [TodayPanel._month_name(_month), _year]
+	_title.text = "%s %d" % [LedgerPanel._month_name(_month), _year]
 	for c in _grid.get_children():
 		c.queue_free()
 	for wd in ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"]:
@@ -156,8 +156,8 @@ func _refresh_day() -> void:
 	var j := Game.journal
 	var ids := j.done_on(_selected)
 	var d := _selected
-	var wd := TodayPanel._weekday_name(DayKey.weekday(d))
-	var label := "%s, %s %d" % [wd, TodayPanel._month_name(d.substr(5, 2).to_int()), d.substr(8, 2).to_int()]
+	var wd := LedgerPanel._weekday_name(DayKey.weekday(d))
+	var label := "%s, %s %d" % [wd, LedgerPanel._month_name(d.substr(5, 2).to_int()), d.substr(8, 2).to_int()]
 	_day_title.text = "%s · %d task%s%s" % [label, ids.size(), "" if ids.size() == 1 else "s",
 		"  ·  chest ✓" if j.chests.has(d) else ""]
 	for c in _day_list.get_children():

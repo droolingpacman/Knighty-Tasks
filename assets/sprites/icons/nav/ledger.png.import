@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://xtnidh1qwaha"
-path="res://.godot/imported/today.png-667393d65c5f145d3f5b099ddcfe390b.ctex"
+uid="uid://c3xyrmponl037"
+path="res://.godot/imported/ledger.png-808668f169b8e3f40e2e406a543d4fc1.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/icons/nav/today.png"
-dest_files=["res://.godot/imported/today.png-667393d65c5f145d3f5b099ddcfe390b.ctex"]
+source_file="res://assets/sprites/icons/nav/ledger.png"
+dest_files=["res://.godot/imported/ledger.png-808668f169b8e3f40e2e406a543d4fc1.ctex"]
 
 [params]
 

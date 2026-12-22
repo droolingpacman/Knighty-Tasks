@@ -8,7 +8,7 @@ func test_a_new_game_has_nothing_waiting() -> void:
 	var s := PlayerState.new()
 	s.free_pull_day = TODAY
 	var a := Alerts.all(s, Journal.new(), TODAY)
-	for key in ["today", "hero", "gear", "skills_tab", "shop"]:
+	for key in ["ledger", "hero", "gear", "skills_tab", "shop"]:
 		assert_false(a[key], key)
 
 
@@ -16,9 +16,9 @@ func test_chest_lights_today() -> void:
 	var j := Journal.new()
 	for i in Journal.DAILY_GOAL:
 		j.set_done(j.add_task("Task %d" % i, "chores", 0, TODAY), TODAY, true, TODAY)
-	assert_true(Alerts.all(PlayerState.new(), j, TODAY)["today"])
+	assert_true(Alerts.all(PlayerState.new(), j, TODAY)["ledger"])
 	j.chests[TODAY] = true
-	assert_false(Alerts.all(PlayerState.new(), j, TODAY)["today"], "claimed: no dot")
+	assert_false(Alerts.all(PlayerState.new(), j, TODAY)["ledger"], "claimed: no dot")
 
 
 func test_training_and_trial_light_hero() -> void:

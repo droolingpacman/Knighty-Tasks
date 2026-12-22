@@ -542,13 +542,13 @@ func test_nav_bar_switches_pages() -> void:
 	var host := _panel("res://scripts/ui/sub_tabs.gd")
 	var tabs := TabContainer.new()
 	host.add_child(tabs)
-	for page in ["Today", "Hero", "Gear"]:
+	for page in ["Ledger", "Hero", "Gear"]:
 		var c := Control.new()
 		c.name = page
 		tabs.add_child(c)
 	var nav = load("res://scripts/ui/nav_bar.gd").new()
 	host.add_child(nav)
-	nav.setup(tabs, ["today", "hero", "gear"])
+	nav.setup(tabs, ["ledger", "hero", "gear"])
 	assert_false(tabs.tabs_visible, "the TabContainer's own small tabs are hidden")
 	var gear: Array = _buttons(nav, "Gear")
 	assert_eq(gear.size(), 1)
@@ -557,7 +557,7 @@ func test_nav_bar_switches_pages() -> void:
 	gear[0].pressed.emit()
 	assert_eq(tabs.current_tab, 2)
 	assert_true(gear[0].button_pressed)
-	assert_false(_buttons(nav, "Today")[0].button_pressed)
+	assert_false(_buttons(nav, "Ledger")[0].button_pressed)
 	tabs.current_tab = 1 # switching from code lights the right tab too
 	assert_true(_buttons(nav, "Hero")[0].button_pressed)
 	_buttons(nav, "Hero")[0].pressed.emit()
@@ -570,17 +570,17 @@ func test_tapping_the_open_tab_again_goes_home() -> void:
 	var host := _panel("res://scripts/ui/sub_tabs.gd")
 	var tabs := TabContainer.new()
 	host.add_child(tabs)
-	for page in ["Today", "Hero", "Home"]:
+	for page in ["Ledger", "Hero", "Home"]:
 		var c := Control.new()
 		c.name = page
 		tabs.add_child(c)
 	tabs.current_tab = 2
 	var nav = load("res://scripts/ui/nav_bar.gd").new()
 	host.add_child(nav)
-	nav.setup(tabs, ["today", "hero"], [], 2)
+	nav.setup(tabs, ["ledger", "hero"], [], 2)
 	assert_eq(_buttons(nav, "Home").size(), 0, "home has no button")
 	assert_true(nav.at_home())
-	assert_false(_buttons(nav, "Today")[0].button_pressed, "no tab lit at home")
+	assert_false(_buttons(nav, "Ledger")[0].button_pressed, "no tab lit at home")
 	_buttons(nav, "Hero")[0].pressed.emit()
 	assert_eq(tabs.current_tab, 1)
 	assert_true(_buttons(nav, "Hero")[0].button_pressed)
@@ -818,7 +818,7 @@ func test_the_game_opens_on_the_home_pane() -> void:
 	_buttons(nav, "Skills")[0].pressed.emit()
 	assert_true(nav.at_home())
 	assert_true(main._battle.visible, "closing a full-height menu brings the battle back")
-	assert_eq(home.find_children("*", "TodayPanel", true, false).size(), 0, "tasks live in the Today tab only")
+	assert_eq(home.find_children("*", "LedgerPanel", true, false).size(), 0, "tasks live in the Ledger tab only")
 	_teardown()
 
 

@@ -1,7 +1,7 @@
 class_name Journal
 extends RefCounted
 ## The real-life half of the game: your task library, the day-by-day log, and
-## the rules that turn logged tasks into rewards and Today-list suggestions.
+## the rules that turn logged tasks into rewards and the Ledger's suggestions.
 ##
 ## Every function that depends on "today" takes it as a parameter, so tests can
 ## pretend to be any date. Saved separately from game progress (Game.JOURNAL_PATH):
@@ -257,7 +257,7 @@ func score(id: String, today: String) -> float:
 	return 0.6 * same[0] / same[1] + 0.4 * any_rate
 
 
-## The Today list: pinned tasks, likely tasks, brand-new tasks, and anything already
+## The Ledger's list: pinned tasks, likely tasks, brand-new tasks, and anything already
 ## done today. Most likely first. Hidden and archived tasks are left out unless done.
 func suggestions(today: String) -> Array:
 	var scored := []

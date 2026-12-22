@@ -60,7 +60,7 @@ func _setup(prefill_name: String) -> void:
 	_reward.add_theme_color_override("font_color", UITheme.GOLD)
 	box.add_child(_reward)
 
-	_pin.text = "Pin to Today list every day"
+	_pin.text = "Pin to the Ledger every day"
 	_hide.text = "Never suggest (still in Journal)"
 	box.add_child(_pin)
 	box.add_child(_hide)
