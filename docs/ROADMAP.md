@@ -58,6 +58,8 @@ Start by going through the skills with the user: decisions first, then the work.
 ### The Shop and crests: check on the phone
 - **Check on the phone:** whether the Shop's rows are easy to read and tap on the cover screen, whether the "?" is
   enough to find the odds, and whether the expand button in a page's header is easy to hit.
+- **Small fixes:** a row's pull button is 6 px shorter than its count and price (`ShopPanel.ROW_PULL`), and at Vesper's
+  least height her bubble covers 3 px of the counter (`Shopkeeper.LEAST`).
 - **Vesper's lines:** whether she reacts often enough when tapped (`Vesper.EVENT_SHARE`), whether any line sounds
   wrong for her, and whether a long save's first few greetings catch up on old news too eagerly.
 - **Maybe:** seasonal outfits for [Vesper](VESPER.md#a-new-outfit): the drawing recipe works, and showing them by date isn't built.
@@ -297,6 +299,7 @@ None known.
 
 ## Recently done
 In short, newest first. How each works is in the other docs, and the whole story in git.
+- **The Shop in rows:** all four banners at once on a phone, icons that follow the best gear unlocked, Stars only in the top bar.
 - **Art docs and tools:** the knight, weapons and menus have documents of their own with recipes for adding more; tools to try seeds, see every
   weapon at once and check that the art matches its scripts.
 - **Weapons:** 36, a different kind for each star of a grade, held in his gloves; a thrust for the pointed ones; particles on the four star ones.
