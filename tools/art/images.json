@@ -1,5 +1,5 @@
 {
- "_doc": "Single images for pixellab.py, drawn with PixelLab's pixen model (1 generation each). A folder's 'style' goes before each description and its 'options' into each request (an image can have its own of both, and its own 'size'); 'seed' picks the variant kept. 'anims' animates an image: name -> [image, motion, frames]; its 'subject' and the folder's 'direction' (default south) tell PixelLab what it shows and which way it faces. Deleting an image (or an animation's folder) in tools/art/pixellab/<folder>/ redraws it, unless it's 'locked' (its SHA-256). 'outfits' are edits of the image 'outfit_from': name -> change, seed, subject (docs/VESPER.md). 'edit_of' makes a folder's images (or one image) edits of that picture, 'style' being the instruction.",
+ "_doc": "Single images for pixellab.py, drawn with PixelLab's pixen model (1 generation each). A folder's 'style' goes before each description and its 'options' into each request (an image can have its own of both, and its own 'size'); 'seed' picks the variant kept. 'anims' animates an image: name -> [image, motion, frames]; its 'subject' and the folder's 'direction' (default south) tell PixelLab what it shows and which way it faces. Deleting an image (or an animation's folder) in tools/art/pixellab/<folder>/ redraws it, unless it's 'locked' (its SHA-256). 'outfits' are edits of the images 'outfit_from': name -> change, seed (each for all of them, or image -> its own), subject (docs/VESPER.md, docs/ALISTAIR.md). 'edit_of' makes a folder's images (or one image) edits of that picture, 'style' being the instruction.",
  "vesper": {
   "size": [
    96,
@@ -30,9 +30,45 @@
   "locked": {
    "portrait": "08e1c5056b4e4d9f6956da7abf2098bdcae101d0cfb518f58a96415cc10214c8"
   },
-  "outfit_from": "portrait",
+  "outfit_from": ["portrait"],
   "outfit_keep": "Keep her face, eyes, expression, black bob hair, pose, hand and lantern exactly the same.",
-  "outfits": {}
+  "outfits": {
+   "new_year": {
+    "change": "Change her outfit for New Year's night: a midnight blue velvet shawl over her black dress, fastened at the throat with a round silver pocket watch hanging on a short chain, and a few tiny silver stars on her black lace veil.",
+    "seed": 7,
+    "subject": "bust portrait of a young woman in a black lace veil and a midnight blue velvet shawl holding a lantern"
+   },
+   "valentine": {
+    "change": "Change her outfit: a dark wine red lace shawl over the shoulders of her black dress, and one dried dark red rose pinned to the side of her black lace veil.",
+    "seed": 7,
+    "subject": "bust portrait of a young woman in a black lace veil with a dried rose and a wine red shawl holding a lantern"
+   },
+   "easter": {
+    "change": "Change her outfit: a pale grey lilac lace shawl over the shoulders of her black dress, and one white lily flower pinned to the side of her black lace veil.",
+    "seed": 8,
+    "subject": "bust portrait of a young woman in a black lace veil with a white lily and a pale lilac shawl holding a lantern"
+   },
+   "midsummer": {
+    "change": "Change her outfit for the height of summer: a very wide flat black straw sun hat with a low crown and a dull gold ribbon in place of the veil, and one dried sunflower pinned on her black dress at the shoulder.",
+    "seed": 8,
+    "subject": "bust portrait of a young woman in a wide flat black sun hat with a gold ribbon and a black dress holding a lantern"
+   },
+   "halloween": {
+    "change": "Change her outfit for Halloween: a black witch's hat with a deep purple band in place of the veil, and a deep purple shawl over her black dress.",
+    "seed": 7,
+    "subject": "bust portrait of a young woman in a black witch's hat and a purple shawl holding a lantern"
+   },
+   "thanksgiving": {
+    "change": "Change her outfit for late autumn: a thick knitted rust brown wool shawl over the shoulders of her black dress, and two dried golden oak leaves pinned to the side of her black lace veil.",
+    "seed": 8,
+    "subject": "bust portrait of a young woman in a black lace veil with golden oak leaves and a rust brown knitted shawl holding a lantern"
+   },
+   "christmas": {
+    "change": "Change her outfit to a winter one: a black velvet cloak with thick white fur trim around the shoulders and collar, over her black dress, and a small sprig of green holly with red berries pinned to the side of her black lace veil.",
+    "seed": 8,
+    "subject": "bust portrait of a young woman in a black lace veil with a sprig of holly and a fur-trimmed black cloak holding a lantern"
+   }
+  }
  },
  "shop": {
   "size": [
@@ -1054,6 +1090,54 @@
 		"locked": {
 			"alistair": "255592fb8c4521769679ec3f41f077e66bf89c87cb645ca3638a76aa355b40ae",
 			"fly": "e3a1a18a6fa8289752ddf721144ce6efdab227daa34404875af253993cd495c0"
+		},
+		"outfit_from": ["perched", "flying"],
+		"outfit_keep": "Keep its face, big round eyes, both ear tufts, brown feathers, wings, green cloak, pose, feet, size and position exactly the same.",
+		"outfits": {
+			"new_year": {
+				"change": {
+					"perched": "Put a small pointed party hat of shiny gold paper on top of its head, between the ear tufts.",
+					"flying": "Put a tall narrow pointed party hat, a cone of shiny gold paper, standing upright on top of its head between the ear tufts."
+				},
+				"seed": {"perched": 3, "flying": 3},
+				"subject": "a small long-eared owl in a green cloak and a pointed gold paper hat"
+			},
+			"valentine": {
+				"change": "Tie a big crimson red satin ribbon in a large bow around its neck, over the green cloak.",
+				"seed": {"perched": 3, "flying": 2},
+				"subject": "a small long-eared owl in a green cloak with a big red ribbon bow at its neck"
+			},
+			"easter": {
+				"change": "Put half of a broken pale blue eggshell on top of its head as a little hat, upside down like a dome with a jagged edge, between the ear tufts.",
+				"seed": {"perched": 2, "flying": 2},
+				"subject": "a small long-eared owl in a green cloak with half a pale blue eggshell on its head as a hat"
+			},
+			"midsummer": {
+				"change": "Put a crown of white daisies and yellow flowers on its head, a ring of blossoms across the forehead between the ear tufts.",
+				"seed": {"perched": 2, "flying": 2},
+				"subject": "a small long-eared owl in a green cloak with a crown of daisies on its head"
+			},
+			"halloween": {
+				"change": {
+					"perched": "Dress it as a scarecrow: a worn floppy yellow straw hat with a brim on its head between the ear tufts, and yellow straw sticking out from under the green cloak at the neck.",
+					"flying": "Dress it as a scarecrow: a worn yellow straw hat with a low flat-topped round crown and a wide floppy brim on top of its head, not pointed, and a ruff of yellow straw around its neck. Both wings stay raised exactly as they are."
+				},
+				"seed": {"perched": 3, "flying": 3},
+				"subject": "a small long-eared owl dressed as a scarecrow in a yellow straw hat and a green cloak"
+			},
+			"thanksgiving": {
+				"change": "Put a thick wreath of orange, red and golden autumn leaves around its neck like a scarf, over the green cloak.",
+				"seed": {"perched": 3, "flying": 2},
+				"subject": "a small long-eared owl in a green cloak with a wreath of orange and red autumn leaves around its neck"
+			},
+			"christmas": {
+				"change": {
+					"perched": "Put a knitted woolen tea cosy on its head as a hat: a round red knitted cap with one cream stripe and a cream pompom on top, between the ear tufts.",
+					"flying": "Put a small red knitted cap on the very top of its head only, like a little beanie, with a cream band along its lower edge and a cream pompom on top. The cap ends above the eyes; the cheeks, the ear tufts and the back of the head stay bare brown feathers."
+				},
+				"seed": {"perched": 3, "flying": 3},
+				"subject": "a small long-eared owl in a green cloak and a round red knitted cap with a pompom"
+			}
 		}
 	},
  "enemies": {

@@ -1,17 +1,22 @@
 """Builds Alistair, the owl at the camp, and its perch from PixelLab's drawings (images.json, "owl"). docs/ALISTAIR.md
 
 Run from the project root:
-    python3 tools/art/owl.py
+    python3 tools/art/owl.py [--outfits out.png]
+
+--outfits draws a sheet to compare its outfits with the original instead: sitting, glad, and flying.
 
 Writes to assets/sprites/owl/:
     alistair.png              64x64 frames, a row each (Owl.ANIMS): idle (16: breathing, a blink), tilt (9: the head to one side and
                               back), happy (9: eyes closed, feathers fluffed), wings (9: opened wide; backwards it's a landing), all
                               sitting with the feet on row 55, facing left; and flap (8, flying right)
+    alistair_<outfit>.png     the same sheet for each of its outfits in images.json
     perch.png, perch_snow.png where it sits: a post with a branch across it, standing in the grass
 """
 
 import colorsys
+import json
 import random
+import sys
 from pathlib import Path
 
 from PIL import Image
@@ -42,13 +47,29 @@ def toned(im):
     return im
 
 
-def alistair():
+def outfits():
+    return list(json.loads((HERE / "images.json").read_text())["owl"]["outfits"])
+
+
+def alistair(folder=RAW):
     out = Image.new("RGBA", (SIDE * max(ROWS.values()), SIDE * len(ROWS)))
     for row, (anim, count) in enumerate(ROWS.items()):
         for i in range(count):
-            frame = Image.open(RAW / anim / ("%02d.png" % i)).convert("RGBA")
+            frame = Image.open(folder / anim / ("%02d.png" % i)).convert("RGBA")
             out.paste(toned(frame) if anim == "flap" else frame, (i * SIDE, row * SIDE))
     return out
+
+
+def compare(path):
+    """The original and each outfit side by side at 4x: sitting, glad, wings open and flying."""
+    sheets = [alistair()] + [alistair(RAW / "outfits" / o) for o in outfits()]
+    shown = [(0, 0), (2, 6), (3, 8), (4, 3)]  # Row and frame.
+    out = Image.new("RGBA", (256 * len(sheets), 256 * len(shown)), (60, 55, 70, 255))
+    for i, im in enumerate(sheets):
+        for j, (row, frame) in enumerate(shown):
+            cell = im.crop((frame * SIDE, row * SIDE, (frame + 1) * SIDE, (row + 1) * SIDE))
+            out.alpha_composite(cell.resize((256, 256), Image.NEAREST), (i * 256, j * 256))
+    out.save(path)
 
 
 def post():
@@ -73,8 +94,15 @@ def post():
 
 
 def main():
+    if "--outfits" in sys.argv:
+        return compare(sys.argv[sys.argv.index("--outfits") + 1])
     OUT.mkdir(parents=True, exist_ok=True)
     alistair().save(OUT / "alistair.png")
+    for outfit in outfits():
+        if all((RAW / "outfits" / outfit / anim).is_dir() for anim in ROWS):
+            alistair(RAW / "outfits" / outfit).save(OUT / ("alistair_%s.png" % outfit))
+        else:
+            print("skipped outfit", outfit, "(not animated yet)")
     for snow in (False, True):
         im = snowed(post(), True) if snow else post()
         layer = Layer(0, im.height + 6, im.width, 0)

@@ -13,6 +13,7 @@ Writes to assets/sprites/shop/:
 --outfits draws a sheet to compare her outfits with the original, and prints how much her face changed.
 """
 
+import colorsys
 import json
 import sys
 from pathlib import Path
@@ -24,6 +25,8 @@ from pixel import Canvas, hex_rgba, sheet
 HERE = Path(__file__).resolve().parent
 RAW = HERE / "pixellab"
 FACE = (38, 26, 59, 43)         # her eyes, nose and mouth in the portrait: the part no outfit may change
+LANTERN = (36, 66, 64, 96)      # where her lantern is, whose light stays warm
+AMBER = 30 / 360                # the hue of its flame
 ROWS = {"idle": 16, "happy": 8}
 NIGHT = hex_rgba("#0d0f14")     # what the wall fades toward (the palette's void)
 DIM = 0.52                      # how far it fades
@@ -35,9 +38,35 @@ def outfits():
     return list(json.loads((HERE / "images.json").read_text())["vesper"]["outfits"])
 
 
+def cleaned(im, portrait):
+    """An outfit's frame without the reds PixelLab strews as it animates: in the lantern's flame they turn back to amber, and a speck
+    where her portrait has no red nearby (from a holly berry, say) loses its color."""
+    px, still = im.load(), portrait.load()
+
+    def is_red(c):
+        h, s, v = colorsys.rgb_to_hsv(c[0] / 255, c[1] / 255, c[2] / 255)
+        return c[3] and s > .6 and v > .5 and (h < .055 or h > .95)
+
+    for y in range(im.height):
+        for x in range(im.width):
+            if not is_red(px[x, y]):
+                continue
+            h, s, v = colorsys.rgb_to_hsv(*(c / 255 for c in px[x, y][:3]))
+            if LANTERN[0] <= x < LANTERN[2] and LANTERN[1] <= y < LANTERN[3]:
+                h, s = AMBER, s * .85
+            elif any(is_red(still[i, j]) for i in range(max(0, x - 3), min(im.width, x + 4)) for j in range(max(0, y - 3), min(im.height, y + 4))):
+                continue
+            else:
+                s, v = s * .2, v * .6
+            px[x, y] = tuple(round(c * 255) for c in colorsys.hsv_to_rgb(h, s, v)) + (px[x, y][3],)
+    return im
+
+
 def vesper(folder=RAW / "vesper"):
     """One row per animation. PixelLab's frame 0 is the still portrait, so the loops start at 1."""
-    rows = [sheet([Image.open(folder / name / ("%02d.png" % i)).convert("RGBA")
+    portrait = Image.open(folder / "portrait.png").convert("RGBA")
+    fix = (lambda im: cleaned(im, portrait)) if folder != RAW / "vesper" else lambda im: im
+    rows = [sheet([fix(Image.open(folder / name / ("%02d.png" % i)).convert("RGBA"))
                    for i in range(1, count + 1)]) for name, count in ROWS.items()]
     out = Image.new("RGBA", (max(r.width for r in rows), sum(r.height for r in rows)))
     y = 0

@@ -21,7 +21,8 @@ assets/sprites/camp/
     hem.png                     the grass and plants growing up over the feet of those two
     <piece>_snow.png            the same under snow, for each of the last four rows but the canopy
     doorway.png, counter.png    the lit room in the shop's open doorway, and what's nearer than Vesper in it: counter, skull, lantern
-    vesper.png                  her behind that counter, 4 frames: two of walking to the left, facing us, and a blink
+    vesper.png                  her behind that counter, 4 frames: two of walking to the left, facing us, and a blink;
+    vesper_<outfit>.png         and the same in each of her outfits
     spill.png                   the room's light on the steps and the ground
     shop_name.png               the letters and the moon on the shop's board, which the night darkens less
     weapons.png                 the knight's 36 weapons standing in the ground, by rank, with their shadow and grass; and _snow
@@ -656,6 +657,60 @@ VESPER_LEFT = ["....VVVVV....", "..VVKKKKKVV..", ".VKCCCCKKKVV.", ".VKhHhHHHKKV.
                ".VSESSESHHKV.", ".VSSSSSSHKKVV", ".VHSmSSHHKKVV", ".VKHsssHKKKVV", ".VKKKsKKKKKVV", ".VKKKCKKKKKKV", "..KDKDKKKDKKV",
                ".KDDKKKKKDDKV", ".KDDKDKKKDDKV", ".KDDKKKKKKDDK", ".KKDKKKKKKDKK"]
 
+# What her outfits (shop.py) change at this size: "row: letters" laid over the front view and the side view ("." leaves it as it is),
+# then colors, her own letters among them. The side view is the walking one, which her blink and steps are made from too.
+SHAWL = {12: ".K1111C1111K.", 13: ".11111111111.", 14: "1112111112111", 15: "1121111111211", 16: "1111KKKKK1111", 17: "111KKKKKKK111"}
+SHAWL_LEFT = {12: ".K111C11111K.", 13: ".11111111111.", 14: ".11211111211.", 15: ".12111111121.", 16: ".111KKKKK1111", 17: ".11KKKKKKK111"}
+HAT = {0: "....33333....", 1: "...3333333...", 2: "...4444444...", 3: "3333333333333", 4: ".33333333333."}
+WITCH = {0: "......3333...", 1: "....33333....", 2: "...4444444...", 3: "3333333333333", 4: ".33333333333."}
+# Her head from row 5 down without the veil, front and side.
+UNVEILED = ["..HHSHHHSHH..", "..HSESSSESH..", "..HSESSSESH..", "..HSSSSSSSH..", "..HHSSmSSHH..", "..HHHsssHHH..", "....KKsKK...."]
+UNVEILED_LEFT = ["..HSHHSHHHH..", "..SESSESHHH..", "..SESSESHHH..", "..SSSSSSHHH..", "..HSmSSHHHH..", "...HsssHHH...", "....KsKKK...."]
+VESPER_WEARS = {
+    "new_year": ({**SHAWL, 2: "..5.......5..", 5: "5............", 8: "............5", 12: ".K111555111K."},
+                 {**SHAWL_LEFT, 2: "..5.......5..", 7: "...........5.", 12: ".K1155511111K"}, {"1": "#1c2a66", "2": "#2f4596", "5": "#dee2e1"}),
+    "valentine": ({**SHAWL, 2: ".........55..", 3: ".........56.."}, {**SHAWL_LEFT, 2: "........55...", 3: "........56..."},
+                  {"1": "#6a1a2c", "2": "#8c2c40", "5": "#a02038", "6": "#5c1020"}),
+    "easter": ({**SHAWL, 1: "..........5..", 2: ".........565.", 3: "..........5.."}, {**SHAWL_LEFT, 1: ".........5...", 2: "........565..", 3: ".........5..."},
+               {"1": "#a89cb4", "2": "#d6cce0", "5": "#fbfaf2", "6": "#c8c860"}),
+    "midsummer": ({**HAT, 13: "........55...", 14: "........55..."}, {**HAT, 13: "........55...", 14: "........55..."},
+                  {"3": "#1c1a1e", "4": "#c09038", "5": "#e0a030"}),
+    "halloween": ({**SHAWL, **WITCH}, {**SHAWL_LEFT, **WITCH}, {"1": "#5a2460", "2": "#7a3a80", "3": "#1c1a1e", "4": "#7a3a80"}),
+    "thanksgiving": ({**SHAWL, 2: "..........5..", 3: ".........55.."}, {**SHAWL_LEFT, 2: ".........5...", 3: "........55..."},
+                     {"1": "#96461c", "2": "#c06a30", "5": "#e0a030"}),
+    "christmas": ({11: ".222KKsKK222.", 12: "2222KKCKK2222", 13: "K222KKKKK222K", 14: "KKKK2KKK256KK", 15: "KKKK2KKK2KKKK", 16: "KKKK2KKK2KKKK",
+                   17: "KKKK2KKK2KKKK"},
+                  {11: ".222KsKKK222.", 12: ".222KCKKK222.", 13: ".K22KKKKK22K.", 14: ".KKK2KKK256K.", 15: ".KKK2KKK2KKKK", 16: ".KKK2KKK2KKKK",
+                   17: ".KKK2KKK2KKKK"}, {"2": "#e8e6ea", "5": "#3c8c46", "6": "#d02c30"}),
+}
+BARE = ("midsummer", "halloween")  # The outfits with a hat in place of the veil.
+
+
+def dressed(rows, change, unveiled=None):
+    """Her rows of letters with an outfit's laid over them. `unveiled`: her head for one with a hat in place of the veil."""
+    out = [list(row) for row in rows]
+    if unveiled:
+        out = [["."] * len(rows[0]) for _ in range(5)] + [list(row) for row in unveiled] + \
+            [["." if k == "V" else k for k in row] for row in out[12:]]
+    for y, row in change.items():
+        for x, k in enumerate(row):
+            if k != ".":
+                out[y][x] = k
+    return ["".join(row) for row in out]
+
+
+def vesper(front, left, colors):
+    """Her 4 frames behind the counter: two of walking to the left, facing us, and a blink."""
+    wide = len(front[0])
+    her = Image.new("RGBA", (wide * 4, COUNTER_ROW - VESPER_ROW))
+    blink = [row.replace("E", "l") if y == 7 else row.replace("E", "S") for y, row in enumerate(front)]
+    for n, rows in enumerate((left, ["." * wide] + left[:-1], front, blink)):  # One step a pixel lower.
+        for y, row in enumerate(rows):
+            for x, k in enumerate(row):
+                if k != ".":
+                    her.putpixel((n * wide + x, y), colors[k] + (255,))
+    return her
+
 
 def doorway():
     """The room behind the open door, what its light falls on, the name on the board and the edge that says "tap"."""
@@ -696,15 +751,11 @@ def doorway():
             near.putpixel((x, y), lerp((near if near.getpixel((x, y))[3] else room).getpixel((x, y))[:3], (42, 24, 16), .5) + (255,))
     room.save(OUT / "doorway.png")
     near.save(OUT / "counter.png")
-    wide = len(VESPER_FRONT[0])
-    her = Image.new("RGBA", (wide * 4, COUNTER_ROW - VESPER_ROW))
-    blink = [row.replace("E", "l") if y == 7 else row.replace("E", "S") for y, row in enumerate(VESPER_FRONT)]
-    for n, rows in enumerate((VESPER_LEFT, ["." * wide] + VESPER_LEFT[:-1], VESPER_FRONT, blink)):  # One step a pixel lower.
-        for y, row in enumerate(rows):
-            for x, k in enumerate(row):
-                if k != ".":
-                    her.putpixel((n * wide + x, y), VESPER[k] + (255,))
-    her.save(OUT / "vesper.png")
+    vesper(VESPER_FRONT, VESPER_LEFT, VESPER).save(OUT / "vesper.png")
+    for outfit, (front, left, colors) in VESPER_WEARS.items():
+        colors = {**VESPER, **{k: rgb(c) for k, c in colors.items()}}
+        heads = (UNVEILED, UNVEILED_LEFT) if outfit in BARE else (None, None)
+        vesper(dressed(VESPER_FRONT, front, heads[0]), dressed(VESPER_LEFT, left, heads[1]), colors).save(OUT / ("vesper_%s.png" % outfit))
     name = Image.new("RGBA", BOARD[2:])
     for q, c in board()[1].items():
         name.putpixel(q, c + (255,))

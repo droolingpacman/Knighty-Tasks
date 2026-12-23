@@ -4,10 +4,10 @@ and images.json, and keeps the raw frames.
 Usage: python3 tools/art/pixellab.py [--redo-anims] [--portraits] [name ...]
        python3 tools/art/pixellab.py --tries FOLDER IMAGE SEED [SEED ...]
   --redo-anims  delete the named characters' animations on PixelLab and draw them again
-  --portraits   draw new outfits' portraits only, to look at before animating them
+  --portraits   draw new outfits' pictures only, to look at before animating them
   --tries       draw one image of images.json once per seed into candidates/FOLDER/, and all of them side by side in
                 candidates/FOLDER/IMAGE_tries.png. --pick FOLDER IMAGE SEED then keeps one: it's copied into place
-                and its seed must be put in images.json
+                and its seed must be put in images.json. An outfit's picture is named OUTFIT/IMAGE (halloween/portrait)
 
 Each character is drawn from its text description, then animated facing one way. Results go to
 tools/art/pixellab/<name>/ (frames as exported by PixelLab, plus job.json). A character whose folder
@@ -21,7 +21,7 @@ tools/art/pixellab/<name>/<state>.png, and chest.py and the like build sheets fr
 images.json holds folders of single images (the shopkeeper, the shop's shelves, the rank crests), 1
 generation each, and animations made from them. They go to tools/art/pixellab/<folder>/<image>.png and
 <folder>/<animation>/NN.png; shop.py and crests.py turn them into game art. A folder's outfits are edits of
-one locked image, so the face stays the same: see docs/VESPER.md.
+its locked images (`outfit_from`), so the face stays the same: see docs/VESPER.md and docs/ALISTAIR.md.
 
 The API key is never stored here: requests carry a placeholder that the session's network proxy
 replaces with the saved key (or set PIXELLAB_API_KEY when running elsewhere).
@@ -227,10 +227,16 @@ def tries(images, folder, image, seeds):
 	spec = images[folder]
 	target = os.path.join(OUT, "candidates", folder)
 	os.makedirs(target, exist_ok=True)
+	if "/" in image: # OUTFIT/IMAGE
+		outfit, base = image.split("/")
+		info = dict(outfit_image(outfit, base)(spec), edit_of="%s/%s" % (folder, base))
+	else:
+		info = spec["images"][image]
+	image = image.replace("/", "_")
 	def one(seed):
 		path = os.path.join(target, "%s_%s.png" % (image, seed))
 		if not os.path.exists(path):
-			data = draw(spec, spec["images"][image], int(seed))
+			data = draw(spec, info, int(seed))
 			open(path, "wb").write(data)
 		return Image.open(path).convert("RGBA")
 	with ThreadPoolExecutor(4) as pool:
@@ -248,8 +254,11 @@ def tries(images, folder, image, seeds):
 
 def pick(folder, image, seed):
 	"""Puts a try in place as the image the art scripts read."""
-	shutil.move(os.path.join(OUT, "candidates", folder, "%s_%s.png" % (image, seed)), os.path.join(OUT, folder, image + ".png"))
-	board = os.path.join(OUT, "candidates", folder, image + "_tries.png")
+	flat = image.replace("/", "_")
+	target = os.path.join(OUT, folder, ("outfits/" if "/" in image else "") + image + ".png")
+	os.makedirs(os.path.dirname(target), exist_ok=True)
+	shutil.move(os.path.join(OUT, "candidates", folder, "%s_%s.png" % (flat, seed)), target)
+	board = os.path.join(OUT, "candidates", folder, flat + "_tries.png")
 	if os.path.exists(board):
 		os.remove(board)
 	log("now set \"seed\": %s for %s in images.json" % (seed, image))
@@ -322,24 +331,39 @@ def check_locked(name, spec):
 			raise SystemExit("%s is locked but missing or changed. Get it back with: git restore %s" % (path, path))
 
 
+def outfit_image(outfit, image):
+	"""An outfit's picture as `draw` takes it: an edit of a locked one, saying what's different and what isn't."""
+	def info(spec):
+		worn = spec["outfits"][outfit]
+		change = worn["change"] if isinstance(worn["change"], str) else worn["change"][image]
+		seed = worn["seed"] if isinstance(worn["seed"], int) else worn["seed"][image]
+		return {"style": "%s", "description": change + " " + spec["outfit_keep"], "seed": seed}
+	return info
+
+
 def generate_outfits(name, spec, animated):
-	"""Draws each outfit as an edit of the locked image (outfits/<outfit>/portrait.png, 1 generation), then, if
-	`animated`, its animations. Without it the portrait can be looked at first."""
-	for outfit, info in spec.get("outfits", {}).items():
-		folder = os.path.join(OUT, name, "outfits", outfit)
-		path = os.path.join(folder, "portrait.png")
+	"""Draws each outfit as edits of the locked images in `outfit_from` (outfits/<outfit>/<image>.png, 1 generation each), then, if
+	`animated`, its animations. Without it the pictures can be looked at first."""
+	def dress(item):
+		outfit, image = item
+		path = os.path.join(OUT, name, "outfits", outfit, image + ".png")
 		if not os.path.exists(path):
-			os.makedirs(folder, exist_ok=True)
-			master = open(os.path.join(OUT, name, spec["outfit_from"] + ".png"), "rb").read()
-			log(name, "dressing", outfit)
-			r = call("POST", "/edit-image-pixen", {"image": {"type": "base64",
-				"base64": base64.b64encode(master).decode()}, "description": info["change"] + " " + spec["outfit_keep"],
-				"seed": info["seed"], "no_background": True})
-			data = image_of(r["background_job_id"]) # before opening the file, as above
+			os.makedirs(os.path.dirname(path), exist_ok=True)
+			log(name, "dressing", outfit, image)
+			info = outfit_image(outfit, image)(spec)
+			data = draw(spec, dict(info, edit_of="%s/%s" % (name, image)), info["seed"]) # before opening the file, as above
 			open(path, "wb").write(data)
+	def move(item):
+		outfit, anim = item
+		image, motion, frames = spec["anims"][anim]
+		folder = os.path.join(OUT, name, "outfits", outfit)
+		animate(name, os.path.join(folder, image + ".png"), os.path.join(folder, anim), motion, frames,
+			spec["outfits"][outfit]["subject"], spec.get("direction", "south"))
+	outfits = spec.get("outfits", {})
+	with ThreadPoolExecutor(6) as pool:
+		list(pool.map(dress, [(o, i) for o in outfits for i in spec["outfit_from"]]))
 		if animated:
-			for anim, (_image, motion, frames) in spec["anims"].items():
-				animate(name, path, os.path.join(folder, anim), motion, frames, info["subject"])
+			list(pool.map(move, [(o, a) for o in outfits for a in spec["anims"]]))
 
 
 def redo_anims(name):
