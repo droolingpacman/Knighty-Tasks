@@ -53,6 +53,6 @@ static func plate_of(c: Control) -> Rect2:
 		return Rect2(Vector2.ZERO, c.frame_size)
 	if c.theme_type_variation == "PageTab": # takes taps over more than its plate
 		return Rect2(0, PageHeader.PLATE_TOP, r.size.x, r.size.y - PageHeader.PLATE_BOTTOM)
-	if c.theme_type_variation == "OverlayButton" or c.has_meta("no_ink"): # their edge is the outermost pixel
+	if c.has_meta("no_ink"): # their edge is the outermost pixel
 		return r.grow(UITheme.PX)
 	return r

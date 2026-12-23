@@ -106,8 +106,8 @@ var _old_layers := {} ## The biome fading out.
 var _fade := 1.0 ## 0 → 1 while cross-fading.
 var _trial_label: Label
 var _loot: LootPanel
-var favor_button: FavorButton ## Opens Vesper's Favors, at the bottom right (above AUTO while that shows).
-var fireside_button: FiresideButton ## The rest Last Light brought, above the lantern.
+var favor_button: FavorButton ## Opens Vesper's Favors, at the bottom left.
+var buffs := HBoxContainer.new() ## Lasting buffs as icons at the top right, under the stage bar. Another buff joins as a child.
 var owl := OwlEscort.new() ## Alistair, flying along while Last Light waits.
 var _auto: AutoButton ## The AUTO switch at the bottom right, while the home pane's skill slots show.
 var _aura: Sprite2D ## Loops under the hero while a buff skill is active.
@@ -180,8 +180,10 @@ func _ready() -> void:
 	Game.journal_changed.connect(favor_button.refresh)
 	favor_button.refresh()
 
-	fireside_button = FiresideButton.new()
-	add_child(fireside_button)
+	buffs.name = "Buffs"
+	buffs.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	buffs.add_child(FiresideButton.new()) # the rest Last Light brought
+	add_child(buffs)
 	owl.say = _float_text
 	_world.add_child(owl)
 	_world.move_child(owl, 0) # behind the fighters
@@ -281,11 +283,9 @@ func _process(delta: float) -> void:
 	_stage_bar.position = Vector2(roundf((size.x - StageBar.WIDTH) / 2.0), 8)
 	_stage_bar.show_progress(s.stage, c)
 	_auto.position = size - AutoButton.SIZE - Vector2(8, 8)
-	var corner := 8.0 + (AutoButton.SIZE.y + 8.0 if _auto.visible else 0.0) # what stands below, from the bottom up
-	favor_button.position = size - favor_button.size - Vector2(8, corner)
-	if favor_button.visible:
-		corner += favor_button.size.y + 8.0
-	fireside_button.position = size - fireside_button.size - Vector2(8, corner)
+	favor_button.position = Vector2(8, size.y - favor_button.size.y - 8.0)
+	buffs.size = buffs.get_combined_minimum_size()
+	buffs.position = Vector2(size.x - buffs.size.x - 8.0, BUTTON_Y - 4.0)
 	_sync_biome(delta)
 	_trial_label.text = "TRIAL  %.0fs" % c.trial_timer if c.trial_active else ""
 	_curtain.color.a = c.fade_alpha()

@@ -1,13 +1,13 @@
 class_name FiresideButton
 extends Button
-## The scroll at the right of the battle, above Vesper's lantern, once Last Light is done: the time the knight's rest still has to
-## run. It opens the answers. Until it's done the owl flying with him is the way there (OwlEscort).
+## The scroll among the lasting buffs at the top right of the battle (BattleView.buffs), once Last Light is done: the time the
+## knight's rest still has to run. It opens the answers. Until it's done the owl flying with him is the way there (OwlEscort).
 
-const SIDE := Vector2(92, 100)
-const REACH := 8.0 ## Taps count this far outside the plate, for a thumb-sized target.
+const SIDE := Vector2(92, 94)
+const REACH := 8.0 ## Taps count this far outside it, for a thumb-sized target.
 
 var _scroll := TextureRect.new()
-var _time := UITheme.label("", 22)
+var _time := UITheme.outlined_label("", 22)
 var _wait := 0.0
 
 
@@ -15,15 +15,15 @@ func _init() -> void:
 	name = "Fireside"
 	focus_mode = Control.FOCUS_NONE
 	tooltip_text = "Last Light"
-	theme_type_variation = "OverlayButton"
-	_scroll.texture = UITheme.nav_icon("fireside", 2)
+	theme_type_variation = "FloatingButton"
+	_scroll.texture = UITheme.floating_icon("fireside", 2)
 	_scroll.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	custom_minimum_size = SIDE
 	size = SIDE
-	_scroll.position = Vector2((SIDE.x - _scroll.texture.get_width()) / 2.0, 2)
+	_scroll.position = Vector2((SIDE.x - _scroll.texture.get_width()) / 2.0, 0)
 	add_child(_scroll)
 	_time.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_time.position = Vector2(0, 66)
+	_time.position = Vector2(0, 64)
 	_time.size = Vector2(SIDE.x, 30)
 	_time.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_time)

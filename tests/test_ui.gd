@@ -1000,6 +1000,39 @@ func test_home_slots() -> void:
 	_teardown()
 
 
+## The icons over the battle: the lantern bottom left, AUTO bottom right, the buffs top right, clear of the rest at any size.
+func test_the_floating_icons_keep_their_corners() -> void:
+	var s := _setup()
+	s.errand = 0
+	s.rested_until = int(Time.get_unix_time_from_system()) + 3600
+	var journal: Journal = _game.journal
+	_game.journal = Journal.new()
+	_game.journal.add_fireside(DayKey.today(), {"mood": 4}, "")
+	var view := BattleView.new()
+	Engine.get_main_loop().root.add_child(view)
+	_nodes.append(view)
+	view.favor_button.refresh()
+	for at in [Vector2(720, 440), Vector2(720, 900), Vector2(1500, 900)]:
+		view.size = at
+		view.show_auto(true)
+		view._process(0.0)
+		var lantern := view.favor_button.get_rect()
+		var auto := view._auto.get_rect()
+		var buffs := view.buffs.get_rect()
+		assert_true(view.favor_button.visible and view.buffs.get_child(0).visible)
+		assert_true(lantern.position.x < 20.0 and lantern.end.y > at.y - 20.0, "bottom left")
+		assert_true(auto.end.x > at.x - 20.0 and auto.end.y > at.y - 20.0, "bottom right")
+		assert_true(buffs.end.x > at.x - 20.0 and buffs.position.y >= view._stage_bar.get_rect().end.y, "under the stage bar")
+		assert_true(buffs.position.x > at.x * 0.75, "beside a boss's HP bar")
+		assert_false(buffs.intersects(auto) or lantern.intersects(auto))
+		assert_true(lantern.end.x < view._hero_x() - 24.0 * BattleView.PIXEL_SCALE * 0.5, "not on the knight")
+		view.show_auto(false)
+		view._process(0.0)
+		assert_eq(view.favor_button.get_rect(), lantern, "it stays put when a menu opens")
+	_game.journal = journal
+	_teardown()
+
+
 func test_auto_button_follows_and_sets_the_setting() -> void:
 	var s := _setup()
 	var b := AutoButton.new()

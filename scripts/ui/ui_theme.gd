@@ -161,6 +161,25 @@ static func nav_icon(icon_name: String, scale := PX) -> Texture2D:
 	return _nav_icons[key]
 
 
+## A menu icon to float over the battle without a plate: with an ink outline one art pixel wide, to read over every land.
+static func floating_icon(icon_name: String, scale := PX) -> Texture2D:
+	var key := "%s@%d ink" % [icon_name, scale]
+	if not _nav_icons.has(key):
+		var art: Image = load("res://assets/sprites/icons/nav/%s.png" % icon_name).get_image()
+		art.convert(Image.FORMAT_RGBA8)
+		var size := art.get_size()
+		var img := Image.create(size.x + 2, size.y + 2, false, Image.FORMAT_RGBA8)
+		for y in size.y:
+			for x in size.x:
+				if art.get_pixel(x, y).a > 0.5:
+					img.fill_rect(Rect2i(x, y, 3, 3), INK)
+		img.blend_rect(art, Rect2i(Vector2i.ZERO, size), Vector2i.ONE)
+		var k := 2 if size.x >= 24 else scale
+		img.resize(img.get_width() * k, img.get_height() * k, Image.INTERPOLATE_NEAREST)
+		_nav_icons[key] = ImageTexture.create_from_image(img)
+	return _nav_icons[key]
+
+
 static func build() -> Theme:
 	var t := Theme.new()
 	t.default_font = font("body")
@@ -216,13 +235,15 @@ static func build() -> Theme:
 	t.set_color("font_hover_pressed_color", "PageTab", GOLD.lightened(0.35))
 	t.set_font_size("font_size", "PageTab", 24)
 	t.set_constant("outline_size", "PageTab", 0)
-	# Buttons over the battle: the label along the bottom, an icon child above it.
-	t.set_type_variation("OverlayButton", "Button")
+	# Icons floating over the battle, without a plate: the label along the bottom, an inked icon child above it (floating_icon).
+	t.set_type_variation("FloatingButton", "Button")
 	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
-		var plate := overlay(4, state.ends_with("pressed"))
-		plate.content_margin_top = 44
-		t.set_stylebox(state, "OverlayButton", plate)
-	t.set_font_size("font_size", "OverlayButton", 22)
+		var bare := StyleBoxEmpty.new()
+		bare.content_margin_top = 44
+		t.set_stylebox(state, "FloatingButton", bare)
+	t.set_font_size("font_size", "FloatingButton", 22)
+	t.set_color("font_outline_color", "FloatingButton", INK)
+	t.set_constant("outline_size", "FloatingButton", 8)
 
 	t.set_stylebox("panel", "PanelContainer", box(PANEL, BORDER, 0, 0, 12))
 	t.set_stylebox("panel", "Panel", piece("panel", 12))
