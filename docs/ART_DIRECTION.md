@@ -211,6 +211,8 @@ feet have worn the ground bare round the fire and to the shop's door. Light thro
   brings them together; `snowed()` makes the winter one. Its small pictures often come with a creature or a strip of ground: skip the first, and trim the second in `load()`.
 - **Trees are whole.** Pick a drawing whose crown ends inside its picture; only the edge of the screen may cut one off. The leaves across the top are clumps
   of the oak's crown (`clump()`).
+- **Nothing stands on a straight edge.** Trim the whole strip of ground a drawing came with, then stand it with `rooted()`: a soft shadow under it, a curved, uneven
+  foot, and grass growing up over it. The shop's and the tent's grass is a layer before them (`hem()`); the knight and the cats have a shadow each.
 - **Nothing repeats side by side.** Plants grow in mixed clusters (`FAR_CLUSTERS`, `NEAR_CLUSTERS`), no two alike, and a wide screen shows different great trees, not copies.
 - Keep the grass in the middle below the fire low and quiet: the evening's words go there.
 

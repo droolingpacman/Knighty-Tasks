@@ -219,7 +219,7 @@ The check-in is to become a conversation at the camp. Its questions, pay, rest a
 **a. The scene** is in ([how it works](DESIGN.md#the-camp), [how it's drawn](ART_DIRECTION.md#the-camp)). Last Light still opens as a pop-up there. Check on the phone:
 - Whether the walk to the fire is quick enough to see every time, and whether the shop's door is easy to find and hit.
 - The camp's music and fire on real speakers, and how loud they are beside the battle's.
-- Whether the opened Fold's edges look right now, and the plants varied enough.
+- Whether the opened Fold's edges look right now, the plants varied enough, and everything rooted in the grass.
 
 **b. The one who asks.** A new character, an owl (the user's choice), takes the knight through the check-in as a conversation: a question, the five
 answers to tap, a word back, then the note.
