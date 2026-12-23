@@ -151,7 +151,7 @@ The five bottom tabs, Past pages, Settings, Vesper's Favors and Last Light are o
 | `cats.py` | The two roadside cats (32×24, facing left, 14 poses: sit, blink, meow, groom, sleep, startle, run, jump, stretch). Poses are drawn once as character maps; the tortoiseshell Maine Coon gets mottled patches, ear tufts and a plume tail, the tuxedo white paws, chest and chin and a stub tail |
 | `icons.py` | Resource icons from PixelLab: coin (Gold), heart, ingots, scroll, crystal, star, and the violet EXP orb kills drop (32×32) |
 | `gear_icons.py` | The gear icons from PixelLab (32×32): a weapon per rank, and an armor, ring and amulet per grade |
-| `nav_icons.py` | Menu icons. From PixelLab (32×32, shown at 2×): the five bottom tabs (open book with a check, a helmeted knight with a flame in his chest, sword over shield, lightning bolt in a violet rune circle, a tent with a fire before it), the market stall on the shop's sign at the camp and the top bar menu's Past pages (a closed book, a gem on its clasp) and Settings (a steel cog with gold rivets), and Vesper's lantern, which opens her Favors over the battle (its iron recolored to match [hers](VESPER.md#how-she-looks)), and Last Light's scroll with a flame on it. Drawn in code (16×16, shown at 3×): the top bar's menu bars, the AUTO button's small cog (it turns at 2×, too small for the Settings one), the red alert dot, the expand/collapse chevrons, the daily chest, open and shining, and the symbols the body font lacks (quill for edit, red X for remove, check mark, crossed swords for power and bosses, fleur-de-lis for trials). From PixelLab (24×24, shown at 2×): the Hero growth stats (sword, heart, green cross, bullseye, starburst, winged dagger; training adds a cyan up-arrow) and the hero level attributes (war hammer for Might, blue kite shield for Fortitude, coin pouch for Fortune) |
+| `nav_icons.py` | Menu icons. From PixelLab (32×32, shown at 2×): the five bottom tabs (open book with a check, a helmeted knight with a flame in his chest, sword over shield, lightning bolt in a violet rune circle, a tent with a fire before it), the top bar menu's Past pages (a closed book, a gem on its clasp) and Settings (a steel cog with gold rivets), and Vesper's lantern, which opens her Favors over the battle (its iron recolored to match [hers](VESPER.md#how-she-looks)), and Last Light's scroll with a flame on it. Drawn in code (16×16, shown at 3×): the top bar's menu bars, the AUTO button's small cog (it turns at 2×, too small for the Settings one), the red alert dot, the expand/collapse chevrons, the daily chest, open and shining, and the symbols the body font lacks (quill for edit, red X for remove, check mark, crossed swords for power and bosses, fleur-de-lis for trials). From PixelLab (24×24, shown at 2×): the Hero growth stats (sword, heart, green cross, bullseye, starburst, winged dagger; training adds a cyan up-arrow) and the hero level attributes (war hammer for Might, blue kite shield for Fortitude, coin pouch for Fortune) |
 | `bold_font.py` | The bold body font: DotGothic16 with its dots joined and strokes thickened (needs `fontTools`) |
 | `skill_icons.py` | 18 skill icons (32×32): PixelLab's drawing of each skill, cut out and set in a dark tile framed in the skill's grade color. Bold and simple, so the cooldown number reads on top |
 | `chest.py` | The treasure chest's sheet, from PixelLab's closed and open chest: sinks the closed chest into the road so its front corner rests on the knight's line and its nearer base on the cobbles, with a shadow under it, lines the open chest up with it by the base's lowest corner so the body doesn't move as the lid opens, and adds the light pouring out of it as it opens |
@@ -194,21 +194,24 @@ sky near the horizon are kept lighter and warmer (dusk red) than the characters.
 ![Battle scene](screenshots/battle.png)
 
 ### The Shop
-[Vesper](VESPER.md) keeps the shop. She stands behind the counter at 3× in front of dim shelves of potions, skulls and
-books. Her character, looks, lines and outfits are all in her own document.
+[Vesper](VESPER.md) keeps the shop. She stands behind the counter in front of dim shelves of potions, skulls and
+books, bigger where the screen has the height. Her character, looks, lines and outfits are all in her own document.
 
-The four banners are listed below her, each gear banner under the icon of the best item the player has unlocked from it
+The four banners are listed below her (beside her on a wide screen), each gear banner under the icon of the best item the player has unlocked from it
 (rings and amulets share one), so the shop's wares grow with the knight. A pull's results take
-the list's place as a grid of tiles, rare ones in a pulsing glow, with Done and Again on the counter.
+the list's place as a grid of tiles, rare ones in a pulsing glow, with Done and Again under them.
 
 ### The camp
-A forest clearing thick with undergrowth: two great mossy trees frame it, leaves hang across the top, the land shows through a gap in misty woods, and
-feet have worn the ground bare round the fire and to the shop's door.
+A forest clearing thick with undergrowth: old trees frame it, leaves hang across the top, the land shows through a gap in misty woods, and
+feet have worn the ground bare round the fire and to the shop's door. Light through the door's planks says it can be tapped (`ShopDoor`).
 - **Drawn in plain daylight, lit in the game** (`camp_light.gdshader`): the hour's color over everything, and the fire's flickering glow in dithered steps. So a new
   piece needs one drawing, not three.
 - **Skies of its own by day (grey, overcast) and at dusk**, since the lands are all painted at night or dusk; at night the land's own. Haze hides that by day.
 - **A new piece:** describe it in `images.json` under `camp`, pick a seed, and give it a place in `camp.py` or `CampScene`. PixelLab's plants come in many greens, so `muted()`
-  brings them together; `ragged()` and `rounded()` hide where a treetop was cut off by its picture; `snowed()` makes the winter one.
+  brings them together; `snowed()` makes the winter one. Its small pictures often come with a creature or a strip of ground: skip the first, and trim the second in `load()`.
+- **Trees are whole.** Pick a drawing whose crown ends inside its picture; only the edge of the screen may cut one off. The leaves across the top are clumps
+  of the oak's crown (`clump()`).
+- **Nothing repeats side by side.** Plants grow in mixed clusters (`FAR_CLUSTERS`, `NEAR_CLUSTERS`), no two alike, and a wide screen shows different great trees, not copies.
 - Keep the grass in the middle below the fire low and quiet: the evening's words go there.
 
 ### Rank crests

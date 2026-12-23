@@ -89,7 +89,7 @@ its warm light. **May change:** the veil, circlet, cuffs, what's worn over the d
 **Outfits stay hers:** mostly black, one accent, muted rather than bright, lace or velvet or fur, warm and covered up.
 Festive the way she'd allow it: a sprig of holly, not a Santa suit.
 
-**In the game** she's drawn at 3× behind the counter, with two animations: *idle* (16 frames, 5 a second: breathing, one
+**In the game** she's drawn behind the counter, at 3× or up to 6× where there's the height (`Shopkeeper.zoom`), with two animations: *idle* (16 frames, 5 a second: breathing, one
 blink, the flame) and *happy* (8 frames, 9 a second, holding the last for a few seconds).
 
 ## Drawing more of her

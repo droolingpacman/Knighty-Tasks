@@ -20,7 +20,7 @@ so pieces stretch to any size without blurring.
 | `band` | An iron band with gold rivets along its lower edge | The top of every page and of the home pane |
 | `page_tab`, `page_tab_on` | A small sunken plate; the open page's is raised with gold trim | Page tabs in the band; the sunken one also for pick lists and lesser actions (`QuietButton`). Together they show a pick among a few answers (`FiresideDialog`) |
 | `socket` | An iron ring with a gold stud in each corner | Skill slots on the home pane, empty ones on the Skills page, and the icon in a detail pop-up |
-| `overlay` | See-through, a thin iron edge with gold corner brackets | Controls over the battle: stage, AUTO, Vesper's lantern, Last Light's scroll; the shop's sign at the camp |
+| `overlay` | See-through, a thin iron edge with gold corner brackets | Controls over the battle: stage, AUTO, Vesper's lantern, Last Light's scroll |
 | `lit` | Only light: bright gold trim and warmth fading in from the edges | Laid over any plate above by `Lamplight` |
 | `inset` | A sunken slot | Text boxes and toggle rows |
 | `tab`, `tab_selected` | Dark iron tabs with two rivets; the picked one turns crimson with a gold edge | The bottom tab bar: five full-width tabs, 96 px tall (55dp), a 64 px icon that rises a little over the bar, and a 22 px label |
@@ -64,7 +64,7 @@ a line between grades, locked items as dark silhouettes.
 
 ## Red dots and held buttons
 **Red dots** mark where something can be done: a ready chest, affordable training, unspent level points, a
-favor to claim, an open promotion trial, a gear merge or upgrade, a skill to level, fuse or slot, a Technique to buy, the Shop's free pull, or enough for an x30 summon (on Camp and the shop's sign there). They
+favor to claim, an open promotion trial, a gear merge or upgrade, a skill to level, fuse or slot, a Technique to buy, the Shop's free pull, or enough for an x30 summon (on Camp and over the shop's door there). They
 sit on the bottom tabs, the sub-tabs and the tiles themselves, and come from `Alerts` (`scripts/systems/alerts.gd`).
 
 **Upgrade buttons repeat when held** (Growth rows, Techniques, Enhance, skill Level up), speeding up the longer
@@ -94,13 +94,14 @@ typical phone. So:
   screen (`main.gd`: `HOME_SHARE` for the home pane, `MENU_SHARE` for an open tab): the road stays at the bottom of the battle and more sky shows above,
   under the stage plate. On a wide screen the six skill slots stand in one row.
   A wider battle shows more road behind the knight; enemies still walk in at the right edge.
-- On a wide screen the menus add columns rather than stretch (`ReflowGrid`): task rows, Growth rows and
-  summon banners go two across (on a phone the Shop lists its banners in one-line rows, so all four fit without
-  scrolling on 18:9 and taller screens; tapping a row's icon or name opens its odds), the Gear grades sit side by side and the skill collection widens. Pop-ups
+- On a wide screen the menus add columns rather than stretch (`ReflowGrid`): task rows and Growth rows go two across,
+  the Gear grades sit side by side and the skill collection widens. Pop-ups
   keep their phone width. The expand
   button in a page's header lets the menu take the battle's space too, leaving a one-line strip with the
   stage; the same button brings the battle back.
 - The camp is laid out for a phone. A wider screen shows more woods at the sides, a taller one more undergrowth and treetops (`CampScene._place`).
+- The Shop has the camp's space too, so its header has no expand button. Its four banners fit without scrolling from a 16:9 phone up; from 1000 px wide
+  Vesper stands beside them (`ShopPanel.WIDE`).
 
 ## Changing the menus
 1. Use the pieces above before drawing a new one. A new piece goes in `ui.py` and in the table. A new page's icon follows

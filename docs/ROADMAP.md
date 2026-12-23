@@ -56,15 +56,13 @@ Start by going through the skills with the user: decisions first, then the work.
   effects the user picked are made by PixelLab from scripts in `tools/art`.
 
 ### The Shop and crests: check on the phone
-- **Check on the phone:** whether the Shop's rows are easy to read and tap on the cover screen, whether the "?" is
-  enough to find the odds, and whether the expand button in a page's header is easy to hit.
-- **Small fixes:** a row's pull button is 6 px shorter than its count and price (`ShopPanel.ROW_PULL`), and at Vesper's
-  least height her bubble covers 3 px of the counter (`Shopkeeper.LEAST`).
+- **Check on the phone:** the full-screen Shop on both Fold screens, whether its fade from the camp feels right, and whether the expand button
+  in the other pages' headers is easy to hit.
 - **Vesper's lines:** whether she reacts often enough when tapped (`Vesper.EVENT_SHARE`), whether any line sounds
   wrong for her, and whether a long save's first few greetings catch up on old news too eagerly.
 - **Maybe:** seasonal outfits for [Vesper](VESPER.md#a-new-outfit): the drawing recipe works, and showing them by date isn't built.
-- **Maybe:** daily deals between task currencies, and a sound of her own for Vesper. The Orders banner (item 11) becomes a fifth section: a fifth row needs about 90 px,
-  which on the cover has to come from Vesper's height (`Shopkeeper.fit_height`).
+- **Maybe:** daily deals between task currencies, and a sound of her own for Vesper. The Orders banner (item 11) becomes a fifth section: it needs about 190 px, which
+  a 16:9 phone doesn't have.
 - **Done when** the user has checked these on the phone.
 
 ### Leaner screen: what's left
@@ -219,9 +217,9 @@ as a new APK (run `tools/raise_base.gd`).
 The check-in is to become a conversation at the camp. Its questions, pay, rest and saved answers stay as they are. In three parts, each playable on its own.
 
 **a. The scene** is in ([how it works](DESIGN.md#the-camp), [how it's drawn](ART_DIRECTION.md#the-camp)). Last Light still opens as a pop-up there. Check on the phone:
-- Whether the walk to the fire is quick enough to see every time, and the sign easy to find and hit.
+- Whether the walk to the fire is quick enough to see every time, and whether the shop's door is easy to find and hit.
 - The camp's music and fire on real speakers, and how loud they are beside the battle's.
-- Whether the opened Fold's wide view looks like one wood.
+- Whether the opened Fold's edges look right now, and the plants varied enough.
 
 **b. The one who asks.** A new character, an owl (the user's choice), takes the knight through the check-in as a conversation: a question, the five
 answers to tap, a word back, then the note.
