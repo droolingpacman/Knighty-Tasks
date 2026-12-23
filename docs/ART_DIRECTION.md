@@ -137,7 +137,7 @@ Vesper's lantern, the same drawing that opens her Favors, on a night blue-black 
   lantern just fits, so it can't grow and nothing fits beside it. Android promises only a circle of 33, so a phone with an odd shape may trim its ring or foot. Pixels are
   scaled by whole numbers.
 - **One color** for tinted icons and the reminders in the status bar: a lantern drawn by hand in 24×24, as the real drawing turns muddy without its colors.
-- **The start-up screen**: the lantern on the same night, in the place and at about the size Android shows it just before.
+- **The start-up screen**: the lantern on the darkest of the same night, in the place and at about the size Android shows it just before.
 
 `python3 tools/art/app_icon.py --preview OUT` shows them as a phone does, large and at real size. They come with an APK only, so a change to them, or to the
 lantern in `nav_icons.py`, needs [a new base](DESIGN.md#updates).

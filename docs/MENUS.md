@@ -60,7 +60,7 @@ Pages leave room. Structure is drawn with space and tone rather than frames:
 ## The back button
 Android's back button and edge swipe go back one step, whatever is on top first (`go_back` in `main.gd`):
 1. A pop-up, pick list or the top bar's menu closes as if declined: the task editor cancels, a question is answered no.
-2. The talk with Alistair goes back a question; from the hello and the first question it's "Later", so no answer is lost.
+2. The talk with Alistair does what its own Back does; where it has none, at the hello and the first question, it's "Later", so no answer is lost.
 3. The Shop closes a pull's results, then goes to the camp.
 4. Any other page, expanded or not, goes to the battle with no tab open.
 5. From there it leaves the app, saving first.

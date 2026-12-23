@@ -13,7 +13,8 @@ In: it goes back [one step at a time](MENUS.md#the-back-button) and leaves the a
 
 ### The app icon: check on the phone
 In: [Vesper's lantern](ART_DIRECTION.md#the-app-icon) on a night sky's glow, picked by the user. It comes with a new APK.
-- **Check on the phone:** the home screen and the app list, tinted (themed icons on), the start-up screen, where the lantern shouldn't jump or change size, and
+- **Check on the phone:** the home screen and the app list, tinted (themed icons on), the start-up screen, where the lantern shouldn't jump or change size and the
+  background should be dark from the first moment (Android's own part of it comes before the game's and may not take the glow for its background), and
   the small white one in a reminder. If the dark iron is lost on a dark wallpaper, brighten the glow (`GLOW`).
 - **Done when** it looks right in all of them.
 
