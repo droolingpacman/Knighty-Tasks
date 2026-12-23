@@ -137,18 +137,13 @@ Settings › Cheats opens every stage, so any land can be visited.
 - **Done when** the user has checked these, and fixes are in.
 
 ### 3. A monster for each promotion trial
-After the user's word on sizes in item 2. Today the trial rival is the hero sprite, recolored (`BattleView`, `rival_look()`). Replace it with a monster for each of
-the 17 trials (Squire to Legend, `Promotion.RANKS`), growing in size and menace up the ranks: early ones a little bigger than a
-regular enemy, mid ones twice the knight's height, the last few looming over the battle pane (drawn larger in PixelLab, within its
-size limit, and scaled to fit).
-- Each has a name, an idle, an attack animation and an entrance that suits it; the late ones maybe a special attack too.
-- [The recipe for enemies](ART_DIRECTION.md#enemies) works for these too. `EnemySprite` draws every enemy at the same pixel size, so bigger monsters need
-  bigger drawings; the bosses, 96×96 in 128×128 frames, are the largest animated so far. The rival is a `HeroSprite` in `BattleView`, made by `Combat._spawn_trial`.
-- A possible ladder, with none of the land bosses in it (some come close to a land's enemy, so give them a look of their own or swap them: giant rat, cave spider
-  queen, stone golem, ice drake): giant rat, dire bear, ogre, cave spider queen, stone golem, basilisk,
-  elder treant, chimera, hydra, ice drake, lich, ash dragon, bone dragon, abyssal horror, void titan, eclipse knight, world-eater.
-- Names show on the Promotion page and in the trial banner.
-- **Done when** a screenshot of a few trials shows their monsters at their sizes, and tests cover the trial data.
+Each Trial gets a [monster of its own](ART_DIRECTION.md#trial-monsters) in place of the recolored knight. Settings › Cheats fights any of them.
+- **In:** Squire's Dire Badger, Man-at-Arms' Dire Bear, Sergeant's Ogre, Legend's World-Eater.
+- **To draw** (sizes in knight's heights; the user chose the list and sizes, and a special attack for all): Knight, Burrow Wyrm bursting out of the road (2.0); Knight-Errant, Griffon swooping in (2.2);
+  Banneret, Basilisk (2.3); Templar, Elder Treant (2.5); Warden, Hydra (2.7); Paladin, Frozen Mammoth (2.9); Champion, Chimera (3.0); Warlord, Bone Dragon (3.2);
+  Lord Commander, Storm Cyclops (3.3); Ashen Knight, Ash Dragon (3.5); Grave Knight, Leviathan rising from the flood (3.6); Abyssal Knight, Fallen Seraph (3.8); Voidbound, Void Titan (4.0).
+  Then the rival knight goes (`BattleView._sync_rival`, `rival_look`).
+- **Done when** all are in and the user has tried them on the phone.
 
 ### 4. Companions
 The last "depth" feature: a pet or squire that fights beside the knight and grows from logged tasks.

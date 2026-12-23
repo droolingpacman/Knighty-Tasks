@@ -144,7 +144,7 @@ Vitality training (Hearts) is +5% HP and Regen per level.
 - Enemy HP grows ~35% per stage early, settling to ~7% per stage late; damage grows more slowly; gold 9%.
   Bosses have 6× HP.
 - First clear of a boss: a few Ingots. At a chapter's end, also 5 Stars and 3 Scrolls.
-- **Promotion Trials:** once you reach a rank's stage, duel a rival knight to be promoted (big permanent
+- **Promotion Trials:** once you reach a rank's stage, beat its monster to be promoted (big permanent
   ATK/HP multiplier). See [SKILLS_AND_PROMOTIONS.md](SKILLS_AND_PROMOTIONS.md).
 
 ### Pacing: a ~1 year slow burn

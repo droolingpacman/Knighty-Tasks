@@ -42,10 +42,10 @@ cooldown) but take no taps.
 
 | Kind | Casts when | Target |
 |---|---|---|
-| Strike | an enemy one plain blow won't kill is on screen, or a boss or the Trial rival | the toughest enemy on screen |
-| Area | 2 or more enemies are on screen, or a boss or the rival | every enemy on screen |
+| Strike | an enemy one plain blow won't kill is on screen, or a boss or the Trial monster | the toughest enemy on screen |
+| Area | 2 or more enemies are on screen, or a boss or the Trial monster | every enemy on screen |
 | Heal | HP is under 60% (it heals); above that, when a tough enemy comes (it shields) | the knight |
-| Buff | an enemy one plain blow won't kill is on screen, or a boss or the rival | the knight |
+| Buff | an enemy one plain blow won't kill is on screen, or a boss or the Trial monster | the knight |
 | Support | as for a buff, while another equipped skill waits on its cooldown | the other skills |
 | Passive | never cast: works on its trigger (every Nth swing, a blow taken, or always) | – |
 | Innate | never cast and takes no slot: works while owned | – |
@@ -99,7 +99,7 @@ the skill's name in its grade color (names cast together stack) and flashes the 
 attack skills make him swing, and the others stretch him up in a cast pose. A buff also loops an aura
 under him while it lasts, and Vigil a ring of rising motes while it heals. Passives play their effect and
 sound without the name, since they fire often. Big hits shake the screen (most damage skills, scaled to
-the skill), and Rend, Ember Wave and Void Rend, or any cast skill that fells a boss or the rival, also
+the skill), and Rend, Ember Wave and Void Rend, or any cast skill that fells a boss or the Trial monster, also
 freeze the battle for a moment (hit-stop). Lunge knocks its target back with a slide and a puff of dust;
 when that is the enemy the knight is swinging at, he dashes after it so the swing doesn't land out of
 reach. With Void Heart owned, a dark heart beats over the knight on each cast. Skill damage numbers are
@@ -124,8 +124,8 @@ Scrolls are shared with skill summons, so the player chooses how to split them.
 ## 3. Promotions (Self › Promotion)
 
 Reach a rank's stage, then tap **Begin Trial** on the Self tab's Promotion page (a red dot on the tab shows
-when one is open). A rival knight appears (a mirrored knight in a blood-red coat whose gear improves with your rank) and you have **45 seconds** to beat
-it. The rival has 12× the HP and 2.5× the damage of a normal enemy at that stage. Losing costs nothing;
+when one is open). The menu closes, the rank's own [monster](ART_DIRECTION.md#trial-monsters) comes, bigger with every rank, and you have **45 seconds** to beat
+it. It has 12× the HP and 2.5× the damage of a normal enemy at that stage. Losing costs nothing;
 try again when you're stronger. The Promotion page shows a forecast ("Looks winnable", "Close fight",
 "Not yet") from your current damage and toughness, and a recommended hero level: the level a typical player
 has when winning that rank in the year sim (`Promotion.RECOMMENDED_LEVEL`). It's a hint, never a gate.

@@ -210,6 +210,17 @@ An enemy that isn't a creature, like the living grimoire, needs its own `style` 
 
 `EnemySprite` starts a blow before it lands, so the strike frame shows as the damage does. The dead lie on the road, which carries them off as they fade.
 
+### Trial monsters
+Each [promotion Trial](SKILLS_AND_PROMOTIONS.md#3-promotions-self--promotion) has a monster of its own, suited to the land it opens in. They grow up the ranks, from 1.4 times
+the knight's height to 4.2 (he is 38 art pixels tall, a land's boss about 90). Every one has a special attack.
+
+The recipe is the enemies', with these differences:
+- They're in the folder `trials` of `images.json`, and in `TRIALS` in `characters.py`.
+- Draw one on a square a little bigger than its height (60 for the badger, 164 for the World-Eater), and pad it by about 40% for the `_start` image. PixelLab animates up to 256×256.
+- Don't tell PixelLab what to leave out ("no blood" brought blood). Leave the word out, and say only what the body does; "dirt flying" comes out as red blobs.
+- Give it its rank, name and entrance in `Promotion.MONSTERS`. The entrances are in `EnemySprite.enter` and `BattleView.ENTRANCES`: `walk`, `stomp` (the road shakes under its feet) and `loom` (a black shape that gains its colors as it nears).
+- Watch it with `/capture`, option `trial=N`, in its land (`stage=N`).
+
 ### Biomes
 The knight crosses a new land every few chapters (`scripts/systems/biomes.gd`). In the year sim the lands
 arrive around days 1, 1, 7–12, 16–25, 29–38, 39–64, 63–86, 85–106, 96–118,
@@ -246,9 +257,6 @@ To add one:
 5. Run `/sim-year` for the day each land comes, and adjust the first chapters so none lasts much longer than its neighbors.
 
 The top row of a sky has no stars: its corner pixel fills the screen above it on a tall phone.
-
-The **Trial rival** needs no new art: it's the hero, mirrored and recolored, with crimson eyes and a
-blood-red coat, wearing better gear at higher ranks.
 
 **Contrast rule:** dark characters vanish against dark backgrounds, so the far layers and the
 sky near the horizon are kept lighter and warmer (dusk red) than the characters.

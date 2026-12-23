@@ -96,8 +96,8 @@ Sessions also use general helpers on their own for research, art drawn in parall
 - Cloud sessions can download release assets, but not CI artifacts.
 - For testing on the phone, **Settings › Developer › Developer mode** shows a **Cheats** menu (`Cheats` in
   `scripts/systems/cheats.gd`): **Unlock all gear**, **Unlock all regions and stages** (every stage up to the
-  last named area, 32-10; skipped stages pay no first-clear reward and rank trials open), **A cat by the road
-  at every stage**, and **Reset to a fresh install** (after a confirm: deletes the save and the journal and
+  last named area, 32-10; skipped stages pay no first-clear reward and rank trials open), **Fight the ...** (the monster of any
+  promotion Trial, picked with the arrows, in a fair fight that promotes nobody), **A cat by the road at every stage**, and **Reset to a fresh install** (after a confirm: deletes the save and the journal and
   restarts at the first run, with an empty Ledger; keeps the update channel, developer mode and the
   downloaded update pack). Cheats change the save for real.
 
