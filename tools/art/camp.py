@@ -20,8 +20,11 @@ assets/sprites/camp/
     shop.png, tent.png          standing pieces
     hem.png                     the grass and plants growing up over the feet of those two
     <piece>_snow.png            the same under snow, for each of the last four rows but the canopy
-    doorway.png, spill.png      the lit room in the shop's open doorway, and its light on the steps and the ground
-    shop_name.png               the letters on the shop's board, which the night doesn't darken
+    doorway.png, counter.png    the lit room in the shop's open doorway, and what's nearer than Vesper in it: counter, skull, lantern
+    vesper.png                  her behind that counter, 4 frames: two of walking to the left, facing us, and a blink
+    spill.png                   the room's light on the steps and the ground
+    shop_name.png               the letters and the moon on the shop's board, which the night darkens less
+    weapons.png                 the knight's 36 weapons standing in the ground, by rank, with their shadow and grass; and _snow
     door_rim.png                the gold edge round the doorway and its door, which says they can be tapped (ShopDoor)
     shop_lit.png                the shop's lit window and lamp, which the night doesn't darken
     shade_knight.png, _cat.png  their shadows on the ground
@@ -36,6 +39,7 @@ from pathlib import Path
 
 from PIL import Image
 
+import weapons
 from pixel import dither
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -489,9 +493,12 @@ DOOR = (70, 72, 19, 39)  # The planks in the shop's picture: column, row, width 
 
 
 LEAF = 13  # How wide the open door looks, seen at a slant.
-BOARD = (62, 48, 35, 14)  # The shop's board, on the beam over the door.
-LETTERS = {"S": ".####. ##..## ##.... .####. ....## ....## ##..## .####.", "H": "##..## ##..## ##..## ###### ##..## ##..## ##..## ##..##",
-           "O": ".####. ##..## ##..## ##..## ##..## ##..## ##..## .####.", "P": "#####. ##..## ##..## ##..## #####. ##.... ##.... ##...."}
+BOARD = (60, 43, 37, 20)  # The shop's board: its picture's column, row, width and height in the shop's.
+BOARD_END = 4  # The row its arched top comes down to at its ends.
+TIMBER = [rgb(c) for c in ("#241510", "#38231a", "#4a2f22", "#5f3f2c", "#7a553a", "#977050")]  # The beams' colors, dark to light.
+LETTERS = {"S": ".#####. ##...## ##..... ######. .###### .....## ##...## .#####.", "H": "##...## ##...## ##...## ####### ####### ##...## ##...## ##...##",
+           "O": ".#####. ##...## ##...## ##...## ##...## ##...## ##...## .#####.", "P": "######. .##..## .##..## .##..## .#####. .##.... .##.... ####..."}
+MOON = ".## ##. #.. ##. .##"
 
 
 def planks():
@@ -534,70 +541,128 @@ def leaf():
     return out
 
 
+def board():
+    """The shop's board, from its corner: ({pixel: color}, {pixel of the letters and the moon: color}). A violet field in a gilt
+    line and a frame of the house's timber, its top arched."""
+    _, _, w, h = BOARD
+    mid = (w - 1) / 2
+    top = [BOARD_END - round(4 * math.cos((x - mid) / (mid + 1) * math.pi / 2) ** .8) for x in range(w)]
+    low = [h - 2 + round(1.2 * math.cos((x - mid) / mid * math.pi / 2)) for x in range(w)]
+    wood, name = {}, {}
+    for x in range(w):
+        for y in range(top[x], low[x] + 1):
+            deep = min(y - top[x], low[x] - y, x, w - 1 - x)
+            c = rgb("#372a47" if (x * 3 + y * 7 + x // 4) % 9 == 0 else "#2b2138")
+            if deep < 2:
+                c = TIMBER[(5, 4)[deep] if y == top[x] + deep else (2, 1)[deep] if y == low[x] - deep else (3, 2)[deep]]
+            elif deep == 2:
+                c = rgb("#a87c38" if (x + y) % 7 else "#6e4f28")  # The gilt has worn off here and there.
+            wood[x, y] = c
+    for n, letter in enumerate("SHOP"):
+        for y, row in enumerate(LETTERS[letter].split()):
+            for x, dot in enumerate(row):
+                if dot == "#":
+                    name[3 + n * 8 + x, 8 + y] = rgb("#ffe9a8" if y == 0 else "#f0cf7c" if y < 4 else "#d3a350" if y < 7 else "#a87432")
+    for x, y in list(name):
+        for q in ((x + 1, y + 1), (x, y + 1), (x + 1, y)):
+            if q not in name:
+                wood[q] = rgb("#120c1c")  # The letters stand out from the board.
+    for y, row in enumerate(MOON.split()):
+        for x, dot in enumerate(row):
+            if dot == "#":
+                name[17 + x, 2 + y] = rgb("#ffe9a8" if y < 2 else "#f0cf7c")
+    return wood, name
+
+
 def open_shop(shop, snow=False):
-    """The shop with its door open and its name over it."""
+    """The shop with its door open and the board over it."""
     im = shop.copy()
     for (x, y), c in leaf().items():
         im.putpixel((x + DOOR[0], y + DOOR[1]), c + (255,))
-    x0, y0, w, h = BOARD
-    wood = [rgb(c) for c in ("#3a2417", "#4a2f1e", "#553723", "#7a5233")]
-    rng = random.Random(3)
-    for y in range(h):
-        for x in range(w):
-            if (x in (0, w - 1)) and y in (0, h - 1) or (x, y) in ((1, 5), (0, 5), (w - 1, 9), (0, 6)):
-                continue  # Worn corners, and chips out of its ends.
-            c = wood[1 + (rng.random() < .25)]
-            if y == h // 2 and rng.random() < .7 or rng.random() < .05:
-                c = wood[0]  # The join of its two planks, and the grain.
-            if y == 1:
-                c = wood[3]
-            if x in (0, w - 1) or y in (0, h - 1):
-                c = INK[:3]
-            im.putpixel((x0 + x, y0 + y), c + (255,))
-    for x in (2, w - 3):  # Nails.
-        for y in (3, h - 4):
-            im.putpixel((x0 + x, y0 + y), rgb("#8b909c") + (255,))
-            im.putpixel((x0 + x, y0 + y + 1), INK)
-    for x in range(w):  # Its shadow on the wall.
-        r, g, b, a = im.getpixel((x0 + x, y0 + h))
-        im.putpixel((x0 + x, y0 + h), lerp((r, g, b), INK[:3], .5) + (a,))
+    x0, y0, w, _ = BOARD
+    wood, _ = board()
+    for x, y in wood:  # Its shadow on the wall, then its outline.
+        for k in (1, 2, 3):
+            if (x, y + k) not in wood:
+                r, g, b, a = im.getpixel((x0 + x, y0 + y + k))
+                im.putpixel((x0 + x, y0 + y + k), lerp((r, g, b), INK[:3], .55 if k < 3 else .3) + (a,))
+    for x, y in wood:
+        for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+            if q not in wood:
+                im.putpixel((x0 + q[0], y0 + q[1]), INK)
+    for (x, y), c in wood.items():
+        im.putpixel((x0 + x, y0 + y), c + (255,))
     if snow:
-        for x in range(1, w - 1):
+        for x in range(w):
+            top = min(y for i, y in wood if i == x)
             for k in range(1 + (x * 5 // 7) % 3 // 2, -1, -1):
-                im.putpixel((x0 + x, y0 - 1 + k), ((222, 231, 241), (206, 217, 232), (164, 180, 204))[k] + (255,))
+                im.putpixel((x0 + x, y0 + top - 1 + k), ((222, 231, 241), (206, 217, 232), (164, 180, 204))[k] + (255,))
     return im
+
+
+ROOM = [rgb(c) for c in ("#4a2614", "#7a4018", "#b8702a", "#e6a848", "#ffdc86")]  # The room's light, from its corners to its lantern.
+LANTERN_AT, SKULL_AT, VESPER_ROW, COUNTER_ROW = (2, 5), (2, 19), 8, 26
+LANTERN = ["...K...", "..K.K..", ".KKKKK.", "KIIIIIK", ".KyYyK.", ".KYWYK.", ".KYWYK.", ".KoYoK.", "KIIIIIK", ".KKKKK."]
+SKULL = [".KKKKK.", "KwwwwsK", "KwwwwsK", "KKKwKKK", "KKKwKKK", "KwwKwsK", ".KwswK.", ".KKKKK."]
+SMALL = {k: rgb(c) for k, c in {"K": "#160e0e", "I": "#4a4550", "o": "#df9346", "y": "#fdbd68", "Y": "#fbf37a", "W": "#fffbe0",
+                                "w": "#eadfc4", "s": "#b89c78"}.items()}
+# Vesper at this size: her veil and circlet, black bob, pale face and the brooch, down to the counter.
+VESPER = {k: rgb(c) for k, c in {"V": "#4c5a66", "K": "#0c0b0e", "C": "#dee2e1", "H": "#2c282a", "h": "#5d5356", "S": "#fee7dd", "s": "#e0a898",
+                                 "E": "#5a95a8", "l": "#292f34", "m": "#d08a80", "D": "#26242a"}.items()}
+VESPER_FRONT = ["....VVVVV....", "..VVKKKKKVV..", ".VVKCCCCCKVV.", ".VKHHhHhHHKV.", ".VKHhHHHhHKV.", ".VKHSHHHSHKV.", ".VKSESSSESKV.",
+                ".VKSESSSESKV.", "VVKSSSSSSSKVV", "VVKHSSmSSHKVV", "VVKKHsssHKKVV", "VVKKKKsKKKKVV", "VKKKKKCKKKKKV", "VKDKKDKDKKDKV",
+                "KDDKKKDKKKDDK", "KDDKKDKDKKDDK", "KDDKKKKKKKDDK", "KKDKKKKKKKDKK"]
+VESPER_LEFT = ["....VVVVV....", "..VVKKKKKVV..", ".VKCCCCKKKVV.", ".VKhHhHHHKKV.", ".VHhHHhHHKKV.", ".VHSHHSHHHKV.", ".VSESSESHHKV.",
+               ".VSESSESHHKV.", ".VSSSSSSHKKVV", ".VHSmSSHHKKVV", ".VKHsssHKKKVV", ".VKKKsKKKKKVV", ".VKKKCKKKKKKV", "..KDKDKKKDKKV",
+               ".KDDKKKKKDDKV", ".KDDKDKKKDDKV", ".KDDKKKKKKDDK", ".KKDKKKKKKDKK"]
 
 
 def doorway():
     """The room behind the open door, what its light falls on, the name on the board and the edge that says "tap"."""
     _, _, w, h = DOOR
     shape = planks()
-    room = Image.new("RGBA", (w, h))
-    warm = [rgb(c) for c in ("#8a4a1c", "#c47a2a", "#eab04a", "#ffdc86")]
+    room, near = Image.new("RGBA", (w, h)), Image.new("RGBA", (w, h))
+
+    def put(im, rows, x0, y0, colors=SMALL):
+        for q, c in ((((x0 + x, y0 + y), colors[k]) for y, row in enumerate(rows) for x, k in enumerate(row) if k != ".")):
+            if q in shape or im.size != (w, h):
+                im.putpixel(q, c + (255,))
+
     for x, y in shape:
-        t = max(0, 1 - math.hypot((x - 9) / 14, (y - 17) / 22)) * 3.4
-        i = min(int(t), 2)
-        room.putpixel((x, y), warm[i + 1 if dither(x, y, min(1, t - i)) else i] + (255,))
-    dark, glass = rgb("#4a2814"), [rgb(c) for c in ("#7d2430", "#2f6a4c", "#4a3a80", "#8a5a1e")]
-    for k, y in enumerate((13, 22, 31)):  # Shelves of bottles against the light.
-        for x in range(2, w - 2):
-            if (x, y) in shape:
-                room.putpixel((x, y), dark + (255,))
-        for n, x in enumerate(range(3 + k % 2, w - 3, 3)):
-            for j in range(1, 4 + (n + k) % 2):
-                for i in (0, 1) if j < 3 else (0,):
-                    if (x + i, y - j) in shape:
-                        room.putpixel((x + i, y - j), glass[(n + k * 2) % 4] + (255,))
+        t = max(0, 1 - math.hypot((x - LANTERN_AT[0] - 4) * 1.1, (y - LANTERN_AT[1] - 7) * .8) / 26) * (len(ROOM) - 1)
+        i = min(int(t), len(ROOM) - 2)
+        room.putpixel((x, y), ROOM[i + 1 if dither(x, y, min(1, t - i)) else i] + (255,))
+    glass = [(rgb(a), rgb(b)) for a, b in (("#7d2430", "#c04a50"), ("#2f6a4c", "#58a070"), ("#4a3a80", "#7a66c0"), ("#8a5a1e", "#c89040"))]
+    for y, bottles in ((11, ((10, 0, 3), (13, 2, 4), (16, 1, 3))), (19, ((10, 1, 4), (13, 3, 3), (16, 0, 4)))):
+        put(room, ["K" * 10], 9, y, {"K": rgb("#3a1d10")})
+        for x, kind, tall in bottles:  # Its lit side faces the lantern.
+            put(room, ["G"] + ["gG"] * (tall - 1), x, y - tall, {"g": glass[kind][1], "G": glass[kind][0]})
+    for x, y in shape:
+        k = y - COUNTER_ROW
+        if k >= 0:  # The counter: its lit top, then panels.
+            seam = (x - 1) % 6
+            c = ("#ffd894", "#c88a48", "#2a160e")[k] if k < 3 else "#2a160e" if k > 10 else "#241209" if seam == 0 else "#2e180f" if k == 4 else \
+                "#5e3520" if seam == 1 else "#472616"
+            near.putpixel((x, y), rgb(c) + (255,))
+    put(near, SKULL, *SKULL_AT)
+    put(near, ["K"] * 3, LANTERN_AT[0] + 3, LANTERN_AT[1] - 3)
+    put(near, LANTERN, *LANTERN_AT)
     for x, y in shape:  # The wall's thickness, in shadow at the left.
-        if (x - 1, y) not in shape or (x - 2, y) not in shape:
-            room.putpixel((x, y), lerp(room.getpixel((x, y))[:3], (52, 28, 16), .6) + (255,))
+        if (x - 1, y) not in shape:
+            near.putpixel((x, y), rgb("#2a1810") + (255,))
+        elif (x - 2, y) not in shape:
+            near.putpixel((x, y), lerp((near if near.getpixel((x, y))[3] else room).getpixel((x, y))[:3], (42, 24, 16), .5) + (255,))
     room.save(OUT / "doorway.png")
+    near.save(OUT / "counter.png")
+    tall = COUNTER_ROW - VESPER_ROW
+    her = Image.new("RGBA", (13 * 4, tall))
+    blink = [row.replace("E", "l") if y == 7 else row.replace("E", "S") for y, row in enumerate(VESPER_FRONT)]
+    for n, rows in enumerate((VESPER_LEFT, ["." * 13] + VESPER_LEFT[:-1], VESPER_FRONT, blink)):
+        put(her, rows, n * 13, 0, VESPER)
+    her.save(OUT / "vesper.png")
     name = Image.new("RGBA", BOARD[2:])
-    for n, letter in enumerate("SHOP"):
-        for y, row in enumerate(LETTERS[letter].split()):
-            for x, dot in enumerate(row):
-                if dot == "#":
-                    name.putpixel((4 + n * 7 + x, 3 + y), rgb("#f0cf7c" if y < 4 else "#d3a350") + (255,))
+    for q, c in board()[1].items():
+        name.putpixel(q, c + (255,))
     name.save(OUT / "shop_name.png")
     around = {(x, y) for y in range(-7, h) for x in range(-7, w + 7) if math.hypot((x - 9) / 14.9, min(0, y - 9) / 14.9) <= 1} | set(leaf())
     rim = Image.new("RGBA", (w + 9 + LEAF + 6, h + 9 + 8))
@@ -613,6 +678,38 @@ def doorway():
             if d < 1 and dither(x, y, min(1, (1 - d) * 1.9) * (1 - t) ** .8):
                 spill.putpixel((x, y), rgb("#ffb84e") + (255,))
     spill.save(OUT / "spill.png")
+
+
+STAND = (56, 72)  # A standing weapon's cell...
+STAND_FOOT = (32, 64)  # ...and where in it the weapon meets the ground.
+STAND_COLUMNS = 9
+UPRIGHT = {17, 26, 30}  # The Censer, whose fire would be in the dirt, the Crozier and the Orbstaff stand on their foot; the rest head down.
+RESTING = {1, 2, 5, 10, 22, 25, 33}  # The Hatchet, clubs, maces and hammers stand on their heads; blades and points are sunk in.
+LEAN = 8  # Degrees off upright, away from the knight.
+
+
+def standing(rank, snow):
+    """A weapon of his as he leaves it by the fire: its own outline (weapon_shapes.py), stuck in the ground, with a shadow and grass at its foot."""
+    lean = math.radians(LEAN)
+    im = weapons.drawn(rank, (64, 64), -math.pi / 2 - lean if rank in UPRIGHT else math.pi / 2 - lean, 128)
+    im = im.crop(im.getbbox())
+    im = im.crop((0, 0, im.width, im.height - (1 if rank in RESTING else 3)))
+    foot = [x for x in range(im.width) if any(im.getpixel((x, im.height - 1 - k))[3] for k in range(3))]
+    mid, half = (foot[0] + foot[-1]) / 2, (foot[-1] - foot[0]) / 2
+    layer = Layer(-STAND_FOOT[1], STAND[1] - STAND_FOOT[1], STAND[0], -STAND_FOOT[0])
+    rng = random.Random(rank)
+    pool(layer, 0, 0, half + 5, 2.5, SNOW_SHADE if snow else SHADE)
+    layer.add(im, -round(mid), 1)
+    overgrown(layer, rng, im, -round(mid), 1, snow, 3)
+    return layer.im
+
+
+def stand_weapons(snow):
+    w, h = STAND
+    sheet = Image.new("RGBA", (w * STAND_COLUMNS, h * -(-weapons.RANKS // STAND_COLUMNS)))
+    for rank in range(weapons.RANKS):
+        sheet.paste(standing(rank, snow), (rank % STAND_COLUMNS * w, rank // STAND_COLUMNS * h))
+    sheet.save(OUT / ("weapons%s.png" % ("_snow" if snow else "")))
 
 
 def front(plants, trees, snow):
@@ -665,6 +762,7 @@ def main():
         great_trees(plants, trees, snow)
         hem(plants, snow)
         front(plants, trees, snow)
+        stand_weapons(snow)
     for name, im, ledges in (("shop", open_shop(load("shop")), False), ("tent", tent(), False)):
         im.save(OUT / (name + ".png"))
         if name == "shop":
