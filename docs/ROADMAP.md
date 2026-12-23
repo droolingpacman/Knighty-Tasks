@@ -136,14 +136,11 @@ Settings › Cheats opens every stage, so any land can be visited.
 - **Pace:** do the lands change often enough? The Plague Quarter, the Bone Wastes and the Sunken Library have one chapter each.
 - **Done when** the user has checked these, and fixes are in.
 
-### 3. A monster for each promotion trial
-Each Trial gets a [monster of its own](ART_DIRECTION.md#trial-monsters) in place of the recolored knight. Settings › Cheats fights any of them.
-- **In:** Squire's Dire Badger, Man-at-Arms' Dire Bear, Sergeant's Ogre, Legend's World-Eater.
-- **To draw** (sizes in knight's heights; the user chose the list and sizes, and a special attack for all): Knight, Burrow Wyrm bursting out of the road (2.0); Knight-Errant, Griffon swooping in (2.2);
-  Banneret, Basilisk (2.3); Templar, Elder Treant (2.5); Warden, Hydra (2.7); Paladin, Frozen Mammoth (2.9); Champion, Chimera (3.0); Warlord, Bone Dragon (3.2);
-  Lord Commander, Storm Cyclops (3.3); Ashen Knight, Ash Dragon (3.5); Grave Knight, Leviathan rising from the flood (3.6); Abyssal Knight, Fallen Seraph (3.8); Voidbound, Void Titan (4.0).
-  Then the rival knight goes (`BattleView._sync_rival`, `rival_look`).
-- **Done when** all are in and the user has tried them on the phone.
+### 3. A monster for each promotion trial: check on the phone
+In: all [seventeen](ART_DIRECTION.md#trial-monsters), in place of the recolored knight. Settings › Cheats fights any of them at any rank.
+- **Check:** the sizes, whether the shaking road under the heavy ones is too much (`BattleView.ENTRANCES`), and whether their specials read as one.
+- **Maybe:** land bosses have the same feet drawn from above, but only 2 to 5 rows of it. If one seems to float, give it a `depth` too.
+- **Done when** the user is happy with them.
 
 ### 4. Companions
 The last "depth" feature: a pet or squire that fights beside the knight and grows from logged tasks.

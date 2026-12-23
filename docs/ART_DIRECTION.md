@@ -212,19 +212,46 @@ An enemy that isn't a creature, like the living grimoire, needs its own `style` 
 
 ### Trial monsters
 Each [promotion Trial](SKILLS_AND_PROMOTIONS.md#3-promotions-self--promotion) has a monster of its own, suited to the land it opens in. They grow up the ranks, from 1.4 times
-the knight's height to 4.2 (he is 38 art pixels tall, a land's boss about 90). Every one has a special attack.
+the knight's height to about 4 (he is 38 art pixels tall, a land's boss about 90). Every one has a special attack.
+
+![The seventeen Trial monsters](screenshots/trial-monsters.png)
+
+| Trial for | Monster | Comes in | Attack, special |
+|---|---|---|---|
+| Squire | Dire Badger | walks | a bite, a roar and a drop onto all fours |
+| Man-at-Arms | Dire Bear | stomps | a swipe, a rearing slam |
+| Sergeant | Ogre, a chain on his wrist | stomps | a swing of his club, an overhead smash |
+| Knight | Burrow Wyrm | rises out of the road | a bite, a slam of its whole head |
+| Knight-Errant | Griffon | swoops in | its beak, both talons |
+| Banneret | Basilisk | walks | a bite, venom |
+| Templar | Elder Treant | stomps | a swipe, both fists down |
+| Warden | Hydra | stomps | one head's bite, all of them |
+| Paladin | Frozen Mammoth, a skull for a face | stomps | its tusks, a rearing slam that throws up ice |
+| Champion | Chimera, lion and goat | stomps | a swipe, fire |
+| Warlord | Bone Dragon, green fire in its ribs | rises out of the road | a bite, ghost fire |
+| Lord Commander | Storm Cyclops | stomps | a swing of his hammer, an overhead one in lightning |
+| Ashen Knight | Ash Dragon | swoops in | a bite, fire |
+| Grave Knight | Leviathan in its pool | rises | a bite, a burst of water |
+| Abyssal Knight | Fallen Seraph, black wings and a gold mask | swoops in | a thrust of its burning sword, an overhead blow |
+| Voidbound | Void Titan, a star in its chest | looms | a punch, both fists down in a burst of light |
+| Legend | World-Eater, a black sun in its jaws | looms | a claw, a flare of the sun |
 
 The recipe is the enemies', with these differences:
 - They're in the folder `trials` of `images.json`, and in `TRIALS` in `characters.py`.
 - Draw one on a square a little bigger than its height (60 for the badger, 164 for the World-Eater), and pad it by about 40% for the `_start` image. PixelLab animates up to 256×256.
-- Don't tell PixelLab what to leave out ("no blood" brought blood). Leave the word out, and say only what the body does; "dirt flying" comes out as red blobs.
-- Give it its rank, name and entrance in `Promotion.MONSTERS`. The entrances are in `EnemySprite.enter` and `BattleView.ENTRANCES`: `walk`, `stomp` (the road shakes under its feet) and `loom` (a black shape that gains its colors as it nears).
+- **Its feet must stand on the road.** PixelLab draws big beasts a little from above, so the far feet are higher than the near ones and seem to float. Pick a try with its feet nearly level, and give
+  `depth`, the rows between them: it then stands that much nearer, its far feet on the road's edge, with a shadow under it. A test checks that no frame leaves the road.
+- Don't tell PixelLab what to leave out ("no blood" brought blood), and say only what the body does; "dirt flying" comes out as red blobs.
+- Breath goes "down onto the ground close in front of its feet": sent forward, it's cut off at the picture's edge.
+- One wrong detail (a second eye) is best fixed as an edit of the picture, `edit_of`, as the Storm Cyclops was.
+- Give it its rank, name and entrance in `Promotion.MONSTERS`. The entrances are in `EnemySprite.enter` and `BattleView.ENTRANCES`: `walk`, `stomp` (the road shakes under its feet), `loom` (a black shape that gains its colors
+  as it nears), `rise` (up out of the road) and `swoop` (down from the sky, with an `_enter` animation of it flying).
 - Watch it with `/capture`, option `trial=N`, in its land (`stage=N`).
 
 ### Biomes
 The knight crosses a new land every few chapters (`scripts/systems/biomes.gd`). In the year sim the lands
-arrive around days 1, 1, 7–12, 16–25, 29–38, 39–64, 63–86, 85–106, 96–118,
-123–149, 158–189, 202–239, 283–304 and 317–355: quick changes early, slower ones later. On arrival the
+arrive around days 1, 1, 7–9, 19–24, 25–33, 35–58, 58–84, 82–98, 87–106,
+96–142, 162–183, 210–251, 276–297 and 321–343: quick changes early, slower ones later. On arrival the
 background cross-fades and a gold banner names it. Each land also has drifting particles (leaves, sparks, ash, fireflies,
 will-o'-wisps, snow, blowing sand, rain, embers, dust in the light, void sparks) and a light that falls on the chest and cats by the road,
 both set in `biomes.gd`. Each chapter of a land is a named area, and each stage a zone in it ("Rotwood

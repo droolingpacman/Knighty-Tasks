@@ -19,7 +19,7 @@ becomes a journal of your days.
   app is closed.
 - **Gear:** 4 slots and 9 grades from Rusted to Primordial, with 36 different weapons shown in the knight's hands. Summon it in Vesper's shop, then merge, enhance and awaken it.
 - **Skills and promotions:** 18 skills (auto-cast, passive and innate), a passive Techniques tree, and 17 ranks won in Trial
-  duels against a rival knight.
+  duels against a monster of their own.
 - **Hero level:** kills and every logged task give EXP; each level gives a point for Might, Fortitude or
   Fortune, and Vesper's Favors guide a new knight through each system up to Banneret.
 - **A slow burn:** paced (and simulated) to last about a year, with a new tier or upgrade always within
@@ -34,7 +34,7 @@ becomes a journal of your days.
 
 <img src="docs/screenshots/home.png" width="240" alt="Home pane: the six skill slots to tap and the AUTO switch"> <img src="docs/screenshots/ledger.png" width="240" alt="Ledger tab: daily checklist with rewards and streaks"> <img src="docs/screenshots/journal.png" width="240" alt="Past pages: month calendar shaded by tasks done"> <img src="docs/screenshots/gear.png" width="240" alt="Gear tab: the equipped weapon and a grid of weapons sorted by grade">
 <img src="docs/screenshots/skills.png" width="240" alt="Skills tab: equipped skill slots and the collection"> <img src="docs/screenshots/level.png" width="240" alt="Level page: the hero level and EXP bar, and the Might, Fortitude and Fortune points"> <img src="docs/screenshots/promotion.png" width="240" alt="Promotion page: current rank, next rank requirements and the rank ladder"> <img src="docs/screenshots/shop.png" width="240" alt="The Shop: Vesper the shopkeeper at her counter, with the four banners listed below"> <img src="docs/screenshots/camp.png" width="240" alt="The camp: the knight by the fire outside Vesper's shop at night">
-<img src="docs/screenshots/outfits.png" width="240" alt="Look page: the knight's preview, color pickers and earned outfits"> <img src="docs/screenshots/trial.png" width="240" alt="A promotion trial: the knight duels a rival knight in red"> <img src="docs/screenshots/settings.png" width="240" alt="Settings: sound, battle and reminder options">
+<img src="docs/screenshots/outfits.png" width="240" alt="Look page: the knight's preview, color pickers and earned outfits"> <img src="docs/screenshots/trial.png" width="240" alt="A promotion trial: the knight faces the Ash Dragon in Emberhold"> <img src="docs/screenshots/settings.png" width="240" alt="Settings: sound, battle and reminder options">
 <img src="docs/screenshots/region_map.png" width="240" alt="Region map: a banner for each land and the stages of the Robbers' Road, cleared, current and locked">
 
 ## Install

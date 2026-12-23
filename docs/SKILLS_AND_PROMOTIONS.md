@@ -212,19 +212,20 @@ one Fortitude, every favor claimed, the Shop's free pull taken on each banner in
 
 | Rank | Day | Rank | Day |
 |---|---|---|---|
-| Squire, Man-at-Arms | 1 | Paladin | 63–84 |
-| Sergeant | 1–2 | Champion | 88–106 |
-| Knight | 4–5 | Warlord | 123–138 |
-| Knight-Errant | 11–13 | Lord Commander | 158–174 |
-| Banneret | 21–29 | Ashen Knight | 201–239 |
-| Templar | 40–46 | Grave Knight | 292–306 |
-| Warden | 43–64 | Abyssal Knight | 320–358 |
+| Squire, Man-at-Arms | 1 | Paladin | 58–84 |
+| Sergeant | 1–2 | Champion | 82–98 |
+| Knight | 4–7 | Warlord | 96–142 |
+| Knight-Errant | 13–17 | Lord Commander | 162–183 |
+| Banneret | 23–26 | Ashen Knight | 210–250 |
+| Templar | 25–42 | Grave Knight | 277–299 |
+| Warden | 35–60 | Abyssal Knight | 321–343 |
 
 Much of the spread comes from summon luck. The 18 skills added power, which the enemy curve took back
 (`ENEMY_HP_RATE_EARLY` 0.30 → 0.305, `ENEMY_HP_RATE_LATE` 0.068 → 0.069): over seeds 1–8 the medians stay
 within a few days of before, except Warlord, about 2 weeks later. The Shop's free pull moves the medians over seeds 1–8 by about a week or less,
 except Warlord, 12 days sooner. Last Light moves them over seeds 1–6 by about a week or less up to Lord Commander (Warlord two weeks later)
 and brings the ranks after it 2–4 weeks sooner; the option `no_fireside` runs the year without it.
+The Trial monsters' special attacks move the averages over seeds 1–8 by 10 days or less, except Warlord, 13 days sooner.
 
 The hero level reaches 29–33 on day 1, 59–61 in week 1, 94–110 on day 30, 151–168 on day 90, 200–207 on
 day 180 and 253–262 on day 365. Tasks and the daily chest give 61% of the EXP.
