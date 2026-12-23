@@ -19,6 +19,8 @@ const FAR := Vector2i(320, 137) ## A land's far layer.
 const MOON := 47 ## The column of a land's sky at the camp's left edge, so that the moon is between the trees...
 const LAND := 15 ## ...and of its far layer.
 const SHOP := Rect2(14, 106, 113, 120)
+const DOOR := Vector2(70, 72) ## The open door's planks, in the shop's picture.
+const SPILL := {"day": 0.3, "dusk": 0.45, "night": 0.5} ## How strongly its light falls on the ground.
 const FIRE := Vector2(158, 248) ## The flames' middle.
 const SEAT := Vector2(74, 202) ## The knight's 64x64 frame as he sits.
 const STAND_ROW := 199.0 ## The same frame's row as he walks up...
@@ -89,9 +91,11 @@ func _init() -> void:
 	_piece("trees", Vector2(-SIDE, -100))
 	_piece("shop", SHOP.position)
 	_piece("shop_lit", SHOP.position)
+	_piece("doorway", SHOP.position + DOOR)
 	_piece("tent", Vector2(158, 231 - 61))
 	_piece("hem", Vector2(-SIDE, HORIZON - 5))
 	_piece("decor", Vector2.ZERO)
+	_piece("spill", SHOP.position + DOOR + Vector2(-16, 39))
 	for who in ["knight", "cat"]:
 		_piece("shade_" + who, Vector2.ZERO).texture = load(ART % ("shade_" + who))
 	_lit["shade_cat"].position = CAT_FEET - _lit["shade_cat"].texture.get_size() / 2.0
@@ -169,8 +173,9 @@ func refresh() -> void:
 		_tint("mist_%d" % i, Color(light["woods"][0]))
 	for piece in ["ground", "trees", "shop", "tent", "hem", "front"]:
 		_lit[piece].texture = load(ART % (piece + snow))
-	for piece in ["shop_lit", "fire", "canopy"]:
+	for piece in ["shop_lit", "doorway", "spill", "fire", "canopy"]:
 		_lit[piece].texture = load(ART % piece)
+	_lit["spill"].modulate.a = SPILL[_at]
 	_lit["shop_lit"].visible = _at != "day"
 	_lit["decor"].visible = decor != ""
 	if decor != "":
