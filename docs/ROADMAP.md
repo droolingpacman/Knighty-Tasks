@@ -70,6 +70,18 @@ Start by going through the skills with the user: decisions first, then the work.
 - **The Techniques page** still wraps its effect text in three narrow columns; try rows as on Growth.
 - **Done when** each change is checked in screenshots and the docs describe it.
 
+### Floating icons over the battle
+The user wants the controls over the battle to be plain icons that float there, without the plates and borders they have now.
+- **Buffs as small floating icons,** probably near the top right of the battle, under the stage bar. The first is Last Light's rest, with the time it has left; it takes
+  the place of the scroll above the lantern (`FiresideButton`). A tap still opens the evening's answers. Make it a row that further buffs can join.
+- **Vesper's lantern** (`FavorButton`) moves somewhere else and loses its border.
+- **AUTO** (`AutoButton`) loses its border. On and off must still be easy to tell apart.
+- **To choose with the user, from pictures:** where the lantern goes, and whether short skill buffs (Battle Cry, Frenzy: `Combat.buffs`) get icons too or only lasting ones.
+- Without a plate, the icons need an ink outline to read over every land, and the same room for a thumb. Vesper's light (`Lamplight`) shines on a plate's trim, so a
+  claimable favor and the tutorial's hint need another way to light the lantern.
+- Keep clear of the stage bar, the loot tally, banners, a boss's HP bar, Alistair flying along, and Vesper's bubble.
+- **Done when** it's checked on both Fold screens and a short phone, by day and night, and [Menus](MENUS.md) describes it in place of the see-through plates.
+
 ### Tasks rework
 - **A lighter edit control.** The quill button on each row (`LedgerPanel`, 68 px) is large and crowds the
   row. Options to try: a small pencil in the row's corner, a long press on the row, or a swipe that shows
