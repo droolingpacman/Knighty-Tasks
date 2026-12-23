@@ -244,9 +244,13 @@ func _build_results() -> void:
 	actions.add_child(_again)
 
 
-func close_results() -> void:
+## Back to the wares from a pull's results. Returns whether they were out.
+func close_results() -> bool:
+	if not _results.visible:
+		return false
 	_results.visible = false
 	_show_wares()
+	return true
 
 
 ## Shows the wares, or hides them while a pull's results are out, which take exactly their room.

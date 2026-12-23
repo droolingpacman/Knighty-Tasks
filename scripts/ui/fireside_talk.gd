@@ -122,6 +122,14 @@ func go_back() -> void:
 			_ask(Fireside.QUESTIONS.size() - 1)
 
 
+## The phone's back button: the talk's own Back, or Later where there's none.
+func step_back() -> void:
+	if back.visible:
+		go_back()
+	else:
+		put_off()
+
+
 func put_off() -> void:
 	_keep()
 	_small_talk(Alistair.later(Game.state, _rng))

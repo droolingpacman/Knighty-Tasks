@@ -116,7 +116,35 @@ func _ready() -> void:
 	top.crest_pressed.connect(func():
 		nav.open(1)
 		hero.show_page(2))
+	get_tree().quit_on_go_back = false # set here, not in project.godot, so an update pack brings it
+	get_tree().root.go_back_requested.connect(_on_back)
 	Boot.healthy = Game.state != null and Game.journal != null and Game.combat != null # last: everything above worked
+
+
+## Android's back button or edge swipe. (With the on-screen keyboard up, Android closes that instead and never asks.)
+func _on_back() -> void:
+	if not go_back():
+		Game.notification(NOTIFICATION_WM_CLOSE_REQUEST) # saves, as any other way out does
+		get_tree().quit()
+
+
+## One step back, closing whatever is on top. false: only the battle is left.
+func go_back() -> bool:
+	var popups := get_viewport().get_embedded_subwindows()
+	if not popups.is_empty():
+		var top: Window = popups.back()
+		top.notification(NOTIFICATION_WM_CLOSE_REQUEST) # as if declined
+		top.hide() # at once: it would wait for the frame's end, and a second press could find it still open
+	elif _camp.is_visible_in_tree() and _camp.talk.is_talking():
+		_camp.talk.step_back()
+	elif _tabs.current_tab == SHOP:
+		if not _shop.close_results():
+			_nav.open(CAMP)
+	elif not _nav.at_home():
+		_nav.open(HOME)
+	else:
+		return false
+	return true
 
 
 ## The next thing to tap on a way (VesperFavors.way): the tab (for the Shop, then its door in the
