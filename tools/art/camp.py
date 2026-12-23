@@ -624,9 +624,11 @@ def doorway():
     room, near = Image.new("RGBA", (w, h)), Image.new("RGBA", (w, h))
 
     def put(im, rows, x0, y0, colors=SMALL):
-        for q, c in ((((x0 + x, y0 + y), colors[k]) for y, row in enumerate(rows) for x, k in enumerate(row) if k != ".")):
-            if q in shape or im.size != (w, h):
-                im.putpixel(q, c + (255,))
+        """Draws a small thing from its rows of letters, but for what the doorway's arch would hide."""
+        for y, row in enumerate(rows):
+            for x, k in enumerate(row):
+                if k != "." and (x0 + x, y0 + y) in shape:
+                    im.putpixel((x0 + x, y0 + y), colors[k] + (255,))
 
     for x, y in shape:
         t = max(0, 1 - math.hypot((x - LANTERN_AT[0] - 4) * 1.1, (y - LANTERN_AT[1] - 7) * .8) / 26) * (len(ROOM) - 1)
@@ -654,11 +656,14 @@ def doorway():
             near.putpixel((x, y), lerp((near if near.getpixel((x, y))[3] else room).getpixel((x, y))[:3], (42, 24, 16), .5) + (255,))
     room.save(OUT / "doorway.png")
     near.save(OUT / "counter.png")
-    tall = COUNTER_ROW - VESPER_ROW
-    her = Image.new("RGBA", (13 * 4, tall))
+    wide = len(VESPER_FRONT[0])
+    her = Image.new("RGBA", (wide * 4, COUNTER_ROW - VESPER_ROW))
     blink = [row.replace("E", "l") if y == 7 else row.replace("E", "S") for y, row in enumerate(VESPER_FRONT)]
-    for n, rows in enumerate((VESPER_LEFT, ["." * 13] + VESPER_LEFT[:-1], VESPER_FRONT, blink)):
-        put(her, rows, n * 13, 0, VESPER)
+    for n, rows in enumerate((VESPER_LEFT, ["." * wide] + VESPER_LEFT[:-1], VESPER_FRONT, blink)):  # One step a pixel lower.
+        for y, row in enumerate(rows):
+            for x, k in enumerate(row):
+                if k != ".":
+                    her.putpixel((n * wide + x, y), VESPER[k] + (255,))
     her.save(OUT / "vesper.png")
     name = Image.new("RGBA", BOARD[2:])
     for q, c in board()[1].items():

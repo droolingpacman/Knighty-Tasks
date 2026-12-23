@@ -135,7 +135,7 @@ func _init() -> void:
 	_weapon.vframes = WEAPON_CELLS.y
 	_fire = _piece("fire", FIRE - Vector2(24, 34))
 	_fire.hframes = 8
-	_walker.hide_weapon() # put away for the evening
+	_walker.hide_weapon() # it stands by the fire already
 	_world.add_child(_walker)
 	_world.add_child(knight)
 	_cat = _piece("cat", CAT)
