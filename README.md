@@ -25,7 +25,7 @@ becomes a journal of your days.
 - **A slow burn:** paced (and simulated) to last about a year, with a new tier or upgrade always within
   reach.
 - **Make the knight yours:** hair styles, colors for hair, skin, eyes, coat and cape, any armor you own, plus 8 outfits earned by logging tasks.
-- **8 lands to cross:** from the Ashen Keep to the Abyssal Spire, each with its own background and ambient
+- **10 lands to cross:** from the boars of the Kingswood to the Abyssal Spire, each with its own background and ambient
   particles.
 - **Evening reminders:** a notification that knows how close you are to today's chest.
 - **Updates in the app:** pick the Stable or Test channel and update from GitHub without reinstalling.

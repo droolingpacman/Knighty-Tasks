@@ -151,10 +151,11 @@ own. The ghoul, the wraith and all eight first lands stay in use, further along 
 | 14 | The Abyssal Spire | 24 | Void stalker, eye-spawn | The Spire's Maw |
 
 - Each regular enemy has a walk, an attack and a death; a boss also a special attack. A hit stays a white flash.
-- **First, to try on the phone:** the Kingswood and the Goblin Warrens, with the old lands reordered behind them. Those
-  keep the ghoul and wraith, and spread over the chapters above, until their own enemies are drawn.
-- **Then** the other twelve, in order. New lands follow the recipe in `tools/art/biomes.py` (five layers, the contrast rule), with
-  motes, a camp view and lines for Vesper and Alistair. The `from` chapters aim for a new land every few days at first and every 2–3
+- **Done, to check on the phone:** the Kingswood and the Goblin Warrens, with the old lands reordered behind them. Do the beasts
+  read well when a pack crowds together, are they the right size beside the knight, and do bosses' special attacks feel heavier? The old
+  lands keep the ghoul and wraith, and have three chapters each, until their own enemies are drawn.
+- **Next:** the other twelve, in order, by [the recipe](ART_DIRECTION.md#enemies). New lands are drawn like the others in
+  `tools/art/biomes.py` (five layers, the contrast rule), with motes, a camp view and lines for Vesper and Alistair. The `from` chapters aim for a new land every few days at first and every 2–3
   weeks later; check them with the year sim, which reaches chapter 25–26 in a year.
 - **Done when** a screenshot of each land (`screenshots.sh one … stage=N`) shows its own enemies and boss, tests cover the
   enemy data, the year sim shows lands arriving at that pace, and ART_DIRECTION lists them.
@@ -280,7 +281,7 @@ The check-in is a talk at [the camp](CAMP.md), which is to become the player's o
   - **War Table** (from Grave Knight): essence every few stages unlocks timed nodes that raise resource
     gains; breakthroughs boost the promotion multipliers. One of these late systems also raises the crit and
     attack speed caps.
-- More animation: hero hit and death frames, enemy attack frames, boss special attacks.
+- More animation: hero hit and death frames.
 - A release build signed with a private key, and a store listing.
 
 ## Ideas

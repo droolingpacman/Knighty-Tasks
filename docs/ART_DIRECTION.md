@@ -62,8 +62,8 @@ Gear, skills, crests and glows all use the grade's color (`Balance.GRADE_COLORS`
 | Asset | Size | Notes |
 |---|---|---|
 | Hero sprite | 64×64 px frame | Facing right, about 38 px tall (chibi), feet on row 59. Animations: idle (4), run (8), attack (5: two wind-up frames, the slash, the follow-through held for two) |
-| Regular enemies | 64×64 | About the hero's height. Walk (4), facing left; a ghoul's first frame doubles as its standing pose (wraiths keep floating), and a blow is a lunge drawn in code until attack animations exist |
-| Bosses | 128×128 | Plus a special attack (planned, roadmap item 2; today a boss is a scaled, reddened regular enemy) |
+| Regular enemies | 64×64 | About the hero's height (beasts are wider), facing left. Walk, attack and death, 9 frames each, the first being the standing pose ([Enemies](#enemies)) |
+| Bosses | 128×128 | About twice the hero's height, drawn at the same pixel size as he is, with a special attack as well |
 | Treasure chest | 64×72 | The chest ending each run, about the knight's height, at a slight three-quarter angle with its front and lock turned toward the knight coming from the left: closed, then open in a burst of light that fades to a glow (4 frames) |
 | Background layers | 360 px tall, tileable horizontally | 3–4 parallax layers: sky, far ruins, near ruins, ground |
 | UI icons | 32×32 | Resources (Gold, Stars, Ingots, Scrolls, Hearts, Crystals) and the EXP orb |
@@ -153,14 +153,14 @@ lantern in `nav_icons.py`, needs [a new base](DESIGN.md#updates).
 |---|---|
 | `pixel.py` | Shared drawing tools: canvas, lines, polygons, dithering, auto-outline |
 | `pixellab.py` | Draws and animates the characters in `characters.json`, the props in `props.json` and the images in `images.json`, with PixelLab (only those not drawn yet; `--tries` and `--pick` to choose a seed; `--redo-anims` redraws a character's animations) |
-| `characters.py` | Sheets from PixelLab's frames: the ghoul and wraith (4 frames each, facing left), and the shared tools that index the knight's layers and stack them. `--gif` makes [the hero sample](screenshots/hero-sample.gif) |
+| `characters.py` | Sheets from PixelLab's frames: [the enemies](#enemies) and their measures, and the shared tools that index the knight's layers and stack them. `--gif` makes [the hero sample](screenshots/hero-sample.gif) |
 | `weapons.py` | The held [weapons](WEAPONS.md#files) from the outlines in `weapon_shapes.py`, and the sketches their icons are shaded from |
 | `armor.py` | [The knight's](KNIGHT.md#layers) body, armors, capes, own head, gloves and slash arc |
 | `knight_preview.py` | A check, not art: the knight in every armor (GIF), every frame side by side to spot flicker (`--strip`), and a board of all the weapons (`--weapons`)
 | `check.py` | A check, not art: that all the art is what its scripts make |
 | `heads.py` | His other hair styles, and the outfits' headgear and mantles |
-| `world.py` | Parallax layers (sky, far, mid, fog, ground) for the first biome, the Ashen Keep: dusk sky + moon, far castle ruins, mid arches & dead trees, cobbled road. Also the shared helpers and `--preview` |
-| `biomes.py` | The seven later biomes, same five layers each (table below) |
+| `world.py` | Parallax layers (sky, far, mid, fog, ground) for the Ashen Keep: dusk sky + moon, far castle ruins, mid arches & dead trees, cobbled road. Also the shared helpers and `--preview` |
+| `biomes.py` | The other biomes, same five layers each (table below) |
 | `cats.py` | The two roadside cats (32×24, facing left, 14 poses: sit, blink, meow, groom, sleep, startle, run, jump, stretch). Poses are drawn once as character maps; the tortoiseshell Maine Coon gets mottled patches, ear tufts and a plume tail, the tuxedo white paws, chest and chin and a stub tail |
 | `icons.py` | Resource icons from PixelLab: coin (Gold), heart, ingots, scroll, crystal, star, and the violet EXP orb kills drop (32×32) |
 | `gear_icons.py` | The gear icons from PixelLab (32×32): a weapon per rank, and an armor, ring and amulet per grade |
@@ -178,27 +178,50 @@ lantern in `nav_icons.py`, needs [a new base](DESIGN.md#updates).
 | `skill_fx.py` | One effect sheet per skill (48×48 frames, 64×64 for Battle Cry, Ember Wave, Void Rend and Abyssal Pact), in full color on the skill's grade color: a bloody sweep, a thrust, a ground smash with dust, green gusts, a spinning blade ring, Vigil's rising motes, sound waves, an armor-tearing X, a parry spark and counter, a crescent-moon cut, fury streaks, a moon pouring into a pool, a rolling wall of fire, a blood sigil, a cinder brand, a black rift, a pact sigil with tendrils, and a beating dark heart; and the 8×8 status markers over enemies (blood drop, flame, star, cracked shield) |
 | `ui.py` | The [menu kit](MENUS.md): iron and crimson buttons, riveted frames, tabs, bars, lever toggles, the shield slider grip |
 
+### Enemies
+They start plain and grow worse along the road: beasts, small monsters, men, the cursed, the dead, and what lies beyond. The full list, with those still
+to be drawn, is [roadmap](ROADMAP.md) item 2.
+
+| Land | Regular enemies | Boss: attack, special |
+|---|---|---|
+| The Kingswood | Wild boar, grey wolf | Old Tusker, a black boar with arrows in its back: a gore, a rearing stomp |
+| The Goblin Warrens | Goblin with a rusty dagger, cave rat | The Goblin King, crowned and caped: a kick, an overhead smash of his mace |
+| The others, for now | Ghoul, wraith (walk only: a blow is a lunge, a death the burst alone) | One of the two, scaled up and reddened |
+
+To add one:
+1. Describe it in `images.json`, folder `enemies`: 48×48, or 96×96 for a boss. Try five seeds, and pick one with **no shadow or grass under it**, facing left, its weapon toward the knight.
+2. Add a `_start` image that pads it to 64×64 (128×128), so a leap has room, and its animations from that, 8 frames each. Say what moves and in which direction, one motion each.
+   PixelLab loses a weapon swung far out; a kick, a bite or a blow straight down stays whole. `python3 tools/art/pixellab.py enemies` draws them: about 10 generations with the seeds.
+3. Name it in `characters.py` (`ENEMIES`) with the frame each blow lands on. The script makes the sheet and its measures (`enemies.json`); a `special` makes it a boss.
+4. Put it in its land in `biomes.gd`.
+
+`EnemySprite` starts a blow before it lands, so the strike frame shows as the damage does. The dead lie on the road, which carries them off as they fade.
+
 ### Biomes
 The knight crosses a new land every few chapters (`scripts/systems/biomes.gd`). In the year sim the lands
-arrive around days 0, 3–10, 25–35, 50–70, 85–105, 165–200 and 300–350, and the Abyssal Spire after the
-first year: quick changes early, slower ones later (roadmap item 3 adds lands to fill the late gaps). On arrival the
-background cross-fades and a gold banner names it. Each land also has drifting particles (ash, fireflies,
-will-o'-wisps, snow, blowing sand, embers, dust in the light, void sparks) and tints the enemies to match,
+arrive around days 0, 1, 1–2, 12–14, 25–30, 45–65, 85–95, 150, 220–300 and 330–365: quick changes early, slower ones later
+([roadmap](ROADMAP.md) item 2 adds lands to fill the late gaps). On arrival the
+background cross-fades and a gold banner names it. Each land also has drifting particles (leaves, sparks, ash, fireflies,
+will-o'-wisps, snow, blowing sand, embers, dust in the light, void sparks) and can tint the enemies to match,
 both set in `biomes.gd`. Each chapter of a land is a named area, and each stage a zone in it ("Rotwood
 Hollow III"), also set there. The region map shows every land as a banner cut from its background.
 
-![The eight biomes](screenshots/biomes.png)
+![The ten biomes](screenshots/biomes.png)
 
 | Chapters | Biome | Look |
 |---|---|---|
-| 1–5 | The Ashen Keep | Ruined castle at dusk, red horizon |
-| 6–9 | The Blightwood | Rotting forest, giant mossy trunks, fireflies, glowing mushrooms, a sickly green moon |
-| 10–12 | The Drowned Mire | Boardwalk over black water, reeds, lanterns, a hut on stilts and a broken windmill |
-| 13–16 | Frostfang Pass | Snowcapped peaks under an aurora, snowy pines and ice spikes |
-| 17–20 | The Bone Wastes | Dunes and mesas under a dying sun, a giant ribcage and skull, torn war banners |
-| 21–23 | Emberhold | A volcano with lava rivers, burning towers, hanging chains, glowing seams in the basalt |
-| 24–26 | The Hollow Cathedral | Inside: a stained-glass rose window, light shafts, lancet windows, banners, candelabra, checkered marble |
-| 27+ | The Abyssal Spire | A black sun with a cyan corona, rifts in the sky, floating islands, crystal shards, rune-lit obsidian |
+| 1–2 | The Kingswood | Broad old oaks at nightfall, a gold horizon, a foresters' watchtower, split-rail fences |
+| 3–4 | The Goblin Warrens | Hills dug full of lit burrows, crooked chimneys, stick palisades, horned skulls on poles, a cookfire |
+| 5–7 | The Blightwood | Rotting forest, giant mossy trunks, fireflies, glowing mushrooms, a sickly green moon |
+| 8–10 | The Drowned Mire | Boardwalk over black water, reeds, lanterns, a hut on stilts and a broken windmill |
+| 11–13 | Frostfang Pass | Snowcapped peaks under an aurora, snowy pines and ice spikes |
+| 14–16 | The Ashen Keep | Ruined castle at dusk, red horizon |
+| 17–19 | The Bone Wastes | Dunes and mesas under a dying sun, a giant ribcage and skull, torn war banners |
+| 20–22 | Emberhold | A volcano with lava rivers, burning towers, hanging chains, glowing seams in the basalt |
+| 23–25 | The Hollow Cathedral | Inside: a stained-glass rose window, light shafts, lancet windows, banners, candelabra, checkered marble |
+| 26+ | The Abyssal Spire | A black sun with a cyan corona, rifts in the sky, floating islands, crystal shards, rune-lit obsidian |
+
+The top row of a sky has no stars: its corner pixel fills the screen above it on a tall phone.
 
 The **Trial rival** needs no new art: it's the hero, mirrored and recolored, with crimson eyes and a
 blood-red coat, wearing better gear at higher ranks.

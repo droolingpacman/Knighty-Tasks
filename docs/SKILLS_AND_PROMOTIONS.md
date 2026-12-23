@@ -212,13 +212,13 @@ one Fortitude, every favor claimed, the Shop's free pull taken on each banner in
 
 | Rank | Day | Rank | Day |
 |---|---|---|---|
-| Squire, Man-at-Arms | 1 | Paladin | 70–86 |
-| Sergeant | 1–3 | Champion | 75–107 |
-| Knight | 5–9 | Warlord | 107–152 |
-| Knight-Errant | 13–15 | Lord Commander | 163–173 |
-| Banneret | 21–33 | Ashen Knight | 192–233 |
-| Templar | 26–44 | Grave Knight | 277–299 |
-| Warden | 50–61 | Abyssal Knight | 331–364 |
+| Squire, Man-at-Arms | 1 | Paladin | 63–84 |
+| Sergeant | 1–2 | Champion | 88–106 |
+| Knight | 4–5 | Warlord | 123–138 |
+| Knight-Errant | 11–13 | Lord Commander | 158–174 |
+| Banneret | 21–29 | Ashen Knight | 201–239 |
+| Templar | 40–46 | Grave Knight | 292–306 |
+| Warden | 43–64 | Abyssal Knight | 320–358 |
 
 Much of the spread comes from summon luck. The 18 skills added power, which the enemy curve took back
 (`ENEMY_HP_RATE_EARLY` 0.30 → 0.305, `ENEMY_HP_RATE_LATE` 0.068 → 0.069): over seeds 1–8 the medians stay
@@ -234,7 +234,7 @@ The weapon reaches a new gear grade along the way too (days in
 
 Voidbound and Legend are past the first year on purpose: a long tail for dedicated players.
 The sim still shows dry spells with no new rank for 8 weeks or more: Lord Commander to Ashen Knight on some
-seeds (up to 9 weeks, with only the Bone Wastes or Emberhold in between), and Ashen Knight to
+seeds (up to 9 weeks, with only Emberhold or the Hollow Cathedral in between), and Ashen Knight to
 Grave Knight on every seed (up to 12 weeks, with only the Eclipsed weapon). Roadmap item 8's breather is meant to fix them.
 
 Run it yourself (takes ~30 s):
