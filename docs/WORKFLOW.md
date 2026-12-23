@@ -12,7 +12,7 @@ and its own `claude/...` branch. `CLAUDE.md` is the briefing every session reads
 
 1. Start a new Claude Code session on this repository.
 2. Give it one roadmap item, for example:
-   > Read the roadmap and start on "Enemies and bosses per land".
+   > Read the roadmap and start on "A monster for each promotion trial".
 3. The session works on its own, and asks short multiple-choice questions when a choice is yours
    (style, direction, scope).
 4. Every push publishes to the **test** channel, so you can try the work on the phone right away.

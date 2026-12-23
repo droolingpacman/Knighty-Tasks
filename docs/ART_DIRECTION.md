@@ -200,10 +200,13 @@ They start plain and grow worse along the road: beasts, small monsters, men, the
 
 To add one:
 1. Describe it in `images.json`, folder `enemies`: 48×48, or 96×96 for a boss. Try four or five seeds, and pick one with **no shadow or grass under it**, facing left, its weapon toward the knight.
-2. Add a `_start` image that pads it to 64×64 (128×128), so a leap has room, and its animations from that, 8 frames each. Say what moves and in which direction, one motion each.
+2. Add a `_start` image that pads it to 64×64 (128×128), so a leap has room, and its animations from that, 8 frames each. Say what moves and in which direction ("to the left"), one motion each, and what must stay, such as a glow.
    PixelLab loses a weapon swung far out; a kick, a bite or a blow straight down stays whole. `python3 tools/art/pixellab.py enemies` draws them: about 10 generations with the seeds.
-3. Name it in `characters.py` (`ENEMIES`) with the frame each blow lands on. The script makes the sheet and its measures (`enemies.json`); a `special` makes it a boss, a `lift` makes it fly that high, and it drops when it dies.
-4. Put it in its land in `biomes.gd`.
+3. Name it in `characters.py` (`ENEMIES`) with the frame each blow lands on. The script makes the sheet and its measures (`enemies.json`); a `special` makes it a boss, a `lift` makes it fly that high, and it drops when it dies; `smoke`
+   thins out smoke that the picture's top edge cut off.
+4. Put it in its land in `biomes.gd`, and watch it with `/capture`: `stage=N even` makes a fair fight in any land, with `boss` for the boss.
+
+An enemy that isn't a creature, like the living grimoire, needs its own `style` in `images.json` ("one single object, no person"), or PixelLab adds someone beside it.
 
 `EnemySprite` starts a blow before it lands, so the strike frame shows as the damage does. The dead lie on the road, which carries them off as they fade.
 
@@ -234,6 +237,13 @@ Hollow III"), also set there. The region map shows every land as a banner cut fr
 | 23 | The Sunken Library | Inside: a drowned reading hall, a broken dome with moonlight, endless shelves, books adrift, glowing lamps, a mosaic floor under water |
 | 24–25 | The Hollow Cathedral | Inside: a stained-glass rose window, light shafts, lancet windows, banners, candelabra, checkered marble |
 | 26+ | The Abyssal Spire | A black sun with a cyan corona, rifts in the sky, floating islands, crystal shards, rune-lit obsidian |
+
+To add one:
+1. Paint its five layers in `biomes.py`, as a function in `BIOMES`, and run `world.py`. Keep to the contrast rule below.
+2. Give it a place in `Biomes.LIST`: its first chapter, a named area per chapter, two enemies and a boss, its light and its motes.
+3. Write its lines: `land_<id>` and `at_<id>` for [Vesper](VESPER.md), `at_<id>` for [Alistair](ALISTAIR.md).
+4. A land painted from the inside needs a view from outside for [the camp](CAMP.md): draw it in `camp.py` and name it in `Camp.INDOOR_LANDS`, with the land whose night sky it borrows.
+5. Run `/sim-year` for the day each land comes, and adjust the first chapters so none lasts much longer than its neighbors.
 
 The top row of a sky has no stars: its corner pixel fills the screen above it on a tall phone.
 

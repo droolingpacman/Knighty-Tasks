@@ -121,47 +121,31 @@ Both are in ([time of day](DESIGN.md#4-learning-which-tasks-to-suggest), [Last L
 - **Done when** the user has checked these, and fixes are in.
 
 ### 1. Character art: finish the move to PixelLab
-The hero, ghoul and wraith now come from PixelLab ([How the art is made](ART_DIRECTION.md#how-the-art-is-made)).
+The hero and every enemy now come from PixelLab ([How the art is made](ART_DIRECTION.md#how-the-art-is-made)).
 It beat rendering free 3D models (KayKit, through Blender), which looked like small 3D and had no ghoul or
 wraith. New characters can go ahead.
 - Hit and death animations aren't drawn (the hero flashes instead).
 - **Done when** the hero has a hit and a death animation.
 
-### 2. Lands, enemies and bosses
-Enemies start plain and grow worse: beasts first, then small monsters, then men, then the cursed, the dead and
-the things beyond them. The lands follow that order, six of them new, and each gets two regular enemies and a boss of its
-own. The ghoul, the wraith and all eight first lands stay in use, further along the road.
-
-| # | Land | From chapter | Regular enemies | Boss |
-|---|---|---|---|---|
-| 1 | The Kingswood | 1 | Wild boar, grey wolf | Old Tusker, a giant scarred boar |
-| 2 | The Goblin Warrens | 4 | Goblin, cave rat | Goblin king |
-| 3 | The Robbers' Road | 7 | Bandit, bandit brute | Bandit captain |
-| 4 | The Blightwood | 9 | Spore-hag, blight spider | Rot-stag |
-| 5 | The Drowned Mire | 11 | Drowned knight, bog leech | Bog troll |
-| 6 | Frostfang Pass | 13 | Frost wight, ice wolf | Frost giant |
-| 7 | The Ashen Keep | 15 | Ghoul, wraith | Fallen castellan |
-| 8 | The Plague Quarter | 17 | Plague doctor, rat swarm | The Gravekeeper |
-| 9 | The Bone Wastes | 18 | Skeleton raider, bone scorpion | Bone colossus |
-| 10 | Stormspire Peaks | 19 | Harpy, storm gargoyle | Wyvern |
-| 11 | Emberhold | 21 | Cinder imp, forge husk | Cinder golem |
-| 12 | The Sunken Library | 23 | Ink horror, living grimoire | The Archivist |
-| 13 | The Hollow Cathedral | 24 | Hollow priest, stained-glass sentinel | The Hollow Saint |
-| 14 | The Abyssal Spire | 26 | Void stalker, eye-spawn | The Spire's Maw |
-
-- Each regular enemy has a walk, an attack and a death; a boss also a special attack. A hit stays a white flash.
-- **All drawn and in the game, to check on the phone:** are the enemies the right size beside the knight, do they read well when a
-  pack crowds together, do bosses' special attacks feel heavier, and do the lands change at a good pace?
-- What each looks like, and how to add one: [Enemies](ART_DIRECTION.md#enemies) and [Biomes](ART_DIRECTION.md#biomes).
+### 2. Lands, enemies and bosses: check on the phone
+In: fourteen lands, each with two regular enemies and a boss of its own ([Enemies](ART_DIRECTION.md#enemies), [Biomes](ART_DIRECTION.md#biomes)).
+Settings › Cheats opens every stage, so any land can be visited.
+- **Size:** are the enemies right beside the knight? The wraith is the smallest, and kept its old look.
+- **Crowding:** does a pack of three read well? Ice wolves and ink horrors overlap the most (`Combat.SPACING`).
+- **Specials:** do bosses' special attacks feel heavier than their other blows (`Combat.SPECIAL_MULT`, `BattleView.SPECIAL_SHAKE`)?
+- **Pace:** do the lands change often enough? The Plague Quarter, the Bone Wastes and the Sunken Library have one chapter each.
 - **Done when** the user has checked these, and fixes are in.
 
 ### 3. A monster for each promotion trial
-After item 2. Today the trial rival is the hero sprite, recolored (`BattleView`, `rival_look()`). Replace it with a monster for each of
+After the user's word on sizes in item 2. Today the trial rival is the hero sprite, recolored (`BattleView`, `rival_look()`). Replace it with a monster for each of
 the 17 trials (Squire to Legend, `Promotion.RANKS`), growing in size and menace up the ranks: early ones a little bigger than a
 regular enemy, mid ones twice the knight's height, the last few looming over the battle pane (drawn larger in PixelLab, within its
 size limit, and scaled to fit).
 - Each has a name, an idle, an attack animation and an entrance that suits it; the late ones maybe a special attack too.
-- A possible ladder, with none of the land bosses in it: giant rat, dire bear, ogre, cave spider queen, stone golem, basilisk,
+- [The recipe for enemies](ART_DIRECTION.md#enemies) works for these too. `EnemySprite` draws every enemy at the same pixel size, so bigger monsters need
+  bigger drawings; the bosses, 96×96 in 128×128 frames, are the largest animated so far. The rival is a `HeroSprite` in `BattleView`, made by `Combat._spawn_trial`.
+- A possible ladder, with none of the land bosses in it (some come close to a land's enemy, so give them a look of their own or swap them: giant rat, cave spider
+  queen, stone golem, ice drake): giant rat, dire bear, ogre, cave spider queen, stone golem, basilisk,
   elder treant, chimera, hydra, ice drake, lich, ash dragon, bone dragon, abyssal horror, void titan, eclipse knight, world-eater.
 - Names show on the Promotion page and in the trial banner.
 - **Done when** a screenshot of a few trials shows their monsters at their sizes, and tests cover the trial data.
@@ -327,6 +311,8 @@ Rare, found in review:
 
 ## Recently done
 In short, newest first. How each works is in the other docs, and the whole story in git.
+- **Fourteen lands with their own enemies:** six new lands, 28 enemies and 14 bosses that walk, attack and die, a special attack for each boss, and a road that
+  goes from boars and wolves to the things beyond.
 - **Floating icons:** the lantern, AUTO and the rest's scroll stand over the battle without plates.
 - **Cats are rarer:** one a day at most, by the road or at the camp.
 - **Safer saves:** a damaged value comes back from the last backup, a restored Ledger can't pay twice, and a newer build's task tiers and categories survive a rollback.
