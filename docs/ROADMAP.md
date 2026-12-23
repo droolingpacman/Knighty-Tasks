@@ -324,19 +324,14 @@ The check-in is a talk at [the camp](CAMP.md), which is to become the player's o
 - Traveling on the region map jumps to the new stage at once; it could use the runs' fade.
 
 ## Bugs
-All rare, found in review:
+Rare, found in review:
 - **A rollback cut short** between throwing the bad pack away and putting `prev.pck` back runs the APK's version instead. Finish the
   move in `Boot._mount` when only `prev.pck` is there, and limit its loop to two passes. Both need a new base, so do them with the next one.
-- **A partly damaged save** takes the default for the damaged value, though the backup may hold the real one. Fill it from the backup.
-- **A restored backup can pay again:** one from earlier today lacks what was paid since, so its tasks, chest and Last Light pay a second time. On
-  restore, carry over today's and yesterday's `paid`, `chests` and `firesides`.
-- **Before adding a task tier or category:** after a rollback `Journal.from_dict` lowers a tier it doesn't know, and `reward_for` and the
-  Ledger fail on an unknown category. Keep both the way `over_limit` does.
-- **Last Light put off after midnight is lost:** begun before midnight and left with "Later" or by another tab after it, the answers so far can't be reached again, since
-  the next evening is a new day's. Finishing it after midnight works. Let the camp go on with yesterday's until morning.
 
 ## Recently done
 In short, newest first. How each works is in the other docs, and the whole story in git.
+- **Safer saves:** a damaged value comes back from the last backup, a restored Ledger can't pay twice, and a newer build's task tiers and categories survive a rollback.
+- **Last Light past midnight:** a talk put off can be finished until 5 AM.
 - **A new app icon:** Vesper's lantern on a night sky's glow, also tinted, at start-up and in the reminders.
 - **Android's back button:** goes back one step at a time, and leaves the app only from the battle.
 - **The camp's finishing touches:** a new board over the shop's door, a counter with a skull and a lantern inside it, Vesper passing by, and the knight's own weapon stuck in the ground behind him.

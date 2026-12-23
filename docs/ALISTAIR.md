@@ -42,7 +42,8 @@ Short, plain, open. Where Vesper leaves the kind thing out, Alistair says it, th
 ## When it comes
 From 5 PM until midnight, the hours of Last Light. By day the camp is the knight's own, and the perch stands empty.
 - **At the camp** it flies down as the knight walks up to the fire, or at 5 PM if the player is already there. A tap on it, or the Last Light button, starts the talk.
-  Afterwards it stays, and a tap brings small talk. It leaves at midnight, though never in the middle of a talk.
+  Afterwards it stays, and a tap brings small talk. It leaves at midnight, though never in the middle of a talk, and one put off keeps it about until 5 AM or until
+  it's finished.
 - **Over the battle** it flies along behind the knight while Last Light waits. It calls out once as it joins him, and a tap on it goes to the camp, where the talk
   starts by itself. Once the evening is done it flies on ahead.
 

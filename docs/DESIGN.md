@@ -76,6 +76,7 @@ keep their weight all year and give about 60% of a typical day's EXP.
 - The journal is saved in its own file, apart from the game save (the developer cheat *Reset to a fresh
   install* deletes both). **Back up** (in Past pages) saves the whole journal, evenings included, to a file wherever the
   phone's file picker can reach, or copies it as text; **Restore** brings it back from either, after saying what the backup holds.
+  What was already paid today and yesterday stays paid (`Journal.keep_paid`).
 - The game still progresses slowly without tasks (it's an idle game), but tasks are the fast lane.
 
 ---
@@ -107,7 +108,7 @@ how to add to it: [The camp](CAMP.md).
 From 5 PM until midnight [Alistair](ALISTAIR.md), an owl, flies along with the knight in battle. A tap on it leads to the camp, where it asks about the day once the
 knight has sat down (at the camp, a tap on it or the Last Light button does): six questions with one tap each (mood, energy,
 sleep, stress, getting things done, time with others) and an optional note. "Later", or leaving the camp, keeps what's been filled in
-until the game closes. Finishing it, once a day:
+until the game closes. One begun before midnight and put off can still be finished until 5 AM (`Fireside.MORNING`), as that evening's. Finishing it, once a day:
 - pays half a Small task's worth of every task currency (`Fireside.reward`);
 - leaves the knight **rested**: +10% Gold and EXP for 2 hours, on top of everything else. A scroll at the right of the battle (`FiresideButton`) shows the time left, and
   opens the answers. Time away counts only for the part the rest still covered (`Offline.collect`).
@@ -215,13 +216,13 @@ game save   gold, currencies, growth, training, items, equipped, summons, free_p
 ```
 
 Each file carries a `version`. A build keeps what a save holds that it doesn't know (keys, ids, extra skill
-slots) and values above its own limits (favors, awakening, rank, equipped gear, looks) aside, and writes them back unchanged along with
+slots) and values above its own limits (favors, awakening, rank, equipped gear, looks, a task's tier or category) aside, and writes them back unchanged along with
 the newer `version`. So a rollback to an older build (see [Updates](#updates)) doesn't undo what a newer
 build saved: it waits until the newer build returns. A key never changes shape; a new meaning gets a new key.
 
 Both files are written by `SaveFile`: to a temp file that replaces the real one only once it's whole. A start that
 loads a file well keeps it as `.bak`, which the next start falls back to if the file is missing or unreadable.
-A value of the wrong type loads as its default and the rest is kept. Any damaged file is copied to `.unreadable`,
+A value of the wrong type is taken from `.bak`, or loads as its default if that hasn't got it, and the rest is kept. Any damaged file is copied to `.unreadable`,
 and a toast tells the player.
 
 Everything is stored **locally on the phone**. The journal can be saved to a file or copied out, and restored, as JSON from

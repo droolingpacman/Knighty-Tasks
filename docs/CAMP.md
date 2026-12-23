@@ -14,7 +14,7 @@ A quiet place away from the fight: a clearing in the forest by Vesper's shop, wh
   a tap skips the walk. The fight goes on unseen and unheard, and Vesper's requests wait.
 - **The shop's door is the way into the Shop**, which takes the same space; its Back button returns to the camp. The Shop's red dot shows on the Camp tab and on the
   board over the door. Vesper's guiding light goes to the tab, then to the door.
-- **Last Light's button** is at the bottom from 5 PM until midnight, then shows how long the knight stays rested. It begins a talk with
+- **Last Light's button** is at the bottom from 5 PM until midnight (until 5 AM for a talk [put off](DESIGN.md#last-light)), then shows how long the knight stays rested. It begins a talk with
   [Alistair](ALISTAIR.md), the owl, whose words and the answers to tap go in the grass below the fire. A screen too short for them all moves them up over the scene.
 - **The owl's perch** stands before the tent all day. Alistair flies down to it from 5 PM until midnight.
 - **The land being crossed is on the horizon.** The Hollow Cathedral has a view from outside of its own, since that land is painted from the inside.
