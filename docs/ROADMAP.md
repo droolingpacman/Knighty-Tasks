@@ -323,6 +323,8 @@ All rare, found in review:
   restore, carry over today's and yesterday's `paid`, `chests` and `firesides`.
 - **Before adding a task tier or category:** after a rollback `Journal.from_dict` lowers a tier it doesn't know, and `reward_for` and the
   Ledger fail on an unknown category. Keep both the way `over_limit` does.
+- **Last Light put off after midnight is lost:** begun before midnight and left with "Later" or by another tab after it, the answers so far can't be reached again, since
+  the next evening is a new day's. Finishing it after midnight works. Let the camp go on with yesterday's until morning.
 
 ## Recently done
 In short, newest first. How each works is in the other docs, and the whole story in git.
