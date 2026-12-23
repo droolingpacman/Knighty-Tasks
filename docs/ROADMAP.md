@@ -5,6 +5,26 @@ thoughts go under **Ideas**, problems under **Bugs**. The design behind each sys
 
 ## Next up
 
+### Android's back button
+Today it leaves the app from anywhere. It should go back one step: from any page (Ledger, Self, Gear, Skills, Camp) to the battle with no tab open.
+- **One step at a time,** closing whatever is on top first: a pop-up or the top bar's menu; the talk with Alistair (its own Back, and from the first question the same as "Later", so no
+  answer is lost); the Shop, to the camp; a page or the expanded menu, to the battle. Only from the battle does it leave the app, as now.
+- **Pop-ups:** settings and cheats, a skill's or an item's details, the task editor, Past pages, Last Light's answers, Vesper's Favors, the region map. In the task editor
+  it does the same as Cancel. The welcome back and confirm pop-ups close as if declined, and what they pay is still paid.
+- **How:** turn off `quit_on_go_back` on the `SceneTree` in code rather than in `project.godot`, so an update pack can deliver it, and answer `NOTIFICATION_WM_GO_BACK_REQUEST` in one
+  place. Check that a pop-up's own window doesn't take the button first, and that it still only hides the on-screen keyboard when that's open.
+- **Done when** a test goes back from every page and pop-up, and the user has tried it on the phone, with the button and with the edge swipe.
+
+### A new app icon
+`icon.svg` is still the placeholder, a grey helmet of plain blocks.
+- **Choose with the user:** ideas first (his helmet, his face, a sword by a campfire, a flame in a shield), then about six PixelLab drawings side by side
+  ([trying seeds](ART_DIRECTION.md#trying-seeds)), shown at a home screen's real size. One bold thing in the game's own style, clear when tiny.
+- **What Android needs:** a foreground and a background as separate layers, since phones cut the icon round or square, so keep it inside the middle two thirds; a one-color version for
+  themed icons; and a plain one for older phones. Scale the pixels by whole numbers so they stay sharp. They're made by a script in `tools/art/` and set in `export_presets.cfg` and `project.godot`.
+- **Along with it:** the start-up screen shows the icon too, and the reminder's small white one (`ic_stat_knight` in `native/`) should match.
+- It needs a new APK, so raise the base (`tools/raise_base.gd`).
+- **Done when** the user has picked it, and it looks right on the phone's home screen, in the app list, at start-up and in a reminder.
+
 ### Screen sizes: finish the Fold8 Ultra and check other phones
 In: `ScreenFit` keeps art and text the same size on any screen (the Fold8 Ultra's cover lays out in
 720 × 1680, the opened inner screen in about 1500 × 1670), the battle takes the top on any screen, and the menus add columns on a wide screen (`ReflowGrid`). The user chose "battle on top,
@@ -324,8 +344,8 @@ All rare, found in review:
 
 ## Recently done
 In short, newest first. How each works is in the other docs, and the whole story in git.
-- **Alistair:** an owl who flies down to the camp each evening and asks the Last Light questions as a talk, with some 450 lines; it flies along in battle until then.
 - **The camp's finishing touches:** a new board over the shop's door, a counter with a skull and a lantern inside it, Vesper passing by, and the knight's own weapon stuck in the ground behind him.
+- **Alistair:** an owl who flies down to the camp each evening and asks the Last Light questions as a talk, with some 450 lines; it flies along in battle until then.
 - **The camp:** a clearing by Vesper's shop in place of the Shop tab, with the knight by the fire, the land on the horizon, the hour's light, snow and holidays.
   The Shop is a full screen of its own, entered by its door.
 - **Last Light:** six one-tap questions and a note each evening, with a little pay and two hours' rest; read again in Past pages.

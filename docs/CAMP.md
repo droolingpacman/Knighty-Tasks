@@ -21,7 +21,8 @@ A quiet place away from the fight: a clearing in the forest by Vesper's shop, wh
 - **The light follows the clock:** day from 8, dusk from 5 PM and at dawn, night from 8 PM.
 - **Snow** lies from December to February, and always in Frostfang Pass. A pumpkin comes out for Halloween, a decorated fir for Christmas.
 - **His weapon** stands behind him, the one he has equipped, and changes with it.
-- **Vesper goes by** behind her counter, first some seconds after the camp opens and then about once a minute or less: in from the right, a look out of the door, and on.
+- **Vesper goes by** behind her counter, 4 to 12 seconds after the camp opens and then every 25 to 60 (`VESPER_FIRST`,
+  `VESPER_AGAIN` in `CampScene`): in from the right, a look out of the door, and on.
 - **One of the cats** is by the fire on some visits, sitting, asleep or washing.
 - **Sound:** a quiet lute and the fire's crackle, in the Shop too; none of the battle's.
 
@@ -33,14 +34,14 @@ A quiet place away from the fight: a clearing in the forest by Vesper's shop, wh
 | `scripts/ui/shop_door.gd` (`ShopDoor`) | The door as a button: its tap area, gold edge and red dot |
 | `scripts/ui/seated_hero.gd` (`SeatedHero`) | [The knight sitting](KNIGHT.md#sitting-by-the-fire) |
 | `scripts/ui/camp_light.gdshader` | The hour's color and the fire's glow on every piece |
-| `tools/art/camp.py` | Makes everything in `assets/sprites/camp/`, plain and under snow, from PixelLab's drawings |
+| `tools/art/camp.py` | Makes everything in `assets/sprites/camp/`, plain and under snow, from PixelLab's drawings. The shop's board, open door and doorway, and the weapons, it draws itself |
 
 ## How it looks
 **The clearing.** Old trees frame it, leaves hang across the top, and the land shows through a gap in misty woods. The undergrowth is thick. Feet have worn the ground
 bare round the fire, to the shop's door and at the tent's mouth.
 
-**From left to right:** Vesper's shop, crooked, with a slate roof and a lamp post at its door; the knight's weapon, before the shop's corner; the knight, facing right; the fire in its ring of stones; the cat; the
-owl's perch, before the right side of the tent; the tent, with a great dead tree well behind it. A mossy stump stands at the lower left and a fallen log at the lower right.
+**From left to right:** Vesper's shop, crooked, with a slate roof and a lamp post at its door; the knight's weapon, before the shop's corner; the knight, facing
+right; the fire in its ring of stones; the cat; the owl's perch, before the right side of the tent; the tent, with a great dead tree well behind it. A mossy stump stands at the lower left and a fallen log at the lower right.
 
 **The shop's front**
 - The door stands wide open on hinges at the right: a whole arched door seen at a slant, with planks, iron bands and a brass handle.
@@ -80,5 +81,14 @@ over orange, and at night dark blue with the moon in the gap between the trees. 
    the grass, `snowed()` makes its winter one.
 3. A piece of its own in `CampScene` goes in the lists that load it (with its `_snow` picture) and tint it. One that gives light isn't tinted.
 4. Run `camp.py`, import, and look at it (`tools/dev/screenshots.sh one OUT 200 4 quiet`): by day, dusk and night, in snow, and on both Fold screens. The hour and the
-   season come from `clock=2026-12-22T21`, the cat from `campcat=`.
+   season come from `clock=2026-12-22T21`, the cat from `campcat=`, Vesper at the door from `campvesper=3`, his weapon from `allgear weapon=RANK`.
 5. Finish with [the usual checks](ART_DIRECTION.md#before-it-goes-in).
+
+## Changing the shop's front or the weapons
+These are drawn in code (`camp.py`), since they're smaller than PixelLab draws well, so they come out the same every time and cost nothing to try.
+- **The board:** `board()` has its shape and colors, `LETTERS` and `MOON` what's on it, a `#` for each pixel, and `BOARD` its place. If that moves, move `CampScene.BOARD` with it, and the
+  red dot in `ShopDoor`.
+- **The doorway** is 19 pixels wide and 39 high. The skull, the lantern and Vesper are rows of letters, a letter for each color (`SMALL`, `VESPER`). What's nearer than Vesper goes into
+  `counter.png`, the rest into `doorway.png`. They aren't darkened by the hour, so draw them as lamplight shows them.
+- **Vesper there** is a small likeness of [her portrait](VESPER.md#how-she-looks) in its colors: veil, circlet, black bob, pale face. Her eyes are darker than in the portrait, or they'd be lost.
+- **The weapons** follow their outlines. A new one goes in head down; `UPRIGHT` and `RESTING` list those that stand on their foot or rest on their head.

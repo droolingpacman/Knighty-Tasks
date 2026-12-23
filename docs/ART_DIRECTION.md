@@ -159,7 +159,7 @@ The five bottom tabs, Past pages, Settings, Vesper's Favors and Last Light are o
 | `chest.py` | The treasure chest's sheet, from PixelLab's closed and open chest: sinks the closed chest into the road so its front corner rests on the knight's line and its nearer base on the cobbles, with a shadow under it, lines the open chest up with it by the base's lowest corner so the body doesn't move as the lid opens, and adds the light pouring out of it as it opens |
 | `shop.py` | The Shop (below): [Vesper's](VESPER.md) sheet and one for each of her outfits, the shelves behind her, dimmed and tiling sideways, and the counter's edge |
 | `owl.py` | [Alistair](ALISTAIR.md) sitting and flying, and its perch, plain and under snow |
-| `camp.py` | [The camp](CAMP.md) in layers, plain and under snow: woods, clearing, shop front, tent, fire, holiday pieces, skies, and the Hollow Cathedral from outside |
+| `camp.py` | [The camp](CAMP.md) in layers, plain and under snow: woods, clearing, shop front with its board and doorway, Vesper passing in it, tent, fire, the knight's weapons standing in the ground, holiday pieces, skies, and the Hollow Cathedral from outside |
 | `sit.py` | [The knight sitting](KNIGHT.md#sitting-by-the-fire) in each armor, his coat and each cape |
 | `crests.py` | The 18 rank crests (32×32), centered and with hard edges |
 | `fx.py` | In white, tinted in game: the burst ring of a level up and the aura that loops under the knight while a buff lasts (in the buff's grade color); a white star spark for blows that don't kill; and, in full color, the death burst (a flash, spark streaks, red bits that arc and fall) |

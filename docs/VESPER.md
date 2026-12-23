@@ -141,6 +141,10 @@ Add it to `anims` in the same file: the image it starts from (`portrait`), the m
 4. Describe only the movement, and say what stays still ("Her hands stay in place"). Then give it a row in `ROWS`
 (`shop.py`) and in `ANIMS` (`shopkeeper.gd`). Every outfit gets the new animation too.
 
+### At the camp
+A tiny likeness of her passes behind the counter in the shop's doorway. It's drawn in code, apart from the portrait
+([how](CAMP.md#changing-the-shops-front-or-the-weapons)), so an outfit shown in the game needs its colors there too.
+
 ### A bigger picture or another pose
 Not tried yet. Start from the master with PixelLab's `edit-image-pixen`, which can also draw on a larger canvas (up to
 256×256), and check the face against the master by eye. The words the master was drawn from are in `images.json`

@@ -93,8 +93,8 @@ A rank is grade × 4 + star − 1, from 0 to 35. Saves hold the rank, so a new l
    change slightly too. To keep them, copy only the new 32×32 cell into the old picture, and say so in its
    `description` in `images.json`. Pick the seed that keeps the shapes and adds no speckle.
 6. **Name it** in `GearDB.NAMES`.
-7. **Stand it at the camp:** run `python3 tools/art/camp.py`. It goes in head down; `UPRIGHT` and `RESTING` there list those that stand on their foot or
-   rest on their head.
+7. **Stand it at the camp:** run `python3 tools/art/camp.py`. Look at it there in `assets/sprites/camp/weapons.png`, and
+   [change how it stands](CAMP.md#changing-the-shops-front-or-the-weapons) if head down makes no sense for it.
 8. **Check it** in the game, with [the usual checks](ART_DIRECTION.md#before-it-goes-in):
    `tools/dev/screenshots.sh capture out.gif 60 2 1 sub=3 allgear weapon=RANK`.
 
