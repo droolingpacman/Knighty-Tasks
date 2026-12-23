@@ -3,7 +3,7 @@
 How the two halves of the game fit together: a real-life task journal and an idle side-scrolling
 auto-battler. Deeper dives: [Gear & customization](GEAR_AND_CUSTOMIZATION.md),
 [Skills & promotions](SKILLS_AND_PROMOTIONS.md), [Art & sound](ART_DIRECTION.md), [The knight](KNIGHT.md),
-[Weapons](WEAPONS.md), [Vesper](VESPER.md), [The camp](CAMP.md), [Menus](MENUS.md).
+[Weapons](WEAPONS.md), [Vesper](VESPER.md), [Alistair](ALISTAIR.md), [The camp](CAMP.md), [Menus](MENUS.md).
 
 ---
 
@@ -104,12 +104,12 @@ The Camp tab opens a clearing by Vesper's shop where the knight sits by his fire
 how to add to it: [The camp](CAMP.md).
 
 ### Last Light
-From 5 PM until midnight a scroll waits at the right of the battle (`FiresideButton`). It leads to the camp, where the evening opens once the knight
-has sat down (at the camp, the Last Light button does): six questions with one tap each (mood, energy,
-sleep, stress, getting things done, time with others) and an optional note. "Later" keeps what's been filled in
+From 5 PM until midnight [Alistair](ALISTAIR.md), an owl, flies along with the knight in battle. A tap on it leads to the camp, where it asks about the day once the
+knight has sat down (at the camp, a tap on it or the Last Light button does): six questions with one tap each (mood, energy,
+sleep, stress, getting things done, time with others) and an optional note. "Later", or leaving the camp, keeps what's been filled in
 until the game closes. Finishing it, once a day:
 - pays half a Small task's worth of every task currency (`Fireside.reward`);
-- leaves the knight **rested**: +10% Gold and EXP for 2 hours, on top of everything else. The scroll shows the time left, and
+- leaves the knight **rested**: +10% Gold and EXP for 2 hours, on top of everything else. A scroll at the right of the battle (`FiresideButton`) shows the time left, and
   opens the answers. Time away counts only for the part the rest still covered (`Offline.collect`).
 
 The answers are read again from Past pages. They're part of the journal, so they stay on the phone and are in its backups.
@@ -210,7 +210,8 @@ journal     tasks   id -> name, category, tier, pinned, hidden, archived, create
             firesides  day -> question id -> answer 1 to 5, and the note
 game save   gold, currencies, growth, training, items, equipped, summons, free_pull_day, skills,
             skill_slots, techniques, rank, hero_level, exp, attributes, errand, stage, best_stage, kills,
-            appearance, settings, outfits_seen, last_seen, rested_until, vesper (what the shopkeeper said and has told)
+            appearance, settings, outfits_seen, last_seen, rested_until, vesper (what the shopkeeper said and has told),
+            alistair (the same for the owl)
 ```
 
 Each file carries a `version`. A build keeps what a save holds that it doesn't know (keys, ids, extra skill

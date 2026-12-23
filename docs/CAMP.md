@@ -14,7 +14,9 @@ A quiet place away from the fight: a clearing in the forest by Vesper's shop, wh
   a tap skips the walk. The fight goes on unseen and unheard, and Vesper's requests wait.
 - **The shop's door is the way into the Shop**, which takes the same space; its Back button returns to the camp. The Shop's red dot shows on the Camp tab and on the
   board over the door. Vesper's guiding light goes to the tab, then to the door.
-- **Last Light's button** is at the bottom from 5 PM until midnight, then shows how long the knight stays rested. The scroll over the battle is a shortcut to it.
+- **Last Light's button** is at the bottom from 5 PM until midnight, then shows how long the knight stays rested. It begins a talk with
+  [Alistair](ALISTAIR.md), the owl, whose words and the answers to tap go in the grass below the fire. A screen too short for them all moves them up over the scene.
+- **The owl's perch** stands before the tent all day. Alistair flies down to it from 5 PM until midnight.
 - **The land being crossed is on the horizon.** The Hollow Cathedral has a view from outside of its own, since that land is painted from the inside.
 - **The light follows the clock:** day from 8, dusk from 5 PM and at dawn, night from 8 PM.
 - **Snow** lies from December to February, and always in Frostfang Pass. A pumpkin comes out for Halloween, a decorated fir for Christmas.
@@ -24,7 +26,7 @@ A quiet place away from the fight: a clearing in the forest by Vesper's shop, wh
 | Where | What |
 |---|---|
 | `scripts/systems/camp.gd` (`Camp`) | The rules: hours, snow, holidays, the land's view and night sky |
-| `scripts/ui/camp_screen.gd` (`CampScreen`) | The page: the door, Last Light's button, arriving |
+| `scripts/ui/camp_screen.gd` (`CampScreen`) | The page: the door, Last Light's button, the owl's tap area, arriving |
 | `scripts/ui/camp_scene.gd` (`CampScene`) | The picture: its layers from back to front, where each piece stands, the hour's colors, the walk, sparks and snowfall |
 | `scripts/ui/shop_door.gd` (`ShopDoor`) | The door as a button: its tap area, gold edge and red dot |
 | `scripts/ui/seated_hero.gd` (`SeatedHero`) | [The knight sitting](KNIGHT.md#sitting-by-the-fire) |
@@ -36,7 +38,7 @@ A quiet place away from the fight: a clearing in the forest by Vesper's shop, wh
 bare round the fire, to the shop's door and at the tent's mouth.
 
 **From left to right:** Vesper's shop, crooked, with a slate roof and a lamp post at its door; the knight, facing right; the fire in its ring of stones; the cat; the
-tent, with a great dead tree well behind it. A mossy stump stands at the lower left and a fallen log at the lower right.
+owl's perch, before the right side of the tent; the tent, with a great dead tree well behind it. A mossy stump stands at the lower left and a fallen log at the lower right.
 
 **The shop's front**
 - The door stands wide open on hinges at the right: a whole arched door seen at a slant, with planks, iron bands and a brass handle.
@@ -57,8 +59,9 @@ over orange, and at night dark blue with the moon in the gap between the trees. 
 - **Nothing stands on something else's roots.** Leave ground, and some undergrowth, between the big pieces.
 - **Nothing repeats side by side.** Plants grow in mixed clusters (`FAR_CLUSTERS`, `NEAR_CLUSTERS`, `BY_WALLS`), no two alike, and a wide screen shows different great trees,
   not copies.
-- **What can be tapped is part of the scene.** It's drawn in the camp's own pixels, colors and light, and stands out by light. Never a plate from the menus.
-- **The grass in the middle below the fire stays low and quiet:** the evening's conversation goes there.
+- **What can be tapped is part of the scene.** It's drawn in the camp's own pixels, colors and light, and stands out by light. Never a plate from the menus. What's said is not:
+  the owl's words and the answers are dark plates like Vesper's bubble.
+- **The grass in the middle below the fire stays low and quiet:** the talk with the owl goes there.
 - **It fills any screen.** It's laid out on 240 art pixels, a phone's width at 3×. The wide layers go on for 280 more at each side, and a taller screen shows more undergrowth
   and treetops. Check both Fold screens.
 

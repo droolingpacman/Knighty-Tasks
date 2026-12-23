@@ -90,7 +90,6 @@ The tutorial is in ([how it works](DESIGN.md#the-tutorial)). Left to judge while
 ### Smart Ledger and Last Light: check on the phone
 Both are in ([time of day](DESIGN.md#4-learning-which-tasks-to-suggest), [Last Light](DESIGN.md#last-light)). Left to judge while playing:
 - **Files:** Past pages › Back up › Save to a file, then Restore from it. It uses Android's file picker, which can't be tried on a computer.
-- **The note:** whether Last Light moves clear of the on-screen keyboard.
 - After about a week of checks: whether the Ledger's order feels right, and whether 90 minutes counts as "now" (`Journal.DUE_WINDOW`).
 - Whether Last Light's pay feels worth it. It's small so the ranks keep their days: twice as much brought them about a tenth sooner in the year sim.
 - **Maybe:** a look back over the answers (mood by week, what goes with a good day), and an evening reminder for Last Light alone once the chest is earned.
@@ -213,9 +212,9 @@ Check off tasks without opening the app. Needs native Android work in `native/an
 as a new APK (run `tools/raise_base.gd`).
 
 ### 14. The camp: Last Light as a place of its own
-The check-in is to become a conversation at [the camp](CAMP.md). Its questions, pay, rest and saved answers stay as they are.
+The check-in is a talk at [the camp](CAMP.md), which is to become the player's own.
 
-**a. The scene** is in and its look is settled. Last Light still opens as a pop-up there. Left to do, none of it in the way of b:
+**a. The scene** is in and its look is settled. Left to do:
 - **The shop's board:** work on it a little more, so it's as good as the rest of the house (`open_shop()` in `camp.py`).
 - **Inside the open doorway:** something more interesting than three shelves of bottles, in what little room there is (`doorway()`): her counter, a skull, a hanging lantern,
   perhaps Vesper herself passing now and then.
@@ -223,19 +222,12 @@ The check-in is to become a conversation at [the camp](CAMP.md). Its questions, 
   ([Weapons](WEAPONS.md)), so use their own drawings rather than new ones; it needs a shadow and grass at its foot, the hour's light, and room beside the cat.
 - Check on the phone: the camp's music and fire on real speakers, and how loud they are beside the battle's.
 
-**b. The one who asks.** A new character, an owl (the user's choice), takes the knight through the check-in as a conversation: a question, the five
-answers to tap, a word back, then the note.
-- A document, a portrait and lines of its own, as [Vesper](VESPER.md) has, and a voice unlike hers.
-- It notices what she does: the hour, the weekday, holidays, the player's streaks and news. `Vesper.holiday`, `_hour_topics` and the
-  memory of what was said are hers alone today; share them rather than copy them.
-- It comes by only for the evening check-in; at other hours the camp is the knight's own (and the cats').
-- Its words and the answers go in the grass below the fire.
-- **Chosen by the user:** Alistair, a long-eared owl in a green cloak (`tools/art/pixellab/candidates/owl/`: `alistair_2`, `fly_2`, `perch_4`). Young, shy and
-  curious; says what it means and gives no advice. It lives in the oak over Vesper's shop and they're fond of each other. Its replies come in three moods: gentle for the
-  two lowest answers, easy for the middle one, glad for the two best. As rich in lines as Vesper.
-- It sits on a wooden perch at the right of the tent, a little smaller than first shown, and flies down to it when the camp opens in the evening, or at 5 PM if the
-  player is already there.
-- Over the battle it flies along with the knight while the check-in waits (an idea to try).
+**b. The one who asks** is in: [Alistair](ALISTAIR.md), an owl, holds Last Light as a talk. Check on the phone:
+- Whether its lines read well over a week or two, and which don't sound like it. Do the replies suit the answers given?
+- The pace: six questions with a tap between each. If it drags, a reply could go on by itself.
+- Whether the owl over the battle is easy to tap and nice to have there, or in the way.
+- The hoot and the wings on real speakers.
+- Whether the note stays clear of the on-screen keyboard.
 
 **c. Making it yours.** Cosmetics for the camp (tent, fire, banner, seat, lights, things lying about), unlocked and picked like the knight's outfits.
 - Only for looks at first. Upgrades that help the knight may come later, so leave room for them.
@@ -312,6 +304,7 @@ All rare, found in review:
 
 ## Recently done
 In short, newest first. How each works is in the other docs, and the whole story in git.
+- **Alistair:** an owl who flies down to the camp each evening and asks the Last Light questions as a talk, with some 450 lines; it flies along in battle until then.
 - **The camp:** a clearing by Vesper's shop in place of the Shop tab, with the knight by the fire, the land on the horizon, the hour's light, snow and holidays.
   The Shop is a full screen of its own, entered by its door.
 - **Last Light:** six one-tap questions and a note each evening, with a little pay and two hours' rest; read again in Past pages.

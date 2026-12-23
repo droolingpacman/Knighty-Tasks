@@ -7,6 +7,7 @@ The style everything shares, how art and sound are made, and the lands, shop and
 | [The knight](KNIGHT.md) | His layers, armor, capes, hair and outfits, and how to draw more |
 | [Weapons](WEAPONS.md) | The 36 weapons, his attacks, the four star particles, and how to make more |
 | [Vesper](VESPER.md) | The shopkeeper, and how to draw her outfits |
+| [Alistair](ALISTAIR.md) | The owl at the camp: its character, voice and looks |
 | [The camp](CAMP.md) | The clearing by the shop: what happens there, its look, and how to add to it |
 | [Menus](MENUS.md) | The UI kit, pages, fonts and sizes |
 
@@ -157,6 +158,7 @@ The five bottom tabs, Past pages, Settings, Vesper's Favors and Last Light are o
 | `skill_icons.py` | 18 skill icons (32×32): PixelLab's drawing of each skill, cut out and set in a dark tile framed in the skill's grade color. Bold and simple, so the cooldown number reads on top |
 | `chest.py` | The treasure chest's sheet, from PixelLab's closed and open chest: sinks the closed chest into the road so its front corner rests on the knight's line and its nearer base on the cobbles, with a shadow under it, lines the open chest up with it by the base's lowest corner so the body doesn't move as the lid opens, and adds the light pouring out of it as it opens |
 | `shop.py` | The Shop (below): [Vesper's](VESPER.md) sheet and one for each of her outfits, the shelves behind her, dimmed and tiling sideways, and the counter's edge |
+| `owl.py` | [Alistair](ALISTAIR.md) sitting and flying, and its perch, plain and under snow |
 | `camp.py` | [The camp](CAMP.md) in layers, plain and under snow: woods, clearing, shop front, tent, fire, holiday pieces, skies, and the Hollow Cathedral from outside |
 | `sit.py` | [The knight sitting](KNIGHT.md#sitting-by-the-fire) in each armor, his coat and each cape |
 | `crests.py` | The 18 rank crests (32×32), centered and with hard edges |
@@ -221,7 +223,7 @@ beeps: the effects should sound forged, not 8-bit.
 |---|---|
 | `synth.py` | The tiny synthesizer: oscillators, envelopes, filters, echo, reverb, WAV/OGG output |
 | `sfx.py` helpers | `string` (plucked lute, Karplus-Strong), `bell`, `ring` (metal), `knock` (wood/leather), `horn`, `drum` |
-| `sfx.py` | 47 effects → `assets/audio/sfx/*.wav`: hits, crits, kills, one per skill (`skill_<id>`: swishes and chops, a thrust, a smash, a gust, a roar, tearing steel, a parry clang, moonlit chimes, a fire roar, heartbeats, a void tear and a dark choir), boss horn, Trial call, promotion fanfare, level up, task check, chest, summons, upgrades, unlock, a cat's mew and startled trill, and the camp's fire (a loop)… |
+| `sfx.py` | 49 effects → `assets/audio/sfx/*.wav`: hits, crits, kills, one per skill (`skill_<id>`: swishes and chops, a thrust, a smash, a gust, a roar, tearing steel, a parry clang, moonlit chimes, a fire roar, heartbeats, a void tear and a dark choir), boss horn, Trial call, promotion fanfare, level up, task check, chest, summons, upgrades, unlock, a cat's mew and startled trill, the owl's hoot and wings, and the camp's fire (a loop)… |
 | `music.py` | Three seamless loops → `assets/audio/music/*.ogg`: **march** (everyday battle, D minor, 96 BPM, 80 s), **boss** (bosses and Trials, D Phrygian, 126 BPM, 30 s) and **camp** (a quiet lute, no drums, 60 BPM, 80 s) |
 
 ```
@@ -231,4 +233,4 @@ python3 tools/audio/music.py      # or: music.py boss
 
 In the game, `scripts/state/sound.gd` (the `Sound` autoload) balances loudness per effect, limits how often
 battle sounds can repeat, adds a little pitch variety, and crossfades to the boss track during bosses and
-Trials. Volumes are in Settings. Listen to all effects in one go: [sfx-demo.ogg](audio/sfx-demo.ogg).
+Trials. Volumes are in Settings. Listen to most of the effects in one go: [sfx-demo.ogg](audio/sfx-demo.ogg).

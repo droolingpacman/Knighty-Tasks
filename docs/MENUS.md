@@ -18,7 +18,7 @@ so pieces stretch to any size without blurring.
 | `dialog` | The stone wall in an iron frame with a gold stud in each corner | Every pop-up and menu, the title in a `band` across its top (`UITheme.frame_dialog`) |
 | `stone` | Courses of dark dressed stone, faint enough to read over | The wall behind every page |
 | `band` | An iron band with gold rivets along its lower edge | The top of every page and of the home pane |
-| `page_tab`, `page_tab_on` | A small sunken plate; the open page's is raised with gold trim | Page tabs in the band; the sunken one also for pick lists and lesser actions (`QuietButton`). Together they show a pick among a few answers (`FiresideDialog`) |
+| `page_tab`, `page_tab_on` | A small sunken plate; the open page's is raised with gold trim | Page tabs in the band; the sunken one also for pick lists and lesser actions (`QuietButton`). |
 | `socket` | An iron ring with a gold stud in each corner | Skill slots on the home pane, empty ones on the Skills page, and the icon in a detail pop-up |
 | `overlay` | See-through, a thin iron edge with gold corner brackets | Controls over the battle: stage, AUTO, Vesper's lantern, Last Light's scroll |
 | `lit` | Only light: bright gold trim and warmth fading in from the edges | Laid over any plate above by `Lamplight` |

@@ -1,0 +1,96 @@
+# Alistair
+
+Everything about the owl who asks about the day: who it is, how it talks, when it comes, how it looks and how to draw more of it. What the
+evening check-in asks and pays is in [Last Light](DESIGN.md#last-light), the place in [The camp](CAMP.md).
+
+![Alistair on its perch at the camp](screenshots/camp.png)
+
+## Who it is
+A young long-eared owl in a green travelling cloak: shy, curious, and a good listener. It wonders about everything and says what it means. It comes
+down of an evening because it wants to know how the knight's day was, and that's the whole reason. It's "it" in these documents; the game never says he or she.
+
+**Facts its lines have settled.** New lines may add to these but not contradict them:
+- It lives in the oak over Vesper's shop, in a hole with a branch of its own. It can hear her sweep, and sits on her chimney when it's cold.
+- They're neighbours and fond of each other. She leaves her lamp on for it and says it's for customers. She answers its questions, and wouldn't call them friends;
+  it would.
+- It sleeps through the day and only knows from others what one is like. It wakes at dusk.
+- The cloak came off a scarecrow. It asked first. The clasp is bronze, and there are pockets.
+- It keeps things it finds: a button, a ribbon from Vesper, the last thing people say before the lights go out.
+- It weighs about a loaf. It's brave about small things, a bit scared of geese, and still working on its landings.
+- It gets on with the camp's cats and the skull that is a cat.
+- It watches the knight on the road, and flies along when it has something to ask.
+
+## How it talks
+Short, plain, open. Where Vesper leaves the kind thing out, Alistair says it, then is a little surprised that it did.
+
+| It does | It never |
+|---|---|
+| Say what it feels: "The evening looked a bit empty without you in it." | Be dry, sly or knowing; that's Vesper's |
+| Wonder: "What are doors like, on the inside?" | Give advice, a lesson or a silver lining |
+| Stay with a bad day: "You don't have to say why." | Cheer someone up who didn't ask, or make light of it |
+| Be glad with a good one | Praise the tasks done, or count what wasn't |
+| Make itself small: "I can be a small owl about it." | Cause guilt about a missed evening, a short answer or an empty note |
+
+**Rules for new lines** (`scripts/systems/alistair_lines.gd`, by topic):
+- A line fits two rows of its bubble. `tests/test_alistair.gd` checks every one, that no two are alike, and for words of advice.
+- A reply must suit both answers of its mood: `_low` is the two lowest, `_mid` the middle one, `_high` the two best. For stress the best is calm.
+- A question must still be one that its five answers answer. The question's own name is shown beside Alistair's.
+- It knows only what the game already saves on the phone, and never repeats an answer or a note back.
+- Time with others is asked last, so its lines may say so.
+- Read it aloud beside one of Vesper's. If she could say it, it isn't Alistair's.
+
+## When it comes
+From 5 PM until midnight, the hours of Last Light. By day the camp is the knight's own, and the perch stands empty.
+- **At the camp** it flies down as the knight walks up to the fire, or at 5 PM if the player is already there. A tap on it, or the Last Light button, starts the talk.
+  Afterwards it stays, and a tap brings small talk. It leaves at midnight, though never in the middle of a talk.
+- **Over the battle** it flies along behind the knight while Last Light waits. It calls out once as it joins him, and a tap on it goes to the camp, where the talk
+  starts by itself. Once the evening is done it flies on ahead.
+
+**The talk:** a hello, six questions with a reply to each, the note, and a goodnight that suits the answers. A tap finishes the line, another goes on. "Back" changes an
+answer.
+
+**What it says hello about** (`scripts/systems/alistair.gd`):
+1. Its name, the first time. What happened before they met is no news.
+2. News, each told once: a new rank or land, and marks in evenings, day streak and tasks logged.
+3. Holidays.
+4. About half the time, something about the evening: how much was done, the weekday, snow, a cat, the hour, the land.
+5. Else simply hello.
+
+Lines it said lately stay away until the rest of their topic has been used, as with Vesper; both use `Talk`.
+
+| Where | What |
+|---|---|
+| `scripts/systems/alistair.gd`, `alistair_lines.gd` | What it says and remembers; its lines |
+| `scripts/systems/talk.gd` (`Talk`) | Shared with Vesper: picking a line, filling in words, holidays |
+| `scripts/ui/fireside_talk.gd` (`FiresideTalk`) | The talk on screen |
+| `scripts/ui/owl.gd` (`Owl`) | Alistair at the camp: flying in, landing, sitting, leaving |
+| `scripts/battle/owl_escort.gd` (`OwlEscort`) | Alistair over the battle |
+
+## How it looks
+**The masters are `tools/art/pixellab/owl/alistair.png`** (sitting, 40×40) **and `fly.png`** (flying, 48×48). When this table and a master disagree, the master is right.
+
+| Part | Look |
+|---|---|
+| Pose | Sitting upright, turned a little to the left, toward the fire; flying to the right, the way the knight runs |
+| Face | Wide round golden face, big round amber eyes with large pupils and a glint. A smooth brow: a V over the eyes makes it angry |
+| Ears | Two long tufts, a little apart |
+| Feathers | Warm brown, darker bars. `owl.py` brings the flying drawing's browns to the sitting one's |
+| Cloak | Short, moss green, worn at the hem, a small bronze clasp |
+
+It's drawn at the camp's own 3×, 40 pixels tall, and lit like the rest of the camp, only a little brighter so its face can be read at night. The perch is a weathered post
+with one branch, bound with rope, and wears snow in winter.
+
+**Movements:** *idle* (breathing, a blink), *tilt* (its head, as it asks), *happy* (eyes closed, feathers fluffed), *wings* (opening; backwards it's the end of a
+landing) and *flap*.
+
+## Drawing more of it
+`tools/art/owl.py` builds `assets/sprites/owl/` from the saved frames, the same every time. New drawings come from PixelLab, described under `owl` in
+`tools/art/images.json` ([how the art is made](ART_DIRECTION.md#how-the-art-is-made)).
+- Both masters are **locked** by their SHA-256. Never delete or redraw them.
+- **A new movement:** add it to `anims` (the picture it starts from, `perched` or `flying`; the motion; a multiple of 4 frames), run
+  `python3 tools/art/pixellab.py owl`, then give it a row in `ROWS` (`owl.py` and `owl.gd`) and in `ANIMS` (`owl.gd`). Describe only the movement and say that its
+  feet stay in place.
+- **Another pose or outfit:** an edit of a master, never a fresh drawing from words, which gives another owl.
+- `perched` and `flying` are the masters with room around them for the wings (`pad_of`).
+- Look at it with `tools/dev/screenshots.sh one OUT 110 4 quiet clock=2026-10-06T21 owl=mood` (the steps are in `tools/dev/screenshot.gd`), and at the
+  landing with `/capture`.
