@@ -32,7 +32,7 @@ func test_unlock_all_stages_opens_every_land_without_moving_the_knight() -> void
 	s.stage = 3
 	s.best_stage = 5
 	var last := Cheats.last_named_stage()
-	assert_eq(Balance.stage_name(last), "32-10", "(the last named area of the last land)")
+	assert_eq(Balance.stage_name(last), "31-10", "(the last named area of the last land)")
 	assert_eq(Cheats.unlock_all_stages(s), last - 5, "every stage past the deepest")
 	assert_eq(s.best_stage, last)
 	assert_eq(s.stage, 3, "the knight stays put")

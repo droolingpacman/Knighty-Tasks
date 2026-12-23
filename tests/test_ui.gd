@@ -332,6 +332,41 @@ func test_top_bar_crest_follows_the_rank() -> void:
 	_teardown()
 
 
+func test_an_enemy_winds_up_strikes_and_falls() -> void:
+	_setup()
+	var view: Control = load("res://scripts/battle/battle_view.gd").new()
+	view.size = Vector2(720, 520)
+	Engine.get_main_loop().root.add_child(view)
+	_nodes.append(view)
+	var c: Combat = _game.combat
+	var boss := c._make_enemy("goblin_king", 1000.0, 1.0, 0.0, true)
+	boss["x"] = Combat.ATTACK_RANGE
+	c.enemies.assign([boss])
+	view._sync_enemies()
+	view._sync_enemies()
+	var sprite: EnemySprite = view._enemy_sprites[boss["id"]]
+	assert_eq(sprite.frame_coords, Vector2i(0, 0), "it stands")
+	boss["attack_cd"] = 0.001
+	view._sync_enemies()
+	assert_eq(sprite.frame_coords.y, sprite.info["rows"].find("attack"), "then winds up")
+	boss["attack_cd"] = 1.0
+	view._on_events([{"type": "hero_hit", "enemy": boss["id"], "dmg": 1.0, "special": true}])
+	view._sync_enemies()
+	assert_eq(sprite.frame_coords, Vector2i(int(sprite.info["strike"]["special"]), sprite.info["rows"].find("special")),
+		"the blow shows its strike frame")
+	c.enemies.clear()
+	view._on_events([{"type": "kill", "enemy": boss["id"], "gold": 0.0, "boss": true}])
+	assert_true(view._fallen.has(sprite), "killed, it lies on the road")
+	var fell_at := sprite.position.x
+	c.distance += 10.0
+	view._sync_enemies()
+	assert_eq(sprite.position.x, fell_at - 10.0 * BattleView.PIXEL_SCALE, "and the road carries it off")
+	sprite.modulate.a = 0.0
+	view._sync_enemies()
+	assert_true(view._fallen.is_empty(), "until it has faded")
+	_teardown()
+
+
 func test_enemies_stand_still_and_lunge_when_they_strike() -> void:
 	_setup()
 	var view: Control = load("res://scripts/battle/battle_view.gd").new()
@@ -346,7 +381,7 @@ func test_enemies_stand_still_and_lunge_when_they_strike() -> void:
 	view._time = 0.5 # a walking ghoul would be on another frame by now
 	view._sync_enemies()
 	var sprite: Sprite2D = view._enemy_sprites[ghoul["id"]]
-	assert_eq(sprite.frame, BattleView.ENEMY_STAND_FRAME["ghoul"], "a standing ghoul doesn't walk in place")
+	assert_eq(sprite.frame, 0, "a standing ghoul doesn't walk in place")
 	var stood_at := sprite.position.x
 	view._on_events([{"type": "hero_hit", "enemy": ghoul["id"], "dmg": 1.0}])
 	for t in Engine.get_main_loop().get_processed_tweens():

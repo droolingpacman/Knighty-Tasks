@@ -39,8 +39,9 @@ const MAX_ALIVE := 3
 const ENEMY_ATTACK_INTERVAL := 1.3
 const ENEMY_FIRST_STRIKE := 0.5 ## Seconds from reaching the knight to an ordinary enemy's first blow.
 const BOSS_ATTACK_INTERVAL := 1.0
+const SPECIAL_EVERY := 3 ## Every so many blows a boss's is its special attack.
+const SPECIAL_MULT := 1.4 ## It hits this much harder; the others a little softer, so the average is the boss's attack.
 const RESPAWN_TIME := 2.0
-const KINDS := ["ghoul", "wraith"]
 const HEAL_BELOW := 0.6 ## Healing skills heal below this HP fraction (above it they shield).
 const SKILL_RANGE := 150.0 ## Skills reach enemies this close: well inside the screen (its edge is ~178).
 const DOT_TICK := 0.5 ## Seconds between bleed and burn ticks.
@@ -231,8 +232,9 @@ func _spawn(state: PlayerState, rng: RandomNumberGenerator, events: Array[Dictio
 	_spawn_cd = SPAWN_GAP * count
 	_fresh = false
 	var st := state.stage
+	var kinds: Array = Biomes.for_stage(st)["enemies"]
 	for i in count:
-		var e := _make_enemy(KINDS[rng.randi() % KINDS.size()], Balance.enemy_hp(st),
+		var e := _make_enemy(kinds[rng.randi() % kinds.size()], Balance.enemy_hp(st),
 			Balance.enemy_atk(st), Balance.enemy_gold(st), false)
 		e["x"] = SPAWN_X + i * SPACING
 		enemies.append(e)
@@ -240,7 +242,7 @@ func _spawn(state: PlayerState, rng: RandomNumberGenerator, events: Array[Dictio
 
 func _spawn_boss(state: PlayerState, events: Array[Dictionary]) -> void:
 	var st := state.stage
-	var boss := _make_enemy(KINDS[st % KINDS.size()], Balance.enemy_hp(st) * Balance.BOSS_HP_MULT,
+	var boss := _make_enemy(Biomes.for_stage(st)["boss"], Balance.enemy_hp(st) * Balance.BOSS_HP_MULT,
 		Balance.enemy_atk(st) * Balance.BOSS_ATK_MULT, Balance.enemy_gold(st) * Balance.BOSS_GOLD_MULT, true)
 	enemies.append(boss)
 	_fresh = false
@@ -267,7 +269,7 @@ func _spawn_trial(state: PlayerState, events: Array[Dictionary]) -> void:
 func _make_enemy(kind: String, hp: float, atk: float, gold: float, boss: bool) -> Dictionary:
 	var e := {
 		"id": _next_id, "kind": kind, "x": SPAWN_X, "hp": hp, "max_hp": hp,
-		"atk": atk, "gold": gold, "boss": boss, "trial": false, "chest": false,
+		"atk": atk, "gold": gold, "boss": boss, "trial": false, "chest": false, "blows": 0,
 		"attack_cd": BOSS_ATTACK_INTERVAL if boss else ENEMY_FIRST_STRIKE,
 		"dots": [], "stun": 0.0, "vuln": 0.0, "vuln_time": 0.0, 
 	}
@@ -780,6 +782,24 @@ func _open_chest(chest: Dictionary, state: PlayerState, events: Array[Dictionary
 
 # --- Hero defense --------------------------------------------------------------
 
+## Whether an enemy's next blow is a boss's special attack.
+static func is_special(e: Dictionary) -> bool:
+	return e["boss"] and int(e["blows"]) % SPECIAL_EVERY == SPECIAL_EVERY - 1
+
+
+static func _blow_mult(e: Dictionary) -> float:
+	if not e["boss"]:
+		return 1.0
+	return SPECIAL_MULT if is_special(e) else (SPECIAL_EVERY - SPECIAL_MULT) / (SPECIAL_EVERY - 1)
+
+
+## Seconds until an enemy's next blow lands, or INF while none is coming (BattleView winds it up).
+func until_blow(e: Dictionary) -> float:
+	if enemies.is_empty() or enemies[0] != e or e["x"] > ATTACK_RANGE or e["stun"] > 0.0 or dead_timer > 0.0:
+		return INF
+	return e["attack_cd"]
+
+
 func _enemy_attacks(dt: float, enemy: Dictionary, state: PlayerState, events: Array[Dictionary],
 		rng: RandomNumberGenerator = null) -> void:
 	if enemy["stun"] > 0.0:
@@ -788,12 +808,14 @@ func _enemy_attacks(dt: float, enemy: Dictionary, state: PlayerState, events: Ar
 	if enemy["attack_cd"] > 0.0:
 		return
 	enemy["attack_cd"] += BOSS_ATTACK_INTERVAL if (enemy["boss"] or enemy["trial"]) else ENEMY_ATTACK_INTERVAL
-	var dmg: float = enemy["atk"]
+	var special := is_special(enemy)
+	var dmg: float = enemy["atk"] * _blow_mult(enemy)
+	enemy["blows"] += 1
 	var absorbed := minf(shield, dmg)
 	shield -= absorbed
 	dmg -= absorbed
 	hero_hp -= dmg
-	events.append({"type": "hero_hit", "enemy": enemy["id"], "dmg": dmg, "absorbed": absorbed})
+	events.append({"type": "hero_hit", "enemy": enemy["id"], "dmg": dmg, "absorbed": absorbed, "special": special})
 	if hero_hp > 0.0:
 		_struck_passives(enemy, state, events, rng if rng else _passive_rng)
 	if hero_hp <= 0.0:

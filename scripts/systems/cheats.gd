@@ -28,7 +28,7 @@ static func unlock_all_stages(state: PlayerState) -> int:
 	return opened
 
 
-## Index of the last stage of the last land's last named area ("32-10").
+## Index of the last stage of the last land's last named area ("31-10").
 static func last_named_stage() -> int:
 	var b: Dictionary = Biomes.LIST[-1]
 	var chapters := int(b["from"]) + (b["areas"] as Array).size() - 1

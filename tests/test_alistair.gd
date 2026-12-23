@@ -98,8 +98,8 @@ func test_it_notices_the_evening() -> void:
 	var s := _friend()
 	var j := Journal.new()
 	assert_eq(Alistair.hello(s, j, {"day": "2026-12-25", "hour": 18}, false, _rng())["topic"], "christmas")
-	assert_eq(Alistair.remarks(s, j, AT, false), ["quiet_day", "at_keep"])
-	assert_eq(Alistair.remarks(s, j, {"day": "2026-12-04", "hour": 22}, true), ["quiet_day", "friday", "snow", "cat", "late", "at_keep"])
+	assert_eq(Alistair.remarks(s, j, AT, false), ["quiet_day", "at_kingswood"])
+	assert_eq(Alistair.remarks(s, j, {"day": "2026-12-04", "hour": 22}, true), ["quiet_day", "friday", "snow", "cat", "late", "at_kingswood"])
 	assert_true(Alistair.remarks(s, j, {"day": TODAY, "hour": 17}, false).has("dusk"))
 
 

@@ -100,7 +100,7 @@ func test_every_topic_she_can_pick_has_lines() -> void:
 	for b in Biomes.LIST:
 		topics.append("at_" + b["id"])
 	for i in range(1, Biomes.LIST.size()):
-		topics.append("land_%d" % i)
+		topics.append("land_" + Biomes.LIST[i]["id"])
 	for i in range(1, Promotion.RANKS.size()):
 		topics.append("rank_%d" % i)
 	for i in range(Vesper.FIRST_GRADE, Balance.GRADES.size()):
@@ -128,7 +128,7 @@ func test_news_then_today_then_a_welcome() -> void:
 	s.best_stage = Biomes.first_stage(2)
 	_log(j, "Did the dishes", "chores")
 	assert_eq(Vesper.greet(s, j, NOON, _rng())["topic"], "rank_3")
-	assert_eq(Vesper.greet(s, j, NOON, _rng())["topic"], "land_2")
+	assert_eq(Vesper.greet(s, j, NOON, _rng())["topic"], "land_" + Biomes.LIST[2]["id"])
 	var today := []
 	for i in 3:
 		today.append(Vesper.greet(s, j, NOON, _rng(i))["topic"])

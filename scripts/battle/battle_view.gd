@@ -7,7 +7,7 @@ extends Control
 ## The trial itself starts from Self › Promotion (a red dot shows when one is open).
 
 const PIXEL_SCALE := 3 ## Each art pixel becomes a 3x3 block on screen.
-const BOSS_SCALE := 5
+const BOSS_BURST := 5.0 / 3.0 ## A boss's death burst, against an ordinary enemy's.
 const GROUND_ROW := 137 ## Art row where the road starts (tools/art/world.py).
 ## The view height the scene is laid out for. A taller view (a tall phone, ScreenFit) keeps the
 ## road at the bottom and shows more sky above, so the stage bar covers less of the fight.
@@ -18,30 +18,21 @@ const AHEAD := 178.0
 const FRAME := 64
 const FEET_ROW := 59
 const HERO_ANCHOR := 28 ## Hero's body center column inside its frame.
-const ENEMY_ANCHOR := 32
-const ENEMY_FPS := 6.0
 const RUN_ANIM_SCALE := 1.2 ## The run cycle plays a little faster to keep up with the road.
 const LUNGE := 5.0 ## Art pixels the hero steps toward the enemy mid-swing.
 const SKILL_WINDUP := 0.05 ## The swing shown for a skill, whose damage is instant.
 
 const BIOME_FADE := 1.5 ## Seconds to cross-fade into a new biome.
-const ENEMY_TEX := {
-	"ghoul": preload("res://assets/sprites/enemies/ghoul_walk.png"),
-	"wraith": preload("res://assets/sprites/enemies/wraith_float.png"),
-}
-const ENEMY_LIFT := {"ghoul": 0, "wraith": 6} ## Wraiths float above the road.
 const CHEST_TEX := preload("res://assets/sprites/props/chest.png") ## tools/art/chest.py: closed, then open in a burst of light.
 const CHEST_FRAME := 64
 const CHEST_ANCHOR := 12 ## The column of the chest's frame at its place on the road: the near part of its front.
 const CHEST_FLOOR := 58 ## Rows from the chest frame's top to the road.
 const CHEST_COINS := 6
-## The frame an enemy holds while standing (between its blows); kinds not listed keep animating (wraiths float).
-const ENEMY_STAND_FRAME := {"ghoul": 0}
 const ENEMY_LUNGE := 7.0 ## Art pixels an enemy lunges at the knight with each blow.
 const ENEMY_LUNGE_IN := 0.07 ## Seconds to lunge in...
 const ENEMY_LUNGE_OUT := 0.2 ## ...and to step back.
+const SPECIAL_SHAKE := 0.45 ## Screen-shake trauma of a boss's special attack.
 const HERO_RECOIL := 3.0 ## Art pixels the knight is knocked back by a blow.
-const BOSS_TINT := Color(1.0, 0.72, 0.72)
 const FX_TEX := {
 	"burst": preload("res://assets/sprites/fx/burst.png"),
 	"aura": preload("res://assets/sprites/fx/aura.png"),
@@ -93,7 +84,7 @@ const HEAL_SUM_WAIT := 0.3 ## Heals one per crit (Bloodrite) are summed over thi
 
 var hero: HeroSprite
 var _world: Node2D ## The knight, enemies, chests and the cat: moved as one by the screen shake.
-var _enemy_sprites := {} ## enemy id -> Sprite2D, or a HeroSprite for the Trial rival
+var _enemy_sprites := {} ## enemy id -> EnemySprite, a Sprite2D for the chest, or a HeroSprite for the Trial rival
 var _time := 0.0
 var _overlay: Control
 var _curtain: ColorRect ## Black over the world while one run fades into the next.
@@ -128,6 +119,7 @@ var _name_time := -10.0 ## When the last skill name floated up...
 var _name_slot := 0 ## ...and how many lines up it went, so names cast together stack.
 var _recoil := 0.0 ## Art pixels the knight is knocked back just now (tweened back to 0).
 var _opened: Array[Node2D] = [] ## Opened chests, left on the road until the run resets.
+var _fallen: Array[EnemySprite] = [] ## Killed enemies still falling or lying on the road.
 var _run := 0 ## Combat.runs when the opened chests were left.
 
 
@@ -272,7 +264,10 @@ func _process(delta: float) -> void:
 		for chest in _opened:
 			chest.queue_free()
 		_opened.clear()
-	_sync_enemies()
+		for body in _fallen:
+			body.queue_free()
+		_fallen.clear()
+	_sync_enemies(delta)
 	_sync_aura()
 	_sync_vigil()
 	_sync_cat(delta)
@@ -293,7 +288,7 @@ func _process(delta: float) -> void:
 	_overlay.queue_redraw()
 
 
-func _sync_enemies() -> void:
+func _sync_enemies(delta := 0.0) -> void:
 	var alive := {}
 	for e in Game.combat.enemies:
 		var id: int = e["id"]
@@ -304,17 +299,10 @@ func _sync_enemies() -> void:
 		if e["chest"]:
 			_sync_chest(e)
 			continue
-		var sprite: Sprite2D = _enemy_sprites.get(id)
+		var sprite: EnemySprite = _enemy_sprites.get(id)
 		if sprite == null:
-			sprite = Sprite2D.new()
-			sprite.texture = ENEMY_TEX[e["kind"]]
-			sprite.hframes = 4
-			sprite.centered = false
-			var sc := BOSS_SCALE if e["boss"] else PIXEL_SCALE
-			sprite.scale = Vector2(sc, sc)
-			sprite.modulate = (BOSS_TINT if e["boss"] else Color.WHITE) * Biomes.for_stage(Game.state.stage)["tint"]
-			sprite.set_meta("base", sprite.modulate)
-			sprite.set_meta("lift", ENEMY_LIFT[e["kind"]])
+			sprite = EnemySprite.new()
+			sprite.setup(e["kind"], e["boss"], Biomes.for_stage(Game.state.stage)["tint"])
 			_world.add_child(sprite)
 			_world.move_child(sprite, hero.get_index()) # behind the hero
 			_enemy_sprites[id] = sprite
@@ -322,20 +310,18 @@ func _sync_enemies() -> void:
 		var x: float = e["x"]
 		var moving := absf(x - float(sprite.get_meta("last_x", INF))) > 0.01
 		sprite.set_meta("last_x", x)
-		if moving or not ENEMY_STAND_FRAME.has(e["kind"]):
-			sprite.frame = int(_time * ENEMY_FPS + id) % 4
-		else:
-			sprite.frame = ENEMY_STAND_FRAME[e["kind"]]
-		var sc := sprite.scale.x
+		sprite.pose(delta, _time + id * 0.17, moving, Game.combat.until_blow(e), Combat.is_special(e))
 		var lunge: float = sprite.get_meta("lunge", 0.0) + sprite.get_meta("kb", 0.0)
-		sprite.position = Vector2(
-			snappedf(_hero_x() + (x - lunge) * PIXEL_SCALE - ENEMY_ANCHOR * sc, PIXEL_SCALE),
-			_ground_y() - (FEET_ROW + 1 + sprite.get_meta("lift")) * sc + 2 * PIXEL_SCALE
-		)
+		sprite.stand_at(_hero_x() + (x - lunge) * PIXEL_SCALE, _ground_y())
 	for id in _enemy_sprites.keys():
 		if not alive.has(id):
 			_enemy_sprites[id].queue_free()
 			_enemy_sprites.erase(id)
+	for body: EnemySprite in _fallen.duplicate(): # the road carries the fallen away
+		body.stand_at(_hero_x() + (body.get_meta("fell_at") - Game.combat.distance) * PIXEL_SCALE, _ground_y())
+		if body.modulate.a <= 0.0:
+			_fallen.erase(body)
+			body.queue_free()
 
 
 ## The run's treasure chest: it stands on the road, turned toward the knight, and the road brings it in.
@@ -706,8 +692,11 @@ func _on_events(events: Array) -> void:
 				var attacker: Node2D = _enemy_sprites.get(e["enemy"])
 				if attacker is HeroSprite:
 					attacker.play("attack", true)
-				elif attacker:
+				elif attacker is EnemySprite:
+					attacker.struck(e.get("special", false))
 					_enemy_lunge(attacker)
+					if e.get("special", false):
+						_add_trauma(SPECIAL_SHAKE)
 				_knock_back_hero()
 				Sound.play_battle("hero_hit")
 				hero.flash(Color("ff3030"), 0.6)
@@ -788,7 +777,7 @@ func _dot_tick(sprite: Node2D, dot: String, dmg: float) -> void:
 	_float_text(Stats.short(dmg), _enemy_head(sprite) + Vector2(randf_range(-14, 14), 10), color, 20)
 	if sprite is Sprite2D:
 		sprite.modulate = sprite.get_meta("base") * Color(1.0, 0.75, 0.7).lerp(color, 0.5) * 1.4
-		create_tween().tween_property(sprite, "modulate", sprite.get_meta("base"), 0.2)
+		_settle(sprite, 0.2)
 
 
 func _float_heal_sum() -> void:
@@ -817,10 +806,12 @@ func _enemy_head(sprite: Node2D) -> Vector2:
 		return sprite.position + Vector2(22, 18) * PIXEL_SCALE
 	if sprite is HeroSprite:
 		return sprite.position + Vector2(-HERO_ANCHOR * PIXEL_SCALE, 18 * PIXEL_SCALE)
-	return sprite.position + Vector2(ENEMY_ANCHOR * sprite.scale.x, 22 * sprite.scale.y)
+	return (sprite as EnemySprite).head()
 
 
 func _enemy_body(sprite: Node2D) -> Vector2:
+	if sprite is EnemySprite:
+		return sprite.body()
 	return _enemy_head(sprite) + Vector2(0, 22 * PIXEL_SCALE)
 
 
@@ -831,10 +822,18 @@ func _flash_enemy(sprite: Node2D) -> void:
 		rival.create_tween().tween_method(func(v): rival.flash(Color.WHITE, v), 0.8, 0.0, 0.15)
 		return
 	sprite.modulate = Color(3, 3, 3)
-	create_tween().tween_property(sprite, "modulate", sprite.get_meta("base"), 0.15)
+	_settle(sprite, 0.15)
 
 
-## Enemies burst into red bits and sparks at once; the Trial rival, a knight, fades away.
+## A flashed enemy's colors go back to its own. The tween is the sprite's, and is dropped if it falls meanwhile.
+func _settle(sprite: Node2D, seconds: float) -> void:
+	var t := sprite.create_tween()
+	t.tween_property(sprite, "modulate", sprite.get_meta("base"), seconds)
+	sprite.set_meta("flash", t)
+
+
+## Enemies burst into red bits and sparks, and fall where they stood if their death is drawn;
+## the Trial rival, a knight, fades away.
 func _die(sprite: Node2D, boss := false) -> void:
 	if sprite is HeroSprite:
 		var t := create_tween().set_parallel()
@@ -842,8 +841,15 @@ func _die(sprite: Node2D, boss := false) -> void:
 		t.tween_property(sprite, "position:y", sprite.position.y - 12, 0.45)
 		t.chain().tween_callback(sprite.queue_free)
 		return
-	_play_fx("death", _enemy_body(sprite), Color.WHITE, false, float(BOSS_SCALE) / PIXEL_SCALE if boss else 1.0)
-	sprite.queue_free()
+	_play_fx("death", _enemy_body(sprite), Color.WHITE, false, BOSS_BURST if boss else 1.0)
+	if not (sprite is EnemySprite and sprite.has_anim("death")):
+		sprite.queue_free()
+		return
+	if sprite.has_meta("flash"):
+		sprite.get_meta("flash").kill()
+	sprite.set_meta("fell_at", Game.combat.distance + sprite.get_meta("last_x", 0.0))
+	_fallen.append(sprite)
+	sprite.fall()
 
 
 ## Coins pop out of a fallen enemy and fly to the loot tally, which adds `gold` when the first lands.

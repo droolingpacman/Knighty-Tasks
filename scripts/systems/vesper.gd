@@ -212,7 +212,7 @@ static func news(state: PlayerState, journal: Journal, at: Dictionary) -> Array:
 		out.append({"topic": "boss_beaten", "words": {"stage": Balance.stage_name(m["boss_beaten"])}})
 	var land := Biomes.index_for_stage(state.best_stage)
 	if land > marks["land"]:
-		out.append({"topic": _known("land_", land), "words": {}, "mark": "land", "value": land})
+		out.append({"topic": _known("land_", Biomes.LIST[land]["id"]), "words": {}, "mark": "land", "value": land})
 	var grade := top_grade(state)
 	if grade >= FIRST_GRADE and grade > marks["grade"]:
 		out.append({"topic": _known("grade_", grade), "words": {"grade": Balance.GRADES[grade]},
@@ -353,8 +353,8 @@ static func _say(state: PlayerState, topics: Array, words: Dictionary, rng: Rand
 
 
 ## "rank_4", or "rank_up" for one with no lines of its own yet.
-static func _known(kind: String, i: int) -> String:
-	var topic := kind + str(i)
+static func _known(kind: String, which: Variant) -> String:
+	var topic := kind + str(which)
 	return topic if VesperLines.LINES.has(topic) else kind + "up"
 
 

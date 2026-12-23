@@ -79,6 +79,10 @@ const LINES := {
 		"It was a still sort of day, wasn't it? The pond had one too."],
 
 	# --- The land he's crossing --------------------------------------------------------
+	"at_kingswood": ["This wood's a lot like mine. The acorns are the same. I checked nine.", "I met a boar. It was asleep. It snores in the key of leaf.",
+		"The wolves sang earlier. I joined in for the high bit."],
+	"at_warrens": ["Those hills have little windows. Somebody lives in a hill! I'd like that.", "A goblin waved at me. Or it was throwing something. I waved back.",
+		"There's a big pot on their fire. I flew over it very quickly."],
 	"at_keep": ["The old castle's looking at us. I looked back. It has more windows, so it won.", "Ash is falling a bit like snow. It isn't cold, though. I tried some.",
 		"There's a tower back there with nobody in it. I hooted, and it hooted back."],
 	"at_blightwood": ["The trees here talk in their sleep. Mine doesn't. I'd have noticed.", "There are lights in the wood, green ones. I said hello, and they went out. Shy, I think.",

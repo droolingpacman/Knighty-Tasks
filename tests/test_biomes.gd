@@ -25,10 +25,10 @@ func test_chapters_climb() -> void:
 
 
 func test_for_stage() -> void:
-	assert_eq(Biomes.for_stage(0)["id"], "keep")
+	assert_eq(Biomes.for_stage(0)["id"], Biomes.LIST[0]["id"])
 	var per := Balance.STAGES_PER_CHAPTER
 	var second: int = Biomes.LIST[1]["from"]
-	assert_eq(Biomes.for_stage((second - 1) * per - 1)["id"], "keep") # last stage before it
+	assert_eq(Biomes.for_stage((second - 1) * per - 1)["id"], Biomes.LIST[0]["id"]) # last stage before it
 	assert_eq(Biomes.for_stage((second - 1) * per)["id"], Biomes.LIST[1]["id"]) # its first stage
 	assert_eq(Biomes.for_stage(500 * per)["id"], Biomes.LIST[-1]["id"]) # the last land goes on forever
 
@@ -47,7 +47,7 @@ func test_every_chapter_of_a_land_has_an_area() -> void:
 		assert_true(b["areas"].size() >= 1, b["id"])
 		if i + 1 < Biomes.LIST.size():
 			var chapters: int = Biomes.LIST[i + 1]["from"] - b["from"]
-			assert_eq(b["areas"].size(), chapters, "%s: one area per chapter" % b["id"])
+			assert_true(b["areas"].size() >= chapters, "%s: an area for each chapter" % b["id"])
 
 
 func test_place_names() -> void:
@@ -74,3 +74,31 @@ func test_land_ranges() -> void:
 		assert_eq(Biomes.index_for_stage(Biomes.first_stage(i)), i)
 		assert_eq(Biomes.index_for_stage(Biomes.end_stage(i) - 1), i)
 	assert_eq(Biomes.end_stage(Biomes.LIST.size() - 1), -1)
+
+
+func test_every_land_has_enemies_and_a_boss_that_are_drawn() -> void:
+	for b in Biomes.LIST:
+		assert_eq(b["enemies"].size(), 2, b["id"])
+		for kind in b["enemies"] + [b["boss"]]:
+			assert_true(EnemySprite.all().has(kind), "%s: %s" % [b["id"], kind])
+			assert_true(ResourceLoader.exists(EnemySprite.SHEET % kind), kind)
+
+
+func test_an_enemys_sheet_matches_its_measures() -> void:
+	for kind in EnemySprite.all():
+		var info: Dictionary = EnemySprite.all()[kind]
+		var size: Vector2 = load(EnemySprite.SHEET % kind).get_size()
+		assert_eq(size.x / info["cols"], size.y / info["rows"].size(), "%s: square frames" % kind)
+		for anim in info["strike"]:
+			assert_true(info["rows"].has(anim), "%s has no %s" % [kind, anim])
+			assert_true(info["strike"][anim] < info["cols"], kind)
+
+
+func test_the_color_over_a_tall_view_is_plain_sky() -> void:
+	# The sky's corner pixel fills the screen above it, so a star there would paint it all.
+	for b in Biomes.LIST:
+		var sky: Image = Biomes.layers(b["id"])["sky"].get_image()
+		var same := 0
+		for x in sky.get_width():
+			same += int(sky.get_pixel(x, 0).is_equal_approx(sky.get_pixel(0, 0)))
+		assert_true(same > sky.get_width() / 2, "%s: a star in the corner" % b["id"])

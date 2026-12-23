@@ -537,3 +537,28 @@ func test_challenge_while_fading_in_starts_the_fight_without_a_second_fade() -> 
 	assert_eq(resets, 0, "(no second fade)")
 	assert_false(brightened, "(the fade keeps clearing)")
 	assert_true(c.boss_active and c.enemies.size() == 1, "(the run's pack made way for it)")
+
+
+func test_a_bosss_third_blow_is_its_special_and_its_average_holds() -> void:
+	var s := PlayerState.new()
+	var c := Combat.new(Stats.compute(s))
+	var boss := c._make_enemy("old_tusker", 1e9, 10.0, 0.0, true)
+	var dealt := 0.0
+	var specials := []
+	for i in Combat.SPECIAL_EVERY * 2:
+		c.hero_hp = 1e9
+		boss["attack_cd"] = 0.0
+		var events: Array[Dictionary] = []
+		c._enemy_attacks(0.0, boss, s, events, _rng_for_blows())
+		var hit: Dictionary = events.filter(func(e): return e["type"] == "hero_hit")[0]
+		dealt += hit["dmg"]
+		specials.append(hit["special"])
+	assert_eq(specials, [false, false, true, false, false, true])
+	assert_near(dealt / specials.size(), 10.0, 0.001)
+	assert_false(Combat.is_special(c._make_enemy("boar", 1.0, 1.0, 0.0, false).merged({"blows": 2}, true)), "only bosses")
+
+
+func _rng_for_blows() -> RandomNumberGenerator:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1
+	return rng
