@@ -599,10 +599,6 @@
 				"description": "one heavy iron cogwheel with thick teeth and a round hole in the middle, worn steel with gold rivets",
 				"seed": 962
 			},
-			"shop": {
-				"description": "a small wooden market stall with a red and cream striped awning and an empty counter, seen straight on",
-				"seed": 943
-			},
 			"camp": {
 				"description": "a small brown canvas tent with one big bright golden orange campfire burning in front of it, seen straight on",
 				"seed": 13
@@ -645,30 +641,6 @@
 				],
 				"description": "a small campfire, bright orange and yellow flames over crossed dark logs in a low ring of grey stones",
 				"seed": 13
-			},
-			"tree": {
-				"size": [
-					128,
-					256
-				],
-				"description": "one very tall old oak tree, thick gnarled dark trunk with moss and spreading roots, twisting bare lower branches, dark green leafy canopy at the top reaching the upper edge, forest at night",
-				"seed": 21
-			},
-			"tree_2": {
-				"size": [
-					128,
-					256
-				],
-				"description": "one very tall old oak tree, thick gnarled dark trunk with moss and spreading roots, twisting bare lower branches, dark green leafy canopy at the top reaching the upper edge, forest at night",
-				"seed": 23
-			},
-			"pine": {
-				"size": [
-					96,
-					192
-				],
-				"description": "one tall slim dark forest tree, straight mossy trunk, dark muted green leaves, night forest",
-				"seed": 22
 			},
 			"fern": {
 				"size": [
@@ -717,6 +689,246 @@
 				],
 				"description": "one old mossy tree stump with roots and small brown mushrooms growing on it",
 				"seed": 21
+			},
+			"oak": {
+				"size": [
+					224,
+					256
+				],
+				"description": "one whole large old oak tree, thick gnarled trunk with moss, spreading roots, wide rounded crown of dark olive green leaves, a few bare twisted lower branches. The whole tree is in the picture with empty space on every side of it, its crown ends in loose rounded clumps of leaves.",
+				"seed": 51
+			},
+			"oak_2": {
+				"size": [
+					224,
+					256
+				],
+				"description": "one whole large old oak tree, thick gnarled trunk with moss, spreading roots, wide rounded crown of dark olive green leaves, a few bare twisted lower branches. The whole tree is in the picture with empty space on every side of it, its crown ends in loose rounded clumps of leaves.",
+				"seed": 53
+			},
+			"dead_oak": {
+				"size": [
+					176,
+					240
+				],
+				"description": "one whole old dead tree, twisted bare grey-brown branches tapering to thin twigs, no leaves, moss on the trunk, spreading roots. The whole tree is in the picture with empty space on every side of it, its crown ends in loose rounded clumps of leaves.",
+				"seed": 52
+			},
+			"dead_oak_2": {
+				"size": [
+					176,
+					240
+				],
+				"description": "one whole old dead tree, twisted bare grey-brown branches tapering to thin twigs, no leaves, moss on the trunk, spreading roots. The whole tree is in the picture with empty space on every side of it, its crown ends in loose rounded clumps of leaves.",
+				"seed": 53
+			},
+			"dead_oak_3": {
+				"size": [
+					176,
+					240
+				],
+				"description": "one whole old dead tree, twisted bare grey-brown branches tapering to thin twigs, no leaves, moss on the trunk, spreading roots. The whole tree is in the picture with empty space on every side of it, its crown ends in loose rounded clumps of leaves.",
+				"seed": 51
+			},
+			"spruce": {
+				"size": [
+					112,
+					240
+				],
+				"description": "one whole tall dark spruce tree, drooping layered branches with ragged tips, narrow pointed top, dark blue-green. The whole tree is in the picture with empty space on every side of it, its crown ends in loose rounded clumps of leaves.",
+				"seed": 51
+			},
+			"spruce_2": {
+				"size": [
+					112,
+					240
+				],
+				"description": "one whole tall dark spruce tree, drooping layered branches with ragged tips, narrow pointed top, dark blue-green. The whole tree is in the picture with empty space on every side of it, its crown ends in loose rounded clumps of leaves.",
+				"seed": 53
+			},
+			"birch": {
+				"size": [
+					112,
+					224
+				],
+				"description": "one whole slim old birch tree, pale cracked bark, thin hanging twigs with sparse dull olive leaves. The whole tree is in the picture with empty space on every side of it, its crown ends in loose rounded clumps of leaves.",
+				"seed": 52
+			},
+			"bracken": {
+				"size": [
+					64,
+					48
+				],
+				"description": "one wide patch of tall bracken fern, dull olive and brown-tipped fronds",
+				"seed": 51
+			},
+			"bramble": {
+				"size": [
+					80,
+					48
+				],
+				"description": "one tangled bramble thicket, arching thorny canes, small dark leaves and a few black berries",
+				"seed": 53
+			},
+			"holly": {
+				"size": [
+					48,
+					56
+				],
+				"description": "one upright wild shrub with pointed dark leaves and a few dull red berries, uneven shape",
+				"seed": 51
+			},
+			"holly_2": {
+				"size": [
+					48,
+					56
+				],
+				"description": "one upright wild shrub with pointed dark leaves and a few dull red berries, uneven shape",
+				"seed": 52
+			},
+			"hosta": {
+				"size": [
+					40,
+					32
+				],
+				"description": "one low plant with broad heart-shaped dark green leaves",
+				"seed": 51
+			},
+			"hosta_2": {
+				"size": [
+					40,
+					32
+				],
+				"description": "one low plant with broad heart-shaped dark green leaves",
+				"seed": 53
+			},
+			"nettles": {
+				"size": [
+					40,
+					40
+				],
+				"description": "one small patch of tall stinging nettles, narrow stems with jagged leaves, dull green",
+				"seed": 51
+			},
+			"nettles_2": {
+				"size": [
+					40,
+					40
+				],
+				"description": "one small patch of tall stinging nettles, narrow stems with jagged leaves, dull green",
+				"seed": 52
+			},
+			"foxglove": {
+				"size": [
+					32,
+					48
+				],
+				"description": "one wild foxglove plant, two tall stems with dusky purple bell flowers, leaves at the base",
+				"seed": 52
+			},
+			"foxglove_2": {
+				"size": [
+					32,
+					48
+				],
+				"description": "one wild foxglove plant, two tall stems with dusky purple bell flowers, leaves at the base",
+				"seed": 51
+			},
+			"heather": {
+				"size": [
+					48,
+					32
+				],
+				"description": "one low mound of heather, dull muted violet flowers on dark stems",
+				"seed": 51
+			},
+			"thistle": {
+				"size": [
+					32,
+					40
+				],
+				"description": "one dry thistle, spiky brown-green leaves and two faded heads",
+				"seed": 53
+			},
+			"thistle_2": {
+				"size": [
+					32,
+					40
+				],
+				"description": "one dry thistle, spiky brown-green leaves and two faded heads",
+				"seed": 52
+			},
+			"toadstools": {
+				"size": [
+					32,
+					32
+				],
+				"description": "one small group of brown and pale mushrooms of different heights",
+				"seed": 52
+			},
+			"log": {
+				"size": [
+					96,
+					40
+				],
+				"description": "one fallen mossy tree trunk lying on its side, broken end, small ferns and shelf fungus growing on it",
+				"seed": 52
+			},
+			"log_2": {
+				"size": [
+					96,
+					40
+				],
+				"description": "one fallen mossy tree trunk lying on its side, broken end, small ferns and shelf fungus growing on it",
+				"seed": 53
+			},
+			"sapling": {
+				"size": [
+					40,
+					64
+				],
+				"description": "one young thin sapling tree, few branches, sparse dull green leaves",
+				"seed": 51
+			},
+			"sapling_2": {
+				"size": [
+					40,
+					64
+				],
+				"description": "one young thin sapling tree, few branches, sparse dull green leaves",
+				"seed": 52
+			},
+			"moss_rock": {
+				"size": [
+					64,
+					40
+				],
+				"description": "one wide low cracked grey boulder partly covered with moss, no plants",
+				"seed": 52
+			},
+			"moss_rock_2": {
+				"size": [
+					64,
+					40
+				],
+				"description": "one wide low cracked grey boulder partly covered with moss, no plants",
+				"seed": 53
+			},
+			"reeds": {
+				"size": [
+					40,
+					48
+				],
+				"description": "one tuft of tall dry pale grass with drooping seed heads",
+				"seed": 52
+			},
+			"reeds_2": {
+				"size": [
+					40,
+					48
+				],
+				"description": "one tuft of tall dry pale grass with drooping seed heads",
+				"seed": 51
 			},
 			"pumpkin": {
 				"size": [

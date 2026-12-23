@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c8i8dxtwqe2w7"
-path="res://.godot/imported/tree_snow.png-6c6fcbe596d2406abdc123526e53dff6.ctex"
+uid="uid://befh1abrhwiha"
+path="res://.godot/imported/shop_door.png-ceb082a1522ed17f7b42cb768de90f0d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/camp/tree_snow.png"
-dest_files=["res://.godot/imported/tree_snow.png-6c6fcbe596d2406abdc123526e53dff6.ctex"]
+source_file="res://assets/sprites/camp/shop_door.png"
+dest_files=["res://.godot/imported/shop_door.png-ceb082a1522ed17f7b42cb768de90f0d.ctex"]
 
 [params]
 
