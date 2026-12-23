@@ -66,8 +66,29 @@ def body_of(name, seat, cape):
 		elif armor.is_red(c) and q[1] < seat.chin + 7 and q[0] > 29 and name not in ("armor_5", "armor_8"):
 			mat = "collar"
 		body[q], mats[q] = c, mat
+	cover_arms(name, body, mats, seat)
 	armor.inked(body, seat.head)
 	return body, {q: "ink" if armor.is_ink(c) else mats.get(q, "") for q, c in body.items()}
+
+
+SLEEVE = ((88, 42, 30), (150, 86, 58))  # The leather's sleeves...
+STEEL = ((82, 98, 116), (201, 223, 233))  # ...the iron armor's bracers...
+GLOVE = ((75, 49, 43), (141, 92, 66))  # ...and the gloves he has with all of them. Darkest and lightest shades.
+
+
+def cover_arms(name, body, mats, seat):
+	"""PixelLab bared his arms and hands in some clothes; standing, he always has sleeves and gloves."""
+	if name not in ("coat", "armor_0", "armor_1"):
+		return
+	for (x, y), c in list(body.items()):
+		if y < seat.chin + 4 or armor.is_ink(c):
+			continue
+		if mats[(x, y)] == "skin":
+			hand = y > 47 or x > 29 and (name != "armor_0" or x > 40)
+			body[(x, y)] = armor.ramp(tuple(max(0, k - 120) for k in c), *(GLOVE if hand else SLEEVE), 110)
+			mats[(x, y)] = ""
+		elif name == "armor_1" and x < 29 and 43 < y < 48:
+			body[(x, y)] = armor.ramp(c, *STEEL, 110)
 
 
 def write(name, colors, mats):
