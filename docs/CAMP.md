@@ -22,7 +22,7 @@ A quiet place away from the fight: a clearing in the forest by Vesper's shop, wh
 - **Snow** lies from December to February, and always in Frostfang Pass. A pumpkin comes out for Halloween, a decorated fir for Christmas.
 - **His weapon** stands behind him, the one he has equipped, and changes with it.
 - **Vesper goes by** behind her counter, 4 to 12 seconds after the camp opens and then every 25 to 60 (`VESPER_FIRST`,
-  `VESPER_AGAIN` in `CampScene`): in from the right, a look out of the door, and on.
+  `VESPER_AGAIN` in `CampScene`): in from the right, a look out of the door, and on or back again.
 - **One of the cats** is by the fire on some visits, sitting, asleep or washing.
 - **Sound:** a quiet lute and the fire's crackle, in the Shop too; none of the battle's.
 
