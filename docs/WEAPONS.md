@@ -59,6 +59,7 @@ of them in the later grades and while he attacks. The numbers are `WeaponMotes.K
 | `tools/art/pixellab/weapons/` | `sketch*.png` (from the outlines) and `shaded*.png` (PixelLab's shading: the icons). `SHEETS` says which rank is where |
 | `tools/art/gear_icons.py` | Cuts the icons from `shaded*.png` |
 | `assets/sprites/hero/held/` | A sheet per rank (9×3 frames of 96×96; the thrust is in the first row's last five), and `moves.json`: where the weapon is in each frame, and where particles start |
+| `assets/sprites/camp/weapons.png`, `weapons_snow.png` | Each standing in the ground at [the camp](CAMP.md#how-it-looks), made by `camp.py` from the same outlines |
 | `scripts/systems/gear_db.gd` | Names (`NAMES`), and the icon of any item (`GearDB.icon`) |
 | `scripts/battle/hero_sprite.gd`, `weapon_motes.gd` | Show the held weapon and its attack; draw the particles |
 
@@ -92,7 +93,9 @@ A rank is grade × 4 + star − 1, from 0 to 35. Saves hold the rank, so a new l
    change slightly too. To keep them, copy only the new 32×32 cell into the old picture, and say so in its
    `description` in `images.json`. Pick the seed that keeps the shapes and adds no speckle.
 6. **Name it** in `GearDB.NAMES`.
-7. **Check it** in the game, with [the usual checks](ART_DIRECTION.md#before-it-goes-in):
+7. **Stand it at the camp:** run `python3 tools/art/camp.py`. It goes in head down; `UPRIGHT` and `RESTING` there list those that stand on their foot or
+   rest on their head.
+8. **Check it** in the game, with [the usual checks](ART_DIRECTION.md#before-it-goes-in):
    `tools/dev/screenshots.sh capture out.gif 60 2 1 sub=3 allgear weapon=RANK`.
 
 **Particles for something new:** add or change a row of `KINDS`. Short lives (under a second) keep them close to the weapon;

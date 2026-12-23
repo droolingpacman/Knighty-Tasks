@@ -235,13 +235,9 @@ Both cats are Easter eggs, but turn up far too often to feel like one, by the ro
 ### 14. The camp: Last Light as a place of its own
 The check-in is a talk at [the camp](CAMP.md), which is to become the player's own.
 
-**a. The scene** is in and its look is settled. Left to do:
-- **The shop's board:** work on it a little more, so it's as good as the rest of the house (`open_shop()` in `camp.py`).
-- **Inside the open doorway:** something more interesting than three shelves of bottles, in what little room there is (`doorway()`): her counter, a skull, a hanging lantern,
-  perhaps Vesper herself passing now and then.
-- **His weapon at the camp:** the one he has equipped, leaning against the tent or stuck in the ground near the fire. Today he sits without it. There are 36
-  ([Weapons](WEAPONS.md)), so use their own drawings rather than new ones; it needs a shadow and grass at its foot, the hour's light, and room beside the cat.
-- Check on the phone: the camp's music and fire on real speakers, and how loud they are beside the battle's.
+**a. The scene** is in and its look is settled. Check on the phone:
+- Whether Vesper passes behind her counter too often or too seldom (`VESPER_AGAIN` in `CampScene`).
+- The camp's music and fire on real speakers, and how loud they are beside the battle's.
 
 **b. The one who asks** is in: [Alistair](ALISTAIR.md), an owl, holds Last Light as a talk. Check on the phone:
 - Whether its lines read well over a week or two, and which don't sound like it. Do the replies suit the answers given?
@@ -329,6 +325,7 @@ All rare, found in review:
 ## Recently done
 In short, newest first. How each works is in the other docs, and the whole story in git.
 - **Alistair:** an owl who flies down to the camp each evening and asks the Last Light questions as a talk, with some 450 lines; it flies along in battle until then.
+- **The camp's finishing touches:** a new board over the shop's door, a counter with a skull and a lantern inside it, Vesper passing by, and the knight's own weapon stuck in the ground behind him.
 - **The camp:** a clearing by Vesper's shop in place of the Shop tab, with the knight by the fire, the land on the horizon, the hour's light, snow and holidays.
   The Shop is a full screen of its own, entered by its door.
 - **Last Light:** six one-tap questions and a note each evening, with a little pay and two hours' rest; read again in Past pages.

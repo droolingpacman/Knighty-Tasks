@@ -20,6 +20,8 @@ A quiet place away from the fight: a clearing in the forest by Vesper's shop, wh
 - **The land being crossed is on the horizon.** The Hollow Cathedral has a view from outside of its own, since that land is painted from the inside.
 - **The light follows the clock:** day from 8, dusk from 5 PM and at dawn, night from 8 PM.
 - **Snow** lies from December to February, and always in Frostfang Pass. A pumpkin comes out for Halloween, a decorated fir for Christmas.
+- **His weapon** stands behind him, the one he has equipped, and changes with it.
+- **Vesper goes by** behind her counter, first some seconds after the camp opens and then about once a minute or less: in from the right, a look out of the door, and on.
 - **One of the cats** is by the fire on some visits, sitting, asleep or washing.
 - **Sound:** a quiet lute and the fire's crackle, in the Shop too; none of the battle's.
 
@@ -27,7 +29,7 @@ A quiet place away from the fight: a clearing in the forest by Vesper's shop, wh
 |---|---|
 | `scripts/systems/camp.gd` (`Camp`) | The rules: hours, snow, holidays, the land's view and night sky |
 | `scripts/ui/camp_screen.gd` (`CampScreen`) | The page: the door, Last Light's button, the owl's tap area, arriving |
-| `scripts/ui/camp_scene.gd` (`CampScene`) | The picture: its layers from back to front, where each piece stands, the hour's colors, the walk, sparks and snowfall |
+| `scripts/ui/camp_scene.gd` (`CampScene`) | The picture: its layers from back to front, where each piece stands, the hour's colors, the walk, Vesper passing, sparks and snowfall |
 | `scripts/ui/shop_door.gd` (`ShopDoor`) | The door as a button: its tap area, gold edge and red dot |
 | `scripts/ui/seated_hero.gd` (`SeatedHero`) | [The knight sitting](KNIGHT.md#sitting-by-the-fire) |
 | `scripts/ui/camp_light.gdshader` | The hour's color and the fire's glow on every piece |
@@ -37,16 +39,22 @@ A quiet place away from the fight: a clearing in the forest by Vesper's shop, wh
 **The clearing.** Old trees frame it, leaves hang across the top, and the land shows through a gap in misty woods. The undergrowth is thick. Feet have worn the ground
 bare round the fire, to the shop's door and at the tent's mouth.
 
-**From left to right:** Vesper's shop, crooked, with a slate roof and a lamp post at its door; the knight, facing right; the fire in its ring of stones; the cat; the
+**From left to right:** Vesper's shop, crooked, with a slate roof and a lamp post at its door; the knight's weapon, before the shop's corner; the knight, facing right; the fire in its ring of stones; the cat; the
 owl's perch, before the right side of the tent; the tent, with a great dead tree well behind it. A mossy stump stands at the lower left and a fallen log at the lower right.
 
 **The shop's front**
 - The door stands wide open on hinges at the right: a whole arched door seen at a slant, with planks, iron bands and a brass handle.
-- Inside are lamplit shelves of bottles, and that light falls on the steps and the ground.
+- Inside, close up, is her counter with a skull on it, a lantern hanging over it and shelves of bottles behind. That light falls on the steps and the ground. Vesper is
+  drawn between the room (`doorway.png`) and the counter (`counter.png`), and only what's inside the doorway shows.
 - A gold edge breathes slowly round the doorway and the door together, brightest under a finger. It says they can be tapped.
-- The name is painted in gold on a board of the house's own timber, nailed to the beam. It darkens with the house, its letters a little less.
+- The board over the door has an arched top, a frame of the house's own timber, and a worn gilt line round a violet field. The name and a small moon are in gold.
+  It darkens with the house, its letters a little less. The red dot has its upper right corner, so nothing else goes there (`board()`).
 
 **The knight** sits on the ground, leaning back with one knee up. Never on or behind a log, and never standing.
+
+**The knight's weapon** is stuck in the ground behind him, leaning a little away. It's drawn from [its own outline](WEAPONS.md), blade or head down: blades and
+points are sunk in, clubs and hammers rest on their heads. The Censer, the Crozier and the Orbstaff stand upright, since they'd make no sense the other way. Each has a
+shadow and grass at its foot. It takes only half of the fire's glow, or its own colors would be lost.
 
 **The light.** Every piece is drawn once, in plain daylight, and lit in the game. By day the sky is overcast grey and the fire adds almost nothing. At dusk it's violet
 over orange, and at night dark blue with the moon in the gap between the trees. The fire's glow flickers in dithered steps, and windows, lamp and doorway stay lit.
