@@ -22,11 +22,14 @@ const SHOP := Rect2(14, 106, 113, 120)
 const FIRE := Vector2(158, 248) ## The flames' middle.
 const SEAT := Vector2(74, 202) ## The knight's 64x64 frame as he sits.
 const STAND_ROW := 199.0 ## The same frame's row as he walks up...
+const FEET := Vector2(28, 55) ## The middle of his shadow in it.
 const WALK := 46.0 ## ...from this far to the left...
 const WALK_SECONDS := 1.5 ## ...in this time.
 const CAT := Vector2(180, 236)
+const CAT_FEET := Vector2(191, 258)
 const CAT_CHANCE := 0.4
-const DECOR := {"pumpkin": Vector2(63, 231), "fir": Vector2(124, 236)} ## The feet of a holiday's piece, at its left.
+const DECOR := {"pumpkin": Vector2(63, 231), "fir": Vector2(124, 236)} ## The feet of a holiday's piece, at its left...
+const ROOTS := Vector2(8, 8) ## ...and how much wider and lower its picture is, for the grass at them.
 const FIRE_FPS := 9.0
 const SPARKS := 9
 const FLAKES := 130
@@ -87,7 +90,11 @@ func _init() -> void:
 	_piece("shop", SHOP.position)
 	_piece("shop_lit", SHOP.position)
 	_piece("tent", Vector2(158, 231 - 61))
+	_piece("hem", Vector2(-SIDE, HORIZON - 5))
 	_piece("decor", Vector2.ZERO)
+	for who in ["knight", "cat"]:
+		_piece("shade_" + who, Vector2.ZERO).texture = load(ART % ("shade_" + who))
+	_lit["shade_cat"].position = CAT_FEET - _lit["shade_cat"].texture.get_size() / 2.0
 	_fire = _piece("fire", FIRE - Vector2(24, 34))
 	_fire.hframes = 8
 	_walker.hide_weapon() # put away for the evening
@@ -160,7 +167,7 @@ func refresh() -> void:
 		_mists[i].texture = load(ART % "mist")
 		_mists[i].modulate.a = 0.5
 		_tint("mist_%d" % i, Color(light["woods"][0]))
-	for piece in ["ground", "trees", "shop", "tent", "front"]:
+	for piece in ["ground", "trees", "shop", "tent", "hem", "front"]:
 		_lit[piece].texture = load(ART % (piece + snow))
 	for piece in ["shop_lit", "fire", "canopy"]:
 		_lit[piece].texture = load(ART % piece)
@@ -168,8 +175,8 @@ func refresh() -> void:
 	_lit["decor"].visible = decor != ""
 	if decor != "":
 		_lit["decor"].texture = load(ART % decor)
-		_lit["decor"].position = DECOR[decor] - Vector2(0, _lit["decor"].texture.get_height())
-	for piece in ["ground", "trees", "shop", "tent", "front", "canopy", "cat"]:
+		_lit["decor"].position = DECOR[decor] + Vector2(-ROOTS.x, ROOTS.y - _lit["decor"].texture.get_height())
+	for piece in ["ground", "trees", "shop", "tent", "hem", "front", "canopy", "cat", "shade_knight", "shade_cat"]:
 		_tint(piece, light["tint"], _glow)
 	_tint("decor", light["tint"].lerp(Color.WHITE, 0.5), _glow) # they carry lights of their own
 	for hero in [knight, _walker]:
@@ -229,6 +236,7 @@ func _sit() -> void:
 	_walker.visible = false
 	knight.visible = true
 	knight.position = SEAT
+	_shade_knight(SEAT)
 	seated.emit()
 
 
@@ -236,6 +244,7 @@ func _sit() -> void:
 func set_cat(scene: String) -> void:
 	_cat_scene = scene
 	_cat.visible = scene != ""
+	_lit["shade_cat"].visible = _cat.visible
 	if _cat.visible:
 		_cat.texture = CatCameo.TEX[CatCameo.CATS[_rng.randi() % CatCameo.CATS.size()]]
 		_cat.hframes = _cat.texture.get_width() / CatCameo.FRAME_W
@@ -267,8 +276,14 @@ func _step_knight(delta: float) -> void:
 	_walk += delta
 	var left := maxf(1.0 - _walk / WALK_SECONDS, 0.0)
 	_walker.position = Vector2(roundf(SEAT.x - WALK * left), STAND_ROW)
+	_shade_knight(_walker.position)
 	if left <= 0.0:
 		_sit()
+
+
+func _shade_knight(frame: Vector2) -> void:
+	var shade: Sprite2D = _lit["shade_knight"]
+	shade.position = Vector2(frame.x, SEAT.y) + FEET - (shade.texture.get_size() / 2.0).floor()
 
 
 func _step_cat() -> void:
