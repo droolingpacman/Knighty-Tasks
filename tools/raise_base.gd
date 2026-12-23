@@ -1,6 +1,7 @@
 extends SceneTree
 ## Raises "base" in build.json and records what the APK side looks like at it. Run it after changing anything a
-## game pack can't deliver (boot.gd, project.godot, export_presets.cfg, native/, addons/), once per push that does:
+## game pack can't deliver (boot.gd, project.godot, export_presets.cfg, native/, addons/, assets/app_icon/), once
+## per push that does:
 ##   godot --headless --script res://tools/raise_base.gd
 ## Always a new number, even for a second change on one branch: a phone may already have the first one's APK.
 

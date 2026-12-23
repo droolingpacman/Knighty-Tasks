@@ -1,4 +1,4 @@
-"""Checks that the art in the game is what its scripts make, so that anything can be drawn again.
+"""Checks that the art in the game, the app's icons included, is what its scripts make, so that anything can be drawn again.
 
     python3 tools/art/check.py      (no network, no cost, about 15 seconds)
 

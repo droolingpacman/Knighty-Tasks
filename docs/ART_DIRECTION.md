@@ -133,8 +133,9 @@ The five bottom tabs, Past pages, Settings, Vesper's Favors and Last Light are o
 
 ### The app icon
 Vesper's lantern, the same drawing that opens her Favors, on a night blue-black with a faint violet glow. `app_icon.py` makes every form of it:
-- **Two layers**, the lantern and the glow, which Android cuts round or square. A layer is 54 art pixels wide and only a circle of 33 is never cut, so the
-  lantern stays inside it, with nothing beside it. Pixels are scaled by whole numbers.
+- **Two layers**, the lantern and the glow, which Android cuts round or square. A layer is 54 art pixels wide, of which a round icon shows a circle of 36: the
+  lantern just fits, so it can't grow and nothing fits beside it. Android promises only a circle of 33, so a phone with an odd shape may trim its ring or foot. Pixels are
+  scaled by whole numbers.
 - **One color** for tinted icons and the reminders in the status bar: a lantern drawn by hand in 24×24, as the real drawing turns muddy without its colors.
 - **The start-up screen**: the lantern on the same night, in the place and at about the size Android shows it just before.
 

@@ -6,7 +6,7 @@ Run from the project root:
 Writes to assets/app_icon/, from the menu's lantern (nav_icons.py), its pixels scaled by whole numbers:
     foreground.png  the lantern alone, clear around it (432x432, 8 screen pixels per art pixel)
     background.png  the glow behind it (432x432). Android lays the two together and cuts them round or square: only
-                    the middle two thirds are sure to show, and a circle of 33 art pixels is never cut
+                    the middle two thirds show, and the lantern just fits a circle that size
     themed.png      one color, for phones that tint their icons to the wallpaper (432x432)
     icon.png        both in one, corners cut, for Android before 8 and the editor (192x192)
     splash.png      the lantern for the start-up screen, as big as Android's own just before it on a usual phone (756x756)
