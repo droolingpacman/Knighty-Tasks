@@ -45,6 +45,7 @@ var settings := {"update_channel": "stable", "update_check": true, "auto_equip":
 	"music_vol": 60, "sfx_vol": 80, "dev_mode": false, "dev_cats": false}
 var last_seen := 0 ## Unix time of the last save.
 var rested_until := 0 ## Unix time the Fireside's rest wears off (Fireside).
+var cat_day := "" ## Day key of the last cat met, by the road or at the camp ("" = never): one a day (CatCameo).
 var outfits_seen: Array = [] ## Outfit ids already announced as unlocked.
 
 var vesper := Vesper.new_memory() ## What the shopkeeper remembers (Vesper).
@@ -101,6 +102,7 @@ func to_dict() -> Dictionary:
 		"outfits_seen": outfits_seen,
 		"last_seen": last_seen,
 		"rested_until": rested_until,
+		"cat_day": cat_day,
 		"vesper": vesper,
 		"alistair": alistair,
 	}
@@ -191,6 +193,8 @@ static func from_dict(saved_state: Dictionary, backup := {}) -> PlayerState:
 		s.settings["update_channel"] = "stable"
 	s.last_seen = int(d.get("last_seen", 0))
 	s.rested_until = int(d.get("rested_until", 0))
+	var met := str(d.get("cat_day", ""))
+	s.cat_day = met if DayKey.is_valid(met) else ""
 	for id in d.get("outfits_seen", []):
 		if not Outfits.find(str(id)).is_empty():
 			s.outfits_seen.append(str(id))

@@ -12,12 +12,13 @@ extends Sprite2D
 ##   stretch  lying down; it gets up with a long stretch and a yawn
 ##
 ## The cat lives on the road (`world_x`, in the same art pixels as
-## Combat.distance), so it scrolls past with the ground. BattleView decides when
+## Combat.distance), so it scrolls past with the ground. One cat a day at most, shared with the camp's
+## (CampScene). BattleView decides when
 ## one appears (see roll()) and frees it once `gone` is set.
 
 const CATS := ["coon", "tux"]
 const SCENES := ["sleep", "groom", "startle", "watch", "follow", "stretch"]
-const CHANCE := 0.1 ## Chance of a cat at the start of a stage.
+const CHANCE := 0.04 ## Chance of a cat at the start of a stage.
 const FARM_ROLL := 75.0 ## Seconds between extra chances while staying on one stage.
 const CHEAT_GAP := 6.0 ## With the cheat on: seconds after a cat leaves before the next.
 const FRAME_W := 32
@@ -47,9 +48,15 @@ var _last_distance := -1.0
 var _follow := 0.0
 
 
-## Whether a cat should turn up now. The cheat makes it every time.
-static func roll(rng: RandomNumberGenerator, cheat: bool) -> bool:
-	return cheat or rng.randf() < CHANCE
+## Whether a cat should turn up now, at `chance`; if so it's the one for `today`. The cheat brings one every time, and
+## that doesn't count.
+static func roll(state: PlayerState, today: String, rng: RandomNumberGenerator, chance: float, cheat := false) -> bool:
+	if cheat:
+		return true
+	if state.cat_day == today or rng.randf() >= chance:
+		return false
+	state.cat_day = today
+	return true
 
 
 static func make(rng: RandomNumberGenerator, which := "", what := "") -> CatCameo:

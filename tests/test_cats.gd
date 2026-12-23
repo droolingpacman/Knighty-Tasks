@@ -4,6 +4,7 @@ extends TestCase
 const PX := 3.0
 const HERO_X := 180.0
 const WIDTH := 720.0
+const TODAY := "2026-12-16"
 
 var _cats: Array[Node] = []
 
@@ -38,13 +39,64 @@ func _run(c: CatCameo, from: float, seconds: float, speed := 25.0) -> float:
 func test_cats_turn_up_now_and_then_and_always_with_the_cheat() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 4
+	var s := PlayerState.new()
 	var hits := 0
 	for i in 2000:
-		if CatCameo.roll(rng, false):
+		s.cat_day = ""
+		if CatCameo.roll(s, TODAY, rng, CatCameo.CHANCE):
 			hits += 1
-	assert_true(hits > 120 and hits < 280, "about one stage in ten (%d of 2000)" % hits)
+	assert_true(hits > 50 and hits < 115, "about one stage in 25 (%d of 2000)" % hits)
 	for i in 20:
-		assert_true(CatCameo.roll(rng, true), "the cheat brings one every time")
+		assert_true(CatCameo.roll(s, TODAY, rng, CatCameo.CHANCE, true), "the cheat brings one every time")
+
+
+func test_one_cat_a_day() -> void:
+	var rng := RandomNumberGenerator.new()
+	var s := PlayerState.new()
+	assert_true(CatCameo.roll(s, TODAY, rng, 0.0, true))
+	assert_eq(s.cat_day, "", "the cheat's cats don't count")
+	assert_true(CatCameo.roll(s, TODAY, rng, 1.0))
+	assert_false(CatCameo.roll(s, TODAY, rng, 1.0), "the day has had its cat")
+	assert_true(CatCameo.roll(s, DayKey.shift(TODAY, 1), rng, 1.0), "another tomorrow")
+
+
+func test_the_day_of_the_last_cat_is_saved() -> void:
+	var s := PlayerState.new()
+	s.cat_day = TODAY
+	assert_eq(PlayerState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict()))).cat_day, TODAY)
+	assert_eq(PlayerState.from_dict({}).cat_day, "", "an older save")
+	assert_eq(PlayerState.from_dict({"cat_day": "soon"}).cat_day, "")
+
+
+## The camp's visits share the day's one cat with the road, and one nobody would see never comes.
+func test_the_road_and_the_camp_share_the_days_cat() -> void:
+	var game = Engine.get_main_loop().root.get_node("Game")
+	var saved = game.state
+	game.state = PlayerState.new_game()
+	var camp := CampScene.new()
+	Engine.get_main_loop().root.add_child(camp)
+	var visits := 0
+	for i in 60:
+		camp.arrive()
+		visits += int(camp.has_cat())
+	assert_eq(visits, 1, "one visit of the day's 60")
+	assert_eq(game.state.cat_day, Vesper.now()["day"])
+	var view := BattleView.new()
+	view.size = Vector2(WIDTH, 460)
+	Engine.get_main_loop().root.add_child(view)
+	for i in 300:
+		game.state.stage += 1
+		view._sync_cat(0.1)
+		assert_true(view._cat == null)
+	game.state.cat_day = ""
+	view.hide()
+	for i in 300:
+		game.state.stage += 1
+		view._sync_cat(0.1)
+	assert_eq(game.state.cat_day, "", "none while the battle is out of sight")
+	view.free()
+	camp.free()
+	game.state = saved
 
 
 func test_make_picks_the_cat_and_scene_asked_for() -> void:

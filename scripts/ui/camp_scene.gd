@@ -261,7 +261,7 @@ func at(spot: Vector2) -> Vector2:
 	return _world.position + spot * PX
 
 
-## The knight walks the last steps to the fire, and a cat may have found it first.
+## The knight walks the last steps to the fire, and a cat may have found it first, if the day has had none (CatCameo.roll).
 func arrive() -> void:
 	refresh()
 	_walk = 0.0
@@ -272,7 +272,8 @@ func arrive() -> void:
 	owl.vanish()
 	_owl_wait = OWL_AFTER
 	_vesper_time = -_rng.randf_range(VESPER_FIRST.x, VESPER_FIRST.y)
-	set_cat(["sit", "sleep", "groom"][_rng.randi() % 3] if _rng.randf() < CAT_CHANCE else "")
+	set_cat(["sit", "sleep", "groom"][_rng.randi() % 3] \
+		if CatCameo.roll(Game.state, Vesper.now()["day"], _rng, CAT_CHANCE) else "")
 	_step_knight(0.0)
 
 

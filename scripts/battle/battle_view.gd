@@ -404,7 +404,7 @@ func _sync_rival(e: Dictionary) -> void:
 
 
 ## Now and then a cat by the road (CatCameo): a chance at the start of each stage
-## and every so often while staying on one. The developer cheat makes it every time.
+## and every so often while staying on one, until the day has had its cat. The developer cheat makes it every time.
 func _sync_cat(delta: float) -> void:
 	var cheat := bool(Game.state.settings.get("dev_cats", false))
 	if _cat != null:
@@ -424,7 +424,7 @@ func _sync_cat(delta: float) -> void:
 		roll = true
 	if roll:
 		_cat_wait = 0.0
-		if CatCameo.roll(_cat_rng, cheat):
+		if is_visible_in_tree() and CatCameo.roll(Game.state, Vesper.now()["day"], _cat_rng, CatCameo.CHANCE, cheat): # never unseen
 			spawn_cat()
 
 
