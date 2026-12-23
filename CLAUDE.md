@@ -21,7 +21,7 @@ Each fact lives in one document; this file holds only the always-on rules and po
   - `tests/saves/` holds saves from older builds and must keep loading whole. Never edit those files; add one when
     the save grows. Write save files only through `SaveFile`.
   - After changing what only an APK delivers (`boot.gd`, `project.godot`, `export_presets.cfg`, `native/`,
-    `addons/`), run `godot --headless --script res://tools/raise_base.gd`, once for every push that does.
+    `addons/`, `assets/app_icon/`), run `godot --headless --script res://tools/raise_base.gd`, once for every push that does.
   - Keep `Boot.healthy = ...` the last line of `main.gd`'s `_ready`: it's how a broken update is told from a good one.
   - How it all works: [Updates](docs/DESIGN.md#updates), [Data model](docs/DESIGN.md#6-data-model).
 - If you change `native/`, check it compiles with `javac`; it's only built in CI.

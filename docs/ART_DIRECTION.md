@@ -131,6 +131,16 @@ The five bottom tabs, Past pages, Settings, Vesper's Favors and Last Light are o
 - **Draw six seeds and show the user the board to pick from.** When two are liked, an edit can join them: Self is `self_flame` given the
   helmet (`edit_of` in `images.json`).
 
+### The app icon
+Vesper's lantern, the same drawing that opens her Favors, on a night blue-black with a faint violet glow. `app_icon.py` makes every form of it:
+- **Two layers**, the lantern and the glow, which Android cuts round or square. A layer is 54 art pixels wide and only a circle of 33 is never cut, so the
+  lantern stays inside it, with nothing beside it. Pixels are scaled by whole numbers.
+- **One color** for tinted icons and the reminders in the status bar: a lantern drawn by hand in 24×24, as the real drawing turns muddy without its colors.
+- **The start-up screen**: the lantern on the same night, in the place and at about the size Android shows it just before.
+
+`python3 tools/art/app_icon.py --preview OUT` shows them as a phone does, large and at real size. They come with an APK only, so a change to them, or to the
+lantern in `nav_icons.py`, needs [a new base](DESIGN.md#updates).
+
 ### Before it goes in
 1. `tools/art/build_all.sh`, then `python3 tools/art/check.py`: it rebuilds everything in a copy and lists any art that isn't what its script makes.
 2. `godot --headless --import`, then the tests.
@@ -158,6 +168,7 @@ The five bottom tabs, Past pages, Settings, Vesper's Favors and Last Light are o
 | `skill_icons.py` | 18 skill icons (32×32): PixelLab's drawing of each skill, cut out and set in a dark tile framed in the skill's grade color. Bold and simple, so the cooldown number reads on top |
 | `chest.py` | The treasure chest's sheet, from PixelLab's closed and open chest: sinks the closed chest into the road so its front corner rests on the knight's line and its nearer base on the cobbles, with a shadow under it, lines the open chest up with it by the base's lowest corner so the body doesn't move as the lid opens, and adds the light pouring out of it as it opens |
 | `shop.py` | The Shop (below): [Vesper's](VESPER.md) sheet and one for each of her outfits, the shelves behind her, dimmed and tiling sideways, and the counter's edge |
+| `app_icon.py` | [The app icon](#the-app-icon) in all its forms, the start-up screen's lantern and the reminders' small white one |
 | `owl.py` | [Alistair](ALISTAIR.md) sitting and flying, and its perch, plain and under snow |
 | `camp.py` | [The camp](CAMP.md) in layers, plain and under snow: woods, clearing, shop front with its board and doorway, Vesper passing in it, tent, fire, the knight's weapons standing in the ground, holiday pieces, skies, and the Hollow Cathedral from outside |
 | `sit.py` | [The knight sitting](KNIGHT.md#sitting-by-the-fire) in each armor, his coat and each cape |

@@ -11,15 +11,11 @@ In: it goes back [one step at a time](MENUS.md#the-back-button) and leaves the a
   keyboard up (the task editor, Last Light's note) the first press only hides the keyboard.
 - **Done when** the user has tried it on the phone.
 
-### A new app icon
-`icon.svg` is still the placeholder, a grey helmet of plain blocks.
-- **Choose with the user:** ideas first (his helmet, his face, a sword by a campfire, a flame in a shield), then about six PixelLab drawings side by side
-  ([trying seeds](ART_DIRECTION.md#trying-seeds)), shown at a home screen's real size. One bold thing in the game's own style, clear when tiny.
-- **What Android needs:** a foreground and a background as separate layers, since phones cut the icon round or square, so keep it inside the middle two thirds; a one-color version for
-  themed icons; and a plain one for older phones. Scale the pixels by whole numbers so they stay sharp. They're made by a script in `tools/art/` and set in `export_presets.cfg` and `project.godot`.
-- **Along with it:** the start-up screen shows the icon too, and the reminder's small white one (`ic_stat_knight` in `native/`) should match.
-- It needs a new APK, so raise the base (`tools/raise_base.gd`).
-- **Done when** the user has picked it, and it looks right on the phone's home screen, in the app list, at start-up and in a reminder.
+### The app icon: check on the phone
+In: [Vesper's lantern](ART_DIRECTION.md#the-app-icon) on a night sky's glow, picked by the user. It comes with a new APK.
+- **Check on the phone:** the home screen and the app list, tinted (themed icons on), the start-up screen, where the lantern shouldn't jump or change size, and
+  the small white one in a reminder. If the dark iron is lost on a dark wallpaper, brighten the glow (`GLOW`).
+- **Done when** it looks right in all of them.
 
 ### Screen sizes: finish the Fold8 Ultra and check other phones
 In: `ScreenFit` keeps art and text the same size on any screen (the Fold8 Ultra's cover lays out in

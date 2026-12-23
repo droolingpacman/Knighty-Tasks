@@ -183,7 +183,7 @@ tests. Everything stays on the phone: no server, no account.
 - **Downloads.** A download is checked against the size and checksum in `version.json`, then waits as `next.pck`. The
   next start swaps it in, so the running game never has its files replaced under it. The pack it replaces is kept as `prev.pck`.
 - **APK updates.** `build.json` has a `base` number. It goes up when a change needs a new APK: the Android
-  plugin, the autoload list, project settings, export settings or `boot.gd` itself. `tools/raise_base.gd` raises it and records
+  plugin, the autoload list, project settings, export settings, the app icon or `boot.gd` itself. `tools/raise_base.gd` raises it and records
   a fingerprint of those files in `tests/apk_side.json`; a test fails when they change without it. It takes a new number even for a
   second change on one branch, since phones may already have the first one's APK. A build with a new base downloads the APK
   and opens Android's installer (through the plugin). These only install over each other when CI signs every
