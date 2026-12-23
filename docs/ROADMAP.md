@@ -72,7 +72,8 @@ Start by going through the skills with the user: decisions first, then the work.
   in the other pages' headers is easy to hit.
 - **Vesper's lines:** whether she reacts often enough when tapped (`Vesper.EVENT_SHARE`), whether any line sounds
   wrong for her, and whether a long save's first few greetings catch up on old news too eagerly.
-- **Maybe:** seasonal outfits for [Vesper](VESPER.md#a-new-outfit): the drawing recipe works, and showing them by date isn't built.
+- **Holiday outfits** for [Vesper](VESPER.md#her-outfits) and [Alistair](ALISTAIR.md#its-outfits) are in, seven each. Look through them with Settings › Cheats › Outfits: which don't suit them,
+  whether the days are right, and whether their lines about them sound like them.
 - **Maybe:** daily deals between task currencies, and a sound of her own for Vesper. The Orders banner (item 11) becomes a fifth section: it needs about 190 px, which
   a 16:9 phone doesn't have.
 - **Done when** the user has checked these on the phone.
@@ -292,7 +293,8 @@ The check-in is a talk at [the camp](CAMP.md), which is to become the player's o
   whether it's easy enough to hit.
 - A look of its own for each star of a grade for armor, rings and amulets too, as weapons have. Armor is the big job: 27 more
   edits of his 16 poses ([recipe](KNIGHT.md#a-new-armor-or-a-new-look-for-one)), each checked for flicker.
-- More outfits: seasonal ones and new milestones ([recipe](KNIGHT.md#a-new-outfit)).
+- Vesper and Alistair could also have outfits that are earned or picked rather than dated; what's owned and picked would be new save data.
+- More outfits for the knight: seasonal ones and new milestones ([recipe](KNIGHT.md#a-new-outfit)).
 - Live fights kill slower than `Combat.seconds_per_kill` estimates in the first two months (the year sim's
   `live:` lines: 8–17 kills a minute against an estimate of 15–24), so offline time and the sim's own
   farming pay more than playing does then. The estimate could count the stops for tough enemies. From
@@ -317,6 +319,7 @@ Rare, found in review:
 
 ## Recently done
 In short, newest first. How each works is in the other docs, and the whole story in git.
+- **Holiday outfits:** Vesper and Alistair dress for seven holidays by the date, with lines about what they have on.
 - **Fourteen lands with their own enemies:** six new lands, 28 enemies and 14 bosses that walk, attack and die, a special attack for each boss, and a road that
   goes from boars and wolves to the things beyond.
 - **Floating icons:** the lantern, AUTO and the rest's scroll stand over the battle without plates.

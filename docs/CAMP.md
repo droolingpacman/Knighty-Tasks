@@ -19,7 +19,7 @@ A quiet place away from the fight: a clearing in the forest by Vesper's shop, wh
 - **The owl's perch** stands before the tent all day. Alistair flies down to it from 5 PM until midnight.
 - **The land being crossed is on the horizon.** The Hollow Cathedral and the Sunken Library have views from outside of their own, since those lands are painted from the inside.
 - **The light follows the clock:** day from 8, dusk from 5 PM and at dawn, night from 8 PM.
-- **Snow** lies from December to February, and always in Frostfang Pass. A pumpkin comes out for Halloween, a decorated fir for Christmas.
+- **Snow** lies from December to February, and always in Frostfang Pass. A pumpkin comes out for Halloween, a decorated fir for Christmas, and Vesper and Alistair [dress up](VESPER.md#her-outfits).
 - **His weapon** stands behind him, the one he has equipped, and changes with it.
 - **Vesper goes by** behind her counter, 4 to 12 seconds after the camp opens and then every 25 to 60 (`VESPER_FIRST`,
   `VESPER_AGAIN` in `CampScene`): in from the right, a look out of the door, and on or back again.

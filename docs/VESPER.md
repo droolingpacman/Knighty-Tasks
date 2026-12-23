@@ -4,10 +4,9 @@ Everything about the shopkeeper: who she is, how she talks, how she looks and ho
 documents link here. The room around her is in [Art direction](ART_DIRECTION.md#the-shop), what she sells in
 [Gear](GEAR_AND_CUSTOMIZATION.md).
 
-![Vesper as she is, then two trial outfits; idle above, happy below](screenshots/vesper-outfits.png)
+![Vesper every day, then dressed for New Year, Valentine's, Easter, Midsummer, Halloween, Thanksgiving and Christmas; idle above, happy below](screenshots/vesper-outfits.png)
 
-*Left: Vesper, the original. Middle and right: trial outfits (winter, Halloween) that show the recipe below. They
-aren't in the game.*
+*Every day, then in her [outfits](#her-outfits) in the order of the year.*
 
 ## Who she is
 An original character: a young adult woman who keeps a shop of curiosities, open at night. She inherited it and
@@ -92,6 +91,25 @@ Festive the way she'd allow it: a sprig of holly, not a Santa suit.
 **In the game** she's drawn behind the counter, at 3× or up to 6× where there's the height (`Shopkeeper.zoom`), with two animations: *idle* (16 frames, 5 a second: breathing, one
 blink, the flame) and *happy* (8 frames, 9 a second, holding the last for a few seconds).
 
+## Her outfits
+She dresses for a holiday for some days around it, in the Shop, on the road, in her Favors and in the shop's doorway at the camp. Each is something put over or on the one dress.
+
+| Occasion | Days | What she wears | Why it's hers |
+|---|---|---|---|
+| New Year | Dec 31 – Jan 2 | Midnight blue velvet shawl, a pocket watch at the throat, stars on the veil | The watch stopped at midnight, like the shop's clock, so for once it's nearly right |
+| Valentine's | Feb 10 – 14 | Wine red lace shawl, a dried rose on the veil | Someone left a rose. She prefers them dried |
+| Easter | Thursday before – Monday after | Grey-lilac lace shawl, a white lily on the veil | Lilies do for Easter and for funerals |
+| Midsummer | June 18 – 24 | Wide black sun hat with a dull gold ribbon in place of the veil, a sunflower | She hasn't met the sun and means to keep it so |
+| Halloween | Oct 24 – 31 | Witch's hat in place of the veil, deep purple shawl | It keeps the rain off. She doesn't see a costume |
+| Thanksgiving | Monday before – Sunday after | Rust wool shawl she knitted, dried oak leaves on the veil | The leaves blew in, and she swept up the rest |
+| Christmas | Dec 12 – 30 | Black velvet cloak with white fur, a sprig of holly | The sprig is all her Christmas spirit |
+
+**How it works, for her and [Alistair](ALISTAIR.md#its-outfits):** `Wardrobe` (`scripts/systems/wardrobe.gd`) holds the occasions and their days, and everything that draws either of them
+asks it for the sheet. An outfit is only a picture named after its occasion; one who has none for it stays in everyday clothes. Nothing is saved. What they say about it is under
+`wears_<occasion>` in their lines: Vesper once a day, Alistair now and then. **Settings › Cheats** shows any outfit at any time of year.
+
+**A new occasion** is a row in `Wardrobe.OCCASIONS`, the art below, and `wears_` lines for both. `tests/test_wardrobe.gd` checks that nothing is missing.
+
 ## Drawing more of her
 **What repeats and what doesn't.** `tools/art/shop.py` rebuilds her game art from the saved frames exactly, every
 time, without PixelLab. New drawings come from PixelLab, whose seed gives nearly the same picture, not the same one:
@@ -102,33 +120,20 @@ two runs of one outfit differed in about 9% of pixels. So:
 - An approved picture is **committed with its frames**. The files are the record; the recipe is for making the next one.
 
 ### A new outfit
-Needs the PixelLab key ([how the art is made](ART_DIRECTION.md#how-the-art-is-made)). An outfit costs about 4 generations:
-1 for the portrait and 3 for both animations.
+Needs the PixelLab key ([how the art is made](ART_DIRECTION.md#how-the-art-is-made)). An outfit costs about 5 generations:
+1 for each portrait tried and 3 for both animations.
 
-1. Add it to `vesper` → `outfits` in `tools/art/images.json`. `change` says only what's different; the tool adds
+1. Add it to `vesper` → `outfits` in `tools/art/images.json`, named after its occasion. `change` says only what's different; the tool adds
    `outfit_keep`, which holds her face, hair, pose and lantern. `subject` describes the result, for the animations.
-   ```json
-   "winter": {
-    "change": "Change her outfit to a winter one: a black velvet cloak with thick white fur trim around the shoulders and collar, over her black dress, and a few snowflakes on her black lace veil.",
-    "seed": 8,
-    "subject": "bust portrait of a young woman in a black lace veil and a fur-trimmed black cloak holding a lantern"
-   }
-   ```
-2. Draw the portrait alone: `python3 tools/art/pixellab.py --portraits vesper`
+2. Try seeds: `python3 tools/art/pixellab.py --tries vesper halloween/portrait 7 8`. Keep one with `--pick vesper halloween/portrait 7` and put its seed in `images.json`.
+   Turn down one that bares her neck or arms, or that loses the lace cuffs or the fringe.
 3. Compare it with the master: `python3 tools/art/shop.py --outfits out.png`. This also counts the changed pixels in her
-   face, out of 357. The trials had 6 and 14; look closely at anything over 25.
-4. Not right? Delete `tools/art/pixellab/vesper/outfits/<name>/`, change the seed or the words, and go back to step 2.
-5. Animate it: `python3 tools/art/pixellab.py vesper`, then compare again. The motions are the same `anims` as the original's.
-6. Build the game sheet, `assets/sprites/shop/vesper_<name>.png`, with `python3 tools/art/shop.py`. It has the same layout as
-   `vesper.png`.
-7. Commit the spec, the frames and the sheet together.
-
-**Showing it in the game** isn't built: `Shopkeeper.SHEET` is always the original. Seasonal outfits would pick the sheet there,
-and `Vesper.holiday` already knows the dates.
-
-**Outfits tried:** the winter one above, and Halloween with seed 7: *"Change her outfit for Halloween: a black witch's
-hat with a deep purple band in place of the veil, and a deep purple shawl over her black dress."* Its subject:
-*"bust portrait of a young woman in a black witch's hat and a purple shawl holding a lantern"*.
+   face, out of 357. Those in the game have 0 to 23; look closely at anything over 25.
+4. Animate it: `python3 tools/art/pixellab.py vesper`, then compare again. The motions are the same `anims` as the original's.
+5. Build the game sheet, `assets/sprites/shop/vesper_<name>.png`, with `python3 tools/art/shop.py`. It has the same layout as
+   `vesper.png`. The script cleans out what the animations tend to add: red in the lantern's flame, and red specks. Look for anything else.
+6. Give her likeness [at the camp](#at-the-camp) its colors.
+7. Commit the spec, the frames and the sheets together.
 
 **What works in the words:**
 - Name the garment, material, color and where it sits. One main piece and one small detail is enough at this size.
@@ -143,7 +148,7 @@ Add it to `anims` in the same file: the image it starts from (`portrait`), the m
 
 ### At the camp
 A tiny likeness of her passes behind the counter in the shop's doorway. It's drawn in code, apart from the portrait
-([how](CAMP.md#changing-the-shops-front-or-the-weapons)), so an outfit shown in the game needs its colors there too.
+([how](CAMP.md#changing-the-shops-front-or-the-weapons)). Each outfit is a few rows of letters laid over hers, for the front and the side, and its colors (`VESPER_WEARS` in `camp.py`).
 
 ### A bigger picture or another pose
 Not tried yet. Start from the master with PixelLab's `edit-image-pixen`, which can also draw on a larger canvas (up to

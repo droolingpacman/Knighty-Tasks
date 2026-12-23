@@ -17,6 +17,7 @@ down of an evening because it wants to know how the knight's day was, and that's
 - The cloak came off a scarecrow. It asked first. The clasp is bronze, and there are pockets.
 - It keeps things it finds: a button, a ribbon from Vesper, the last thing people say before the lights go out.
 - It weighs about a loaf. It's brave about small things, a bit scared of geese, and still working on its landings.
+- It dresses up for holidays, in things it found, made or was given, and takes each quite seriously. It can't see itself, so it asks how it looks.
 - It gets on with the camp's cats and the skull that is a cat.
 - It watches the knight on the road, and flies along when it has something to ask.
 
@@ -87,6 +88,22 @@ landing) and *flap*.
 
 **Its portrait** in the talk is its head from the sitting picture, at 3× (`FiresideTalk.FACE`), so it needs no drawing of its own.
 
+## Its outfits
+It dresses up on the same days as Vesper ([the days, and how it works](VESPER.md#her-outfits)), at the camp, in the talk and in flight. The green cloak stays on. Each is one thing, big enough
+to read at 40 pixels, and has a story.
+
+![Alistair every day, then dressed for New Year, Valentine's, Easter, Midsummer, Halloween, Thanksgiving and Christmas](screenshots/alistair-outfits.png)
+
+| Occasion | What it wears | Its story |
+|---|---|---|
+| New Year | A pointed gold paper hat | Made from a wrapper it had been keeping |
+| Valentine's | A big red ribbon in a bow | Vesper tied it |
+| Easter | Half a blue eggshell for a hat | It was empty. It knocked first |
+| Midsummer | A crown of daisies | It asked them along. A bee follows it |
+| Halloween | A straw hat and a ruff of straw | It's the scarecrow its cloak came from. It asked |
+| Thanksgiving | A wreath of autumn leaves round its neck | One for everything it's thankful for |
+| Christmas | A red knitted hat with a pompom | From Vesper, who says it's a tea cosy |
+
 ## Drawing more of it
 `tools/art/owl.py` builds `assets/sprites/owl/` from the saved frames, the same every time. New drawings come from PixelLab, described under `owl` in
 `tools/art/images.json` ([how the art is made](ART_DIRECTION.md#how-the-art-is-made)).
@@ -94,7 +111,10 @@ landing) and *flap*.
 - **A new movement:** add it to `anims` (the picture it starts from, `perched` or `flying`; the motion; a multiple of 4 frames), run
   `python3 tools/art/pixellab.py owl`, then give it a row in `ROWS` (`owl.py` and `owl.gd`) and in `ANIMS` (`owl.gd`). Describe only the movement and say that its
   feet stay in place.
-- **Another pose or outfit:** an edit of a master, never a fresh drawing from words, which gives another owl.
+- **Another pose:** an edit of a master, never a fresh drawing from words, which gives another owl.
+- **An outfit** is made [as Vesper's are](VESPER.md#a-new-outfit), but as two edits, of `perched` and of `flying`: try seeds for each (`--tries owl halloween/flying 1 2 3`), and pick the
+  flying one to match the sitting one. The same words can give another hat in flight, so `change` and `seed` can be given for each picture. "On the very top of its head only" keeps a cap
+  from becoming a hood. About 15 generations. Compare them with `python3 tools/art/owl.py --outfits out.png`. If it's a hat, add it to `FiresideTalk.HATS`, which gives it room in the talk.
 - `perched` and `flying` are the masters with room around them for the wings (`pad_of`).
 - Look at it with `tools/dev/screenshots.sh one OUT 110 4 quiet clock=2026-10-06T21 owl=mood` (the steps are in `tools/dev/screenshot.gd`), and at the
   landing with `/capture`.
