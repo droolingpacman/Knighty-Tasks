@@ -57,6 +57,17 @@ Pages leave room. Structure is drawn with space and tone rather than frames:
 - A currency shows in one place at a time: Gold and Stars are always in the top bar, so a page never repeats them. It
   shows only the other currencies it spends (`CurrencyChip`).
 
+## The back button
+Android's back button and edge swipe go back one step, whatever is on top first (`go_back` in `main.gd`):
+1. A pop-up, pick list or the top bar's menu closes as if declined: the task editor cancels, a question is answered no.
+2. The talk with Alistair goes back a question; from the hello and the first question it's "Later", so no answer is lost.
+3. The Shop closes a pull's results, then goes to the camp.
+4. Any other page, expanded or not, goes to the battle with no tab open.
+5. From there it leaves the app, saving first.
+
+A new pop-up needs nothing for this as long as it's a dialog that treats `canceled` (or being hidden) as "no". Something new that opens inside a page, as a pull's
+results do, needs a step of its own there and in `tests/test_back.gd`. While the on-screen keyboard is up, Android closes it itself and the game isn't told.
+
 ## Collection tiles
 The tiles of the Gear and Skills grids (`CollectionTile`) all read the same way: a frame in
 the grade color, the level in the top-right corner, a cyan **E** when equipped, a bar under the tile with the

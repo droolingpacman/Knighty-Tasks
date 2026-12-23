@@ -5,15 +5,11 @@ thoughts go under **Ideas**, problems under **Bugs**. The design behind each sys
 
 ## Next up
 
-### Android's back button
-Today it leaves the app from anywhere. It should go back one step: from any page (Ledger, Self, Gear, Skills, Camp) to the battle with no tab open.
-- **One step at a time,** closing whatever is on top first: a pop-up or the top bar's menu; the talk with Alistair (its own Back, and from the first question the same as "Later", so no
-  answer is lost); the Shop, to the camp; a page or the expanded menu, to the battle. Only from the battle does it leave the app, as now.
-- **Pop-ups:** settings and cheats, a skill's or an item's details, the task editor, Past pages, Last Light's answers, Vesper's Favors, the region map. In the task editor
-  it does the same as Cancel. The welcome back and confirm pop-ups close as if declined, and what they pay is still paid.
-- **How:** turn off `quit_on_go_back` on the `SceneTree` in code rather than in `project.godot`, so an update pack can deliver it, and answer `NOTIFICATION_WM_GO_BACK_REQUEST` in one
-  place. Check that a pop-up's own window doesn't take the button first, and that it still only hides the on-screen keyboard when that's open.
-- **Done when** a test goes back from every page and pop-up, and the user has tried it on the phone, with the button and with the edge swipe.
+### Android's back button: check on the phone
+In: it goes back [one step at a time](MENUS.md#the-back-button) and leaves the app only from the battle.
+- **Check on the phone,** with the button and with the edge swipe: every page and pop-up closes one at a time, and with the on-screen
+  keyboard up (the task editor, Last Light's note) the first press only hides the keyboard.
+- **Done when** the user has tried it on the phone.
 
 ### A new app icon
 `icon.svg` is still the placeholder, a grey helmet of plain blocks.
