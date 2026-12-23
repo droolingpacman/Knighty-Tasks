@@ -129,6 +129,18 @@ func test_the_scroll_leads_to_last_light() -> void:
 	_teardown()
 
 
+func test_last_light_does_not_open_over_another_pop_up() -> void:
+	_setup()
+	var other := AcceptDialog.new()
+	_main.add_child(other)
+	other.popup_centered()
+	_camp._asked = true
+	_camp._on_seated()
+	assert_eq(_camp.find_children("*", "FiresideDialog", true, false).size(), 0)
+	assert_false(_camp._asked, "the camp's own button is there for it")
+	_teardown()
+
+
 func test_no_clothes_have_holes_as_he_sits() -> void:
 	for clothes in ["coat"] + range(Balance.GRADES.size()).map(func(g): return "armor_%d" % g):
 		var image: Image = load("res://assets/sprites/hero/sit/body/%s.png" % clothes).get_image()

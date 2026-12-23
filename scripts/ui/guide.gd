@@ -134,7 +134,7 @@ func _find_target(delta: float) -> void:
 		return
 	var way := VesperFavors.way(VesperFavors.current(Game.state), Game.state, Game.journal, DayKey.today())
 	_target = _main.guide_step(way)
-	var route := "%s/%s" % [way, _target.get_class() if _target else ""] + str(_nav.at_home())
+	var route := "%s/%s" % [way, _target.get_class() if _target else ""] + str(_nav.at_home()) + str(_target is ShopDoor)
 	if route != _route:
 		_route = route
 		_settle = SETTLE

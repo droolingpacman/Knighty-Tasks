@@ -77,7 +77,7 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _on_seated() -> void:
-	if _asked and is_visible_in_tree():
+	if _asked and is_visible_in_tree() and get_viewport().get_embedded_subwindows().is_empty(): # not over "Welcome back"
 		_hold_last_light()
 	_asked = false
 
