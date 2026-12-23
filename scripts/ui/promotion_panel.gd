@@ -12,7 +12,7 @@ var _estimate: Label
 var _trial_button: Button
 var _ladder: VBoxContainer
 var _ladder_rows: Array[Dictionary] = []
-var _requested := false ## Trial asked for; the rival shows up with the next spawn.
+var _requested := false ## Trial asked for; its monster shows up with the next spawn.
 
 
 func _ready() -> void:
@@ -112,10 +112,12 @@ func guide_target(_what: String) -> Control:
 	return _trial_button
 
 
+## The menu closes, so the whole monster is in sight: the late ones don't fit over an open one.
 func _begin_trial() -> void:
 	Game.combat.request_trial()
 	_requested = true
 	refresh()
+	get_tree().call_group("menu_host", "go_home")
 
 
 func _on_events(events: Array) -> void:
@@ -147,8 +149,8 @@ func refresh() -> void:
 			Promotion.name_of(next), _mult_text(Promotion.rank_multiplier(next)),
 			(", " + unlock) if unlock != "" else ""]
 		var reached := s.best_stage >= need
-		_next_info.text = "%s Reach stage %s (best so far: %s)\nThen beat the rival knight in a %ds duel. Lose, and you can try again any time." % [
-			"✔" if reached else "✘", Balance.stage_name(need), Balance.stage_name(s.best_stage), int(Promotion.TRIAL_TIME)]
+		_next_info.text = "%s Reach stage %s (best so far: %s)\nThen beat the %s within %d seconds. Lose, and you can try again any time." % [
+			"✔" if reached else "✘", Balance.stage_name(need), Balance.stage_name(s.best_stage), Promotion.monster_name(next), int(Promotion.TRIAL_TIME)]
 		# A hint, not a gate: the level a typical player has when winning this rank.
 		_next_info.text += "\nRecommended hero level: %d (yours: %d)" % [Promotion.recommended_level(next), s.hero_level]
 		_estimate.text = _estimate_text(next) if reached else ""
@@ -156,7 +158,7 @@ func refresh() -> void:
 		if c.trial_active:
 			_trial_button.text = "Trial underway"
 		elif _requested:
-			_trial_button.text = "Rival coming…"
+			_trial_button.text = "It's coming…"
 		else:
 			_trial_button.text = "Begin Trial"
 		_trial_button.disabled = c.trial_active or _requested or c.boss_active or not Promotion.can_attempt(s)
@@ -177,9 +179,9 @@ func refresh() -> void:
 ## Rough duel forecast from current stats, so the player knows if it's worth a try.
 func _estimate_text(next: int) -> String:
 	var st := Stats.compute(Game.state)
-	var rival := Promotion.trial_enemy(next)
-	var win_s: float = rival["hp"] / maxf(st["dps"], 0.001)
-	var hit: float = rival["atk"]
+	var monster := Promotion.trial_enemy(next)
+	var win_s: float = monster["hp"] / maxf(st["dps"], 0.001)
+	var hit: float = monster["atk"]
 	var net: float = hit / Combat.BOSS_ATTACK_INTERVAL - st["regen"]
 	var last_s: float = INF if net <= 0.0 else st["hp"] / net
 	var limit := minf(Promotion.TRIAL_TIME, last_s)

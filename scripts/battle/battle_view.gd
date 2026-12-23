@@ -32,6 +32,10 @@ const ENEMY_LUNGE := 7.0 ## Art pixels an enemy lunges at the knight with each b
 const ENEMY_LUNGE_IN := 0.07 ## Seconds to lunge in...
 const ENEMY_LUNGE_OUT := 0.2 ## ...and to step back.
 const SPECIAL_SHAKE := 0.45 ## Screen-shake trauma of a boss's special attack.
+## How a Trial monster comes in (EnemySprite.enter): the trauma of each of its footfalls.
+const ENTRANCES := {"walk": 0.0, "stomp": 0.3, "loom": 0.42}
+const FOOTFALLS := 2.5 ## Footfalls a second: two in each round of its walk.
+const NUMBER_ROWS := 80 ## Numbers and markers over a huge monster show no more art pixels up than this: by the blows, clear of the bars at the top.
 const HERO_RECOIL := 3.0 ## Art pixels the knight is knocked back by a blow.
 const FX_TEX := {
 	"burst": preload("res://assets/sprites/fx/burst.png"),
@@ -310,6 +314,8 @@ func _sync_enemies(delta := 0.0) -> void:
 		var x: float = e["x"]
 		var moving := absf(x - float(sprite.get_meta("last_x", INF))) > 0.01
 		sprite.set_meta("last_x", x)
+		if e["trial"]:
+			_enter(sprite, Promotion.MONSTERS[e["rank"]][2], x, moving)
 		sprite.pose(delta, _time + id * 0.17, moving, Game.combat.until_blow(e), Combat.is_special(e))
 		var lunge: float = sprite.get_meta("lunge", 0.0) + sprite.get_meta("kb", 0.0)
 		sprite.stand_at(_hero_x() + (x - lunge) * PIXEL_SCALE, _ground_y())
@@ -360,6 +366,15 @@ func _open_chest(e: Dictionary) -> void:
 	_drop_coins(at, e["gold"], CHEST_COINS)
 	_drop_orb(at, e["exp"])
 	_float_text("Treasure!", _enemy_head(chest), UITheme.GOLD, 30)
+
+
+## A Trial monster on its way in: its entrance, and the road shaking under its feet.
+func _enter(sprite: EnemySprite, way: String, x: float, moving: bool) -> void:
+	sprite.enter(way, inverse_lerp(Combat.SPAWN_X, Combat.ATTACK_RANGE, x))
+	var step := int(_time * FOOTFALLS)
+	if moving and step != sprite.get_meta("step", step) and ENTRANCES[way] > 0.0:
+		_add_trauma(ENTRANCES[way])
+	sprite.set_meta("step", step)
 
 
 ## The Trial rival is a mirrored knight drawn from the hero's own sheet,
@@ -678,8 +693,8 @@ func _on_events(events: Array) -> void:
 				if e.get("boss", false):
 					Sound.play_battle("coin")
 				var sprite: Node2D = _enemy_sprites.get(e["enemy"])
-				if sprite and _cast_id != "" and (e.get("boss", false) or sprite is HeroSprite):
-					_hit_stop(BOSS_HIT_STOP) # a skill fells a boss or the rival
+				if sprite and _cast_id != "" and (sprite is HeroSprite or sprite is EnemySprite and sprite.info["boss"]):
+					_hit_stop(BOSS_HIT_STOP) # a skill fells a boss or the Trial monster
 					_add_trauma(0.6)
 				if sprite:
 					_enemy_sprites.erase(e["enemy"])
@@ -687,7 +702,7 @@ func _on_events(events: Array) -> void:
 						_drop_coins(_enemy_body(sprite), e["gold"], 4 if e.get("boss", false) else 1)
 					if e.get("exp", 0.0) > 0.0:
 						_drop_orb(_enemy_body(sprite), e["exp"])
-					_die(sprite, e.get("boss", false))
+					_die(sprite, sprite is EnemySprite and sprite.info["boss"])
 			"hero_hit":
 				var attacker: Node2D = _enemy_sprites.get(e["enemy"])
 				if attacker is HeroSprite:
@@ -751,7 +766,7 @@ func _on_events(events: Array) -> void:
 			"trial_spawned":
 				Sound.play_battle("trial")
 				_loot.clear() # the trial timer takes its place
-				_banner("TRIAL: duel for %s" % Promotion.name_of(e["rank"]), UITheme.GOLD)
+				_banner("TRIAL: %s" % Promotion.monster_name(e["rank"]), UITheme.GOLD)
 			"trial_failed":
 				Sound.play_battle("trial_failed")
 				_banner("Trial lost: out of time" if e["reason"] == "time" else "Trial lost", Color("ff8a80"))
@@ -806,7 +821,8 @@ func _enemy_head(sprite: Node2D) -> Vector2:
 		return sprite.position + Vector2(22, 18) * PIXEL_SCALE
 	if sprite is HeroSprite:
 		return sprite.position + Vector2(-HERO_ANCHOR * PIXEL_SCALE, 18 * PIXEL_SCALE)
-	return (sprite as EnemySprite).head()
+	var head := (sprite as EnemySprite).head()
+	return Vector2(head.x, maxf(head.y, _ground_y() - NUMBER_ROWS * PIXEL_SCALE))
 
 
 func _enemy_body(sprite: Node2D) -> Vector2:

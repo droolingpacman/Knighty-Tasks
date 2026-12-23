@@ -56,7 +56,7 @@ func _ready() -> void:
 	_battle.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_battle.clip_contents = true
 	layout.add_child(_battle)
-	add_to_group("menu_host") # PageHeader's expand button calls toggle_expanded
+	add_to_group("menu_host") # PageHeader's expand button calls toggle_expanded, Begin Trial go_home
 	layout.add_child(_build_strip())
 
 	var tabs := TabContainer.new()
@@ -145,6 +145,12 @@ func go_back() -> bool:
 	else:
 		return false
 	return true
+
+
+## Closes every pop-up and the menu, for a fight worth the whole view.
+func go_home() -> void:
+	while go_back():
+		pass
 
 
 ## The next thing to tap on a way (VesperFavors.way): the tab (for the Shop, then its door in the

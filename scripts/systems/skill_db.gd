@@ -8,14 +8,14 @@ extends RefCounted
 ## screen, not only one in sword reach:
 ##   strike  - `hits` hits of `power`% ATK (can crit) on the toughest enemy on
 ##             screen. Held until an enemy a plain blow won't kill, a boss or the
-##             Trial rival comes, so it isn't spent on what the sword kills anyway.
+##             Trial monster comes, so it isn't spent on what the sword kills anyway.
 ##   aoe     - one hit of `power`% ATK on every enemy on screen. Casts when 2+
-##             enemies are on screen, or a boss or the rival.
+##             enemies are on screen, or a boss or Trial monster.
 ##   heal    - restores `power`% of max HP when HP is under Combat.HEAL_BELOW;
 ##             with HP above that and a tough enemy coming, it gives a shield
 ##             instead (`effect`).
 ##   buff    - +`power`% to `stat` for `duration` seconds. Held for a boss, the
-##             rival or an enemy a plain blow won't kill.
+##             Trial monster or an enemy a plain blow won't kill.
 ##   support - charges every other equipped skill: takes `power`% of its full
 ##             cooldown off what's left. Held for a fight, with another skill
 ##             waiting on its cooldown.
@@ -200,10 +200,10 @@ static func cast_rule(id: String) -> String:
 		"passive": return "Never cast: always at work while equipped."
 		"innate": return "Never cast, never equipped: works while owned."
 		"support": return "Casts in a fight while another skill waits on its cooldown."
-		"strike": return "Casts on a boss, the rival or an enemy one blow won't kill."
+		"strike": return "Casts on a boss, a Trial monster or an enemy one blow won't kill."
 		"aoe": return "Casts when 2 or more enemies are on screen, or a boss."
 		"heal": return "Heals when HP is under 60%; shields when a tough enemy comes."
-		_: return "Casts on a boss, the rival or an enemy one blow won't kill."
+		_: return "Casts on a boss, a Trial monster or an enemy one blow won't kill."
 
 
 ## The skill's numbers at `level`, in a line for the details pop-up.

@@ -44,6 +44,12 @@ func setup(enemy_kind: String) -> void:
 	set_meta("base", modulate)
 
 
+## A Trial monster comes in its own way (Promotion.MONSTERS). `near`: 0 at the edge of the road, 1 at the knight.
+func enter(way: String, near: float) -> void:
+	if way == "loom": # a black shape that gains its colors as it nears
+		self_modulate = Color.BLACK.lerp(Color.WHITE, smoothstep(0.35, 1.0, near))
+
+
 func has_anim(anim: String) -> bool:
 	return info["rows"].has(anim)
 

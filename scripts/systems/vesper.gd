@@ -12,7 +12,7 @@ extends RefCounted
 const RARE_GRADE := 4 ## Ashen: a pull this good or better is a rare one.
 const RECENT_MAX := 300 ## Lines she keeps track of having said.
 const STUCK_BOSS := 3 ## Losses to the same boss before she brings it up...
-const STUCK_TRIAL := 2 ## ...and to the Trial rival.
+const STUCK_TRIAL := 2 ## ...and to the Trial monster.
 const AWAY_DAYS := 4 ## Days since the last visit that count as away...
 const AWAY_LONG_DAYS := 14 ## ...and as a long time.
 const QUIET_DAYS := 3 ## Days without a task that make the next one a return.

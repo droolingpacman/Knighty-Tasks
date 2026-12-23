@@ -13,12 +13,12 @@ extends RefCounted
 ## with no chest: asking for one cuts the run under way short with a fade.
 ## Each run starts at full HP; skill cooldowns and buffs carry over.
 ## Skills reach any enemy on screen (SKILL_RANGE) and cast by kind: strikes and
-## buffs wait for an enemy a plain blow won't kill, a boss or the rival; area
+## buffs wait for an enemy a plain blow won't kill, a boss or the Trial monster; area
 ## skills for 2+ enemies; the heal for low HP, or else it shields (SkillDB).
 ## The hero's attacks are swings: a "swing" event starts one and its "hit"
 ## comes a wind-up later, so the drawn slash lands with the damage. He runs
 ## straight through enemies that one hit kills, and stops only for tougher
-## ones. A boss or the Trial rival he charges to meet, and stops only when it
+## ones. A boss or the Trial monster he charges to meet, and stops only when it
 ## is in reach.
 ##
 ## Events: swing, hit, kill, chest_spawned, chest_opened, run_reset, stage_clear, hero_hit, hero_died, hero_revived,
@@ -27,7 +27,7 @@ extends RefCounted
 
 const RUN_SPEED := 60.0 ## How fast the world scrolls while the hero runs.
 const ENEMY_WALK := 40.0 ## Enemies' own speed toward the hero.
-const BOSS_WALK := 33.0 ## Bosses and the Trial rival stride in slowly while the hero charges to meet them.
+const BOSS_WALK := 33.0 ## Bosses and the Trial monster stride in slowly while the hero charges to meet them.
 const SPAWN_X := 185.0 ## Where new enemies appear (just off the right edge).
 const ATTACK_RANGE := 32.0 ## Melee distance.
 const SPACING := 34.0 ## Gap between queued enemies.
@@ -39,7 +39,9 @@ const MAX_ALIVE := 3
 const ENEMY_ATTACK_INTERVAL := 1.3
 const ENEMY_FIRST_STRIKE := 0.5 ## Seconds from reaching the knight to an ordinary enemy's first blow.
 const BOSS_ATTACK_INTERVAL := 1.0
-const SPECIAL_EVERY := 3 ## Every so many blows a boss's is its special attack.
+const SPAR_SECONDS := 15.0 ## A sparring fight lasts about this long without skills...
+const SPAR_BLOW := 0.02 ## ...and a blow takes this share of the knight's HP.
+const SPECIAL_EVERY := 3 ## Every so many blows a boss's or Trial monster's is its special attack.
 const SPECIAL_MULT := 1.4 ## It hits this much harder; the others a little softer, so the average is the boss's attack.
 const RESPAWN_TIME := 2.0
 const HEAL_BELOW := 0.6 ## Healing skills heal below this HP fraction (above it they shield).
@@ -77,6 +79,7 @@ var _cast_requested := "" ## A skill the player tapped, cast on the next step (r
 var _next_id := 1
 var _boss_requested := false
 var _trial_requested := false
+var _spar_rank := 0 ## The Trial to try out (the cheat); 0 for the real one.
 var _run_over := false ## The run has ended (chest out, boss beaten or lost): no more spawns until the reset.
 var _fresh := true ## No enemy of this run has come yet, so a fight asked for can start without a fade.
 
@@ -142,9 +145,16 @@ func go_to_stage(state: PlayerState, stage: int) -> bool:
 	return true
 
 
-## Player tapped "Begin trial": the run under way fades out and the rival knight comes.
+## Player tapped "Begin trial": the run under way fades out and its monster comes.
 func request_trial() -> void:
 	_trial_requested = true
+	_spar_rank = 0
+
+
+## A fair fight with the monster of any rank's Trial, for nothing (the cheat).
+func request_sparring(rank: int) -> void:
+	_trial_requested = true
+	_spar_rank = rank
 
 
 func step(dt: float, state: PlayerState, rng: RandomNumberGenerator) -> Array[Dictionary]:
@@ -202,7 +212,7 @@ func _spawn(state: PlayerState, rng: RandomNumberGenerator, events: Array[Dictio
 		_run_over = true # the run's enemies are all down
 		_spawn_chest(events)
 		return
-	var trial := _trial_requested and Promotion.can_attempt(state)
+	var trial := _trial_requested and (_spar_rank > 0 or Promotion.can_attempt(state))
 	if not trial:
 		_trial_requested = false
 	# A tap on Challenge cuts the run short. Auto-boss waits for a full run's chest
@@ -253,17 +263,22 @@ func _spawn_boss(state: PlayerState, events: Array[Dictionary]) -> void:
 
 
 func _spawn_trial(state: PlayerState, events: Array[Dictionary]) -> void:
-	var t := Promotion.trial_enemy(state.rank + 1)
-	var rival := _make_enemy("rival", t["hp"], t["atk"], 0.0, false)
-	rival["trial"] = true
-	rival["attack_cd"] = BOSS_ATTACK_INTERVAL
-	enemies.append(rival)
+	var rank := _spar_rank if _spar_rank > 0 else state.rank + 1
+	var t := Promotion.trial_enemy(rank)
+	if _spar_rank > 0:
+		t = {"hp": stats["dps"] * SPAR_SECONDS, "atk": stats["hp"] * SPAR_BLOW}
+	var monster := _make_enemy(Promotion.monster(rank), t["hp"], t["atk"], 0.0, false)
+	monster["trial"] = true
+	monster["rank"] = rank
+	monster["spar"] = _spar_rank > 0
+	monster["attack_cd"] = BOSS_ATTACK_INTERVAL
+	enemies.append(monster)
 	_fresh = false
 	trial_active = true
 	trial_timer = Promotion.TRIAL_TIME
 	_trial_requested = false
 	hero_hp = stats["hp"] # start the duel fresh
-	events.append({"type": "trial_spawned", "enemy": rival["id"], "rank": state.rank + 1})
+	events.append({"type": "trial_spawned", "enemy": monster["id"], "rank": rank})
 
 
 func _make_enemy(kind: String, hp: float, atk: float, gold: float, boss: bool) -> Dictionary:
@@ -449,7 +464,7 @@ func _in_sight() -> Array[Dictionary]:
 	return out
 
 
-## True for an enemy worth a skill: a boss, the rival, or one a plain blow won't kill.
+## True for an enemy worth a skill: a boss, the Trial monster, or one a plain blow won't kill.
 func _tough(e: Dictionary) -> bool:
 	return e["boss"] or e["trial"] or e["hp"] > _eff_atk()
 
@@ -737,9 +752,10 @@ func _kill(enemy: Dictionary, state: PlayerState, events: Array[Dictionary]) -> 
 	enemies.erase(enemy)
 	if enemy["trial"]:
 		trial_active = false
-		state.rank += 1
 		events.append({"type": "kill", "enemy": enemy["id"], "gold": 0.0, "boss": false})
-		events.append({"type": "promoted", "rank": state.rank})
+		if not enemy["spar"]:
+			state.rank += 1
+			events.append({"type": "promoted", "rank": state.rank})
 		_end_run(RUN_LINGER)
 		return
 	var gold: float = enemy["gold"] * stats["gold_find"]
@@ -782,13 +798,13 @@ func _open_chest(chest: Dictionary, state: PlayerState, events: Array[Dictionary
 
 # --- Hero defense --------------------------------------------------------------
 
-## Whether an enemy's next blow is a boss's special attack.
+## Whether an enemy's next blow is the special attack that bosses and Trial monsters have.
 static func is_special(e: Dictionary) -> bool:
-	return e["boss"] and int(e["blows"]) % SPECIAL_EVERY == SPECIAL_EVERY - 1
+	return (e["boss"] or e["trial"]) and int(e["blows"]) % SPECIAL_EVERY == SPECIAL_EVERY - 1
 
 
 static func _blow_mult(e: Dictionary) -> float:
-	if not e["boss"]:
+	if not e["boss"] and not e["trial"]:
 		return 1.0
 	return SPECIAL_MULT if is_special(e) else (SPECIAL_EVERY - SPECIAL_MULT) / (SPECIAL_EVERY - 1)
 

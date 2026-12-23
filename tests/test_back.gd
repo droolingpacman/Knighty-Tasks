@@ -73,6 +73,16 @@ func test_only_the_battle_leaves_the_app() -> void:
 	_teardown()
 
 
+func test_a_fight_worth_the_view_closes_everything() -> void:
+	_setup()
+	_nav.open(1)
+	CheatsDialog.open(_main)
+	_main.go_home()
+	assert_true(_nav.at_home(), "Begin Trial and the sparring cheat clear the way")
+	assert_true(_main.get_viewport().get_embedded_subwindows().is_empty())
+	_teardown()
+
+
 func test_the_expanded_menu_goes_to_the_battle() -> void:
 	_setup()
 	_nav.open(0)

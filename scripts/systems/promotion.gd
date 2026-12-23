@@ -1,7 +1,7 @@
 class_name Promotion
 extends RefCounted
-## The promotion ladder. Reach a rank's stage, then win a Trial duel against a
-## rival knight to be promoted. Every rank multiplies ATK and HP for good and
+## The promotion ladder. Reach a rank's stage, then win its Trial, a duel
+## against a monster, to be promoted. Every rank multiplies ATK and HP for good and
 ## most unlock something new.
 
 ## [name, best stage needed (index, 0 = 1-1), unlock text]. The ATK/HP multiplier
@@ -33,8 +33,31 @@ const RECOMMENDED_LEVEL := [1, 20, 21, 30, 50, 70, 90, 100, 120, 140, 150, 175, 
 const SLOT_RANKS := [0, 1, 3, 5, 7, 11]
 const OFFLINE_RANKS := [8, 10] ## Each adds 2 hours of offline earnings.
 
+## The monster of each rank's Trial: [kind (EnemySprite), name, how it comes in (BattleView.ENTRANCES)]. They grow up the
+## ranks, from a little bigger than an enemy to four times the knight's height.
+const MONSTERS := [
+	[],
+	["dire_badger", "Dire Badger", "walk"],
+	["dire_bear", "Dire Bear", "stomp"],
+	["ogre", "Ogre", "stomp"],
+	["rival", "Rival Knight", "walk"],
+	["rival", "Rival Knight", "walk"],
+	["rival", "Rival Knight", "walk"],
+	["rival", "Rival Knight", "walk"],
+	["rival", "Rival Knight", "walk"],
+	["rival", "Rival Knight", "walk"],
+	["rival", "Rival Knight", "walk"],
+	["rival", "Rival Knight", "walk"],
+	["rival", "Rival Knight", "walk"],
+	["rival", "Rival Knight", "walk"],
+	["rival", "Rival Knight", "walk"],
+	["rival", "Rival Knight", "walk"],
+	["rival", "Rival Knight", "walk"],
+	["world_eater", "World-Eater", "loom"],
+]
+
 const TRIAL_TIME := 45.0
-const TRIAL_HP_MULT := 12.0 ## Trial champion HP vs. a normal enemy of the required stage.
+const TRIAL_HP_MULT := 12.0 ## Trial monster HP vs. a normal enemy of the required stage.
 const TRIAL_ATK_MULT := 2.5
 
 
@@ -45,6 +68,15 @@ static func name_of(rank: int) -> String:
 ## The rank's crest (32x32, tools/art/crests.py), its file named after the rank: "man_at_arms".
 static func crest(rank: int) -> Texture2D:
 	return load("res://assets/sprites/icons/crests/%s.png" % name_of(rank).to_lower().replace(" ", "_").replace("-", "_"))
+
+
+## The kind of monster in the Trial for `rank`, and its name.
+static func monster(rank: int) -> String:
+	return MONSTERS[rank][0]
+
+
+static func monster_name(rank: int) -> String:
+	return MONSTERS[rank][1]
 
 
 static func is_max(rank: int) -> bool:
