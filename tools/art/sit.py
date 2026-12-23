@@ -26,7 +26,8 @@ CAPES = {"armor_3": ((44, 22, 82), (104, 58, 168)), "armor_5": ((16, 14, 18), (6
 	"crimson_mantle": ((58, 10, 24), (128, 26, 46)), "void_shroud": ((30, 14, 46), (84, 46, 122)),
 	"legend_helm": ((138, 126, 104), (236, 226, 200))}
 
-BLACK = {"coat": (37, 38, 50), "armor_7": (36, 37, 46)}
+# Black cloth and plate: its darkest and lightest shade. Darker ones would pass for outline, which inked() clears away inside a shape.
+BLACK = {"coat": ((37, 38, 50), (66, 69, 92)), "armor_5": ((37, 33, 42), (74, 66, 78)), "armor_7": ((36, 37, 46), (84, 88, 104))}
 MANTLES = ("crimson_mantle", "void_shroud", "legend_helm")
 LAP = 7  # How many rows below his chin the front of a mantle reaches; the rest would hang through his lap.
 
@@ -49,17 +50,28 @@ def cape_of(pixels):
 	return {q: pixels[q] for blob in armor.groups(red) if len(blob) > 16 and min(x for x, _ in blob) < 26 for q in blob}
 
 
+def blackened(pixels, dark, light):
+	"""Black clothes in shades that tell them from the outline, whose lines between the plates stay."""
+	out = dict(pixels)
+	for (x, y), c in pixels.items():
+		if y > 35 and max(c) - min(c) < 12 and 12 < max(c) < 90:
+			out[(x, y)] = armor.ramp(tuple(max(0, k - 20) for k in c), dark, light, 56)
+	for q, c in list(out.items()):
+		if q[1] > 35 and armor.is_ink(c) and all(n in out for n in armor.weapons.around(q, True)) \
+				and all(armor.is_ink(out[n]) for n in armor.weapons.around(q)):
+			out[q] = dark
+	return out
+
+
 def body_of(name, seat, cape):
 	"""His clothes below the chin, and what recolors on them."""
-	pixels = drawn(name)
+	pixels = blackened(drawn(name), *BLACK[name]) if name in BLACK else drawn(name)
 	body, mats = {}, {}
 	for q, c in pixels.items():
 		if q in seat.head or q in cape or q[1] < seat.chin - 2:
 			continue
 		if q[0] < 30 and armor.is_red(c) and not name.endswith(("5", "8")):
 			continue  # The edge of the cape, where this armor shows a little more of it.
-		if name in BLACK and armor.is_ink(c) and all(n in pixels and n not in cape and n not in seat.head for n in armor.weapons.around(q, True)):
-			c = BLACK[name]  # Black cloth or plate, not outline.
 		mat = armor.coat_material(c, q[1]) if name == "coat" else ""
 		if characters.material(c, q[1], armor.TOP) == "skin":
 			mat = "skin"

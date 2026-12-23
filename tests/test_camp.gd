@@ -127,3 +127,28 @@ func test_the_scroll_leads_to_last_light() -> void:
 	_camp.scene.skip()
 	assert_eq(_camp.find_children("*", "FiresideDialog", true, false).size(), 1)
 	_teardown()
+
+
+func test_no_clothes_have_holes_as_he_sits() -> void:
+	for clothes in ["coat"] + range(Balance.GRADES.size()).map(func(g): return "armor_%d" % g):
+		var image: Image = load("res://assets/sprites/hero/sit/body/%s.png" % clothes).get_image()
+		assert_true(_enclosed(image) <= 6, "%s: %d see-through pixels inside" % [clothes, _enclosed(image)])
+
+
+## How many empty pixels of a picture can't be reached from its edge.
+func _enclosed(image: Image) -> int:
+	var area := Rect2i(Vector2i.ZERO, image.get_size())
+	var open := {Vector2i.ZERO: true}
+	var todo := [Vector2i.ZERO]
+	while not todo.is_empty():
+		var at: Vector2i = todo.pop_back()
+		for step in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			var next: Vector2i = at + step
+			if area.has_point(next) and not open.has(next) and image.get_pixelv(next).a == 0.0:
+				open[next] = true
+				todo.append(next)
+	var empty := 0
+	for y in area.size.y:
+		for x in area.size.x:
+			empty += int(image.get_pixel(x, y).a == 0.0)
+	return empty - open.size()
