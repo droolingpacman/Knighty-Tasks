@@ -38,12 +38,6 @@ const PRIVATE_WORDS := ["medic", "meds", " med ", "pill", "prescri", "pharma", "
 	"check-up", "check up", "symptom", "pain", "sick", "cancer", "chemo", "dialysis", "diabet", "diagnos", "anxi", "depress",
 	"panic", "weigh", "calorie", "diet", "fasting", "period", "pregnan", "fertil", "birth control", "condom", "sex", "std",
 	"hiv", "shower", "bath", "gym", "workout", "exercis", "yoga", "sleep", "nurse", "hospice", "funeral", "wound", "bandage"]
-const NUMBERS := ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven",
-	"twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"]
-## Dates she notices, by month and day. Easter, Thanksgiving and Friday the 13th move: see holiday().
-const HOLIDAYS := {"01-01": "new_year", "02-14": "valentine", "04-01": "april_fools", "06-21": "solstice_summer",
-	"10-31": "halloween", "12-21": "solstice_winter", "12-24": "christmas_eve", "12-25": "christmas",
-	"12-31": "new_year_eve"}
 const HAPPY := ["boss_beaten", "level", "rare", "goal", "goal_over", "christmas"] ## Said with a smile...
 const HAPPY_KINDS := ["rank_", "grade_", "streak_", "total_"] ## ...as are topics that begin with these.
 
@@ -225,7 +219,7 @@ static func news(state: PlayerState, journal: Journal, at: Dictionary) -> Array:
 			"mark": "grade", "value": grade})
 	for kind in [["streak", STREAK_MARKS, journal.day_streak(at["day"])], ["total", TOTAL_MARKS, journal.total_logged()],
 			["level", LEVEL_MARKS, state.hero_level]]:
-		var reached := _highest(kind[1], kind[2])
+		var reached := Talk.highest(kind[1], kind[2])
 		if reached > marks[kind[0]]:
 			var topic: String = "level" if kind[0] == "level" else "%s_%d" % [kind[0], reached]
 			out.append({"topic": topic, "words": {"n": kind[2]}, "mark": kind[0], "value": reached})
@@ -244,8 +238,8 @@ static func events(state: PlayerState, journal: Journal, at: Dictionary) -> Arra
 	var gap := Journal._days_between(m["last_visit"], day) if m["last_visit"] != "" else 0
 	if gap >= AWAY_DAYS:
 		first.append(_event("away_long" if gap >= AWAY_LONG_DAYS else "away"))
-	if holiday(day) != "":
-		first.append(_event(holiday(day)))
+	if Talk.holiday(day) != "":
+		first.append(_event(Talk.holiday(day)))
 
 	var count := journal.count_on(day)
 	if count >= GOAL_OVER:
@@ -336,34 +330,6 @@ static func top_grade(state: PlayerState) -> int:
 	return mini(best, Balance.GRADES.size() - 1)
 
 
-## The topic of a date worth noticing, or "".
-static func holiday(day: String) -> String:
-	var year := day.substr(0, 4).to_int()
-	var month := day.substr(5, 2).to_int()
-	var date := day.substr(8, 2).to_int()
-	if day == easter(year):
-		return "easter"
-	if HOLIDAYS.has(day.substr(5)):
-		return HOLIDAYS[day.substr(5)]
-	if month == 11 and DayKey.weekday(day) == 4 and date >= 22 and date <= 28:
-		return "thanksgiving"
-	if date == 13 and DayKey.weekday(day) == 5:
-		return "friday_13"
-	return ""
-
-
-## Easter Sunday's day key (the Gregorian computus).
-static func easter(year: int) -> String:
-	var a := year % 19
-	var b := year / 100
-	var c := year % 100
-	var h := (19 * a + b - b / 4 - (b - (b + 8) / 25 + 1) / 3 + 15) % 30
-	var l := (32 + 2 * (b % 4) + 2 * (c / 4) - h - c % 4) % 7
-	var m := (a + 11 * h + 22 * l) / 451
-	var n := h + l - 7 * m + 114
-	return "%04d-%02d-%02d" % [year, n / 31, n % 31 + 1]
-
-
 static func _hour_topics(hour: int) -> Array:
 	if hour < 5:
 		return ["night"]
@@ -379,63 +345,11 @@ static func _weekday_topics(day: String) -> Array:
 
 # --- Picking the words --------------------------------------------------------
 
-## Picks a line from the topics, fills in the words and remembers it. Lines not said lately come first; once
-## all have been, one of those said longest ago. {} if none fits the bubble.
+## Picks a line from the topics (Talk.pick) and remembers it. {} if none fits the bubble.
 static func _say(state: PlayerState, topics: Array, words: Dictionary, rng: RandomNumberGenerator) -> Dictionary:
-	var recent: Array = state.vesper["recent"]
-	var options := []
-	for topic in topics:
-		for line in VesperLines.LINES[topic]:
-			var text := fill(line, words)
-			if not words.has("task") or fits.call(text): # the others are known to fit
-				options.append({"text": text, "topic": topic, "hash": line.hash(), "age": recent.find(line.hash())})
-	if options.is_empty():
-		return {}
-	var fresh := options.filter(func(o): return o["age"] < 0)
-	if fresh.is_empty():
-		options.sort_custom(func(a, b): return a["age"] < b["age"])
-		fresh = options.slice(0, maxi(1, options.size() / 3))
-	var pick: Dictionary = fresh[rng.randi() % fresh.size()]
-	recent.erase(pick["hash"])
-	recent.append(pick["hash"])
-	while recent.size() > RECENT_MAX:
-		recent.pop_front()
-	return {"text": pick["text"], "topic": pick["topic"], "happy": _is_happy(pick["topic"])}
-
-
-## Puts the words into a line. The task's name goes last, so nothing in it is taken for a word to fill.
-static func fill(line: String, words: Dictionary) -> String:
-	for key in words:
-		var v = words[key]
-		match key:
-			"n":
-				line = line.replace("{n}", number(v)).replace("{N}", _capital(number(v)))
-			"stars", "scrolls":
-				line = line.replace("{%s}" % key, "%d %s" % [v, key.capitalize() if v != 1 else key.capitalize().trim_suffix("s")])
-			"shelf":
-				line = line.replace("{shelf}", v).replace("{Shelf}", _capital(v))
-			"task":
-				pass
-			_:
-				line = line.replace("{%s}" % key, v)
-	return line.replace("{task}", words["task"]) if words.has("task") else line
-
-
-## A number as she'd say it: a word up to twenty, digits past that.
-static func number(n: int) -> String:
-	return NUMBERS[n] if n >= 0 and n < NUMBERS.size() else str(n)
-
-
-static func _capital(text: String) -> String:
-	return text.left(1).to_upper() + text.substr(1)
-
-
-static func _highest(marks: Array, value: int) -> int:
-	var best := 0
-	for mark in marks:
-		if value >= mark:
-			best = mark
-	return best
+	var fit := fits if words.has("task") else Callable() # the others are known to fit
+	var line := Talk.pick(VesperLines.LINES, state.vesper["recent"], RECENT_MAX, topics, words, rng, fit)
+	return {} if line.is_empty() else line.merged({"happy": _is_happy(line["topic"])})
 
 
 ## "rank_4", or "rank_up" for one with no lines of its own yet.

@@ -61,7 +61,7 @@ func test_every_line_fits_her_bubble() -> void:
 	var words := _longest_words()
 	for topic in VesperLines.LINES:
 		for line in VesperLines.LINES[topic]:
-			var text := Vesper.fill(line, words).replace("{task}", "Did the dishes")
+			var text := Talk.fill(line, words).replace("{task}", "Did the dishes")
 			assert_true(Shopkeeper.fits(text), "%s: %s" % [topic, text])
 			keeper.speech.text = text
 			assert_true(keeper.speech.get_line_count() <= Shopkeeper.ROWS, "on screen, %s: %s" % [topic, text])
@@ -96,7 +96,7 @@ func test_words_only_where_they_are_filled() -> void:
 
 
 func test_every_topic_she_can_pick_has_lines() -> void:
-	var topics: Array = Vesper.SMALL_TALK + Vesper.HOLIDAYS.values() + ["easter", "thanksgiving", "friday_13"]
+	var topics: Array = Vesper.SMALL_TALK + Talk.HOLIDAYS.values() + ["easter", "thanksgiving", "friday_13"]
 	for b in Biomes.LIST:
 		topics.append("at_" + b["id"])
 	for i in range(1, Biomes.LIST.size()):
@@ -272,7 +272,7 @@ func test_task_names_that_do_not_fit_are_left_out() -> void:
 		assert_false(line["text"].contains("attic"))
 		assert_true(line["text"] != "")
 	var odd := "50% {n} \"off\" %s"
-	assert_true(Vesper.fill("\"{task}.\" {N} days.", {"task": odd, "n": 5}).contains(odd), "names are left as typed")
+	assert_true(Talk.fill("\"{task}.\" {N} days.", {"task": odd, "n": 5}).contains(odd), "names are left as typed")
 
 
 func test_named_streaks() -> void:
@@ -363,7 +363,7 @@ func test_dates_and_hours() -> void:
 	for d in [["2026-04-05", "easter"], ["2027-03-28", "easter"], ["2024-03-31", "easter"], ["2026-11-26", "thanksgiving"],
 			["2027-11-25", "thanksgiving"], ["2026-11-13", "friday_13"], ["2026-10-31", "halloween"],
 			["2026-12-25", "christmas"], ["2027-01-01", "new_year"], [DAY, ""]]:
-		assert_eq(Vesper.holiday(d[0]), d[1], d[0])
+		assert_eq(Talk.holiday(d[0]), d[1], d[0])
 	var s := _regular()
 	assert_true("night" in _topics(s, Journal.new(), {"day": DAY, "hour": 2})[2])
 	assert_true("morning" in _topics(s, Journal.new(), {"day": DAY, "hour": 8})[2])
