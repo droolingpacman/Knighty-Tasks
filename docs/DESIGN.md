@@ -103,7 +103,7 @@ the list is just being read, so a row can't move from under a finger.
 The Camp tab opens a clearing by Vesper's shop, over the whole screen but the top bar and the tabs (`CampScreen`; `CampScene` is the picture, `Camp` the rules for
 its light). The knight walks up to the fire and sits, in whatever he wears; a tap skips the walk. The fight goes on unseen and unheard, and Vesper's requests wait.
 - **The Shop is entered from here**, by its door, and takes the same space; its Back button returns. The Shop's red dot shows on the Camp tab and over the door.
-  The door stands open on the lit room, under a plate with the shop's name (`ShopDoor`).
+  The door stands open on the lit room, under a board with the shop's name (`ShopDoor`).
 - **The land being crossed is on the horizon**, and the light follows the clock: day from 8, dusk from 5 PM and at dawn, night from 8 PM.
 - **Snow** lies from December to February, and always in Frostfang Pass. Pumpkins come out for Halloween, a decorated fir for Christmas.
 - One of the cats is sometimes by the fire.

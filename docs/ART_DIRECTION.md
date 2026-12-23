@@ -203,8 +203,9 @@ the list's place as a grid of tiles, rare ones in a pulsing glow, with Done and 
 
 ### The camp
 A forest clearing thick with undergrowth: old trees frame it, leaves hang across the top, the land shows through a gap in misty woods, and
-feet have worn the ground bare round the fire and to the shop's door. The shop's door says it can be tapped: it stands open on lamplit shelves,
-its light falls on the steps, and a gold edge breathes round its arch (`doorway()`).
+feet have worn the ground bare round the fire and to the shop's door. The shop's door says it can be tapped: it stands wide open on lamplit shelves,
+its light falls on the steps, and a gold edge breathes round it (`doorway()`). The shop's name is painted on a board of the house's own timber, in the scene's
+pixels and light (`open_shop()`): a label in the camp is part of what it names, never a plate from the menus.
 - **Drawn in plain daylight, lit in the game** (`camp_light.gdshader`): the hour's color over everything, and the fire's flickering glow in dithered steps. So a new
   piece needs one drawing, not three.
 - **Skies of its own by day (grey, overcast) and at dusk**, since the lands are all painted at night or dusk; at night the land's own. Haze hides that by day.
