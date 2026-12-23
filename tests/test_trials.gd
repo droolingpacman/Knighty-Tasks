@@ -85,3 +85,30 @@ func test_the_monsters_stand_on_the_road() -> void:
 				var cell := sheet.get_region(Rect2i(column * side, info["rows"].find(anim) * side, side, side))
 				var lowest := cell.get_used_rect().end.y - 1
 				assert_true(lowest >= info["feet"] - 2, "%s, %s frame %d: %d rows over the road" % [kind, anim, column, info["feet"] - lowest])
+
+
+func test_sparring_is_won_whatever_the_gear() -> void:
+	# Late rings make a rare crit worth hundreds of blows. Sized by the average blow, the monster outlasted a knight whose crits
+	# didn't come.
+	for geared in [false, true]:
+		var s := PlayerState.new()
+		if geared:
+			Cheats.unlock_all_gear(s)
+			for slot in s.equipped:
+				s.equipped[slot] = Balance.RANKS - 1
+		for luck in 20:
+			var c := Combat.new(Stats.compute(s))
+			c.request_sparring(1)
+			var rng := RandomNumberGenerator.new()
+			rng.seed = luck
+			var from := -1
+			var won := -1
+			for i in 2000:
+				for e in c.step(1.0 / 30.0, s, rng):
+					if e["type"] == "trial_spawned":
+						from = i
+					elif e["type"] == "kill" and from >= 0:
+						won = i - from
+				if from >= 0 and not c.trial_active:
+					break
+			assert_true(won > 5 * 30, "geared %s, luck %d: beaten, and not before it can be seen (%d frames)" % [geared, luck, won])

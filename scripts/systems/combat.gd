@@ -40,7 +40,8 @@ const ENEMY_ATTACK_INTERVAL := 1.3
 const ENEMY_FIRST_STRIKE := 0.5 ## Seconds from reaching the knight to an ordinary enemy's first blow.
 const BOSS_ATTACK_INTERVAL := 1.0
 const SPAR_SECONDS := 15.0 ## A sparring fight lasts about this long without skills...
-const SPAR_BLOW := 0.02 ## ...and a blow takes this share of the knight's HP.
+const SPAR_BLOW := 0.02 ## ...a blow takes this share of the knight's HP...
+const SPAR_HIT := 0.1 ## ...and no hit of his takes more than this share of the monster's, so it lasts long enough to see.
 const SPECIAL_EVERY := 3 ## Every so many blows a boss's or Trial monster's is its special attack.
 const SPECIAL_MULT := 1.4 ## It hits this much harder; the others a little softer, so the average is the boss's attack.
 const RESPAWN_TIME := 2.0
@@ -266,7 +267,9 @@ func _spawn_trial(state: PlayerState, events: Array[Dictionary]) -> void:
 	var rank := _spar_rank if _spar_rank > 0 else state.rank + 1
 	var t := Promotion.trial_enemy(rank)
 	if _spar_rank > 0:
-		t = {"hp": stats["dps"] * SPAR_SECONDS, "atk": stats["hp"] * SPAR_BLOW}
+		# Without crits: with late rings one is worth hundreds of blows, and the monster would outlast a knight who had none.
+		var steady := stats.merged({"crit_dmg": 1.0}, true)
+		t = {"hp": Stats.estimated_dps(steady) * SPAR_SECONDS, "atk": stats["hp"] * SPAR_BLOW}
 	var monster := _make_enemy(Promotion.monster(rank), t["hp"], t["atk"], 0.0, false)
 	monster["trial"] = true
 	monster["rank"] = rank
@@ -441,7 +444,7 @@ func _damage(enemy: Dictionary, dmg: float, crit: bool, skill: bool, state: Play
 	var raised := dmg
 	if enemy.get("vuln_time", 0.0) > 0.0:
 		raised *= 1.0 + enemy["vuln"]
-	enemy["hp"] -= raised
+	enemy["hp"] -= minf(raised, enemy["max_hp"] * SPAR_HIT) if enemy.get("spar", false) else raised
 	var ev := {"type": "hit", "enemy": enemy["id"], "dmg": raised, "crit": crit, "skill": skill}
 	if dot != "":
 		ev["dot"] = dot

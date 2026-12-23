@@ -42,6 +42,10 @@ func _setup() -> void:
 	box.add_child(stages)
 	box.add_child(note)
 	box.add_child(_sparring())
+	var fair := UITheme.label("Just to see it: it's always about as strong as you, whatever your gear. For its real strength, take the Trial.", 20, UITheme.DIM)
+	fair.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	fair.custom_minimum_size = Vector2(520, 0)
+	box.add_child(fair)
 
 	var cats := CheckButton.new()
 	cats.text = "A cat by the road at every stage"
