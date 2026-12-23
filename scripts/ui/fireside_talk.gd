@@ -12,7 +12,9 @@ const WIDTH := 696.0 ## A phone's, on wider screens too.
 const EDGE := 12.0 ## The least room at its sides.
 const GAP := 14
 const PAD := 14 ## Inside the bubble.
-const FACE := Rect2(14, 15, 36, 36) ## Its head in the first frame of Owl.SHEET, in art pixels...
+const FACE := Rect2(14, 15, 36, 36) ## Its head in the first frame of its sheet, in art pixels...
+const HATS := ["new_year", "easter", "midsummer", "halloween", "christmas"] ## ...the outfits with a hat on it...
+const HAT_ROOM := 9 ## ...which looks this much higher...
 const FACE_SCALE := 3 ## ...and screen pixels for each.
 const SOCKET_PAD := 9
 const FACE_GAP := 16
@@ -39,6 +41,7 @@ var row: HBoxContainer ## The five answers.
 var _panel := PanelContainer.new()
 var _band: PanelContainer ## The title, Back and Later.
 var _socket: PanelContainer
+var _face := AtlasTexture.new()
 var _about: Label ## The question's own name and number.
 var _more: Label ## "Tap to go on".
 var _ending: VBoxContainer
@@ -190,8 +193,15 @@ func _close() -> void:
 
 # --- On screen --------------------------------------------------------------------------
 
+## Its face in what it wears today.
+func _dress() -> void:
+	_face.atlas = Wardrobe.sheet(Wardrobe.ALISTAIR)
+	_face.region = Rect2(FACE.position - Vector2(0, HAT_ROOM if Wardrobe.worn(Wardrobe.ALISTAIR) in HATS else 0), FACE.size)
+
+
 func _enter(to: String, line: Dictionary) -> void:
 	step = to
+	_dress()
 	speech.text = line["text"]
 	_typed = 0.0
 	_type(0.0)
@@ -303,11 +313,9 @@ func _build_words() -> HBoxContainer:
 	_socket = PanelContainer.new()
 	_socket.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_socket.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var part := AtlasTexture.new()
-	part.atlas = Owl.SHEET
-	part.region = FACE
 	var face := TextureRect.new()
-	face.texture = part
+	face.texture = _face
+	_dress()
 	face.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	face.custom_minimum_size = FACE.size * FACE_SCALE

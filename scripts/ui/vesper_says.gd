@@ -15,14 +15,15 @@ const READING := 14.0 ## The same for a slow reader...
 const LINGER := 4.0 ## ...and the seconds it stays after that.
 
 var speech: Label
+var _face: TextureRect
 var _left := 0.0 ## Seconds until it goes.
 var _typed := 0.0
 
 
-## Her face at `scale` screen pixels per art pixel.
+## Her face, in what she wears today, at `scale` screen pixels per art pixel.
 static func face(scale: int) -> TextureRect:
 	var part := AtlasTexture.new()
-	part.atlas = Shopkeeper.SHEET
+	part.atlas = Wardrobe.sheet(Wardrobe.VESPER)
 	part.region = FACE
 	var t := TextureRect.new()
 	t.texture = part
@@ -42,7 +43,8 @@ func _init() -> void:
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_theme_constant_override("separation", GAP)
 	add_child(row)
-	row.add_child(face(2))
+	_face = face(2)
+	row.add_child(_face)
 	var box := VBoxContainer.new()
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -60,6 +62,7 @@ func _init() -> void:
 
 
 func say(text: String) -> void:
+	_face.texture.atlas = Wardrobe.sheet(Wardrobe.VESPER)
 	speech.text = text
 	speech.visible_ratio = 0.0
 	_typed = 0.0

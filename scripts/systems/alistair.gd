@@ -7,6 +7,7 @@ const RECENT_MAX := 450 ## Lines it keeps track of having said.
 const EVENING_MARKS := [7, 14, 30, 50, 100, 150, 200, 300, 365, 500, 730, 1000]
 const REMARKS := 0.55 ## How often its hello is about the evening at hand, when there's something to remark on.
 const LATE := 22 ## The hour from which it says how late it is.
+const CHAT_WORN := 0.25 ## How often its small talk is about what it has on, on the days it's dressed up, until it has said it all.
 const CHAT := ["chat", "chat_vesper", "chat_knight", "chat_rest"]
 const HAPPY := ["rank", "land", "streak", "total", "evenings", "goal", "christmas", "bye_high"] ## Said with fluffed feathers, as are glad replies.
 const CURIOUS := ["ask_", "note"] ## Topics said with its head tilted.
@@ -106,6 +107,9 @@ static func goodnight(state: PlayerState, answers: Dictionary, rng: RandomNumber
 
 ## A tap once the evening's done.
 static func chat(state: PlayerState, rng: RandomNumberGenerator) -> Dictionary:
+	var worn := Wardrobe.topic(Wardrobe.ALISTAIR)
+	if worn != "" and rng.randf() < CHAT_WORN and AlistairLines.LINES[worn].any(func(l): return not l.hash() in state.alistair["recent"]):
+		return _say(state, worn, {}, rng)
 	return _pick(state, CHAT + ["at_" + Biomes.for_stage(state.stage)["id"]], {}, rng)
 
 
@@ -125,6 +129,8 @@ static func remarks(state: PlayerState, journal: Journal, at: Dictionary, cat: b
 	var land: String = Biomes.for_stage(state.stage)["id"]
 	if Camp.snows(at["day"], land):
 		out.append("snow")
+	if Wardrobe.topic(Wardrobe.ALISTAIR, at["day"]) != "":
+		out.append(Wardrobe.topic(Wardrobe.ALISTAIR, at["day"]))
 	if cat:
 		out.append("cat")
 	if at["hour"] >= LATE:

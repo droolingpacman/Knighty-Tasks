@@ -189,7 +189,7 @@ func refresh() -> void:
 	_at = Camp.time_of(now["hour"])
 	_snowing = Camp.snows(now["day"], land)
 	var decor := Camp.decoration(now["day"])
-	var want := [land, _at, _snowing, decor]
+	var want := [land, _at, _snowing, decor, Wardrobe.worn(Wardrobe.VESPER_AT_DOOR)]
 	if want == _shown:
 		return
 	_shown = want
@@ -217,7 +217,8 @@ func refresh() -> void:
 	for piece in ["ground", "trees", "shop", "tent", "hem", "front", "weapons"]:
 		_lit[piece].texture = load(ART % (piece + snow))
 	_lit["perch"].texture = load(OWL_ART % ("perch" + snow))
-	for piece in ["shop_lit", "doorway", "vesper", "counter", "shop_name", "spill", "fire", "canopy"]:
+	_lit["vesper"].texture = Wardrobe.sheet(Wardrobe.VESPER_AT_DOOR)
+	for piece in ["shop_lit", "doorway", "counter", "shop_name", "spill", "fire", "canopy"]:
 		_lit[piece].texture = load(ART % piece)
 	_tint("shop_name", NAME[_at])
 	_lit["spill"].modulate.a = SPILL[_at]

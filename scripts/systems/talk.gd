@@ -78,17 +78,22 @@ static func highest(marks: Array, value: int) -> int:
 ## The topic of a date worth noticing, or "".
 static func holiday(day: String) -> String:
 	var year := day.substr(0, 4).to_int()
-	var month := day.substr(5, 2).to_int()
 	var date := day.substr(8, 2).to_int()
 	if day == easter(year):
 		return "easter"
 	if HOLIDAYS.has(day.substr(5)):
 		return HOLIDAYS[day.substr(5)]
-	if month == 11 and DayKey.weekday(day) == 4 and date >= 22 and date <= 28:
+	if day == thanksgiving(year):
 		return "thanksgiving"
 	if date == 13 and DayKey.weekday(day) == 5:
 		return "friday_13"
 	return ""
+
+
+## Thanksgiving's day key: the fourth Thursday of November.
+static func thanksgiving(year: int) -> String:
+	var first := "%04d-11-01" % year
+	return DayKey.shift(first, posmod(4 - DayKey.weekday(first), 7) + 21)
 
 
 ## Easter Sunday's day key (the Gregorian computus).

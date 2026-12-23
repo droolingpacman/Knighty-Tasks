@@ -5,7 +5,6 @@ extends Sprite2D
 
 signal landed
 
-const SHEET := preload("res://assets/sprites/owl/alistair.png")
 const SIDE := 64
 const FEET := Vector2(32, 55) ## In a frame.
 const ROWS := ["idle", "tilt", "happy", "wings", "flap"] ## The sheet's rows (ROWS in owl.py).
@@ -34,7 +33,7 @@ var _rests := 0 ## Times round the idle since it last looked about.
 
 
 func _init() -> void:
-	texture = SHEET
+	dress()
 	hframes = COLUMNS
 	vframes = ROWS.size()
 	centered = false
@@ -44,6 +43,11 @@ func _init() -> void:
 func _set_perch(at: Vector2) -> void:
 	perch = at
 	_stand(at)
+
+
+## Puts on what it wears today.
+func dress() -> void:
+	texture = Wardrobe.sheet(Wardrobe.ALISTAIR)
 
 
 func is_away() -> bool:
@@ -56,12 +60,14 @@ func is_sitting() -> bool:
 
 ## Flies down to the perch.
 func come() -> void:
+	dress()
 	_enter("coming")
 	Sound.play("wings")
 
 
 ## It's on the perch at once.
 func sit() -> void:
+	dress()
 	_enter("sitting")
 	_play("idle")
 	landed.emit()

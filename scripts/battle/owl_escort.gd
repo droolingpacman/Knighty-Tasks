@@ -29,7 +29,7 @@ func _init() -> void:
 	visible = false
 	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
 		add_theme_stylebox_override(state, StyleBoxEmpty.new())
-	_bird.texture = Owl.SHEET
+	_bird.texture = Wardrobe.sheet(Wardrobe.ALISTAIR)
 	_bird.hframes = Owl.COLUMNS
 	_bird.vframes = Owl.ROWS.size()
 	_bird.centered = false
@@ -39,9 +39,10 @@ func _init() -> void:
 	_rng.randomize()
 
 
-## Whether it should be flying along: looked up once a second, so the hour comes on its own.
+## Whether it should be flying along, and in what: looked up once a second, so the hour and the day come on their own.
 func refresh() -> void:
 	_wait = 1.0
+	_bird.texture = Wardrobe.sheet(Wardrobe.ALISTAIR)
 	var at := Vesper.now()
 	_wanted = Fireside.is_open(Game.journal, at["day"], at["hour"])
 

@@ -47,6 +47,12 @@ func _setup() -> void:
 	fair.custom_minimum_size = Vector2(520, 0)
 	box.add_child(fair)
 
+	box.add_child(_wardrobe())
+	var dressed := UITheme.label("Vesper and Alistair dress for the holidays by the date. This shows any of it now, until the game closes. Alistair is out after 5 PM.", 20, UITheme.DIM)
+	dressed.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	dressed.custom_minimum_size = Vector2(520, 0)
+	box.add_child(dressed)
+
 	var cats := CheckButton.new()
 	cats.text = "A cat by the road at every stage"
 	cats.add_theme_font_size_override("font_size", 22)
@@ -99,6 +105,30 @@ func _sparring() -> Control:
 	fight.pressed.connect(func():
 		Game.combat.request_sparring(pick[0])
 		get_tree().call_group("menu_host", "go_home"))
+	show_pick.call()
+	return row
+
+
+## Picks what Vesper and Alistair wear, whatever the date.
+func _wardrobe() -> Control:
+	var row := HBoxContainer.new()
+	var ids := ["", Wardrobe.EVERYDAY] + Wardrobe.OCCASIONS.map(func(o): return o["id"])
+	var names := ["by the date", "everyday"] + Wardrobe.OCCASIONS.map(func(o): return o["name"])
+	var shown := UITheme.label("", 24)
+	shown.name = "Dressed"
+	shown.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	shown.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var show_pick := func(): shown.text = "Outfits: %s" % names[ids.find(Wardrobe.preview)]
+	for step in [-1, 1]:
+		var turn := UITheme.button("<" if step < 0 else ">", 24)
+		turn.name = "EarlierOutfit" if step < 0 else "NextOutfit"
+		turn.custom_minimum_size = Vector2(64, 64)
+		turn.pressed.connect(func():
+			Wardrobe.preview = ids[wrapi(ids.find(Wardrobe.preview) + step, 0, ids.size())]
+			show_pick.call())
+		row.add_child(turn)
+		if step < 0:
+			row.add_child(shown)
 	show_pick.call()
 	return row
 

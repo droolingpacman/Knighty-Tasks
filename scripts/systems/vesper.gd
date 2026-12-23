@@ -273,6 +273,8 @@ static func events(state: PlayerState, journal: Journal, at: Dictionary) -> Arra
 		second.append(_event("boss_stuck", {"stage": Balance.stage_name(m["boss_stage"])}))
 	if m["trial_losses"] >= STUCK_TRIAL:
 		second.append(_event("trial_stuck"))
+	if Wardrobe.topic(Wardrobe.VESPER, day) != "":
+		second.append(_event(Wardrobe.topic(Wardrobe.VESPER, day)))
 	if Shop.free_ready(state, day):
 		second.append(_event("free"))
 	elif Shop.BANNERS.all(func(b): return Shop.missing(state, b, 1) > 0):

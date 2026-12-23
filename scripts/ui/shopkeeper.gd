@@ -8,7 +8,6 @@ const SCALE := 3 ## Screen pixels per art pixel, as in the battle.
 const FRAME := 96 ## Side of a frame, in art pixels.
 const HEIGHT := FRAME * SCALE
 const LEAST := 196 ## The least height: room for her face and the bubble, the rest hidden by the counter.
-const SHEET := preload("res://assets/sprites/shop/vesper.png")
 const SHELVES := preload("res://assets/sprites/shop/shelves.png")
 const COUNTER := preload("res://assets/sprites/shop/counter.png")
 ## Animation -> [row in the sheet, frames, frames a second].
@@ -24,6 +23,7 @@ const ROWS := 3 ## Rows of text her bubble holds.
 const PADDING := 14 ## Between the bubble's edge and its text.
 
 var speech: Label
+var sheet: Texture2D ## Her frames, in what she wears today (Wardrobe).
 var _bubble: PanelContainer
 var _anim := "idle"
 var _time := 0.0
@@ -49,6 +49,14 @@ func _init() -> void:
 	speech.custom_minimum_size = Vector2(0, ROWS * UITheme.font("body").get_height(TEXT_SIZE) + (ROWS - 1) * 3) # full, so the bubble keeps its size
 	box.add_child(speech)
 	resized.connect(_place)
+	visibility_changed.connect(dress)
+	dress()
+
+
+## Puts on what she wears today.
+func dress() -> void:
+	sheet = Wardrobe.sheet(Wardrobe.VESPER)
+	queue_redraw()
 
 
 ## Whether there's height for the bubble above her and her at more than the usual size.
@@ -83,6 +91,7 @@ func _place() -> void:
 
 ## Speaks a line from Vesper ({"text", "happy", ...}), smiling if it's a happy one.
 func speak(line: Dictionary) -> void:
+	dress() # the page may have been open since another day
 	speech.text = line["text"]
 	_play("happy" if line["happy"] else "idle")
 	if _typing:
@@ -135,7 +144,7 @@ func _draw() -> void:
 			break
 		y -= her.size.y
 	var cell := Rect2(frame_at(_anim, _time) * FRAME, ANIMS[_anim][0] * FRAME, FRAME, FRAME)
-	draw_texture_rect_region(SHEET, her, cell)
+	draw_texture_rect_region(sheet, her, cell)
 	_tile(COUNTER, size.y - COUNTER.get_height() * zoom())
 
 
