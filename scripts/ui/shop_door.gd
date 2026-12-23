@@ -5,7 +5,7 @@ extends Button
 ## Vesper's light points here (Lamplight calls shine). A red dot on the board says something can be pulled.
 
 const RIM := preload("res://assets/sprites/camp/door_rim.png")
-const AT := Rect2(58, 46, 46, 72) ## The board, the doorway, the open door and the steps, in the shop picture's pixels.
+const AT := Rect2(58, 43, 46, 75) ## The board, the doorway, the open door and the steps, in the shop picture's pixels.
 const REACH := 10.0 ## Taps count this far around it, for a thumb.
 const BREATH := 2.4
 const LOW := 0.35
@@ -25,7 +25,7 @@ func _init() -> void:
 	size = AT.size * CampScene.PX
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	dot.texture = UITheme.nav_icon("alert", 2)
-	dot.position = (CampScene.BOARD + Vector2(31, -3) - AT.position) * CampScene.PX
+	dot.position = (CampScene.BOARD + Vector2(33, 2) - AT.position) * CampScene.PX
 	dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(dot)
 

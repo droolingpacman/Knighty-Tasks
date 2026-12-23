@@ -21,7 +21,15 @@ const MOON := 47 ## The column of a land's sky at the camp's left edge, so that 
 const LAND := 15 ## ...and of its far layer.
 const SHOP := Rect2(14, 106, 113, 120)
 const DOOR := Vector2(70, 72) ## The open doorway, in the shop's picture...
-const BOARD := Vector2(62, 48) ## ...and the board with its name.
+const BOARD := Vector2(60, 43) ## ...and the board with its name.
+const ROOM_WIDTH := 19.0 ## The doorway's width, which is all of Vesper's walk behind her counter that shows.
+const VESPER_ROW := 8.0 ## Her head's row in it.
+const VESPER_WIDTH := 13.0
+const VESPER_STOP := 6.0 ## The column she stops at...
+const VESPER_STAY := 5.0 ## ...for this long.
+const VESPER_PACE := 8.0 ## Art pixels a second.
+const VESPER_FIRST := Vector2(4, 12) ## Seconds until she comes by after the camp opens...
+const VESPER_AGAIN := Vector2(25, 60) ## ...and between one time and the next.
 const NAME := {"day": Color(1, 1, 1), "dusk": Color(0.95, 0.88, 0.82), "night": Color(0.86, 0.78, 0.72)} ## The light on that.
 const SPILL := {"day": 0.3, "dusk": 0.45, "night": 0.5} ## How strongly its light falls on the ground.
 const FIRE := Vector2(158, 248) ## The flames' middle.
@@ -30,6 +38,10 @@ const STAND_ROW := 199.0 ## The same frame's row as he walks up...
 const FEET := Vector2(28, 55) ## The middle of his shadow in it.
 const WALK := 46.0 ## ...from this far to the left...
 const WALK_SECONDS := 1.5 ## ...in this time.
+const WEAPON := Vector2(70, 256) ## Where his weapon meets the ground, behind him...
+const WEAPON_FOOT := Vector2(32, 64) ## ...in its cell...
+const WEAPON_CELLS := Vector2i(9, 4) ## ...of a sheet with a cell a rank.
+const WEAPON_WARMTH := 0.5 ## The share of the fire's glow it takes, so that its own colors can be told.
 const CAT := Vector2(180, 236)
 const CAT_FEET := Vector2(191, 258)
 const CAT_CHANCE := 0.4
@@ -65,6 +77,10 @@ var _world := Node2D.new()
 var _dark := ColorRect.new() ## The night above the land's own sky.
 var _walker := HeroSprite.new()
 var _fire: Sprite2D
+var _weapon: Sprite2D
+var _vesper: Sprite2D
+var _vesper_time := 0.0 ## Seconds into her walk past the door; below 0, until it.
+var _vesper_leaves_left := false
 var _cat: Sprite2D
 var _cat_scene := ""
 var _air := Node2D.new() ## Sparks and snow.
@@ -103,6 +119,9 @@ func _init() -> void:
 	_piece("shop", SHOP.position)
 	_piece("shop_lit", SHOP.position)
 	_piece("doorway", SHOP.position + DOOR)
+	_vesper = _piece("vesper", Vector2.ZERO)
+	_vesper.region_enabled = true
+	_piece("counter", SHOP.position + DOOR)
 	_piece("shop_name", SHOP.position + BOARD)
 	_piece("tent", Vector2(158, 231 - 61))
 	_piece("hem", Vector2(-SIDE, HORIZON - 5))
@@ -111,6 +130,9 @@ func _init() -> void:
 	for who in ["knight", "cat"]:
 		_piece("shade_" + who, Vector2.ZERO).texture = load(ART % ("shade_" + who))
 	_lit["shade_cat"].position = CAT_FEET - _lit["shade_cat"].texture.get_size() / 2.0
+	_weapon = _piece("weapons", WEAPON - WEAPON_FOOT)
+	_weapon.hframes = WEAPON_CELLS.x
+	_weapon.vframes = WEAPON_CELLS.y
 	_fire = _piece("fire", FIRE - Vector2(24, 34))
 	_fire.hframes = 8
 	_walker.hide_weapon() # put away for the evening
@@ -150,13 +172,14 @@ func _light_up(piece: String, s: Sprite2D) -> void:
 	_lit[piece] = s
 
 
-## The knight in what he wears now.
+## The knight in what he wears now, and the weapon he has equipped (with none, the first, as in battle).
 func dress() -> void:
 	var s := Game.state
 	var armor: int = s.equipped["armor"]
 	var grade := -1 if armor < 0 else Balance.grade_of(armor)
 	for hero in [knight, _walker]:
 		hero.apply_look(s.appearance, s.equipped["weapon"], grade)
+	_weapon.frame = maxi(s.equipped["weapon"], 0)
 
 
 ## Sets the picture for the day, the hour and the land, if any of them changed.
@@ -191,10 +214,10 @@ func refresh() -> void:
 		_mists[i].texture = load(ART % "mist")
 		_mists[i].modulate.a = 0.5
 		_tint("mist_%d" % i, Color(light["woods"][0]))
-	for piece in ["ground", "trees", "shop", "tent", "hem", "front"]:
+	for piece in ["ground", "trees", "shop", "tent", "hem", "front", "weapons"]:
 		_lit[piece].texture = load(ART % (piece + snow))
 	_lit["perch"].texture = load(OWL_ART % ("perch" + snow))
-	for piece in ["shop_lit", "doorway", "shop_name", "spill", "fire", "canopy"]:
+	for piece in ["shop_lit", "doorway", "vesper", "counter", "shop_name", "spill", "fire", "canopy"]:
 		_lit[piece].texture = load(ART % piece)
 	_tint("shop_name", NAME[_at])
 	_lit["spill"].modulate.a = SPILL[_at]
@@ -206,6 +229,7 @@ func refresh() -> void:
 	for piece in ["ground", "trees", "shop", "tent", "hem", "front", "canopy", "cat", "perch", "shade_knight", "shade_cat"]:
 		_tint(piece, light["tint"], _glow)
 	_tint("owl", light["tint"].lerp(Color.WHITE, 0.35), _glow) # a face to talk to
+	_tint("weapons", light["tint"].lerp(Color.WHITE, 0.35), _glow * WEAPON_WARMTH)
 	_tint("decor", light["tint"].lerp(Color.WHITE, 0.5), _glow) # they carry lights of their own
 	for hero in [knight, _walker]:
 		hero.light(ON_KNIGHT[_at])
@@ -247,6 +271,7 @@ func arrive() -> void:
 	knight.visible = false
 	owl.vanish()
 	_owl_wait = OWL_AFTER
+	_vesper_time = -_rng.randf_range(VESPER_FIRST.x, VESPER_FIRST.y)
 	set_cat(["sit", "sleep", "groom"][_rng.randi() % 3] if _rng.randf() < CAT_CHANCE else "")
 	_step_knight(0.0)
 
@@ -289,6 +314,7 @@ func _process(delta: float) -> void:
 	_fire.frame = int(_time * FIRE_FPS) % 8
 	_step_knight(delta)
 	_step_cat()
+	_step_vesper(delta)
 	_step_owl(delta)
 	for i in 3:
 		_mists[i].region_rect = Rect2(floorf(_time * (1.5 + i)) + i * 70, 0, WOODS, 52)
@@ -299,7 +325,7 @@ func _process(delta: float) -> void:
 		m.set_shader_parameter("origin", origin)
 		m.set_shader_parameter("pixel", PX)
 		if m.get_shader_parameter("glow"):
-			m.set_shader_parameter("glow", flicker)
+			m.set_shader_parameter("glow", flicker * (WEAPON_WARMTH if piece == "weapons" else 1.0))
 	_air.queue_redraw()
 
 
@@ -342,6 +368,38 @@ func _step_cat() -> void:
 		"groom":
 			var cycle := fmod(_time, 6.0)
 			_cat.frame = CatCameo.F["sit" if cycle > 2.5 else ("groom1" if fmod(cycle, 0.5) < 0.25 else "groom2")]
+
+
+## Vesper goes by behind her counter now and then: in from the right, a look out of the door, and on or back again.
+func _step_vesper(delta: float) -> void:
+	_vesper_time += delta
+	_vesper.visible = _vesper_time >= 0.0
+	if not _vesper.visible:
+		return
+	var come := (ROOM_WIDTH - VESPER_STOP) / VESPER_PACE
+	var away := _vesper_time - come - VESPER_STAY
+	var x := VESPER_STOP
+	var pose := 3 if fmod(_vesper_time - come, 2.6) > 2.4 else 2
+	if _vesper_time < come:
+		x = ROOM_WIDTH - _vesper_time * VESPER_PACE
+	elif away > 0.0:
+		x += away * VESPER_PACE * (-1.0 if _vesper_leaves_left else 1.0)
+	if _vesper_time < come or away > 0.0:
+		pose = int(_vesper_time * 4.0) % 2
+	_show_vesper(roundf(x), pose, away > 0.0 and not _vesper_leaves_left)
+	if x >= ROOM_WIDTH or x <= -VESPER_WIDTH:
+		_vesper_time = -_rng.randf_range(VESPER_AGAIN.x, VESPER_AGAIN.y)
+		_vesper_leaves_left = _rng.randf() < 0.5
+		_vesper.visible = false
+
+
+## Only what's inside the doorway shows. `turned`: she faces right.
+func _show_vesper(x: float, pose: int, turned: bool) -> void:
+	var from := maxf(-x, 0.0)
+	var wide := minf(x + VESPER_WIDTH, ROOM_WIDTH) - maxf(x, 0.0)
+	_vesper.position = SHOP.position + DOOR + Vector2(maxf(x, 0.0), VESPER_ROW)
+	_vesper.flip_h = turned
+	_vesper.region_rect = Rect2(pose * VESPER_WIDTH + (VESPER_WIDTH - from - wide if turned else from), 0, maxf(wide, 0.0), _vesper.texture.get_height())
 
 
 ## Sparks over the fire, and falling snow. Each particle's path comes from its number and the time.

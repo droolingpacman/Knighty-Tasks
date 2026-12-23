@@ -36,6 +36,7 @@ extends SceneTree
 ##   keyboard=N    with owl=note: as if the on-screen keyboard took N canvas pixels
 ##   door          with tab 4: go in by the shop's door at frame 60
 ##   campcat=SCENE with tab 4: the cat by the fire (sit, sleep, groom, or none)
+##   campvesper=S  with tab 4: Vesper is S seconds into her walk past the shop's door, from frame 100 (2 to 6: she looks out)
 ##   menu          open the top bar's menu
 ##   nav=NAME@N    tap the bottom button NAME (Ledger, Self, ...) at frame N: a menu sliding open or closed
 ##   expanded      the menu takes the battle's space
@@ -293,6 +294,8 @@ func _process(_d) -> bool:
 			root.get_node("Game").look_changed.emit()
 		if frames == 5 and a.begins_with("campcat="):
 			root.find_children("*", "CampScene", true, false)[0].set_cat(a.substr(8).replace("none", ""))
+		if frames == 100 and a.begins_with("campvesper="):
+			root.find_children("*", "CampScene", true, false)[0]._vesper_time = a.substr(11).to_float()
 		if frames == 5 and a.begins_with("cat="):
 			var bits: PackedStringArray = a.substr(4).split(":")
 			var bv = root.find_children("*", "BattleView", true, false)[0]

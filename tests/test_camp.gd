@@ -247,3 +247,53 @@ func _enclosed(image: Image) -> int:
 		for x in area.size.x:
 			empty += int(image.get_pixel(x, y).a == 0.0)
 	return empty - open.size()
+
+
+func test_the_weapon_he_has_stands_by_him() -> void:
+	var state := _setup()
+	_nav.open(CAMP)
+	var weapon: Sprite2D = _camp.scene._weapon
+	assert_eq(weapon.frame, maxi(state.equipped["weapon"], 0))
+	Cheats.unlock_all_gear(state)
+	state.equipped["weapon"] = 35
+	_game.gear_changed()
+	assert_eq(weapon.frame, 35, "it changes with the one he equips")
+	state.equipped["weapon"] = -1
+	_camp.scene.dress()
+	assert_eq(weapon.frame, 0)
+	_teardown()
+
+
+func test_every_weapon_has_its_place_at_the_camp() -> void:
+	for sheet in ["weapons", "weapons_snow"]:
+		var im: Image = load("res://assets/sprites/camp/%s.png" % sheet).get_image()
+		if im.is_compressed():
+			im.decompress()
+		var cell := im.get_size() / CampScene.WEAPON_CELLS
+		assert_eq(CampScene.WEAPON_CELLS.x * CampScene.WEAPON_CELLS.y, 36)
+		for rank in 36:
+			var one := im.get_region(Rect2i(Vector2i(rank % CampScene.WEAPON_CELLS.x, rank / CampScene.WEAPON_CELLS.x) * cell, cell))
+			var used := one.get_used_rect()
+			assert_true(used.size.y > 15, "%s %d is there" % [sheet, rank])
+			assert_true(Rect2i(Vector2i.ONE, cell - Vector2i(2, 2)).encloses(used), "%s %d fits: %s" % [sheet, rank, used])
+
+
+func test_vesper_passes_inside_the_door() -> void:
+	_setup()
+	_nav.open(CAMP)
+	var scene: CampScene = _camp.scene
+	var door := Rect2(CampScene.SHOP.position + CampScene.DOOR, Vector2(CampScene.ROOM_WIDTH, 39))
+	for left in [true, false]:
+		scene._vesper_time = 0.0
+		scene._vesper_leaves_left = left
+		var seen := 0
+		for i in 200:
+			scene._step_vesper(0.1)
+			if scene._vesper_time < 0.0:
+				break
+			seen += 1
+			assert_true(door.encloses(Rect2(scene._vesper.position, scene._vesper.region_rect.size)), "only in the doorway")
+		assert_true(seen > 50, "she stays a while")
+		assert_true(scene._vesper_time < 0.0, "and goes")
+		assert_false(scene._vesper.visible)
+	_teardown()
