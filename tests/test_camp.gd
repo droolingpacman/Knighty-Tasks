@@ -150,7 +150,8 @@ func test_the_talk_waits_for_the_owl_to_land() -> void:
 	_setup()
 	Vesper.clock = {"day": DayKey.today(), "hour": 18}
 	_nav.open(CAMP)
-	_camp.arrive(true)
+	_camp.arrive()
+	_camp.ask_when_seated()
 	_camp.scene._step_knight(CampScene.WALK_SECONDS + 0.1)
 	assert_false(_camp.scene.walking())
 	assert_false(_camp.talk.is_talking(), "it's still on its way")
@@ -171,7 +172,8 @@ func test_last_light_does_not_begin_over_another_pop_up() -> void:
 	_camp._on_seated()
 	assert_false(_camp.talk.is_talking())
 	_nav.open(CAMP)
-	_camp.arrive(true)
+	_camp.arrive()
+	_camp.ask_when_seated()
 	_camp.scene.skip()
 	assert_false(_camp.talk.is_talking())
 	assert_false(_camp._asked, "the camp's own button is there for it")
@@ -221,6 +223,23 @@ func test_leaving_the_camp_puts_the_talk_off() -> void:
 	assert_eq(_camp.talk.answers, {"mood": 2})
 	assert_eq(_camp.talk._i, 1, "on with the next question")
 	Fireside.draft = {}
+	_teardown()
+
+
+## Arriving twice would roll twice, and lose the day's one cat before it's seen.
+func test_the_owl_brings_him_to_the_camp_once() -> void:
+	var s := _setup()
+	Vesper.clock = {"day": DayKey.today(), "hour": 18}
+	var owl: Button = _main.find_children("*", "OwlEscort", true, false)[0]
+	var cats := 0
+	for i in 40:
+		s.cat_day = ""
+		_nav.open(HOME)
+		owl.pressed.emit()
+		assert_eq(_camp.scene.has_cat(), s.cat_day != "", "the day's cat is there to be seen")
+		cats += int(_camp.scene.has_cat())
+	assert_true(cats > 0)
+	assert_true(_camp._asked, "and Last Light opens once he sits")
 	_teardown()
 
 

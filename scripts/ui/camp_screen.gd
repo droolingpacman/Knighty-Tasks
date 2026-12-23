@@ -64,12 +64,17 @@ func _place() -> void:
 	talk.top = scene.at(Vector2(0, TALK_ROW)).y
 
 
-## The player comes to the camp. `for_last_light`: the evening's questions open as soon as he sits.
-func arrive(for_last_light := false) -> void:
-	_asked = for_last_light
+## The player comes to the camp. Once a visit: it may bring the day's one cat.
+func arrive() -> void:
+	_asked = false
 	talk.hush()
 	scene.arrive()
 	refresh()
+
+
+## He came for Last Light: the evening's questions open as soon as he sits.
+func ask_when_seated() -> void:
+	_asked = true
 
 
 func _process(delta: float) -> void:

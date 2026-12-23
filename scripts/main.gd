@@ -97,8 +97,8 @@ func _ready() -> void:
 	_camp.shop_entered.connect(nav.open.bind(SHOP))
 	_shop.left.connect(nav.open.bind(CAMP))
 	_battle.owl.pressed.connect(func():
-		nav.open(CAMP)
-		_camp.arrive(true))
+		nav.open(CAMP) # he arrives (_on_page)
+		_camp.ask_when_seated())
 
 	_curtain.color = Color.BLACK
 	_curtain.modulate.a = 0.0
