@@ -110,4 +110,5 @@ Finish with [the usual checks](ART_DIRECTION.md#before-it-goes-in). Look at the 
 ### Sitting by the fire
 At [the camp](ART_DIRECTION.md#the-camp) he sits leaning back with one knee up (`SeatedHero`). It's a single still body for each armor and his coat, and a cape
 (`tools/art/sit.py`, from PixelLab's edits in `images.json` under `sit`). His usual head and headgear go on top, moved to fit, so hair, hoods and helms need no drawing;
-only a mantle's front is cut short above his lap. He breathes by a pixel's movement of the head. A new armor needs one more edit of `sit/armor_2`.
+only a mantle's front is cut short above his lap. He breathes by a pixel's movement of the head. A new armor needs one more edit of `sit/armor_2`,
+and a black one its two shades in `BLACK`, or its plates pass for outline and leave holes.
