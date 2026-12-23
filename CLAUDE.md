@@ -49,4 +49,4 @@ Each fact lives in one document; this file holds only the always-on rules and po
 - The camp (how it works, its look, adding pieces): `docs/CAMP.md`
 - Style, grades, how art is made, lands, shop, crests, sound: `docs/ART_DIRECTION.md`
 - The knight's layers, armor, capes, hair, outfits: `docs/KNIGHT.md`; weapons, attacks, particles: `docs/WEAPONS.md`
-- Menus, UI kit, fonts, phone sizes: `docs/MENUS.md`
+- Menus, UI kit, fonts, phone sizes, the back button (anything new that opens must close with it): `docs/MENUS.md`

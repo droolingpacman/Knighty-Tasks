@@ -65,8 +65,19 @@ Android's back button and edge swipe go back one step, whatever is on top first 
 4. Any other page, expanded or not, goes to the battle with no tab open.
 5. From there it leaves the app, saving first.
 
-A new pop-up needs nothing for this as long as it's a dialog that treats `canceled` (or being hidden) as "no". Something new that opens inside a page, as a pull's
-results do, needs a step of its own there and in `tests/test_back.gd`. While the on-screen keyboard is up, Android closes it itself and the game isn't told.
+While the on-screen keyboard is up, Android closes it itself and the game isn't told.
+
+**Everything new that opens must close with it,** one step at a time, never losing what the player made or was paid:
+
+| New thing | What it needs |
+|---|---|
+| A pop-up or pick list | Nothing in `go_back`, as long as it's a `Window` that takes `canceled` (or being hidden) as "no". Never make one that can only be answered yes |
+| A tab | Nothing: it goes to the battle |
+| A page inside another, as the Shop is in the camp | A step to the page it's in |
+| Something that opens inside a page or over the battle without being a `Window`: results, a talk, a choice in steps, a full-screen scene | A step of its own, before the page's. It does what its own Back, Later or Done does |
+| Something that must not be cut short, as a fight in a dungeon would be | A step that asks first, rather than one that does nothing |
+
+Each gets its line in `tests/test_back.gd`.
 
 ## Collection tiles
 The tiles of the Gear and Skills grids (`CollectionTile`) all read the same way: a frame in
@@ -123,3 +134,4 @@ typical phone. So:
    [the menu icon look](ART_DIRECTION.md#the-menu-icon-look).
 2. Take screenshots of the page on a phone and opened wide (`tools/dev/screenshots.sh one`, options `device=` and `expanded`), with a rich save (`rich`) and an empty one.
 3. Check that text is at least 22 px, taps have room, and nothing is cut off with long names or big numbers.
+4. Check that [the back button](#the-back-button) closes whatever is new, one step at a time, and add it to `tests/test_back.gd`.

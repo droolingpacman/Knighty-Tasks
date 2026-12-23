@@ -132,7 +132,7 @@ The code and the saves call it `Fireside`, its first name. Questions and answers
   crest (tap it for Self › Promotion), Gold and Stars with a thin EXP bar under them, and a menu button at the
   right holding Past pages and Settings. The other currencies show where they're spent (`CurrencyChip`): Ingots
   on Gear, Hearts and Crystals beside training, Scrolls in the Shop's skill section and on Techniques. Combat
-  Power heads Self › Growth.
+  Power heads Self › Growth. Android's [back button](MENUS.md#the-back-button) goes back one step from anywhere, and every new screen takes part in it.
 - **Storage**: JSON save files in the app's private storage (`user://`). A few thousand log entries a year is
   tiny, so no database is needed, and it's easy to back up and export.
 - **Tests**: a small headless test runner (`tests/`) that checks the logic (dates, rewards, suggestions).
