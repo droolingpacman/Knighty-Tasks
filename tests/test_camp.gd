@@ -131,6 +131,21 @@ func test_the_owl_in_the_battle_leads_to_last_light() -> void:
 	_teardown()
 
 
+func test_the_owl_of_the_battle_waits_for_it_to_be_seen() -> void:
+	_setup()
+	Vesper.clock = {"day": DayKey.today(), "hour": 18}
+	var battle: Control = _main.find_children("*", "BattleView", true, false)[0]
+	_nav.open(CAMP)
+	for i in 50:
+		battle._process(0.1)
+	assert_false(battle.owl.visible or battle.owl._called, "no hoot from a battle nobody sees")
+	_nav.open(HOME)
+	for i in 50:
+		battle._process(0.1)
+	assert_true(battle.owl.visible and battle.owl._called)
+	_teardown()
+
+
 func test_the_talk_waits_for_the_owl_to_land() -> void:
 	_setup()
 	Vesper.clock = {"day": DayKey.today(), "hour": 18}

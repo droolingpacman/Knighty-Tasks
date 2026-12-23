@@ -274,7 +274,8 @@ func _process(delta: float) -> void:
 	_sync_aura()
 	_sync_vigil()
 	_sync_cat(delta)
-	owl.step(delta, Vector2(_hero_x(), _ground_y()), size.x)
+	if is_visible_in_tree(): # else it would call out unseen, over the camp
+		owl.step(delta, Vector2(_hero_x(), _ground_y()), size.x)
 
 	_stage_bar.size = Vector2(StageBar.WIDTH, StageBar.HEIGHT)
 	_stage_bar.position = Vector2(roundf((size.x - StageBar.WIDTH) / 2.0), 8)

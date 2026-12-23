@@ -2,7 +2,7 @@ class_name AlistairLines
 ## Everything Alistair says at the camp, by topic. Which topic it picks, and when, is in alistair.gd.
 ## Who it is and how it talks: docs/ALISTAIR.md. Read it before writing for it.
 ##
-## Words filled in: {n} and {N} a number ("seven", "Seven"; digits past twenty), {rank}. Every line must fit two rows of
+## Words filled in: {n} and {N} a number ("seven", "Seven"; digits past twenty), {rank}. Every line must fit three rows of
 ## its bubble (tests/test_alistair.gd checks). A reply (<question>_low, _mid, _high) must suit both answers of its mood.
 
 const LINES := {
