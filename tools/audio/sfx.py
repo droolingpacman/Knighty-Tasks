@@ -399,6 +399,27 @@ def mrrp():
     return reverb(v * env(dur, a=0.01, d=0.05, s=0.8, r=0.06) * 0.6, 0.2, 0.12)
 
 
+def hoot():
+    """Alistair says hello: two soft, round notes, the second longer and falling a little."""
+    def note(f0, f1, dur, amp):
+        t = t_axis(dur)
+        f = np.interp(t, [0, 0.05, dur], [f0 * 0.93, f0, f1]) * (1 + 0.008 * np.sin(2 * np.pi * 7 * t))
+        tone = osc("sine", f, dur) + 0.12 * osc("sine", f * 2, dur)
+        breath = lowpass(highpass(osc("noise", 0, dur), 300), 900) * 0.08
+        return (tone + breath) * env(dur, a=0.05, d=0.08, s=0.8, r=dur * 0.4) * amp
+    return reverb(mix(note(430, 420, 0.17, 0.4), (note(415, 370, 0.42, 0.5), 0.24)), 0.5, 0.25)
+
+
+def wings():
+    """An owl coming down: four soft wing beats, slower as it lands."""
+    parts = []
+    for at, amp in ((0.0, 0.5), (0.17, 0.6), (0.36, 0.55), (0.58, 0.4)):
+        d = 0.15
+        beat = lowpass(highpass(osc("noise", 0, d), 120), 900) * env(d, a=0.05, d=0.05, s=0.4, r=0.05) * amp
+        parts.append((beat, at))
+    return mix(parts[0][0], *parts[1:])
+
+
 def campfire():
     """The camp's fire, looped (LOOPS): a low breathing roar, with crackles and now and then a loud snap."""
     dur = 12.0

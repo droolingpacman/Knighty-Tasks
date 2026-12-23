@@ -36,6 +36,7 @@ const SFX := {
 	"equip": [-10.0, 2, 0.05, 0.04], "unlock": [-5.0, 1, 0.5, 0.0], "deny": [-12.0, 1, 0.15, 0.0],
 	"campfire": [-9.0, 1, 0.0, 0.0], # loops while at the camp
 	"meow": [-10.0, 1, 0.5, 0.08], "mrrp": [-9.0, 1, 0.5, 0.06],
+	"hoot": [-12.0, 1, 0.5, 0.04], "wings": [-12.0, 1, 0.5, 0.05],
 }
 
 var at_camp := false: set = _set_at_camp ## The camp is on screen: its music and fire, and none of the battle's.
