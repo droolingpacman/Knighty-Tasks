@@ -5,7 +5,7 @@ extends RefCounted
 
 const RECORD := "res://tests/apk_side.json"
 const FILES := ["res://scripts/state/boot.gd", "res://project.godot"]
-const FOLDERS := ["res://native", "res://addons"]
+const FOLDERS := ["res://native", "res://addons", "res://assets/app_icon"]
 const BUILT := ["bin", "build", ".gradle"] ## Folders CI makes, not sources.
 
 
@@ -16,7 +16,9 @@ static func fingerprint() -> String:
 	files.sort()
 	var parts: Array[String] = []
 	for path in files:
-		parts.append("%s %s" % [path, FileAccess.get_file_as_string(path).replace("\r\n", "\n").sha256_text()])
+		var is_text: bool = not path.ends_with(".png")
+		parts.append("%s %s" % [path, FileAccess.get_file_as_string(path).replace("\r\n", "\n").sha256_text() if is_text
+			else FileAccess.get_sha256(path)])
 	# The version lines are stamped by CI for each build.
 	var presets := Array(FileAccess.get_file_as_string("res://export_presets.cfg").split("\n")) \
 		.filter(func(line: String) -> bool: return not line.begins_with("version/"))
