@@ -126,39 +126,49 @@ It beat rendering free 3D models (KayKit, through Blender), which looked like sm
 wraith. New characters can go ahead.
 - Hit and death animations aren't drawn (the hero flashes instead), and the enemies have no attack
   animation: a blow is a lunge drawn in code (`BattleView._enemy_lunge`) until each enemy gets one.
-- **Done when** the hero and both enemies have a hit and a death animation, and the enemies an attack.
+- **Done when** the hero has a hit and a death animation. The enemies' attacks and deaths come with item 2.
 
-### 2. Enemies and bosses per land
-Today every land uses the same two enemies (ghoul, wraith; `tools/art/characters.json`), tinted to fit
-(`Biomes.LIST[i].tint`), and bosses are a scaled, reddened regular enemy.
-- Draw 2 regular enemies and 1 boss for each of the 8 lands with PixelLab: add them to `characters.json`
-  (about 3 generations each, so this needs a paid plan) and list their sheets in `characters.py`. Examples: Blightwood rot-stag and spore-hag; Mire drowned knight;
-  Frostfang frost wight; Bone Wastes ash ghoul and bone colossus; Emberhold cinder golem; Cathedral hollow
-  priest; Abyss void stalker.
-- `Biomes.LIST` names each land's enemy kinds and boss; combat and the battle view use them.
-- **A monster for each promotion trial.** Today the trial rival is the hero sprite, recolored
-  (`BattleView`, `rival_look()`). Replace it with a monster for each of the 17 trials (Squire to Legend,
-  `Promotion.RANKS`), growing in size and menace up the ranks: early ones a little bigger than a regular
-  enemy, mid ones twice the knight's height, the last few looming over the battle pane (drawn larger in
-  PixelLab, within its size limit, and scaled to fit). Each has a name, an idle, an attack animation and an
-  entrance that suits it; the late ones maybe a special attack too. A possible ladder: giant rat king, bog
-  troll, dire wolf, ogre, wyvern, stone golem, basilisk, elder treant, chimera, hydra, frost giant, lich,
-  ash dragon, bone dragon, abyssal horror, void titan, world-eater. Also a paid-plan PixelLab job (about
-  3 generations each, more for the big ones). Names show on the Promotion page and in the trial banner.
-- **Done when** a screenshot of each land (`screenshots.sh one … stage=N`) shows its own enemies and boss,
-  a screenshot of a few trials shows their monsters at their sizes, tests cover the new enemy and trial data, and
-  ART_DIRECTION lists them.
+### 2. Lands, enemies and bosses
+Enemies start plain and grow worse: beasts first, then small monsters, then men, then the cursed, the dead and
+the things beyond them. The lands are reordered to match, with six new ones, and each gets two regular enemies and a boss of its
+own. The ghoul, the wraith and all eight first lands stay in use, further along the road.
 
-### 3. More lands (8 → about 14)
-The year sim reaches chapter 25–26, so with 8 lands each one lasts a month or more late in the year. Aim for a
-new land every 2–3 weeks.
-- Add about 6 biomes in `tools/art/biomes.py` (same five layers; keep the contrast rule) with motes and tint,
-  then re-spread the `from` chapters in `scripts/systems/biomes.gd` using the year sim. Each land needs one
-  area name per chapter (a test checks it); the region map picks up new lands by itself.
-- Candidate lands: Plague Quarter, Sunken Library, Crystal Hollows, Stormspire Peaks, Iron Foundry,
-  the Sky Bastion.
-- **Done when** each new land has a preview and an in-game screenshot, the year sim shows a new land about
-  every 2–3 weeks, and the ART_DIRECTION biome table is updated.
+| # | Land | From chapter | Regular enemies | Boss |
+|---|---|---|---|---|
+| 1 | The Kingswood (new) | 1 | Wild boar, grey wolf | Old Tusker, a giant scarred boar |
+| 2 | The Goblin Warrens (new) | 3 | Goblin, cave rat | Goblin king |
+| 3 | The Robbers' Road (new) | 5 | Bandit, bandit brute | Bandit captain |
+| 4 | The Blightwood | 7 | Spore-hag, blight spider | Rot-stag |
+| 5 | The Drowned Mire | 9 | Drowned knight, bog leech | Bog troll |
+| 6 | Frostfang Pass | 11 | Frost wight, ice wolf | Frost giant |
+| 7 | The Ashen Keep | 13 | Ghoul, wraith | Fallen castellan |
+| 8 | The Plague Quarter (new) | 15 | Plague doctor, rat swarm | The Gravekeeper |
+| 9 | The Bone Wastes | 17 | Skeleton raider, bone scorpion | Bone colossus |
+| 10 | Stormspire Peaks (new) | 19 | Harpy, storm gargoyle | Wyvern |
+| 11 | Emberhold | 21 | Cinder imp, forge husk | Cinder golem |
+| 12 | The Sunken Library (new) | 22 | Ink horror, living grimoire | The Archivist |
+| 13 | The Hollow Cathedral | 23 | Hollow priest, stained-glass sentinel | The Hollow Saint |
+| 14 | The Abyssal Spire | 24 | Void stalker, eye-spawn | The Spire's Maw |
+
+- Each regular enemy has a walk, an attack and a death; a boss also a special attack. A hit stays a white flash.
+- **First, to try on the phone:** the Kingswood and the Goblin Warrens, with the old lands reordered behind them. Those
+  keep the ghoul and wraith, and spread over the chapters above, until their own enemies are drawn.
+- **Then** the other twelve, in order. New lands follow the recipe in `tools/art/biomes.py` (five layers, the contrast rule), with
+  motes, a camp view and lines for Vesper and Alistair. The `from` chapters aim for a new land every few days at first and every 2–3
+  weeks later; check them with the year sim, which reaches chapter 25–26 in a year.
+- **Done when** a screenshot of each land (`screenshots.sh one … stage=N`) shows its own enemies and boss, tests cover the
+  enemy data, the year sim shows lands arriving at that pace, and ART_DIRECTION lists them.
+
+### 3. A monster for each promotion trial
+After item 2. Today the trial rival is the hero sprite, recolored (`BattleView`, `rival_look()`). Replace it with a monster for each of
+the 17 trials (Squire to Legend, `Promotion.RANKS`), growing in size and menace up the ranks: early ones a little bigger than a
+regular enemy, mid ones twice the knight's height, the last few looming over the battle pane (drawn larger in PixelLab, within its
+size limit, and scaled to fit).
+- Each has a name, an idle, an attack animation and an entrance that suits it; the late ones maybe a special attack too.
+- A possible ladder, with none of the land bosses in it: giant rat, dire bear, ogre, cave spider queen, stone golem, basilisk,
+  elder treant, chimera, hydra, ice drake, lich, ash dragon, bone dragon, abyssal horror, void titan, eclipse knight, world-eater.
+- Names show on the Promotion page and in the trial banner.
+- **Done when** a screenshot of a few trials shows their monsters at their sizes, and tests cover the trial data.
 
 ### 4. Companions
 The last "depth" feature: a pet or squire that fights beside the knight and grows from logged tasks.
