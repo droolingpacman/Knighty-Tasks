@@ -231,7 +231,7 @@ answers to tap, a word back, then the note.
 - It comes by only for the evening check-in; at other hours the camp is the knight's own (and the cats').
 - The grass below the fire is kept for its words and the answers.
 - Open, for when the work starts: the owl's name and nature (a calm, kind listener beside Vesper's dry humor?), how it knows her, and whether its words answer what was
-  picked (a rough day needs a gentle one). Draw a few owls for the user to choose from.
+  picked (a rough day needs a gentle one). Five owls are drawn for the user to choose from (`tools/art/pixellab/candidates/owl/`).
 
 **c. Making it yours.** Cosmetics for the camp (tent, fire, banner, seat, lights, things lying about), unlocked and picked like the knight's outfits.
 - Only for looks at first. Upgrades that help the knight may come later, so leave room for them.
