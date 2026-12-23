@@ -1003,5 +1003,57 @@
 				"seed": 31
 			}
 		}
+	},
+	"owl": {
+		"size": [40, 40],
+		"options": {
+			"no_background": true,
+			"view": "side",
+			"outline": "single color black outline",
+			"detail": "medium detail"
+		},
+		"style": "",
+		"images": {
+			"drawn": {
+				"description": "Dark fantasy pixel art game character, one single long-eared owl sitting upright, whole body, seen from the front turned slightly to the left, two long ear tufts, wide round golden-tan face disc, big round open amber eyes, young curious gentle expression, no frown, dark brown barred feathers, a short weathered moss-green travelling cloak over its shoulders with a small bronze clasp, thick dark outline, crisp pixels, empty background, no text",
+				"seed": 3
+			},
+			"alistair": {
+				"edit_of": "owl/drawn",
+				"style": "%s",
+				"description": "Give this owl a kind, curious face: replace the frowning V-shaped brow with a smooth rounded brown forehead, and make its eyes big, round and wide open with large dark pupils and a white glint. Keep the ear tufts, green cloak, clasp, feathers, pose, size and outline exactly the same.",
+				"seed": 2
+			},
+			"perched": {
+				"pad_of": "owl/alistair",
+				"size": [64, 64]
+			},
+			"fly": {
+				"size": [48, 48],
+				"description": "Dark fantasy pixel art game character, one single long-eared owl flying to the right, seen from the side, both wings spread wide and raised, legs tucked in, cloak streaming behind, two long ear tufts, wide round golden-tan face disc, big round open amber eyes, young curious gentle expression, no frown, dark brown barred feathers, a short weathered moss-green travelling cloak over its shoulders with a small bronze clasp, thick dark outline, crisp pixels, empty background, no text",
+				"seed": 2
+			},
+			"flying": {
+				"pad_of": "owl/fly",
+				"size": [64, 64]
+			},
+			"perch": {
+				"size": [48, 64],
+				"description": "Dark fantasy pixel art game scenery, one single object, seen straight on from the side, standing on flat ground, muted weathered colors, thick dark outline, crisp pixels, no people, no birds, no text. A simple rustic wooden bird perch: one tall thin weathered branch post stuck in the ground with one short horizontal branch across its top, bound with old rope",
+				"seed": 4
+			}
+		},
+		"subject": "a small long-eared owl in a green cloak",
+		"anims": {
+			"idle": ["perched", "The owl sits still, breathing gently, and slowly blinks once. Its feet, body and cloak stay in place.", 16],
+			"tilt": ["perched", "The owl curiously tilts its head to one side, looks, then tilts it back upright. Its feet and body stay in place.", 8],
+			"happy": ["perched", "The owl happily closes its eyes and fluffs up its feathers with a small wiggle, then settles again. Its feet stay in place.", 8],
+			"wings": ["perched", "The owl spreads both wings wide open and raises them, flapping, about to take off. Its feet stay in place.", 8],
+			"flap": ["flying", "The owl flies in place to the right, beating its wings down and up in one smooth full cycle, cloak fluttering. Its head and body stay in place.", 8]
+		},
+		"locked": {
+			"alistair": "255592fb8c4521769679ec3f41f077e66bf89c87cb645ca3638a76aa355b40ae",
+			"fly": "e3a1a18a6fa8289752ddf721144ce6efdab227daa34404875af253993cd495c0"
+		}
 	}
 }

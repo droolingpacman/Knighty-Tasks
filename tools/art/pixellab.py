@@ -265,12 +265,23 @@ def generate_images(name, spec):
 		path = os.path.join(folder, image + ".png")
 		if os.path.exists(path):
 			continue
+		if "pad_of" in info: # another picture with room around it, for wings: its middle and its feet's row stay
+			pad(info["pad_of"], info["size"]).save(path)
+			continue
 		log(name, "drawing", image)
 		data = draw(spec, info, info.get("seed"))
 		open(path, "wb").write(data)
 	for anim, (image, motion, frames) in spec.get("anims", {}).items():
 		animate(name, os.path.join(folder, image + ".png"), os.path.join(folder, anim), motion, frames, spec["subject"])
 	log(name, "saved")
+
+
+def pad(image, size):
+	"""A picture on a bigger canvas, in the middle and as far above the bottom edge as leaves the same room over it."""
+	im = Image.open(os.path.join(OUT, image + ".png")).convert("RGBA")
+	out = Image.new("RGBA", tuple(size))
+	out.alpha_composite(im, ((size[0] - im.width) // 2, (size[1] - im.height) * 2 // 3))
+	return out
 
 
 def generate_edits(folder, name, spec):
