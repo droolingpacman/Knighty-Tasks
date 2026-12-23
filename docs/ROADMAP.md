@@ -136,24 +136,25 @@ own. The ghoul, the wraith and all eight first lands stay in use, further along 
 | # | Land | From chapter | Regular enemies | Boss |
 |---|---|---|---|---|
 | 1 | The Kingswood (new) | 1 | Wild boar, grey wolf | Old Tusker, a giant scarred boar |
-| 2 | The Goblin Warrens (new) | 3 | Goblin, cave rat | Goblin king |
-| 3 | The Robbers' Road (new) | 5 | Bandit, bandit brute | Bandit captain |
-| 4 | The Blightwood | 7 | Spore-hag, blight spider | Rot-stag |
-| 5 | The Drowned Mire | 9 | Drowned knight, bog leech | Bog troll |
-| 6 | Frostfang Pass | 11 | Frost wight, ice wolf | Frost giant |
-| 7 | The Ashen Keep | 13 | Ghoul, wraith | Fallen castellan |
-| 8 | The Plague Quarter (new) | 15 | Plague doctor, rat swarm | The Gravekeeper |
-| 9 | The Bone Wastes | 17 | Skeleton raider, bone scorpion | Bone colossus |
+| 2 | The Goblin Warrens (new) | 4 | Goblin, cave rat | Goblin king |
+| 3 | The Robbers' Road (new) | 7 | Bandit, bandit brute | Bandit captain |
+| 4 | The Blightwood | 9 | Spore-hag, blight spider | Rot-stag |
+| 5 | The Drowned Mire | 11 | Drowned knight, bog leech | Bog troll |
+| 6 | Frostfang Pass | 13 | Frost wight, ice wolf | Frost giant |
+| 7 | The Ashen Keep | 15 | Ghoul, wraith | Fallen castellan |
+| 8 | The Plague Quarter (new) | 17 | Plague doctor, rat swarm | The Gravekeeper |
+| 9 | The Bone Wastes | 18 | Skeleton raider, bone scorpion | Bone colossus |
 | 10 | Stormspire Peaks (new) | 19 | Harpy, storm gargoyle | Wyvern |
 | 11 | Emberhold | 21 | Cinder imp, forge husk | Cinder golem |
 | 12 | The Sunken Library (new) | 22 | Ink horror, living grimoire | The Archivist |
-| 13 | The Hollow Cathedral | 23 | Hollow priest, stained-glass sentinel | The Hollow Saint |
-| 14 | The Abyssal Spire | 24 | Void stalker, eye-spawn | The Spire's Maw |
+| 13 | The Hollow Cathedral | 24 | Hollow priest, stained-glass sentinel | The Hollow Saint |
+| 14 | The Abyssal Spire | 26 | Void stalker, eye-spawn | The Spire's Maw |
 
 - Each regular enemy has a walk, an attack and a death; a boss also a special attack. A hit stays a white flash.
 - **Done, to check on the phone:** the Kingswood and the Goblin Warrens, with the old lands reordered behind them. Do the beasts
   read well when a pack crowds together, are they the right size beside the knight, and do bosses' special attacks feel heavier? The old
-  lands keep the ghoul and wraith, and have three chapters each, until their own enemies are drawn.
+  lands keep the ghoul and wraith, and have about three chapters each, until their own enemies are drawn. The first two
+  lands have three chapters each, so that boars and goblins last the first few days.
 - **Next:** the other twelve, in order, by [the recipe](ART_DIRECTION.md#enemies). New lands are drawn like the others in
   `tools/art/biomes.py` (five layers, the contrast rule), with motes, a camp view and lines for Vesper and Alistair. The `from` chapters aim for a new land every few days at first and every 2–3
   weeks later; check them with the year sim, which reaches chapter 25–26 in a year.
