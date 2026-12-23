@@ -78,6 +78,7 @@ After that the game updates itself from **Settings › Updates** (in the top bar
   awakening, outfits
 - [Skills & promotions](docs/SKILLS_AND_PROMOTIONS.md): skills, Techniques, ranks, the 1-year pace
 - [Vesper](docs/VESPER.md): the shopkeeper: her character, voice, looks and how to draw her outfits
+- [The camp](docs/CAMP.md): the clearing by her shop: what happens there, how it looks and how to add to it
 - [Art & sound direction](docs/ART_DIRECTION.md): style, palette, grades, lands, how art and sound are made
   ([hear the effects](docs/audio/sfx-demo.ogg))
 - [The knight](docs/KNIGHT.md): his layers, armor, capes, hair and outfits, and how to draw more

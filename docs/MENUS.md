@@ -99,7 +99,7 @@ typical phone. So:
   keep their phone width. The expand
   button in a page's header lets the menu take the battle's space too, leaving a one-line strip with the
   stage; the same button brings the battle back.
-- The camp is laid out for a phone. A wider screen shows more woods at the sides, a taller one more undergrowth and treetops (`CampScene._place`).
+- [The camp](CAMP.md) is a picture, laid out for a phone and going on past it on other screens.
 - The Shop has the camp's space too, so its header has no expand button. Its four banners fit without scrolling from a 16:9 phone up; from 1000 px wide
   Vesper stands beside them (`ShopPanel.WIDE`).
 

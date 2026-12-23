@@ -3,7 +3,7 @@
 How the two halves of the game fit together: a real-life task journal and an idle side-scrolling
 auto-battler. Deeper dives: [Gear & customization](GEAR_AND_CUSTOMIZATION.md),
 [Skills & promotions](SKILLS_AND_PROMOTIONS.md), [Art & sound](ART_DIRECTION.md), [The knight](KNIGHT.md),
-[Weapons](WEAPONS.md), [Vesper](VESPER.md), [Menus](MENUS.md).
+[Weapons](WEAPONS.md), [Vesper](VESPER.md), [The camp](CAMP.md), [Menus](MENUS.md).
 
 ---
 
@@ -36,7 +36,7 @@ characters, art, sound and world.
 | Feature | Description |
 |---|---|
 | **Auto-combat** | The knight runs right and fights on their own. Enemies walk in from the edge in packs of 2–3, one enemy every 2.5 s on average; one the knight can kill in a single blow is cut down without breaking stride (as long as the next swing is ready), and only tougher ones make the knight stop. Bosses and the Trial rival stride in slowly, and the knight charges to meet them, stopping only once they're in reach. Each swing winds up for about 0.1 s and the damage lands on the slash frame (`Combat`). Damage numbers show only for blows that don't kill; a kill bursts the enemy into red bits, and its coin flies to a "+gold" tally at the top left. An enemy strikes 0.5 s after reaching the knight and then every 1.3 s (a boss every 1 s from the start), so one that takes two blows gets a hit in: it stands still between blows and lunges at the knight on each one, and the knight flashes red and rocks back. Enemies the knight runs through die before they can strike. |
-| **Hero level** | Kills, offline time, logged tasks and the daily chest give EXP; each level gives a point for Might, Fortitude or Fortune (Self › Level). Kills drop a violet EXP orb beside their coin, which flies to a "+EXP" line under "+gold". The level shows on the hero's portrait in the top bar (§5). See [Skills & promotions](SKILLS_AND_PROMOTIONS.md#4-hero-level-and-squires-errands). |
+| **Hero level** | Kills, offline time, logged tasks and the daily chest give EXP; each level gives a point for Might, Fortitude or Fortune (Self › Level). Kills drop a violet EXP orb beside their coin, which flies to a "+EXP" line under "+gold". The level shows on the hero's portrait in the top bar (§5). See [Skills & promotions](SKILLS_AND_PROMOTIONS.md#4-hero-level-and-vespers-favors). |
 | **Vesper's Favors** | The tutorial: a one-time chain of 34 small goals that introduces each system as it opens and ends at Banneret, paying Stars and Scrolls. Vesper asks for each one ([below](#the-tutorial)). Her lantern at the bottom right of the battle opens the current one, and glows with a red dot when it can be claimed. |
 | **Stages & bosses** | Stage 1-1 … 1-10 (boss) → 2-1 … Each stage is played in runs of 10 enemies that end with a large treasure chest and a fade to a fresh run at full HP (skill cooldowns carry over). Challenge cuts the run short and the boss comes at once; boss fights have no chest. You can't pass a boss until you're strong enough. Details in [Gear & customization](GEAR_AND_CUSTOMIZATION.md#4-battle-loop). |
 | **Gold upgrades** | Gold from kills buys the growth stats: ATK, HP, HP Regen, Crit Rate, Crit DMG and Attack Speed ([Gear & customization](GEAR_AND_CUSTOMIZATION.md#3-growth-stats-gold)). |
@@ -100,13 +100,8 @@ The order is worked out when the page opens, a task changes or the player comes 
 the list is just being read, so a row can't move from under a finger.
 
 ### The camp
-The Camp tab opens a clearing by Vesper's shop, over the whole screen but the top bar and the tabs (`CampScreen`; `CampScene` is the picture, `Camp` the rules for
-its light). The knight walks up to the fire and sits, in whatever he wears; a tap skips the walk. The fight goes on unseen and unheard, and Vesper's requests wait.
-- **The Shop is entered from here**, by its door, and takes the same space; its Back button returns. The Shop's red dot shows on the Camp tab and over the door.
-  The door stands open on the lit room, under a board with the shop's name (`ShopDoor`).
-- **The land being crossed is on the horizon**, and the light follows the clock: day from 8, dusk from 5 PM and at dawn, night from 8 PM.
-- **Snow** lies from December to February, and always in Frostfang Pass. Pumpkins come out for Halloween, a decorated fir for Christmas.
-- One of the cats is sometimes by the fire.
+The Camp tab opens a clearing by Vesper's shop where the knight sits by his fire. The Shop is entered from it and Last Light is held in it. How it works, how it looks and
+how to add to it: [The camp](CAMP.md).
 
 ### Last Light
 From 5 PM until midnight a scroll waits at the right of the battle (`FiresideButton`). It leads to the camp, where the evening opens once the knight
@@ -128,7 +123,7 @@ The code and the saves call it `Fireside`, its first name. Questions and answers
   exports to Android.
 - **GDScript**: Godot's Python-like scripting language. All game and app logic is written in it.
 - **Portrait layout**: as in the genre (Slayer Legend, for one), the battle fills the top of the
-  screen and the menus with a slim tab bar the bottom (Ledger / Self / Gear / Skills / [Camp](#the-camp)). With
+  screen and the menus with a slim tab bar the bottom (Ledger / Self / Gear / Skills / [Camp](CAMP.md)). With
   no tab open the bottom is the **home pane**, a little under half the screen: the six skill slots
   to tap and cast (tasks live in the Ledger tab). The AUTO switch (off: skills cast only
   when tapped) sits just above it in the battle's corner. Opening a tab slides the menu up a little past

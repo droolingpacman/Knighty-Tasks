@@ -7,6 +7,7 @@ The style everything shares, how art and sound are made, and the lands, shop and
 | [The knight](KNIGHT.md) | His layers, armor, capes, hair and outfits, and how to draw more |
 | [Weapons](WEAPONS.md) | The 36 weapons, his attacks, the four star particles, and how to make more |
 | [Vesper](VESPER.md) | The shopkeeper, and how to draw her outfits |
+| [The camp](CAMP.md) | The clearing by the shop: what happens there, its look, and how to add to it |
 | [Menus](MENUS.md) | The UI kit, pages, fonts and sizes |
 
 **One-line pitch:** gritty, dark-fantasy pixel art with an anime edge. A lone swordsman climbs a ruined world
@@ -156,7 +157,7 @@ The five bottom tabs, Past pages, Settings, Vesper's Favors and Last Light are o
 | `skill_icons.py` | 18 skill icons (32×32): PixelLab's drawing of each skill, cut out and set in a dark tile framed in the skill's grade color. Bold and simple, so the cooldown number reads on top |
 | `chest.py` | The treasure chest's sheet, from PixelLab's closed and open chest: sinks the closed chest into the road so its front corner rests on the knight's line and its nearer base on the cobbles, with a shadow under it, lines the open chest up with it by the base's lowest corner so the body doesn't move as the lid opens, and adds the light pouring out of it as it opens |
 | `shop.py` | The Shop (below): [Vesper's](VESPER.md) sheet and one for each of her outfits, the shelves behind her, dimmed and tiling sideways, and the counter's edge |
-| `camp.py` | [The camp](#the-camp) in layers, plain and under snow: woods, clearing, shop front, tent, fire, holiday pieces, skies, and the Hollow Cathedral from outside |
+| `camp.py` | [The camp](CAMP.md) in layers, plain and under snow: woods, clearing, shop front, tent, fire, holiday pieces, skies, and the Hollow Cathedral from outside |
 | `sit.py` | [The knight sitting](KNIGHT.md#sitting-by-the-fire) in each armor, his coat and each cape |
 | `crests.py` | The 18 rank crests (32×32), centered and with hard edges |
 | `fx.py` | In white, tinted in game: the burst ring of a level up and the aura that loops under the knight while a buff lasts (in the buff's grade color); a white star spark for blows that don't kill; and, in full color, the death burst (a flash, spark streaks, red bits that arc and fall) |
@@ -200,23 +201,6 @@ books, bigger where the screen has the height. Her character, looks, lines and o
 The four banners are listed below her (beside her on a wide screen), each gear banner under the icon of the best item the player has unlocked from it
 (rings and amulets share one), so the shop's wares grow with the knight. A pull's results take
 the list's place as a grid of tiles, rare ones in a pulsing glow, with Done and Again under them.
-
-### The camp
-A forest clearing thick with undergrowth: old trees frame it, leaves hang across the top, the land shows through a gap in misty woods, and
-feet have worn the ground bare round the fire and to the shop's door. The shop's door says it can be tapped: it stands wide open on lamplit shelves,
-its light falls on the steps, and a gold edge breathes round it (`doorway()`). The shop's name is painted on a board of the house's own timber, in the scene's
-pixels and light (`open_shop()`): a label in the camp is part of what it names, never a plate from the menus.
-- **Drawn in plain daylight, lit in the game** (`camp_light.gdshader`): the hour's color over everything, and the fire's flickering glow in dithered steps. So a new
-  piece needs one drawing, not three.
-- **Skies of its own by day (grey, overcast) and at dusk**, since the lands are all painted at night or dusk; at night the land's own. Haze hides that by day.
-- **A new piece:** describe it in `images.json` under `camp`, pick a seed, and give it a place in `camp.py` or `CampScene`. PixelLab's plants come in many greens, so `muted()`
-  brings them together; `snowed()` makes the winter one. Its small pictures often come with a creature or a strip of ground: skip the first, and trim the second in `load()`.
-- **Trees are whole.** Pick a drawing whose crown ends inside its picture; only the edge of the screen may cut one off. The leaves across the top are clumps
-  of the oak's crown (`clump()`).
-- **Nothing stands on a straight edge.** Trim the whole strip of ground a drawing came with, then stand it with `rooted()`: a soft shadow under it, a curved, uneven
-  foot, and grass growing up over it. The shop's and the tent's grass is a layer before them (`hem()`); the knight and the cats have a shadow each.
-- **Nothing repeats side by side.** Plants grow in mixed clusters (`FAR_CLUSTERS`, `NEAR_CLUSTERS`), no two alike, and a wide screen shows different great trees, not copies.
-- Keep the grass in the middle below the fire low and quiet: the evening's words go there.
 
 ### Rank crests
 One per rank, shown in the top bar and down the Promotion page (ranks more than one step off are dimmed). Colors follow

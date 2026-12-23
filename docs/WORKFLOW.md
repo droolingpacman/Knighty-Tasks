@@ -108,7 +108,7 @@ Sessions also use general helpers on their own for research, art drawn in parall
 | `CLAUDE.md` | The session briefing: the always-on rules, and where to find everything else. |
 | `docs/ROADMAP.md` | Next up, later, ideas, bugs, recently done. |
 | `docs/DESIGN.md`, `GEAR_AND_CUSTOMIZATION.md`, `SKILLS_AND_PROMOTIONS.md` | How the game's systems work. |
-| `docs/ART_DIRECTION.md`, `KNIGHT.md`, `WEAPONS.md`, `VESPER.md`, `MENUS.md` | How everything looks, and the recipes for adding more. |
+| `docs/ART_DIRECTION.md`, `KNIGHT.md`, `WEAPONS.md`, `VESPER.md`, `CAMP.md`, `MENUS.md` | How everything looks, and the recipes for adding more. |
 | `.claude/skills/` | The chat shortcuts and skills above. |
 | `skills-lock.json` | Where each skill from another project came from. |
 | `.claude/agents/` | The helpers above. |

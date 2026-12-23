@@ -45,6 +45,7 @@ Each fact lives in one document; this file holds only the always-on rules and po
 - How the systems work, updates and builds: `docs/DESIGN.md`; gear: `docs/GEAR_AND_CUSTOMIZATION.md`;
   skills, ranks and pacing: `docs/SKILLS_AND_PROMOTIONS.md`
 - Vesper (character, lines, looks, drawing outfits): `docs/VESPER.md`
+- The camp (how it works, its look, adding pieces): `docs/CAMP.md`
 - Style, grades, how art is made, lands, shop, crests, sound: `docs/ART_DIRECTION.md`
 - The knight's layers, armor, capes, hair, outfits: `docs/KNIGHT.md`; weapons, attacks, particles: `docs/WEAPONS.md`
 - Menus, UI kit, fonts, phone sizes: `docs/MENUS.md`

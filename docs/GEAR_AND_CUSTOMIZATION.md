@@ -59,7 +59,7 @@ show on the knight and match their icons, so upgrading is visible. Rings and amu
 is in [Weapons](WEAPONS.md) and [The knight](KNIGHT.md#the-armors).
 
 ### Getting gear: the Shop
-- The **Shop**, entered from [the camp](DESIGN.md#the-camp), sells summons over the counter of its keeper, [Vesper](VESPER.md):
+- The **Shop**, entered from [the camp](CAMP.md), sells summons over the counter of its keeper, [Vesper](VESPER.md):
   the three gear banners below, and the Skills banner.
 - **One free pull a day**, on any one banner (`Shop.pull_free`). It counts toward the summon level and pity like
   any other, and comes back at midnight.

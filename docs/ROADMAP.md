@@ -14,9 +14,8 @@ wider menus" for the opened Fold.
   restart (it does in `unfold=`).
 - **Left to tidy when opened:** the knight stands about two thirds across a wide battle (enemies must
   still enter at the edge; maybe let them fade in nearer instead), the
-  Look tab's pickers and the Shop's results stretch, and banners shown before a resize keep their
+  Look tab's pickers stretch, and banners shown before a resize keep their
   old place. Check the cover's camera hole against the top bar, and the crease against the battle.
-- **Short 16:9 phones** (`device=phone`): the Shop's fourth row needs a scroll.
 - **Other phones:** add a few common sizes to `ScreenFit.DEVICES` (a 20:9 phone, a small one, a tablet)
   and check every tab on them.
 - **Done when** the user has checked both Fold screens on the phone, the tidy-ups above are in, and every
@@ -214,12 +213,15 @@ Check off tasks without opening the app. Needs native Android work in `native/an
 as a new APK (run `tools/raise_base.gd`).
 
 ### 14. The camp: Last Light as a place of its own
-The check-in is to become a conversation at the camp. Its questions, pay, rest and saved answers stay as they are. In three parts, each playable on its own.
+The check-in is to become a conversation at [the camp](CAMP.md). Its questions, pay, rest and saved answers stay as they are.
 
-**a. The scene** is in ([how it works](DESIGN.md#the-camp), [how it's drawn](ART_DIRECTION.md#the-camp)). Last Light still opens as a pop-up there. Check on the phone:
-- Whether the walk to the fire is quick enough to see every time, and whether the shop's open door is easy to find and hit.
-- The camp's music and fire on real speakers, and how loud they are beside the battle's.
-- Whether the opened Fold's edges look right now, the plants varied enough, and everything rooted in the grass.
+**a. The scene** is in and its look is settled. Last Light still opens as a pop-up there. Left to do, none of it in the way of b:
+- **The shop's board:** work on it a little more, so it's as good as the rest of the house (`open_shop()` in `camp.py`).
+- **Inside the open doorway:** something more interesting than three shelves of bottles, in what little room there is (`doorway()`): her counter, a skull, a hanging lantern,
+  perhaps Vesper herself passing now and then.
+- **His weapon at the camp:** the one he has equipped, leaning against the tent or stuck in the ground near the fire. Today he sits without it. There are 36
+  ([Weapons](WEAPONS.md)), so use their own drawings rather than new ones; it needs a shadow and grass at its foot, the hour's light, and room beside the cat.
+- Check on the phone: the camp's music and fire on real speakers, and how loud they are beside the battle's.
 
 **b. The one who asks.** A new character, an owl (the user's choice), takes the knight through the check-in as a conversation: a question, the five
 answers to tap, a word back, then the note.
@@ -227,6 +229,7 @@ answers to tap, a word back, then the note.
 - It notices what she does: the hour, the weekday, holidays, the player's streaks and news. `Vesper.holiday`, `_hour_topics` and the
   memory of what was said are hers alone today; share them rather than copy them.
 - It comes by only for the evening check-in; at other hours the camp is the knight's own (and the cats').
+- The grass below the fire is kept for its words and the answers.
 - Open, for when the work starts: the owl's name and nature (a calm, kind listener beside Vesper's dry humor?), how it knows her, and whether its words answer what was
   picked (a rough day needs a gentle one). Draw a few owls for the user to choose from.
 
@@ -306,6 +309,7 @@ All rare, found in review:
 ## Recently done
 In short, newest first. How each works is in the other docs, and the whole story in git.
 - **The camp:** a clearing by Vesper's shop in place of the Shop tab, with the knight by the fire, the land on the horizon, the hour's light, snow and holidays.
+  The Shop is a full screen of its own, entered by its door.
 - **Last Light:** six one-tap questions and a note each evening, with a little pay and two hours' rest; read again in Past pages.
 - **A smarter Ledger:** learns when each task is usually done and puts what's due now first; the journal can be saved to a file.
 - **Vesper's Favors:** the tutorial, once Squire's Errands: Vesper asks for each goal and tells a story about it in a menu behind her lantern, her light shows what to tap, rewards fly.
