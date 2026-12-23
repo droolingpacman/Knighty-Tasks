@@ -58,11 +58,19 @@ ENEMIES = {
 	"void_stalker": {"attack": 5}, "eye_spawn": {"attack": 5, "lift": 6}, "spires_maw": {"attack": 3, "special": 5},
 }
 # The monsters of the promotion trials: images.json, folder "trials". Bigger than the rest up to twice a boss, each in frames that fit it.
+# "depth": how many rows higher its far feet are drawn than its near ones. It stands that much nearer on the road, so that the
+# far feet touch the road too, instead of hanging over it.
 TRIALS = {
-	"dire_badger": {"attack": 4, "special": 7}, "dire_bear": {"attack": 3, "special": 6}, "ogre": {"attack": 5, "special": 5},
-	"world_eater": {"attack": 4, "special": 4},
+	"dire_badger": {"attack": 4, "special": 7, "depth": 4}, "dire_bear": {"attack": 3, "special": 6, "depth": 5}, "ogre": {"attack": 5, "special": 5, "depth": 3},
+	"burrow_wyrm": {"attack": 6, "special": 6, "depth": 2}, "griffon": {"attack": 3, "special": 6, "depth": 2},
+	"basilisk": {"attack": 4, "special": 5, "depth": 3}, "elder_treant": {"attack": 3, "special": 5, "depth": 2},
+	"hydra": {"attack": 2, "special": 5, "depth": 5}, "frozen_mammoth": {"attack": 3, "special": 5, "depth": 3},
+	"chimera": {"attack": 4, "special": 3, "depth": 9}, "bone_dragon": {"attack": 4, "special": 4, "depth": 3},
+	"storm_cyclops": {"attack": 5, "special": 5, "depth": 6}, "ash_dragon": {"attack": 3, "special": 4, "depth": 5},
+	"leviathan": {"attack": 1, "special": 4, "depth": 8}, "fallen_seraph": {"attack": 3, "special": 6, "depth": 5},
+	"void_titan": {"attack": 2, "special": 4, "depth": 5}, "world_eater": {"attack": 4, "special": 4, "depth": 12},
 }
-ENEMY_ROWS = ("walk", "attack", "death", "special")
+ENEMY_ROWS = ("walk", "attack", "death", "special", "enter")
 REACH = 14  # An enemy's front stands this many columns nearer the knight than its place on the road.
 # A material's ref is the color HeroLook moves onto the chosen one: the weighted mean of its colors, or for
 # the blade its commonest color, the glow, since the white core would hide it.
@@ -302,8 +310,13 @@ def enemy_sheet(name, spec, folder="enemies"):
 		for x, im in enumerate(frames):
 			sheet.paste(im, (x * size, y * size))
 	left, top, right, bottom = made[0][0].getbbox()
-	return sheet, {"cols": cols, "rows": rows, "strike": {k: v for k, v in spec.items() if k in ENEMY_ROWS}, "boss": "special" in rows, "anchor": left + REACH, "feet": bottom - 1,
+	depth = spec.get("depth", 0)
+	measures = {"cols": cols, "rows": rows, "strike": {k: v for k, v in spec.items() if k in ENEMY_ROWS}, "boss": "special" in rows, "anchor": left + REACH, "feet": bottom - 1 - depth,
 		"top": top, "body": [min((left + right) // 2, left + 26), (top + bottom) // 2], "floats": "lift" in spec, "lift": spec.get("lift", 0)}
+	if folder == "trials": # the columns its feet stand in, and the rows between the far ones and the near
+		feet = made[0][0].crop((0, bottom - depth - 3, size, bottom)).getbbox()
+		measures["shadow"] = [feet[0], feet[2], depth]
+	return sheet, measures
 
 
 def main():

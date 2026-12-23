@@ -275,7 +275,7 @@ def generate_images(name, spec):
 		anim, (image, motion, frames) = item
 		animate(name, os.path.join(folder, image + ".png"), os.path.join(folder, anim), motion, frames,
 			spec["images"][image].get("subject", spec.get("subject")), spec.get("direction", "south"))
-	with ThreadPoolExecutor(4) as pool:
+	with ThreadPoolExecutor(10) as pool:
 		list(pool.map(move, spec.get("anims", {}).items()))
 	log(name, "saved")
 

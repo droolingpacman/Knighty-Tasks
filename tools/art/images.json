@@ -2406,6 +2406,226 @@
      224
     ],
     "subject": "a colossal black horned beast with glowing gold cracks, holding a black sun in its open jaws"
+   },
+   "burrow_wyrm": {
+    "description": "A monstrous burrowing worm rising tall out of a mound of broken earth, thick segmented armored body in clay brown and dull ochre plates, round gaping mouth facing left with rings of teeth, four hooked mandibles, no eyes, clods of soil on its back.",
+    "size": [
+     80,
+     80
+    ],
+    "seed": 3
+   },
+   "griffon": {
+    "description": "A huge fierce griffon standing on all fours, eagle head with a hooked golden beak, white and tawny feathers, large brown wings raised high, lion hindquarters, sharp talons, old scars, glaring amber eyes.",
+    "size": [
+     88,
+     88
+    ],
+    "seed": 1
+   },
+   "basilisk": {
+    "description": "A gigantic basilisk, a six-legged crested lizard king, dark teal and sickly yellow scales, long neck raised high, tall spiny crown crest, glowing pale green eyes, venom dripping from its open jaws, long curling tail.",
+    "size": [
+     92,
+     92
+    ],
+    "seed": 1
+   },
+   "elder_treant": {
+    "description": "A gigantic ancient tree giant walking on two root legs, thick gnarled bark body, hollow face with glowing orange eyes and a jagged mouth, long branch arms with claw fingers, a crown of dead branches and rust-red leaves, mushrooms on its shoulders.",
+    "size": [
+     100,
+     100
+    ],
+    "seed": 4
+   },
+   "hydra": {
+    "description": "A gigantic swamp hydra with five long serpent necks raised high, each head with open fangs and yellow eyes, thick four-legged body, mottled dark green and murky blue scales, pale belly, spined back, heavy tail.",
+    "size": [
+     108,
+     108
+    ],
+    "seed": 3
+   },
+   "chimera": {
+    "description": "A colossal chimera standing on four legs, a roaring lion head with a dark red mane, a horned black goat head rising from its back, a snake for a tail with an open mouth, large ragged bat wings raised high, embers in the lion's jaws.",
+    "size": [
+     120,
+     120
+    ],
+    "seed": 2
+   },
+   "bone_dragon": {
+    "description": "A colossal skeletal dragon standing on four legs, yellowed ancient bones, bare ribcage with a ghostly green fire burning inside, long spine neck raised high, horned dragon skull with green flames in its eye sockets, tattered wing bones raised.",
+    "size": [
+     128,
+     128
+    ],
+    "seed": 4
+   },
+   "ash_dragon": {
+    "description": "A colossal ash dragon standing on four legs, charcoal-grey scales with glowing orange embers in the cracks, long neck raised high, great horned head with smoldering open jaws, huge ragged wings raised high, spiked tail, ash flaking from its body.",
+    "size": [
+     140,
+     140
+    ],
+    "seed": 3
+   },
+   "leviathan": {
+    "description": "A colossal sea serpent rearing up tall out of a churning pool of water, thick coiled body with deep teal and pale bronze scales, finned dragon head with long needle teeth, glowing white eyes, long whiskers, barnacles and torn chains on its body.",
+    "size": [
+     144,
+     144
+    ],
+    "seed": 2
+   },
+   "fallen_seraph": {
+    "description": "A colossal fallen angel hovering upright, six huge black and grey feathered wings spread wide, cracked golden armor over a dark hollow body, faceless gold mask weeping black tears, a broken burning halo, holding a long flaming greatsword pointing down to the left.",
+    "size": [
+     152,
+     152
+    ],
+    "seed": 4
+   },
+   "void_titan": {
+    "description": "A colossal titan of the void standing on two legs, hulking body of dark stone plates floating around a glowing cyan starry core, small horned helmet head with one burning cyan slit, enormous fists, broken chains on its wrists, cyan rune lines.",
+    "size": [
+     160,
+     160
+    ],
+    "seed": 2
+   },
+   "burrow_wyrm_start": {
+    "pad_of": "trials/burrow_wyrm",
+    "size": [
+     112,
+     112
+    ],
+    "subject": "a huge armored worm rising out of a mound of earth"
+   },
+   "griffon_start": {
+    "pad_of": "trials/griffon",
+    "size": [
+     124,
+     124
+    ],
+    "subject": "a huge brown griffon with a white eagle head and raised wings"
+   },
+   "basilisk_start": {
+    "pad_of": "trials/basilisk",
+    "size": [
+     128,
+     128
+    ],
+    "subject": "a huge teal lizard with a spiny golden crest and a curling tail"
+   },
+   "elder_treant_start": {
+    "pad_of": "trials/elder_treant",
+    "size": [
+     140,
+     140
+    ],
+    "subject": "a huge walking tree giant with a crown of branches and red leaves"
+   },
+   "hydra_start": {
+    "pad_of": "trials/hydra",
+    "size": [
+     148,
+     148
+    ],
+    "subject": "a huge dark green hydra with several snake necks"
+   },
+   "chimera_start": {
+    "pad_of": "trials/chimera",
+    "size": [
+     164,
+     164
+    ],
+    "subject": "a huge winged lion with a goat head on its back"
+   },
+   "bone_dragon_start": {
+    "pad_of": "trials/bone_dragon",
+    "size": [
+     176,
+     176
+    ],
+    "subject": "a huge skeleton dragon with green fire in its ribs"
+   },
+   "ash_dragon_start": {
+    "pad_of": "trials/ash_dragon",
+    "size": [
+     192,
+     192
+    ],
+    "subject": "a huge charcoal dragon with glowing orange cracks and raised wings"
+   },
+   "leviathan_start": {
+    "pad_of": "trials/leviathan",
+    "size": [
+     196,
+     196
+    ],
+    "subject": "a huge teal sea serpent coiled in a pool of water"
+   },
+   "fallen_seraph_start": {
+    "pad_of": "trials/fallen_seraph",
+    "size": [
+     204,
+     204
+    ],
+    "subject": "a huge fallen angel in golden armor with black wings and a flaming sword"
+   },
+   "void_titan_start": {
+    "pad_of": "trials/void_titan",
+    "size": [
+     216,
+     216
+    ],
+    "subject": "a huge dark stone titan with a glowing cyan star in its chest and broken chains on its wrists"
+   },
+   "frozen_mammoth_base": {
+    "description": "A colossal undead frozen mammoth on four thick legs, shaggy frost-blue and dark brown fur hung with icicles, very tall humped shoulders, huge long curved ivory tusks, bare white skull for a face, glowing icy blue eyes, tall ice shards growing out of its back.",
+    "size": [
+     132,
+     132
+    ],
+    "seed": 21
+   },
+   "frozen_mammoth": {
+    "edit_of": "trials/frozen_mammoth_base",
+    "style": "%s",
+    "description": "Erase the flat blue patch on the ground under the mammoth's feet. Keep the mammoth exactly the same.",
+    "seed": 31
+   },
+   "storm_cyclops_base": {
+    "description": "A colossal bald cyclops giant standing on two legs, his face has one single enormous round yellow eye in the center of the forehead above the nose, slate-blue skin with glowing white lightning scars, wild white beard, bronze shoulder plate, studded leather kilt, a massive iron hammer crackling with lightning held low in front.",
+    "size": [
+     132,
+     132
+    ],
+    "seed": 21
+   },
+   "storm_cyclops": {
+    "edit_of": "trials/storm_cyclops_base",
+    "style": "%s",
+    "description": "A cyclops: cover the two small lower eyes with plain grey skin, so his only eye is the one big yellow eye in his forehead. Make that one eye bigger. Keep everything else exactly the same.",
+    "seed": 31
+   },
+   "frozen_mammoth_start": {
+    "pad_of": "trials/frozen_mammoth",
+    "size": [
+     180,
+     180
+    ],
+    "subject": "a huge brown mammoth with a skull face, long tusks and ice spikes on its back"
+   },
+   "storm_cyclops_start": {
+    "pad_of": "trials/storm_cyclops",
+    "size": [
+     188,
+     188
+    ],
+    "subject": "a huge grey one-eyed giant with a white beard and a big lightning hammer"
    }
   },
   "anims": {
@@ -2487,6 +2707,281 @@
    "world_eater_death": [
     "world_eater_start",
     "The colossal beast staggers, the black sun in its jaws goes dark, its legs buckle, and it crashes down onto its belly and lies still on the ground. It keeps facing left.",
+    8
+   ],
+   "burrow_wyrm_walk": [
+    "burrow_wyrm_start",
+    "The huge worm sways forward and back to the left on the spot, its plates rippling, the mound of earth staying still in a slow heavy looping gait. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "burrow_wyrm_attack": [
+    "burrow_wyrm_start",
+    "The huge worm draws its head back, then lunges down to the left and snaps its toothed mouth shut, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "burrow_wyrm_special": [
+    "burrow_wyrm_start",
+    "The huge worm rears up as tall as it can with its mouth wide open, then slams its whole head down onto the ground to the left, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "burrow_wyrm_death": [
+    "burrow_wyrm_start",
+    "The huge worm shudders, goes limp, and its long body topples over to the left and lies still on the ground. It keeps facing left.",
+    8
+   ],
+   "griffon_walk": [
+    "griffon_start",
+    "The huge griffon stalks forward to the left on the spot, its four legs moving, wings half raised in a slow heavy looping gait. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "griffon_attack": [
+    "griffon_start",
+    "The huge griffon snaps its hooked beak forward and down to the left, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "griffon_special": [
+    "griffon_start",
+    "The huge griffon rears up on its hind legs with wings spread wide, then strikes down hard with both front talons, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "griffon_death": [
+    "griffon_start",
+    "The huge griffon staggers, its wings drop, its legs buckle, and it collapses onto its side and lies still on the ground. It keeps facing left.",
+    8
+   ],
+   "griffon_enter": [
+    "griffon_start",
+    "The huge griffon flies to the left, legs tucked under its body, beating its great wings up and down in a steady loop. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "basilisk_walk": [
+    "basilisk_start",
+    "The huge lizard crawls forward to the left on the spot, its legs moving, tail swaying in a slow heavy looping gait. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "basilisk_attack": [
+    "basilisk_start",
+    "The huge lizard pulls its head far back, then lunges its whole neck forward and down to the left with jaws wide open and bites the ground in front of it, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "basilisk_special": [
+    "basilisk_start",
+    "The huge lizard raises its head high with its crest flared, then bends its neck down and spits a short burst of bright green venom onto the ground close in front of its feet, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "basilisk_death": [
+    "basilisk_start",
+    "The huge lizard staggers, its legs give way, its neck falls, and it drops flat onto its belly and lies still on the ground. It keeps facing left.",
+    8
+   ],
+   "elder_treant_walk": [
+    "elder_treant_start",
+    "The huge tree giant shuffles forward to the left on the spot, lifting one foot a little and then the other in short heavy steps, both arms and both legs always in view, branches swaying. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "elder_treant_attack": [
+    "elder_treant_start",
+    "The huge tree giant swipes one long branch arm forward to the left with its claw fingers open, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "elder_treant_special": [
+    "elder_treant_start",
+    "The huge tree giant raises both long arms high above its head, then slams both fists down onto the ground in front of it, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "elder_treant_death": [
+    "elder_treant_start",
+    "The huge tree giant staggers, creaks, and topples over onto its back and lies still on the ground. It keeps facing left.",
+    8
+   ],
+   "hydra_walk": [
+    "hydra_start",
+    "The huge hydra plods forward to the left on the spot, its four legs moving, its snake necks weaving in a slow heavy looping gait. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "hydra_attack": [
+    "hydra_start",
+    "The huge hydra strikes with one snake neck, the head darting forward to the left and biting, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "hydra_special": [
+    "hydra_start",
+    "The huge hydra draws all its snake necks back, then every head darts forward to the left at once with jaws open, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "hydra_death": [
+    "hydra_start",
+    "The huge hydra staggers, all its necks drop limp, its legs buckle, and it collapses onto its belly and lies still on the ground. It keeps facing left.",
+    8
+   ],
+   "chimera_walk": [
+    "chimera_start",
+    "The huge winged lion stalks forward to the left on the spot, its four legs moving, wings swaying in a slow heavy looping gait. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "chimera_attack": [
+    "chimera_start",
+    "The huge winged lion swipes one front paw forward to the left with claws out, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "chimera_special": [
+    "chimera_start",
+    "The huge winged lion throws its head back, then breathes a big burst of orange fire forward to the left from its lion mouth, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "chimera_death": [
+    "chimera_start",
+    "The huge winged lion staggers, its wings fold, its legs buckle, and it collapses onto its side and lies still on the ground. It keeps facing left.",
+    8
+   ],
+   "bone_dragon_walk": [
+    "bone_dragon_start",
+    "The huge skeleton dragon stalks forward to the left on the spot, its legs moving, wing bones and tail swaying in a slow heavy looping gait. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "bone_dragon_attack": [
+    "bone_dragon_start",
+    "The huge skeleton dragon draws its long neck back, then snaps its skull jaws forward to the left, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "bone_dragon_special": [
+    "bone_dragon_start",
+    "The huge skeleton dragon rears its skull up high, then breathes a short burst of green ghost fire down onto the ground right in front of its feet, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "bone_dragon_death": [
+    "bone_dragon_start",
+    "The huge skeleton dragon staggers, the green fire goes out, and its bones collapse into a heap on the ground and lies still on the ground. It keeps facing left.",
+    8
+   ],
+   "ash_dragon_walk": [
+    "ash_dragon_start",
+    "The huge dragon stalks forward to the left on the spot, its four legs moving, wings and tail swaying in a slow heavy looping gait. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "ash_dragon_attack": [
+    "ash_dragon_start",
+    "The huge dragon pulls its head far back, then lunges its whole long neck forward and down to the left with jaws wide open and bites the ground in front of it, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "ash_dragon_special": [
+    "ash_dragon_start",
+    "The huge dragon raises its head high, then bends its neck down and breathes a short burst of orange fire straight down onto the ground right in front of its feet, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "ash_dragon_death": [
+    "ash_dragon_start",
+    "The huge dragon staggers, its wings drop, its legs buckle, and it crashes down onto its belly and lies still on the ground. It keeps facing left.",
+    8
+   ],
+   "leviathan_walk": [
+    "leviathan_start",
+    "The huge sea serpent sways forward and back to the left on the spot, its coils sliding, the water rippling in a slow heavy looping gait. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "leviathan_attack": [
+    "leviathan_start",
+    "The huge sea serpent draws its head back, then lunges down to the left and bites, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "leviathan_special": [
+    "leviathan_start",
+    "The huge sea serpent rears its head up high, then bends down and spits a short thick burst of water onto the ground close in front of its own coils, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "leviathan_death": [
+    "leviathan_start",
+    "The huge sea serpent shudders, goes limp, and its long neck falls down flat onto its coils and lies still on the ground. It keeps facing left.",
+    8
+   ],
+   "fallen_seraph_walk": [
+    "fallen_seraph_start",
+    "The huge fallen angel walks forward to the left on the spot with slow heavy steps, its black wings swaying, the flaming sword held low in a slow heavy looping gait. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "fallen_seraph_attack": [
+    "fallen_seraph_start",
+    "The huge fallen angel thrusts its flaming sword forward to the left, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "fallen_seraph_special": [
+    "fallen_seraph_start",
+    "The huge fallen angel spreads its black wings wide and raises the flaming sword high above its head, then brings it straight down onto the ground in front of it, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "fallen_seraph_death": [
+    "fallen_seraph_start",
+    "The huge fallen angel staggers, drops to its knees, its wings fall, and it collapses face down and lies still on the ground. It keeps facing left.",
+    8
+   ],
+   "void_titan_walk": [
+    "void_titan_start",
+    "The huge titan stomps forward to the left on the spot with slow heavy steps, its chains swinging in a slow heavy looping gait. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "void_titan_attack": [
+    "void_titan_start",
+    "The huge titan punches one huge fist forward to the left, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "void_titan_special": [
+    "void_titan_start",
+    "The huge titan raises both fists high above its head, the cyan star in its chest blazing bright, then slams both fists down onto the ground, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "void_titan_death": [
+    "void_titan_start",
+    "The huge titan staggers, the star in its chest goes dark, its knees buckle, and it falls onto its back and lies still on the ground. It keeps facing left.",
+    8
+   ],
+   "frozen_mammoth_walk": [
+    "frozen_mammoth_start",
+    "The huge mammoth plods forward to the left on the spot, its four thick legs moving, its trunk swaying in a slow heavy looping gait. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "frozen_mammoth_attack": [
+    "frozen_mammoth_start",
+    "The huge mammoth swings its long tusks sharply upward to the left, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "frozen_mammoth_special": [
+    "frozen_mammoth_start",
+    "The huge mammoth rears up on its hind legs, then slams both front feet down hard onto the ground, sharp blue ice crystals bursting up in front of it, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "frozen_mammoth_death": [
+    "frozen_mammoth_start",
+    "The huge mammoth staggers, its legs buckle, and it crashes down onto its side and lies still on the ground. It keeps facing left.",
+    8
+   ],
+   "storm_cyclops_walk": [
+    "storm_cyclops_start",
+    "The huge one-eyed giant stomps forward to the left on the spot with slow heavy steps, the hammer held low in a slow heavy looping gait. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "storm_cyclops_attack": [
+    "storm_cyclops_start",
+    "The huge one-eyed giant lifts the hammer to his chest and swings it down hard in front of him to the left, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "storm_cyclops_special": [
+    "storm_cyclops_start",
+    "The huge one-eyed giant raises the hammer high above his head with both hands, white lightning crackling around it, then smashes it straight down onto the ground in front of him, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "storm_cyclops_death": [
+    "storm_cyclops_start",
+    "The huge one-eyed giant staggers, his knees buckle, and he falls onto his back and lies still on the ground. It keeps facing left.",
+    8
+   ],
+   "ash_dragon_enter": [
+    "ash_dragon_start",
+    "The huge dragon flies to the left, legs tucked under its body, beating its great wings up and down in a steady loop. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "fallen_seraph_enter": [
+    "fallen_seraph_start",
+    "The huge fallen angel flies in the air, legs hanging together, beating its great black wings up and down in a steady loop. It stays in place on the canvas and keeps facing left.",
     8
    ]
   }
