@@ -170,9 +170,9 @@ func test_promotion_panel_requests_trial() -> void:
 	assert_eq(begin.size(), 1)
 	assert_false(begin[0].disabled, "stage requirement is met")
 	begin[0].pressed.emit()
-	assert_true(begin[0].disabled, "button locks while the rival comes")
+	assert_true(begin[0].disabled, "button locks while the monster comes")
 	var events: Array[Dictionary] = _game.combat.step(0.1, s, RandomNumberGenerator.new())
-	assert_true(_game.combat.trial_active, "next spawn is the rival")
+	assert_true(_game.combat.trial_active, "next spawn is the monster")
 	assert_true(events.any(func(e): return e["type"] == "trial_spawned"))
 	_game.combat.trial_active = false
 	_game.combat.enemies.clear()
@@ -407,26 +407,26 @@ func test_battle_view_handles_every_event() -> void:
 	var c: Combat = _game.combat
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 3
-	# Bring the rival and a run's chest on screen so hit, kill and chest events have sprites.
+	# Bring the monster and a run's chest on screen so hit, kill and chest events have sprites.
 	c.request_trial()
 	for i in 60: # the run under way fades out first
 		if c.trial_active:
 			break
 		c.step(0.05, s, rng)
-	var rival_id: int = c.enemies[0]["id"]
+	var monster_id: int = c.enemies[0]["id"]
 	c._spawn_chest([])
 	var chest_id: int = c.enemies[-1]["id"]
 	view._sync_enemies()
 	view._process(0.05)
 	view._on_events([
 		{"type": "skill", "id": "rend"},
-		{"type": "hit", "enemy": rival_id, "dmg": 10.0, "crit": false, "skill": true},
+		{"type": "hit", "enemy": monster_id, "dmg": 10.0, "crit": false, "skill": true},
 		{"type": "skill", "id": "battle_cry"},
 		{"type": "skill", "id": "cleave"},
 		{"type": "heal", "amount": 25.0},
-		{"type": "hero_hit", "enemy": rival_id, "dmg": 5.0},
-		{"type": "trial_spawned", "enemy": rival_id, "rank": 6},
-		{"type": "kill", "enemy": rival_id, "gold": 0.0, "boss": false},
+		{"type": "hero_hit", "enemy": monster_id, "dmg": 5.0},
+		{"type": "trial_spawned", "enemy": monster_id, "rank": 6},
+		{"type": "kill", "enemy": monster_id, "gold": 0.0, "boss": false},
 		{"type": "promoted", "rank": 6},
 		{"type": "trial_failed", "reason": "time"},
 		{"type": "trial_failed", "reason": "defeat"},

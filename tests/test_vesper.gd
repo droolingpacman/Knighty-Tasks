@@ -309,7 +309,7 @@ func test_a_boss_that_keeps_winning_and_then_falls() -> void:
 	assert_eq(Vesper.news(s, j, NOON), [], "one loss is no story")
 
 
-func test_the_trial_rival() -> void:
+func test_the_trial_monster() -> void:
 	var s := _regular()
 	Vesper.note_battle(s, [{"type": "trial_failed"}, {"type": "trial_failed"}])
 	assert_eq(_topics(s, Journal.new())[1], ["trial_stuck"])

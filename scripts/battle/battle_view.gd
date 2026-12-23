@@ -33,7 +33,7 @@ const ENEMY_LUNGE_IN := 0.07 ## Seconds to lunge in...
 const ENEMY_LUNGE_OUT := 0.2 ## ...and to step back.
 const SPECIAL_SHAKE := 0.45 ## Screen-shake trauma of a boss's special attack.
 ## How a Trial monster comes in (EnemySprite.enter): the trauma of each of its footfalls.
-const ENTRANCES := {"walk": 0.0, "stomp": 0.3, "loom": 0.42}
+const ENTRANCES := {"walk": 0.0, "stomp": 0.3, "loom": 0.42, "swoop": 0.0, "rise": 0.35}
 const FOOTFALLS := 2.5 ## Footfalls a second: two in each round of its walk.
 const NUMBER_ROWS := 80 ## Numbers and markers over a huge monster show no more art pixels up than this: by the blows, clear of the bars at the top.
 const HERO_RECOIL := 3.0 ## Art pixels the knight is knocked back by a blow.
@@ -75,7 +75,7 @@ const SKILL_FX := {
 	"void_heart": {"at": "hero"},
 }
 const HIT_GAP := 0.07 ## Seconds between the hits of a many-hit strike as drawn (they land at once).
-const BOSS_HIT_STOP := 0.1 ## Hit-stop when a cast skill fells a boss or the rival.
+const BOSS_HIT_STOP := 0.1 ## Hit-stop when a cast skill fells a boss or a Trial monster.
 const STOP_SCALE := 0.05 ## Game speed during a hit-stop.
 const SHAKE_PX := 18.0 ## Screen pixels the world moves at full trauma.
 const SHAKE_DECAY := 1.6 ## Trauma lost a second.
@@ -88,7 +88,7 @@ const HEAL_SUM_WAIT := 0.3 ## Heals one per crit (Bloodrite) are summed over thi
 
 var hero: HeroSprite
 var _world: Node2D ## The knight, enemies, chests and the cat: moved as one by the screen shake.
-var _enemy_sprites := {} ## enemy id -> EnemySprite, a Sprite2D for the chest, or a HeroSprite for the Trial rival
+var _enemy_sprites := {} ## enemy id -> EnemySprite, or a Sprite2D for the chest
 var _time := 0.0
 var _overlay: Control
 var _curtain: ColorRect ## Black over the world while one run fades into the next.
@@ -297,9 +297,6 @@ func _sync_enemies(delta := 0.0) -> void:
 	for e in Game.combat.enemies:
 		var id: int = e["id"]
 		alive[id] = true
-		if e["kind"] == "rival":
-			_sync_rival(e)
-			continue
 		if e["chest"]:
 			_sync_chest(e)
 			continue
@@ -377,33 +374,6 @@ func _enter(sprite: EnemySprite, way: String, x: float, moving: bool) -> void:
 	sprite.set_meta("step", step)
 
 
-## The Trial rival is a mirrored knight drawn from the hero's own sheet,
-## recolored dark, wearing gear that gets better with each rank.
-func _sync_rival(e: Dictionary) -> void:
-	var id: int = e["id"]
-	var rival: HeroSprite = _enemy_sprites.get(id)
-	if rival == null:
-		rival = HeroSprite.new()
-		rival.scale = Vector2(-PIXEL_SCALE, PIXEL_SCALE)
-		var g := clampi(Game.state.rank / 3, 0, 5)
-		rival.apply_look(rival_look(), g * Balance.TIERS_PER_GRADE + maxi(Game.state.rank, 0) % 3, g)
-		rival.set_meta("lift", 0)
-		_world.add_child(rival)
-		_world.move_child(rival, hero.get_index())
-		_enemy_sprites[id] = rival
-		rival.set_meta("last_x", e["x"])
-	var x: float = e["x"]
-	var moving := absf(x - float(rival.get_meta("last_x"))) > 0.01
-	rival.set_meta("last_x", x)
-	if moving:
-		rival.play("run")
-	elif rival.anim == "run":
-		rival.play("idle")
-	rival.position = Vector2(
-		snappedf(_hero_x() + (x - rival.get_meta("kb", 0.0)) * PIXEL_SCALE + HERO_ANCHOR * PIXEL_SCALE, PIXEL_SCALE),
-		_ground_y() - (FEET_ROW + 1) * PIXEL_SCALE + 2 * PIXEL_SCALE)
-
-
 ## Now and then a cat by the road (CatCameo): a chance at the start of each stage
 ## and every so often while staying on one, until the day has had its cat. The developer cheat makes it every time.
 func _sync_cat(delta: float) -> void:
@@ -442,11 +412,6 @@ func spawn_cat(which := "", what := "") -> CatCameo:
 	_world.move_child(_cat, 0) # behind the knight and the enemies
 	_cat.step(0.0, Game.combat.distance, _hero_x(), _ground_y(), size.x, PIXEL_SCALE)
 	return _cat
-
-
-static func rival_look() -> Dictionary:
-	return {"hair_style": 0, "hair_color": 0, "skin": 0, "eyes": 3,
-		"coat": 3, "scarf": 0, "show_armor": true, "worn": HeroLook.WORN_COAT}
 
 
 ## Shows a looping aura under the hero while any buff skill is active.
@@ -693,7 +658,7 @@ func _on_events(events: Array) -> void:
 				if e.get("boss", false):
 					Sound.play_battle("coin")
 				var sprite: Node2D = _enemy_sprites.get(e["enemy"])
-				if sprite and _cast_id != "" and (sprite is HeroSprite or sprite is EnemySprite and sprite.info["boss"]):
+				if sprite and _cast_id != "" and sprite is EnemySprite and sprite.info["boss"]:
 					_hit_stop(BOSS_HIT_STOP) # a skill fells a boss or the Trial monster
 					_add_trauma(0.6)
 				if sprite:
@@ -705,9 +670,7 @@ func _on_events(events: Array) -> void:
 					_die(sprite, sprite is EnemySprite and sprite.info["boss"])
 			"hero_hit":
 				var attacker: Node2D = _enemy_sprites.get(e["enemy"])
-				if attacker is HeroSprite:
-					attacker.play("attack", true)
-				elif attacker is EnemySprite:
+				if attacker is EnemySprite:
 					attacker.struck(e.get("special", false))
 					_enemy_lunge(attacker)
 					if e.get("special", false):
@@ -819,8 +782,6 @@ func _knock_back_hero() -> void:
 func _enemy_head(sprite: Node2D) -> Vector2:
 	if sprite.has_meta("chest"):
 		return sprite.position + Vector2(22, 18) * PIXEL_SCALE
-	if sprite is HeroSprite:
-		return sprite.position + Vector2(-HERO_ANCHOR * PIXEL_SCALE, 18 * PIXEL_SCALE)
 	var head := (sprite as EnemySprite).head()
 	return Vector2(head.x, maxf(head.y, _ground_y() - NUMBER_ROWS * PIXEL_SCALE))
 
@@ -832,11 +793,6 @@ func _enemy_body(sprite: Node2D) -> Vector2:
 
 
 func _flash_enemy(sprite: Node2D) -> void:
-	if sprite is HeroSprite:
-		var rival: HeroSprite = sprite
-		# Owned by the rival so it stops if the rival is freed mid-flash.
-		rival.create_tween().tween_method(func(v): rival.flash(Color.WHITE, v), 0.8, 0.0, 0.15)
-		return
 	sprite.modulate = Color(3, 3, 3)
 	_settle(sprite, 0.15)
 
@@ -848,15 +804,8 @@ func _settle(sprite: Node2D, seconds: float) -> void:
 	sprite.set_meta("flash", t)
 
 
-## Enemies burst into red bits and sparks, and fall where they stood;
-## the Trial rival, a knight, fades away.
+## Enemies burst into red bits and sparks, and fall where they stood.
 func _die(sprite: Node2D, boss := false) -> void:
-	if sprite is HeroSprite:
-		var t := create_tween().set_parallel()
-		t.tween_property(sprite, "modulate", Color(1, 0.3, 0.3, 0.0), 0.45)
-		t.tween_property(sprite, "position:y", sprite.position.y - 12, 0.45)
-		t.chain().tween_callback(sprite.queue_free)
-		return
 	_play_fx("death", _enemy_body(sprite), Color.WHITE, false, BOSS_BURST if boss else 1.0)
 	if sprite.has_meta("flash"):
 		sprite.get_meta("flash").kill()

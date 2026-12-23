@@ -68,7 +68,7 @@ case "${1:-docs}" in
     shot $D/level.png 300 1 quiet rich skilled level=34 favor=11 sub=1
     shot $D/promotion.png 300 1 quiet rich skilled level=56 sub=2
     shot $D/outfits.png 300 1 quiet rich history outfit=ashen_hood sub=3
-    shot $D/trial.png 60 1 quiet rich skilled trial crop=top
+    shot $D/trial.png 190 5 quiet rich skilled stage=206 trial=13
     shot $D/region_map.png 40 0 quiet tasks stage=62 best=75 map
     shot $D/battle.png 60 0 quiet crop=battle
     echo "Updated $D"

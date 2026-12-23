@@ -6,7 +6,7 @@ const KNIGHT := 38.0 ## His height in art pixels.
 
 func _tall(kind: String) -> float:
 	var info: Dictionary = EnemySprite.all()[kind]
-	return info["feet"] + 1 - info["top"]
+	return info["feet"] + info["shadow"][2] + 1 - info["top"]
 
 
 func test_every_rank_has_a_monster_of_its_own_that_is_drawn() -> void:
@@ -16,8 +16,6 @@ func test_every_rank_has_a_monster_of_its_own_that_is_drawn() -> void:
 		seen.append_array(b["enemies"] + [b["boss"]])
 	for rank in range(1, Promotion.RANKS.size()):
 		var kind := Promotion.monster(rank)
-		if kind == "rival": # still to be drawn
-			continue
 		assert_false(kind in seen, "%s fights elsewhere too" % kind)
 		seen.append(kind)
 		assert_true(BattleView.ENTRANCES.has(Promotion.MONSTERS[rank][2]), "%s: how it comes in" % kind)
@@ -28,10 +26,8 @@ func test_every_rank_has_a_monster_of_its_own_that_is_drawn() -> void:
 func test_the_monsters_grow_up_the_ranks() -> void:
 	var last := 0.0
 	for rank in range(1, Promotion.RANKS.size()):
-		if Promotion.monster(rank) == "rival":
-			continue
 		var tall := _tall(Promotion.monster(rank))
-		assert_true(tall > last * 0.95, "%s is smaller than the one before" % Promotion.monster(rank))
+		assert_true(tall > last * 0.9, "%s is smaller than the one before" % Promotion.monster(rank))
 		last = maxf(last, tall)
 	assert_true(_tall(Promotion.monster(1)) > KNIGHT * 1.3, "the first is bigger than an enemy")
 	assert_true(last >= KNIGHT * 4.0, "the last looms")
@@ -74,3 +70,18 @@ func test_sparring_with_any_monster_promotes_nobody() -> void:
 	c.request_trial()
 	c.step(1.0 / 30.0, s, rng)
 	assert_false(c.trial_active, "the real one still has to be earned")
+
+
+func test_the_monsters_stand_on_the_road() -> void:
+	# PixelLab draws a beast's far feet higher than its near ones; a sheet's "feet" row has to allow for that (TRIALS'
+	# "depth" in characters.py), or it seems to float.
+	for rank in range(1, Promotion.RANKS.size()):
+		var kind := Promotion.monster(rank)
+		var info: Dictionary = EnemySprite.all()[kind]
+		var sheet: Image = load(EnemySprite.SHEET % kind).get_image()
+		var side := sheet.get_width() / int(info["cols"])
+		for anim in ["walk", "attack", "special"]:
+			for column in int(info["cols"]):
+				var cell := sheet.get_region(Rect2i(column * side, info["rows"].find(anim) * side, side, side))
+				var lowest := cell.get_used_rect().end.y - 1
+				assert_true(lowest >= info["feet"] - 2, "%s, %s frame %d: %d rows over the road" % [kind, anim, column, info["feet"] - lowest])

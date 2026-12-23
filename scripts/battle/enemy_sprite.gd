@@ -13,6 +13,9 @@ const FOLLOW := 0.3 ## Seconds from the strike frame back to standing.
 const FALL := 0.45 ## Seconds to fall when killed...
 const LIE := 0.35 ## ...to lie there...
 const FADE := 0.3 ## ...and to fade away.
+const SWOOP := 80.0 ## Art pixels over the road where one that swoops in starts.
+const RISE := preload("res://scripts/battle/rise.gdshader")
+const SHADOW := Color(0.02, 0.02, 0.05, 0.5)
 const FILE := "res://assets/sprites/enemies/enemies.json"
 const SHEET := "res://assets/sprites/enemies/%s.png"
 
@@ -23,6 +26,8 @@ var kind := ""
 var _since_blow := INF ## Seconds since its last blow landed.
 var _blow := "attack" ## The animation of that blow.
 var _height := 0.0 ## Art pixels it hovers over the road.
+var _shadow: Node2D
+var _above := 0.0 ## ...and how much higher it still is on its way in, or lower.
 
 
 ## Every enemy's measures, by kind.
@@ -42,12 +47,40 @@ func setup(enemy_kind: String) -> void:
 	_height = info["lift"]
 	scale = Vector2(PIXEL, PIXEL)
 	set_meta("base", modulate)
+	if info.has("shadow"):
+		_shadow = Node2D.new()
+		_shadow.show_behind_parent = true
+		_shadow.draw.connect(_draw_shadow)
+		add_child(_shadow)
 
 
 ## A Trial monster comes in its own way (Promotion.MONSTERS). `near`: 0 at the edge of the road, 1 at the knight.
 func enter(way: String, near: float) -> void:
-	if way == "loom": # a black shape that gains its colors as it nears
-		self_modulate = Color.BLACK.lerp(Color.WHITE, smoothstep(0.35, 1.0, near))
+	match way:
+		"loom": # a black shape that gains its colors as it nears
+			self_modulate = Color.BLACK.lerp(Color.WHITE, smoothstep(0.35, 1.0, near))
+		"swoop": # down from the sky
+			_above = SWOOP * (1.0 - smoothstep(0.1, 0.85, near))
+		"rise": # up out of the road, which hides the rest of it
+			var hidden: float = (info["feet"] - info["top"]) * (1.0 - smoothstep(0.2, 0.7, near))
+			_above = -hidden
+			if material == null:
+				material = ShaderMaterial.new()
+				material.shader = RISE
+			material.set_shader_parameter("road", info["feet"] + info["shadow"][2] + 1 - hidden if hidden > 0.0 else 10000.0)
+
+
+## The shadow a huge monster throws on the road, from its far feet to its near ones: solid in the middle, dithered at the rim.
+func _draw_shadow() -> void:
+	var from: float = info["shadow"][0]
+	var to: float = info["shadow"][1]
+	var middle := Vector2((from + to) / 2.0, info["feet"] + info["shadow"][2] / 2.0)
+	var half := Vector2((to - from) / 2.0 + 4.0, info["shadow"][2] / 2.0 + 2.5)
+	for y in range(floori(middle.y - half.y), ceili(middle.y + half.y) + 1):
+		for x in range(floori(middle.x - half.x), ceili(middle.x + half.x) + 1):
+			var out := ((Vector2(x, y) - middle) / half).length()
+			if out < 0.8 or out < 1.0 and (x + y) % 2 == 0:
+				_shadow.draw_rect(Rect2(x, y, 1, 1), SHADOW)
 
 
 func has_anim(anim: String) -> bool:
@@ -61,7 +94,7 @@ func pose(delta: float, time: float, moving: bool, until_blow: float, special: b
 	var next := "special" if special and has_anim("special") else "attack"
 	if moving:
 		_since_blow = INF
-		_show("walk", 1 + int(time * WALK_FPS) % last) # the first frame is the standing one
+		_show("enter" if _above > 2.0 and has_anim("enter") else "walk", 1 + int(time * WALK_FPS) % last) # the first frame is the standing one
 	elif until_blow < WINDUP:
 		_show(next, int((1.0 - until_blow / WINDUP) * _strike(next)))
 	elif _since_blow < FOLLOW:
@@ -95,8 +128,11 @@ func _fall_to(share: float) -> void:
 
 ## Where its sheet goes so that it stands `x` screen pixels across on a road at `ground`.
 func stand_at(x: float, ground: float) -> void:
+	if _shadow:
+		_shadow.position.y = roundf(_height + _above) # it stays on the road under one in the air
+		_shadow.visible = _above >= 0.0
 	position = Vector2(snappedf(x - info["anchor"] * scale.x, PIXEL),
-		ground - (info["feet"] + 1 + roundf(_height)) * scale.y + 2 * PIXEL)
+		ground - (info["feet"] + 1 + roundf(_height + _above)) * scale.y + 2 * PIXEL)
 
 
 ## The top of its head, and the middle of the part of its body in reach.

@@ -798,9 +798,10 @@ func _open_chest(chest: Dictionary, state: PlayerState, events: Array[Dictionary
 
 # --- Hero defense --------------------------------------------------------------
 
-## Whether an enemy's next blow is the special attack that bosses and Trial monsters have.
+## Whether an enemy's next blow is the special attack that bosses and Trial monsters have. A Trial monster's comes a blow
+## sooner: with the softer blows on both sides of it, a short Trial hits as hard as if all its blows were the same.
 static func is_special(e: Dictionary) -> bool:
-	return (e["boss"] or e["trial"]) and int(e["blows"]) % SPECIAL_EVERY == SPECIAL_EVERY - 1
+	return (e["boss"] or e["trial"]) and int(e["blows"]) % SPECIAL_EVERY == SPECIAL_EVERY - (2 if e["trial"] else 1)
 
 
 static func _blow_mult(e: Dictionary) -> float:

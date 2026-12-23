@@ -275,7 +275,7 @@ func test_enemies_come_in_packs_at_one_per_spawn_gap() -> void:
 const STAND_AND_WAIT := (Combat.SPAWN_X - Combat.ATTACK_RANGE) / Combat.BOSS_WALK
 
 
-## Counts frames where the hero stands still with a boss or the Trial rival out of reach.
+## Counts frames where the hero stands still with a boss or the Trial monster out of reach.
 func _stood_still(cb: Combat, stood: Array) -> void:
 	if (cb.boss_active or cb.trial_active) and not cb.enemies.is_empty() and not cb.running \
 			and cb.enemies[0]["x"] > Combat.ATTACK_RANGE:
@@ -296,7 +296,7 @@ func test_hero_charges_to_meet_the_boss() -> void:
 	assert_true(hits[0] - spawned[0] < STAND_AND_WAIT * 0.5, "(meets it well before it could stride in)")
 
 
-func test_hero_charges_to_meet_the_trial_rival() -> void:
+func test_hero_charges_to_meet_the_trial_monster() -> void:
 	var s := _auto()
 	s.best_stage = Promotion.required_stage(s.rank + 1)
 	var c := _strong(s)
@@ -305,7 +305,7 @@ func test_hero_charges_to_meet_the_trial_rival() -> void:
 	var tl := _timeline(c, s, 4, _stood_still.bind(stood))
 	var spawned: Array = _times(tl, "trial_spawned")
 	assert_eq(spawned.size(), 1)
-	assert_eq(stood[0], 0, "(runs at the rival rather than waiting)")
+	assert_eq(stood[0], 0, "(runs at the monster rather than waiting)")
 	var hits: Array = _times(tl, "hit")
 	assert_true(hits.size() > 0)
 	assert_true(hits[0] - spawned[0] < STAND_AND_WAIT * 0.5)
