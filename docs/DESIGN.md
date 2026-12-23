@@ -43,7 +43,7 @@ characters, art, sound and world.
 | **Offline earnings** | When you come back, you collect the Gold and EXP earned while you were away. |
 | **Task-powered upgrades** | Resources from real tasks pay for the *big* stuff: gear, skills, Techniques and training. |
 | **Daily chest** | Hit your daily goal (e.g. 5 tasks) to open a chest. |
-| **Cats by the road** | An Easter egg: about one stage in ten (and now and then while farming), a tortoiseshell Maine Coon or a tuxedo cat sits beside the road and reacts as the knight passes: sleeping, grooming and mewing, bolting, a slow blink, trotting alongside, or a stretch and a yawn (`CatCameo`). |
+| **Cats by the road** | An Easter egg, one a day at most, shared with [the camp](CAMP.md): by chance at a new stage (1 in 25) or while farming, a tortoiseshell Maine Coon or a tuxedo cat sits beside the road and reacts as the knight passes: sleeping, grooming and mewing, bolting, a slow blink, trotting alongside, or a stretch and a yawn (`CatCameo`). |
 
 ---
 
@@ -211,7 +211,7 @@ journal     tasks   id -> name, category, tier, pinned, hidden, archived, create
             firesides  day -> question id -> answer 1 to 5, and the note
 game save   gold, currencies, growth, training, items, equipped, summons, free_pull_day, skills,
             skill_slots, techniques, rank, hero_level, exp, attributes, errand, stage, best_stage, kills,
-            appearance, settings, outfits_seen, last_seen, rested_until, vesper (what the shopkeeper said and has told),
+            appearance, settings, outfits_seen, last_seen, rested_until, cat_day (the last cat met), vesper (what the shopkeeper said and has told),
             alistair (the same for the owl)
 ```
 

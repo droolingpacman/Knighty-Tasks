@@ -23,7 +23,7 @@ A quiet place away from the fight: a clearing in the forest by Vesper's shop, wh
 - **His weapon** stands behind him, the one he has equipped, and changes with it.
 - **Vesper goes by** behind her counter, 4 to 12 seconds after the camp opens and then every 25 to 60 (`VESPER_FIRST`,
   `VESPER_AGAIN` in `CampScene`): in from the right, a look out of the door, and on or back again.
-- **One of the cats** is by the fire on some visits, sitting, asleep or washing.
+- **One of the cats** is by the fire on some visits (`CAT_CHANCE`), sitting, asleep or washing, if the day hasn't had its one cat yet, by the road or here.
 - **Sound:** a quiet lute and the fire's crackle, in the Shop too; none of the battle's.
 
 | Where | What |

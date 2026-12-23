@@ -236,15 +236,6 @@ The genre's first big goal: a second permanent ATK/HP multiplier on top of promo
 Check off tasks without opening the app. Needs native Android work in `native/android-notify`, so it ships
 as a new APK (run `tools/raise_base.gd`).
 
-### Cats less often
-Both cats are Easter eggs, but turn up far too often to feel like one, by the road and at the camp.
-- **By the road** (`CatCameo`): a 1 in 10 chance at each new stage (`CHANCE`) and again every 75 seconds spent on one (`FARM_ROLL`), so a knight who stays put meets
-  one about every 12 minutes.
-- **At the camp** (`CAT_CHANCE` in `CampScene`): on 4 visits in 10, rolled anew each time the camp opens, so going in and out brings one soon.
-- Decide how rare each should be. A least time between two cats, shared by the road and the camp, would hold however fast stages go by or the camp is opened.
-- The developer cheat still brings one every time. Alistair's lines about a cat need one at the camp, so they'll be heard less too.
-- **Done when** meeting a cat feels like luck on the phone, and [Design](DESIGN.md) and [The camp](CAMP.md) say how often.
-
 ### 14. The camp: Last Light as a place of its own
 The check-in is a talk at [the camp](CAMP.md), which is to become the player's own.
 
@@ -330,6 +321,7 @@ Rare, found in review:
 
 ## Recently done
 In short, newest first. How each works is in the other docs, and the whole story in git.
+- **Cats are rarer:** one a day at most, by the road or at the camp.
 - **Safer saves:** a damaged value comes back from the last backup, a restored Ledger can't pay twice, and a newer build's task tiers and categories survive a rollback.
 - **Last Light past midnight:** a talk put off can be finished until 5 AM.
 - **A new app icon:** Vesper's lantern on a night sky's glow, also tinted, at start-up and in the reminders.
