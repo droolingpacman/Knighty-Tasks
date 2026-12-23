@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://befh1abrhwiha"
-path="res://.godot/imported/shop_door.png-ceb082a1522ed17f7b42cb768de90f0d.ctex"
+uid="uid://d1itqtqvvwohj"
+path="res://.godot/imported/spill.png-248cb6e6d0c48adcd204ce66c74990bd.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/camp/shop_door.png"
-dest_files=["res://.godot/imported/shop_door.png-ceb082a1522ed17f7b42cb768de90f0d.ctex"]
+source_file="res://assets/sprites/camp/spill.png"
+dest_files=["res://.godot/imported/spill.png-248cb6e6d0c48adcd204ce66c74990bd.ctex"]
 
 [params]
 

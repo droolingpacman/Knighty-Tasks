@@ -20,7 +20,8 @@ assets/sprites/camp/
     shop.png, tent.png          standing pieces
     hem.png                     the grass and plants growing up over the feet of those two
     <piece>_snow.png            the same under snow, for each of the last four rows but the canopy
-    shop_door.png               light through the shop's door, which says it can be tapped (ShopDoor)
+    doorway.png, spill.png      the shop's open door with the lit room behind it, and its light on the steps and the ground
+    door_rim.png                the gold edge round its arch, which says it can be tapped (ShopDoor)
     shop_lit.png                the shop's lit window and lamp, which the night doesn't darken
     shade_knight.png, _cat.png  their shadows on the ground
     fire.png                    the campfire, 8 frames; and pumpkin.png and fir.png for the holidays
@@ -483,6 +484,50 @@ def tent():
     return im
 
 
+DOOR = (70, 72, 19, 39)  # The planks in the shop's picture: column, row, width and height.
+
+
+def doorway(shop):
+    """The door swung inward, the shelves and the lamplight behind it, and what that light falls on."""
+    x0, y0, w, h = DOOR
+    planks = {(x, y) for y in range(h) for x in range(w) if math.hypot((x - 9) / 9.6, min(0, y - 9) / 9.6) <= 1}
+    room = Image.new("RGBA", (w, h))
+    warm = [rgb(c) for c in ("#8a4a1c", "#c47a2a", "#eab04a", "#ffdc86")]
+    for x, y in planks:
+        t = max(0, 1 - math.hypot((x - 12) / 13, (y - 17) / 22)) * 3.4
+        i = min(int(t), 2)
+        room.putpixel((x, y), warm[i + 1 if dither(x, y, min(1, t - i)) else i] + (255,))
+    dark, glass = rgb("#4a2814"), [rgb(c) for c in ("#7d2430", "#2f6a4c", "#4a3a80", "#8a5a1e")]
+    for k, y in enumerate((13, 22, 31)):  # Shelves of bottles against the light.
+        for x in range(6, w):
+            if (x, y) in planks:
+                room.putpixel((x, y), dark + (255,))
+        for n, x in enumerate(range(7 + k % 2, w - 1, 3)):
+            for j in range(1, 4 + (n + k) % 2):
+                for i in (0, 1) if j < 3 else (0,):
+                    if (x + i, y - j) in planks:
+                        room.putpixel((x + i, y - j), glass[(n + k * 2) % 4] + (255,))
+    for x, y in planks:  # The door itself, seen from its edge at the left.
+        if x < 5:
+            wood = shop.getpixel((x0 + 5 + x * 2, y0 + y))[:3]
+            room.putpixel((x, y), (INK[:3] if x == 4 else lerp(wood, (40, 22, 12), .35)) + (255,))
+    room.save(OUT / "doorway.png")
+    arch = {(x, y) for y in range(-7, h) for x in range(-7, w + 7) if math.hypot((x - 9) / 14.9, min(0, y - 9) / 14.9) <= 1}
+    rim = Image.new("RGBA", (w + 18, h + 9))
+    for x, y in {(x + i, y + j) for x, y in arch for i in (-1, 0, 1) for j in (-1, 0)} - arch:
+        if y < h - 2 and not (x < 0 and 1 < y < 19):  # Behind the lantern.
+            rim.putpixel((x + 9, y + 9), rgb("#ffd36a") + (255,))
+    rim.save(OUT / "door_rim.png")
+    spill = Image.new("RGBA", (70, 34))
+    for y in range(34):
+        for x in range(70):
+            t = y / 33
+            d = abs(x - (26 + t * 12)) / (10 + t * 20)
+            if d < 1 and dither(x, y, min(1, (1 - d) * 1.9) * (1 - t) ** .8):
+                spill.putpixel((x, y), rgb("#ffb84e") + (255,))
+    spill.save(OUT / "spill.png")
+
+
 def front(plants, trees, snow):
     """What stands nearer than the fire: an old tree at the left, one far to the right, and the plants along the bottom."""
     rng = random.Random(15)
@@ -543,13 +588,7 @@ def main():
         if a and r > 200 and r - b > 90 and g > 110:
             lit.putpixel(q, (r, g, b, 255))
     lit.save(OUT / "shop_lit.png")
-    door = Image.new("RGBA", (19, 39))  # Candle light behind the door's planks, brightest low down and between them.
-    for x, y in ((x, y) for y in range(39) for x in range(19)):
-        r, g, b, a = shop.getpixel((x + 70, y + 72))
-        if a and r > g + 8 and g > b and math.hypot((x - 9) / 9, min(0, y - 9) / 9) <= 1:
-            k = .55 + .45 * y / 38
-            door.putpixel((x, y), (min(255, round(r * 1.6 + 70 * k)), min(255, round(g * 1.45 + 34 * k)), round(b * .9), 255))
-    door.save(OUT / "shop_door.png")
+    doorway(shop)
     frames = [Image.open(RAW / "flames" / ("%02d.png" % i)).convert("RGBA") for i in range(1, 9)]
     fire = Image.new("RGBA", (48 * 8, 48))
     for i, frame in enumerate(frames):
