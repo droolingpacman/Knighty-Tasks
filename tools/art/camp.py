@@ -18,9 +18,11 @@ assets/sprites/camp/
     ground.png, trees.png       the clearing, and the great trees behind the shop and the tent
     front.png, canopy.png       the nearest tree and plants, and the leaves across the top
     shop.png, tent.png          standing pieces
-    <piece>_snow.png            the same under snow, for each of the last three rows but the canopy
+    hem.png                     the grass and plants growing up over the feet of those two
+    <piece>_snow.png            the same under snow, for each of the last four rows but the canopy
     shop_door.png               light through the shop's door, which says it can be tapped (ShopDoor)
     shop_lit.png                the shop's lit window and lamp, which the night doesn't darken
+    shade_knight.png, _cat.png  their shadows on the ground
     fire.png                    the campfire, 8 frames; and pumpkin.png and fir.png for the holidays
 """
 
@@ -44,6 +46,7 @@ GROUND_TOP = 180    # Row of the ground layer's top edge...
 FRONT_TOP = -100    # ...and of the front one's.
 WOODS_TOP = -60
 FIRE = (158, 254)
+SHOP, TENT = (14, 226), (158, 231)  # The left column and the lowest row of each.
 INK = (12, 14, 14, 255)
 OLIVE = (74, 84, 54)
 
@@ -145,20 +148,26 @@ def snowed(im, ledges=False):
 
 
 class Layer:
-    """A wide layer whose pixel (0, 0) is at column -SIDE and row `top` of the camp."""
+    """A layer whose pixel (0, 0) is at column `left` and row `top` of the camp; a wide one unless told otherwise."""
 
-    def __init__(self, top, bottom, width=WIDE):
-        self.top = top
+    def __init__(self, top, bottom, width=WIDE, left=-SIDE):
+        self.top, self.left = top, left
         self.im = Image.new("RGBA", (width, bottom - top))
         self.px = self.im.load()
 
     def set(self, x, y, c):
-        x, y = x + SIDE, y - self.top
+        x, y = x - self.left, y - self.top
         if 0 <= x < self.im.width and 0 <= y < self.im.height:
             self.px[x, y] = tuple(c[:3]) + (255,)
 
+    def shade(self, x, y, c, t):
+        """Darkens a spot toward `c`, or on an empty one lays `c` itself."""
+        if 0 <= x - self.left < self.im.width and 0 <= y - self.top < self.im.height:
+            old = self.px[x - self.left, y - self.top]
+            self.set(x, y, lerp(old[:3], c, t) if old[3] else c)
+
     def add(self, im, x, base):
-        self.im.paste(im, (int(x) + SIDE, int(base) - im.height - self.top), im)
+        self.im.paste(im, (int(x) - self.left, int(base) - im.height - self.top), im)
 
     def save(self, name):
         self.im.save(OUT / (name + ".png"))
@@ -177,10 +186,75 @@ def blades(layer, rng, colors, y0, y1, count, clear):
                 layer.set(x + dx + round(lean * j * j / 9), y - j, lerp(c, (20, 22, 20), .35) if j < h // 3 else c)
 
 
+GRASS = [rgb(c) for c in ("#6b7a45", "#566638", "#435030", "#7d8450")]
+SNOWY = [rgb(c) for c in ("#dfe7f0", "#b8c4d6", "#8d9c86")]
+SHADE, SNOW_SHADE = rgb("#1f2419"), rgb("#76859f")
+
+
+ROOTS = 12  # How far up a great tree's foot grass grows.
+
+
+def pool(layer, x, y, rx, ry, c):
+    """A soft shadow on the ground, darkest in the middle and dithered out to an uneven rim."""
+    for j in range(-math.ceil(ry), math.ceil(ry) + 1):
+        for i in range(-math.ceil(rx), math.ceil(rx) + 1):
+            d = math.hypot(i / rx, j / ry) + .12 * math.sin((x + i) * .9 + j)
+            if dither(round(x + i), round(y + j), max(0, min(1, 1.6 * (1 - d)))):
+                layer.shade(round(x + i), round(y + j), c, .75)
+
+
+def rooted(layer, rng, im, x, base, snow, deep=4, shadow=True):
+    """Stands a piece in the grass rather than on it: a shadow under it, its lowest edge curved and uneven, and tufts growing
+    up over whatever of it is within `deep` rows of the ground."""
+    x, base, w, h = int(x), int(base), im.width, im.height
+    im = im.copy()
+    px = im.load()
+    feet = [i for i in range(w) if any(px[i, j][3] for j in range(max(0, h - deep), h))]
+    left, right = feet[0], feet[-1]
+    mid, half = (left + right) / 2, (right - left) / 2 + 1
+    lift = min(6, half * .22)
+    for i in feet:
+        for j in range(h - round(lift * (1 - math.sqrt(max(0, 1 - ((i - mid) / half) ** 2)))) - rng.randrange(2), h):
+            px[i, j] = (0, 0, 0, 0)
+    if shadow:
+        reach = max(half, w * .36)
+        pool(layer, x + mid, base - 1 - lift / 3, reach + 4, max(2.5, reach * .16), SNOW_SHADE if snow else SHADE)
+    layer.add(im, x, base)
+    overgrown(layer, rng, im, x, base, snow, deep)
+
+
+def overgrown(layer, rng, im, x, base, snow, deep, clear=lambda x, y: False):
+    """Tufts along the foot of a piece that's `im` standing with its corner at column x and its lowest row over `base`."""
+    px, h = im.load(), im.height
+    foot = {}
+    for i in range(im.width):
+        low = next((j for j in range(h - 1, max(-1, h - deep - 4), -1) if px[i, j][3]), None)
+        if low is not None:
+            foot[i] = low
+    tufts = []
+    i = min(foot, default=0) - 2
+    while foot and i < max(foot) + 3:
+        near = foot.get(i, foot[min(foot, key=lambda k: abs(k - i))])
+        # Most stand at the very edge, a few in front of it; under a tree they come up between the roots too.
+        tufts.append((x + i, base - h + near + rng.choice((0, 1, 1, 2, 3)) - (rng.randrange(deep // 2) if deep == ROOTS else 0)))
+        i += rng.choice((1, 2, 2, 3, 4))
+    for tx, ty in sorted(tufts, key=lambda t: t[1]):
+        if clear(tx, ty):
+            continue
+        for _ in range(rng.randrange(2, 4)):
+            c, lean, tall = rng.choice(SNOWY if snow else GRASS), rng.choice((-1, -.5, .5, 1)), rng.choice((2, 3, 3, 4, 5, 6))
+            dx = rng.randrange(-1, 2)
+            for j in range(tall):
+                layer.set(tx + dx + round(lean * j * j / 9), ty - j, lerp(c, (20, 22, 20), .35) if j < tall // 3 else c)
+        if snow and rng.random() < .6:  # Snow drifted against it.
+            for k in range(-2, 3):
+                layer.set(tx + k, ty + 1, SNOWY[0 if abs(k) < 2 else 1])
+
+
 def bare(x, y):
     """Whether feet have worn this spot bare: round the fire, and from there to the shop's door."""
     near = math.hypot((x - (FIRE[0] - 16)) / 70, (y - FIRE[1]) / 22) < 1
-    return near or 222 < y < 250 and 92 + (y - 222) < x < 114 + (y - 222)
+    return near or math.hypot((x - 188) / 22, (y - 234) / 8) < 1 or 222 < y < 250 and 92 + (y - 222) < x < 114 + (y - 222)
 
 
 def skies():
@@ -291,11 +365,11 @@ def woods(trees):
     mist.save("mist")
 
 
-def ground(plants, snow):
+def ground(snow):
     rng = random.Random(8)
     layer = Layer(GROUND_TOP, BOTTOM)
     earth = [rgb(c) for c in (("#aab6c8", "#c3cedd", "#8b99b0") if snow else ("#3f4230", "#4c5038", "#2f3226"))]
-    grass = [rgb(c) for c in (("#dfe7f0", "#b8c4d6", "#8d9c86") if snow else ("#6b7a45", "#566638", "#435030", "#7d8450"))]
+    grass = SNOWY if snow else GRASS
     dirt = rgb("#6a5a48")
     for x in range(-SIDE, WIDE - SIDE):
         for y in range(HORIZON - 2 + int(2 * math.sin(x / 17)), BOTTOM):
@@ -306,19 +380,19 @@ def ground(plants, snow):
             t = (y - 222) / 34
             if 0 < t < 1:
                 worn = max(worn, 1.2 - abs(x - (100 + t * 30)) / (9 + t * 8))
+            worn = max(worn, 1.25 - math.hypot((x - 188) / 24, (y - 234) / 9))  # The tent's mouth.
             speck = rng.random() < .2
             if dither(x, y, max(0, min(1, worn * 1.4))):
                 c = lerp(dirt, c, .25 + .25 * speck)
             layer.set(x, y, c)
+    pool(layer, FIRE[0], FIRE[1] - 1, 29, 8, rgb("#33291f"))  # Soot round the fire.
     if not snow:  # Fallen leaves and clover, so the grass isn't one even green.
         for _ in range(900):
             x, y = rng.randrange(-SIDE, WIDE - SIDE), rng.randrange(HORIZON + 6, BOTTOM)
             c = rng.choice([rgb(c) for c in ("#6e5232", "#7f6338", "#5a4a30", "#5f7044", "#4d6038")])
             layer.set(x, y, c)
             layer.set(x + 1, y, lerp(c, earth[2], .4))
-    dress = (lambda i: snowed(i, True)) if snow else (lambda i: i)
     blades(layer, rng, grass, HORIZON + 2, 226, 200, bare)
-    plant(layer, dress, plants, FAR_CLUSTERS)
     blades(layer, rng, grass, 226, 268, 190, bare)
     blades(layer, rng, grass, 268, BOTTOM, 620, bare)
     layer.save("ground" + ("_snow" if snow else ""))
@@ -327,10 +401,11 @@ def ground(plants, snow):
 # What grows where: a cluster's middle column, its row, and its plants from back to front. Each cluster is a mix, no two
 # are alike, and a plant isn't seen twice close together. "~" before a name turns it round.
 FAR_CLUSTERS = [
-    (126, 226, "sapling_2 bush ~nettles"), (-8, 232, "holly bracken"), (228, 230, "~bramble nettles_2"), (150, 219, "heather"),
+    (126, 226, "sapling_2 bush ~nettles"), (-8, 232, "holly bracken"), (150, 219, "heather"),
     (-62, 226, "~bush foxglove_2 fern_2"), (-128, 234, "sapling moss_rock heather"), (-196, 230, "bramble ~hosta"), (-250, 232, "bush reeds"),
     (282, 236, "sapling ~bush hosta_2"), (338, 230, "holly_2 fern"), (398, 236, "moss_rock_2 nettles"), (462, 232, "~bramble thistle"),
 ]
+BY_WALLS = [(20, 228, "hosta_2"), (43, 233, "~heather"), (66, 233, "~grass"), (120, 230, "heather"), (252, 238, "~bramble nettles_2")]
 NEAR_CLUSTERS = [
     (30, 292, "~fern moss_rock_2 toadstools"), (66, 300, "stump grass"), (222, 290, "rock"), (236, 306, "bush foxglove"),
     (2, 322, "bracken hosta"), (232, 340, "~log_2 holly_2"), (18, 350, "bramble ~heather"), (60, 364, "thistle fern_2"),
@@ -346,25 +421,66 @@ NEAR_CLUSTERS = [
 ]
 
 
-def plant(layer, dress, plants, clusters):
+def plant(layer, plants, clusters, snow):
     rng = random.Random(5)
     for cx, base, names in sorted(clusters, key=lambda c: c[1]):
         names = names.split()
         each = [plants[n.lstrip("~")] for n in names]
         x = cx - sum(i.width * .62 for i in each) / 2
         for k, (name, im) in enumerate(zip(names, each)):
-            layer.add(dress(flip(im) if name[0] == "~" else im), x - im.width * .19, base + k * 3 + rng.randrange(-1, 2))
+            im = flip(im) if name[0] == "~" else im
+            rooted(layer, rng, snowed(im, True) if snow else im, x - im.width * .19, base + k * 3 + rng.randrange(-1, 2), snow)
             x += im.width * .62
 
 
-def great_trees(trees, snow):
-    """The trees behind the shop and the tent, and on beside them for a wide screen, furthest first."""
+def great_trees(plants, trees, snow):
+    """The trees behind the shop and the tent, and on beside them for a wide screen, furthest first, and the plants before them."""
+    rng = random.Random(9)
     layer = Layer(FRONT_TOP, HORIZON + 40)
     dress = (lambda i: snowed(i, True)) if snow else (lambda i: i)
     for name, x, base in (("spruce", -168, 220), ("spruce_2", 286, 220), ("birch", -236, 222), ("oak_2", 316, 226),
-                          ("oak", -116, 224), ("dead_oak", 154, 236), ("spruce_2", -286, 232), ("spruce", 452, 232)):
-        layer.add(dress(trees[name]), x, base)
+                          ("oak", -116, 224), ("dead_oak", 168, 223), ("spruce_2", -286, 232), ("spruce", 452, 232)):
+        rooted(layer, rng, dress(trees[name]), x, base, snow, ROOTS)
+    plant(layer, plants, FAR_CLUSTERS, snow)
     layer.save("trees" + ("_snow" if snow else ""))
+
+
+def hem(plants, snow):
+    """What ties the shop and the tent to the ground: shadow along their walls, and grass over it but at the door and the tent's mouth."""
+    rng = random.Random(12)
+    layer = Layer(HORIZON - 5, HORIZON + 50)
+    shade = SNOW_SHADE if snow else SHADE
+    for im, (x, base), way in ((load("shop"), SHOP, (76, 116)), (tent(), TENT, (178, 204))):
+        px = im.load()
+        for i in range(im.width):
+            low = next((j for j in range(im.height - 1, im.height - 22, -1) if px[i, j][3]), None)
+            for k in range(6 if low is not None else 0):
+                if dither(x + i, base - im.height + low + 1 + k, 1 - k / 6):
+                    layer.set(x + i, base - im.height + low + 1 + k, shade)
+        overgrown(layer, rng, im, x, base, snow, 18, lambda q, _: way[0] < q < way[1])
+    for x, y, r in ((84, 229, 5), (97, 231, 6), (91, 236, 4), (104, 238, 5), (111, 234, 3), (113, 244, 4), (76, 233, 3)):  # Stepping stones.
+        pool(layer, x, y + 1, r + 2, r * .4 + 1.5, shade)
+        for j in range(-r, r + 1):
+            for i in range(-r, r + 1):
+                d = math.hypot(i / r, j / (r * .42)) + .1 * math.sin(i * 1.7 + x)
+                if d < 1:
+                    c = ("#c9d4e2", "#aebbd0", "#8492aa") if snow else ("#80827a", "#66695f", "#474a43")
+                    layer.set(x + i, y + j, rgb(c[0 if j < 0 and d < .8 else 2 if j > 0 and d > .55 else 1]))
+    plant(layer, plants, BY_WALLS, snow)
+    layer.save("hem" + ("_snow" if snow else ""))
+
+
+def tent():
+    """The tent without the patch of ground it was drawn on."""
+    im = load("tent")
+    px = im.load()
+    for y in range(im.height - 11, im.height):
+        for x in range(im.width):
+            r, g, b, a = px[x, y]
+            wood = r > g + 22
+            if a and y >= im.height - 6 and not wood or a and g >= r - 4 and g > b + 8:
+                px[x, y] = (0, 0, 0, 0)
+    return im
 
 
 def front(plants, trees, snow):
@@ -372,11 +488,11 @@ def front(plants, trees, snow):
     rng = random.Random(15)
     layer = Layer(FRONT_TOP, BOTTOM)
     dress = (lambda i: snowed(i, True)) if snow else (lambda i: i)
-    grass = [rgb(c) for c in (("#dfe7f0", "#b8c4d6", "#8d9c86") if snow else ("#6b7a45", "#566638", "#435030", "#7d8450"))]
+    grass = SNOWY if snow else GRASS
     for name, x, base in (("dead_oak_2", -134, 290), ("dead_oak_3", 300, 288)):
-        layer.add(dress(trees[name]), x, base)
+        rooted(layer, rng, dress(trees[name]), x, base, snow, ROOTS)
     for y0, y1, count in ((284, 330, 130), (330, 380, 170), (380, BOTTOM, 190)):
-        plant(layer, dress, plants, [c for c in NEAR_CLUSTERS if y0 - 4 <= c[1] < y1 - 4 or y1 == BOTTOM and c[1] >= y1 - 4])
+        plant(layer, plants, [c for c in NEAR_CLUSTERS if y0 - 4 <= c[1] < y1 - 4 or y1 == BOTTOM and c[1] >= y1 - 4], snow)
         blades(layer, rng, grass, y0 + 6, y1 + 6, count, bare)
     layer.save("front" + ("_snow" if snow else ""))
 
@@ -403,8 +519,8 @@ def main():
     trees = {n: muted(load(n, cut), .5 if n.startswith("spruce") else .25, dark=.88) for n, cut in whole.items()}
     crown = muted(Image.open(RAW / "oak.png").convert("RGBA"), .25, dark=.8)
     leaves = [clump(crown, box, k) for k, box in enumerate(((72, 46, 152, 98), (8, 58, 80, 110), (150, 64, 215, 122), (70, 4, 146, 50), (16, 119, 74, 161)))]
-    cuts = {"bracken": 6, "bramble": 7, "hosta": 6, "hosta_2": 5, "nettles": 6, "nettles_2": 5, "foxglove_2": 5, "heather": 4, "thistle": 3, "toadstools": 5,
-            "log_2": 6, "sapling_2": 9, "moss_rock": 7, "moss_rock_2": 13, "reeds": 3, "fern_2": 12, "bush": 6, "grass": 4, "stump": 4}
+    cuts = {"bracken": 7, "bramble": 7, "hosta": 7, "hosta_2": 5, "nettles": 8, "nettles_2": 5, "foxglove_2": 5, "heather": 5, "thistle": 3, "toadstools": 7,
+            "log_2": 6, "sapling_2": 9, "moss_rock": 8, "moss_rock_2": 13, "reeds": 3, "fern_2": 10, "bush": 2, "grass": 6, "stump": 5}
     plain = ("holly", "holly_2", "foxglove", "thistle_2", "log", "sapling", "reeds_2", "fern", "rock")
     gentle = ("rock", "moss_rock", "moss_rock_2", "toadstools", "heather", "foxglove", "foxglove_2")
     plants = {n: muted(load(n, cuts.get(n, 0)), .25 if n in gentle else .5) for n in [*cuts, *plain]}
@@ -413,10 +529,11 @@ def main():
     woods(list(trees.values()))
     canopy(leaves)
     for snow in (False, True):
-        ground(plants, snow)
-        great_trees(trees, snow)
+        ground(snow)
+        great_trees(plants, trees, snow)
+        hem(plants, snow)
         front(plants, trees, snow)
-    for name, im, ledges in (("shop", load("shop"), False), ("tent", load("tent"), False)):
+    for name, im, ledges in (("shop", load("shop"), False), ("tent", tent(), False)):
         im.save(OUT / (name + ".png"))
         snowed(im, ledges).save(OUT / (name + "_snow.png"))
     shop = load("shop")
@@ -439,7 +556,14 @@ def main():
         fire.paste(frame, (i * 48, 0))
     fire.save(OUT / "fire.png")
     for name, cut in (("pumpkin", 0), ("fir", 7)):
-        load(name, cut).save(OUT / (name + ".png"))
+        im = load(name, cut)
+        layer = Layer(0, im.height + 8, im.width + 16, -8)
+        rooted(layer, random.Random(2), im, 0, im.height, name == "fir")
+        layer.save(name)
+    for name, rx, ry in (("knight", 23, 4), ("cat", 11, 3)):
+        layer = Layer(-ry - 1, ry + 2, rx * 2 + 3, -rx - 1)
+        pool(layer, 0, 0, rx, ry, (24, 22, 18))
+        layer.save("shade_" + name)
     print("wrote the camp to", OUT)
 
 
