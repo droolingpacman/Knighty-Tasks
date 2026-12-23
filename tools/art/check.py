@@ -28,13 +28,13 @@ def same(a, b):
 def main():
 	with tempfile.TemporaryDirectory() as folder:
 		copy = Path(folder)
-		for part in ("tools/art", "assets", "scripts"):
+		for part in ("tools/art", "assets", "scripts", "native"):
 			shutil.copytree(ROOT / part, copy / part, ignore=shutil.ignore_patterns("*.import", "__pycache__", "audio"))
 		for script, option in STARTS:
 			subprocess.run([sys.executable, copy / "tools/art" / script, option], check=True, stdout=subprocess.DEVNULL)
 		subprocess.run(["bash", copy / "tools/art/build_all.sh"], check=True, stdout=subprocess.DEVNULL)
-		differ = [str(f.relative_to(copy)) for part in ("assets", "tools/art/pixellab") for f in sorted((copy / part).rglob("*"))
-			if f.suffix in (".png", ".json") and not ((ROOT / f.relative_to(copy)).exists() and same(f, ROOT / f.relative_to(copy)))]
+		differ = [str(f.relative_to(copy)) for part in ("assets", "tools/art/pixellab", "native") for f in sorted((copy / part).rglob("*"))
+			if f.suffix in (".png", ".json", ".xml") and not ((ROOT / f.relative_to(copy)).exists() and same(f, ROOT / f.relative_to(copy)))]
 	print("\n".join(differ) if differ else "All the art matches its scripts.")
 	sys.exit(1 if differ else 0)
 

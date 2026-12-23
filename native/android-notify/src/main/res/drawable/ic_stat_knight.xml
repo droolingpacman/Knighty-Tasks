@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Status-bar icon: a white sword (Android tints it). -->
+<!-- Status-bar icon: a white lantern (Android tints it). Made by tools/art/app_icon.py. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
@@ -7,5 +7,5 @@
     android:viewportHeight="24">
     <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M19,2 L22,2 L22,5 L11.5,15.5 L8.5,12.5 Z M6,12 L7.5,10.5 L13.5,16.5 L12,18 L10.5,16.5 L7,20 L7,22 L5,22 L2,19 L2,17 L4,17 L7.5,13.5 Z" />
+        android:pathData="M9,0h6v1h-6z M8,1h2v1h-2z M14,1h2v1h-2z M8,2h1v1h-1z M15,2h1v1h-1z M8,3h2v1h-2z M14,3h2v1h-2z M9,4h6v1h-6z M10,5h4v1h-4z M8,6h8v1h-8z M7,7h10v1h-10z M6,8h12v1h-12z M5,10h2v1h-2z M8,10h8v1h-8z M17,10h2v1h-2z M4,11h2v1h-2z M8,11h1v1h-1z M15,11h1v1h-1z M18,11h2v1h-2z M4,12h1v1h-1z M8,12h1v1h-1z M11,12h2v1h-2z M15,12h1v1h-1z M19,12h1v1h-1z M4,13h1v1h-1z M8,13h1v1h-1z M11,13h2v1h-2z M15,13h1v1h-1z M19,13h1v1h-1z M4,14h1v1h-1z M8,14h1v1h-1z M10,14h4v1h-4z M15,14h1v1h-1z M19,14h1v1h-1z M4,15h1v1h-1z M8,15h1v1h-1z M10,15h4v1h-4z M15,15h1v1h-1z M19,15h1v1h-1z M4,16h2v1h-2z M8,16h1v1h-1z M11,16h2v1h-2z M15,16h1v1h-1z M18,16h2v1h-2z M5,17h2v1h-2z M8,17h8v1h-8z M17,17h2v1h-2z M6,18h1v1h-1z M17,18h1v1h-1z M6,19h12v1h-12z M8,20h8v1h-8z M6,21h12v1h-12z M5,22h14v1h-14z M5,23h14v1h-14z" />
 </vector>
