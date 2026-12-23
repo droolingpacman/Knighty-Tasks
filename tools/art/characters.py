@@ -3,13 +3,14 @@
 Run from anywhere (no network, no cost):
     python3 tools/art/characters.py [--preview out.png] [--gif out.gif]
 
-Every sheet has 64x64 frames with the feet on row 59.
+The knight's and the ordinary enemies' sheets have 64x64 frames with the feet on row 59.
 
 Here it writes the enemies; armor.py takes the hero's frames apart into layers with the tools below. His sheets
 have rows idle, run and attack, 9 columns, facing right, and are indexed: the red channel holds palette slot x 4,
 so the shader can recolor him. The .json beside a sheet is its palette: {"slots": [[color, material], ...],
 "refs": {material: color}}. HeroLook shifts each material's colors so that its ref lands on the chosen color.
-assets/sprites/enemies/ghoul_walk.png, wraith_float.png  4 frames, facing left, in full color.
+assets/sprites/enemies/<kind>.png: a row per animation (walk, attack, death, a boss's special), facing left, in full color;
+enemies.json: their measures, which scripts/battle/enemy_sprite.gd reads. A boss's frames are 128x128.
 """
 
 import colorsys
@@ -30,14 +31,22 @@ INK = (11, 12, 16)
 MAX_SLOTS = 63  # Slot 0 stays empty (transparent).
 
 # Frames used from each PixelLab animation (frame 0 is the start pose PixelLab keeps), and the column of
-# the body's center in the game frame (BattleView HERO_ANCHOR / ENEMY_ANCHOR).
+# the body's center in the game frame (BattleView HERO_ANCHOR).
 HERO = {
 	"rows": [("idle", [0, 1, 2, 3]), ("run", [1, 2, 3, 4, 5, 6, 7, 8]), ("attack", [4, 6, 7, 8, 8])],
 	"anchor": 28,
 	"cols": 9,
 }
-ENEMIES = {"ghoul": {"anim": "walk", "frames": [1, 2, 3, 4], "anchor": 32, "sheet": "ghoul_walk"},
-	"wraith": {"anim": "walk", "frames": [1, 2, 3, 4], "anchor": 32, "sheet": "wraith_float"}}
+# The first two enemies were drawn as PixelLab characters, with a walk only.
+OLD_ENEMIES = {"ghoul": {"anim": "walk", "frames": [1, 2, 3, 4], "floats": False, "lift": 0},
+	"wraith": {"anim": "walk", "frames": [1, 2, 3, 4], "floats": True, "lift": 6}}
+# The others are images of images.json, folder "enemies", with their animations: the frame each blow lands on.
+ENEMIES = {
+	"boar": {"attack": 6}, "wolf": {"attack": 5}, "goblin": {"attack": 5}, "cave_rat": {"attack": 6},
+	"old_tusker": {"attack": 5, "special": 7}, "goblin_king": {"attack": 4, "special": 3},
+}
+ENEMY_ROWS = ("walk", "attack", "death", "special")
+REACH = 14  # An enemy's front stands this many columns nearer the knight than its place on the road.
 # A material's ref is the color HeroLook moves onto the chosen one: the weighted mean of its colors, or for
 # the blade its commonest color, the glow, since the white core would hide it.
 REF_IS_COMMONEST = ("blade",)
@@ -49,14 +58,18 @@ def load(name, anim):
 	folder = os.path.join(RAW, name, "Idle", "animations", anim, spec["facing"])
 	frames = []
 	for f in sorted(os.listdir(folder)):
-		im = Image.open(os.path.join(folder, f)).convert("RGBA")
-		px = im.load()
-		for y in range(im.height):
-			for x in range(im.width):
-				r, g, b, a = px[x, y]
-				px[x, y] = (r, g, b, 255) if a > 110 else (0, 0, 0, 0)
-		frames.append(im)
+		frames.append(hard_edged(Image.open(os.path.join(folder, f)).convert("RGBA")))
 	return frames
+
+
+def hard_edged(im):
+	"""The picture with every pixel either solid or clear."""
+	px = im.load()
+	for y in range(im.height):
+		for x in range(im.width):
+			r, g, b, a = px[x, y]
+			px[x, y] = (r, g, b, 255) if a > 110 else (0, 0, 0, 0)
+	return im
 
 
 def placement(frames, anchor):
@@ -244,13 +257,39 @@ def save_json(obj, path):
 		f.write("\n")
 
 
+def enemy_sheet(name, strikes):
+	"""A row for each animation an enemy has, the standing frame first in each, and its measures for EnemySprite."""
+	base = os.path.join(RAW, "enemies", name + "_")
+	rows = [r for r in ENEMY_ROWS if os.path.isdir(base + r)]
+	made = []
+	for row in rows:
+		files = sorted(os.listdir(base + row))
+		made.append([hard_edged(Image.open(os.path.join(base + row, f)).convert("RGBA")) for f in files])
+	size, cols = made[0][0].width, len(made[0])
+	sheet = Image.new("RGBA", (size * cols, size * len(rows)))
+	for y, frames in enumerate(made):
+		for x, im in enumerate(frames):
+			sheet.paste(im, (x * size, y * size))
+	left, top, right, bottom = made[0][0].getbbox()
+	return sheet, {"cols": cols, "rows": rows, "strike": strikes, "boss": "special" in rows, "anchor": left + REACH, "feet": bottom - 1,
+		"top": top, "body": [min((left + right) // 2, left + 26), (top + bottom) // 2], "floats": False, "lift": 0}
+
+
 def main():
-	sheets = []
-	for name, e in ENEMIES.items():
+	folder = os.path.join(ROOT, "assets", "sprites", "enemies")
+	sheets, infos = [], {}
+	for name, e in OLD_ENEMIES.items():
 		frames = [load(name, e["anim"])[i] for i in e["frames"]]
-		sheet = build_sheet([frames], e["anchor"], len(frames))
-		sheet.save(os.path.join(ROOT, "assets", "sprites", "enemies", e["sheet"] + ".png"))
-		sheets.append(sheet)
+		sheets.append((name, build_sheet([frames], 32, len(frames))))
+		infos[name] = {"cols": len(frames), "rows": ["walk"], "strike": {}, "boss": False, "anchor": 32, "feet": FEET_ROW,
+			"top": 22, "body": [32, 44], "floats": e["floats"], "lift": e["lift"]}
+	for name, strikes in ENEMIES.items():
+		sheet, infos[name] = enemy_sheet(name, strikes)
+		sheets.append((name, sheet))
+	for name, sheet in sheets:
+		sheet.save(os.path.join(folder, name + ".png"))
+	save_json(infos, os.path.join(folder, "enemies.json"))
+	sheets = [sheet for _, sheet in sheets]
 	if "--preview" in sys.argv:
 		path = sys.argv[sys.argv.index("--preview") + 1]
 		w = max(s.width for s in sheets)

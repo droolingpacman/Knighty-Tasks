@@ -271,8 +271,12 @@ def generate_images(name, spec):
 		log(name, "drawing", image)
 		data = draw(spec, info, info.get("seed"))
 		open(path, "wb").write(data)
-	for anim, (image, motion, frames) in spec.get("anims", {}).items():
-		animate(name, os.path.join(folder, image + ".png"), os.path.join(folder, anim), motion, frames, spec["subject"])
+	def move(item):
+		anim, (image, motion, frames) = item
+		animate(name, os.path.join(folder, image + ".png"), os.path.join(folder, anim), motion, frames,
+			spec["images"][image].get("subject", spec.get("subject")), spec.get("direction", "south"))
+	with ThreadPoolExecutor(4) as pool:
+		list(pool.map(move, spec.get("anims", {}).items()))
 	log(name, "saved")
 
 
@@ -296,13 +300,13 @@ def generate_edits(folder, name, spec):
 	log(name, "saved")
 
 
-def animate(name, image, target, motion, frames, subject):
+def animate(name, image, target, motion, frames, subject, direction="south"):
 	"""Animates an image into target/NN.png (00 is the image itself), unless that folder is already there."""
 	if not os.path.isdir(target):
 		first = base64.b64encode(open(image, "rb").read()).decode()
 		log(name, "animating", os.path.basename(target))
 		r = call("POST", "/animate-pixminimax", {"first_frame": {"type": "base64", "base64": first},
-			"description": motion, "frame_count": frames, "no_background": True, "direction": "south",
+			"description": motion, "frame_count": frames, "no_background": True, "direction": direction,
 			"drift_threshold": 0, "subject_description": subject})
 		drawn = wait(r["background_job_id"])["last_response"]["images"]
 		os.makedirs(target)

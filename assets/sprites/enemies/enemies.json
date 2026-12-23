@@ -1,0 +1,166 @@
+{
+ "ghoul": {
+  "cols": 4,
+  "rows": [
+   "walk"
+  ],
+  "strike": {},
+  "boss": false,
+  "anchor": 32,
+  "feet": 59,
+  "top": 22,
+  "body": [
+   32,
+   44
+  ],
+  "floats": false,
+  "lift": 0
+ },
+ "wraith": {
+  "cols": 4,
+  "rows": [
+   "walk"
+  ],
+  "strike": {},
+  "boss": false,
+  "anchor": 32,
+  "feet": 59,
+  "top": 22,
+  "body": [
+   32,
+   44
+  ],
+  "floats": true,
+  "lift": 6
+ },
+ "boar": {
+  "cols": 9,
+  "rows": [
+   "walk",
+   "attack",
+   "death"
+  ],
+  "strike": {
+   "attack": 6
+  },
+  "boss": false,
+  "anchor": 23,
+  "feet": 53,
+  "top": 10,
+  "body": [
+   32,
+   32
+  ],
+  "floats": false,
+  "lift": 0
+ },
+ "wolf": {
+  "cols": 9,
+  "rows": [
+   "walk",
+   "attack",
+   "death"
+  ],
+  "strike": {
+   "attack": 5
+  },
+  "boss": false,
+  "anchor": 24,
+  "feet": 53,
+  "top": 13,
+  "body": [
+   32,
+   33
+  ],
+  "floats": false,
+  "lift": 0
+ },
+ "goblin": {
+  "cols": 9,
+  "rows": [
+   "walk",
+   "attack",
+   "death"
+  ],
+  "strike": {
+   "attack": 5
+  },
+  "boss": false,
+  "anchor": 24,
+  "feet": 54,
+  "top": 14,
+  "body": [
+   32,
+   34
+  ],
+  "floats": false,
+  "lift": 0
+ },
+ "cave_rat": {
+  "cols": 9,
+  "rows": [
+   "walk",
+   "attack",
+   "death"
+  ],
+  "strike": {
+   "attack": 6
+  },
+  "boss": false,
+  "anchor": 23,
+  "feet": 51,
+  "top": 15,
+  "body": [
+   32,
+   33
+  ],
+  "floats": false,
+  "lift": 0
+ },
+ "old_tusker": {
+  "cols": 9,
+  "rows": [
+   "walk",
+   "attack",
+   "death",
+   "special"
+  ],
+  "strike": {
+   "attack": 5,
+   "special": 7
+  },
+  "boss": true,
+  "anchor": 32,
+  "feet": 105,
+  "top": 31,
+  "body": [
+   44,
+   68
+  ],
+  "floats": false,
+  "lift": 0
+ },
+ "goblin_king": {
+  "cols": 9,
+  "rows": [
+   "walk",
+   "attack",
+   "death",
+   "special"
+  ],
+  "strike": {
+   "attack": 4,
+   "special": 3
+  },
+  "boss": true,
+  "anchor": 32,
+  "feet": 113,
+  "top": 21,
+  "body": [
+   44,
+   67
+  ],
+  "floats": false,
+  "lift": 0
+ }
+}

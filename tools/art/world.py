@@ -10,7 +10,7 @@ Writes to assets/sprites/world/<biome>/:
     fog.png     semi-transparent haze (parallax, fast)
     ground.png  road tile             (scrolls with the hero)
 
-The first biome, the Ashen Keep, is drawn in this file; the others are in
+The Ashen Keep, drawn first, is in this file; the others are in
 biomes.py. All layers tile seamlessly left-to-right and the game draws them
 at 3x. scripts/systems/biomes.gd says which chapters show which biome.
 """
@@ -18,6 +18,7 @@ at 3x. scripts/systems/biomes.gd says which chapters show which biome.
 import json
 import math
 import random
+import re
 import sys
 from pathlib import Path
 
@@ -235,7 +236,7 @@ def ground():
 
 
 def keep():
-    """The Ashen Keep: ruined castle at dusk, the first biome."""
+    """The Ashen Keep: ruined castle at dusk."""
     return {"sky": sky(), "far": far(), "mid": mid(), "fog": fog(), "ground": ground()}
 
 
@@ -244,8 +245,14 @@ def periodic(x, k, phase=0.0):
     return math.sin(2 * math.pi * k * x / SCENE_W + phase)
 
 
-def scene(layers, hero_x=40):
-    """Composites a biome roughly as the game shows it (with the hero), 240 art px wide."""
+def lands():
+    """[(id, its first enemy), ...] in the order the knight crosses them, from biomes.gd."""
+    text = (Path(__file__).resolve().parents[2] / "scripts" / "systems" / "biomes.gd").read_text()
+    return re.findall(r'"id": "(\w+)".*?"enemies": \["(\w+)"', text, re.S)
+
+
+def scene(layers, enemy, hero_x=40):
+    """Composites a biome roughly as the game shows it (with the hero and an enemy), 240 art px wide."""
     root = Path(__file__).resolve().parents[2]
     img = Image.new("RGBA", (240, SKY_H + GROUND_H), (0, 0, 0, 255))
     for name in ("sky", "far", "mid"):
@@ -256,8 +263,9 @@ def scene(layers, hero_x=40):
     hero = characters.stacked([characters.in_color(n) for n in ("cape/plain", "body/coat", "head/spiky")],
         characters.in_color("hand/coat"), 8).crop((0, 0, 96, 96))
     img.alpha_composite(hero, (hero_x - 16, SKY_H - 60 + 2 - 16))
-    ghoul = Image.open(root / "assets" / "sprites" / "enemies" / "ghoul_walk.png").convert("RGBA").crop((0, 0, 64, 64))
-    img.alpha_composite(ghoul, (160, SKY_H - 60 + 2))
+    folder = root / "assets" / "sprites" / "enemies"
+    feet = json.loads((folder / "enemies.json").read_text())[enemy]["feet"]
+    img.alpha_composite(Image.open(folder / (enemy + ".png")).convert("RGBA").crop((0, 0, 64, 64)), (160, SKY_H - feet + 1))
     img.alpha_composite(layers["fog"].crop((0, 0, 240, 30)), (0, SKY_H - 22))
     return img
 
@@ -279,7 +287,7 @@ def main():
 
     if "--preview" in sys.argv:
         # One scene per biome, stacked, at 2x.
-        shots = [scene(layers) for layers in made.values()]
+        shots = [scene(made[land], enemy) for land, enemy in lands()]
         w, h = shots[0].size
         sheet = Image.new("RGBA", (w * 2, h * ((len(shots) + 1) // 2)), (0, 0, 0, 255))
         for i, shot in enumerate(shots):

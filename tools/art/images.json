@@ -1,5 +1,5 @@
 {
- "_doc": "Single images for pixellab.py, drawn with PixelLab's pixen model (1 generation each). A folder's 'style' goes before each description and its 'options' into each request (an image can have its own of both, and its own 'size'); 'seed' picks the variant kept. 'anims' animates an image: name -> [image, motion, frames]. Deleting an image (or an animation's folder) in tools/art/pixellab/<folder>/ redraws it, unless it's 'locked' (its SHA-256). 'outfits' are edits of the image 'outfit_from': name -> change, seed, subject (docs/VESPER.md). 'edit_of' makes a folder's images (or one image) edits of that picture, 'style' being the instruction.",
+ "_doc": "Single images for pixellab.py, drawn with PixelLab's pixen model (1 generation each). A folder's 'style' goes before each description and its 'options' into each request (an image can have its own of both, and its own 'size'); 'seed' picks the variant kept. 'anims' animates an image: name -> [image, motion, frames]; its 'subject' and the folder's 'direction' (default south) tell PixelLab what it shows and which way it faces. Deleting an image (or an animation's folder) in tools/art/pixellab/<folder>/ redraws it, unless it's 'locked' (its SHA-256). 'outfits' are edits of the image 'outfit_from': name -> change, seed, subject (docs/VESPER.md). 'edit_of' makes a folder's images (or one image) edits of that picture, 'style' being the instruction.",
  "vesper": {
   "size": [
    96,
@@ -1055,5 +1055,204 @@
 			"alistair": "255592fb8c4521769679ec3f41f077e66bf89c87cb645ca3638a76aa355b40ae",
 			"fly": "e3a1a18a6fa8289752ddf721144ce6efdab227daa34404875af253993cd495c0"
 		}
-	}
+	},
+ "enemies": {
+  "size": [
+   48,
+   48
+  ],
+  "options": {
+   "no_background": true,
+   "view": "side",
+   "direction": "west",
+   "outline": "single color black outline",
+   "detail": "medium detail"
+  },
+  "direction": "west",
+  "style": "Gritty dark fantasy pixel art game enemy, full body, side view facing left, chibi proportions with a big head, standing on flat ground, muted earthy colors, thick dark outline, bold readable shapes, crisp pixels, no text, no shadow. ",
+  "images": {
+   "boar": {
+    "description": "A wild boar on four short legs, bristly dark brown fur, a raised mane along its back, pink-grey snout, two small curved white tusks, small angry eyes.",
+    "seed": 5
+   },
+   "boar_start": {
+    "pad_of": "enemies/boar",
+    "size": [
+     64,
+     64
+    ],
+    "subject": "a wild boar with small white tusks"
+   },
+   "wolf": {
+    "description": "A lean grey wolf on four legs, shaggy grey fur with a pale belly, bushy tail, ears back, yellow eyes, bared teeth, prowling.",
+    "seed": 1
+   },
+   "wolf_start": {
+    "pad_of": "enemies/wolf",
+    "size": [
+     64,
+     64
+    ],
+    "subject": "a grey wolf with a bushy tail"
+   },
+   "goblin": {
+    "description": "A small wiry goblin on two legs, sage green skin, long pointed ears, big nose, yellow eyes, a crooked grin, ragged brown leather tunic, holding a crude rusty dagger in front.",
+    "seed": 1
+   },
+   "goblin_start": {
+    "pad_of": "enemies/goblin",
+    "size": [
+     64,
+     64
+    ],
+    "subject": "a small green goblin holding a rusty dagger"
+   },
+   "cave_rat": {
+    "description": "A giant cave rat on four legs, patchy dark grey-brown fur, long bare pink tail, big round ears, red eyes, long yellow front teeth, hunched back.",
+    "seed": 4
+   },
+   "cave_rat_start": {
+    "pad_of": "enemies/cave_rat",
+    "size": [
+     64,
+     64
+    ],
+    "subject": "a giant brown rat with a long pink tail"
+   },
+   "old_tusker": {
+    "description": "A gigantic monstrous old boar, a hulking boss beast on four legs, massive shoulders, near-black bristly fur with a grey mane, huge long curved ivory tusks, one broken, old scars across its side, broken arrows stuck in its back, one glowing amber eye.",
+    "seed": 4,
+    "size": [
+     96,
+     96
+    ]
+   },
+   "old_tusker_start": {
+    "pad_of": "enemies/old_tusker",
+    "size": [
+     128,
+     128
+    ],
+    "subject": "a huge black boar with long tusks and arrows stuck in its back"
+   },
+   "goblin_king": {
+    "description": "A huge fat goblin king, a hulking boss on two legs, sage green skin, big belly, long pointed ears with gold rings, a crooked crude iron crown, tattered crimson fur-trimmed cape, bone necklace, holding a massive spiked wooden club.",
+    "seed": 3,
+    "size": [
+     96,
+     96
+    ]
+   },
+   "goblin_king_start": {
+    "pad_of": "enemies/goblin_king",
+    "size": [
+     128,
+     128
+    ],
+    "subject": "a huge fat goblin king with a crown, a red cape and a big spiked mace"
+   }
+  },
+  "anims": {
+   "boar_walk": [
+    "boar_start",
+    "The boar trots forward to the left on the spot, its four legs moving in a steady looping gait, body bobbing. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "boar_attack": [
+    "boar_start",
+    "The boar lowers its head, then rams forward to the left and jerks its tusks sharply upward, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "boar_death": [
+    "boar_start",
+    "The boar is struck, its legs buckle, and it falls over onto its side and lies still on the ground. It keeps facing left.",
+    8
+   ],
+   "wolf_walk": [
+    "wolf_start",
+    "The wolf prowls forward to the left on the spot, its four legs moving in a steady looping gait, tail swaying. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "wolf_attack": [
+    "wolf_start",
+    "The wolf crouches back, then lunges to the left and snaps its jaws shut in a vicious bite, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "wolf_death": [
+    "wolf_start",
+    "The wolf is struck, its legs give way, and it collapses onto its side and lies still on the ground. It keeps facing left.",
+    8
+   ],
+   "goblin_walk": [
+    "goblin_start",
+    "The goblin sneaks forward to the left on the spot with quick little steps in a steady looping walk, dagger held ready. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "goblin_attack": [
+    "goblin_start",
+    "The goblin pulls its dagger back, then stabs it hard forward to the left, then returns to its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "goblin_death": [
+    "goblin_start",
+    "The goblin is struck, staggers, drops to its knees and falls flat on the ground and lies still. It keeps facing left.",
+    8
+   ],
+   "cave_rat_walk": [
+    "cave_rat_start",
+    "The rat scurries forward to the left on the spot, its legs moving in a quick steady looping gait, tail swishing. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "cave_rat_attack": [
+    "cave_rat_start",
+    "The rat rears back, then springs to the left and bites down with its long front teeth, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "cave_rat_death": [
+    "cave_rat_start",
+    "The rat is struck, squeals, rolls over onto its back and lies still on the ground. It keeps facing left.",
+    8
+   ],
+   "old_tusker_walk": [
+    "old_tusker_start",
+    "The huge boar walks forward heavily to the left on the spot, its four legs moving in a slow steady looping gait, shoulders rolling. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "old_tusker_attack": [
+    "old_tusker_start",
+    "The huge boar lowers its head, then rams forward to the left and swings its long tusks sharply upward, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "old_tusker_death": [
+    "old_tusker_start",
+    "The huge boar is struck, staggers, its front legs buckle, and it crashes down onto its side and lies still on the ground. It keeps facing left.",
+    8
+   ],
+   "old_tusker_special": [
+    "old_tusker_start",
+    "The huge boar rears up high on its hind legs, then slams both front hooves down hard onto the ground, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "goblin_king_walk": [
+    "goblin_king_start",
+    "The fat goblin king stomps forward to the left on the spot in a slow heavy looping walk, belly and cape swaying, mace resting on his shoulder. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "goblin_king_attack": [
+    "goblin_king_start",
+    "The goblin king leans back, raises his front leg and kicks it out hard to the left with his big bare foot, belly shaking, then stamps it back down. The mace stays resting on his shoulder the whole time. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "goblin_king_death": [
+    "goblin_king_start",
+    "The goblin king is struck, staggers, drops the mace, falls down onto his back and lies still on the ground. It keeps facing left.",
+    8
+   ],
+   "goblin_king_special": [
+    "goblin_king_start",
+    "The goblin king raises the mace high above his head with both hands, then smashes it straight down onto the ground in front of him, then lifts it back onto his shoulder. It stays in place on the canvas and keeps facing left.",
+    8
+   ]
+  }
+ }
 }

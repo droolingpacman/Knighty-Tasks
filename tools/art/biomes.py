@@ -1,4 +1,4 @@
-"""The battle biomes after the Ashen Keep. world.py runs these; see its docstring.
+"""The battle biomes, all but the Ashen Keep. world.py runs these; see its docstring.
 
 Each biome is a function returning its five layers. They share one rule from
 the first biome: the far layers and the sky near the horizon stay lighter
@@ -85,7 +85,224 @@ def stripe_ground(cv, top_keys, fill, fill_dark, seed):
         cv.rect(0, y, GROUND_TILE_W - 1, y, key)
 
 
-# ---------------------------------------------------------------- 2. Blightwood
+# ---------------------------------------------------------------- Kingswood
+
+KINGS = {
+    "1": "#0e1622", "2": "#182632", "3": "#273a3e", "4": "#46543f", "5": "#7a7442", "6": "#b08c48",
+    "*": "#a8b0a8", "m": "#e8dcae", "M": "#c4b482", "~": "#5e5f42",
+    "f": "#4e5c3c", "F": "#6a7446", "w": "#8a8a4e",
+    "d": "#1c2119", "D": "#3b4527", "t": "#161a14", "l": "#2a3420", "L": "#465329", "h": "#66702f",
+    "g": "#a09a5e",
+    "e": "#2e2519", "E": "#231c13", "s": "#5a4830", "S": "#705b3c", "x": "#1a150e", "p": "#6a5a42",
+    "r": "#465626", "R": "#61752f", "y": "#c8a848", "v": "#8a5a8a",
+}
+
+
+def oak(cv, x, h, crown, trunk, leaf, lit, rng, width=7):
+    """A broad oak on the bottom edge: a flared trunk under a crown of overlapping leaf clumps, lit from the left."""
+    base = cv.h
+    for y in range(base - h, base):
+        flare = max(0, y - (base - 7)) // 2
+        cv.rect(x - width // 2 - flare, y, x + width // 2 + flare, y, trunk, wrap=True)
+    for side in (-1, 1):
+        cv.line((x, base - h * 0.6), (x + side * crown * 0.5, base - h - 2), trunk, width=2, wrap=True)
+    clumps = [(x, base - h - crown * 0.35, crown * 0.6)]
+    for i in range(9):
+        a = i / 9 * 2 * math.pi
+        clumps.append((x + math.cos(a) * crown * rng.uniform(0.7, 1.0), base - h - crown * 0.35 + math.sin(a) * crown * 0.42,
+            crown * rng.uniform(0.24, 0.42)))
+    for cx, cy, r in clumps:
+        for yy in range(int(cy - r), int(cy + r) + 1):
+            for xx in range(int(cx - r), int(cx + r) + 1):
+                if (xx - cx) ** 2 + (yy - cy) ** 2 <= r * r:
+                    cv.set(xx, yy, leaf, wrap=True)
+    for cx, cy, r in clumps[1:]:  # evening light on the clumps' upper left
+        for yy in range(int(cy - r), int(cy)):
+            for xx in range(int(cx - r), int(cx + r * 0.3)):
+                d = (xx - cx) ** 2 + (yy - cy) ** 2
+                if (r * 0.72) ** 2 <= d <= r * r and dither(xx, yy, 0.6):
+                    cv.set(xx, yy, lit, wrap=True)
+
+
+def kingswood():
+    rng = random.Random(11)
+    sky = Canvas(SCENE_W, SKY_H, KINGS)
+    gradient(sky, ["1", "2", "3", "4", "5", "6"], curve=1.35)
+    scatter(sky, "*", 26, 2, 42, 5)
+    disc(sky, 236, 34, 10, "m", "M", light=(4, -3))
+    for x0, y0, length in ((40, 66, 110), (60, 68, 60), (190, 78, 90), (120, 90, 120)):
+        sky.line((x0, y0), (x0 + length, y0), "~", wrap=True)
+
+    far = Canvas(SCENE_W, SKY_H, KINGS)
+    # Rolling woods, back to front, with a watchtower the king's foresters left.
+    profile(far, lambda x: 27 + 7 * periodic(x, 2) + 3 * periodic(x, 5, 1), "F", rim="w")
+    for x in range(0, SCENE_W, 7):
+        h = 27 + 7 * periodic(x, 2) + 3 * periodic(x, 5, 1)
+        r = rng.randint(4, 7)
+        far.circle(x, SKY_H - h, r, "F")
+        if dither(x, r, 0.6):
+            far.set(x - 2, SKY_H - h - r + 1, "w", wrap=True)
+    tower(far, 88, 9, 56, "f", rim="F", rng=rng)
+    far.rect(91, SKY_H - 48, 92, SKY_H - 46, "y")
+    profile(far, lambda x: 13 + 4 * periodic(x, 3, 2) + 2 * periodic(x, 8), "f")
+    for x in range(3, SCENE_W, 9):
+        far.circle(x, SKY_H - (13 + 4 * periodic(x, 3, 2) + 2 * periodic(x, 8)), rng.randint(5, 8), "f")
+
+    mid = Canvas(SCENE_W, SKY_H, KINGS)
+    for x, h, crown in ((34, 46, 30), (150, 54, 34), (262, 44, 28)):
+        oak(mid, x, h, crown, "d", "l", "L", rng)
+    for x in (88, 104, 206, 304):  # bracken and bushes
+        for i in range(5):
+            mid.circle(x + rng.randint(-8, 8), SKY_H - rng.randint(3, 7), rng.randint(3, 5), "l")
+        scatter(mid, "L", 8, SKY_H - 10, SKY_H - 3, x, x - 8, min(x + 8, SCENE_W))
+    for x in (118, 228):  # a split-rail fence
+        for px in range(x, x + 31, 10):
+            mid.rect(px, SKY_H - 13, px + 1, SKY_H - 1, "t", wrap=True)
+        mid.line((x - 2, SKY_H - 10), (x + 33, SKY_H - 11), "t", wrap=True)
+        mid.line((x - 2, SKY_H - 6), (x + 33, SKY_H - 5), "t", wrap=True)
+    profile(mid, lambda x: 3 + periodic(x, 9) + periodic(x, 23, 1), "l", rim="L")
+
+    ground = Canvas(GROUND_TILE_W, GROUND_H, KINGS)
+    stripe_ground(ground, ["R", "r", "S", "s", "s"], "e", "E", 3)
+    for x in range(GROUND_TILE_W):  # grass spilling over a trodden earth path
+        if (x * 7) % 5 < 2:
+            ground.set(x, 2, "r")
+        if dither(x, 5, 0.5):
+            ground.set(x, 5, "s")
+    scatter(ground, "p", 16, 6, GROUND_H, 5, 0, GROUND_TILE_W)
+    for x, y in ((8, 14), (30, 20), (50, 12), (18, 28)):  # buried stones
+        ground.rect(x, y, x + 4, y + 2, "s")
+        ground.rect(x + 1, y, x + 3, y, "S")
+    for gx in (6, 27, 45, 59):
+        for dx in (-1, 0, 1):
+            ground.line((gx + dx, 0), (gx + dx * 2, -2 - (dx == 0)), "R")
+    return {"sky": sky.image(), "far": far.image(), "mid": mid.image(),
+            "fog": fog(KINGS, 55, 0.8), "ground": ground.image()}
+
+
+# ---------------------------------------------------------------- Goblin Warrens
+
+WARRENS = {
+    "1": "#14121c", "2": "#241c26", "3": "#3a2a2c", "4": "#5c4032", "5": "#855a38", "6": "#a97a48",
+    "*": "#a09488", "m": "#dcc08a", "M": "#b89a68", "~": "#4c3630",
+    "f": "#5e4a34", "F": "#7a6040", "w": "#f0a848", "q": "#4a3828",
+    "d": "#211a14", "D": "#4a3b26", "t": "#17120e", "b": "#cbbd98", "B": "#8a7d60", "l": "#f0a040", "o": "#c0501e",
+    "k": "#6a1e1a",
+    "g": "#9a7a50",
+    "e": "#35271a", "E": "#281d13", "s": "#4c3824", "S": "#614a2f", "x": "#1a120b", "p": "#6e5a40",
+    "r": "#5a5a2c",
+}
+
+
+def warrens():
+    rng = random.Random(12)
+    sky = Canvas(SCENE_W, SKY_H, WARRENS)
+    gradient(sky, ["1", "2", "3", "4", "5", "6"], curve=1.3)
+    scatter(sky, "*", 16, 2, 34, 5)  # the top row fills taller screens, so no star there
+    disc(sky, 60, 30, 8, "m", "M", light=(4, -3))
+    for x0, y0, length in ((110, 46, 100), (130, 48, 50), (220, 64, 80), (10, 74, 100)):
+        sky.line((x0, y0), (x0 + length, y0), "~", wrap=True)
+
+    far = Canvas(SCENE_W, SKY_H, WARRENS)
+    back = peaks([(50, 58, 60), (165, 70, 66), (270, 54, 56)], smooth=True)
+    front = peaks([(0, 34, 50), (105, 40, 52), (220, 38, 54)], smooth=True)
+    profile(far, lambda x: max(back(x), 14), "F")
+    # Burrows dug into the hills, some with a light inside, and crooked chimneys smoking.
+    for x, up, lit in ((40, 34, True), (62, 40, False), (150, 48, True), (172, 34, True), (186, 46, False), (264, 32, True)):
+        y = SKY_H - up
+        far.circle(x, y, 4, "q")
+        far.rect(x - 4, y, x + 3, y + 3, "q")
+        if lit:
+            far.rect(x - 1, y, x, y + 2, "w")
+    for x in (166, 272, 48):
+        top = SKY_H - int(back(x)) - 7
+        far.rect(x, top, x + 2, top + 10, "F")
+        for i in range(24):
+            for k in range(1 + i // 6):
+                sx = x + 1 + i * 0.5 + 2 * math.sin(i / 4) + k
+                if dither(int(sx), top - i, 0.8 - i / 36):
+                    far.set(sx, top - i, "f", wrap=True)
+    profile(far, lambda x: max(front(x), 8), "f")
+    for x in range(75, 135, 5):  # a stick palisade along the near hill
+        y = SKY_H - int(front(x))
+        far.line((x, y + 2), (x + rng.choice((-1, 0, 1)), y - rng.randint(7, 11)), "f", width=2)
+    for x, up in ((100, 22), (226, 20)):
+        far.circle(x, SKY_H - up, 4, "q")
+        far.rect(x - 1, SKY_H - up, x, SKY_H - up + 2, "w")
+
+    mid = Canvas(SCENE_W, SKY_H, WARRENS)
+
+    def palisade(x0, x1):
+        for x in range(x0, x1, 5):
+            h = rng.randint(24, 34)
+            lean = rng.choice((-1, 0, 0, 1))
+            mid.line((x, SKY_H - 1), (x + lean, SKY_H - h), "d", width=3, wrap=True)
+            mid.set(x + lean, SKY_H - h - 2, "d", wrap=True)
+            mid.line((x - 1, SKY_H - 2), (x - 1 + lean, SKY_H - h + 1), "D", wrap=True)
+        for y in (SKY_H - 10, SKY_H - 20):
+            mid.line((x0 - 2, y), (x1 - 2, y + rng.choice((-1, 1))), "t", width=2, wrap=True)
+
+    def skull_pole(x, h):
+        mid.line((x, SKY_H - 1), (x, SKY_H - h), "t", width=2, wrap=True)
+        y = SKY_H - h - 4
+        mid.rect(x - 3, y - 2, x + 2, y + 1, "b", wrap=True)
+        mid.rect(x - 2, y + 2, x + 1, y + 3, "B", wrap=True)
+        for ex in (x - 2, x + 1):
+            mid.set(ex, y, "t", wrap=True)
+        for side, hx in ((-1, x - 4), (1, x + 3)):  # horns
+            mid.line((hx, y - 2), (hx + side * 2, y - 5), "b", wrap=True)
+        for yy in range(y + 6, y + 18):  # a rag under it
+            mid.line((x + 1, yy), (x + 7 - (yy - y) // 4 + yy % 2, yy), "k", wrap=True)
+
+    palisade(8, 54)
+    palisade(196, 236)
+    skull_pole(66, 44)
+    skull_pole(186, 38)
+    # A hide tent.
+    tx = 268
+    mid.polygon([(tx - 20, SKY_H), (tx, SKY_H - 32), (tx + 20, SKY_H)], "d", wrap=True)
+    mid.polygon([(tx - 5, SKY_H), (tx - 1, SKY_H - 18), (tx + 5, SKY_H)], "t", wrap=True)
+    for side in (-1, 1):
+        mid.line((tx, SKY_H - 32), (tx + side * 4, SKY_H - 38), "t", wrap=True)
+    for i in range(0, 32, 2):
+        mid.set(tx - 20 + i * 0.62, SKY_H - i, "D", wrap=True)
+    # A cookfire under a pot.
+    cx = 132
+    for yy in range(SKY_H - 26, SKY_H):
+        for xx in range(cx - 16, cx + 17):
+            if (xx - cx) ** 2 + (yy - SKY_H + 7) ** 2 < 230 and dither(xx, yy, 0.22):
+                mid.set(xx, yy, "o", wrap=True)
+    for i, h in ((-4, 4), (-2, 7), (0, 9), (2, 6), (4, 4)):
+        mid.line((cx + i, SKY_H - 4), (cx + i, SKY_H - 4 - h), "o")
+        mid.line((cx + i, SKY_H - 4), (cx + i, SKY_H - 4 - h // 2), "l")
+    for side in (-1, 1):
+        mid.line((cx + side * 11, SKY_H - 1), (cx, SKY_H - 25), "t", width=2)
+    mid.rect(cx - 5, SKY_H - 19, cx + 5, SKY_H - 14, "t")
+    mid.rect(cx - 6, SKY_H - 20, cx + 6, SKY_H - 20, "D")
+    for x in (92, 160, 310):
+        dead_tree(mid, x, rng, "t", 18, 28)
+    profile(mid, lambda x: 3 + periodic(x, 8) + periodic(x, 21, 1), "d", rim="D")
+
+    ground = Canvas(GROUND_TILE_W, GROUND_H, WARRENS)
+    stripe_ground(ground, ["S", "S", "s", "s"], "e", "E", 3)
+    for x in range(GROUND_TILE_W):  # churned mud under the crust
+        ground.line((x, 4), (x, 4 + int(1.5 + 1.5 * math.sin(2 * math.pi * x / GROUND_TILE_W * 3))), "s")
+    for x in (5, 19, 34, 49):  # little footprints
+        ground.rect(x, 1, x + 1, 1, "x")
+        ground.rect(x + 5, 3, x + 6, 3, "x")
+    scatter(ground, "p", 16, 6, GROUND_H, 5, 0, GROUND_TILE_W)
+    for x, y in ((12, 13), (44, 19)):  # gnawed bones
+        ground.line((x, y), (x + 5, y + 1), "B")
+        ground.set(x, y - 1, "b")
+        ground.set(x + 5, y + 2, "b")
+    for gx in (28, 57):
+        for dx in (-1, 0, 1):
+            ground.line((gx + dx, 0), (gx + dx * 2, -2 - (dx == 0)), "r")
+    return {"sky": sky.image(), "far": far.image(), "mid": mid.image(),
+            "fog": fog(WARRENS, 60, 0.8), "ground": ground.image()}
+
+
+# ---------------------------------------------------------------- Blightwood
 
 BLIGHT = {
     "1": "#0a0f10", "2": "#10181a", "3": "#162224", "4": "#1f2e2b", "5": "#2d3d32", "6": "#46553c",
@@ -171,7 +388,7 @@ def blightwood():
             "fog": fog(BLIGHT, 80, 0.9), "ground": ground.image()}
 
 
-# ---------------------------------------------------------------- 3. Drowned Mire
+# ---------------------------------------------------------------- Drowned Mire
 
 MIRE = {
     "1": "#0c0c12", "2": "#15141c", "3": "#1e1c24", "4": "#2a2a2c", "5": "#3b3a32", "6": "#504c3a",
@@ -268,7 +485,7 @@ def mire():
             "fog": fog(MIRE, 95, 1.0), "ground": ground.image()}
 
 
-# ---------------------------------------------------------------- 4. Frostfang Pass
+# ---------------------------------------------------------------- Frostfang Pass
 
 FROST = {
     "1": "#070b16", "2": "#0c1424", "3": "#132036", "4": "#1d3049", "5": "#2d4560", "6": "#4a6680",
@@ -331,7 +548,7 @@ def frostpass():
             "fog": fog(FROST, 70, 0.9), "ground": ground.image()}
 
 
-# ---------------------------------------------------------------- 5. Bone Wastes
+# ---------------------------------------------------------------- Bone Wastes
 
 BONE = {
     "1": "#140c0c", "2": "#22120f", "3": "#3a1c12", "4": "#5a2a16", "5": "#7a3c1c", "6": "#9a5626",
@@ -416,7 +633,7 @@ def bonewaste():
             "fog": fog(BONE, 75, 0.9), "ground": ground.image()}
 
 
-# ---------------------------------------------------------------- 6. Emberhold
+# ---------------------------------------------------------------- Emberhold
 
 EMBER = {
     "1": "#0a0606", "2": "#140808", "3": "#220a0a", "4": "#3a0e0c", "5": "#5c180e", "6": "#842812",
@@ -493,7 +710,7 @@ def emberhold():
             "fog": fog(EMBER, 70, 0.8), "ground": ground.image()}
 
 
-# ---------------------------------------------------------------- 7. Hollow Cathedral
+# ---------------------------------------------------------------- Hollow Cathedral
 
 CATHEDRAL = {
     "1": "#0a0910", "2": "#100e18", "3": "#161320", "4": "#1d1829", "5": "#252033", "6": "#2e283e",
@@ -583,7 +800,7 @@ def cathedral():
             "fog": fog(CATHEDRAL, 55, 0.7), "ground": ground.image()}
 
 
-# ---------------------------------------------------------------- 8. Abyssal Spire
+# ---------------------------------------------------------------- Abyssal Spire
 
 ABYSS = {
     "1": "#050409", "2": "#0a0712", "3": "#110a1e", "4": "#1a0e2c", "5": "#26133c", "6": "#34184e",
@@ -668,8 +885,10 @@ def abyss():
             "fog": fog(ABYSS, 70, 0.9), "ground": ground.image()}
 
 
-# Order matters: it's the order the knight travels through them.
+# The order the knight travels through them is in scripts/systems/biomes.gd.
 BIOMES = {
+    "kingswood": kingswood,
+    "warrens": warrens,
     "blightwood": blightwood,
     "mire": mire,
     "frostpass": frostpass,
