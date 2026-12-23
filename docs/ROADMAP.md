@@ -124,42 +124,36 @@ Both are in ([time of day](DESIGN.md#4-learning-which-tasks-to-suggest), [Last L
 The hero, ghoul and wraith now come from PixelLab ([How the art is made](ART_DIRECTION.md#how-the-art-is-made)).
 It beat rendering free 3D models (KayKit, through Blender), which looked like small 3D and had no ghoul or
 wraith. New characters can go ahead.
-- Hit and death animations aren't drawn (the hero flashes instead), and the enemies have no attack
-  animation: a blow is a lunge drawn in code (`BattleView._enemy_lunge`) until each enemy gets one.
-- **Done when** the hero has a hit and a death animation. The enemies' attacks and deaths come with item 2.
+- Hit and death animations aren't drawn (the hero flashes instead).
+- **Done when** the hero has a hit and a death animation.
 
 ### 2. Lands, enemies and bosses
 Enemies start plain and grow worse: beasts first, then small monsters, then men, then the cursed, the dead and
-the things beyond them. The lands are reordered to match, with six new ones, and each gets two regular enemies and a boss of its
+the things beyond them. The lands follow that order, six of them new, and each gets two regular enemies and a boss of its
 own. The ghoul, the wraith and all eight first lands stay in use, further along the road.
 
 | # | Land | From chapter | Regular enemies | Boss |
 |---|---|---|---|---|
-| 1 | The Kingswood (new) | 1 | Wild boar, grey wolf | Old Tusker, a giant scarred boar |
-| 2 | The Goblin Warrens (new) | 4 | Goblin, cave rat | Goblin king |
-| 3 | The Robbers' Road (new) | 7 | Bandit, bandit brute | Bandit captain |
+| 1 | The Kingswood | 1 | Wild boar, grey wolf | Old Tusker, a giant scarred boar |
+| 2 | The Goblin Warrens | 4 | Goblin, cave rat | Goblin king |
+| 3 | The Robbers' Road | 7 | Bandit, bandit brute | Bandit captain |
 | 4 | The Blightwood | 9 | Spore-hag, blight spider | Rot-stag |
 | 5 | The Drowned Mire | 11 | Drowned knight, bog leech | Bog troll |
 | 6 | Frostfang Pass | 13 | Frost wight, ice wolf | Frost giant |
 | 7 | The Ashen Keep | 15 | Ghoul, wraith | Fallen castellan |
-| 8 | The Plague Quarter (new) | 17 | Plague doctor, rat swarm | The Gravekeeper |
+| 8 | The Plague Quarter | 17 | Plague doctor, rat swarm | The Gravekeeper |
 | 9 | The Bone Wastes | 18 | Skeleton raider, bone scorpion | Bone colossus |
-| 10 | Stormspire Peaks (new) | 19 | Harpy, storm gargoyle | Wyvern |
+| 10 | Stormspire Peaks | 19 | Harpy, storm gargoyle | Wyvern |
 | 11 | Emberhold | 21 | Cinder imp, forge husk | Cinder golem |
-| 12 | The Sunken Library (new) | 22 | Ink horror, living grimoire | The Archivist |
+| 12 | The Sunken Library | 23 | Ink horror, living grimoire | The Archivist |
 | 13 | The Hollow Cathedral | 24 | Hollow priest, stained-glass sentinel | The Hollow Saint |
 | 14 | The Abyssal Spire | 26 | Void stalker, eye-spawn | The Spire's Maw |
 
 - Each regular enemy has a walk, an attack and a death; a boss also a special attack. A hit stays a white flash.
-- **Done, to check on the phone:** the Kingswood and the Goblin Warrens, with the old lands reordered behind them. Do the beasts
-  read well when a pack crowds together, are they the right size beside the knight, and do bosses' special attacks feel heavier? The old
-  lands keep the ghoul and wraith, and have about three chapters each, until their own enemies are drawn. The first two
-  lands have three chapters each, so that boars and goblins last the first few days.
-- **Next:** the other twelve, in order, by [the recipe](ART_DIRECTION.md#enemies). New lands are drawn like the others in
-  `tools/art/biomes.py` (five layers, the contrast rule), with motes, a camp view and lines for Vesper and Alistair. The `from` chapters aim for a new land every few days at first and every 2–3
-  weeks later; check them with the year sim, which reaches chapter 25–26 in a year.
-- **Done when** a screenshot of each land (`screenshots.sh one … stage=N`) shows its own enemies and boss, tests cover the
-  enemy data, the year sim shows lands arriving at that pace, and ART_DIRECTION lists them.
+- **All drawn and in the game, to check on the phone:** are the enemies the right size beside the knight, do they read well when a
+  pack crowds together, do bosses' special attacks feel heavier, and do the lands change at a good pace?
+- What each looks like, and how to add one: [Enemies](ART_DIRECTION.md#enemies) and [Biomes](ART_DIRECTION.md#biomes).
+- **Done when** the user has checked these, and fixes are in.
 
 ### 3. A monster for each promotion trial
 After item 2. Today the trial rival is the hero sprite, recolored (`BattleView`, `rival_look()`). Replace it with a monster for each of

@@ -234,7 +234,7 @@ The weapon reaches a new gear grade along the way too (days in
 
 Voidbound and Legend are past the first year on purpose: a long tail for dedicated players.
 The sim still shows dry spells with no new rank for 8 weeks or more: Lord Commander to Ashen Knight on some
-seeds (up to 9 weeks, with only Emberhold or the Hollow Cathedral in between), and Ashen Knight to
+seeds (up to 9 weeks, with only Emberhold or the Sunken Library in between), and Ashen Knight to
 Grave Knight on every seed (up to 12 weeks, with only the Eclipsed weapon). Roadmap item 8's breather is meant to fix them.
 
 Run it yourself (takes ~30 s):

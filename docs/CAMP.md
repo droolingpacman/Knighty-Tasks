@@ -17,7 +17,7 @@ A quiet place away from the fight: a clearing in the forest by Vesper's shop, wh
 - **Last Light's button** is at the bottom from 5 PM until midnight (until 5 AM for a talk [put off](DESIGN.md#last-light)), then shows how long the knight stays rested. It begins a talk with
   [Alistair](ALISTAIR.md), the owl, whose words and the answers to tap go in the grass below the fire. A screen too short for them all moves them up over the scene.
 - **The owl's perch** stands before the tent all day. Alistair flies down to it from 5 PM until midnight.
-- **The land being crossed is on the horizon.** The Hollow Cathedral has a view from outside of its own, since that land is painted from the inside.
+- **The land being crossed is on the horizon.** The Hollow Cathedral and the Sunken Library have views from outside of their own, since those lands are painted from the inside.
 - **The light follows the clock:** day from 8, dusk from 5 PM and at dawn, night from 8 PM.
 - **Snow** lies from December to February, and always in Frostfang Pass. A pumpkin comes out for Halloween, a decorated fir for Christmas.
 - **His weapon** stands behind him, the one he has equipped, and changes with it.

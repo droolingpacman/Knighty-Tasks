@@ -171,7 +171,7 @@ lantern in `nav_icons.py`, needs [a new base](DESIGN.md#updates).
 | `shop.py` | The Shop (below): [Vesper's](VESPER.md) sheet and one for each of her outfits, the shelves behind her, dimmed and tiling sideways, and the counter's edge |
 | `app_icon.py` | [The app icon](#the-app-icon) in all its forms, the start-up screen's lantern and the reminders' small white one |
 | `owl.py` | [Alistair](ALISTAIR.md) sitting and flying, and its perch, plain and under snow |
-| `camp.py` | [The camp](CAMP.md) in layers, plain and under snow: woods, clearing, shop front with its board and doorway, Vesper passing in it, tent, fire, the knight's weapons standing in the ground, holiday pieces, skies, and the Hollow Cathedral from outside |
+| `camp.py` | [The camp](CAMP.md) in layers, plain and under snow: woods, clearing, shop front with its board and doorway, Vesper passing in it, tent, fire, the knight's weapons standing in the ground, holiday pieces, skies, and the Hollow Cathedral and the Sunken Library from outside |
 | `sit.py` | [The knight sitting](KNIGHT.md#sitting-by-the-fire) in each armor, his coat and each cape |
 | `crests.py` | The 18 rank crests (32×32), centered and with hard edges |
 | `fx.py` | In white, tinted in game: the burst ring of a level up and the aura that loops under the knight while a buff lasts (in the buff's grade color); a white star spark for blows that don't kill; and, in full color, the death burst (a flash, spark streaks, red bits that arc and fall) |
@@ -179,46 +179,60 @@ lantern in `nav_icons.py`, needs [a new base](DESIGN.md#updates).
 | `ui.py` | The [menu kit](MENUS.md): iron and crimson buttons, riveted frames, tabs, bars, lever toggles, the shield slider grip |
 
 ### Enemies
-They start plain and grow worse along the road: beasts, small monsters, men, the cursed, the dead, and what lies beyond. The full list, with those still
-to be drawn, is [roadmap](ROADMAP.md) item 2.
+They start plain and grow worse along the road: beasts, small monsters, men, the cursed, the dead, and what lies beyond.
 
 | Land | Regular enemies | Boss: attack, special |
 |---|---|---|
 | The Kingswood | Wild boar, grey wolf | Old Tusker, a black boar with arrows in its back: a gore, a rearing stomp |
 | The Goblin Warrens | Goblin with a rusty dagger, cave rat | The Goblin King, crowned and caped: a kick, an overhead smash of his mace |
-| The others, for now | Ghoul, wraith (walk only: a blow is a lunge, a death the burst alone) | One of the two, scaled up and reddened |
+| The Robbers' Road | Hooded bandit with a dagger, bald brute with an iron club | The Bandit Captain in a red coat and feathered hat: a cutlass slash, a leaping chop |
+| The Blightwood | Spore-hag with mushrooms on her back, blight spider | The Rot-Stag, moss in its antlers, ribs bare: a toss of the antlers, a stomp |
+| The Drowned Mire | Drowned knight in rusted plate, bog leech | The Bog Troll: a swing of his log, an overhead smash |
+| Frostfang Pass | Frost wight with an ice blade, ice wolf | The Frost Giant: a chop of his ice axe, an overhead one that throws up ice |
+| The Ashen Keep | Ghoul, wraith (it floats) | The Fallen Castellan, a crowned skull in burning plate: a greatsword sweep, an overhead smash |
+| The Plague Quarter | Plague doctor, a heap of rats | The Gravekeeper, a coffin on his back: a thrust of his shovel, an overhead smash |
+| The Bone Wastes | Skeleton raider, bone scorpion | The Bone Colossus: a punch, both fists down |
+| Stormspire Peaks | Harpy (it flies), storm gargoyle | The Wyvern: a bite, a leap that lands in lightning |
+| Emberhold | Cinder imp with a fork, forge husk with a glowing hammer | The Cinder Golem: a punch, both fists down |
+| The Sunken Library | Ink horror, living grimoire (it flies) | The Archivist, a candle on his skull: a stab of his quill, a burst of pages |
+| The Hollow Cathedral | Hollow priest with a censer, stained-glass sentinel | The Hollow Saint, cracked marble with a halo: a blow of her staff, a burst of violet light |
+| The Abyssal Spire | Void stalker, eye-spawn (it floats) | The Spire's Maw, a mound of eyes and tentacles: a lash, a slam |
 
 To add one:
-1. Describe it in `images.json`, folder `enemies`: 48×48, or 96×96 for a boss. Try five seeds, and pick one with **no shadow or grass under it**, facing left, its weapon toward the knight.
+1. Describe it in `images.json`, folder `enemies`: 48×48, or 96×96 for a boss. Try four or five seeds, and pick one with **no shadow or grass under it**, facing left, its weapon toward the knight.
 2. Add a `_start` image that pads it to 64×64 (128×128), so a leap has room, and its animations from that, 8 frames each. Say what moves and in which direction, one motion each.
    PixelLab loses a weapon swung far out; a kick, a bite or a blow straight down stays whole. `python3 tools/art/pixellab.py enemies` draws them: about 10 generations with the seeds.
-3. Name it in `characters.py` (`ENEMIES`) with the frame each blow lands on. The script makes the sheet and its measures (`enemies.json`); a `special` makes it a boss.
+3. Name it in `characters.py` (`ENEMIES`) with the frame each blow lands on. The script makes the sheet and its measures (`enemies.json`); a `special` makes it a boss, a `lift` makes it fly that high, and it drops when it dies.
 4. Put it in its land in `biomes.gd`.
 
 `EnemySprite` starts a blow before it lands, so the strike frame shows as the damage does. The dead lie on the road, which carries them off as they fade.
 
 ### Biomes
 The knight crosses a new land every few chapters (`scripts/systems/biomes.gd`). In the year sim the lands
-arrive around days 0, 1, 1–2, 12–14, 25–30, 45–65, 85–95, 150, 220–300 and 330–365: quick changes early, slower ones later
-([roadmap](ROADMAP.md) item 2 adds lands to fill the late gaps). On arrival the
+arrive around days 1, 1, 7–12, 16–25, 29–38, 39–64, 63–86, 85–106, 96–118,
+123–149, 158–189, 202–239, 283–304 and 317–355: quick changes early, slower ones later. On arrival the
 background cross-fades and a gold banner names it. Each land also has drifting particles (leaves, sparks, ash, fireflies,
-will-o'-wisps, snow, blowing sand, embers, dust in the light, void sparks) and can tint the enemies to match,
+will-o'-wisps, snow, blowing sand, rain, embers, dust in the light, void sparks) and a light that falls on the chest and cats by the road,
 both set in `biomes.gd`. Each chapter of a land is a named area, and each stage a zone in it ("Rotwood
 Hollow III"), also set there. The region map shows every land as a banner cut from its background.
 
-![The ten biomes](screenshots/biomes.png)
+![The fourteen biomes](screenshots/biomes.png)
 
 | Chapters | Biome | Look |
 |---|---|---|
-| 1–2 | The Kingswood | Broad old oaks at nightfall, a gold horizon, a foresters' watchtower, split-rail fences |
-| 3–4 | The Goblin Warrens | Hills dug full of lit burrows, crooked chimneys, stick palisades, horned skulls on poles, a cookfire |
-| 5–7 | The Blightwood | Rotting forest, giant mossy trunks, fireflies, glowing mushrooms, a sickly green moon |
-| 8–10 | The Drowned Mire | Boardwalk over black water, reeds, lanterns, a hut on stilts and a broken windmill |
-| 11–13 | Frostfang Pass | Snowcapped peaks under an aurora, snowy pines and ice spikes |
-| 14–16 | The Ashen Keep | Ruined castle at dusk, red horizon |
-| 17–19 | The Bone Wastes | Dunes and mesas under a dying sun, a giant ribcage and skull, torn war banners |
-| 20–22 | Emberhold | A volcano with lava rivers, burning towers, hanging chains, glowing seams in the basalt |
-| 23–25 | The Hollow Cathedral | Inside: a stained-glass rose window, light shafts, lancet windows, banners, candelabra, checkered marble |
+| 1–3 | The Kingswood | Broad old oaks at nightfall, a gold horizon, a foresters' watchtower, split-rail fences |
+| 4–6 | The Goblin Warrens | Hills dug full of lit burrows, crooked chimneys, stick palisades, horned skulls on poles, a cookfire |
+| 7–8 | The Robbers' Road | A pass between sandstone cliffs at dusk: a wrecked wagon, a gibbet, a broken rope bridge, a lookout tower with a red flag |
+| 9–10 | The Blightwood | Rotting forest, giant mossy trunks, fireflies, glowing mushrooms, a sickly green moon |
+| 11–12 | The Drowned Mire | Boardwalk over black water, reeds, lanterns, a hut on stilts and a broken windmill |
+| 13–14 | Frostfang Pass | Snowcapped peaks under an aurora, snowy pines and ice spikes |
+| 15–16 | The Ashen Keep | Ruined castle at dusk, red horizon |
+| 17 | The Plague Quarter | A shut-up town under a sick yellow moon: crooked gables, boarded doors with red crosses, a corpse cart, green-burning braziers |
+| 18 | The Bone Wastes | Dunes and mesas under a dying sun, a giant ribcage and skull, torn war banners |
+| 19–20 | Stormspire Peaks | Needle peaks over a sea of cloud, a thunderhead with lightning, iron rods on cairns, split slate |
+| 21–22 | Emberhold | A volcano with lava rivers, burning towers, hanging chains, glowing seams in the basalt |
+| 23 | The Sunken Library | Inside: a drowned reading hall, a broken dome with moonlight, endless shelves, books adrift, glowing lamps, a mosaic floor under water |
+| 24–25 | The Hollow Cathedral | Inside: a stained-glass rose window, light shafts, lancet windows, banners, candelabra, checkered marble |
 | 26+ | The Abyssal Spire | A black sun with a cyan corona, rifts in the sky, floating islands, crystal shards, rune-lit obsidian |
 
 The top row of a sky has no stars: its corner pixel fills the screen above it on a tall phone.
