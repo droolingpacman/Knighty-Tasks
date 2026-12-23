@@ -224,6 +224,7 @@ The check-in is a talk at [the camp](CAMP.md), which is to become the player's o
 
 **b. The one who asks** is in: [Alistair](ALISTAIR.md), an owl, holds Last Light as a talk. Check on the phone:
 - Whether its lines read well over a week or two, and which don't sound like it. Do the replies suit the answers given?
+- Whether the panel leaves enough of the camp in sight. On a short phone it covers the knight and the fire.
 - The pace: six questions with a tap between each. If it drags, a reply could go on by itself.
 - Whether the owl over the battle is easy to tap and nice to have there, or in the way.
 - The hoot and the wings on real speakers.

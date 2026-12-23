@@ -18,7 +18,7 @@ so pieces stretch to any size without blurring.
 | `dialog` | The stone wall in an iron frame with a gold stud in each corner | Every pop-up and menu, the title in a `band` across its top (`UITheme.frame_dialog`) |
 | `stone` | Courses of dark dressed stone, faint enough to read over | The wall behind every page |
 | `band` | An iron band with gold rivets along its lower edge | The top of every page and of the home pane |
-| `page_tab`, `page_tab_on` | A small sunken plate; the open page's is raised with gold trim | Page tabs in the band; the sunken one also for pick lists and lesser actions (`QuietButton`). |
+| `page_tab`, `page_tab_on` | A small sunken plate; the open page's is raised with gold trim | Page tabs in the band; the sunken one also for pick lists and lesser actions (`QuietButton`). The raised one is also the answer picked in Last Light |
 | `socket` | An iron ring with a gold stud in each corner | Skill slots on the home pane, empty ones on the Skills page, and the icon in a detail pop-up |
 | `overlay` | See-through, a thin iron edge with gold corner brackets | Controls over the battle: stage, AUTO, Vesper's lantern, Last Light's scroll |
 | `lit` | Only light: bright gold trim and warmth fading in from the edges | Laid over any plate above by `Lamplight` |
@@ -46,6 +46,10 @@ Pages leave room. Structure is drawn with space and tone rather than frames:
   for the fight. Anything longer goes in a pop-up behind an icon, as Vesper's Favors do (`FavorsDialog`).
 - A new pop-up is laid out like the others: the picture in a `socket` with the first lines beside it, the details on a slate slab
   (`UITheme.row`, tinted gold when there's something to claim), then the buttons. No material of its own.
+- **Last Light's talk** (`FiresideTalk`) is that same pop-up laid over the camp's grass, without dimming the camp: Back and Later in its band, Alistair's face in the
+  socket, five `button` plates for the answers.
+- **Someone speaking** outside a pop-up is a dark bubble with a thin gold edge: the name in gold, up to three rows of text, and their face beside it unless they're
+  drawn there already (`Shopkeeper`, `VesperSays`, `FiresideTalk`).
 - To point at something, light it; never draw over it. Vesper's light (`Lamplight`, the `lit` piece) turns a plate's own trim to bright gold and warms
   its face, slowly brightening and dimming like a flame. It sits under the icon and scrolls with the control. It means "Vesper is showing you
   this": the tutorial's next tap, and her lantern when a favor can be claimed. Nothing else uses it.

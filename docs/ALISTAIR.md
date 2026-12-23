@@ -32,7 +32,7 @@ Short, plain, open. Where Vesper leaves the kind thing out, Alistair says it, th
 | Make itself small: "I can be a small owl about it." | Cause guilt about a missed evening, a short answer or an empty note |
 
 **Rules for new lines** (`scripts/systems/alistair_lines.gd`, by topic):
-- A line fits two rows of its bubble. `tests/test_alistair.gd` checks every one, that no two are alike, and for words of advice.
+- A line fits three rows beside its face. `tests/test_alistair.gd` checks every one, that no two are alike, and for words of advice.
 - A reply must suit both answers of its mood: `_low` is the two lowest, `_mid` the middle one, `_high` the two best. For stress the best is calm.
 - A question must still be one that its five answers answer. The question's own name is shown beside Alistair's.
 - It knows only what the game already saves on the phone, and never repeats an answer or a note back.
@@ -47,7 +47,8 @@ From 5 PM until midnight, the hours of Last Light. By day the camp is the knight
   starts by itself. Once the evening is done it flies on ahead.
 
 **The talk:** a hello, six questions with a reply to each, the note, and a goodnight that suits the answers. A tap finishes the line, another goes on. "Back" changes an
-answer.
+answer. The questions and the note are on a panel made of the [menus' kit](MENUS.md#pages), with its face in a socket as Vesper's is in her Favors; the hello,
+the goodnight and small talk are in a bubble, like hers on the road.
 
 **What it says hello about** (`scripts/systems/alistair.gd`):
 1. Its name, the first time. What happened before they met is no news.
@@ -82,6 +83,8 @@ with one branch, bound with rope, and wears snow in winter.
 
 **Movements:** *idle* (breathing, a blink), *tilt* (its head, as it asks), *happy* (eyes closed, feathers fluffed), *wings* (opening; backwards it's the end of a
 landing) and *flap*.
+
+**Its portrait** in the talk is its head from the sitting picture, at 3× (`FiresideTalk.FACE`), so it needs no drawing of its own.
 
 ## Drawing more of it
 `tools/art/owl.py` builds `assets/sprites/owl/` from the saved frames, the same every time. New drawings come from PixelLab, described under `owl` in

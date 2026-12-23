@@ -59,8 +59,8 @@ over orange, and at night dark blue with the moon in the gap between the trees. 
 - **Nothing stands on something else's roots.** Leave ground, and some undergrowth, between the big pieces.
 - **Nothing repeats side by side.** Plants grow in mixed clusters (`FAR_CLUSTERS`, `NEAR_CLUSTERS`, `BY_WALLS`), no two alike, and a wide screen shows different great trees,
   not copies.
-- **What can be tapped is part of the scene.** It's drawn in the camp's own pixels, colors and light, and stands out by light. Never a plate from the menus. What's said is not:
-  the owl's words and the answers are dark plates like Vesper's bubble.
+- **What can be tapped is part of the scene.** It's drawn in the camp's own pixels, colors and light, and stands out by light. Never a plate from the menus. The talk with the owl is no
+  part of it: that's a pop-up's panel, laid over the grass.
 - **The grass in the middle below the fire stays low and quiet:** the talk with the owl goes there.
 - **It fills any screen.** It's laid out on 240 art pixels, a phone's width at 3×. The wide layers go on for 280 more at each side, and a taller screen shows more undergrowth
   and treetops. Check both Fold screens.
