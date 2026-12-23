@@ -1150,6 +1150,479 @@
      128
     ],
     "subject": "a huge fat goblin king with a crown, a red cape and a big spiked mace"
+   },
+   "bandit": {
+    "description": "A lean human bandit on two legs, dark green hood, brown cloth mask over his mouth, worn leather jerkin, holding a curved short sword low in front.",
+    "seed": 1
+   },
+   "bandit_start": {
+    "pad_of": "enemies/bandit",
+    "size": [
+     64,
+     64
+    ],
+    "subject": "a hooded bandit with a curved short sword"
+   },
+   "bandit_brute": {
+    "description": "A broad burly human bandit brute on two legs, bald, thick black beard, scarred, bare muscled arms, studded leather vest, holding a heavy iron-bound wooden club in front.",
+    "seed": 4
+   },
+   "bandit_brute_start": {
+    "pad_of": "enemies/bandit_brute",
+    "size": [
+     64,
+     64
+    ],
+    "subject": "a big bald bearded bandit with a wooden club"
+   },
+   "bandit_captain": {
+    "description": "A tall imposing human bandit captain, a hulking boss on two legs, wide-brimmed black hat with a red feather, eyepatch, dark beard, long tattered dark red coat with brass buttons, holding a big broad cutlass in front.",
+    "size": [
+     96,
+     96
+    ],
+    "seed": 3
+   },
+   "bandit_captain_start": {
+    "pad_of": "enemies/bandit_captain",
+    "size": [
+     128,
+     128
+    ],
+    "subject": "a bandit captain in a black feathered hat and red coat with a cutlass"
+   },
+   "spore_hag": {
+    "description": "A hunched forest hag on two legs, mottled green-grey skin, long stringy moss hair, red-capped mushrooms growing on her back, tattered brown robe, long clawed hands reaching forward.",
+    "seed": 4
+   },
+   "spore_hag_start": {
+    "pad_of": "enemies/spore_hag",
+    "size": [
+     64,
+     64
+    ],
+    "subject": "a hunched hag with mushrooms on her back and long claws"
+   },
+   "blight_spider": {
+    "description": "A giant forest spider on eight legs, bloated dark purple abdomen with sickly yellow-green spots, many small glowing green eyes, dripping fangs.",
+    "seed": 1
+   },
+   "blight_spider_start": {
+    "pad_of": "enemies/blight_spider",
+    "size": [
+     64,
+     64
+    ],
+    "subject": "a giant purple spider with green spots"
+   },
+   "rot_stag": {
+    "description": "A gigantic undead stag, a hulking boss beast on four legs, rotting dark hide with exposed ribs, huge branching antlers hung with moss, glowing sickly green eyes, mushrooms growing on its back.",
+    "size": [
+     96,
+     96
+    ],
+    "seed": 1
+   },
+   "rot_stag_start": {
+    "pad_of": "enemies/rot_stag",
+    "size": [
+     128,
+     128
+    ],
+    "subject": "a huge undead stag with great mossy antlers and exposed ribs"
+   },
+   "drowned_knight": {
+    "description": "A drowned undead knight on two legs, rusted green-stained plate armor covered in seaweed and barnacles, pale blue-green face in an open helmet, glowing teal eyes, holding a rusty notched longsword in front.",
+    "seed": 1
+   },
+   "drowned_knight_start": {
+    "pad_of": "enemies/drowned_knight",
+    "size": [
+     64,
+     64
+    ],
+    "subject": "a drowned undead knight in rusty armor with a longsword"
+   },
+   "bog_leech": {
+    "description": "A giant bog leech rearing up its front end like a slug, slimy glossy dark maroon and black segmented body, round open sucker mouth full of rings of teeth.",
+    "seed": 1
+   },
+   "bog_leech_start": {
+    "pad_of": "enemies/bog_leech",
+    "size": [
+     64,
+     64
+    ],
+    "subject": "a giant slimy leech with a round toothed mouth"
+   },
+   "bog_troll": {
+    "description": "A gigantic bog troll, a hulking boss on two legs, long arms, warty swamp-green skin draped in reeds and dripping mud, long nose, small yellow eyes, big underbite tusks, holding a torn-off tree stump as a club in front.",
+    "size": [
+     96,
+     96
+    ],
+    "seed": 1
+   },
+   "bog_troll_start": {
+    "pad_of": "enemies/bog_troll",
+    "size": [
+     128,
+     128
+    ],
+    "subject": "a huge swamp troll with long arms and a tree stump club"
+   },
+   "frost_wight": {
+    "description": "An undead frost wight on two legs, gaunt pale blue skin, long white frozen hair and beard, glowing icy blue eyes, ragged dark fur cloak, holding a jagged blade of ice in front.",
+    "seed": 1
+   },
+   "frost_wight_start": {
+    "pad_of": "enemies/frost_wight",
+    "size": [
+     64,
+     64
+    ],
+    "subject": "a gaunt pale blue undead with white hair and an ice blade"
+   },
+   "ice_wolf": {
+    "description": "A white dire wolf on four legs, thick white and pale blue fur, jagged ice crystals along its back, icy blue eyes, bared fangs, bushy tail.",
+    "seed": 1
+   },
+   "ice_wolf_start": {
+    "pad_of": "enemies/ice_wolf",
+    "size": [
+     64,
+     64
+    ],
+    "subject": "a white wolf with ice crystals along its back"
+   },
+   "frost_giant": {
+    "description": "A gigantic frost giant, a hulking boss on two legs, pale blue skin, long braided white beard full of icicles, horned iron helmet, fur loincloth and shoulder pelts, holding a huge axe with a blade of ice in front.",
+    "size": [
+     96,
+     96
+    ],
+    "seed": 1
+   },
+   "frost_giant_start": {
+    "pad_of": "enemies/frost_giant",
+    "size": [
+     128,
+     128
+    ],
+    "subject": "a huge blue frost giant with a white beard, horned helmet and an ice axe"
+   },
+   "fallen_castellan": {
+    "description": "A towering undead castle lord, a hulking boss on two legs, blackened ornate plate armor with glowing ember cracks, skull face with burning red eyes under a crested helmet, torn dark crimson cape, holding a huge charred greatsword in both hands, its blade pointing to the left.",
+    "size": [
+     96,
+     96
+    ],
+    "seed": 8
+   },
+   "fallen_castellan_start": {
+    "pad_of": "enemies/fallen_castellan",
+    "size": [
+     128,
+     128
+    ],
+    "subject": "a towering skull-faced knight in black armor with a greatsword"
+   },
+   "plague_doctor": {
+    "description": "A sinister plague doctor on two legs, long beaked leather mask with round glass eyes glowing green, wide black hat, long waxed black coat, holding a surgeon's curved bone saw in front.",
+    "seed": 4
+   },
+   "plague_doctor_start": {
+    "pad_of": "enemies/plague_doctor",
+    "size": [
+     64,
+     64
+    ],
+    "subject": "a plague doctor with a beaked mask, black hat and a curved saw"
+   },
+   "rat_swarm": {
+    "description": "A tight swarm of five filthy brown and grey rats piled over each other in one heap, red glowing eyes, pink tails, bared teeth.",
+    "seed": 4
+   },
+   "rat_swarm_start": {
+    "pad_of": "enemies/rat_swarm",
+    "size": [
+     64,
+     64
+    ],
+    "subject": "a pile of five angry rats"
+   },
+   "gravekeeper": {
+    "description": "A giant hunched gravekeeper, a hulking boss on two legs, ragged grey hooded shroud, bandaged rotten face with one glowing yellow eye, a coffin chained on his back, holding a huge rusty shovel in front.",
+    "size": [
+     96,
+     96
+    ],
+    "seed": 1
+   },
+   "gravekeeper_start": {
+    "pad_of": "enemies/gravekeeper",
+    "size": [
+     128,
+     128
+    ],
+    "subject": "a giant hooded gravekeeper with a coffin on his back and a rusty shovel"
+   },
+   "skeleton_raider": {
+    "description": "A skeleton raider on two legs, sun-bleached bones, tattered sand-brown headscarf, glowing orange eye sockets, torn leather straps, holding a chipped scimitar in front.",
+    "seed": 1
+   },
+   "skeleton_raider_start": {
+    "pad_of": "enemies/skeleton_raider",
+    "size": [
+     64,
+     64
+    ],
+    "subject": "a skeleton in a brown headscarf with a scimitar"
+   },
+   "bone_scorpion": {
+    "description": "A giant scorpion made of bleached bones on many legs, big bone pincers in front, a curled tail of vertebrae with a black stinger, small skull for a head with glowing orange eyes.",
+    "seed": 4
+   },
+   "bone_scorpion_start": {
+    "pad_of": "enemies/bone_scorpion",
+    "size": [
+     64,
+     64
+    ],
+    "subject": "a giant scorpion made of bones"
+   },
+   "bone_colossus": {
+    "description": "A gigantic colossus built of hundreds of bones, a hulking boss on two legs, huge ribcage chest with orange fire glowing inside, a horned beast skull for a head, massive fists made of skulls.",
+    "size": [
+     96,
+     96
+    ],
+    "seed": 4
+   },
+   "bone_colossus_start": {
+    "pad_of": "enemies/bone_colossus",
+    "size": [
+     128,
+     128
+    ],
+    "subject": "a huge colossus made of bones with a horned skull and fire in its ribs"
+   },
+   "harpy": {
+    "description": "A harpy, half woman half bird, grey and brown feathered body, wings spread wide, wild dark hair, pale angry face, sharp yellow talons, hovering in the air.",
+    "seed": 1
+   },
+   "harpy_start": {
+    "pad_of": "enemies/harpy",
+    "size": [
+     64,
+     64
+    ],
+    "subject": "a harpy with spread wings and talons, hovering"
+   },
+   "storm_gargoyle": {
+    "description": "A crouching stone gargoyle on two legs, cracked dark slate-grey stone body, folded bat wings, horns, fanged mouth, glowing pale blue lightning in its cracks and eyes, clawed hands in front.",
+    "seed": 1
+   },
+   "storm_gargoyle_start": {
+    "pad_of": "enemies/storm_gargoyle",
+    "size": [
+     64,
+     64
+    ],
+    "subject": "a stone gargoyle with bat wings and glowing blue cracks"
+   },
+   "wyvern": {
+    "description": "A gigantic storm wyvern, a hulking boss dragon standing on two hind legs, large slate-blue leathery wings half raised, long neck, horned head with open jaws, pale belly, spiked tail, crackling yellow eyes.",
+    "size": [
+     96,
+     96
+    ],
+    "seed": 4
+   },
+   "wyvern_start": {
+    "pad_of": "enemies/wyvern",
+    "size": [
+     128,
+     128
+    ],
+    "subject": "a huge slate-blue wyvern with raised wings"
+   },
+   "cinder_imp": {
+    "description": "A small fiery imp on two legs, charcoal black skin with glowing orange cracks, big horns, wide toothy grin, burning yellow eyes, a flame burning on its head, a pointed tail, holding a small red-hot iron fork in front.",
+    "seed": 2
+   },
+   "cinder_imp_start": {
+    "pad_of": "enemies/cinder_imp",
+    "size": [
+     64,
+     64
+    ],
+    "subject": "a small black imp with orange cracks and a hot fork"
+   },
+   "forge_husk": {
+    "description": "A burnt forge worker husk on two legs, charred cracked body glowing orange inside, iron mask, heavy leather smith apron, holding a red-hot smith hammer in front.",
+    "seed": 1
+   },
+   "forge_husk_start": {
+    "pad_of": "enemies/forge_husk",
+    "size": [
+     64,
+     64
+    ],
+    "subject": "a charred smith in an iron mask with a glowing hammer"
+   },
+   "cinder_golem": {
+    "description": "A gigantic golem of black basalt blocks, a hulking boss on two legs, glowing molten lava in its joints and cracks, small head with burning eyes, enormous stone fists, smoke and embers on its shoulders.",
+    "size": [
+     96,
+     96
+    ],
+    "seed": 4
+   },
+   "cinder_golem_start": {
+    "pad_of": "enemies/cinder_golem",
+    "size": [
+     128,
+     128
+    ],
+    "subject": "a huge golem of black rock and glowing lava"
+   },
+   "ink_horror": {
+    "description": "A monster of living black ink, a dripping glossy black blob with several tentacle arms, many white staring eyes, a jagged mouth, blue sheen, scraps of parchment stuck in it.",
+    "seed": 4
+   },
+   "ink_horror_start": {
+    "pad_of": "enemies/ink_horror",
+    "size": [
+     64,
+     64
+    ],
+    "subject": "a dripping black ink monster with tentacles and white eyes"
+   },
+   "living_grimoire": {
+    "description": "A living evil spell book by itself, a big thick old brown leather tome half open like a mouth toward the left, its page edges lined with sharp white teeth, one big glowing purple eye on its cover, a long red ribbon bookmark hanging out like a tongue.",
+    "style": "Gritty dark fantasy pixel art game enemy, one single object, no person, no creature beside it, floating in the air, seen from the side facing left, muted colors, thick dark outline, bold readable shapes, crisp pixels, no text, no shadow. ",
+    "seed": 4
+   },
+   "living_grimoire_start": {
+    "pad_of": "enemies/living_grimoire",
+    "size": [
+     64,
+     64
+    ],
+    "subject": "a floating toothed spell book with one purple eye"
+   },
+   "archivist": {
+    "description": "A giant undead archivist, a hulking boss, tall hunched skeletal scholar in long dark teal robes, four thin arms holding quills and scrolls, tall hood with a glowing cyan candle crown, chained books hanging from his belt.",
+    "size": [
+     96,
+     96
+    ],
+    "seed": 1
+   },
+   "archivist_start": {
+    "pad_of": "enemies/archivist",
+    "size": [
+     128,
+     128
+    ],
+    "subject": "a tall robed undead scholar with four arms and a candle crown"
+   },
+   "hollow_priest": {
+    "description": "A hollow undead priest on two legs, tattered white and gold vestments, empty black hood with two violet glowing eyes, tall mitre hat, holding a swinging golden censer with violet smoke in front.",
+    "seed": 1
+   },
+   "hollow_priest_start": {
+    "pad_of": "enemies/hollow_priest",
+    "size": [
+     64,
+     64
+    ],
+    "subject": "a hollow priest in white and gold robes with a censer"
+   },
+   "glass_sentinel": {
+    "description": "A knight made of stained glass on two legs, body of bright red, blue and gold glass panes joined with black lead, glowing from inside, holding a sharp glass spear pointing forward.",
+    "seed": 1
+   },
+   "glass_sentinel_start": {
+    "pad_of": "enemies/glass_sentinel",
+    "size": [
+     64,
+     64
+    ],
+    "subject": "a knight made of stained glass with a spear"
+   },
+   "hollow_saint": {
+    "description": "A giant hollow saint, a hulking boss, towering faceless marble statue woman in flowing cracked white stone robes, a broken golden halo behind her head, violet light pouring from her cracks and empty face, holding a tall golden cross staff in front.",
+    "size": [
+     96,
+     96
+    ],
+    "seed": 1
+   },
+   "hollow_saint_start": {
+    "pad_of": "enemies/hollow_saint",
+    "size": [
+     128,
+     128
+    ],
+    "subject": "a giant faceless marble saint with a golden halo and staff"
+   },
+   "void_stalker": {
+    "description": "A void stalker beast on four long thin legs, sleek pitch-black panther body, glowing cyan markings, no face but a glowing cyan slit, tendrils trailing from its shoulders.",
+    "seed": 1
+   },
+   "void_stalker_start": {
+    "pad_of": "enemies/void_stalker",
+    "size": [
+     64,
+     64
+    ],
+    "subject": "a black void panther with cyan markings"
+   },
+   "eye_spawn": {
+    "description": "A floating eyeball monster, one huge bloodshot eye with a cyan iris, dark purple flesh around it, small fanged mouth below, writhing tentacles hanging underneath.",
+    "seed": 1
+   },
+   "eye_spawn_start": {
+    "pad_of": "enemies/eye_spawn",
+    "size": [
+     64,
+     64
+    ],
+    "subject": "a floating eyeball monster with hanging tentacles"
+   },
+   "spires_maw": {
+    "description": "A gigantic eldritch horror, a hulking boss, a towering mound of dark violet flesh with one enormous vertical mouth full of long teeth, many glowing cyan eyes, thick tentacles rising around it.",
+    "size": [
+     96,
+     96
+    ],
+    "seed": 1
+   },
+   "spires_maw_start": {
+    "pad_of": "enemies/spires_maw",
+    "size": [
+     128,
+     128
+    ],
+    "subject": "a huge mound of violet flesh with a giant toothed mouth and tentacles"
+   },
+   "ghoul_start": {
+    "pad_of": "ghoul/Idle/rotations/west",
+    "size": [
+     64,
+     64
+    ],
+    "subject": "a hunched undead ghoul with a rusty cleaver"
+   },
+   "wraith_start": {
+    "pad_of": "wraith/Idle/rotations/west",
+    "size": [
+     64,
+     64
+    ],
+    "subject": "a floating hooded wraith with a scythe"
    }
   },
   "anims": {
@@ -1251,6 +1724,606 @@
    "goblin_king_special": [
     "goblin_king_start",
     "The goblin king raises the mace high above his head with both hands, then smashes it straight down onto the ground in front of him, then lifts it back onto his shoulder. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "bandit_walk": [
+    "bandit_start",
+    "The bandit sneaks forward to the left on the spot in a steady looping walk, sword held low. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "bandit_attack": [
+    "bandit_start",
+    "The bandit draws the sword back, then slashes it forward to the left, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "bandit_death": [
+    "bandit_start",
+    "The bandit is struck, staggers, drops to his knees and falls flat on the ground and lies still. It keeps facing left.",
+    8
+   ],
+   "bandit_brute_walk": [
+    "bandit_brute_start",
+    "The big bandit stomps forward to the left on the spot in a steady heavy looping walk, club held ready. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "bandit_brute_attack": [
+    "bandit_brute_start",
+    "The big bandit raises his club overhead, then smashes it straight down in front of him to the left, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "bandit_brute_death": [
+    "bandit_brute_start",
+    "The big bandit is struck, staggers, and falls down onto his back and lies still on the ground. It keeps facing left.",
+    8
+   ],
+   "bandit_captain_walk": [
+    "bandit_captain_start",
+    "The bandit captain strides forward to the left on the spot in a steady looping walk, coat swaying, cutlass held ready. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "bandit_captain_attack": [
+    "bandit_captain_start",
+    "The bandit captain draws his cutlass back, then slashes it down hard in front of him to the left, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "bandit_captain_death": [
+    "bandit_captain_start",
+    "The bandit captain is struck, staggers, drops to his knees, falls flat on the ground and lies still. It keeps facing left.",
+    8
+   ],
+   "bandit_captain_special": [
+    "bandit_captain_start",
+    "The bandit captain raises his cutlass high above his head, then leaps forward and chops it straight down onto the ground in front of him to the left, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "spore_hag_walk": [
+    "spore_hag_start",
+    "The hunched hag shuffles forward to the left on the spot in a steady looping walk, claws reaching. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "spore_hag_attack": [
+    "spore_hag_start",
+    "The hag raises her clawed hands, then rakes them down in front of her to the left, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "spore_hag_death": [
+    "spore_hag_start",
+    "The hag is struck, crumples to her knees, and falls flat on the ground and lies still. It keeps facing left.",
+    8
+   ],
+   "blight_spider_walk": [
+    "blight_spider_start",
+    "The giant spider crawls forward to the left on the spot, its eight legs moving in a steady looping gait. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "blight_spider_attack": [
+    "blight_spider_start",
+    "The spider rears up its front legs, then lunges to the left and stabs down with its fangs, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "blight_spider_death": [
+    "blight_spider_start",
+    "The spider is struck, its legs buckle and splay out, its body drops down flat, its eyes go dark, and it stays lying flat and still on the ground. It keeps facing left.",
+    8
+   ],
+   "rot_stag_walk": [
+    "rot_stag_start",
+    "The huge undead stag walks forward to the left on the spot, its four legs moving in a slow steady looping gait, moss swaying from its antlers. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "rot_stag_attack": [
+    "rot_stag_start",
+    "The huge stag lowers its head, then rams its antlers forward to the left and tosses them upward, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "rot_stag_death": [
+    "rot_stag_start",
+    "The huge stag is struck, its front legs buckle, and it crashes down onto its side and lies still on the ground. It keeps facing left.",
+    8
+   ],
+   "rot_stag_special": [
+    "rot_stag_start",
+    "The huge stag rears up high on its hind legs, then slams both front hooves down hard onto the ground, dust flying, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "drowned_knight_walk": [
+    "drowned_knight_start",
+    "The drowned knight trudges forward to the left on the spot in a slow steady looping walk, sword held ready. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "drowned_knight_attack": [
+    "drowned_knight_start",
+    "The drowned knight raises his sword, then slashes it down in front of him to the left, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "drowned_knight_death": [
+    "drowned_knight_start",
+    "The drowned knight is struck, staggers, drops to his knees and collapses flat on the ground and lies still. It keeps facing left.",
+    8
+   ],
+   "bog_leech_walk": [
+    "bog_leech_start",
+    "The giant leech crawls forward to the left on the spot, its body rippling and bobbing in a steady loop. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "bog_leech_attack": [
+    "bog_leech_start",
+    "The leech rears back with its mouth wide open, then lunges to the left and bites down, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "bog_leech_death": [
+    "bog_leech_start",
+    "The leech is struck, writhes, and flops down flat onto the ground and lies still. It keeps facing left.",
+    8
+   ],
+   "frost_wight_walk": [
+    "frost_wight_start",
+    "The frost wight walks forward stiffly to the left on the spot in a slow steady looping walk, cloak swaying. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "frost_wight_attack": [
+    "frost_wight_start",
+    "The frost wight raises its ice blade, then slashes it down in front of it to the left, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "frost_wight_death": [
+    "frost_wight_start",
+    "The frost wight is struck, staggers, drops to its knees and collapses flat on the ground and lies still. It keeps facing left.",
+    8
+   ],
+   "ice_wolf_walk": [
+    "ice_wolf_start",
+    "The ice wolf prowls forward to the left on the spot, its four legs moving in a steady looping gait, tail swaying. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "ice_wolf_attack": [
+    "ice_wolf_start",
+    "The ice wolf crouches back, then lunges to the left and snaps its jaws shut in a vicious bite, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "ice_wolf_death": [
+    "ice_wolf_start",
+    "The ice wolf is struck, its legs give way, and it collapses onto its side and lies still on the ground. It keeps facing left.",
+    8
+   ],
+   "plague_doctor_walk": [
+    "plague_doctor_start",
+    "The plague doctor walks forward to the left on the spot in a steady looping walk, cloak swaying. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "plague_doctor_attack": [
+    "plague_doctor_start",
+    "The plague doctor draws his blade back, then slashes it forward to the left, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "plague_doctor_death": [
+    "plague_doctor_start",
+    "The plague doctor is struck, staggers, drops to his knees and falls flat on the ground and lies still. It keeps facing left.",
+    8
+   ],
+   "gravekeeper_walk": [
+    "gravekeeper_start",
+    "The giant gravekeeper trudges forward to the left on the spot in a slow heavy looping walk, the coffin swaying on his back. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "gravekeeper_attack": [
+    "gravekeeper_start",
+    "The gravekeeper draws his shovel back, then thrusts it hard forward to the left, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "gravekeeper_death": [
+    "gravekeeper_start",
+    "The gravekeeper is struck, staggers, drops to his knees, falls flat on the ground and lies still. It keeps facing left.",
+    8
+   ],
+   "gravekeeper_special": [
+    "gravekeeper_start",
+    "The gravekeeper raises his shovel high above his head, then smashes it straight down onto the ground in front of him, dirt flying, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "skeleton_raider_walk": [
+    "skeleton_raider_start",
+    "The skeleton walks forward to the left on the spot in a steady looping walk, scimitar held ready. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "skeleton_raider_attack": [
+    "skeleton_raider_start",
+    "The skeleton draws its scimitar back, then slashes it down in front of it to the left, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "skeleton_raider_death": [
+    "skeleton_raider_start",
+    "The skeleton is struck and falls apart, its bones collapsing into a heap on the ground, and lies still. It keeps facing left.",
+    8
+   ],
+   "bone_colossus_walk": [
+    "bone_colossus_start",
+    "The bone colossus stomps forward to the left on the spot in a slow heavy looping walk, arms swinging. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "bone_colossus_attack": [
+    "bone_colossus_start",
+    "The bone colossus draws one huge fist back, then punches it hard forward to the left, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "bone_colossus_death": [
+    "bone_colossus_start",
+    "The bone colossus is struck, staggers, and falls apart, its bones crashing down into a big heap on the ground, and lies still. It keeps facing left.",
+    8
+   ],
+   "bone_colossus_special": [
+    "bone_colossus_start",
+    "The bone colossus raises both fists high above its head, then slams them straight down onto the ground in front of it, dust flying, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "ghoul_walk": [
+    "ghoul_start",
+    "The ghoul shambles forward to the left on the spot in a steady looping walk, dragging its cleaver. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "ghoul_attack": [
+    "ghoul_start",
+    "The ghoul raises its arm, then slashes down in front of it to the left, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "ghoul_death": [
+    "ghoul_start",
+    "The ghoul is struck, staggers, drops to its knees and collapses flat on the ground and lies still. It keeps facing left.",
+    8
+   ],
+   "wraith_walk": [
+    "wraith_start",
+    "The wraith floats in the air facing left, bobbing gently up and down, its tattered cloak trailing in a steady loop. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "wraith_attack": [
+    "wraith_start",
+    "The wraith pulls its scythe back, then slashes it down in front of it to the left, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "wraith_death": [
+    "wraith_start",
+    "The wraith is struck, writhes, and its cloak collapses empty into a heap of cloth on the ground and lies still. It keeps facing left.",
+    8
+   ],
+   "fallen_castellan_walk": [
+    "fallen_castellan_start",
+    "The armored undead lord marches forward to the left on the spot in a slow heavy looping walk, cape swaying, greatsword held ready. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "fallen_castellan_attack": [
+    "fallen_castellan_start",
+    "The armored undead lord draws the greatsword back, then slashes it hard in front of him to the left, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "fallen_castellan_death": [
+    "fallen_castellan_start",
+    "The armored undead lord is struck, staggers, drops to his knees, falls flat on the ground and lies still. It keeps facing left.",
+    8
+   ],
+   "fallen_castellan_special": [
+    "fallen_castellan_start",
+    "The armored undead lord raises the greatsword high above his head with both hands, then smashes it straight down onto the ground in front of him, embers flying, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "frost_giant_walk": [
+    "frost_giant_start",
+    "The frost giant marches forward to the left on the spot in a slow heavy looping walk, beard swaying. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "frost_giant_attack": [
+    "frost_giant_start",
+    "The frost giant swings his ice axe down hard in front of him to the left, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "frost_giant_death": [
+    "frost_giant_start",
+    "The frost giant is struck, staggers, falls down onto his back and lies still on the ground. It keeps facing left.",
+    8
+   ],
+   "frost_giant_special": [
+    "frost_giant_start",
+    "The frost giant raises his ice axe high above his head with both hands, then smashes it straight down onto the ground in front of him, ice shards flying, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "bog_troll_walk": [
+    "bog_troll_start",
+    "The huge troll lumbers forward to the left on the spot in a slow heavy looping walk, long arms swaying. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "bog_troll_attack": [
+    "bog_troll_start",
+    "The huge troll swings its club down hard in front of it to the left, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "bog_troll_death": [
+    "bog_troll_start",
+    "The huge troll is struck, staggers, falls down onto its back and lies still on the ground. It keeps facing left.",
+    8
+   ],
+   "bog_troll_special": [
+    "bog_troll_start",
+    "The huge troll raises its club high above its head with both hands, then smashes it straight down onto the ground in front of it, mud splashing, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "rat_swarm_walk": [
+    "rat_swarm_start",
+    "The heap of rats scurries forward to the left on the spot, all the rats scrambling over each other in a steady loop. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "rat_swarm_attack": [
+    "rat_swarm_start",
+    "The heap of rats surges up, then the front rats leap to the left and bite, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "rat_swarm_death": [
+    "rat_swarm_start",
+    "The heap of rats is struck and falls apart, the rats rolling onto their backs and lying still on the ground. It keeps facing left.",
+    8
+   ],
+   "bone_scorpion_walk": [
+    "bone_scorpion_start",
+    "The bone scorpion crawls forward to the left on the spot, its legs moving in a steady looping gait, tail swaying. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "bone_scorpion_attack": [
+    "bone_scorpion_start",
+    "The bone scorpion whips its tail over its head and stabs the stinger down in front of it to the left, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "bone_scorpion_death": [
+    "bone_scorpion_start",
+    "The bone scorpion is struck, its legs give way and its bones collapse into a heap on the ground, and it lies still. It keeps facing left.",
+    8
+   ],
+   "harpy_walk": [
+    "harpy_start",
+    "The harpy hovers in the air facing left, flapping its wings up and down in a steady loop. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "harpy_attack": [
+    "harpy_start",
+    "The harpy pulls back, then swoops to the left and slashes with its talons, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "harpy_death": [
+    "harpy_start",
+    "The harpy is struck, its wings fold, and it drops down and lies still on the ground. It keeps facing left.",
+    8
+   ],
+   "wyvern_walk": [
+    "wyvern_start",
+    "The huge wyvern stomps forward to the left on the spot in a slow heavy looping walk, wings and tail swaying. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "wyvern_attack": [
+    "wyvern_start",
+    "The huge wyvern draws its neck back, then snaps its head forward to the left and bites down, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "wyvern_death": [
+    "wyvern_start",
+    "The huge wyvern is struck, staggers, its legs buckle, and it crashes down onto its side and lies still on the ground. It keeps facing left.",
+    8
+   ],
+   "wyvern_special": [
+    "wyvern_start",
+    "The huge wyvern spreads its wings wide and rises, then slams down onto the ground with both feet, sparks of lightning flying, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "cinder_imp_walk": [
+    "cinder_imp_start",
+    "The imp skips forward to the left on the spot in a quick steady looping walk, its flame flickering. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "cinder_imp_attack": [
+    "cinder_imp_start",
+    "The imp draws its fork back, then stabs it forward to the left, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "cinder_imp_death": [
+    "cinder_imp_start",
+    "The imp is struck, its flame goes out, and it falls flat on the ground and lies still. It keeps facing left.",
+    8
+   ],
+   "forge_husk_walk": [
+    "forge_husk_start",
+    "The burnt smith trudges forward to the left on the spot in a slow steady looping walk, hammer held ready. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "forge_husk_attack": [
+    "forge_husk_start",
+    "The burnt smith raises his hammer, then smashes it down in front of him to the left, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "forge_husk_death": [
+    "forge_husk_start",
+    "The burnt smith is struck, staggers, drops to his knees and collapses flat on the ground and lies still. It keeps facing left.",
+    8
+   ],
+   "cinder_golem_walk": [
+    "cinder_golem_start",
+    "The huge lava golem stomps forward to the left on the spot in a slow heavy looping walk, arms swinging. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "cinder_golem_attack": [
+    "cinder_golem_start",
+    "The huge lava golem draws one huge fist back, then punches it hard forward to the left, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "cinder_golem_death": [
+    "cinder_golem_start",
+    "The huge lava golem is struck, its lava goes dark, and it crumbles into a big heap of black rocks on the ground and lies still. It keeps facing left.",
+    8
+   ],
+   "cinder_golem_special": [
+    "cinder_golem_start",
+    "The huge lava golem raises both fists high above its head, then slams them straight down onto the ground in front of it, sparks of lava flying, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "ink_horror_walk": [
+    "ink_horror_start",
+    "The ink monster oozes forward to the left on the spot, its tentacles waving and ink dripping in a steady loop. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "ink_horror_attack": [
+    "ink_horror_start",
+    "The ink monster draws a tentacle back, then whips it forward to the left, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "ink_horror_death": [
+    "ink_horror_start",
+    "The ink monster is struck, shudders, and melts down into a flat puddle of black ink on the ground. It keeps facing left.",
+    8
+   ],
+   "archivist_walk": [
+    "archivist_start",
+    "The tall undead scholar glides forward to the left on the spot, robes and scrolls swaying in a steady loop. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "archivist_attack": [
+    "archivist_start",
+    "The undead scholar draws an arm back, then stabs a long quill forward to the left, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "archivist_death": [
+    "archivist_start",
+    "The undead scholar is struck, staggers, and his robes collapse flat onto the ground and he lies still. It keeps facing left.",
+    8
+   ],
+   "archivist_special": [
+    "archivist_start",
+    "The undead scholar raises all his arms high, glowing with cyan light, then slams them down in front of him in a burst of flying pages, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "hollow_priest_walk": [
+    "hollow_priest_start",
+    "The hollow priest walks forward to the left on the spot in a slow steady looping walk, the censer swinging. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "hollow_priest_attack": [
+    "hollow_priest_start",
+    "The hollow priest swings the censer back, then swings it hard forward to the left, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "hollow_priest_death": [
+    "hollow_priest_start",
+    "The hollow priest is struck, staggers, and his empty robes collapse into a heap on the ground and lie still. It keeps facing left.",
+    8
+   ],
+   "hollow_saint_walk": [
+    "hollow_saint_start",
+    "The giant marble saint walks slowly forward to the left on the spot, robes swaying in a steady loop. The crack in her face keeps glowing violet the whole time. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "hollow_saint_attack": [
+    "hollow_saint_start",
+    "The giant marble saint tips her golden staff forward and strikes hard to the left with the cross at its top, leaning into the blow, her face still glowing violet, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "hollow_saint_death": [
+    "hollow_saint_start",
+    "The giant marble saint is struck, cracks, falls and breaks into a heap of white stone on the ground and lies still. It keeps facing left.",
+    8
+   ],
+   "hollow_saint_special": [
+    "hollow_saint_start",
+    "The giant marble saint raises the staff high above her head, violet light growing, then slams its foot down onto the ground in a burst of violet light, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "void_stalker_walk": [
+    "void_stalker_start",
+    "The void beast prowls forward to the left on the spot, its four legs moving in a steady looping gait, tendrils waving. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "void_stalker_attack": [
+    "void_stalker_start",
+    "The void beast crouches back, then lunges to the left and slashes with its front claws, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "void_stalker_death": [
+    "void_stalker_start",
+    "The void beast is struck, its legs give way, its glow goes out, and it collapses flat on the ground and lies still. It keeps facing left.",
+    8
+   ],
+   "eye_spawn_walk": [
+    "eye_spawn_start",
+    "The eyeball monster floats in the air facing left, bobbing up and down, its tentacles writhing in a steady loop. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "eye_spawn_attack": [
+    "eye_spawn_start",
+    "The eyeball monster pulls back, then lunges to the left and bites with its fanged mouth, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "eye_spawn_death": [
+    "eye_spawn_start",
+    "The eyeball monster is struck, its eye closes, and it drops down and lies still on the ground. It keeps facing left.",
+    8
+   ],
+   "spires_maw_walk": [
+    "spires_maw_start",
+    "The huge flesh mound heaves forward to the left on the spot, its tentacles swaying and its mouth opening and closing in a slow steady loop. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "spires_maw_attack": [
+    "spires_maw_start",
+    "The huge flesh mound lashes one tentacle forward to the left, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "spires_maw_death": [
+    "spires_maw_start",
+    "The huge flesh mound is struck, shudders, its eyes go dark, and it sinks down into a flat heap on the ground and lies still. It keeps facing left.",
+    8
+   ],
+   "spires_maw_special": [
+    "spires_maw_start",
+    "The huge flesh mound opens its enormous mouth wide, raises all its tentacles high, then slams them down onto the ground in front of it, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "storm_gargoyle_walk": [
+    "storm_gargoyle_start",
+    "The stone gargoyle stalks forward to the left on the spot in a steady heavy looping walk. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "storm_gargoyle_attack": [
+    "storm_gargoyle_start",
+    "The stone gargoyle raises its claws, then slashes them down in front of it to the left, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "storm_gargoyle_death": [
+    "storm_gargoyle_start",
+    "The stone gargoyle is struck, cracks, and crumbles into a heap of rubble on the ground and lies still. It keeps facing left.",
+    8
+   ],
+   "glass_sentinel_walk": [
+    "glass_sentinel_start",
+    "The stained glass knight marches forward to the left on the spot in a stiff steady looping walk, spear held ready. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "glass_sentinel_attack": [
+    "glass_sentinel_start",
+    "The stained glass knight draws the spear back, then thrusts it forward to the left, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "glass_sentinel_death": [
+    "glass_sentinel_start",
+    "The stained glass knight is struck, cracks, and shatters into a heap of colored glass on the ground and lies still. It keeps facing left.",
+    8
+   ],
+   "living_grimoire_walk": [
+    "living_grimoire_start",
+    "The spell book floats in the air facing left, bobbing up and down, its pages fluttering in a steady loop. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "living_grimoire_attack": [
+    "living_grimoire_start",
+    "The spell book opens its toothed pages wide, then lunges to the left and snaps shut in a bite, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "living_grimoire_death": [
+    "living_grimoire_start",
+    "The spell book is struck, its eye closes, and it drops down and lies still on the ground. It keeps facing left.",
     8
    ]
   }

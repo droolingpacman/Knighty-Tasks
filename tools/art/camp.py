@@ -13,7 +13,7 @@ for SIDE pixels at each side, further than any screen shows, and below and above
 assets/sprites/camp/
     sky_day.png, sky_dusk.png   the camp's own skies, down to the horizon (at night it's the land's)
     stars.png                   for the night sky above the land's own
-    far_cathedral.png           the Hollow Cathedral from outside: that land's own layers are its inside
+    far_cathedral.png, far_library.png   the Hollow Cathedral and the Sunken Library from outside: their own layers are their insides
     woods_0..2.png, mist.png    the wood behind in three depths and the mist between, in greys the game tints
     ground.png, trees.png       the clearing, and the great trees behind the shop and the tent
     front.png, canopy.png       the nearest tree and plants, and the leaves across the top
@@ -339,6 +339,46 @@ def cathedral():
         box(x0, x0 + 8, top)
         spire(x0, x0 + 8, top, 12)
     im.save(OUT / "far_cathedral.png")
+
+
+def library():
+    """The Sunken Library on the horizon, its cracked dome leaning out of a lake. 320 wide to tile, as above."""
+    w, h = 320, 137
+    im = Image.new("RGBA", (w, h))
+    px = im.load()
+    stone, rim, dark = rgb("#2f5054") + (255,), rgb("#4a7476") + (255,), rgb("#1f3a40") + (255,)
+    light, water, glint = rgb("#7fdccb") + (255,), rgb("#28484e") + (255,), rgb("#5a9490") + (255,)
+    shore, cx = h - 20, 156
+    for x in range(w):  # the far bank
+        for y in range(shore - 6 - int(3 * math.sin(x / 51 * 2 * math.pi / 1.0) + 2 * math.sin(x * math.pi / 40)), h):
+            px[x, y] = dark
+    for x in range(cx - 30, cx + 31):  # the hall under the dome, its columns
+        for y in range(84, shore):
+            px[x, y] = rim if (x - cx) % 10 < 2 else stone
+            if (x - cx) % 10 in (5, 6, 7) and y > 92:
+                px[x, y] = light if (x - cx) // 10 in (-2, 0, 1) else dark
+    for x in range(cx - 34, cx + 35):
+        for y in range(81, 85):
+            px[x, y] = rim
+    for x in range(cx - 29, cx + 30):  # the dome, with a piece broken out of it
+        for y in range(52, 81):
+            if ((x - cx) / 29) ** 2 + ((y - 81) / 29) ** 2 <= 1:
+                broken = math.hypot(x - cx - 13, y - 58) < 9 + 2 * math.sin(x * 1.7)
+                if not broken:
+                    px[x, y] = rim if x < cx - 20 + (81 - y) * 0.4 or (x - cx) % 12 == 0 else stone
+                elif y > 58:
+                    px[x, y] = light
+    for y in range(40, 53):  # the lantern on top, askew
+        for x in range(cx - 7 + (52 - y) // 5, cx - 1 + (52 - y) // 5):
+            px[x, y] = rim if y in (40, 41) else stone
+    for x0, top in ((98, 92), (110, 98), (206, 88), (219, 101), (30, 104), (280, 100)):  # columns left standing in the lake
+        for x in range(x0, x0 + 4):
+            for y in range(top + (x % 3), h):
+                px[x, y] = rim if x == x0 else stone
+    for y in range(shore, h):
+        for x in range(w):
+            px[x, y] = glint if (y * 13 + x // 8) % 7 == 0 and math.sin(x * math.pi / 32 + y) > 0.2 else water
+    im.save(OUT / "far_library.png")
 
 
 def woods(trees):
@@ -760,6 +800,7 @@ def main():
     plants = {n: muted(load(n, cuts.get(n, 0)), .25 if n in gentle else .5) for n in [*cuts, *plain]}
     skies()
     cathedral()
+    library()
     woods(list(trees.values()))
     canopy(leaves)
     for snow in (False, True):

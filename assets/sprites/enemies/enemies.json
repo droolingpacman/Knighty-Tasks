@@ -1,38 +1,4 @@
 {
- "ghoul": {
-  "cols": 4,
-  "rows": [
-   "walk"
-  ],
-  "strike": {},
-  "boss": false,
-  "anchor": 32,
-  "feet": 59,
-  "top": 22,
-  "body": [
-   32,
-   44
-  ],
-  "floats": false,
-  "lift": 0
- },
- "wraith": {
-  "cols": 4,
-  "rows": [
-   "walk"
-  ],
-  "strike": {},
-  "boss": false,
-  "anchor": 32,
-  "feet": 59,
-  "top": 22,
-  "body": [
-   32,
-   44
-  ],
-  "floats": true,
-  "lift": 6
- },
  "boar": {
   "cols": 9,
   "rows": [
@@ -71,6 +37,29 @@
   "body": [
    32,
    33
+  ],
+  "floats": false,
+  "lift": 0
+ },
+ "old_tusker": {
+  "cols": 9,
+  "rows": [
+   "walk",
+   "attack",
+   "death",
+   "special"
+  ],
+  "strike": {
+   "attack": 5,
+   "special": 7
+  },
+  "boss": true,
+  "anchor": 32,
+  "feet": 105,
+  "top": 31,
+  "body": [
+   44,
+   68
   ],
   "floats": false,
   "lift": 0
@@ -117,29 +106,6 @@
   "floats": false,
   "lift": 0
  },
- "old_tusker": {
-  "cols": 9,
-  "rows": [
-   "walk",
-   "attack",
-   "death",
-   "special"
-  ],
-  "strike": {
-   "attack": 5,
-   "special": 7
-  },
-  "boss": true,
-  "anchor": 32,
-  "feet": 105,
-  "top": 31,
-  "body": [
-   44,
-   68
-  ],
-  "floats": false,
-  "lift": 0
- },
  "goblin_king": {
   "cols": 9,
   "rows": [
@@ -158,6 +124,786 @@
   "top": 21,
   "body": [
    44,
+   67
+  ],
+  "floats": false,
+  "lift": 0
+ },
+ "bandit": {
+  "cols": 9,
+  "rows": [
+   "walk",
+   "attack",
+   "death"
+  ],
+  "strike": {
+   "attack": 5
+  },
+  "boss": false,
+  "anchor": 28,
+  "feet": 52,
+  "top": 14,
+  "body": [
+   30,
+   33
+  ],
+  "floats": false,
+  "lift": 0
+ },
+ "bandit_brute": {
+  "cols": 9,
+  "rows": [
+   "walk",
+   "attack",
+   "death"
+  ],
+  "strike": {
+   "attack": 5
+  },
+  "boss": false,
+  "anchor": 25,
+  "feet": 54,
+  "top": 12,
+  "body": [
+   32,
+   33
+  ],
+  "floats": false,
+  "lift": 0
+ },
+ "bandit_captain": {
+  "cols": 9,
+  "rows": [
+   "walk",
+   "attack",
+   "death",
+   "special"
+  ],
+  "strike": {
+   "attack": 4,
+   "special": 4
+  },
+  "boss": true,
+  "anchor": 34,
+  "feet": 112,
+  "top": 24,
+  "body": [
+   46,
+   68
+  ],
+  "floats": false,
+  "lift": 0
+ },
+ "spore_hag": {
+  "cols": 9,
+  "rows": [
+   "walk",
+   "attack",
+   "death"
+  ],
+  "strike": {
+   "attack": 5
+  },
+  "boss": false,
+  "anchor": 25,
+  "feet": 54,
+  "top": 12,
+  "body": [
+   31,
+   33
+  ],
+  "floats": false,
+  "lift": 0
+ },
+ "blight_spider": {
+  "cols": 9,
+  "rows": [
+   "walk",
+   "attack",
+   "death"
+  ],
+  "strike": {
+   "attack": 5
+  },
+  "boss": false,
+  "anchor": 25,
+  "feet": 52,
+  "top": 13,
+  "body": [
+   32,
+   33
+  ],
+  "floats": false,
+  "lift": 0
+ },
+ "rot_stag": {
+  "cols": 9,
+  "rows": [
+   "walk",
+   "attack",
+   "death",
+   "special"
+  ],
+  "strike": {
+   "attack": 5,
+   "special": 5
+  },
+  "boss": true,
+  "anchor": 36,
+  "feet": 113,
+  "top": 23,
+  "body": [
+   48,
+   68
+  ],
+  "floats": false,
+  "lift": 0
+ },
+ "drowned_knight": {
+  "cols": 9,
+  "rows": [
+   "walk",
+   "attack",
+   "death"
+  ],
+  "strike": {
+   "attack": 4
+  },
+  "boss": false,
+  "anchor": 24,
+  "feet": 54,
+  "top": 13,
+  "body": [
+   29,
+   34
+  ],
+  "floats": false,
+  "lift": 0
+ },
+ "bog_leech": {
+  "cols": 9,
+  "rows": [
+   "walk",
+   "attack",
+   "death"
+  ],
+  "strike": {
+   "attack": 5
+  },
+  "boss": false,
+  "anchor": 25,
+  "feet": 52,
+  "top": 15,
+  "body": [
+   32,
+   34
+  ],
+  "floats": false,
+  "lift": 0
+ },
+ "bog_troll": {
+  "cols": 9,
+  "rows": [
+   "walk",
+   "attack",
+   "death",
+   "special"
+  ],
+  "strike": {
+   "attack": 5,
+   "special": 4
+  },
+  "boss": true,
+  "anchor": 34,
+  "feet": 110,
+  "top": 26,
+  "body": [
+   46,
+   68
+  ],
+  "floats": false,
+  "lift": 0
+ },
+ "frost_wight": {
+  "cols": 9,
+  "rows": [
+   "walk",
+   "attack",
+   "death"
+  ],
+  "strike": {
+   "attack": 5
+  },
+  "boss": false,
+  "anchor": 25,
+  "feet": 54,
+  "top": 12,
+  "body": [
+   30,
+   33
+  ],
+  "floats": false,
+  "lift": 0
+ },
+ "ice_wolf": {
+  "cols": 9,
+  "rows": [
+   "walk",
+   "attack",
+   "death"
+  ],
+  "strike": {
+   "attack": 5
+  },
+  "boss": false,
+  "anchor": 24,
+  "feet": 53,
+  "top": 14,
+  "body": [
+   32,
+   34
+  ],
+  "floats": false,
+  "lift": 0
+ },
+ "frost_giant": {
+  "cols": 9,
+  "rows": [
+   "walk",
+   "attack",
+   "death",
+   "special"
+  ],
+  "strike": {
+   "attack": 4,
+   "special": 4
+  },
+  "boss": true,
+  "anchor": 31,
+  "feet": 111,
+  "top": 23,
+  "body": [
+   43,
+   67
+  ],
+  "floats": false,
+  "lift": 0
+ },
+ "ghoul": {
+  "cols": 9,
+  "rows": [
+   "walk",
+   "attack",
+   "death"
+  ],
+  "strike": {
+   "attack": 6
+  },
+  "boss": false,
+  "anchor": 36,
+  "feet": 54,
+  "top": 17,
+  "body": [
+   31,
+   36
+  ],
+  "floats": false,
+  "lift": 0
+ },
+ "wraith": {
+  "cols": 9,
+  "rows": [
+   "walk",
+   "attack",
+   "death"
+  ],
+  "strike": {
+   "attack": 3
+  },
+  "boss": false,
+  "anchor": 40,
+  "feet": 52,
+  "top": 19,
+  "body": [
+   33,
+   36
+  ],
+  "floats": true,
+  "lift": 6
+ },
+ "fallen_castellan": {
+  "cols": 9,
+  "rows": [
+   "walk",
+   "attack",
+   "death",
+   "special"
+  ],
+  "strike": {
+   "attack": 3,
+   "special": 4
+  },
+  "boss": true,
+  "anchor": 32,
+  "feet": 111,
+  "top": 24,
+  "body": [
+   44,
+   68
+  ],
+  "floats": false,
+  "lift": 0
+ },
+ "plague_doctor": {
+  "cols": 9,
+  "rows": [
+   "walk",
+   "attack",
+   "death"
+  ],
+  "strike": {
+   "attack": 5
+  },
+  "boss": false,
+  "anchor": 24,
+  "feet": 55,
+  "top": 12,
+  "body": [
+   32,
+   34
+  ],
+  "floats": false,
+  "lift": 0
+ },
+ "rat_swarm": {
+  "cols": 9,
+  "rows": [
+   "walk",
+   "attack",
+   "death"
+  ],
+  "strike": {
+   "attack": 5
+  },
+  "boss": false,
+  "anchor": 23,
+  "feet": 51,
+  "top": 14,
+  "body": [
+   32,
+   33
+  ],
+  "floats": false,
+  "lift": 0
+ },
+ "gravekeeper": {
+  "cols": 9,
+  "rows": [
+   "walk",
+   "attack",
+   "death",
+   "special"
+  ],
+  "strike": {
+   "attack": 5,
+   "special": 5
+  },
+  "boss": true,
+  "anchor": 33,
+  "feet": 110,
+  "top": 23,
+  "body": [
+   45,
+   67
+  ],
+  "floats": false,
+  "lift": 0
+ },
+ "skeleton_raider": {
+  "cols": 9,
+  "rows": [
+   "walk",
+   "attack",
+   "death"
+  ],
+  "strike": {
+   "attack": 6
+  },
+  "boss": false,
+  "anchor": 24,
+  "feet": 54,
+  "top": 13,
+  "body": [
+   28,
+   34
+  ],
+  "floats": false,
+  "lift": 0
+ },
+ "bone_scorpion": {
+  "cols": 9,
+  "rows": [
+   "walk",
+   "attack",
+   "death"
+  ],
+  "strike": {
+   "attack": 3
+  },
+  "boss": false,
+  "anchor": 23,
+  "feet": 55,
+  "top": 12,
+  "body": [
+   31,
+   34
+  ],
+  "floats": false,
+  "lift": 0
+ },
+ "bone_colossus": {
+  "cols": 9,
+  "rows": [
+   "walk",
+   "attack",
+   "death",
+   "special"
+  ],
+  "strike": {
+   "attack": 4,
+   "special": 4
+  },
+  "boss": true,
+  "anchor": 37,
+  "feet": 113,
+  "top": 24,
+  "body": [
+   49,
+   69
+  ],
+  "floats": false,
+  "lift": 0
+ },
+ "harpy": {
+  "cols": 9,
+  "rows": [
+   "walk",
+   "attack",
+   "death"
+  ],
+  "strike": {
+   "attack": 5
+  },
+  "boss": false,
+  "anchor": 25,
+  "feet": 52,
+  "top": 11,
+  "body": [
+   32,
+   32
+  ],
+  "floats": true,
+  "lift": 8
+ },
+ "storm_gargoyle": {
+  "cols": 9,
+  "rows": [
+   "walk",
+   "attack",
+   "death"
+  ],
+  "strike": {
+   "attack": 4
+  },
+  "boss": false,
+  "anchor": 26,
+  "feet": 54,
+  "top": 11,
+  "body": [
+   33,
+   33
+  ],
+  "floats": false,
+  "lift": 0
+ },
+ "wyvern": {
+  "cols": 9,
+  "rows": [
+   "walk",
+   "attack",
+   "death",
+   "special"
+  ],
+  "strike": {
+   "attack": 4,
+   "special": 4
+  },
+  "boss": true,
+  "anchor": 37,
+  "feet": 113,
+  "top": 24,
+  "body": [
+   49,
+   69
+  ],
+  "floats": false,
+  "lift": 0
+ },
+ "cinder_imp": {
+  "cols": 9,
+  "rows": [
+   "walk",
+   "attack",
+   "death"
+  ],
+  "strike": {
+   "attack": 6
+  },
+  "boss": false,
+  "anchor": 24,
+  "feet": 54,
+  "top": 12,
+  "body": [
+   31,
+   33
+  ],
+  "floats": false,
+  "lift": 0
+ },
+ "forge_husk": {
+  "cols": 9,
+  "rows": [
+   "walk",
+   "attack",
+   "death"
+  ],
+  "strike": {
+   "attack": 4
+  },
+  "boss": false,
+  "anchor": 26,
+  "feet": 53,
+  "top": 14,
+  "body": [
+   30,
+   34
+  ],
+  "floats": false,
+  "lift": 0
+ },
+ "cinder_golem": {
+  "cols": 9,
+  "rows": [
+   "walk",
+   "attack",
+   "death",
+   "special"
+  ],
+  "strike": {
+   "attack": 5,
+   "special": 5
+  },
+  "boss": true,
+  "anchor": 37,
+  "feet": 109,
+  "top": 24,
+  "body": [
+   49,
+   67
+  ],
+  "floats": false,
+  "lift": 0
+ },
+ "ink_horror": {
+  "cols": 9,
+  "rows": [
+   "walk",
+   "attack",
+   "death"
+  ],
+  "strike": {
+   "attack": 5
+  },
+  "boss": false,
+  "anchor": 24,
+  "feet": 54,
+  "top": 12,
+  "body": [
+   32,
+   33
+  ],
+  "floats": false,
+  "lift": 0
+ },
+ "living_grimoire": {
+  "cols": 9,
+  "rows": [
+   "walk",
+   "attack",
+   "death"
+  ],
+  "strike": {
+   "attack": 5
+  },
+  "boss": false,
+  "anchor": 26,
+  "feet": 49,
+  "top": 18,
+  "body": [
+   32,
+   34
+  ],
+  "floats": true,
+  "lift": 10
+ },
+ "archivist": {
+  "cols": 9,
+  "rows": [
+   "walk",
+   "attack",
+   "death",
+   "special"
+  ],
+  "strike": {
+   "attack": 5,
+   "special": 4
+  },
+  "boss": true,
+  "anchor": 36,
+  "feet": 112,
+  "top": 26,
+  "body": [
+   48,
+   69
+  ],
+  "floats": false,
+  "lift": 0
+ },
+ "hollow_priest": {
+  "cols": 9,
+  "rows": [
+   "walk",
+   "attack",
+   "death"
+  ],
+  "strike": {
+   "attack": 6
+  },
+  "boss": false,
+  "anchor": 26,
+  "feet": 55,
+  "top": 11,
+  "body": [
+   29,
+   33
+  ],
+  "floats": false,
+  "lift": 0
+ },
+ "glass_sentinel": {
+  "cols": 9,
+  "rows": [
+   "walk",
+   "attack",
+   "death"
+  ],
+  "strike": {
+   "attack": 6
+  },
+  "boss": false,
+  "anchor": 24,
+  "feet": 53,
+  "top": 14,
+  "body": [
+   29,
+   34
+  ],
+  "floats": false,
+  "lift": 0
+ },
+ "hollow_saint": {
+  "cols": 9,
+  "rows": [
+   "walk",
+   "attack",
+   "death",
+   "special"
+  ],
+  "strike": {
+   "attack": 4,
+   "special": 4
+  },
+  "boss": true,
+  "anchor": 39,
+  "feet": 112,
+  "top": 21,
+  "body": [
+   51,
+   67
+  ],
+  "floats": false,
+  "lift": 0
+ },
+ "void_stalker": {
+  "cols": 9,
+  "rows": [
+   "walk",
+   "attack",
+   "death"
+  ],
+  "strike": {
+   "attack": 5
+  },
+  "boss": false,
+  "anchor": 24,
+  "feet": 55,
+  "top": 10,
+  "body": [
+   32,
+   33
+  ],
+  "floats": false,
+  "lift": 0
+ },
+ "eye_spawn": {
+  "cols": 9,
+  "rows": [
+   "walk",
+   "attack",
+   "death"
+  ],
+  "strike": {
+   "attack": 5
+  },
+  "boss": false,
+  "anchor": 26,
+  "feet": 54,
+  "top": 10,
+  "body": [
+   32,
+   32
+  ],
+  "floats": true,
+  "lift": 6
+ },
+ "spires_maw": {
+  "cols": 9,
+  "rows": [
+   "walk",
+   "attack",
+   "death",
+   "special"
+  ],
+  "strike": {
+   "attack": 3,
+   "special": 5
+  },
+  "boss": true,
+  "anchor": 34,
+  "feet": 110,
+  "top": 23,
+  "body": [
+   46,
    67
   ],
   "floats": false,

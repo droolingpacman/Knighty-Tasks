@@ -885,15 +885,442 @@ def abyss():
             "fog": fog(ABYSS, 70, 0.9), "ground": ground.image()}
 
 
+# ---------------------------------------------------------------- Robbers' Road
+
+ROAD = {
+    "1": "#12141f", "2": "#1f2030", "3": "#33303e", "4": "#54464a", "5": "#84644e", "6": "#b08a58",
+    "*": "#a0a0aa", "m": "#ead8b0", "M": "#c2ac84", "~": "#594a50",
+    "f": "#5c5148", "F": "#7a6a58", "w": "#8e7c64", "q": "#463d3a",
+    "d": "#1f1a1a", "D": "#443830", "t": "#171313", "b": "#6a5236", "B": "#8a6c46", "l": "#f0b050", "o": "#8a5a28",
+    "k": "#6e2220", "c": "#8a8068",
+    "g": "#9a8068",
+    "e": "#332a22", "E": "#272019", "s": "#5a4c3c", "S": "#74634c", "x": "#1b1511", "p": "#7a6c58",
+    "r": "#6a6236",
+}
+
+
+def road():
+    """A trade road through a rocky pass: cliffs, a broken bridge, a wrecked wagon and a gibbet."""
+    rng = random.Random(13)
+    sky = Canvas(SCENE_W, SKY_H, ROAD)
+    gradient(sky, ["1", "2", "3", "4", "5", "6"], curve=1.35)
+    scatter(sky, "*", 24, 2, 44, 5)
+    disc(sky, 120, 28, 9, "m", "M", light=(4, -3))
+    for x0, y0, length in ((20, 58, 110), (150, 70, 120), (200, 44, 70), (60, 84, 90)):
+        sky.line((x0, y0), (x0 + length, y0), "~", wrap=True)
+
+    far = Canvas(SCENE_W, SKY_H, ROAD)
+    for bx, bw, bh in ((14, 46, 62), (96, 34, 44), (176, 52, 70), (268, 36, 52)):  # stepped cliffs
+        top = 0
+        for x in range(bx - 8, bx + bw + 9):
+            edge = min(x - bx + 8, bx + bw + 8 - x)
+            h = min(bh, 14 + edge * 6) + int(2 * periodic(x, 29))
+            far.line((x, SKY_H - h), (x, SKY_H - 1), "F", wrap=True)
+            far.set(x, SKY_H - h, "w", wrap=True)
+        for y in range(SKY_H - bh + 10, SKY_H - 14, 11):  # ledges
+            for x in range(bx, bx + bw):
+                if dither(x, y, 0.5) and (x + y) % 13 > 3:
+                    far.set(x, y, "f", wrap=True)
+    for x in range(58, 100):  # a rope bridge between two of the cliffs
+        t = (x - 58) / 42
+        y = SKY_H - 46 + int(9 * math.sin(t * math.pi))
+        if not 0.44 < t < 0.6:
+            far.set(x, y, "q")
+            far.set(x, y + 1, "q")
+            if x % 4 == 0:
+                far.line((x, y - 5), (x, y), "q")
+        far.set(x, y - 5, "q")
+    tower(far, 196, 11, 88, "f", rim="F", broken=True, rng=rng)  # the robbers' lookout
+    far.rect(200, SKY_H - 80, 202, SKY_H - 77, "l")
+    far.line((206, SKY_H - 88), (206, SKY_H - 100), "f")
+    far.rect(207, SKY_H - 100, 213, SKY_H - 96, "k")
+    profile(far, lambda x: 13 + 4 * periodic(x, 3, 1) + 2 * periodic(x, 10), "f")
+
+    mid = Canvas(SCENE_W, SKY_H, ROAD)
+    # A wagon tipped on its broken axle, its canvas torn.
+    wx = 40
+    mid.polygon([(wx, SKY_H - 8), (wx + 44, SKY_H - 17), (wx + 44, SKY_H - 26), (wx, SKY_H - 17)], "b")
+    mid.line((wx, SKY_H - 17), (wx + 44, SKY_H - 26), "B")
+    for i in range(0, 45, 9):
+        mid.line((wx + i, SKY_H - 8 - i * 0.2), (wx + i, SKY_H - 17 - i * 0.2), "d")
+    for i in range(38):  # canvas over the hoops
+        h = int(17 * math.sin((i + 3) / 44 * math.pi))
+        for y in range(h):
+            if not (i > 22 and (i * 3 + y * 5) % 17 < 5):
+                mid.set(wx + 4 + i, SKY_H - 19 - i * 0.2 - y, "c" if y > h - 3 else "f")
+    for cx, cy, r in ((wx + 36, SKY_H - 10, 9),):
+        for a in range(48):
+            mid.set(cx + r * math.cos(a / 48 * 2 * math.pi), cy + r * math.sin(a / 48 * 2 * math.pi), "t")
+            mid.set(cx + (r - 1) * math.cos(a / 48 * 2 * math.pi), cy + (r - 1) * math.sin(a / 48 * 2 * math.pi), "d")
+        for a in range(4):
+            dx, dy = r * math.cos(a * math.pi / 4), r * math.sin(a * math.pi / 4)
+            mid.line((cx - dx, cy - dy), (cx + dx, cy + dy), "t")
+    # A gibbet with an empty cage.
+    gx = 142
+    mid.rect(gx, SKY_H - 60, gx + 2, SKY_H - 1, "t")
+    mid.line((gx, SKY_H - 60), (gx + 22, SKY_H - 60), "t", width=2)
+    mid.line((gx + 2, SKY_H - 50), (gx + 11, SKY_H - 59), "t")
+    mid.line((gx + 19, SKY_H - 59), (gx + 19, SKY_H - 51), "D")
+    for dx in (-4, -1, 1, 4):
+        mid.line((gx + 19 + dx, SKY_H - 49), (gx + 19 + dx, SKY_H - 34), "D")
+    for y in (SKY_H - 50, SKY_H - 42, SKY_H - 34):
+        mid.line((gx + 14, y), (gx + 24, y), "D")
+    # A signpost and a lantern on it.
+    px = 206
+    mid.rect(px, SKY_H - 38, px + 1, SKY_H - 1, "t")
+    mid.polygon([(px - 14, SKY_H - 34), (px - 10, SKY_H - 37), (px + 6, SKY_H - 37), (px + 6, SKY_H - 31), (px - 10, SKY_H - 31)], "b")
+    mid.polygon([(px - 4, SKY_H - 28), (px + 13, SKY_H - 28), (px + 17, SKY_H - 25), (px + 13, SKY_H - 22), (px - 4, SKY_H - 22)], "b")
+    mid.rect(px + 9, SKY_H - 19, px + 11, SKY_H - 16, "l")
+    mid.line((px + 10, SKY_H - 22), (px + 10, SKY_H - 20), "t")
+    for x, r in ((112, 9), (122, 6), (252, 12), (268, 8), (306, 7)):  # boulders
+        for y in range(int(-r * 0.8), 1):
+            half = int(math.sqrt(max(r * r - (y / 0.8) ** 2, 0)))
+            mid.rect(x - half, SKY_H - 1 + y, x + half, SKY_H - 1 + y, "d", wrap=True)
+            mid.rect(x - half, SKY_H - 1 + y, x - half + 1, SKY_H - 1 + y, "D", wrap=True)
+    for x in (96, 236, 290):
+        dead_tree(mid, x, rng, "t", 26, 40)
+    profile(mid, lambda x: 3 + periodic(x, 7) + periodic(x, 22, 1), "d", rim="D")
+
+    ground = Canvas(GROUND_TILE_W, GROUND_H, ROAD)
+    stripe_ground(ground, ["S", "S", "s", "s", "s"], "e", "E", 3)
+    for x0, x1 in ((0, 26), (30, 63)):  # wheel ruts
+        ground.line((x0, 2), (x1, 2), "x")
+        ground.line((x0 + 3, 4), (x1 - 2, 4), "e")
+    scatter(ground, "p", 20, 6, GROUND_H, 5, 0, GROUND_TILE_W)
+    for x, y in ((6, 12), (26, 21), (46, 14), (56, 27)):
+        ground.rect(x, y, x + 5, y + 2, "s")
+        ground.rect(x + 1, y, x + 4, y, "S")
+    for gx in (14, 51):
+        for dx in (-1, 0, 1):
+            ground.line((gx + dx, 0), (gx + dx * 2, -2 - (dx == 0)), "r")
+    return {"sky": sky.image(), "far": far.image(), "mid": mid.image(),
+            "fog": fog(ROAD, 60, 0.9), "ground": ground.image()}
+
+
+# ---------------------------------------------------------------- Plague Quarter
+
+PLAGUE = {
+    "1": "#0c1112", "2": "#161d1c", "3": "#232c26", "4": "#3a4430", "5": "#5c6438", "6": "#808446",
+    "*": "#7c8478", "m": "#d4d49a", "M": "#a8aa74", "~": "#3a4230",
+    "f": "#454c3c", "F": "#5a6248", "w": "#c8c050", "q": "#363c32",
+    "d": "#191b19", "D": "#373b30", "t": "#121312", "b": "#2a2c26", "l": "#d8d060", "k": "#7a1e1c", "c": "#6a6450",
+    "o": "#6a7a28",
+    "g": "#7c8a4a",
+    "e": "#23231e", "E": "#1a1a17", "s": "#3c3d34", "S": "#525346", "x": "#11110f", "p": "#4a4b3c",
+    "r": "#6e7c30",
+}
+
+
+def gabled(cv, x, w, h, key, rim, window, rng, lit=0.35):
+    """A crooked townhouse with a steep gable, its upper floor jutting out."""
+    base = cv.h
+    top = base - h
+    cv.rect(x, top + h // 2, x + w - 1, base - 1, key, wrap=True)
+    cv.rect(x - 2, top, x + w + 1, top + h // 2, key, wrap=True)
+    lean = rng.choice((-2, 0, 2))
+    cv.polygon([(x - 4, top + 1), (x + w / 2 + lean, top - w * 0.95), (x + w + 4, top + 1)], key, wrap=True)
+    cv.line((x - 4, top), (x + w / 2 + lean, top - w * 0.95), rim, wrap=True)
+    cv.line((x - 2, top + h // 2), (x + w + 1, top + h // 2), rim, wrap=True)
+    cv.rect(x + w - 4, top - w * 0.8, x + w - 2, top - 2, key, wrap=True)
+    for wy in range(top + 4, base - 8, 11):
+        for wx in range(x + 2, x + w - 3, 6):
+            cv.rect(wx, wy, wx + 2, wy + 4, window if rng.random() < lit else rim, wrap=True)
+            cv.line((wx + 1, wy), (wx + 1, wy + 4), key, wrap=True)
+
+
+def plague():
+    """A shut-up town street: crooked gables, boarded doors marked in red, a corpse cart and smoking braziers."""
+    rng = random.Random(14)
+    sky = Canvas(SCENE_W, SKY_H, PLAGUE)
+    gradient(sky, ["1", "2", "3", "4", "5", "6"], curve=1.3)
+    scatter(sky, "*", 14, 2, 36, 5)
+    disc(sky, 210, 32, 12, "m", "M", light=(5, -3))
+    for x0, y0, length in ((170, 30, 80), (190, 36, 60), (30, 50, 120), (240, 62, 90), (90, 76, 120)):
+        for k in range(2):
+            sky.line((x0 + k * 5, y0 + k), (x0 + length - k * 7, y0 + k), "~", wrap=True)
+
+    far = Canvas(SCENE_W, SKY_H, PLAGUE)
+    for x in range(4, SCENE_W, 25):
+        gabled(far, x + rng.randint(-2, 2), rng.randint(14, 19), rng.randint(30, 52), "F", "f", "w", rng, 0.2)
+    tower(far, 124, 13, 74, "F", rim="f", rng=rng)  # the bell tower
+    far.rect(128, SKY_H - 68, 132, SKY_H - 60, "f")
+    for x in range(14, SCENE_W, 34):
+        gabled(far, x + rng.randint(-3, 3), rng.randint(15, 20), rng.randint(20, 32), "f", "q", "w", rng, 0.3)
+    profile(far, lambda x: 10 + 2 * periodic(x, 6), "f")
+
+    mid = Canvas(SCENE_W, SKY_H, PLAGUE)
+    for x, w, h in ((6, 30, 50), (112, 34, 58), (226, 30, 46)):
+        gabled(mid, x, w, h, "d", "D", "l", rng, 0.18)
+        dx = x + w // 2 - 4  # a boarded door with a red cross
+        mid.rect(dx, SKY_H - 19, dx + 9, SKY_H - 1, "b", wrap=True)
+        mid.line((dx + 1, SKY_H - 17), (dx + 8, SKY_H - 6), "k", width=2, wrap=True)
+        mid.line((dx + 8, SKY_H - 17), (dx + 1, SKY_H - 6), "k", width=2, wrap=True)
+        for y in (SKY_H - 18, SKY_H - 4):
+            mid.line((dx - 2, y), (dx + 11, y + 1), "D", wrap=True)
+    cx = 62  # the corpse cart, bundles under a sheet
+    mid.line((cx, SKY_H - 12), (cx + 38, SKY_H - 12), "t", width=2)
+    mid.line((cx + 38, SKY_H - 12), (cx + 48, SKY_H - 4), "t", width=2)
+    for i, r in ((8, 5), (17, 6), (27, 5)):
+        for y in range(-r, 1):
+            half = int(math.sqrt(r * r - y * y) * 1.5)
+            mid.rect(cx + i - half, SKY_H - 14 + y, cx + i + half, SKY_H - 14 + y, "t" if y == 0 or i == 17 and y < -r + 1 else "c")
+    for a in range(40):
+        for r in (7, 6):
+            mid.set(cx + 18 + r * math.cos(a / 40 * 2 * math.pi), SKY_H - 8 + r * math.sin(a / 40 * 2 * math.pi), "t")
+    for bx in (174, 292):  # braziers burning green herbs
+        for yy in range(SKY_H - 38, SKY_H - 6):
+            for xx in range(bx - 14, bx + 16):
+                if (xx - bx) ** 2 + (yy - SKY_H + 22) ** 2 < 150 and dither(xx, yy, 0.25):
+                    mid.set(xx, yy, "o", wrap=True)
+        for i, h in ((-3, 4), (-1, 8), (1, 6), (3, 4)):
+            mid.line((bx + i, SKY_H - 19), (bx + i, SKY_H - 19 - h), "l", wrap=True)
+        mid.rect(bx - 5, SKY_H - 19, bx + 5, SKY_H - 15, "t", wrap=True)
+        for side in (-1, 1):
+            mid.line((bx + side * 3, SKY_H - 15), (bx + side * 6, SKY_H - 1), "t", wrap=True)
+    lx = 206  # a street lamp, out
+    mid.rect(lx, SKY_H - 44, lx + 1, SKY_H - 1, "t")
+    mid.rect(lx - 3, SKY_H - 52, lx + 4, SKY_H - 45, "t")
+    mid.rect(lx - 1, SKY_H - 50, lx + 2, SKY_H - 47, "D")
+    profile(mid, lambda x: 2 + periodic(x, 9), "d", rim="D")
+
+    ground = Canvas(GROUND_TILE_W, GROUND_H, PLAGUE)
+    stripe_ground(ground, [], "e", "E", 3)
+    for row, y in enumerate((0, 5, 10)):  # wet cobbles
+        x = row * 3
+        while x < GROUND_TILE_W + row * 3:
+            w = min(rng.randint(6, 9), GROUND_TILE_W + row * 3 - x)
+            ground.rect(x, y, x + w - 2, y + 3, "s", wrap=True)
+            ground.rect(x, y, x + w - 2, y, "S", wrap=True)
+            ground.rect(x + w - 1, y, x + w - 1, y + 3, "x", wrap=True)
+            x += w
+        ground.rect(0, y + 4, GROUND_TILE_W - 1, y + 4, "x")
+    ground.line((18, 11), (34, 11), "r")  # a foul puddle
+    ground.line((15, 12), (37, 12), "r")
+    ground.line((20, 13), (32, 13), "r")
+    scatter(ground, "p", 14, 16, GROUND_H, 5, 0, GROUND_TILE_W)
+    return {"sky": sky.image(), "far": far.image(), "mid": mid.image(),
+            "fog": fog(PLAGUE, 95, 1.0), "ground": ground.image()}
+
+
+# ---------------------------------------------------------------- Stormspire Peaks
+
+STORM = {
+    "1": "#0b0e18", "2": "#141a28", "3": "#212a3c", "4": "#344056", "5": "#4e5c76", "6": "#6e7c94",
+    "m": "#e4f0ff", "c": "#a0c4f0", "~": "#1c2434", "k": "#2a3448",
+    "f": "#465268", "F": "#5c6a82", "w": "#7e8ca2", "q": "#3a465a",
+    "d": "#151a24", "D": "#3a465a", "t": "#10141c", "l": "#a8d0ff", "L": "#4a6e9c",
+    "g": "#8a98ae",
+    "e": "#252b36", "E": "#1b2029", "s": "#434c5c", "S": "#626d80", "x": "#12151c", "p": "#525c6e",
+    "r": "#54645a",
+}
+
+
+def bolt(cv, x, y, length, rng, key="m", glow="c"):
+    """A forked streak of lightning down from (x, y)."""
+    for i in range(length):
+        cv.set(x, y + i, key, wrap=True)
+        cv.set(x + 1, y + i, glow, wrap=True)
+        x += rng.choice((-2, -1, 0, 0, 1, 1)) if i % 2 else 0
+        if i == length // 2:
+            bx = x
+            for j in range(length // 3):
+                bx += rng.choice((0, 1, 1))
+                cv.set(bx, y + i + j, glow, wrap=True)
+
+
+def stormspire():
+    """Needle peaks over a sea of cloud under a thunderhead, with iron lightning rods along the path."""
+    rng = random.Random(15)
+    sky = Canvas(SCENE_W, SKY_H, STORM)
+    gradient(sky, ["1", "2", "3", "4", "5", "6"], curve=1.25)
+    for cx, cy, r in ((20, 16, 17), (52, 10, 20), (88, 18, 15), (140, 8, 18), (176, 16, 21), (214, 10, 17), (262, 16, 19), (300, 9, 18)):
+        for y in range(1, cy + r):  # rolling thunderheads, their bellies lighter
+            for x in range(cx - r * 2, cx + r * 2):
+                d = ((x - cx) / 1.7) ** 2 + (y - cy) ** 2
+                if d < r * r:
+                    sky.set(x, y, "k" if y > cy + r * 0.45 and dither(x, y, 0.7) else "~", wrap=True)
+    sky.rect(0, 0, SCENE_W - 1, 11, "~")  # to the very top, which fills taller screens
+    bolt(sky, 112, 26, 44, rng)
+    bolt(sky, 236, 24, 34, rng)
+
+    far = Canvas(SCENE_W, SKY_H, STORM)
+    for spikes, key, rim in ((((24, 88, 15), (70, 66, 12), (128, 78, 13), (186, 102, 17), (246, 72, 13), (296, 84, 14)), "F", "w"),
+            (((48, 52, 13), (100, 44, 12), (156, 60, 14), (220, 50, 13), (272, 56, 13)), "f", "F")):
+        for px, h, w in spikes:
+            for y in range(h):
+                half = w * (y / h) ** 1.15 + 1
+                jag = int(1.6 * math.sin(y // 6 * 2.4 + px))  # in ledges
+                far.rect(px - half + jag, SKY_H - h + y, px + half + jag, SKY_H - h + y, key, wrap=True)
+                far.set(px - half + jag, SKY_H - h + y, rim, wrap=True)
+    for y in range(SKY_H - 26, SKY_H):  # the sea of cloud they stand in
+        for x in range(SCENE_W):
+            swell = 18 + 4 * periodic(x, 4) + 2 * periodic(x, 9, 1)
+            if SKY_H - y < swell:
+                far.set(x, y, "F" if SKY_H - y > swell - 2 else "f")
+
+    mid = Canvas(SCENE_W, SKY_H, STORM)
+    for x, h in ((26, 66), (182, 74)):  # lightning rods on cairns, one of them live
+        mid.rect(x, SKY_H - h, x + 1, SKY_H - 1, "t")
+        for k, y in enumerate(range(SKY_H - h + 6, SKY_H - h + 22, 5)):
+            mid.line((x - 4 + k, y), (x + 5 - k, y), "t")
+        mid.circle(x + 1, SKY_H - h - 2, 2.5, "l" if x == 182 else "D")
+        if x == 182:
+            for yy in range(SKY_H - h - 12, SKY_H - h + 9):
+                for xx in range(x - 10, x + 13):
+                    if 8 < (xx - x - 1) ** 2 + (yy - SKY_H + h + 2) ** 2 < 100 and dither(xx, yy, 0.3):
+                        mid.set(xx, yy, "L")
+        mid.polygon([(x - 12, SKY_H), (x - 5, SKY_H - 10), (x + 6, SKY_H - 10), (x + 13, SKY_H)], "d")
+        mid.line((x - 12, SKY_H - 1), (x - 5, SKY_H - 10), "D")
+    for x, h, w in ((78, 40, 20), (128, 26, 16), (246, 50, 22), (300, 28, 16)):  # leaning rocks
+        lean = 6
+        mid.polygon([(x - w / 2, SKY_H), (x - w / 4 + lean, SKY_H - h), (x + w / 6 + lean, SKY_H - h + 5), (x + w / 2, SKY_H)], "d", wrap=True)
+        mid.line((x - w / 2, SKY_H - 1), (x - w / 4 + lean, SKY_H - h), "D", wrap=True)
+    for i in range(48):  # a slack chain from the one rod to a rock
+        mid.set(28 + i, SKY_H - 58 + int(16 * math.sin(i / 48 * math.pi)) + i // 2, "t" if i % 3 else "D")
+    profile(mid, lambda x: 4 + 2 * periodic(x, 8) + periodic(x, 21, 2), "d", rim="D")
+
+    ground = Canvas(GROUND_TILE_W, GROUND_H, STORM)
+    stripe_ground(ground, ["S", "s", "s"], "e", "E", 6)
+    x = 0
+    while x < GROUND_TILE_W:  # split slate
+        w = min(rng.randint(7, 12), GROUND_TILE_W - x)
+        d = rng.randint(4, 7)
+        ground.rect(x, 0, x + w - 2, d, "s")
+        ground.rect(x, 0, x + w - 2, 0, "S")
+        ground.rect(x + w - 1, 0, x + w - 1, d, "x")
+        ground.line((x, d + 1), (x + w - 1, d + 1), "x")
+        x += w
+    for x, y in ((8, 14), (28, 22), (47, 15), (18, 30)):
+        ground.line((x, y), (x + 9, y - 1), "s")
+        ground.line((x, y + 1), (x + 9, y), "x")
+    scatter(ground, "p", 12, 10, GROUND_H, 8, 0, GROUND_TILE_W)
+    return {"sky": sky.image(), "far": far.image(), "mid": mid.image(),
+            "fog": fog(STORM, 95, 1.1), "ground": ground.image()}
+
+
+# ---------------------------------------------------------------- Sunken Library
+
+LIBRARY = {
+    "1": "#071014", "2": "#0b1a20", "3": "#11272e", "4": "#19383e", "5": "#234c50", "6": "#306264",
+    "~": "#1c4046", "L": "#0a161a", "m": "#8ad8c8", "M": "#3c7c78",
+    "f": "#285054", "F": "#386668", "w": "#4e8280", "q": "#1c3c42", "h": "#3a5a48", "H": "#5a4a44", "j": "#34606e",
+    "d": "#0f1c20", "D": "#24424a", "t": "#0b1518", "b": "#5a2c2c", "B": "#2e4a6a", "y": "#7a6432", "v": "#46345a", "c": "#a89c78",
+    "l": "#70e0d0", "o": "#1f6c6a",
+    "g": "#4c8c88",
+    "e": "#14262a", "E": "#0e1c20", "s": "#264046", "S": "#38585c", "x": "#091315", "p": "#3c5a58",
+    "r": "#8ad8c8",
+}
+
+
+def library():
+    """A drowned reading hall: a cracked dome, endless shelves, floating books and glowing jars, water over the floor."""
+    rng = random.Random(16)
+    sky = Canvas(SCENE_W, SKY_H, LIBRARY)
+    gradient(sky, ["1", "2", "3", "4", "5", "6"], curve=1.1)
+    for x in range(0, SCENE_W, 64):  # coffered vaults
+        for i in range(64):
+            y = 34 - int(26 * math.sin(i / 64 * math.pi))
+            sky.line((x + i, y), (x + i, y + 1), "L", wrap=True)
+            if i % 16 == 0:
+                sky.line((x + i, 1), (x + i, y), "L", wrap=True)
+    cx, cy = 96, 20  # the hole in the dome, moonlight falling through the water
+    for y in range(4, 38):
+        for x in range(cx - 26, cx + 27):
+            d = ((x - cx) / 1.5) ** 2 + (y - cy) ** 2 + 26 * math.sin(math.atan2(y - cy, x - cx) * 5)
+            if d < 170:
+                sky.set(x, y, "m" if d < 90 else "M")
+    for i in range(5):
+        for y in range(34, SKY_H):
+            x = cx - 14 + i * 7 + (y - 34) * (i - 1.5) * 0.28
+            for k in range(4):
+                if dither(int(x) + k, y, 0.4 - (y - 34) / (SKY_H * 2.6)):
+                    sky.set(x + k, y, "M", wrap=True)
+
+    far = Canvas(SCENE_W, SKY_H, LIBRARY)
+    for x in range(0, SCENE_W, 40):  # tall shelves between columns, two galleries high
+        far.rect(x, 34, x + 5, SKY_H - 1, "F", wrap=True)
+        far.rect(x - 1, 34, x + 6, 36, "w", wrap=True)
+        far.rect(x + 8, 46, x + 37, SKY_H - 1, "f", wrap=True)
+        for y in range(52, SKY_H - 12, 9):
+            far.line((x + 9, y + 6), (x + 36, y + 6), "F", wrap=True)
+            bx = x + 10
+            while bx < x + 35:
+                w = rng.randint(1, 3)
+                if rng.random() < 0.82:
+                    far.rect(bx, y + rng.randint(0, 2), min(bx + w - 1, x + 35), y + 5, rng.choice(("q", "h", "H", "j", "q")), wrap=True)
+                bx += w + (rng.random() < 0.3)
+    far.rect(0, 88, SCENE_W - 1, 90, "w")  # the gallery's floor and rail
+    for x in range(0, SCENE_W, 5):
+        far.line((x, 82), (x, 88), "F")
+    far.line((0, 82), (SCENE_W - 1, 82), "w")
+    for y in range(SKY_H - 14, SKY_H):  # still water
+        for x in range(SCENE_W):
+            far.set(x, y, "w" if (y * 13 + x // 7) % 9 == 0 and periodic(x, 5, y) > 0.3 else "f")
+
+    mid = Canvas(SCENE_W, SKY_H, LIBRARY)
+    for x, w, lean in ((20, 34, 0), (196, 38, 14)):  # great bookcases, one toppling
+        h = 82 if not lean else 62
+        for y in range(h):
+            dx = int(lean * (1 - y / h))
+            mid.rect(x + dx, SKY_H - h + y, x + dx + w, SKY_H - h + y, "t", wrap=True)
+            mid.set(x + dx, SKY_H - h + y, "D", wrap=True)
+        for y in range(5, h - 8, 13):
+            dx = int(lean * (1 - (y + 8) / h))
+            bx = 3
+            while bx < w - 3:
+                bw = rng.randint(2, 4)
+                if rng.random() < 0.8:
+                    for yy in range(y + rng.randint(0, 3), y + 10):
+                        mid.rect(x + dx + bx, SKY_H - h + yy, x + dx + min(bx + bw - 1, w - 3), SKY_H - h + yy, "bByvD"[(bx * 7 + y) % 5], wrap=True)
+                bx += bw + 1
+            mid.line((x + dx + 1, SKY_H - h + y + 10), (x + dx + w - 1, SKY_H - h + y + 10), "D", wrap=True)
+    for x, y in ((82, 74), (110, 52), (150, 82), (172, 46), (276, 66), (300, 88)):  # open books adrift
+        mid.line((x - 5, y - 2), (x, y), "c", width=2)
+        mid.line((x, y), (x + 5, y - 2), "c", width=2)
+        mid.line((x - 5, y + 1), (x, y + 2), "b")
+        mid.line((x, y + 2), (x + 5, y + 1), "b")
+    for x, h in ((128, 34), (266, 40)):  # lamps of glowing water on stands
+        for yy in range(SKY_H - h - 14, SKY_H - h + 12):
+            for xx in range(x - 13, x + 14):
+                if (xx - x) ** 2 + (yy - SKY_H + h) ** 2 < 150 and dither(xx, yy, 0.3):
+                    mid.set(xx, yy, "o")
+        mid.rect(x, SKY_H - h, x, SKY_H - 1, "t")
+        mid.line((x - 5, SKY_H - 2), (x + 5, SKY_H - 2), "t", width=2)
+        mid.circle(x + 0.5, SKY_H - h, 3.2, "l")
+        mid.rect(x - 2, SKY_H - h - 5, x + 2, SKY_H - h - 4, "t")
+    for x in (72, 160, 246):  # heaps of ruined books
+        for i in range(7):
+            bx, by = x + rng.randint(-9, 7), SKY_H - 2 - rng.randint(0, 5)
+            mid.rect(bx, by, bx + 6, by + 1, "bByv"[i % 4])
+    profile(mid, lambda x: 2 + periodic(x, 9), "d", rim="D")
+
+    ground = Canvas(GROUND_TILE_W, GROUND_H, LIBRARY)
+    stripe_ground(ground, ["S", "s", "s", "x"], "e", "E", 14)
+    for y in range(4, GROUND_H):  # mosaic floor under a film of water
+        for x in range(GROUND_TILE_W):
+            if x % 16 == 0 or (y - 4) % 8 == 0:
+                ground.set(x, y, "x")
+            elif (x // 16 + (y - 4) // 8) % 2 == 0:
+                ground.set(x, y, "s")
+    for x0, y in ((4, 1), (30, 1), (50, 6), (12, 11), (38, 17), (6, 25), (46, 29)):  # glints
+        ground.line((x0, y), (x0 + 5, y), "r" if y < 8 else "p")
+    return {"sky": sky.image(), "far": far.image(), "mid": mid.image(),
+            "fog": fog(LIBRARY, 60, 0.8), "ground": ground.image()}
+
+
 # The order the knight travels through them is in scripts/systems/biomes.gd.
 BIOMES = {
     "kingswood": kingswood,
     "warrens": warrens,
+    "road": road,
     "blightwood": blightwood,
     "mire": mire,
     "frostpass": frostpass,
+    "plague": plague,
     "bonewaste": bonewaste,
+    "stormspire": stormspire,
     "emberhold": emberhold,
+    "library": library,
     "cathedral": cathedral,
     "abyss": abyss,
 }

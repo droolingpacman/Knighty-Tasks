@@ -20,6 +20,8 @@ import sys
 
 from PIL import Image
 
+from pixel import dither
+
 import weapons
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -37,13 +39,23 @@ HERO = {
 	"anchor": 28,
 	"cols": 9,
 }
-# The first two enemies were drawn as PixelLab characters, with a walk only.
-OLD_ENEMIES = {"ghoul": {"anim": "walk", "frames": [1, 2, 3, 4], "floats": False, "lift": 0},
-	"wraith": {"anim": "walk", "frames": [1, 2, 3, 4], "floats": True, "lift": 6}}
-# The others are images of images.json, folder "enemies", with their animations: the frame each blow lands on.
+# The enemies are images of images.json, folder "enemies", with their animations. Here: the frame each blow lands on, and how
+# high one that flies hovers, or over how many rows smoke that PixelLab cut off at the top thins out.
 ENEMIES = {
-	"boar": {"attack": 6}, "wolf": {"attack": 5}, "goblin": {"attack": 5}, "cave_rat": {"attack": 6},
-	"old_tusker": {"attack": 5, "special": 7}, "goblin_king": {"attack": 4, "special": 3},
+	"boar": {"attack": 6}, "wolf": {"attack": 5}, "old_tusker": {"attack": 5, "special": 7},
+	"goblin": {"attack": 5}, "cave_rat": {"attack": 6}, "goblin_king": {"attack": 4, "special": 3},
+	"bandit": {"attack": 5}, "bandit_brute": {"attack": 5}, "bandit_captain": {"attack": 4, "special": 4},
+	"spore_hag": {"attack": 5}, "blight_spider": {"attack": 5}, "rot_stag": {"attack": 5, "special": 5},
+	"drowned_knight": {"attack": 4}, "bog_leech": {"attack": 5}, "bog_troll": {"attack": 5, "special": 4},
+	"frost_wight": {"attack": 5}, "ice_wolf": {"attack": 5}, "frost_giant": {"attack": 4, "special": 4},
+	"ghoul": {"attack": 6}, "wraith": {"attack": 3, "lift": 6}, "fallen_castellan": {"attack": 3, "special": 4},
+	"plague_doctor": {"attack": 5}, "rat_swarm": {"attack": 5}, "gravekeeper": {"attack": 5, "special": 5},
+	"skeleton_raider": {"attack": 6}, "bone_scorpion": {"attack": 3}, "bone_colossus": {"attack": 4, "special": 4},
+	"harpy": {"attack": 5, "lift": 8}, "storm_gargoyle": {"attack": 4}, "wyvern": {"attack": 4, "special": 4},
+	"cinder_imp": {"attack": 6}, "forge_husk": {"attack": 4}, "cinder_golem": {"attack": 5, "special": 5, "smoke": 14},
+	"ink_horror": {"attack": 5}, "living_grimoire": {"attack": 5, "lift": 10}, "archivist": {"attack": 5, "special": 4},
+	"hollow_priest": {"attack": 6}, "glass_sentinel": {"attack": 6}, "hollow_saint": {"attack": 4, "special": 4},
+	"void_stalker": {"attack": 5}, "eye_spawn": {"attack": 5, "lift": 6}, "spires_maw": {"attack": 3, "special": 5},
 }
 ENEMY_ROWS = ("walk", "attack", "death", "special")
 REACH = 14  # An enemy's front stands this many columns nearer the knight than its place on the road.
@@ -257,7 +269,18 @@ def save_json(obj, path):
 		f.write("\n")
 
 
-def enemy_sheet(name, strikes):
+def thin_smoke(im, top, rows):
+	"""The grey smoke over a head, thinned to nothing over the given rows from the top."""
+	px = im.load()
+	for y in range(im.height):
+		for x in range(im.width):
+			r, g, b, a = px[x, y]
+			if a and y < top + rows and max(r, g, b) - min(r, g, b) < 24 and not dither(x, y, (y - top) / rows):
+				px[x, y] = (0, 0, 0, 0)
+	return im
+
+
+def enemy_sheet(name, spec):
 	"""A row for each animation an enemy has, the standing frame first in each, and its measures for EnemySprite."""
 	base = os.path.join(RAW, "enemies", name + "_")
 	rows = [r for r in ENEMY_ROWS if os.path.isdir(base + r)]
@@ -265,26 +288,24 @@ def enemy_sheet(name, strikes):
 	for row in rows:
 		files = sorted(os.listdir(base + row))
 		made.append([hard_edged(Image.open(os.path.join(base + row, f)).convert("RGBA")) for f in files])
+	if "smoke" in spec:
+		top = made[0][0].getbbox()[1]
+		made = [[thin_smoke(im, top, spec["smoke"]) for im in frames] for frames in made]
 	size, cols = made[0][0].width, len(made[0])
 	sheet = Image.new("RGBA", (size * cols, size * len(rows)))
 	for y, frames in enumerate(made):
 		for x, im in enumerate(frames):
 			sheet.paste(im, (x * size, y * size))
 	left, top, right, bottom = made[0][0].getbbox()
-	return sheet, {"cols": cols, "rows": rows, "strike": strikes, "boss": "special" in rows, "anchor": left + REACH, "feet": bottom - 1,
-		"top": top, "body": [min((left + right) // 2, left + 26), (top + bottom) // 2], "floats": False, "lift": 0}
+	return sheet, {"cols": cols, "rows": rows, "strike": {k: v for k, v in spec.items() if k in ENEMY_ROWS}, "boss": "special" in rows, "anchor": left + REACH, "feet": bottom - 1,
+		"top": top, "body": [min((left + right) // 2, left + 26), (top + bottom) // 2], "floats": "lift" in spec, "lift": spec.get("lift", 0)}
 
 
 def main():
 	folder = os.path.join(ROOT, "assets", "sprites", "enemies")
 	sheets, infos = [], {}
-	for name, e in OLD_ENEMIES.items():
-		frames = [load(name, e["anim"])[i] for i in e["frames"]]
-		sheets.append((name, build_sheet([frames], 32, len(frames))))
-		infos[name] = {"cols": len(frames), "rows": ["walk"], "strike": {}, "boss": False, "anchor": 32, "feet": FEET_ROW,
-			"top": 22, "body": [32, 44], "floats": e["floats"], "lift": e["lift"]}
-	for name, strikes in ENEMIES.items():
-		sheet, infos[name] = enemy_sheet(name, strikes)
+	for name, spec in ENEMIES.items():
+		sheet, infos[name] = enemy_sheet(name, spec)
 		sheets.append((name, sheet))
 	for name, sheet in sheets:
 		sheet.save(os.path.join(folder, name + ".png"))
