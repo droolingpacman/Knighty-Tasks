@@ -142,6 +142,18 @@ In: all [seventeen](ART_DIRECTION.md#trial-monsters), in place of the recolored 
 - **Maybe:** land bosses have the same feet drawn from above, but only 2 to 5 rows of it. If one seems to float, give it a `depth` too.
 - **Done when** the user is happy with them.
 
+### Rename the main character, and maybe the game
+The user doesn't want him called "hero" or "knight" any more, and moving away from the knight theme may call for a new name for the game too.
+- **Choose with the user first:** what he's called, whether the game gets a new name, and how far the theme moves: several ranks are knightly
+  (Squire, Knight, Knight-Errant, Templar, Paladin, Ashen Knight...).
+- **The level loses "hero" either way:** "Hero Level" on Self › Level (`level_panel.gd`), and the same words on the Promotion page, the portrait's tooltip and Vesper's
+  Favors (`vesper_favors.gd`).
+- **Then every line the player reads:** Vesper's and Alistair's lines and tales, reminders, the Ledger, the ranks (`Promotion.RANKS`; crest files are named after them), README and docs.
+- **A new game name** also goes in `project.godot`, `export_presets.cfg`, Settings, reminders and the README, and needs a new base. **Keep** the package
+  `com.knightlytasks.app` and the ids that saves store: a new package would install as a second app, without the save.
+- Names in the code (`hero_level`, `HeroSprite`) can stay: the player never sees them.
+- **Done when** no screen, line or reminder says "hero", or "knight" for him, and the user has settled the game's name.
+
 ### 4. Companions
 The last "depth" feature: a pet or squire that fights beside the knight and grows from logged tasks.
 - Needs design choices from the user first (what kind, what it does, how it levels, which resource).
