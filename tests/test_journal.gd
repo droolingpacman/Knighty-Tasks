@@ -230,3 +230,51 @@ func test_damaged_times_and_firesides_cost_only_themselves() -> void:
 	assert_eq(copy.usual_minute(id, TODAY), -1, "two good checks left")
 	assert_eq(copy.firesides.keys(), ["2026-12-01"])
 	assert_eq(Fireside.answer_text(copy.firesides["2026-12-01"], "mood"), "")
+
+
+## After a rollback: a tier and a category only the newer build has.
+func test_a_newer_builds_tier_and_category_are_kept() -> void:
+	var j := _journal()
+	var id := j.add_task("Climb", "health", 2, TODAY)
+	var d: Dictionary = JSON.parse_string(JSON.stringify(j.to_dict()))
+	d["tasks"][id]["tier"] = 4
+	d["tasks"][id]["category"] = "adventure"
+	var copy := Journal.from_dict(d)
+	assert_false(copy.damaged)
+	assert_eq(copy.set_done(id, TODAY, true, TODAY).keys(), ["stars"], "it can still be checked off")
+	var saved: Dictionary = JSON.parse_string(JSON.stringify(copy.to_dict()))
+	assert_eq(int(saved["tasks"][id]["tier"]), 4)
+	assert_eq(saved["tasks"][id]["category"], "adventure")
+	assert_eq(copy.tasks[id]["tier"], 2, "(the live task isn't touched)")
+	copy.tasks[id]["tier"] = 0
+	copy.tasks[id]["category"] = "care"
+	saved = copy.to_dict()
+	assert_eq(saved["tasks"][id]["tier"], 0, "a change by the player wins")
+	assert_eq(saved["tasks"][id]["category"], "care")
+	copy.tasks.erase(id)
+	assert_false(copy.to_dict()["tasks"].has(id))
+
+
+func test_a_restored_backup_does_not_pay_again() -> void:
+	var yesterday := DayKey.shift(TODAY, -1)
+	var old := DayKey.shift(TODAY, -2)
+	var before := _journal()
+	var id := before.add_task("Dogs", "care", 0, old)
+	var backup: Dictionary = JSON.parse_string(JSON.stringify(before.to_dict()))
+	for day in [yesterday, TODAY]:
+		assert_false(before.set_done(id, day, true, TODAY).is_empty())
+		before.chests[day] = true
+		before.add_fireside(day, {"mood": 4}, "")
+	before.paid[old] = [id]
+	var extra := before.add_task("Later", "care", 0, TODAY)
+	var j := Journal.from_dict(backup)
+	j.keep_paid(before, TODAY)
+	for day in [yesterday, TODAY]:
+		assert_true(j.set_done(id, day, true, TODAY).is_empty(), day)
+		assert_true(j.chests.has(day))
+		assert_false(j.add_fireside(day, {}, ""))
+	assert_false(j.paid.has(old), "only days that still pay")
+	assert_true(j.add_task("New", "care", 0, TODAY) != extra, "a new task gets an id of its own")
+	j.keep_paid(before, TODAY)
+	assert_eq(j.paid[TODAY], [id], "(once each)")
+	assert_eq(before.paid[TODAY], [id])

@@ -623,6 +623,9 @@ func test_the_ledger_goes_to_a_file_and_back() -> void:
 	assert_true(_game.journal.tasks.is_empty(), "asks first")
 	pages.find_children("*", "ConfirmationDialog", true, false)[0].confirmed.emit()
 	assert_eq(_game.journal.tasks.size(), 7)
+	_game.journal.chests[DayKey.today()] = true
+	assert_true(_game.restore_journal(SaveFile.import_text(path)))
+	assert_true(_game.journal.chests.has(DayKey.today()), "today's chest can't pay again")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	_game.journal = journal
 	_game.save_journal()

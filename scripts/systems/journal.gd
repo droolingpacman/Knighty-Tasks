@@ -63,7 +63,11 @@ var next_id := 1
 ## Top-level keys a newer build saved that this one doesn't know, written back unchanged (see PlayerState.unknown).
 var unknown := {}
 var save_version := VERSION
+## Task id -> {"tier" or "category": [saved, used instead]}: what a newer build saved that this one doesn't have. Written back
+## unless it was changed since (see PlayerState.over_limit).
+var over_limit := {}
 var damaged := false ## Whether loading had to drop or repair something (not saved).
+var mended := false ## Whether all of that came from the backup (not saved).
 
 
 # --- Task library ------------------------------------------------------------
@@ -349,41 +353,51 @@ static func _days_between(from_day: String, to_day: String) -> int:
 func to_dict() -> Dictionary:
 	var d := {"version": maxi(VERSION, save_version), "tasks": tasks, "logs": logs, "paid": paid,
 		"chests": chests, "times": times, "firesides": firesides, "next_id": next_id}
+	if not over_limit.is_empty():
+		d["tasks"] = tasks.duplicate(true) # the kept values must not leak into the live tasks
+		for id in over_limit:
+			for key in over_limit[id]:
+				if d["tasks"].has(id) and d["tasks"][id][key] == over_limit[id][key][1]:
+					d["tasks"][id][key] = over_limit[id][key][0]
 	for key in unknown:
 		if not d.has(key):
 			d[key] = unknown[key]
 	return d
 
 
-## Never fails: a damaged task or day is repaired or left out and the rest is kept (see `damaged`).
-static func from_dict(saved: Dictionary) -> Journal:
+const BLANK_TASK := {"name": "(unnamed task)", "category": "personal", "tier": 0,
+	"pinned": false, "hidden": false, "archived": false, "created": "2000-01-01"}
+
+
+## Never fails: a damaged task or day comes from `backup` (an older journal), or is repaired or left out if that hasn't got it,
+## and the rest is kept (see `damaged`).
+static func from_dict(saved: Dictionary, backup := {}) -> Journal:
 	var j := Journal.new()
-	var d := SaveFile.without_damage(saved, j.to_dict())
+	var d := _without_damage(saved)
 	j.damaged = d != saved
+	if j.damaged and not backup.is_empty():
+		var whole := SaveFile.mend(saved, d, backup)
+		d = _without_damage(whole)
+		j.mended = d == whole
 	j.tasks = d.get("tasks", {})
-	for id in j.tasks.keys():
-		if not j.tasks[id] is Dictionary:
-			j.tasks.erase(id)
+	for id in j.tasks:
+		var task: Dictionary = j.tasks[id]
+		if not task.has_all(BLANK_TASK.keys()):
+			task.merge(BLANK_TASK)
 			j.damaged = true
-			continue
-		var blank := {"name": "(unnamed task)", "category": "personal", "tier": 0,
-			"pinned": false, "hidden": false, "archived": false, "created": "2000-01-01"}
-		var task := SaveFile.without_damage(j.tasks[id], blank)
-		if not task.has_all(blank.keys()):
-			task.merge(blank)
-			j.damaged = true
-		task["tier"] = clampi(int(task["tier"]), 0, TIERS.size() - 1) # JSON numbers load as floats
-		j.tasks[id] = task
+			j.mended = false
+		var tier := int(task["tier"]) # JSON numbers load as floats
+		task["tier"] = clampi(tier, 0, TIERS.size() - 1)
+		if tier >= TIERS.size():
+			j.over_limit.get_or_add(id, {})["tier"] = [tier, task["tier"]]
+		if not CATEGORIES.has(task["category"]):
+			j.over_limit.get_or_add(id, {})["category"] = [task["category"], BLANK_TASK["category"]]
+			task["category"] = BLANK_TASK["category"]
 	j.logs = d.get("logs", {})
 	j.paid = d.get("paid", {})
 	j.chests = d.get("chests", {})
 	j.times = d.get("times", {})
 	j.firesides = d.get("firesides", {})
-	for part in [[j.logs, TYPE_ARRAY], [j.paid, TYPE_ARRAY], [j.times, TYPE_DICTIONARY], [j.firesides, TYPE_DICTIONARY]]:
-		for day in part[0].keys():
-			if typeof(part[0][day]) != part[1]:
-				part[0].erase(day)
-				j.damaged = true
 	j.next_id = int(d.get("next_id", 1))
 	for id in j.tasks: # never hand out an id that's taken
 		j.next_id = maxi(j.next_id, str(id).trim_prefix("t").to_int() + 1)
@@ -393,3 +407,34 @@ static func from_dict(saved: Dictionary) -> Journal:
 		if not known.has(key):
 			j.unknown[key] = d[key]
 	return j
+
+
+## `saved` without its values of the wrong type, including whole tasks and days.
+static func _without_damage(saved: Dictionary) -> Dictionary:
+	var out := SaveFile.without_damage(saved, Journal.new().to_dict())
+	for id in out.get("tasks", {}).keys():
+		if out["tasks"][id] is Dictionary:
+			out["tasks"][id] = SaveFile.without_damage(out["tasks"][id], BLANK_TASK)
+		else:
+			out["tasks"].erase(id)
+	var days := {"logs": TYPE_ARRAY, "paid": TYPE_ARRAY, "times": TYPE_DICTIONARY, "firesides": TYPE_DICTIONARY}
+	for part in days:
+		for day in out.get(part, {}).keys():
+			if typeof(out[part][day]) != days[part]:
+				out[part].erase(day)
+	return out
+
+
+## For a journal restored from a backup: takes over what `before`, the one it replaces, was paid on the days that still
+## pay, so nothing pays twice.
+func keep_paid(before: Journal, today: String) -> void:
+	for back in PAY_DAYS_BACK + 1:
+		var day := DayKey.shift(today, -back)
+		for id in before.paid.get(day, []):
+			if not id in paid.get_or_add(day, []):
+				paid[day].append(id)
+		if before.chests.has(day):
+			chests[day] = before.chests[day]
+		if before.firesides.has(day) and not firesides.has(day):
+			firesides[day] = before.firesides[day]
+	next_id = maxi(next_id, before.next_id) # a new task must not take over an id that was paid

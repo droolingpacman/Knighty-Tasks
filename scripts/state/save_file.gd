@@ -50,6 +50,12 @@ static func read(path: String) -> Dictionary:
 	return {"data": {}, "status": "lost" if there else "none"}
 
 
+## The backup's data, or {} if there's none to read.
+static func read_backup(path: String) -> Dictionary:
+	var data = _parse(path + BACKUP) if FileAccess.file_exists(path + BACKUP) else null
+	return data if data is Dictionary else {}
+
+
 ## Keeps `path` as the backup. Call it once the file has loaded well.
 static func back_up(path: String) -> void:
 	# Through a temp file too: a copy cut short must not replace a good backup.
@@ -100,6 +106,20 @@ static func without_damage(saved: Dictionary, known: Dictionary) -> Dictionary:
 				continue
 			if value is Dictionary:
 				value = without_damage(value, known[key])
+		out[key] = value
+	return out
+
+
+## A copy of `saved` with every value that `clean` dropped as damaged taken from `backup`, looking through dictionaries
+## nested in all three. One the backup doesn't have stays damaged.
+static func mend(saved: Dictionary, clean: Dictionary, backup: Dictionary) -> Dictionary:
+	var out := {}
+	for key in saved:
+		var value = saved[key]
+		if not clean.has(key):
+			value = backup.get(key, value)
+		elif value is Dictionary and clean[key] is Dictionary and backup.get(key) is Dictionary:
+			value = mend(value, clean[key], backup[key])
 		out[key] = value
 	return out
 

@@ -61,6 +61,7 @@ var unknown := {}
 ## is still the one used instead, so a rollback can't pull them down and pay their rewards again.
 var over_limit := {}
 var damaged := false ## Whether loading dropped values of the wrong type (not saved).
+var mended := false ## Whether all of those came from the backup (not saved).
 var save_version := VERSION ## The newest VERSION that wrote this save, kept so a newer build won't convert twice.
 
 
@@ -134,11 +135,16 @@ func to_dict() -> Dictionary:
 	return d
 
 
-## Never fails: a damaged value loads as its default and everything else is kept (see `damaged`).
-static func from_dict(saved_state: Dictionary) -> PlayerState:
+## Never fails: a damaged value comes from `backup` (an older save), or loads as its default if that hasn't got it, and
+## everything else is kept (see `damaged`).
+static func from_dict(saved_state: Dictionary, backup := {}) -> PlayerState:
 	var s := PlayerState.new()
 	var d := _without_damage(saved_state, s.to_dict())
 	s.damaged = d != saved_state
+	if s.damaged and not backup.is_empty():
+		var mended := SaveFile.mend(saved_state, d, backup)
+		d = _without_damage(mended, s.to_dict())
+		s.mended = d == mended
 	s.gold = float(d.get("gold", 0.0))
 	_merge_ints(s.currencies, d.get("currencies", {}))
 	_merge_ints(s.growth, d.get("growth", {}))

@@ -132,3 +132,58 @@ func test_a_good_journal_is_unchanged_by_loading() -> void:
 	var j := Journal.from_dict(JSON.parse_string(text))
 	assert_false(j.damaged)
 	assert_eq(JSON.parse_string(JSON.stringify(j.to_dict())), JSON.parse_string(text))
+
+
+func test_a_damaged_value_comes_from_the_backup() -> void:
+	var s := PlayerState.new_game()
+	s.gold = 500.0
+	s.best_stage = 77
+	s.items["weapon_0"] = {"count": 3, "level": 9, "awaken": 0}
+	var backup: Dictionary = JSON.parse_string(JSON.stringify(s.to_dict()))
+	var d: Dictionary = JSON.parse_string(JSON.stringify(s.to_dict()))
+	d["gold"] = 900.0
+	d["best_stage"] = null
+	d["items"]["weapon_0"] = {"count": 4, "level": "x", "awaken": 0}
+	var got := PlayerState.from_dict(d, backup)
+	assert_true(got.damaged and got.mended)
+	assert_eq(got.best_stage, 77)
+	assert_eq(got.gold, 900.0, "(what's whole stays as saved)")
+	assert_eq(got.items["weapon_0"], {"count": 4, "level": 9, "awaken": 0})
+	backup["best_stage"] = "x"
+	got = PlayerState.from_dict(d, backup)
+	assert_true(got.damaged and not got.mended, "(damaged in both)")
+	assert_eq(got.best_stage, 0)
+
+
+func test_a_good_save_takes_nothing_from_the_backup() -> void:
+	var d: Dictionary = JSON.parse_string(JSON.stringify(PlayerState.new_game().to_dict()))
+	var old := PlayerState.new_game()
+	old.gold = 5.0
+	var got := PlayerState.from_dict(d, old.to_dict())
+	assert_eq(got.gold, 0.0)
+	assert_false(got.damaged or got.mended)
+
+
+func test_damaged_tasks_and_days_come_from_the_backup() -> void:
+	var backup: Dictionary = JSON.parse_string(JSON.stringify(SampleTasks.journal("2026-01-01").to_dict()))
+	backup["logs"] = {"2025-12-30": ["t1"], "2025-12-31": ["t2"]}
+	var d := backup.duplicate(true)
+	d["tasks"]["t1"] = null
+	d["tasks"]["t2"]["name"] = 5
+	d["logs"]["2025-12-31"] = null
+	d["logs"]["2026-01-01"] = ["t3"]
+	var j := Journal.from_dict(d, backup)
+	assert_true(j.damaged and j.mended)
+	assert_eq(j.tasks["t1"]["name"], backup["tasks"]["t1"]["name"])
+	assert_eq(j.tasks["t2"]["name"], backup["tasks"]["t2"]["name"])
+	assert_eq(j.logs, {"2025-12-30": ["t1"], "2025-12-31": ["t2"], "2026-01-01": ["t3"]})
+
+
+func test_the_backup_is_read_only_if_whole() -> void:
+	_clear()
+	assert_eq(SaveFile.read_backup(PATH), {})
+	_put(PATH + SaveFile.BACKUP, '{"gold": 7')
+	assert_eq(SaveFile.read_backup(PATH), {})
+	_put(PATH + SaveFile.BACKUP, '{"gold": 7}')
+	assert_eq(int(SaveFile.read_backup(PATH)["gold"]), 7)
+	_clear()

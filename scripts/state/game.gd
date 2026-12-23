@@ -139,7 +139,9 @@ func load_game() -> void:
 			_load_notes.append("Your save couldn't be read. Starting over.")
 		return
 	state = PlayerState.from_dict(found["data"])
-	_after_load(SAVE_PATH, found["status"], state.damaged, "save")
+	if state.damaged and found["status"] == "ok":
+		state = PlayerState.from_dict(found["data"], SaveFile.read_backup(SAVE_PATH))
+	_after_load(SAVE_PATH, found["status"], state.damaged, state.mended, "save")
 	if state.last_seen > 0:
 		var now := Time.get_unix_time_from_system()
 		Fireside.settle(state, now)
@@ -147,12 +149,13 @@ func load_game() -> void:
 
 
 ## Keeps a file that loaded whole as the backup, and a copy of a damaged one; says so in a toast later.
-func _after_load(path: String, status: String, damaged: bool, what: String) -> void:
+func _after_load(path: String, status: String, damaged: bool, mended: bool, what: String) -> void:
 	if status == "backup":
 		_load_notes.append("Your %s was damaged. Went back to its last backup." % what)
 	elif damaged:
 		SaveFile.keep_copy(path)
-		_load_notes.append("Part of your %s was damaged. The rest is safe." % what)
+		_load_notes.append(("Part of your %s was damaged. That part went back to the last backup." if mended \
+			else "Part of your %s was damaged. The rest is safe.") % what)
 	else:
 		SaveFile.back_up(path)
 
@@ -174,7 +177,9 @@ func load_journal() -> void:
 		save_journal()
 		return
 	journal = Journal.from_dict(found["data"])
-	_after_load(JOURNAL_PATH, found["status"], journal.damaged, "journal")
+	if journal.damaged and found["status"] == "ok":
+		journal = Journal.from_dict(found["data"], SaveFile.read_backup(JOURNAL_PATH))
+	_after_load(JOURNAL_PATH, found["status"], journal.damaged, journal.mended, "journal")
 
 
 ## Saved right away after every change: this is the data that matters most.
@@ -300,7 +305,9 @@ func restore_journal(text: String) -> bool:
 	var data := read_backup(text)
 	if data.is_empty():
 		return false
+	var before := journal
 	journal = Journal.from_dict(data)
+	journal.keep_paid(before, DayKey.today())
 	save_journal()
 	journal_changed.emit()
 	return true
