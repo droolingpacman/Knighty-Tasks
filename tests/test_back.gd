@@ -63,7 +63,9 @@ func _closes(d: Window, what: String) -> void:
 func test_only_the_battle_leaves_the_app() -> void:
 	_setup()
 	assert_false(_root.get_tree().quit_on_go_back, "or Godot leaves by itself")
-	for page in [0, 1, 2, 3, CAMP]:
+	for page in _tabs.get_tab_count(): # a new tab too
+		if page in [HOME, SHOP]:
+			continue
 		_nav.open(page)
 		_back()
 		assert_true(_nav.at_home(), "page %d" % page)
