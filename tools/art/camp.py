@@ -20,8 +20,9 @@ assets/sprites/camp/
     shop.png, tent.png          standing pieces
     hem.png                     the grass and plants growing up over the feet of those two
     <piece>_snow.png            the same under snow, for each of the last four rows but the canopy
-    doorway.png, spill.png      the shop's open door with the lit room behind it, and its light on the steps and the ground
-    door_rim.png                the gold edge round its arch, which says it can be tapped (ShopDoor)
+    doorway.png, spill.png      the lit room in the shop's open doorway, and its light on the steps and the ground
+    shop_name.png               the letters on the shop's board, which the night doesn't darken
+    door_rim.png                the gold edge round the doorway and its door, which says they can be tapped (ShopDoor)
     shop_lit.png                the shop's lit window and lamp, which the night doesn't darken
     shade_knight.png, _cat.png  their shadows on the ground
     fire.png                    the campfire, 8 frames; and pumpkin.png and fir.png for the holidays
@@ -406,7 +407,7 @@ FAR_CLUSTERS = [
     (-62, 226, "~bush foxglove_2 fern_2"), (-128, 234, "sapling moss_rock heather"), (-196, 230, "bramble ~hosta"), (-250, 232, "bush reeds"),
     (282, 236, "sapling ~bush hosta_2"), (338, 230, "holly_2 fern"), (398, 236, "moss_rock_2 nettles"), (462, 232, "~bramble thistle"),
 ]
-BY_WALLS = [(20, 228, "hosta_2"), (43, 233, "~heather"), (66, 233, "~grass"), (120, 230, "heather"), (252, 238, "~bramble nettles_2")]
+BY_WALLS = [(20, 228, "hosta_2"), (43, 233, "~heather"), (66, 233, "~grass"), (127, 231, "heather"), (252, 238, "~bramble nettles_2")]
 NEAR_CLUSTERS = [
     (30, 292, "~fern moss_rock_2 toadstools"), (66, 300, "stump grass"), (222, 290, "rock"), (236, 306, "bush foxglove"),
     (2, 322, "bracken hosta"), (232, 340, "~log_2 holly_2"), (18, 350, "bramble ~heather"), (60, 364, "thistle fern_2"),
@@ -487,42 +488,128 @@ def tent():
 DOOR = (70, 72, 19, 39)  # The planks in the shop's picture: column, row, width and height.
 
 
-def doorway(shop):
-    """The door swung inward, the shelves and the lamplight behind it, and what that light falls on."""
-    x0, y0, w, h = DOOR
-    planks = {(x, y) for y in range(h) for x in range(w) if math.hypot((x - 9) / 9.6, min(0, y - 9) / 9.6) <= 1}
+LEAF = 13  # How wide the open door looks, seen at a slant.
+BOARD = (62, 48, 35, 14)  # The shop's board, on the beam over the door.
+LETTERS = {"S": ".####. ##..## ##.... .####. ....## ....## ##..## .####.", "H": "##..## ##..## ##..## ###### ##..## ##..## ##..## ##..##",
+           "O": ".####. ##..## ##..## ##..## ##..## ##..## ##..## .####.", "P": "#####. ##..## ##..## ##..## #####. ##.... ##.... ##...."}
+
+
+def planks():
+    """The closed door's shape, in its own pixels."""
+    _, _, w, h = DOOR
+    return {(x, y) for y in range(h) for x in range(w) if math.hypot((x - 9) / 9.6, min(0, y - 9) / 9.6) <= 1}
+
+
+def leaf():
+    """The door swung out toward us on hinges at the right: {pixel from the doorway's corner: color}, squeezed by the slant and
+    taller at its free edge, which is the nearer one."""
+    _, _, w, h = DOOR
+    shape = planks()
+    wood = [rgb(c) for c in ("#5a3820", "#74492a", "#8c5c36")]
+    iron, shine = rgb("#3c3f4a"), rgb("#7d8494")
+    out = {}
+    for d in range(LEAF):
+        u = round((LEAF - 1 - d) * (w - 1) / (LEAF - 1))
+        near = d / (LEAF - 1)
+        rows = [y for x, y in shape if x == u]
+        top, low = min(rows) - 2.5 * near, h - 1 + 4 * near
+        for y in range(round(top), round(low) + 1):
+            c = INK[:3] if d in (4, 8) else wood[(1, 2, 1)[min(d // 4, 2)]]  # Three planks.
+            if (d * 7 + y * 3) % 11 == 0 and d not in (4, 8):
+                c = wood[0]
+            for band in (round(12 - 1.5 * near), round(30 + 2.5 * near)):  # Iron bands, spreading toward the near edge.
+                if d < LEAF - 2 and band <= y < band + 3:
+                    c = (shine, iron, INK[:3])[y - band]
+            if d < 3:
+                c = lerp(c, rgb("#e09a40"), .3 - .1 * d)  # Lamplight from the room.
+            out[(w + d, y)] = c
+    for x, y in ((x, y) for x in (w + LEAF - 4, w + LEAF - 3) for y in range(20, 25)):  # Its handle.
+        out[(x, y)] = rgb("#e6c268") if y < 22 else rgb("#b08836") if y < 24 else INK[:3]
+    edge = {(x + 1, y + j): rgb("#4a2d1a") for x, y in out if x == w + LEAF - 1 for j in (0,)}
+    out.update(edge)  # The door's thickness.
+    for x, y in list(out):
+        for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+            if q not in out:
+                out[q] = INK[:3]
+    return out
+
+
+def open_shop(shop, snow=False):
+    """The shop with its door open and its name over it."""
+    im = shop.copy()
+    for (x, y), c in leaf().items():
+        im.putpixel((x + DOOR[0], y + DOOR[1]), c + (255,))
+    x0, y0, w, h = BOARD
+    wood = [rgb(c) for c in ("#3a2417", "#4a2f1e", "#553723", "#7a5233")]
+    rng = random.Random(3)
+    for y in range(h):
+        for x in range(w):
+            if (x in (0, w - 1)) and y in (0, h - 1) or (x, y) in ((1, 5), (0, 5), (w - 1, 9), (0, 6)):
+                continue  # Worn corners, and chips out of its ends.
+            c = wood[1 + (rng.random() < .25)]
+            if y == h // 2 and rng.random() < .7 or rng.random() < .05:
+                c = wood[0]  # The join of its two planks, and the grain.
+            if y == 1:
+                c = wood[3]
+            if x in (0, w - 1) or y in (0, h - 1):
+                c = INK[:3]
+            im.putpixel((x0 + x, y0 + y), c + (255,))
+    for x in (2, w - 3):  # Nails.
+        for y in (3, h - 4):
+            im.putpixel((x0 + x, y0 + y), rgb("#8b909c") + (255,))
+            im.putpixel((x0 + x, y0 + y + 1), INK)
+    for x in range(w):  # Its shadow on the wall.
+        r, g, b, a = im.getpixel((x0 + x, y0 + h))
+        im.putpixel((x0 + x, y0 + h), lerp((r, g, b), INK[:3], .5) + (a,))
+    if snow:
+        for x in range(1, w - 1):
+            for k in range(1 + (x * 5 // 7) % 3 // 2, -1, -1):
+                im.putpixel((x0 + x, y0 - 1 + k), ((222, 231, 241), (206, 217, 232), (164, 180, 204))[k] + (255,))
+    return im
+
+
+def doorway():
+    """The room behind the open door, what its light falls on, the name on the board and the edge that says "tap"."""
+    _, _, w, h = DOOR
+    shape = planks()
     room = Image.new("RGBA", (w, h))
     warm = [rgb(c) for c in ("#8a4a1c", "#c47a2a", "#eab04a", "#ffdc86")]
-    for x, y in planks:
-        t = max(0, 1 - math.hypot((x - 12) / 13, (y - 17) / 22)) * 3.4
+    for x, y in shape:
+        t = max(0, 1 - math.hypot((x - 9) / 14, (y - 17) / 22)) * 3.4
         i = min(int(t), 2)
         room.putpixel((x, y), warm[i + 1 if dither(x, y, min(1, t - i)) else i] + (255,))
     dark, glass = rgb("#4a2814"), [rgb(c) for c in ("#7d2430", "#2f6a4c", "#4a3a80", "#8a5a1e")]
     for k, y in enumerate((13, 22, 31)):  # Shelves of bottles against the light.
-        for x in range(6, w):
-            if (x, y) in planks:
+        for x in range(2, w - 2):
+            if (x, y) in shape:
                 room.putpixel((x, y), dark + (255,))
-        for n, x in enumerate(range(7 + k % 2, w - 1, 3)):
+        for n, x in enumerate(range(3 + k % 2, w - 3, 3)):
             for j in range(1, 4 + (n + k) % 2):
                 for i in (0, 1) if j < 3 else (0,):
-                    if (x + i, y - j) in planks:
+                    if (x + i, y - j) in shape:
                         room.putpixel((x + i, y - j), glass[(n + k * 2) % 4] + (255,))
-    for x, y in planks:  # The door itself, seen from its edge at the left.
-        if x < 5:
-            wood = shop.getpixel((x0 + 5 + x * 2, y0 + y))[:3]
-            room.putpixel((x, y), (INK[:3] if x == 4 else lerp(wood, (40, 22, 12), .35)) + (255,))
+    for x, y in shape:  # The wall's thickness, in shadow at the left.
+        if (x - 1, y) not in shape or (x - 2, y) not in shape:
+            room.putpixel((x, y), lerp(room.getpixel((x, y))[:3], (52, 28, 16), .6) + (255,))
     room.save(OUT / "doorway.png")
-    arch = {(x, y) for y in range(-7, h) for x in range(-7, w + 7) if math.hypot((x - 9) / 14.9, min(0, y - 9) / 14.9) <= 1}
-    rim = Image.new("RGBA", (w + 18, h + 9))
-    for x, y in {(x + i, y + j) for x, y in arch for i in (-1, 0, 1) for j in (-1, 0)} - arch:
-        if y < h - 2 and not (x < 0 and 1 < y < 19):  # Behind the lantern.
+    name = Image.new("RGBA", BOARD[2:])
+    for n, letter in enumerate("SHOP"):
+        for y, row in enumerate(LETTERS[letter].split()):
+            for x, dot in enumerate(row):
+                if dot == "#":
+                    name.putpixel((4 + n * 7 + x, 3 + y), rgb("#f0cf7c" if y < 4 else "#d3a350") + (255,))
+    name.save(OUT / "shop_name.png")
+    around = {(x, y) for y in range(-7, h) for x in range(-7, w + 7) if math.hypot((x - 9) / 14.9, min(0, y - 9) / 14.9) <= 1} | set(leaf())
+    rim = Image.new("RGBA", (w + 9 + LEAF + 6, h + 9 + 8))
+    for x, y in {(x + i, y + j) for x, y in around for i in (-1, 0, 1) for j in (-1, 0, 1)} - around:
+        if y < h - 5 and not (x < 0 and 1 < y < 19):  # Behind the lantern; its foot is in the flowers.
             rim.putpixel((x + 9, y + 9), rgb("#ffd36a") + (255,))
     rim.save(OUT / "door_rim.png")
     spill = Image.new("RGBA", (70, 34))
     for y in range(34):
         for x in range(70):
             t = y / 33
-            d = abs(x - (26 + t * 12)) / (10 + t * 20)
+            d = abs(x - (26 + t * 4)) / (10 + t * 18)
             if d < 1 and dither(x, y, min(1, (1 - d) * 1.9) * (1 - t) ** .8):
                 spill.putpixel((x, y), rgb("#ffb84e") + (255,))
     spill.save(OUT / "spill.png")
@@ -578,17 +665,19 @@ def main():
         great_trees(plants, trees, snow)
         hem(plants, snow)
         front(plants, trees, snow)
-    for name, im, ledges in (("shop", load("shop"), False), ("tent", tent(), False)):
+    for name, im, ledges in (("shop", open_shop(load("shop")), False), ("tent", tent(), False)):
         im.save(OUT / (name + ".png"))
+        if name == "shop":
+            im = open_shop(load("shop"), True)
         snowed(im, ledges).save(OUT / (name + "_snow.png"))
-    shop = load("shop")
+    shop = open_shop(load("shop"))
     lit = Image.new("RGBA", shop.size)
     for q in ((x, y) for y in range(shop.height) for x in range(shop.width)):
         r, g, b, a = shop.getpixel(q)
         if a and r > 200 and r - b > 90 and g > 110:
             lit.putpixel(q, (r, g, b, 255))
     lit.save(OUT / "shop_lit.png")
-    doorway(shop)
+    doorway()
     frames = [Image.open(RAW / "flames" / ("%02d.png" % i)).convert("RGBA") for i in range(1, 9)]
     fire = Image.new("RGBA", (48 * 8, 48))
     for i, frame in enumerate(frames):
