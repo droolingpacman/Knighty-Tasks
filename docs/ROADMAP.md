@@ -297,6 +297,8 @@ The check-in is a talk at [the camp](CAMP.md), which is to become the player's o
 - Traveling on the region map jumps to the new stage at once; it could use the runs' fade.
 
 ## Bugs
+- The Promotion page's estimate of a Trial (`promotion_panel.gd`) uses average damage, crits included. With a late ring and little Crit, one rare crit is worth
+  hundreds of blows, so it can promise a win that luck then denies. Judge by damage without crits, or show a range.
 Rare, found in review:
 - **A rollback cut short** between throwing the bad pack away and putting `prev.pck` back runs the APK's version instead. Finish the
   move in `Boot._mount` when only `prev.pck` is there, and limit its loop to two passes. Both need a new base, so do them with the next one.
