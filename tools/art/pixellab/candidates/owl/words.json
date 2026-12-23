@@ -1,0 +1,20 @@
+{
+ "size": [
+  48,
+  48
+ ],
+ "options": {
+  "no_background": true,
+  "view": "side",
+  "outline": "single color black outline",
+  "detail": "medium detail"
+ },
+ "style": "Dark fantasy pixel art game character, one single owl standing on the ground, whole body from ear to feet, seen from the front turned slightly to the right, muted weathered colors, thick dark outline, crisp pixels, calm and gentle, empty background, no branch, no text. ",
+ "descriptions": {
+  "barn": "a slender old barn owl, pale heart-shaped face, small dark kind eyes, warm golden-tan back and wings with grey flecks, cream chest",
+  "tawny": "a round plump old tawny owl with a big perfectly round smooth head, no ear tufts, no eyebrows, wide round pale face disc, big round dark gentle eyes, kind soft expression, warm brown streaked feathers, a worn knitted dull red wool scarf around its neck",
+  "eagle": "a large old long-eared owl, two soft drooping ear tufts, wide round tan face disc, eyes closed in a peaceful sleepy smile, dark brown barred feathers, a short weathered moss-green travelling cloak over its shoulders with a small bronze clasp",
+  "snowy": "a round plump fluffy white owl with a big perfectly round smooth head, no ear tufts, no eyebrows, wide round white face disc, big round dark gentle eyes, kind soft expression, snow-white feathers with a few pale grey flecks, thick feathered feet",
+  "night": "a small dusky blue-grey owl whose wings are dark midnight blue speckled with tiny pale stars, soft pale face disc, big gentle silver eyes"
+ }
+}
