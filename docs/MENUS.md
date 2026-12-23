@@ -20,7 +20,7 @@ so pieces stretch to any size without blurring.
 | `band` | An iron band with gold rivets along its lower edge | The top of every page and of the home pane |
 | `page_tab`, `page_tab_on` | A small sunken plate; the open page's is raised with gold trim | Page tabs in the band; the sunken one also for pick lists and lesser actions (`QuietButton`). The raised one is also the answer picked in Last Light |
 | `socket` | An iron ring with a gold stud in each corner | Skill slots on the home pane, empty ones on the Skills page, and the icon in a detail pop-up |
-| `overlay` | See-through, a thin iron edge with gold corner brackets | Controls over the battle: stage, AUTO, Vesper's lantern, Last Light's scroll |
+| `overlay` | See-through, a thin iron edge with gold corner brackets | The stage plate over the battle |
 | `lit` | Only light: bright gold trim and warmth fading in from the edges | Laid over any plate above by `Lamplight` |
 | `inset` | A sunken slot | Text boxes and toggle rows |
 | `tab`, `tab_selected` | Dark iron tabs with two rivets; the picked one turns crimson with a gold edge | The bottom tab bar: five full-width tabs, 96 px tall (55dp), a 64 px icon that rises a little over the bar, and a 22 px label |
@@ -42,7 +42,9 @@ Pages leave room. Structure is drawn with space and tone rather than frames:
 - Help text shows only when it has something to say, such as which slot to tap.
 - A pop-up dims what it opened from (`Scrim`). Its OK button is crimson only when it does something; one
   that just closes ("Done", "Close") is plain iron.
-- Controls over the battle (stage, AUTO, Vesper's lantern, Last Light's scroll) sit on a see-through plate (`UITheme.overlay`) and stay small: the battle is
+- Controls over the battle are plain icons floating there, without a plate: Vesper's lantern at the bottom left, AUTO at the bottom right (gold and turning when on,
+  grey and still when off), lasting buffs in a row at the top right (`BattleView.buffs`; a new one joins as a child, short skill buffs don't). They get an ink outline
+  to read over every land (`UITheme.floating_icon`, the `FloatingButton` type). Only the stage has a see-through plate (`UITheme.overlay`). Keep them small: the battle is
   for the fight. Anything longer goes in a pop-up behind an icon, as Vesper's Favors do (`FavorsDialog`).
 - A new pop-up is laid out like the others: the picture in a `socket` with the first lines beside it, the details on a slate slab
   (`UITheme.row`, tinted gold when there's something to claim), then the buttons. No material of its own.
@@ -52,7 +54,8 @@ Pages leave room. Structure is drawn with space and tone rather than frames:
   drawn there already (`Shopkeeper`, `VesperSays`, `FiresideTalk`).
 - To point at something, light it; never draw over it. Vesper's light (`Lamplight`, the `lit` piece) turns a plate's own trim to bright gold and warms
   its face, slowly brightening and dimming like a flame. It sits under the icon and scrolls with the control. It means "Vesper is showing you
-  this": the tutorial's next tap, and her lantern when a favor can be claimed. Nothing else uses it.
+  this": the tutorial's next tap. Her lantern has no plate, so when a favor can be claimed it lights the air round it instead, at the same pace (`FavorButton.halo`).
+  Nothing else uses it.
 
 - A currency shows in one place at a time: Gold and Stars are always in the top bar, so a page never repeats them. It
   shows only the other currencies it spends (`CurrencyChip`).

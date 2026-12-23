@@ -83,17 +83,11 @@ Start by going through the skills with the user: decisions first, then the work.
 - **The Techniques page** still wraps its effect text in three narrow columns; try rows as on Growth.
 - **Done when** each change is checked in screenshots and the docs describe it.
 
-### Floating icons over the battle
-The user wants the controls over the battle to be plain icons that float there, without the plates and borders they have now.
-- **Buffs as small floating icons,** probably near the top right of the battle, under the stage bar. The first is Last Light's rest, with the time it has left; it takes
-  the place of the scroll above the lantern (`FiresideButton`). A tap still opens the evening's answers. Make it a row that further buffs can join.
-- **Vesper's lantern** (`FavorButton`) moves somewhere else and loses its border.
-- **AUTO** (`AutoButton`) loses its border. On and off must still be easy to tell apart.
-- **To choose with the user, from pictures:** where the lantern goes, and whether short skill buffs (Battle Cry, Frenzy: `Combat.buffs`) get icons too or only lasting ones.
-- Without a plate, the icons need an ink outline to read over every land, and the same room for a thumb. Vesper's light (`Lamplight`) shines on a plate's trim, so a
-  claimable favor and the tutorial's hint need another way to light the lantern.
-- Keep clear of the stage bar, the loot tally, banners, a boss's HP bar, Alistair flying along, and Vesper's bubble.
-- **Done when** it's checked on both Fold screens and a short phone, by day and night, and [Menus](MENUS.md) describes it in place of the see-through plates.
+### Floating icons over the battle: check on the phone
+In: [plain icons without plates](MENUS.md#pages), with Vesper's lantern at the bottom left (the user's pick, for now) and lasting buffs in a row at the top right.
+- **Check on the phone:** whether the lantern is easy to hit and in nobody's way, whether AUTO on and off tell apart at a glance, and whether a claimable
+  favor's glow is noticed. Short skill buffs (Battle Cry, Frenzy) have no icons, as they'd flicker in and out.
+- **Done when** the user has tried it on the phone.
 
 ### Tasks rework
 - **A lighter edit control.** The quill button on each row (`LedgerPanel`, 68 px) is large and crowds the
@@ -104,7 +98,6 @@ The user wants the controls over the battle to be plain icons that float there, 
 
 ### Vesper's Favors: check on the phone
 The tutorial is in ([how it works](DESIGN.md#the-tutorial)). Left to judge while playing:
-- Whether her lantern at the bottom right is easy to hit and out of the way (above AUTO on the home pane, in the corner under a menu).
 - Whether her bubble is up too long, and whether 20 seconds of her light is right for the later favors, and easy to notice.
 - Any line that sounds wrong for her, now that each favor has a story and thanks in the menu.
 - **Maybe:** a favor for visiting Past pages (today she only mentions it), and her light on Enhance inside the gear pop-up: it stops at
@@ -321,6 +314,7 @@ Rare, found in review:
 
 ## Recently done
 In short, newest first. How each works is in the other docs, and the whole story in git.
+- **Floating icons:** the lantern, AUTO and the rest's scroll stand over the battle without plates.
 - **Cats are rarer:** one a day at most, by the road or at the camp.
 - **Safer saves:** a damaged value comes back from the last backup, a restored Ledger can't pay twice, and a newer build's task tiers and categories survive a rollback.
 - **Last Light past midnight:** a talk put off can be finished until 5 AM.

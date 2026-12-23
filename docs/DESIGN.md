@@ -37,7 +37,7 @@ characters, art, sound and world.
 |---|---|
 | **Auto-combat** | The knight runs right and fights on their own. Enemies walk in from the edge in packs of 2–3, one enemy every 2.5 s on average; one the knight can kill in a single blow is cut down without breaking stride (as long as the next swing is ready), and only tougher ones make the knight stop. Bosses and the Trial rival stride in slowly, and the knight charges to meet them, stopping only once they're in reach. Each swing winds up for about 0.1 s and the damage lands on the slash frame (`Combat`). Damage numbers show only for blows that don't kill; a kill bursts the enemy into red bits, and its coin flies to a "+gold" tally at the top left. An enemy strikes 0.5 s after reaching the knight and then every 1.3 s (a boss every 1 s from the start), so one that takes two blows gets a hit in: it stands still between blows and lunges at the knight on each one, and the knight flashes red and rocks back. Enemies the knight runs through die before they can strike. |
 | **Hero level** | Kills, offline time, logged tasks and the daily chest give EXP; each level gives a point for Might, Fortitude or Fortune (Self › Level). Kills drop a violet EXP orb beside their coin, which flies to a "+EXP" line under "+gold". The level shows on the hero's portrait in the top bar (§5). See [Skills & promotions](SKILLS_AND_PROMOTIONS.md#4-hero-level-and-vespers-favors). |
-| **Vesper's Favors** | The tutorial: a one-time chain of 34 small goals that introduces each system as it opens and ends at Banneret, paying Stars and Scrolls. Vesper asks for each one ([below](#the-tutorial)). Her lantern at the bottom right of the battle opens the current one, and glows with a red dot when it can be claimed. |
+| **Vesper's Favors** | The tutorial: a one-time chain of 34 small goals that introduces each system as it opens and ends at Banneret, paying Stars and Scrolls. Vesper asks for each one ([below](#the-tutorial)). Her lantern at the bottom left of the battle opens the current one, and glows with a red dot when it can be claimed. |
 | **Stages & bosses** | Stage 1-1 … 1-10 (boss) → 2-1 … Each stage is played in runs of 10 enemies that end with a large treasure chest and a fade to a fresh run at full HP (skill cooldowns carry over). Challenge cuts the run short and the boss comes at once; boss fights have no chest. You can't pass a boss until you're strong enough. Details in [Gear & customization](GEAR_AND_CUSTOMIZATION.md#4-battle-loop). |
 | **Gold upgrades** | Gold from kills buys the growth stats: ATK, HP, HP Regen, Crit Rate, Crit DMG and Attack Speed ([Gear & customization](GEAR_AND_CUSTOMIZATION.md#3-growth-stats-gold)). |
 | **Offline earnings** | When you come back, you collect the Gold and EXP earned while you were away. |
@@ -110,7 +110,7 @@ knight has sat down (at the camp, a tap on it or the Last Light button does): si
 sleep, stress, getting things done, time with others) and an optional note. "Later", or leaving the camp, keeps what's been filled in
 until the game closes. One begun before midnight and put off can still be finished until 5 AM (`Fireside.MORNING`), as that evening's. Finishing it, once a day:
 - pays half a Small task's worth of every task currency (`Fireside.reward`);
-- leaves the knight **rested**: +10% Gold and EXP for 2 hours, on top of everything else. A scroll at the right of the battle (`FiresideButton`) shows the time left, and
+- leaves the knight **rested**: +10% Gold and EXP for 2 hours, on top of everything else. A scroll at the top right of the battle (`FiresideButton`) shows the time left, and
   opens the answers. Time away counts only for the part the rest still covered (`Offline.collect`).
 
 The answers are read again from Past pages. They're part of the journal, so they stay on the phone and are in its backups.
@@ -146,7 +146,7 @@ The code and the saves call it `Fireside`, its first name. Questions and answers
   while a boss fight, a Trial or a pop-up is on. Tapping the bubble sends it away.
 - **Her light** ([Lamplight](MENUS.md#pages)) falls on what to tap next: the tab, then the sub-page, then the button, scrolled into view once. It goes
   when the goal moves forward and, after the first three favors, after 20 seconds.
-- **Her menu** (`FavorsDialog`, behind the `FavorButton` at the bottom right of the battle, above AUTO on the home pane) shows the current
+- **Her menu** (`FavorsDialog`, behind the `FavorButton` at the bottom left of the battle) shows the current
   favor, her story about it, its progress and pay, a hint on where to go, and Claim, with her thanks, once it's done. Closing it brings the light back. Claimed
   rewards fly to the Stars counter, the Skills tab and the portrait.
 
