@@ -1,23 +1,24 @@
 class_name ShopPanel
 extends VBoxContainer
-## The Shop, entered from the camp (CampScreen): Vesper at the top (Shopkeeper), her wares below, all four sections at once:
-## three gear banners (Weapons, Armor, Accessories) paid with Stars and a Skills banner paid with
+## The Shop, entered from the camp (CampScreen) and as big as it: Vesper (Shopkeeper) and her wares, all four sections at
+## once: three gear banners (Weapons, Armor, Accessories) paid with Stars and a Skills banner paid with
 ## Scrolls. Pulling raises a banner's summon level, which improves the odds. A pull's results take
-## the wares' place until they're put away. A phone lists the banners in rows, a wide screen in cards.
+## the wares' place until they're put away. She stands above the wares, or beside them on a wide screen.
 
 signal left ## Back to the camp.
 
 const RARE_GRADE := Vesper.RARE_GRADE ## Ashen: pulls this good or better ring a bell, glow, and make Vesper smile.
 const AMOUNTS := [1, 10, 30]
 const SKILL_ICON := preload("res://assets/sprites/icons/skills/moon_flurry.png") ## Gear banners show the player's best item.
-const ROW_PULL := Vector2(88, 72) ## A pull button in a phone's row: the count over its price.
+const WIDE := 1000.0 ## From this width she stands beside her wares.
 const BOTTOM := 12.0 ## The page's margin under the wares (main.gd).
 ## Result tiles by how many were pulled: [up to this many, tile size, tiles a row].
-const TILES := [[1, 112.0, 1], [10, 84.0, 5], [30, 50.0, 10]]
+const TILES := [[1, 160.0, 1], [10, 112.0, 5], [30, 92.0, 6]]
 
 var keeper: Shopkeeper
-var _result_row: HBoxContainer ## Done and Again, on the counter beside Vesper while results are out.
-var _grid: ReflowGrid
+var _body := BoxContainer.new()
+var _side := VBoxContainer.new() ## The wares, or a pull's results.
+var _wares := VBoxContainer.new()
 var _cards := {}
 var _results: PanelContainer
 var _results_title: Label
@@ -32,7 +33,7 @@ func _ready() -> void:
 	name = "Shop"
 	_rng.randomize()
 	add_theme_constant_override("separation", 14)
-	var header := PageHeader.new("Shop")
+	var header := PageHeader.new("Shop", false)
 	header.add_back("< Camp", left.emit)
 	add_child(header)
 	keeper = Shopkeeper.new()
@@ -40,20 +41,21 @@ func _ready() -> void:
 		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
 			keeper.speak(Vesper.tap(Game.state, Game.journal, Vesper.now(), _rng)))
 	keeper.mouse_filter = Control.MOUSE_FILTER_PASS
-	add_child(keeper)
+	keeper.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	keeper.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_body.vertical = true
+	_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_body.add_theme_constant_override("separation", 14)
+	add_child(_body)
+	_body.add_child(keeper)
+	_side.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_body.add_child(_side)
 
-	_result_row = HBoxContainer.new()
-	_result_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_result_row.add_theme_constant_override("separation", 8)
-	keeper.counter.add_child(_result_row)
-	_grid = ReflowGrid.new(600.0)
-	_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_grid.add_theme_constant_override("h_separation", 14)
-	_grid.add_theme_constant_override("v_separation", 12)
-	_grid.columns_changed.connect(func(_n): _show_wares())
-	add_child(_grid)
+	_wares.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_wares.add_theme_constant_override("separation", 8)
+	_side.add_child(_wares)
 	for banner in Shop.BANNERS:
-		_grid.add_child(_make_card(banner))
+		_wares.add_child(_make_card(banner))
 	_build_results()
 
 	Game.changed.connect(refresh)
@@ -69,9 +71,8 @@ func _ready() -> void:
 	add_child(timer)
 	refresh()
 	_show_wares()
-	var page := _page()
-	if page:
-		page.resized.connect(_fit_keeper)
+	resized.connect(_arrange)
+	_arrange()
 	_greet.call_deferred() # every page is visible for a moment while the game starts
 
 
@@ -93,36 +94,31 @@ static func _banner_icon(banner: String) -> Texture2D:
 	return GearDB.icon(best[0], best[1])
 
 
-## A banner's card. On a phone it's one row, with the pulls at the right end (_lay_out moves them).
+## A banner's card: what it is and its odds, over its pulls.
 func _make_card(banner: String) -> Control:
 	var panel := PanelContainer.new()
-	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	panel.add_theme_stylebox_override("panel", UITheme.row(8))
 	var box := VBoxContainer.new()
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.add_theme_constant_override("separation", 8)
 	panel.add_child(box)
 
 	var top := HBoxContainer.new()
-	top.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	top.add_theme_constant_override("separation", 8)
+	top.add_theme_constant_override("separation", 10)
 	box.add_child(top)
-	var about := MarginContainer.new() # the info, with a see-through button over it that opens the odds
-	about.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	top.add_child(about)
-	var info := HBoxContainer.new()
-	info.add_theme_constant_override("separation", 10)
-	about.add_child(info)
 	var icon := TextureRect.new()
 	icon.custom_minimum_size = Vector2(64, 64)
 	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	info.add_child(icon)
+	top.add_child(icon)
 
 	var text := VBoxContainer.new()
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	text.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	text.add_theme_constant_override("separation", 2)
-	info.add_child(text)
+	top.add_child(text)
 	var head := HBoxContainer.new()
 	text.add_child(head)
 	var title := UITheme.label("", 24)
@@ -135,21 +131,9 @@ func _make_card(banner: String) -> Control:
 	bar.show_percentage = false
 	bar.add_theme_stylebox_override("fill", UITheme.bar_fill(UITheme.CYAN))
 	text.add_child(bar)
-	var foot := HBoxContainer.new()
-	text.add_child(foot)
 	var sub := UITheme.label("", 22, UITheme.DIM)
-	sub.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	foot.add_child(sub)
-	var hint := UITheme.label("?", 22, UITheme.CYAN)
-	foot.add_child(hint)
+	text.add_child(sub)
 
-	var tap := Button.new()
-	tap.name = "OddsTap"
-	tap.flat = true
-	tap.focus_mode = Control.FOCUS_NONE
-	tap.tooltip_text = "%s odds" % banner_name(banner)
-	tap.pressed.connect(_show_odds.bind(banner))
-	about.add_child(tap)
 	var odds := UITheme.button("Odds", 22)
 	odds.theme_type_variation = "QuietButton"
 	odds.custom_minimum_size = Vector2(90, 76)
@@ -166,26 +150,8 @@ func _make_card(banner: String) -> Control:
 		b.pressed.connect(_buy.bind(banner, count))
 		pulls.add_child(b)
 		buttons[count] = b
-	_cards[banner] = {"panel": panel, "box": box, "top": top, "icon": icon, "title": title, "bar": bar, "sub": sub,
-		"hint": hint, "tap": tap, "odds": odds, "pulls": pulls, "buttons": buttons}
+	_cards[banner] = {"panel": panel, "icon": icon, "title": title, "bar": bar, "sub": sub, "odds": odds, "buttons": buttons}
 	return panel
-
-
-## Lays a card out as a phone's row or, on a wide screen, with an Odds button and its pulls below.
-func _lay_out(card: Dictionary, wide: bool) -> void:
-	card["panel"].add_theme_stylebox_override("panel", UITheme.row(14 if wide else 6))
-	card["panel"].size_flags_vertical = Control.SIZE_FILL if wide else Control.SIZE_EXPAND_FILL
-	card["odds"].visible = wide
-	card["hint"].visible = not wide
-	card["tap"].visible = not wide
-	var home: Control = card["box"] if wide else card["top"]
-	if card["pulls"].get_parent() != home:
-		card["pulls"].reparent(home, false)
-	for b: Button in card["buttons"].values():
-		b.custom_minimum_size = Vector2(0, 76) if wide else ROW_PULL
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL if wide else Control.SIZE_FILL
-		b.size_flags_vertical = Control.SIZE_FILL if wide else Control.SIZE_SHRINK_CENTER
-		b.get_child(0).vertical = not wide
 
 
 ## A pull's button: how many, then the price with its icon.
@@ -194,7 +160,7 @@ func _pull_button(banner: String, count: int) -> Button:
 	b.name = "x%d" % count
 	b.custom_minimum_size = Vector2(0, 76)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var row := BoxContainer.new() # upright in a phone's row
+	var row := HBoxContainer.new()
 	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 0)
@@ -230,11 +196,8 @@ func _pull_button(banner: String, count: int) -> Button:
 ## Vesper can say what's missing. The big pull turns crimson once it can be paid for.
 func _price(b: Button, banner: String, count: int, prefix := "") -> void:
 	var free: bool = count == 1 and Shop.free_ready(Game.state, _today)
-	var row: BoxContainer = b.get_child(0)
-	if row.vertical:
-		row.get_node("Count").text = "Free" if free else "x%d" % count
-	else:
-		row.get_node("Count").text = "Free pull" if free else "%sx%d  " % [prefix, count]
+	var row: Control = b.get_child(0)
+	row.get_node("Count").text = "Free pull" if free else "%sx%d  " % [prefix, count]
 	row.get_node("Count").add_theme_color_override("font_color", UITheme.GOOD if free else UITheme.TEXT)
 	row.get_node("Pay").visible = not free
 	row.get_node("Pay/Icon").texture = CurrencyChip.icon_of(Shop.currency(banner))
@@ -251,7 +214,7 @@ func _build_results() -> void:
 	_results.visible = false
 	_results.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_results.add_theme_stylebox_override("panel", UITheme.row(12, Color.WHITE, 0.02))
-	add_child(_results)
+	_side.add_child(_results)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 6)
 	_results.add_child(box)
@@ -267,14 +230,18 @@ func _build_results() -> void:
 	_tiles.add_theme_constant_override("v_separation", 6)
 	center.add_child(_tiles)
 	var done := UITheme.button("Done", 24)
-	done.custom_minimum_size = Vector2(110, 0)
+	done.custom_minimum_size = Vector2(110, 84)
 	done.pressed.connect(close_results)
-	_result_row.add_child(done)
+	done.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var actions := HBoxContainer.new()
+	actions.add_theme_constant_override("separation", 8)
+	box.add_child(actions)
+	actions.add_child(done)
 	_again = _pull_button("weapon", 1)
 	_again.name = "Again"
 	UITheme.accent(_again)
 	_again.pressed.connect(func(): _buy(_last_pull[0], _last_pull[1]))
-	_result_row.add_child(_again)
+	actions.add_child(_again)
 
 
 func close_results() -> void:
@@ -282,36 +249,21 @@ func close_results() -> void:
 	_show_wares()
 
 
-## Lays out the wares for the screen's width, or hides them while a pull's results are out.
+## Shows the wares, or hides them while a pull's results are out, which take exactly their room.
 func _show_wares() -> void:
-	var wide := _grid.columns > 1
-	var out := _results.visible if _results else false
-	_result_row.visible = out
-	_grid.visible = not out
-	_grid.size_flags_vertical = Control.SIZE_FILL if wide else Control.SIZE_EXPAND_FILL
-	_grid.add_theme_constant_override("v_separation", 12 if wide else 6)
-	for banner in _cards:
-		_lay_out(_cards[banner], wide)
+	var out := _results.visible
+	_side.custom_minimum_size.y = _wares.get_combined_minimum_size().y
+	_wares.visible = not out
 	refresh()
-	_fit_keeper()
 
 
-## The scroller main.gd puts the page in, whose height is what the page may take without scrolling.
-func _page() -> ScrollContainer:
-	var n := get_parent()
-	while n and not n is ScrollContainer:
-		n = n.get_parent()
-	return n
-
-
-## Gives Vesper what the wares leave: her full height on most screens, less on a short one.
-func _fit_keeper() -> void:
-	var page := _page()
-	if page == null or _results.visible: # Done and Again need the whole counter
-		keeper.fit_height(Shopkeeper.HEIGHT)
-		return
-	var others := get_combined_minimum_size().y - keeper.custom_minimum_size.y
-	keeper.fit_height(page.size.y - BOTTOM - others)
+## Vesper above her wares, or beside them on a wide screen, where the wares share the height.
+func _arrange() -> void:
+	var wide := size.x >= WIDE
+	_body.vertical = not wide
+	_side.size_flags_vertical = Control.SIZE_EXPAND_FILL if wide else Control.SIZE_FILL
+	for banner in _cards:
+		_cards[banner]["icon"].custom_minimum_size = Vector2(96, 96) if wide else Vector2(64, 64)
 
 
 ## Vesper's words as the player walks in. Not while the page is hidden, or her news would go unheard.
@@ -493,13 +445,13 @@ func refresh() -> void:
 		if lvl >= Balance.SUMMON_LEVEL_PULLS.size():
 			bar.max_value = 1
 			bar.value = 1
-			card["sub"].text = "Max level  ·  " + pity if _grid.columns > 1 else pity
+			card["sub"].text = "Max level  ·  " + pity
 		else:
 			var lo: int = Balance.SUMMON_LEVEL_PULLS[lvl - 1]
 			var hi: int = Balance.SUMMON_LEVEL_PULLS[lvl]
 			bar.max_value = hi - lo
 			bar.value = pulls - lo
-			card["sub"].text = "%d/%d to Lv %d  ·  %s" % [pulls - lo, hi - lo, lvl + 1, pity] if _grid.columns > 1 else pity
+			card["sub"].text = "%d/%d to Lv %d  ·  %s" % [pulls - lo, hi - lo, lvl + 1, pity]
 		for count in card["buttons"]:
 			_price(card["buttons"][count], banner, count)
 	if _results.visible:

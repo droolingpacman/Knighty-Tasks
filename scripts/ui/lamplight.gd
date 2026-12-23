@@ -35,10 +35,14 @@ func _process(delta: float) -> void:
 		queue_free()
 	_time += delta
 	modulate.a = _strength * lerpf(LOW, 1.0, 0.5 - 0.5 * cos(_time / BREATH * TAU))
+	if get_parent() is ShopDoor:
+		get_parent().shine(0.0 if is_queued_for_deletion() else modulate.a)
 	queue_redraw() # its plate may have changed size
 
 
 func _draw() -> void:
+	if get_parent() is ShopDoor:
+		return # it has no plate, and shines itself
 	draw_style_box(UITheme.lit(), plate_of(get_parent()))
 
 

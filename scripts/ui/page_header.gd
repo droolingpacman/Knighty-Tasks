@@ -13,7 +13,8 @@ var _row := HBoxContainer.new()
 var _expand: Button
 
 
-func _init(title := "") -> void:
+## `grows`: it has the button for the battle's space.
+func _init(title := "", grows := true) -> void:
 	add_theme_stylebox_override("panel", band())
 	custom_minimum_size = Vector2(0, HEIGHT)
 	_row.add_theme_constant_override("separation", 6)
@@ -26,6 +27,7 @@ func _init(title := "") -> void:
 	_row.add_child(space)
 	_expand = UITheme.flat_icon_button("expand", "Bigger menu", Vector2(68, 0),
 		func(): get_tree().call_group("menu_host", "toggle_expanded"), 2)
+	_expand.visible = grows
 	_row.add_child(_expand)
 	add_to_group("page_headers")
 

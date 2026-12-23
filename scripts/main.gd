@@ -5,11 +5,13 @@ extends Control
 ## screen; opening a tab slides the menu up a little past half, for the room a page needs. Tapping
 ## the open tab's button again comes back home. The expand button in a page's header hands the whole
 ## battle to the menu; a slim strip then keeps the stage in view, and the same
-## button brings the battle back. The camp takes that space too, and the Shop is entered from it.
+## button brings the battle back. The camp takes that space too, and so does
+## the Shop inside it.
 
 const BATTLE_HEIGHT := 440.0 ## The least the battle gets.
 const MENU_SHARE := 0.57 ## Of the canvas height: an open menu with the tab bar.
 const HOME_SHARE := 0.38 ## The same for the home pane.
+const FADE := 0.35 ## Seconds the camp or its shop takes to come out of the dark.
 const SLIDE := 0.16 ## Seconds the menu takes to slide between the two.
 const CAMP := 4 ## Pages in Tabs: the last of the tabs...
 const HOME := 5 ## ...the home pane...
@@ -21,6 +23,8 @@ var _nav: NavBar
 var _shop: ShopPanel
 var _camp: CampScreen
 var _expanded := false ## The menus have the battle's space.
+var _curtain := ColorRect.new() ## The dark the camp and its shop fade in from.
+var _lift: Tween
 var _page := HOME ## The page last on show.
 var _slide: Tween
 var _offline_dialog: AcceptDialog ## The Welcome back screen while it's open.
@@ -96,6 +100,10 @@ func _ready() -> void:
 		nav.open(CAMP)
 		_camp.arrive(true))
 
+	_curtain.color = Color.BLACK
+	_curtain.modulate.a = 0.0
+	_curtain.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_curtain)
 	add_child(Guide.new(self, _battle, top, nav)) # over everything else
 
 	get_viewport().size_changed.connect(_fit_menus)
@@ -111,7 +119,7 @@ func _ready() -> void:
 	Boot.healthy = Game.state != null and Game.journal != null and Game.combat != null # last: everything above worked
 
 
-## The next thing to tap on a way (VesperFavors.way): the tab (for the Shop, then its sign in the
+## The next thing to tap on a way (VesperFavors.way): the tab (for the Shop, then its door in the
 ## camp), then its sub-page, then the thing itself.
 ## null while it can't be seen.
 func guide_step(way: Dictionary) -> Control:
@@ -119,7 +127,7 @@ func guide_step(way: Dictionary) -> Control:
 		return _battle.challenge_button() if _battle.visible else null
 	var page: Node = _tabs.get_node(way["page"])
 	if way["page"] == "Shop" and _tabs.current_tab != SHOP:
-		return _camp.sign_button if _tabs.current_tab == CAMP else _nav.find_child("Camp", true, false)
+		return _camp.door if _tabs.current_tab == CAMP else _nav.find_child("Camp", true, false)
 	if _tabs.get_current_tab_control() != page:
 		return _nav.find_child(way["page"], true, false)
 	var content: Control = page.get_child(0).get_child(0) # inside _padded's scroll and margin
@@ -149,17 +157,39 @@ func _on_page() -> void:
 	if _nav.at_home():
 		_expanded = false
 	_share_space()
-	Sound.at_camp = _page == CAMP
+	Sound.at_camp = _in_camp()
 	if _page == CAMP and from != SHOP and from != CAMP: # from the shop he's still by the fire
 		_camp.arrive()
 	if _slide:
 		_slide.kill()
-	if from == CAMP or _page == CAMP: # the camp comes and goes at once, behind its fade
+	if _in_camp() and from != _page:
+		_raise_curtain()
+	elif not _in_camp():
+		if _lift:
+			_lift.kill()
+		_curtain.modulate.a = 0.0
+	if _in_camp() or from in [CAMP, SHOP]: # the whole screen changes at once, not by a slide
 		_fit_menus()
 		return
 	_slide = create_tween()
 	_slide.tween_property(_tabs, "custom_minimum_size:y", menu_height(get_viewport_rect().size.y, _nav.at_home()),
 		SLIDE).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+
+## The camp and the shop in it have the whole screen between the bars.
+func _in_camp() -> bool:
+	return _tabs.current_tab in [CAMP, SHOP]
+
+
+func _raise_curtain() -> void:
+	if _lift:
+		_lift.kill()
+	_curtain.modulate.a = 1.0
+	_lift = create_tween()
+	_lift.tween_callback(func(): # once the page has its size
+		_curtain.position = _tabs.global_position
+		_curtain.size = _tabs.size)
+	_lift.tween_property(_curtain, "modulate:a", 0.0, FADE)
 
 
 ## The slim bar shown in the battle's place while the menu is expanded.
@@ -189,9 +219,9 @@ func toggle_expanded() -> void:
 	set_expanded(not _expanded)
 
 
-## Gives the battle's space to the menu or the camp, or back. The camp needs no strip to tell of the fight.
+## Gives the battle's space to the menu or the camp, or back. The camp and its shop need no strip to tell of the fight.
 func _share_space() -> void:
-	var camp := _tabs.current_tab == CAMP
+	var camp := _in_camp()
 	_battle.visible = not _expanded and not camp
 	_strip.visible = _expanded and not camp
 	_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL if _expanded or camp else Control.SIZE_FILL

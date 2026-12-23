@@ -33,6 +33,7 @@ extends SceneTree
 ##   fireside      open the Fireside (with clock=, in the evening); fireside_filled: answered, with a note;
 ##                 fireside_done: finished, so the button shows the rest left; fireside_past: read it in Past pages
 ##   keyboard=N    with fireside: as if the on-screen keyboard took N canvas pixels
+##   door          with tab 4: go in by the shop's door at frame 60
 ##   campcat=SCENE with tab 4: the cat by the fire (sit, sleep, groom, or none)
 ##   menu          open the top bar's menu
 ##   nav=NAME@N    tap the bottom button NAME (Ledger, Self, ...) at frame N: a menu sliding open or closed
@@ -205,6 +206,8 @@ func _process(_d) -> bool:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("nav=") and frames == int(a.get_slice("@", 1)):
 			root.find_child("Nav", true, false).find_child(a.trim_prefix("nav=").get_slice("@", 0), true, false).pressed.emit()
+	if frames == 60 and OS.get_cmdline_user_args().has("door"):
+		root.find_children("*", "ShopDoor", true, false)[0].pressed.emit()
 	if frames == 4 and OS.get_cmdline_user_args().has("expanded"):
 		root.get_child(root.get_child_count() - 1).set_expanded(true)
 	if frames == 4 and OS.get_cmdline_user_args().has("journal"):

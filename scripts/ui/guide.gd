@@ -115,10 +115,12 @@ func _follow(delta: float) -> void:
 			_point -= delta
 
 
-## Over a quiet stretch of road only: not with a pop-up open, the battle hidden or a boss's HP bar up.
+## From behind her counter, or over a quiet stretch of road: not with a pop-up open, the battle hidden or a boss's HP bar up.
 func _room_to_speak() -> bool:
-	return _battle.is_visible_in_tree() and not Game.combat.boss_active and not Game.combat.trial_active \
-		and get_viewport().get_embedded_subwindows().is_empty()
+	if not get_viewport().get_embedded_subwindows().is_empty():
+		return false
+	return _main.shopkeeper().is_visible_in_tree() \
+		or _battle.is_visible_in_tree() and not Game.combat.boss_active and not Game.combat.trial_active
 
 
 func _place_bubble() -> void:

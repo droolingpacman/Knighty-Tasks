@@ -11,11 +11,12 @@ signal seated ## The knight has sat down.
 const PX := 3.0 ## Canvas pixels per art pixel, as everywhere.
 const WIDTH := 240 ## The camp's own width in art pixels, a phone's; wider screens see more wood at the sides.
 const HEIGHT := 363 ## Rows a phone shows, from row 0.
-const SIDE := 160 ## How far the wide layers go past it at each side...
+const WOODS := 800 ## The wide layers' width...
+const SIDE := 280 ## ...of which this much is left of the camp...
 const BELOW := 77 ## ...and below; the rest of a taller screen's rows show more treetops.
 const HORIZON := 205
 const FAR := Vector2i(320, 137) ## A land's far layer.
-const MOON := 38 ## The column of a land's sky at the camp's left edge, so that the moon is between the trees...
+const MOON := 47 ## The column of a land's sky at the camp's left edge, so that the moon is between the trees...
 const LAND := 15 ## ...and of its far layer.
 const SHOP := Rect2(14, 106, 113, 120)
 const FIRE := Vector2(158, 248) ## The flames' middle.
@@ -28,7 +29,7 @@ const CAT_CHANCE := 0.4
 const DECOR := {"pumpkin": Vector2(63, 231), "fir": Vector2(124, 236)} ## The feet of a holiday's piece, at its left.
 const FIRE_FPS := 9.0
 const SPARKS := 9
-const FLAKES := 90
+const FLAKES := 130
 
 const SHADER := preload("res://scripts/ui/camp_light.gdshader")
 const ART := "res://assets/sprites/camp/%s.png"
@@ -82,9 +83,9 @@ func _init() -> void:
 		mist.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 		_mists.append(mist)
 	_piece("ground", Vector2(-SIDE, 180))
+	_piece("trees", Vector2(-SIDE, -100))
 	_piece("shop", SHOP.position)
 	_piece("shop_lit", SHOP.position)
-	_piece("tree", Vector2(166, 236 - 243))
 	_piece("tent", Vector2(158, 231 - 61))
 	_piece("decor", Vector2.ZERO)
 	_fire = _piece("fire", FIRE - Vector2(24, 34))
@@ -159,7 +160,7 @@ func refresh() -> void:
 		_mists[i].texture = load(ART % "mist")
 		_mists[i].modulate.a = 0.5
 		_tint("mist_%d" % i, Color(light["woods"][0]))
-	for piece in ["ground", "shop", "tree", "tent", "front"]:
+	for piece in ["ground", "trees", "shop", "tent", "front"]:
 		_lit[piece].texture = load(ART % (piece + snow))
 	for piece in ["shop_lit", "fire", "canopy"]:
 		_lit[piece].texture = load(ART % piece)
@@ -168,7 +169,7 @@ func refresh() -> void:
 	if decor != "":
 		_lit["decor"].texture = load(ART % decor)
 		_lit["decor"].position = DECOR[decor] - Vector2(0, _lit["decor"].texture.get_height())
-	for piece in ["ground", "shop", "tree", "tent", "front", "canopy", "cat"]:
+	for piece in ["ground", "trees", "shop", "tent", "front", "canopy", "cat"]:
 		_tint(piece, light["tint"], _glow)
 	_tint("decor", light["tint"].lerp(Color.WHITE, 0.5), _glow) # they carry lights of their own
 	for hero in [knight, _walker]:
@@ -248,7 +249,7 @@ func _process(delta: float) -> void:
 	_step_knight(delta)
 	_step_cat()
 	for i in 3:
-		_mists[i].region_rect = Rect2(floorf(_time * (1.5 + i)) + i * 70, 0, 560, 52)
+		_mists[i].region_rect = Rect2(floorf(_time * (1.5 + i)) + i * 70, 0, WOODS, 52)
 	var flicker := _glow * (1.0 + 0.05 * sin(_time * 7.3) * sin(_time * 3.1) + 0.03 * sin(_time * 17.0))
 	var origin := get_global_transform_with_canvas() * _world.position
 	for piece: String in _lit:
@@ -293,5 +294,5 @@ func _draw_air() -> void:
 		for i in FLAKES:
 			var speed := 14.0 + (i % 5) * 4.0
 			var y := top + fposmod(i * 47.0 + _time * speed, rows)
-			var x := fposmod(i * 83.0 - _time * 5.0 + sin(_time + i) * 4.0, 560.0) - SIDE
+			var x := fposmod(i * 83.0 - _time * 5.0 + sin(_time + i) * 4.0, float(WOODS)) - SIDE
 			_air.draw_rect(Rect2(Vector2(x, y).round(), Vector2.ONE), Color(0.9, 0.94, 1.0, 0.85 if i % 3 else 0.5))

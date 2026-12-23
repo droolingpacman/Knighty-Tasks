@@ -193,13 +193,13 @@ func test_shop_sells_skill_pulls() -> void:
 	assert_eq(s.currencies["scrolls"], 400 - 10 * SkillBook.SUMMON_COST)
 	assert_eq(s.summons["skill"]["pulls"], 10)
 	assert_true(p._results.visible, "the results take the counter")
-	assert_false(p._grid.visible)
+	assert_false(p._wares.visible)
 	assert_eq(p._tiles.get_child_count(), 10)
 	p._again.pressed.emit()
 	assert_eq(s.summons["skill"]["pulls"], 20, "Again repeats the pull")
 	assert_eq(p._tiles.get_child_count(), 10, "only the newest pull shows")
 	p.close_results()
-	assert_true(p._grid.visible, "back to the wares")
+	assert_true(p._wares.visible, "back to the wares")
 	_teardown()
 
 
@@ -208,7 +208,7 @@ func test_shop_free_pull_then_vesper_says_what_is_missing() -> void:
 	s.currencies["stars"] = 0
 	var p := _shop()
 	var x1: Button = p._cards["weapon"]["buttons"][1]
-	assert_eq(x1.get_child(0).get_node("Count").text, "Free")
+	assert_eq(x1.get_child(0).get_node("Count").text, "Free pull")
 	assert_true(p.keeper.speech.text in VesperLines.LINES["first_visit"], "a new face hears about it")
 	x1.pressed.emit()
 	assert_eq(s.summons["weapon"]["pulls"], 1)
@@ -222,18 +222,17 @@ func test_shop_free_pull_then_vesper_says_what_is_missing() -> void:
 	_teardown()
 
 
-func test_shop_banners_are_rows_on_a_phone_and_cards_on_a_wide_screen() -> void:
+func test_vesper_stands_above_her_wares_or_beside_them_on_a_wide_screen() -> void:
 	_setup()
 	var p := _shop()
-	for columns in [1, 2, 1]: # unfolding and folding again
-		p._grid.columns = columns
-		p._show_wares()
-		for banner in Shop.BANNERS:
-			var card: Dictionary = p._cards[banner]
-			assert_true(card["panel"].visible, banner)
-			assert_eq(card["pulls"].get_parent(), card["top" if columns == 1 else "box"], banner)
-			assert_eq(card["odds"].visible, columns == 2)
-			assert_eq(card["tap"].visible, columns == 1, "a row opens its odds with a tap")
+	for width in [688.0, 1400.0, 688.0]: # unfolding and folding again
+		p.size = Vector2(width, 1000)
+		p._arrange()
+		assert_eq(p._body.vertical, width < ShopPanel.WIDE)
+	for height in [200.0, 300.0, 700.0, 1400.0]:
+		p.keeper.size = Vector2(688, height)
+		assert_true(p.keeper._her_place().end.y >= height, "on the counter, not in the air")
+		assert_true(p.keeper._her_place().end.x <= 688.0)
 	_teardown()
 
 
@@ -261,7 +260,7 @@ func test_the_x30_pull_is_crimson_only_when_it_can_be_paid() -> void:
 
 func test_shop_fits_without_scrolling() -> void:
 	_setup()
-	for height in [725.0, 862.0]: # the page on an 18:9 phone and on the Fold's cover
+	for height in [1080.0, 1400.0]: # the page on a 16:9 phone and on the Fold's cover
 		var scroll := ScrollContainer.new()
 		scroll.size = Vector2(720, height)
 		scroll.theme = UITheme.build()
