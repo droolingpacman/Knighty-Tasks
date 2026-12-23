@@ -77,6 +77,13 @@ Start by going through the skills with the user: decisions first, then the work.
   a 16:9 phone doesn't have.
 - **Done when** the user has checked these on the phone.
 
+### Ingots and Scrolls back in the top bar
+The user wants both counters back beside Gold and Stars (`TopBar.COUNTERS`), rather than only on the pages that spend them.
+- Four counters must fit a 720 px wide top bar with late-game amounts (screenshot option `wealthy`), beside the portrait, crest and menu button.
+- A currency shows in one place at a time ([Menus](MENUS.md#pages)), so take the Ingots off Gear, and the Scrolls off the Shop's skill section and Techniques.
+- Hearts and Crystals stay beside training.
+- **Done when** it's checked in screenshots on a phone and both Fold screens, `test_the_pages_show_what_they_spend` follows, and Menus and Design say where each shows.
+
 ### Leaner screen: what's left
 - **Fewer red dots.** With a rich save nearly every tab has one, so none stands out; maybe only the bottom
   tabs, or only for things that can't wait.
