@@ -58,6 +58,7 @@ extends SceneTree
 ##   best=N        deepest stage reached (default: the stage= value)
 ##   map           open the region map
 ##   boss          tap Challenge (the boss comes after a quick fade)
+##   even          a fair fight in any land: blows barely hurt him, enemies fall in a few and bosses last a few seconds
 ##   runend        the run's last enemy is next: its kill brings the treasure chest, then the fade
 ##   kills=N       kills done on the current stage (10: auto-boss brings the boss after the run)
 ##   outfit=ID     wear an outfit
@@ -340,6 +341,14 @@ func _process(_d) -> bool:
 		root.get_node("Game").state.settings["update_channel"] = "test"
 		root.get_node("Game").state.settings["dev_mode"] = true
 		root.get_node("Game").reset_to_fresh_install()
+	if frames > 2 and OS.get_cmdline_user_args().has("even"):
+		var fight: Combat = root.get_node("Game").combat
+		for e in fight.enemies:
+			if not e.has("even"):
+				e["even"] = true
+				e["atk"] = fight.stats["hp"] * 0.01
+				e["max_hp"] = fight.stats["atk"] * (16.0 if e["boss"] else 5.0)
+				e["hp"] = e["max_hp"]
 	if frames == 5 and OS.get_cmdline_user_args().has("boss"):
 		root.get_node("Game").combat.request_boss()
 	if frames == 5 and OS.get_cmdline_user_args().has("trial"):

@@ -29,6 +29,7 @@ var spent_skill := 0
 var last_fail_power := 0.0
 var last_trial_fail_power := 0.0
 var promoted_day := {}
+var land_day := {} ## land id -> day the knight first came there
 var grade_day := {} ## gear grade name -> first day the weapon reached it
 var day_now := 1
 var fails := {}
@@ -55,6 +56,9 @@ func _initialize() -> void:
 		for m in minutes:
 			_spend()
 			_play_minute(day)
+			var land: String = Biomes.for_stage(s.stage)["id"]
+			if not land_day.has(land):
+				land_day[land] = day
 		_spend()
 		var st := Stats.compute(s)
 		# The evening's Fireside: its pay, and two hours' rest at the start of the night.
@@ -69,6 +73,7 @@ func _initialize() -> void:
 			_live_fights(day)
 	print("ranks reached on day: ", promoted_day)
 	print("weapon grades on day: ", grade_day)
+	print("lands reached on day: ", land_day)
 	print("failures: ", fails)
 	print("hero level on day: ", level_day)
 	print("hero level at promotion: ", rank_level)

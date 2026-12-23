@@ -302,7 +302,7 @@ func _sync_enemies(delta := 0.0) -> void:
 		var sprite: EnemySprite = _enemy_sprites.get(id)
 		if sprite == null:
 			sprite = EnemySprite.new()
-			sprite.setup(e["kind"], e["boss"], Biomes.for_stage(Game.state.stage)["tint"])
+			sprite.setup(e["kind"])
 			_world.add_child(sprite)
 			_world.move_child(sprite, hero.get_index()) # behind the hero
 			_enemy_sprites[id] = sprite
@@ -334,7 +334,7 @@ func _sync_chest(e: Dictionary) -> void:
 		chest.hframes = 4
 		chest.centered = false
 		chest.scale = Vector2(PIXEL_SCALE, PIXEL_SCALE)
-		chest.modulate = Color.WHITE.lerp(Biomes.for_stage(Game.state.stage)["tint"], 0.4)
+		chest.modulate = Color.WHITE.lerp(Biomes.for_stage(Game.state.stage)["light"], 0.4)
 		chest.set_meta("base", chest.modulate)
 		chest.set_meta("chest", true)
 		_world.add_child(chest)
@@ -421,7 +421,7 @@ func spawn_cat(which := "", what := "") -> CatCameo:
 	_cat = CatCameo.make(_cat_rng, which, what)
 	_cat.scale = Vector2(PIXEL_SCALE, PIXEL_SCALE)
 	_cat.say = _float_text
-	_cat.modulate = Color.WHITE.lerp(Biomes.for_stage(Game.state.stage)["tint"], 0.4)
+	_cat.modulate = Color.WHITE.lerp(Biomes.for_stage(Game.state.stage)["light"], 0.4)
 	_cat.world_x = Game.combat.distance + (size.x - _hero_x()) / PIXEL_SCALE + 4
 	_world.add_child(_cat)
 	_world.move_child(_cat, 0) # behind the knight and the enemies
@@ -832,7 +832,7 @@ func _settle(sprite: Node2D, seconds: float) -> void:
 	sprite.set_meta("flash", t)
 
 
-## Enemies burst into red bits and sparks, and fall where they stood if their death is drawn;
+## Enemies burst into red bits and sparks, and fall where they stood;
 ## the Trial rival, a knight, fades away.
 func _die(sprite: Node2D, boss := false) -> void:
 	if sprite is HeroSprite:
@@ -842,9 +842,6 @@ func _die(sprite: Node2D, boss := false) -> void:
 		t.chain().tween_callback(sprite.queue_free)
 		return
 	_play_fx("death", _enemy_body(sprite), Color.WHITE, false, BOSS_BURST if boss else 1.0)
-	if not (sprite is EnemySprite and sprite.has_anim("death")):
-		sprite.queue_free()
-		return
 	if sprite.has_meta("flash"):
 		sprite.get_meta("flash").kill()
 	sprite.set_meta("fell_at", Game.combat.distance + sprite.get_meta("last_x", 0.0))

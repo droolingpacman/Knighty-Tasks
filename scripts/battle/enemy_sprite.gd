@@ -4,13 +4,10 @@ extends Sprite2D
 ## assets/sprites/enemies/enemies.json (tools/art/characters.py). BattleView makes and moves it.
 ##
 ## The wind-up of a blow follows the enemy's own attack clock, so its strike frame shows
-## just as the damage lands. An enemy with no attack drawn lunges instead, and one with no death bursts.
+## just as the damage lands. One that flies keeps moving while it waits, and drops to the road when it dies.
 
 const PIXEL := 3 ## Screen pixels per art pixel (BattleView.PIXEL_SCALE).
-const BIG := 5 ## The same for a boss with no art of its own: a regular enemy, scaled up...
-const BIG_TINT := Color(1.0, 0.72, 0.72) ## ...and reddened.
 const WALK_FPS := 10.0
-const OLD_WALK_FPS := 6.0 ## For a walk of four frames.
 const WINDUP := 0.35 ## Seconds from the start of a blow to its strike frame.
 const FOLLOW := 0.3 ## Seconds from the strike frame back to standing.
 const FALL := 0.45 ## Seconds to fall when killed...
@@ -25,6 +22,7 @@ var info: Dictionary
 var kind := ""
 var _since_blow := INF ## Seconds since its last blow landed.
 var _blow := "attack" ## The animation of that blow.
+var _height := 0.0 ## Art pixels it hovers over the road.
 
 
 ## Every enemy's measures, by kind.
@@ -34,17 +32,15 @@ static func all() -> Dictionary:
 	return _all
 
 
-func setup(enemy_kind: String, boss: bool, tint: Color) -> void:
+func setup(enemy_kind: String) -> void:
 	kind = enemy_kind
 	info = all()[kind]
 	texture = load(SHEET % kind)
 	hframes = int(info["cols"])
 	vframes = info["rows"].size()
 	centered = false
-	var stand_in: bool = boss and not info["boss"]
-	var sc := BIG if stand_in else PIXEL
-	scale = Vector2(sc, sc)
-	modulate = tint * (BIG_TINT if stand_in else Color.WHITE)
+	_height = info["lift"]
+	scale = Vector2(PIXEL, PIXEL)
 	set_meta("base", modulate)
 
 
@@ -59,17 +55,14 @@ func pose(delta: float, time: float, moving: bool, until_blow: float, special: b
 	var next := "special" if special and has_anim("special") else "attack"
 	if moving:
 		_since_blow = INF
-		if last > 4: # the first frame is the standing one
-			_show("walk", 1 + int(time * WALK_FPS) % last)
-		else:
-			_show("walk", int(time * OLD_WALK_FPS) % hframes)
-	elif has_anim(next) and until_blow < WINDUP:
+		_show("walk", 1 + int(time * WALK_FPS) % last) # the first frame is the standing one
+	elif until_blow < WINDUP:
 		_show(next, int((1.0 - until_blow / WINDUP) * _strike(next)))
-	elif has_anim(_blow) and _since_blow < FOLLOW:
+	elif _since_blow < FOLLOW:
 		var from := _strike(_blow)
 		_show(_blow, from + int(_since_blow / FOLLOW * (last - from + 1)))
 	elif info["floats"]:
-		_show("walk", int(time * OLD_WALK_FPS) % hframes)
+		_show("walk", 1 + int(time * WALK_FPS) % last)
 	else:
 		_show("walk", 0)
 
@@ -84,15 +77,20 @@ func struck(special: bool) -> void:
 func fall() -> void:
 	modulate = get_meta("base")
 	var t := create_tween()
-	t.tween_method(func(f: float): _show("death", int(f)), 1.0, hframes - 0.01, FALL)
+	t.tween_method(_fall_to, 0.0, 1.0, FALL)
 	t.tween_interval(LIE)
 	t.tween_property(self, "modulate:a", 0.0, FADE)
+
+
+func _fall_to(share: float) -> void:
+	_show("death", 1 + int(share * (hframes - 1.01)))
+	_height = info["lift"] * (1.0 - share)
 
 
 ## Where its sheet goes so that it stands `x` screen pixels across on a road at `ground`.
 func stand_at(x: float, ground: float) -> void:
 	position = Vector2(snappedf(x - info["anchor"] * scale.x, PIXEL),
-		ground - (info["feet"] + 1 + info["lift"]) * scale.y + 2 * PIXEL)
+		ground - (info["feet"] + 1 + roundf(_height)) * scale.y + 2 * PIXEL)
 
 
 ## The top of its head, and the middle of the part of its body in reach.

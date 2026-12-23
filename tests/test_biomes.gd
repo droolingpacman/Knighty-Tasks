@@ -35,7 +35,7 @@ func test_for_stage() -> void:
 
 func test_every_biome_has_tint_and_motes() -> void:
 	for b in Biomes.LIST:
-		assert_true(b["tint"] is Color, b["id"])
+		assert_true(b["light"] is Color, b["id"])
 		var m: Dictionary = b["motes"]
 		for key in ["color", "count", "drift", "wobble", "flicker"]:
 			assert_true(m.has(key), "%s motes.%s" % [b["id"], key])
@@ -76,12 +76,17 @@ func test_land_ranges() -> void:
 	assert_eq(Biomes.end_stage(Biomes.LIST.size() - 1), -1)
 
 
-func test_every_land_has_enemies_and_a_boss_that_are_drawn() -> void:
+func test_every_land_has_enemies_and_a_boss_of_its_own_that_are_drawn() -> void:
+	var seen := {}
 	for b in Biomes.LIST:
 		assert_eq(b["enemies"].size(), 2, b["id"])
 		for kind in b["enemies"] + [b["boss"]]:
 			assert_true(EnemySprite.all().has(kind), "%s: %s" % [b["id"], kind])
 			assert_true(ResourceLoader.exists(EnemySprite.SHEET % kind), kind)
+			assert_false(seen.has(kind), "%s is in two lands" % kind)
+			seen[kind] = true
+			var strikes: Array = EnemySprite.all()[kind]["strike"].keys()
+			assert_eq(strikes, ["attack", "special"] if kind == b["boss"] else ["attack"], kind)
 
 
 func test_an_enemys_sheet_matches_its_measures() -> void:
@@ -89,6 +94,7 @@ func test_an_enemys_sheet_matches_its_measures() -> void:
 		var info: Dictionary = EnemySprite.all()[kind]
 		var size: Vector2 = load(EnemySprite.SHEET % kind).get_size()
 		assert_eq(size.x / info["cols"], size.y / info["rows"].size(), "%s: square frames" % kind)
+		assert_true(info["rows"].has("walk") and info["rows"].has("death"), kind)
 		for anim in info["strike"]:
 			assert_true(info["rows"].has(anim), "%s has no %s" % [kind, anim])
 			assert_true(info["strike"][anim] < info["cols"], kind)
