@@ -107,7 +107,8 @@ var _fade := 1.0 ## 0 → 1 while cross-fading.
 var _trial_label: Label
 var _loot: LootPanel
 var favor_button: FavorButton ## Opens Vesper's Favors, at the bottom right (above AUTO while that shows).
-var fireside_button: FiresideButton ## The evening's Fireside, above the lantern.
+var fireside_button: FiresideButton ## The rest Last Light brought, above the lantern.
+var owl := OwlEscort.new() ## Alistair, flying along while Last Light waits.
 var _auto: AutoButton ## The AUTO switch at the bottom right, while the home pane's skill slots show.
 var _aura: Sprite2D ## Loops under the hero while a buff skill is active.
 var _aura_id := ""
@@ -181,6 +182,9 @@ func _ready() -> void:
 
 	fireside_button = FiresideButton.new()
 	add_child(fireside_button)
+	owl.say = _float_text
+	_world.add_child(owl)
+	_world.move_child(owl, 0) # behind the fighters
 
 	_auto = AutoButton.new()
 	add_child(_auto)
@@ -270,6 +274,7 @@ func _process(delta: float) -> void:
 	_sync_aura()
 	_sync_vigil()
 	_sync_cat(delta)
+	owl.step(delta, Vector2(_hero_x(), _ground_y()), size.x)
 
 	_stage_bar.size = Vector2(StageBar.WIDTH, StageBar.HEIGHT)
 	_stage_bar.position = Vector2(roundf((size.x - StageBar.WIDTH) / 2.0), 8)

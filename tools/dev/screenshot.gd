@@ -30,9 +30,10 @@ extends SceneTree
 ##   stuck=N       the boss of the current stage has won N times
 ##   settings      open the Settings dialog (settings_end: scrolled to the bottom)
 ##   journal       open Past pages (the journal)
-##   fireside      open the Fireside (with clock=, in the evening); fireside_filled: answered, with a note;
-##                 fireside_done: finished, so the button shows the rest left; fireside_past: read it in Past pages
-##   keyboard=N    with fireside: as if the on-screen keyboard took N canvas pixels
+##   owl=STEP      with tab 4 (and clock=, in the evening): the talk with Alistair at hello, a question (mood, energy...), its
+##                 reply (mood:1 to mood:5), note, or chat (small talk, the evening done)
+##   fireside_done Last Light is done, so the scroll shows the rest left; fireside_past: read it in Past pages
+##   keyboard=N    with owl=note: as if the on-screen keyboard took N canvas pixels
 ##   door          with tab 4: go in by the shop's door at frame 60
 ##   campcat=SCENE with tab 4: the cat by the fire (sit, sleep, groom, or none)
 ##   menu          open the top bar's menu
@@ -213,22 +214,43 @@ func _process(_d) -> bool:
 	if frames == 4 and OS.get_cmdline_user_args().has("journal"):
 		load("res://scripts/ui/journal_dialog.gd").open(root.find_children("*", "TopBar", true, false)[0])
 	for a in OS.get_cmdline_user_args():
-		if frames == 5 and a.begins_with("fireside"):
+		if frames == 5 and a in ["fireside_done", "fireside_past"]:
 			var g = root.get_node("Game")
 			var day: String = Vesper.now()["day"]
 			var note := "Finally fixed the fence. The dogs were wild all afternoon, but we got a long walk in before dark."
 			var picks := {"mood": 4, "energy": 2, "sleep": 3, "stress": 4, "productive": 5, "connection": 4}
-			if a in ["fireside_done", "fireside_past"]:
-				g.finish_fireside(day, picks, note)
+			g.finish_fireside(day, picks, note)
 			if a == "fireside_past":
 				load("res://scripts/ui/fireside_dialog.gd").open(root.find_children("*", "TopBar", true, false)[0], day)
-			if a in ["fireside", "fireside_filled"]:
-				if a == "fireside_filled":
-					load("res://scripts/ui/fireside_dialog.gd")._draft = {"day": day, "answers": picks, "note": note}
-				var d = load("res://scripts/ui/fireside_dialog.gd").open(root.find_children("*", "TopBar", true, false)[0], day)
-				for k in OS.get_cmdline_user_args():
-					if k.begins_with("keyboard="):
-						d.keyboard = float(k.substr(9))
+	for a in OS.get_cmdline_user_args():
+		if frames == 8 and a.begins_with("owl="):
+			var camp = root.find_children("*", "CampScreen", true, false)[0]
+			var talk = camp.talk
+			var to: PackedStringArray = a.substr(4).split(":")
+			if to[0] in ["chat", "bye"]:
+				root.get_node("Game").finish_fireside(Vesper.now()["day"], {"mood": 4}, "")
+				camp.scene.owl_wanted = true
+				camp.scene.skip()
+				talk.chat()
+			else:
+				root.get_node("Game").state.alistair["met"] = true
+				camp._hold_last_light()
+				for q in Fireside.QUESTIONS:
+					if to[0] == "hello":
+						break
+					talk.go_on()
+					talk.go_on() # one for the line, one to go on
+					if q[0] == to[0]:
+						if to.size() > 1:
+							talk.pick(int(to[1]))
+						break
+					talk.pick(4)
+				if to[0] == "note":
+					talk.go_on()
+					talk.go_on()
+			for k in OS.get_cmdline_user_args():
+				if k.begins_with("keyboard="):
+					talk.keyboard = float(k.substr(9))
 	if frames == 4 and OS.get_cmdline_user_args().has("menu"):
 		root.find_children("*", "TopBar", true, false)[0]._open_menu()
 	if frames == 4 and OS.get_cmdline_user_args().has("settings"):

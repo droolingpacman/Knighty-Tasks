@@ -48,6 +48,7 @@ var rested_until := 0 ## Unix time the Fireside's rest wears off (Fireside).
 var outfits_seen: Array = [] ## Outfit ids already announced as unlocked.
 
 var vesper := Vesper.new_memory() ## What the shopkeeper remembers (Vesper).
+var alistair := Alistair.new_memory() ## What the owl at the camp remembers (Alistair).
 
 ## What the loaded save held that this build doesn't know, in the save's own shape: keys and ids a newer
 ## build wrote before an update rolled back to this one. Kept out of the live state and written back by
@@ -100,6 +101,7 @@ func to_dict() -> Dictionary:
 		"last_seen": last_seen,
 		"rested_until": rested_until,
 		"vesper": vesper,
+		"alistair": alistair,
 	}
 	if unknown.is_empty() and over_limit.is_empty():
 		return d
@@ -187,6 +189,7 @@ static func from_dict(saved_state: Dictionary) -> PlayerState:
 		if not Outfits.find(str(id)).is_empty():
 			s.outfits_seen.append(str(id))
 	s.vesper = Vesper.load_memory(d.get("vesper"))
+	s.alistair = Alistair.load_memory(d.get("alistair"))
 	s.save_version = maxi(int(d.get("version", VERSION)), VERSION)
 	if int(d.get("errand", 0)) > VesperFavors.count():
 		s.over_limit["errand"] = int(d["errand"])

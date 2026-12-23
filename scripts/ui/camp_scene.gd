@@ -4,7 +4,8 @@ extends Control
 ## crossing on the horizon, in the light of the hour (Camp). The layers and where they go are tools/art/camp.py's; each
 ## wears the camp_light shader, so the fire lights them all alike.
 ##
-## arrive() walks the knight up to the fire; he then sits until the next arrival.
+## arrive() walks the knight up to the fire; he then sits until the next arrival. While owl_wanted, Alistair (Owl) flies down to
+## its perch and stays.
 
 signal seated ## The knight has sat down.
 
@@ -32,6 +33,10 @@ const WALK_SECONDS := 1.5 ## ...in this time.
 const CAT := Vector2(180, 236)
 const CAT_FEET := Vector2(191, 258)
 const CAT_CHANCE := 0.4
+const PERCH := Vector2(217, 257) ## The perch's foot...
+const PERCH_FOOT := Vector2(24, 42) ## ...in its picture...
+const BRANCH := Vector2(217, 217) ## ...and where the owl's feet are on it.
+const OWL_AFTER := 0.7 ## Seconds into the walk before the owl sets off.
 const DECOR := {"pumpkin": Vector2(63, 231), "fir": Vector2(124, 236)} ## The feet of a holiday's piece, at its left...
 const ROOTS := Vector2(8, 8) ## ...and how much wider and lower its picture is, for the grass at them.
 const FIRE_FPS := 9.0
@@ -40,6 +45,7 @@ const FLAKES := 130
 
 const SHADER := preload("res://scripts/ui/camp_light.gdshader")
 const ART := "res://assets/sprites/camp/%s.png"
+const OWL_ART := "res://assets/sprites/owl/%s.png"
 ## The light of each hour: on the camp, on the wood behind (far to near), how strong the fire's is, and the haze over the
 ## land on the horizon with how thick it is.
 const LIGHT := {
@@ -52,6 +58,9 @@ const WOODS_GREY := 200.0 / 255.0 ## What the woods' flat color is in their file
 const ON_KNIGHT := {"day": Color(0.97, 0.98, 0.97), "dusk": Color(1.0, 0.86, 0.78), "night": Color(0.98, 0.82, 0.74)}
 
 var knight := SeatedHero.new()
+var owl := Owl.new()
+var owl_wanted := false ## It's the owl's time of day (CampScreen).
+var _owl_wait := 0.0
 var _world := Node2D.new()
 var _dark := ColorRect.new() ## The night above the land's own sky.
 var _walker := HeroSprite.new()
@@ -108,6 +117,9 @@ func _init() -> void:
 	_world.add_child(_walker)
 	_world.add_child(knight)
 	_cat = _piece("cat", CAT)
+	_piece("perch", PERCH - PERCH_FOOT)
+	owl.perch = BRANCH
+	_light_up("owl", owl)
 	_piece("front", Vector2(-SIDE, -100))
 	_piece("canopy", Vector2.ZERO)
 	_air.draw.connect(_draw_air)
@@ -126,11 +138,16 @@ func _piece(piece: String, at: Vector2) -> Sprite2D:
 	var s := Sprite2D.new()
 	s.centered = false
 	s.position = at
+	_light_up(piece, s)
+	return s
+
+
+## Puts a piece in the scene, in the camp's light.
+func _light_up(piece: String, s: Sprite2D) -> void:
 	s.material = ShaderMaterial.new()
 	s.material.shader = SHADER
 	_world.add_child(s)
 	_lit[piece] = s
-	return s
 
 
 ## The knight in what he wears now.
@@ -176,6 +193,7 @@ func refresh() -> void:
 		_tint("mist_%d" % i, Color(light["woods"][0]))
 	for piece in ["ground", "trees", "shop", "tent", "hem", "front"]:
 		_lit[piece].texture = load(ART % (piece + snow))
+	_lit["perch"].texture = load(OWL_ART % ("perch" + snow))
 	for piece in ["shop_lit", "doorway", "shop_name", "spill", "fire", "canopy"]:
 		_lit[piece].texture = load(ART % piece)
 	_tint("shop_name", NAME[_at])
@@ -185,8 +203,9 @@ func refresh() -> void:
 	if decor != "":
 		_lit["decor"].texture = load(ART % decor)
 		_lit["decor"].position = DECOR[decor] + Vector2(-ROOTS.x, ROOTS.y - _lit["decor"].texture.get_height())
-	for piece in ["ground", "trees", "shop", "tent", "hem", "front", "canopy", "cat", "shade_knight", "shade_cat"]:
+	for piece in ["ground", "trees", "shop", "tent", "hem", "front", "canopy", "cat", "perch", "shade_knight", "shade_cat"]:
 		_tint(piece, light["tint"], _glow)
+	_tint("owl", light["tint"].lerp(Color.WHITE, 0.35), _glow) # a face to talk to
 	_tint("decor", light["tint"].lerp(Color.WHITE, 0.5), _glow) # they carry lights of their own
 	for hero in [knight, _walker]:
 		hero.light(ON_KNIGHT[_at])
@@ -226,6 +245,8 @@ func arrive() -> void:
 	_walker.speed_scale = 0.65
 	_walker.play("run", true)
 	knight.visible = false
+	owl.vanish()
+	_owl_wait = OWL_AFTER
 	set_cat(["sit", "sleep", "groom"][_rng.randi() % 3] if _rng.randf() < CAT_CHANCE else "")
 	_step_knight(0.0)
 
@@ -234,8 +255,10 @@ func walking() -> bool:
 	return _walk >= 0.0
 
 
-## Ends the walk at once.
+## Ends the walk at once, and the owl's flight.
 func skip() -> void:
+	if owl_wanted and not owl.is_sitting():
+		owl.sit()
 	if walking():
 		_sit()
 
@@ -266,6 +289,7 @@ func _process(delta: float) -> void:
 	_fire.frame = int(_time * FIRE_FPS) % 8
 	_step_knight(delta)
 	_step_cat()
+	_step_owl(delta)
 	for i in 3:
 		_mists[i].region_rect = Rect2(floorf(_time * (1.5 + i)) + i * 70, 0, WOODS, 52)
 	var flicker := _glow * (1.0 + 0.05 * sin(_time * 7.3) * sin(_time * 3.1) + 0.03 * sin(_time * 17.0))
@@ -293,6 +317,20 @@ func _step_knight(delta: float) -> void:
 func _shade_knight(frame: Vector2) -> void:
 	var shade: Sprite2D = _lit["shade_knight"]
 	shade.position = Vector2(frame.x, SEAT.y) + FEET - (shade.texture.get_size() / 2.0).floor()
+
+
+## The owl comes when it's wanted and leaves when it isn't.
+func _step_owl(delta: float) -> void:
+	_owl_wait -= delta
+	if owl_wanted and owl.is_away() and _owl_wait <= 0.0:
+		owl.come()
+	elif not owl_wanted and owl.is_sitting():
+		owl.leave()
+	owl.step(delta)
+
+
+func has_cat() -> bool:
+	return _cat.visible
 
 
 func _step_cat() -> void:

@@ -117,27 +117,95 @@ func test_a_wider_menu_stays_wide_after_the_camp() -> void:
 	_teardown()
 
 
-func test_the_scroll_leads_to_last_light() -> void:
+func test_the_owl_in_the_battle_leads_to_last_light() -> void:
 	_setup()
 	Vesper.clock = {"day": DayKey.today(), "hour": 18}
-	_main.find_children("*", "FiresideButton", true, false)[0].asked.emit()
+	_main.find_children("*", "OwlEscort", true, false)[0].pressed.emit()
 	assert_eq(_main.find_child("Tabs", true, false).current_tab, CAMP)
 	assert_true(_camp.last_light.visible)
-	assert_eq(_camp.find_children("*", "FiresideDialog", true, false).size(), 0, "he sits down first")
+	assert_false(_camp.talk.is_talking(), "he sits down first")
 	_camp.scene.skip()
-	assert_eq(_camp.find_children("*", "FiresideDialog", true, false).size(), 1)
+	assert_true(_camp.scene.owl.is_sitting())
+	assert_eq(_camp.talk.step, "hello")
+	assert_false(_camp.last_light.visible, "it's in the way of the talk")
 	_teardown()
 
 
-func test_last_light_does_not_open_over_another_pop_up() -> void:
+func test_the_talk_waits_for_the_owl_to_land() -> void:
 	_setup()
+	Vesper.clock = {"day": DayKey.today(), "hour": 18}
+	_nav.open(CAMP)
+	_camp.arrive(true)
+	_camp.scene._step_knight(CampScene.WALK_SECONDS + 0.1)
+	assert_false(_camp.scene.walking())
+	assert_false(_camp.talk.is_talking(), "it's still on its way")
+	for i in 60:
+		_camp.scene._step_owl(0.1)
+	assert_true(_camp.scene.owl.is_sitting())
+	assert_true(_camp.talk.is_talking())
+	_teardown()
+
+
+func test_last_light_does_not_begin_over_another_pop_up() -> void:
+	_setup()
+	Vesper.clock = {"day": DayKey.today(), "hour": 18}
 	var other := AcceptDialog.new()
 	_main.add_child(other)
 	other.popup_centered()
 	_camp._asked = true
 	_camp._on_seated()
-	assert_eq(_camp.find_children("*", "FiresideDialog", true, false).size(), 0)
+	assert_false(_camp.talk.is_talking())
+	_nav.open(CAMP)
+	_camp.arrive(true)
+	_camp.scene.skip()
+	assert_false(_camp.talk.is_talking())
 	assert_false(_camp._asked, "the camp's own button is there for it")
+	_teardown()
+
+
+func test_the_owl_comes_at_five_and_goes_at_midnight() -> void:
+	_setup()
+	Vesper.clock = {"day": DayKey.today(), "hour": 16}
+	_nav.open(CAMP)
+	_camp.scene.skip()
+	_camp.scene._step_owl(5.0)
+	assert_true(_camp.scene.owl.is_away())
+	assert_eq(_camp.scene._lit["perch"].visible, true, "its perch is there all day")
+	Vesper.clock["hour"] = 17
+	_camp.refresh()
+	for i in 60:
+		_camp.scene._step_owl(0.1)
+	assert_true(_camp.scene.owl.is_sitting(), "it flew down as the player sat there")
+	_camp.owl_spot.pressed.emit()
+	assert_true(_camp.talk.is_talking())
+	Vesper.clock = {"day": DayKey.shift(DayKey.today(), 1), "hour": 0}
+	_camp.refresh()
+	assert_true(_camp.scene.owl_wanted, "not in the middle of a talk")
+	_camp.talk.put_off()
+	for i in 60:
+		_camp.scene._step_owl(0.1)
+	assert_true(_camp.scene.owl.is_away())
+	_teardown()
+
+
+func test_leaving_the_camp_puts_the_talk_off() -> void:
+	_setup()
+	FiresideTalk._draft = {}
+	Vesper.clock = {"day": DayKey.today(), "hour": 18}
+	_nav.open(CAMP)
+	_camp.scene.skip()
+	_camp.last_light.pressed.emit()
+	_camp.talk.step = "ask"
+	_camp.talk.pick(2)
+	_nav.open(HOME)
+	assert_false(_camp.talk.is_talking())
+	_nav.open(CAMP)
+	_camp.scene.skip()
+	assert_true(_camp.last_light.visible)
+	_camp.last_light.pressed.emit()
+	assert_eq(_camp.talk.answers, {"mood": 2})
+	assert_eq(_camp.talk._i, 1, "on with the next question")
+	FiresideTalk._draft = {}
 	_teardown()
 
 

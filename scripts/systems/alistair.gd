@@ -1,0 +1,165 @@
+class_name Alistair
+extends RefCounted
+## The owl who asks about the day at the camp, Last Light (Fireside): when it comes by, what it says and what it remembers of
+## having said (PlayerState.alistair). The lines are AlistairLines', the talk on screen FiresideTalk's. Who it is: docs/ALISTAIR.md.
+
+const RECENT_MAX := 450 ## Lines it keeps track of having said.
+const EVENING_MARKS := [7, 14, 30, 50, 100, 150, 200, 300, 365, 500, 730, 1000]
+const REMARKS := 0.55 ## How often its hello is about the evening at hand, when there's something to remark on.
+const LATE := 22 ## The hour from which it says how late it is.
+const CHAT := ["chat", "chat_vesper", "chat_knight", "chat_rest"]
+const HAPPY := ["rank", "land", "streak", "total", "evenings", "goal", "christmas", "bye_high"] ## Said with fluffed feathers, as are glad replies.
+const CURIOUS := ["ask_", "note"] ## Topics said with its head tilted.
+## What it calls out over the battle as it joins the knight.
+const CALLS := ["Hoo?", "Hello!", "Hoo hoo.", "It's me!", "Evening!", "Wait for me!"]
+
+
+## What it remembers, as a new game has it. Every key is always there.
+static func new_memory() -> Dictionary:
+	return {
+		"met": false,
+		"recent": [], # hashes of the lines it said, oldest first
+		"marks": {"rank": 0, "land": 0, "streak": 0, "total": 0, "evenings": 0}, # the highest it has spoken of
+	}
+
+
+## Reads its memory from a save, dropping what's missing or broken.
+static func load_memory(saved: Variant) -> Dictionary:
+	var m := new_memory()
+	if not saved is Dictionary:
+		return m
+	m["met"] = saved.get("met") is bool and saved["met"]
+	if saved.get("recent") is Array:
+		for h in saved["recent"].slice(-RECENT_MAX):
+			if h is float or h is int:
+				m["recent"].append(int(h))
+	if saved.get("marks") is Dictionary:
+		for key in m["marks"]:
+			m["marks"][key] = Vesper._count(saved["marks"].get(key), 0)
+	return m
+
+
+## Whether it's at the camp: from the hour Last Light opens until midnight.
+static func is_about(hour: int) -> bool:
+	return hour >= Fireside.OPENS
+
+
+## "low", "mid" or "high": how it takes an answer, 1 to 5.
+static func mood_of(answer: int) -> String:
+	return "low" if answer <= 2 else ("mid" if answer == 3 else "high")
+
+
+# --- What it says -----------------------------------------------------------------
+# Each returns {"text", "topic", "anim"} and remembers it. `at` is Vesper.now().
+
+## As the talk begins. `cat`: one is by the fire.
+static func hello(state: PlayerState, journal: Journal, at: Dictionary, cat: bool, rng: RandomNumberGenerator) -> Dictionary:
+	var m := state.alistair
+	var reached := _reached(state, journal, at["day"])
+	if not m["met"]: # what came before they met is no news
+		m["met"] = true
+		for kind in reached:
+			m["marks"][kind] = maxi(m["marks"][kind], reached[kind]["mark"])
+		return _say(state, "first", {}, rng)
+	for kind in reached:
+		if reached[kind]["mark"] > m["marks"][kind]:
+			m["marks"][kind] = reached[kind]["mark"]
+			return _say(state, kind, reached[kind]["words"], rng)
+	if Talk.holiday(at["day"]) != "":
+		return _say(state, Talk.holiday(at["day"]), {}, rng)
+	var here := remarks(state, journal, at, cat)
+	if not here.is_empty() and rng.randf() < REMARKS:
+		return _say(state, here[rng.randi() % here.size()], {"n": journal.count_on(at["day"])}, rng)
+	return _say(state, "hello", {}, rng)
+
+
+## The talk was put off and goes on.
+static func resume(state: PlayerState, rng: RandomNumberGenerator) -> Dictionary:
+	return _say(state, "resume", {}, rng)
+
+
+static func ask(state: PlayerState, question: String, rng: RandomNumberGenerator) -> Dictionary:
+	return _say(state, "ask_" + question, {}, rng)
+
+
+static func reply(state: PlayerState, question: String, answer: int, rng: RandomNumberGenerator) -> Dictionary:
+	return _say(state, "%s_%s" % [question, mood_of(answer)], {}, rng)
+
+
+static func ask_note(state: PlayerState, rng: RandomNumberGenerator) -> Dictionary:
+	return _say(state, "note", {}, rng)
+
+
+static func later(state: PlayerState, rng: RandomNumberGenerator) -> Dictionary:
+	return _say(state, "later", {}, rng)
+
+
+## Once all is answered: gently after a rough day, gladly after a good one that wasn't hard in other ways.
+static func goodnight(state: PlayerState, answers: Dictionary, rng: RandomNumberGenerator) -> Dictionary:
+	var moods := answers.values().map(func(a): return mood_of(int(a)))
+	var low := moods.count("low")
+	var mood := mood_of(int(answers.get("mood", 3)))
+	if mood == "low" or low >= 4:
+		return _say(state, "bye_low", {}, rng)
+	return _say(state, "bye_high" if mood == "high" and low <= 1 else "bye", {}, rng)
+
+
+## A tap once the evening's done.
+static func chat(state: PlayerState, rng: RandomNumberGenerator) -> Dictionary:
+	return _pick(state, CHAT + ["at_" + Biomes.for_stage(state.stage)["id"]], {}, rng)
+
+
+## Topics about the evening at hand.
+static func remarks(state: PlayerState, journal: Journal, at: Dictionary, cat: bool) -> Array:
+	var out := []
+	var weekday := DayKey.weekday(at["day"])
+	var done := journal.count_on(at["day"])
+	if done >= Journal.DAILY_GOAL:
+		out.append("goal")
+	elif done == 0:
+		out.append("quiet_day")
+	if weekday in [0, 6]:
+		out.append("weekend")
+	elif weekday in [1, 5]:
+		out.append("monday" if weekday == 1 else "friday")
+	var land: String = Biomes.for_stage(state.stage)["id"]
+	if Camp.snows(at["day"], land):
+		out.append("snow")
+	if cat:
+		out.append("cat")
+	if at["hour"] >= LATE:
+		out.append("late")
+	elif Camp.time_of(at["hour"]) == "dusk":
+		out.append("dusk")
+	out.append("at_" + land)
+	return out
+
+
+## The highest mark reached of each kind of news, most important first: {"mark", "words"}.
+static func _reached(state: PlayerState, journal: Journal, day: String) -> Dictionary:
+	var streak := journal.day_streak(day)
+	var total := journal.total_logged()
+	var evenings := journal.firesides.size() + 1 # with this one
+	return {
+		"rank": {"mark": state.rank, "words": {"rank": Promotion.name_of(state.rank)}},
+		"land": {"mark": Biomes.index_for_stage(state.best_stage), "words": {}},
+		"evenings": {"mark": Talk.highest(EVENING_MARKS, evenings), "words": {"n": evenings}},
+		"streak": {"mark": Talk.highest(Vesper.STREAK_MARKS, streak), "words": {"n": streak}},
+		"total": {"mark": Talk.highest(Vesper.TOTAL_MARKS, total), "words": {"n": total}},
+	}
+
+
+static func _say(state: PlayerState, topic: String, words: Dictionary, rng: RandomNumberGenerator) -> Dictionary:
+	return _pick(state, [topic], words, rng)
+
+
+static func _pick(state: PlayerState, topics: Array, words: Dictionary, rng: RandomNumberGenerator) -> Dictionary:
+	var line := Talk.pick(AlistairLines.LINES, state.alistair["recent"], RECENT_MAX, topics, words, rng)
+	return line.merged({"anim": anim_for(line["topic"])})
+
+
+## How it moves as it says a line of a topic (Owl).
+static func anim_for(topic: String) -> String:
+	if topic in HAPPY or (topic.ends_with("_high") and topic != "bye_high"):
+		return "happy"
+	return "tilt" if CURIOUS.any(func(c): return topic.begins_with(c)) else "idle"

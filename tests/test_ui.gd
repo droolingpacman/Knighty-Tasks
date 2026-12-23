@@ -531,38 +531,51 @@ func test_settings_dialog_changes_reminders() -> void:
 	_teardown()
 
 
-## The Fireside from the battle's scroll to Past pages, paid once.
-func test_fireside_is_answered_once_and_read_later() -> void:
+## Last Light from the talk to the battle's scroll and Past pages, paid once.
+func test_last_light_is_answered_once_and_read_later() -> void:
 	var s := _setup()
 	var journal: Journal = _game.journal
 	var today := DayKey.today()
 	_game.journal = Journal.new()
-	Vesper.clock = {"day": today, "hour": 16}
+	FiresideTalk._draft = {}
+	Vesper.clock = {"day": today, "hour": 18}
 	var button: Button = _panel("res://scripts/battle/fireside_button.gd")
-	assert_false(button.visible, "before 5 PM")
-	Vesper.clock["hour"] = 18
-	button.refresh()
-	assert_true(button.visible)
-	var asked := [0]
-	button.asked.connect(func(): asked[0] += 1)
-	button.pressed.emit()
-	assert_eq(asked[0], 1, "off to the camp for it")
-	var d: ConfirmationDialog = load("res://scripts/ui/fireside_dialog.gd").open_latest(button)
-	assert_true(d.get_ok_button().disabled, "nothing answered yet")
+	assert_false(button.visible, "the owl's there for that")
+	var talk: FiresideTalk = _panel("res://scripts/ui/fireside_talk.gd")
+	talk.start(today)
+	_tap_on(talk)
 	for q in Fireside.QUESTIONS:
-		var good: Button = d.find_child(q[0], true, false).get_child(3)
-		good.button_pressed = true
-		good.pressed.emit()
-	assert_false(d.get_ok_button().disabled)
-	d.note.text = "A fine day."
+		assert_eq(talk.step, "ask")
+		assert_true(talk._about.text.begins_with(q[1]), "the question's own name is in sight")
+		assert_eq(talk.row.get_children().map(func(b): return b.text), q[2])
+		assert_true(talk.finish.disabled)
+		talk.row.get_child(1).pressed.emit()
+		assert_eq(talk.step, "reply")
+		talk.back.pressed.emit()
+		assert_eq(talk.step, "ask", "a pick can be changed")
+		talk.row.get_child(3).pressed.emit()
+		_tap_on(talk)
+	assert_eq(talk.step, "note")
+	talk.put_off()
+	assert_false(talk.is_talking())
+	assert_true(_game.journal.firesides.is_empty(), "nothing's saved or paid yet")
+	talk.start(today)
+	_tap_on(talk)
+	assert_eq(talk.step, "note", "everything picked was kept")
+	assert_false(talk.finish.disabled)
+	talk.note.text = "A fine day."
 	var stars: int = s.currencies["stars"]
-	d.confirmed.emit()
+	talk.finish.pressed.emit()
 	assert_eq(s.currencies["stars"], stars + Fireside.reward()["stars"])
-	assert_eq(int(_game.journal.firesides[today]["mood"]), 4)
+	for q in Fireside.QUESTIONS:
+		assert_eq(int(_game.journal.firesides[today][q[0]]), 4, q[0])
+	assert_eq(_game.journal.firesides[today]["note"], "A fine day.")
 	assert_near(_game.combat.stats["gold_find"], Stats.compute(s)["gold_find"] * 1.1, 0.0001)
 	assert_false(_game.finish_fireside(today, {}, ""), "once a day")
 	assert_eq(s.currencies["stars"], stars + Fireside.reward()["stars"])
+	button.refresh()
 	assert_true(button.visible and button._time.text != "", "the rest left")
+	assert_true(load("res://scripts/ui/fireside_dialog.gd").open_latest(button) != null)
 	var pages: Control = _panel("res://scripts/ui/journal_panel.gd")
 	assert_true(pages._fireside.visible)
 	pages._selected = DayKey.shift(today, -1)
@@ -575,6 +588,13 @@ func test_fireside_is_answered_once_and_read_later() -> void:
 	_game.journal = journal
 	_game.save_journal()
 	_teardown()
+
+
+## Two taps: the first ends the typing.
+func _tap_on(talk: FiresideTalk) -> void:
+	talk.go_on()
+	assert_eq(talk.speech.visible_ratio, 1.0)
+	talk.go_on()
 
 
 ## Old cells left in beside the new ones would stretch the pop-up a little on every tap.

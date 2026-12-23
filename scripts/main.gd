@@ -96,7 +96,7 @@ func _ready() -> void:
 
 	_camp.shop_entered.connect(nav.open.bind(SHOP))
 	_shop.left.connect(nav.open.bind(CAMP))
-	_battle.fireside_button.asked.connect(func():
+	_battle.owl.pressed.connect(func():
 		nav.open(CAMP)
 		_camp.arrive(true))
 
