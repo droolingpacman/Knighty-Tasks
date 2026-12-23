@@ -1,17 +1,22 @@
 class_name FiresideTalk
 extends Control
 ## Last Light as a talk with Alistair, in the grass below the camp's fire: a hello, each question (Fireside) with its five answers
-## and a word back, a note, and what it pays. Between questions a tap anywhere goes on. "Later", or leaving the camp, keeps what
+## and a word back, a note, and what it pays. The questions are on a panel made like the pop-ups, over the camp but not dimming it; a
+## hello and small talk are only a bubble, like Vesper's on the road (VesperSays). Between questions a tap anywhere goes on. "Later", or leaving the camp, keeps what
 ## was picked and written until the game closes. Once the evening's done, taps on the owl bring small talk (chat).
 
 signal spoke(anim: String) ## It says something, moving like this (Owl.play).
 signal ended ## The questions are over or put off.
 
-const WIDEST := 760.0
-const SIDE := 20.0
-const GAP := 10
-const PAD := 14
-const ROWS := 2
+const WIDTH := 696.0 ## A phone's, on wider screens too.
+const EDGE := 12.0 ## The least room at its sides.
+const GAP := 14
+const PAD := 14 ## Inside the bubble.
+const FACE := Rect2(14, 15, 36, 36) ## Its head in the first frame of Owl.SHEET, in art pixels...
+const FACE_SCALE := 3 ## ...and screen pixels for each.
+const SOCKET_PAD := 9
+const FACE_GAP := 16
+const ROWS := 3
 const TEXT_SIZE := 24
 const ANSWER := 84.0 ## Height of an answer: a thumb's.
 const NOTE := 124.0
@@ -33,11 +38,12 @@ var finish: Button
 var back: Button
 var later: Button
 var row: HBoxContainer ## The five answers.
-var _stack := VBoxContainer.new()
+var _panel := PanelContainer.new()
+var _band: PanelContainer ## The title, Back and Later.
+var _socket: PanelContainer
 var _about: Label ## The question's own name and number.
 var _more: Label ## "Tap to go on".
 var _ending: VBoxContainer
-var _foot: HBoxContainer
 var _i := 0 ## The question.
 var _lines := {} ## Question -> how it was asked, for going back.
 var _typed := 0.0
@@ -49,22 +55,20 @@ func _init() -> void:
 	name = "FiresideTalk"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_rng.randomize()
-	_stack.add_theme_constant_override("separation", GAP)
-	_stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_stack)
-	_stack.add_child(_build_bubble())
+	_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE # a tap on it goes on, as one beside it does
+	add_child(_panel)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", GAP)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_panel.add_child(box)
+	box.add_child(_build_band())
+	box.add_child(_build_words())
 	row = HBoxContainer.new()
 	row.name = "Answers"
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_theme_constant_override("separation", 8)
-	_stack.add_child(row)
-	_stack.add_child(_build_ending())
-	_foot = HBoxContainer.new()
-	_foot.alignment = BoxContainer.ALIGNMENT_CENTER
-	_foot.add_theme_constant_override("separation", 60)
-	_foot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_stack.add_child(_foot)
-	back = _quiet_button("Back", go_back)
-	later = _quiet_button("Later", put_off)
+	box.add_child(row)
+	box.add_child(_build_ending())
 	visible = false
 	visibility_changed.connect(func():
 		if is_talking() and not is_visible_in_tree(): # off to another page
@@ -186,12 +190,15 @@ func _enter(to: String, line: Dictionary) -> void:
 	_typed = 0.0
 	_type(0.0)
 	var asked := step in ["ask", "reply"]
-	_about.text = "%s  %d/%d" % [Fireside.QUESTIONS[_i][1], _i + 1, Fireside.QUESTIONS.size()] if asked else ""
+	_about.text = "%s · %d of %d" % [Fireside.QUESTIONS[_i][1], _i + 1, Fireside.QUESTIONS.size()] if asked else ""
 	row.visible = asked
 	if asked:
 		_show_answers()
 	_ending.visible = step == "note"
-	_foot.visible = is_talking()
+	var asking := asked or step == "note"
+	_band.visible = asking
+	_panel.add_theme_stylebox_override("panel", _wall() if asking else UITheme.box(Shopkeeper.BUBBLE, UITheme.GOLD.darkened(0.4), 1, 6, PAD))
+	_socket.add_theme_stylebox_override("panel", UITheme.piece("socket", SOCKET_PAD) if asking else _bare())
 	back.visible = step in ["reply", "note"] or (step == "ask" and _i > 0)
 	finish.disabled = not Fireside.is_complete(answers)
 	_place()
@@ -212,34 +219,99 @@ func _show_answers() -> void:
 		b.mouse_filter = Control.MOUSE_FILTER_IGNORE if step == "reply" else Control.MOUSE_FILTER_STOP # a tap there goes on
 
 
-## An answer: a small dark plate like the owl's own words, gold once picked.
+## An answer: an iron plate, raised with gold trim once picked, like the page tabs.
 func _answer(value: int) -> Button:
 	var b := Button.new()
 	b.toggle_mode = true
 	b.focus_mode = Control.FOCUS_NONE
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.custom_minimum_size = Vector2(100, ANSWER)
-	b.clip_text = false
 	b.add_theme_font_size_override("font_size", TEXT_SIZE)
-	b.add_theme_constant_override("outline_size", 0)
-	for state in ["normal", "hover", "disabled"]:
-		b.add_theme_stylebox_override(state, UITheme.box(Shopkeeper.BUBBLE, UITheme.GOLD.darkened(0.55), 1, 6, 4))
+	for state in [["normal", "button"], ["hover", "button_hover"], ["pressed", "page_tab_on"], ["hover_pressed", "page_tab_on"]]:
+		b.add_theme_stylebox_override(state[0], UITheme.piece(state[1], 6))
 	for state in ["pressed", "hover_pressed"]:
-		b.add_theme_stylebox_override(state, UITheme.box(Color("2b2114"), UITheme.GOLD, 1, 6, 4))
-		b.add_theme_color_override("font_%s_color" % state, UITheme.GOLD.lightened(0.35))
+		b.add_theme_color_override("font_%s_color" % state, UITheme.GOLD)
 	b.pressed.connect(func():
 		Sound.play("click")
 		pick(value))
 	return b
 
 
-func _build_bubble() -> PanelContainer:
-	var bubble := PanelContainer.new()
-	bubble.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bubble.add_theme_stylebox_override("panel", UITheme.box(Shopkeeper.BUBBLE, UITheme.GOLD.darkened(0.4), 1, 6, PAD))
+## The pop-ups' stone wall in its iron frame.
+static func _wall() -> StyleBoxTexture:
+	var sb := UITheme.piece("dialog", UITheme.DIALOG_PAD)
+	sb.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE
+	sb.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE
+	return sb
+
+
+## The bubble has no socket, but its words stand where the panel's do.
+static func _bare() -> StyleBoxEmpty:
+	var sb := StyleBoxEmpty.new()
+	sb.set_content_margin_all(0)
+	return sb
+
+
+## The pop-ups' title band, with Back and Later at its ends.
+func _build_band() -> PanelContainer:
+	_band = UITheme.title_band("Last Light")
+	_band.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var ends := HBoxContainer.new()
+	ends.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_band.add_child(ends)
+	back = _end_button("Back", "< Back", go_back)
+	ends.add_child(back)
+	var space := Control.new()
+	space.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	space.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ends.add_child(space)
+	later = _end_button("Later", "Later", put_off)
+	ends.add_child(later)
+	return _band
+
+
+## A small sunken plate, as the Shop's way back to the camp is. It takes taps over the band's full height.
+func _end_button(id: String, text: String, action: Callable) -> Button:
+	var b := UITheme.button(text, 22)
+	b.name = id
+	b.focus_mode = Control.FOCUS_NONE
+	b.theme_type_variation = "PageTab"
+	b.custom_minimum_size = Vector2(PageHeader.TAB_WIDTH, 58)
+	var plate := Panel.new()
+	plate.show_behind_parent = true
+	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	plate.add_theme_stylebox_override("panel", UITheme.piece("page_tab", 0))
+	b.add_child(plate)
+	plate.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	plate.offset_top = 3
+	plate.offset_bottom = -3
+	b.pressed.connect(action)
+	return b
+
+
+## Its face, and what it says beside it.
+func _build_words() -> HBoxContainer:
+	var words := HBoxContainer.new()
+	words.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	words.add_theme_constant_override("separation", FACE_GAP)
+	_socket = PanelContainer.new()
+	_socket.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_socket.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var part := AtlasTexture.new()
+	part.atlas = Owl.SHEET
+	part.region = FACE
+	var face := TextureRect.new()
+	face.texture = part
+	face.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	face.custom_minimum_size = FACE.size * FACE_SCALE
+	face.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_socket.add_child(face)
+	words.add_child(_socket)
 	var box := VBoxContainer.new()
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bubble.add_child(box)
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	words.add_child(box)
 	var head := HBoxContainer.new()
 	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(head)
@@ -254,7 +326,7 @@ func _build_bubble() -> PanelContainer:
 	speech.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	speech.custom_minimum_size.y = ROWS * UITheme.font("body").get_height(TEXT_SIZE) + (ROWS - 1) * 3
 	box.add_child(speech)
-	return bubble
+	return words
 
 
 ## The note, what the evening pays, and Finish.
@@ -271,7 +343,7 @@ func _build_ending() -> VBoxContainer:
 	_ending.add_child(_pay())
 	finish = UITheme.accent(UITheme.button("Finish", 26))
 	finish.name = "Finish"
-	finish.custom_minimum_size = Vector2(240, 72)
+	finish.custom_minimum_size = Vector2(240, 68)
 	finish.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	finish.pressed.connect(_finish)
 	_ending.add_child(finish)
@@ -282,7 +354,7 @@ func _build_ending() -> VBoxContainer:
 func _pay() -> Control:
 	var slab := PanelContainer.new()
 	slab.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	slab.add_theme_stylebox_override("panel", UITheme.box(Shopkeeper.BUBBLE, UITheme.GOLD.darkened(0.55), 1, 6, PAD))
+	slab.add_theme_stylebox_override("panel", UITheme.row(PAD, UITheme.GOLD, 0.12))
 	var lines := VBoxContainer.new()
 	lines.add_theme_constant_override("separation", 8)
 	slab.add_child(lines)
@@ -308,41 +380,29 @@ func _pay() -> Control:
 	return slab
 
 
-## A button that's only its word.
-func _quiet_button(text: String, action: Callable) -> Button:
-	var b := UITheme.button(text, TEXT_SIZE)
-	b.name = text
-	b.focus_mode = Control.FOCUS_NONE
-	b.custom_minimum_size = Vector2(150, 56)
-	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
-		b.add_theme_stylebox_override(state, StyleBoxEmpty.new())
-	b.add_theme_color_override("font_color", UITheme.TEXT)
-	b.add_theme_color_override("font_outline_color", Color("0b0c10"))
-	b.add_theme_constant_override("outline_size", 8)
-	b.pressed.connect(action)
-	_foot.add_child(b)
-	return b
-
-
-## Whether a line fits the bubble on a phone's 720 px canvas, the narrowest.
+## Whether a line fits beside its face on the panel, which has less room than the bubble.
 static func fits(text: String) -> bool:
 	var p := TextParagraph.new()
 	p.break_flags = TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE
-	p.width = ScreenFit.BASE.x - 2.0 * (SIDE + PAD)
+	p.width = _words_width(WIDTH, UITheme.DIALOG_PAD, SOCKET_PAD)
 	p.add_string(text, UITheme.font("body"), TEXT_SIZE)
 	return p.get_line_count() <= ROWS
 
 
+static func _words_width(width: float, pad: float, socket: float) -> float:
+	return width - 2.0 * pad - FACE.size.x * FACE_SCALE - 2.0 * socket - FACE_GAP
+
+
 ## In the grass below the fire; higher when the screen's end, the on-screen keyboard or the camp's button needs the room.
 func _place() -> void:
-	var width := minf(size.x - 2.0 * SIDE, WIDEST)
-	speech.custom_minimum_size.x = width - 2.0 * PAD
-	var need := _stack.get_combined_minimum_size()
-	_stack.size = Vector2(width, need.y)
+	var width := minf(size.x - 2.0 * EDGE, WIDTH)
+	speech.custom_minimum_size.x = _words_width(width, UITheme.DIALOG_PAD, SOCKET_PAD) if _band.visible else _words_width(width, PAD, 0.0)
+	var need := _panel.get_combined_minimum_size()
+	_panel.size = Vector2(width, need.y)
 	var low := bottom if step == "chat" and bottom > 0.0 else size.y - 6.0
 	if step == "note":
 		low = minf(low, _above_keyboard())
-	_stack.position = Vector2(roundf((size.x - width) / 2.0), roundf(minf(top, low - need.y)))
+	_panel.position = Vector2(roundf((size.x - width) / 2.0), roundf(minf(top, low - need.y)))
 
 
 ## Where the on-screen keyboard's top edge is, in this control's pixels. With it up only the note itself has to be clear of it.
@@ -354,7 +414,7 @@ func _above_keyboard() -> float:
 			if DisplayServer.has_feature(DisplayServer.FEATURE_VIRTUAL_KEYBOARD) else 0.0
 	if up <= 0.0:
 		return INF
-	var below := _stack.get_combined_minimum_size().y - (note.get_global_rect().end.y - _stack.global_position.y)
+	var below := _panel.get_combined_minimum_size().y - (note.get_global_rect().end.y - _panel.global_position.y)
 	return canvas - up - global_position.y - GAP + below
 
 

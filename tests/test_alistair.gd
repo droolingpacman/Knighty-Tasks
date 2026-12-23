@@ -29,7 +29,7 @@ func test_every_line_fits_its_bubble() -> void:
 				var text := Talk.fill(line, words)
 				assert_true(FiresideTalk.fits(text), "%s: %s" % [topic, text])
 				assert_false(text.contains("{"), "a word nobody fills: " + text)
-	assert_false(FiresideTalk.fits("A line that goes on and on until it's far too long for the bubble, because the owl got carried away and forgot to stop."))
+	assert_false(FiresideTalk.fits("A line that goes on and on until it's far too long for the bubble, because the owl got carried away and forgot to stop, and then thought of something else it wanted to say about the moon."))
 
 
 func test_lines_are_many_all_different_and_never_advice() -> void:
