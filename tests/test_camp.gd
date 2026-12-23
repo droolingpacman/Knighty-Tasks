@@ -205,7 +205,7 @@ func test_the_owl_comes_at_five_and_goes_at_midnight() -> void:
 
 func test_leaving_the_camp_puts_the_talk_off() -> void:
 	_setup()
-	FiresideTalk._draft = {}
+	Fireside.draft = {}
 	Vesper.clock = {"day": DayKey.today(), "hour": 18}
 	_nav.open(CAMP)
 	_camp.scene.skip()
@@ -220,7 +220,33 @@ func test_leaving_the_camp_puts_the_talk_off() -> void:
 	_camp.last_light.pressed.emit()
 	assert_eq(_camp.talk.answers, {"mood": 2})
 	assert_eq(_camp.talk._i, 1, "on with the next question")
-	FiresideTalk._draft = {}
+	Fireside.draft = {}
+	_teardown()
+
+
+func test_a_talk_put_off_can_be_finished_after_midnight() -> void:
+	_setup()
+	var evening := DayKey.today()
+	var at := {"day": evening, "hour": 23}
+	Fireside.draft = {}
+	Vesper.clock = at
+	_nav.open(CAMP)
+	_camp.scene.skip()
+	_camp.last_light.pressed.emit()
+	_camp.talk.step = "ask"
+	_camp.talk.pick(2)
+	_camp.talk.put_off()
+	Vesper.clock = {"day": DayKey.shift(evening, 1), "hour": 1}
+	_camp.refresh()
+	assert_true(_camp.last_light.visible and _camp.scene.owl_wanted, "it waits")
+	_camp.last_light.pressed.emit()
+	assert_eq(_camp.talk.day, evening, "still that evening's")
+	assert_eq(_camp.talk.answers, {"mood": 2})
+	_camp.talk.put_off()
+	Vesper.clock = {"day": DayKey.shift(evening, 1), "hour": Fireside.MORNING}
+	_camp.refresh()
+	assert_false(_camp.scene.owl_wanted, "gone by morning")
+	Fireside.draft = {}
 	_teardown()
 
 

@@ -5,7 +5,8 @@ extends RefCounted
 ## with more Gold and EXP for two hours. The answers are kept with the journal (Journal.firesides), the rest
 ## with the game save (PlayerState.rested_until).
 
-const OPENS := 17 ## The hour it opens (5 PM). It closes at midnight, with the day.
+const OPENS := 17 ## The hour it opens (5 PM). It closes at midnight, with the day (but see MORNING).
+const MORNING := 5 ## The hour until which one begun before midnight and put off can still be finished.
 const REST_SECONDS := 2 * 3600
 const REST_BONUS := 0.1 ## +10% Gold and EXP while rested.
 const NOTE_MAX := 2000 ## Letters kept of a note.
@@ -22,9 +23,21 @@ const QUESTIONS := [
 ]
 
 
-## Whether it can be done now: in the evening, and not yet today.
+static var draft := {} ## {"day", "answers", "note"} of a talk put off (FiresideTalk), until the game closes.
+
+
+## The day whose Last Light can be held now, or "": today's in the evening, and until MORNING yesterday's if it was begun.
+static func evening(journal: Journal, today: String, hour: int) -> String:
+	var day := today
+	if hour < OPENS:
+		day = DayKey.shift(today, -1)
+		if hour >= MORNING or draft.get("day") != day or draft["answers"].is_empty():
+			return ""
+	return "" if journal.firesides.has(day) else day
+
+
 static func is_open(journal: Journal, today: String, hour: int) -> bool:
-	return hour >= OPENS and not journal.firesides.has(today)
+	return evening(journal, today, hour) != ""
 
 
 static func is_complete(answers: Dictionary) -> bool:

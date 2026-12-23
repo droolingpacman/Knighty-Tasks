@@ -84,9 +84,9 @@ func refresh() -> void:
 		return
 	scene.refresh()
 	var at := Vesper.now()
-	scene.owl_wanted = Alistair.is_about(at["hour"]) or talk.is_talking() # it won't leave in the middle, at midnight
 	door.dot.visible = Alerts.shop_ready(Game.state, DayKey.today())
 	var open := Fireside.is_open(Game.journal, at["day"], at["hour"])
+	scene.owl_wanted = Alistair.is_about(at["hour"]) or open or talk.is_talking() # it won't leave in the middle, at midnight
 	var left := Fireside.rest_left(Game.state, Time.get_unix_time_from_system())
 	last_light.visible = (open or (left > 0.0 and not Game.journal.firesides.is_empty())) and not talk.is_talking()
 	talk.bottom = last_light.position.y - 10.0 if last_light.visible else 0.0
@@ -113,12 +113,13 @@ func _on_seated() -> void:
 func _hold_last_light() -> void:
 	_asked = false
 	var at := Vesper.now()
-	if not Fireside.is_open(Game.journal, at["day"], at["hour"]):
+	var evening := Fireside.evening(Game.journal, at["day"], at["hour"])
+	if evening == "":
 		FiresideDialog.open_latest(self)
 		return
 	scene.owl_wanted = true
 	scene.skip()
-	talk.start(at["day"], scene.has_cat())
+	talk.start(evening, scene.has_cat())
 	refresh()
 
 

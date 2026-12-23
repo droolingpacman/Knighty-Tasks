@@ -24,8 +24,6 @@ const LETTERS := 45.0 ## Characters a second as it speaks.
 const READING := 14.0 ## The same for a slow reader...
 const LINGER := 5.0 ## ...and the seconds small talk stays after that.
 
-static var _draft := {} ## {"day", "answers", "note"} of a talk put off.
-
 var top := 0.0 ## Where the grass begins; the talk moves up from there when it needs the room...
 var bottom := 0.0 ## ...as what small talk must stay above does.
 var keyboard := -1.0 ## The on-screen keyboard's height in canvas pixels; tests and screenshots set it.
@@ -88,10 +86,10 @@ func start(for_day: String, cat := false) -> void:
 	answers = {}
 	note.text = ""
 	_lines = {}
-	var going_on: bool = _draft.get("day") == day and not _draft["answers"].is_empty()
-	if _draft.get("day") == day:
-		answers = _draft["answers"].duplicate()
-		note.text = _draft["note"]
+	var going_on: bool = Fireside.draft.get("day") == day and not Fireside.draft["answers"].is_empty()
+	if Fireside.draft.get("day") == day:
+		answers = Fireside.draft["answers"].duplicate()
+		note.text = Fireside.draft["note"]
 	_i = 0
 	while _i < Fireside.QUESTIONS.size() and answers.has(Fireside.QUESTIONS[_i][0]):
 		_i += 1
@@ -154,7 +152,7 @@ func _ask(i: int) -> void:
 
 
 func _finish() -> void:
-	_draft = {}
+	Fireside.draft = {}
 	note.release_focus()
 	Game.finish_fireside(day, answers, note.text)
 	_small_talk(Alistair.goodnight(Game.state, answers, _rng))
@@ -162,7 +160,7 @@ func _finish() -> void:
 
 
 func _keep() -> void:
-	_draft = {"day": day, "answers": answers.duplicate(), "note": note.text}
+	Fireside.draft = {"day": day, "answers": answers.duplicate(), "note": note.text}
 
 
 # --- Small talk -------------------------------------------------------------------------

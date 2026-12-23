@@ -30,7 +30,7 @@ func _teardown() -> void:
 	_nav.open(HOME)
 	_main.free()
 	Vesper.clock = {}
-	FiresideTalk._draft = {}
+	Fireside.draft = {}
 	_game.state = _saved[0]
 	_game.journal = _saved[1]
 	_game.changed.emit()
@@ -116,7 +116,7 @@ func test_the_talk_steps_back_and_keeps_its_answers() -> void:
 	assert_eq([talk.step, talk._i], ["ask", 0])
 	_back()
 	assert_false(talk.is_talking(), "from the first question too")
-	assert_eq(FiresideTalk._draft["answers"].size(), 1, "the answer is kept")
+	assert_eq(Fireside.draft["answers"].size(), 1, "the answer is kept")
 	assert_eq(_tabs.current_tab, CAMP)
 	_back()
 	assert_true(_nav.at_home(), "small talk doesn't hold it up")

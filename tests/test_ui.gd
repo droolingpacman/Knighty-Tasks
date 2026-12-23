@@ -537,7 +537,7 @@ func test_last_light_is_answered_once_and_read_later() -> void:
 	var journal: Journal = _game.journal
 	var today := DayKey.today()
 	_game.journal = Journal.new()
-	FiresideTalk._draft = {}
+	Fireside.draft = {}
 	Vesper.clock = {"day": today, "hour": 18}
 	var button: Button = _panel("res://scripts/battle/fireside_button.gd")
 	assert_false(button.visible, "the owl's there for that")

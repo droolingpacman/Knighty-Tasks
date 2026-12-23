@@ -77,3 +77,20 @@ func test_a_clock_set_back_does_not_make_the_rest_endless() -> void:
 	Fireside.settle(s, back)
 	assert_near(Fireside.rest_left(s, back + 3600.0), 3600.0, 1.0)
 	assert_eq(Fireside.bonus(s, back + Fireside.REST_SECONDS), 1.0)
+
+
+func test_one_begun_before_midnight_waits_until_morning() -> void:
+	var j := Journal.new()
+	var next := DayKey.shift(TODAY, 1)
+	Fireside.draft = {"day": TODAY, "answers": {"mood": 4}, "note": ""}
+	assert_eq(Fireside.evening(j, TODAY, 23), TODAY)
+	assert_eq(Fireside.evening(j, next, 0), TODAY)
+	assert_eq(Fireside.evening(j, next, Fireside.MORNING - 1), TODAY)
+	assert_eq(Fireside.evening(j, next, Fireside.MORNING), "")
+	assert_eq(Fireside.evening(j, next, 18), next, "the new evening is its own")
+	assert_eq(Fireside.evening(j, DayKey.shift(TODAY, 2), 0), "", "not two days later")
+	j.add_fireside(TODAY, {}, "")
+	assert_eq(Fireside.evening(j, next, 0), "", "done")
+	Fireside.draft = {"day": TODAY, "answers": {}, "note": ""}
+	assert_eq(Fireside.evening(Journal.new(), next, 0), "", "nothing was answered yet")
+	Fireside.draft = {}
