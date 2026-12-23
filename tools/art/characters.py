@@ -10,7 +10,7 @@ have rows idle, run and attack, 9 columns, facing right, and are indexed: the re
 so the shader can recolor him. The .json beside a sheet is its palette: {"slots": [[color, material], ...],
 "refs": {material: color}}. HeroLook shifts each material's colors so that its ref lands on the chosen color.
 assets/sprites/enemies/<kind>.png: a row per animation (walk, attack, death, a boss's special), facing left, in full color;
-enemies.json: their measures, which scripts/battle/enemy_sprite.gd reads. A boss's frames are 128x128.
+enemies.json: their measures, which scripts/battle/enemy_sprite.gd reads. A boss's frames are 128x128, a trial monster's as big as it needs.
 """
 
 import colorsys
@@ -56,6 +56,11 @@ ENEMIES = {
 	"ink_horror": {"attack": 5}, "living_grimoire": {"attack": 5, "lift": 10}, "archivist": {"attack": 5, "special": 4},
 	"hollow_priest": {"attack": 6}, "glass_sentinel": {"attack": 6}, "hollow_saint": {"attack": 4, "special": 4},
 	"void_stalker": {"attack": 5}, "eye_spawn": {"attack": 5, "lift": 6}, "spires_maw": {"attack": 3, "special": 5},
+}
+# The monsters of the promotion trials: images.json, folder "trials". Bigger than the rest up to twice a boss, each in frames that fit it.
+TRIALS = {
+	"dire_badger": {"attack": 4, "special": 7}, "dire_bear": {"attack": 3, "special": 6}, "ogre": {"attack": 5, "special": 5},
+	"world_eater": {"attack": 4, "special": 4},
 }
 ENEMY_ROWS = ("walk", "attack", "death", "special")
 REACH = 14  # An enemy's front stands this many columns nearer the knight than its place on the road.
@@ -280,9 +285,9 @@ def thin_smoke(im, top, rows):
 	return im
 
 
-def enemy_sheet(name, spec):
+def enemy_sheet(name, spec, folder="enemies"):
 	"""A row for each animation an enemy has, the standing frame first in each, and its measures for EnemySprite."""
-	base = os.path.join(RAW, "enemies", name + "_")
+	base = os.path.join(RAW, folder, name + "_")
 	rows = [r for r in ENEMY_ROWS if os.path.isdir(base + r)]
 	made = []
 	for row in rows:
@@ -306,6 +311,9 @@ def main():
 	sheets, infos = [], {}
 	for name, spec in ENEMIES.items():
 		sheet, infos[name] = enemy_sheet(name, spec)
+		sheets.append((name, sheet))
+	for name, spec in TRIALS.items():
+		sheet, infos[name] = enemy_sheet(name, spec, "trials")
 		sheets.append((name, sheet))
 	for name, sheet in sheets:
 		sheet.save(os.path.join(folder, name + ".png"))

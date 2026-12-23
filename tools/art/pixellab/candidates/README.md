@@ -18,3 +18,4 @@ up when its name isn't `<image>_<seed>`. Then put its seed in `images.json`, and
 | `owl/` | `<owl>_<seed>` | Owls for the evening check-in, before the green cloak became [Alistair](../../../../docs/ALISTAIR.md), whose own drawings are in `tools/art/pixellab/owl/`. `eagle_3` is the one it grew from. `fly_4` and `perch_1` are other seeds of its flight and perch. Words are in `words.json`; those two use the words in `images.json` |
 | `sit/` | `<armor>_<seed>` | The knight sitting, in each armor |
 | `sample/` | `<name>_<seed>` | The first icon sample: Cleave and Ember Wave as painted scenes, the coin, the Gear and Self tabs at 16 and 24 px |
+| `trials/` | `<monster>_<seed>` | Monsters of the promotion Trials |

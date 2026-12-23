@@ -2327,5 +2327,168 @@
     8
    ]
   }
+ },
+ "trials": {
+  "size": [
+   96,
+   96
+  ],
+  "options": {
+   "no_background": true,
+   "view": "side",
+   "direction": "west",
+   "outline": "single color black outline",
+   "detail": "medium detail"
+  },
+  "direction": "west",
+  "style": "Gritty dark fantasy pixel art game boss monster, full body, side view facing left, big head and bold proportions, standing on flat ground, muted earthy colors, thick dark outline, bold readable shapes, crisp pixels, no text, no shadow. ",
+  "images": {
+   "dire_badger": {
+    "description": "A monstrous dire badger, a heavy low beast on four legs, black and white striped face, thick bristling grey fur, bone spikes along its spine, snarling jaws, very long curved digging claws, one torn ear, small burning red eyes.",
+    "size": [
+     60,
+     60
+    ],
+    "seed": 2
+   },
+   "dire_bear": {
+    "description": "A gigantic dire bear, a hulking beast on four legs, massive shoulders, shaggy dark brown fur with moss and scars, huge claws, roaring jaws full of teeth, broken spear stuck in its back, glowing orange eyes.",
+    "size": [
+     76,
+     76
+    ],
+    "seed": 1
+   },
+   "ogre": {
+    "description": "A huge fat ogre standing on two legs, enormous round belly, grey-tan skin, tiny head with a heavy jaw and two tusks, one eye scarred shut, fur loincloth, iron shackle with a broken chain on one wrist, a knotted wooden club studded with nails held in front.",
+    "size": [
+     76,
+     76
+    ],
+    "seed": 3
+   },
+   "dire_badger_start": {
+    "pad_of": "trials/dire_badger",
+    "size": [
+     84,
+     84
+    ],
+    "subject": "a huge striped badger with bone spikes on its back"
+   },
+   "dire_bear_start": {
+    "pad_of": "trials/dire_bear",
+    "size": [
+     108,
+     108
+    ],
+    "subject": "a huge brown bear with a spear stuck in its back"
+   },
+   "ogre_start": {
+    "pad_of": "trials/ogre",
+    "size": [
+     112,
+     112
+    ],
+    "subject": "a huge fat ogre with tusks and a spiked wooden club"
+   },
+   "world_eater": {
+    "description": "A colossal world-devouring titan beast crouched on all four legs, obsidian-black armored scales cracked with glowing molten gold, long curved bone horns, gigantic jaws wide open holding a black sun with a blazing white-gold corona, massive clawed forelegs, spiked back, short tail. The whole body fits inside the picture.",
+    "size": [
+     164,
+     164
+    ],
+    "seed": 6
+   },
+   "world_eater_start": {
+    "pad_of": "trials/world_eater",
+    "size": [
+     224,
+     224
+    ],
+    "subject": "a colossal black horned beast with glowing gold cracks, holding a black sun in its open jaws"
+   }
+  },
+  "anims": {
+   "dire_badger_walk": [
+    "dire_badger_start",
+    "The huge badger prowls forward to the left on the spot, its four legs moving low to the ground in a slow heavy looping gait. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "dire_badger_attack": [
+    "dire_badger_start",
+    "The huge badger lunges its head forward to the left and bites down hard, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "dire_badger_special": [
+    "dire_badger_start",
+    "The huge badger rises tall on its hind legs with both front paws lifted high, roars, then drops back down onto all four paws, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "dire_badger_death": [
+    "dire_badger_start",
+    "The huge badger is struck, staggers, its legs give way, and it drops onto its side and lies still on the ground. It keeps facing left.",
+    8
+   ],
+   "dire_bear_walk": [
+    "dire_bear_start",
+    "The huge bear walks forward to the left on the spot, its four legs moving, shoulders rolling in a slow heavy looping gait. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "dire_bear_attack": [
+    "dire_bear_start",
+    "The huge bear swipes one big front paw forward to the left in a fast claw strike, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "dire_bear_special": [
+    "dire_bear_start",
+    "The huge bear rears up tall on its hind legs and roars, then slams both front paws down hard onto the ground, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "dire_bear_death": [
+    "dire_bear_start",
+    "The huge bear is struck, staggers, its front legs buckle, and it crashes down onto its side and lies still on the ground. It keeps facing left.",
+    8
+   ],
+   "ogre_walk": [
+    "ogre_start",
+    "The huge ogre stomps forward to the left on the spot, its belly swaying in a slow heavy looping gait. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "ogre_attack": [
+    "ogre_start",
+    "The huge ogre swings its club down hard in front of it to the left, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "ogre_special": [
+    "ogre_start",
+    "The huge ogre raises its club high above its head with both hands, then smashes it straight down onto the ground in front of it, dirt flying, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "ogre_death": [
+    "ogre_start",
+    "The huge ogre staggers, topples over onto its back and lies still on the ground. It keeps facing left. Nothing else appears: no dust, no marks, no blood.",
+    8
+   ],
+   "world_eater_walk": [
+    "world_eater_start",
+    "The colossal beast stalks forward to the left on the spot, its four legs moving, the black sun in its jaws glowing steadily in a slow heavy looping gait. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "world_eater_attack": [
+    "world_eater_start",
+    "The colossal beast rakes one huge clawed foreleg forward to the left and down, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "world_eater_special": [
+    "world_eater_start",
+    "The colossal beast rears up, the black sun in its open jaws flares into a great burst of white-gold light, then it slams both forelegs down hard onto the ground, then settles back into its stance. It stays in place on the canvas and keeps facing left.",
+    8
+   ],
+   "world_eater_death": [
+    "world_eater_start",
+    "The colossal beast staggers, the black sun in its jaws goes dark, its legs buckle, and it crashes down onto its belly and lies still on the ground. It keeps facing left.",
+    8
+   ]
+  }
  }
 }
