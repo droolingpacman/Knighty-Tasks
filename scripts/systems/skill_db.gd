@@ -26,12 +26,16 @@ extends RefCounted
 ##             when 2+ enemies are in reach, or a boss or Trial monster.
 ##             With `rolls` it's a wave that runs along the road (Combat.WAVE_SPEED) and hits each enemy as it
 ##             gets there. With `timing` "buff" it waits as a strike does, but only for a boss or Trial monster.
+##             With `pulls` it's a sun that hangs over the road that many seconds: it drags every ordinary enemy in reach
+##             together in front of him and holds them there, then falls on them all. A boss or Trial monster only takes the hit.
 ##   heal    - restores `power`% of max HP when HP is under Combat.HEAL_BELOW.
 ##   buff    - +`power`% to `stat` for `duration` seconds. Held for a boss, the
 ##             Trial monster or an enemy a plain blow won't kill, then cast before anything else.
 ##             The stat "swing" makes only plain swings harder; `speed` adds that much % attack speed.
 ##             With `wounded` it grows from `power` at full HP to that much at none, by his HP at the cast,
 ##             and with `timing` "wound" it waits for him to be hurt, no longer than Combat.WOUND_WAIT.
+##             With "price" it goes first, holds up to Combat.PRICE_WAIT for a big hit, and never casts under
+##             Combat.PRICE_ABOVE of his HP.
 ##   support - charges every other equipped skill: takes `power`% of its full
 ##             cooldown off what's left. Held for a fight, until most of that would be used
 ##             (Combat.CHARGE_USED), but no longer than Combat.CHARGE_WAIT.
@@ -57,7 +61,9 @@ extends RefCounted
 ##   recover       - heals the cast's amount again over `time` s
 ##   armor_break   - the target takes +`pct`% damage from everything for `time` s
 ##   finisher      - the cast's last hit deals ×`mult`, on the toughest it can reach
-##   execute       - hits on a target under `below`% HP deal ×`mult`
+##   collapse      - the hit leaves a tear in the target that closes `time` s later for ×`mult` the hit, and ×`low` that
+##                   on a target under `below`% HP. If the enemy falls first, it closes on the nearest within a step
+##   hunger        - each enemy caught beyond the first adds +`pct`% to the hit; a boss or Trial monster counts as `boss`
 ##   stun          - its target stops for `time` s, no walking and no blows, and loses the blow it
 ##                   was about to land
 ##   flinch        - every enemy in reach loses the blow it was about to land and starts it over
@@ -122,10 +128,13 @@ const SKILLS := {
 	"heartfire": {"name": "Heartfire", "grade": 4, "kind": "strike", "reach": 1, "timing": "lead", "windup": 0.4,
 		"power": 2600.0, "hits": 1, "cooldown": 16.0, "effect": {"kind": "ember", "pct": 25.0, "time": 5.0}},
 	# Abyssal
-	"void_rend": {"name": "Void Rend", "grade": 5, "kind": "strike", "power": 3200.0, "hits": 2, "cooldown": 22.0,
-		"effect": {"kind": "execute", "below": 30.0, "mult": 2.0}},
-	"abyssal_pact": {"name": "Abyssal Pact", "grade": 5, "kind": "buff", "stat": "atk", "power": 150.0, "duration": 12.0,
-		"cooldown": 34.0, "effect": {"kind": "hp_cost", "pct": 10.0}},
+	"void_rend": {"name": "Void Rend", "grade": 5, "kind": "strike", "reach": 3, "timing": "buff", "windup": 0.6,
+		"power": 2200.0, "hits": 1, "cooldown": 22.0,
+		"effect": {"kind": "collapse", "time": 1.0, "mult": 2.0, "below": 30.0, "low": 2.0}},
+	"abyssal_pact": {"name": "Abyssal Pact", "grade": 5, "kind": "buff", "reach": 3, "stat": "atk", "timing": "price",
+		"power": 150.0, "duration": 12.0, "cooldown": 34.0, "effect": {"kind": "hp_cost", "pct": 35.0}},
+	"black_sun": {"name": "Black Sun", "grade": 5, "kind": "aoe", "reach": 5, "timing": "buff", "pulls": 2.0,
+		"power": 4000.0, "cooldown": 24.0, "effect": {"kind": "hunger", "pct": 25.0, "boss": 3}},
 	"void_heart": {"name": "Void Heart", "grade": 5, "kind": "innate", "power": 30.0, "cooldown": 0.0},
 }
 
@@ -265,6 +274,9 @@ static func tempo_speed(id: String) -> float:
 ## What a cast's hits on one enemy add up to, in hits of its `power`.
 static func hit_total(id: String) -> float:
 	var total := 0.0
+	var eff := effect(id)
+	if eff.get("kind", "") == "collapse":
+		total += eff["mult"] * (1.0 + (eff["low"] - 1.0) * Stats.EXECUTE_SHARE)
 	for i in int(SKILLS[id].get("hits", 1)):
 		total += ramp(id, i)
 	return total
@@ -297,7 +309,7 @@ static func value(id: String, level := 1) -> float:
 	var extra := 1.0
 	match eff.get("kind", ""):
 		"bleed", "burn": extra += eff["pct"] / 100.0
-		"execute": extra += (eff["mult"] - 1.0) * Stats.EXECUTE_SHARE
+		"hunger": extra += eff["pct"] / 100.0 # two enemies caught
 		"opener": extra += eff["pct"] / 100.0 * Stats.OPENER_SHARE
 	match s["kind"]:
 		"strike":
@@ -343,6 +355,10 @@ static func level_cost(level: int) -> int:
 static func cast_rule(id: String) -> String:
 	if SKILLS[id].get("timing", "") == "blow":
 		return "Casts on a tough enemy just before it strikes, saved for a boss's special attack."
+	if SKILLS[id].get("timing", "") == "price":
+		return "Casts on a boss, a Trial monster or an enemy one blow won't kill, never under %d%% HP. Waits up to %ds for a big hit that's nearly there, and goes before other buffs." % [Combat.PRICE_ABOVE * 100.0, Combat.PRICE_WAIT]
+	if effect(id).get("kind", "") == "collapse":
+		return "Casts on a boss, a Trial monster or an enemy one blow won't kill. Waits up to %ds for a buff to ATK or crit chance, a full moon or an armor break that's nearly there." % Combat.BUFF_WAIT
 	if SKILLS[id].get("timing", "") == "buff" and SKILLS[id]["kind"] == "aoe":
 		return "Casts when 2 or more enemies are in its reach. On a boss or Trial monster it waits up to %ds for a buff to ATK or crit chance, or a full moon, that's nearly there." % Combat.BUFF_WAIT
 	if SKILLS[id].get("timing", "") == "lead":
@@ -373,11 +389,15 @@ static func numbers(id: String, level: int) -> String:
 	var s: Dictionary = SKILLS[id]
 	var p := _pct(power(id, level))
 	match s["kind"]:
+		"strike" when effect(id).get("kind", "") == "collapse":
+			return "%s ATK on the toughest enemy, then %s as the tear closes" % [p, _pct(power(id, level) * effect(id)["mult"])]
 		"strike" when s.has("beat"):
 			return "%s ATK × %d hits, shared among the enemies in reach" % [p, s["hits"]]
 		"strike":
 			return "%s ATK × %d %s on the %s enemy" % [p, s["hits"], "hit" if s["hits"] == 1 else "hits",
 				s.get("aim", "toughest")]
+		"aoe" when s.has("pulls"):
+			return "Drags every enemy on screen together and holds them for %ds, then falls on them for %s ATK" % [s["pulls"], p]
 		"aoe" when s.get("rolls", false):
 			return "A wave down the road: %s ATK on every enemy it reaches" % p
 		"aoe": return "%s ATK%s on every enemy %s" % [p, " × %d hits" % s["hits"] if s.get("hits", 1) > 1 else "", "on screen" if reach(id) >= SCREEN_REACH else "in reach"]
@@ -413,7 +433,8 @@ static func effect_text(id: String) -> String:
 		"recover": return "Recovery: heals the same again over %ds" % e["time"]
 		"armor_break": return "Armor break: the enemy takes +%s damage for %ds" % [_pct(e["pct"]), e["time"]]
 		"finisher": return "Finisher: the last hit is ×%s, on the toughest enemy" % _num(e["mult"])
-		"execute": return "Execute: ×%s damage on enemies under %s HP" % [_num(e["mult"]), _pct(e["below"])]
+		"collapse": return "Execute: the tear closes for ×%s damage on an enemy under %s HP" % [_num(e["low"]), _pct(e["below"])]
+		"hunger": return "Hunger: +%s damage for each enemy beyond the first. A boss counts as %d, and is hit but not held" % [_pct(e["pct"]), e["boss"]]
 		"stun":
 			return "Stun: the enemy loses its blow and stops for %ss" % _num(e["time"])
 		"flinch": return "Flinch: enemies in reach lose the blow they were about to land"
@@ -426,7 +447,7 @@ static func effect_text(id: String) -> String:
 		"ember": return "Ember: takes in %s of all damage to the enemy for %ds, then bursts. If the enemy falls first, it burns those beside it" % [_pct(e["pct"]), e["time"]]
 		"opener": return "First strike: +%s damage on an enemy still out of sword reach" % _pct(e["pct"])
 		"stacks": return "Momentum: each one adds +%s ATK, up to %d times, until the fighting stops" % [_pct(e["pct"]), e["max"]]
-		"hp_cost": return "Price: costs %s of current HP" % _pct(e["pct"])
+		"hp_cost": return "Price: costs %s of his current HP" % _pct(e["pct"])
 	return ""
 
 

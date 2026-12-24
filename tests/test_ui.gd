@@ -470,6 +470,15 @@ func test_battle_view_handles_every_event() -> void:
 		{"type": "skill", "id": "cinderbrand", "passive": true},
 		{"type": "raise", "id": "heartfire", "time": 0.4},
 		{"type": "skill", "id": "heartfire", "raised": true},
+		{"type": "raise", "id": "void_rend", "time": 0.6},
+		{"type": "skill", "id": "void_rend", "raised": true},
+		{"type": "collapse", "id": "void_rend", "x": 40.0, "enemy": chest_id},
+		{"type": "hit", "enemy": chest_id, "dmg": 3.0, "crit": false, "skill": true, "collapse": true, "low": true},
+		{"type": "collapse", "id": "void_rend", "x": 40.0, "enemy": -1},
+		{"type": "skill", "id": "black_sun"},
+		{"type": "sunfall", "id": "black_sun", "enemies": [chest_id]},
+		{"type": "hit", "enemy": chest_id, "dmg": 3.0, "crit": false, "skill": true},
+		{"type": "sunfall", "id": "black_sun", "enemies": []},
 		{"type": "ember", "enemy": chest_id, "early": true},
 		{"type": "hit", "enemy": chest_id, "dmg": 3.0, "crit": false, "skill": true, "burst": true},
 	])
@@ -485,7 +494,7 @@ func test_battle_view_handles_every_event() -> void:
 func test_every_skill_has_an_effect_and_a_sound() -> void:
 	for id in SkillDB.SKILLS:
 		assert_true(BattleView.SKILL_FX.has(id), id)
-		assert_true(BattleView.SKILL_FX[id]["at"] in ["target", "hits", "feet", "hero", "front", "throw", "moon", "road"], id)
+		assert_true(BattleView.SKILL_FX[id]["at"] in ["target", "hits", "feet", "hero", "front", "throw", "moon", "road", "sky"], id)
 		var tex: Texture2D = load(BattleView.SKILL_FX_DIR % id)
 		assert_true(tex != null, "%s has a sheet" % id)
 		assert_eq(tex.get_width() % tex.get_height(), 0, "%s: a row of square frames" % id)

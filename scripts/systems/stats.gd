@@ -74,7 +74,7 @@ static func avg_hit(s: Dictionary) -> float:
 	return s["atk"] * (1.0 + s["crit_rate"] * (s["crit_dmg"] - 1.0))
 
 
-const EXECUTE_SHARE := 0.3 ## Share of an executing skill's casts that land on an enemy low enough.
+const EXECUTE_SHARE := 0.3 ## Share of an executing skill's (Void Rend's) casts that land on an enemy low enough.
 const OPENER_SHARE := 0.3 ## Share of a first-strike skill's casts that land on an enemy still out of sword reach.
 
 
@@ -129,7 +129,7 @@ static func estimated_dps(s: Dictionary) -> float:
 		var extra := 1.0 ## Second effects that add damage to the cast itself.
 		match eff.get("kind", ""):
 			"bleed", "burn": extra += eff["pct"] / 100.0
-			"execute": extra += (eff["mult"] - 1.0) * EXECUTE_SHARE
+			"hunger": extra += (eff["boss"] - 1.0) * eff["pct"] / 100.0 # one boss: the estimate is for a single target
 			"opener": extra += eff["pct"] / 100.0 * OPENER_SHARE
 			"armor_break": vuln += eff["pct"] / 100.0 * minf(eff["time"] / cd, 1.0)
 			"ember": vuln += SkillDB.ember_share(sk["id"], cd)

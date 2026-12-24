@@ -52,7 +52,8 @@ const SKILL_FX_DIR := "res://assets/sprites/fx/skills/%s.png" ## tools/art/skill
 const SKILL_FX_FPS := 16.0
 ## How each skill's sheet plays. at: "target" (on each enemy the cast hits), "hits" (on each hit in turn,
 ## HIT_GAP apart, or as it opens for the cuts of a draw), "feet" (under the knight), "hero" (on his chest), "front" (just ahead of him), "moon" (on Full Moon's moon) or
-## "throw" (it flies from his hand to the enemy hit), or "road" (on each enemy as the wave gets to it; ROLL is the wave itself).
+## "throw" (it flies from his hand to the enemy hit), "road" (on each enemy as the wave gets to it; ROLL is the wave itself),
+## or "sky" (nothing at the cast: _sync_void hangs the sun over the road).
 ## move: what he does with his body, "spin" (a turn per round of hits), "ram" (shoulder first) or "stab" (a raised
 ## blow drawn back low and driven straight in).
 ## draw: a sheet that plays ahead of him in place of the skill's own, when his raised weapon comes down in one draw.
@@ -78,12 +79,28 @@ const SKILL_FX := {
 	"bloodrite": {"at": "feet"},
 	"cinderbrand": {"at": "hero"},
 	"heartfire": {"at": "target", "shake": 0.35, "stop": 0.06, "move": "stab"},
-	"void_rend": {"at": "hits", "shake": 0.8, "stop": 0.12},
+	"void_rend": {"at": "target", "shake": 0.35, "stop": 0.05},
 	"abyssal_pact": {"at": "feet", "shake": 0.35},
+	"black_sun": {"at": "sky"},
 	"void_heart": {"at": "hero"},
 }
 const ROLL := "ember_roll" ## Ember Wave's sheet while it runs along the road...
 const ROLL_FRONT := 18.0 ## ...and how far ahead of its middle its front is, in art px.
+const TEAR := "void_tear" ## Void Rend's tear while it hangs open...
+const TEAR_SHUT := "void_close" ## ...and as it closes: the heavier of the two hits.
+const TEAR_SHAKE := 0.7
+const TEAR_STOP := 0.1
+const TEAR_LOW := 1.5 ## How much bigger it closes on an enemy low on HP.
+const SUN := "sun_hang" ## Black Sun while it hangs over the road: SUN_OPENS frames as it opens, then a loop.
+const SUN_OPENS := 4
+const SUN_AT := Vector2(Combat.ATTACK_RANGE + 12.0, -80.0) ## Where, in art px from his feet: over the enemies it bunches up...
+const SUN_LOW := -30.0 ## ...and how high it is when it hits them...
+const SUN_CLEAR := 17.0 ## Half its size and a little: the room it needs over a boss's head.
+const SUN_DROP := 0.16 ## ...after falling for this many seconds.
+const SUN_SHAKE := 0.75
+const SUN_STOP := 0.1
+const DARK := Color(0.03, 0.0, 0.04, 0.62) ## What falls over the background, not the fighters, while the sun is up.
+const DARK_SPEED := 3.5 ## How fast, a second.
 const EMBER_SIZES := 5 ## Sizes of Heartfire's ember in "ember_glow", two frames each.
 const STAB_LEAN := -7.0 ## Art px he draws back before Heartfire's thrust...
 const STAB_STEP := 15.0 ## ...and steps in with it.
@@ -135,6 +152,11 @@ var _vigil: Sprite2D ## Loops under the hero while Vigil guards him, brighter wi
 var _recovery: Sprite2D ## Loops around him while Second Wind goes on healing.
 var _tempo: Sprite2D ## Loops around him while Battle Tempo has all its stacks.
 var _moon: Sprite2D ## Full Moon's moon, hanging behind his shoulder as it fills.
+var _tear: Sprite2D ## Void Rend's tear, while it hangs in the air.
+var _sun: Sprite2D ## Black Sun, while it hangs over the road.
+var _sun_high := Vector2.ZERO ## Where it hangs...
+var _sun_low := Vector2.ZERO ## ...and where it falls.
+var _dark := 0.0 ## How far the background has darkened for it, 0 to 1.
 var _wave: Sprite2D ## Ember Wave, while it runs along the road.
 var _skill_tex := {} ## skill id -> its effect sheet, loaded on first use.
 var _cast_id := "" ## The skill whose hits the events being read now are.
@@ -237,7 +259,10 @@ func _ready() -> void:
 	_tempo = _loop_under_hero("full_tempo")
 	_moon = _loop_under_hero("moon_phase")
 	_wave = _loop_under_hero(ROLL)
-	_world.move_child(_wave, -1) # over the fighters
+	_tear = _loop_under_hero(TEAR)
+	_sun = _loop_under_hero(SUN)
+	for loop in [_wave, _tear, _sun]:
+		_world.move_child(loop, -1) # over the fighters
 
 	Game.combat_events.connect(_on_events)
 	Game.look_changed.connect(_refresh_look)
@@ -309,6 +334,7 @@ func _process(delta: float) -> void:
 	_sync_tempo()
 	_sync_moon()
 	_sync_fire()
+	_sync_void(delta)
 	_sync_cat(delta)
 	if is_visible_in_tree(): # else it would call out unseen, over the camp
 		owl.step(delta, Vector2(_hero_x(), _ground_y()), size.x)
@@ -560,10 +586,13 @@ func _show_skill(id: String, targets: Array[Node2D], named := true, note := "") 
 		_add_trauma(look["shake"])
 	if look.has("stop") and not targets.is_empty():
 		_hit_stop(look["stop"])
-	# Void Heart, an innate skill, beats over the knight with every cast.
-	if named and Game.state.skills.has("void_heart"):
+
+
+## Void Heart, an innate skill, beats once in his chest as a big hit lands, and never else.
+func _beat_heart(id: String) -> void:
+	if SkillDB.big_hit(id) and Game.state.skills.has("void_heart"):
 		Sound.play_battle("skill_void_heart")
-		_play_skill_fx("void_heart", _hero_mid() + Vector2(0, -6 * PIXEL_SCALE))
+		_play_skill_fx("void_heart", _hero_mid() + Vector2(0, 10 * PIXEL_SCALE))
 
 
 ## Floats a cast skill's name over him, with a `note` after it; names cast together stack.
@@ -723,6 +752,39 @@ func _sync_fire() -> void:
 	hero.heat(heat * 0.75 if heat < 1.0 else 0.92 + 0.08 * sin(_time * 5.0))
 
 
+## Void Rend's tear hangs where it was cut, and Black Sun over the road, falling at the end, with the background dark
+## behind the fighters while it's up.
+func _sync_void(delta: float) -> void:
+	var c := Game.combat
+	var on := c.dead_timer <= 0.0 and c.fade_alpha() <= 0.0
+	_tear.visible = on and not c.tear.is_empty() and c.tear["time"] < SkillDB.effect(c.tear["id"])["time"] - 0.2 # the cut's own sheet opens it
+	if _tear.visible:
+		_tear.frame = int(_time * 10.0) % _tear.hframes
+		var cut: Node2D = _enemy_sprites.get(c.tear["enemy"])
+		_tear.position = _enemy_body(cut) if cut else Vector2(_hero_x() + snappedf(c.tear["x"], 1.0) * PIXEL_SCALE, _hero_mid().y)
+	_sun.visible = on and not c.sun.is_empty()
+	_dark = move_toward(_dark, 1.0 if _sun.visible else 0.0, DARK_SPEED * delta)
+	if _sun.visible:
+		var up: float = SkillDB.info(c.sun["id"])["pulls"] - c.sun["time"]
+		var f := int(up * SKILL_FX_FPS)
+		_sun.frame = f if f < SUN_OPENS else SUN_OPENS + (f - SUN_OPENS) % (_sun.hframes - SUN_OPENS)
+		_place_sun()
+		_sun.position = _sun_high.lerp(_sun_low, pow(clampf(1.0 - c.sun["time"] / SUN_DROP, 0.0, 1.0), 2.0)).snapped(Vector2.ONE * PIXEL_SCALE)
+
+
+## Where the sun hangs and where it falls: over the enemies it bunches up, or over the head of a boss or Trial monster
+## and onto its body, as high as the bar at the top leaves room for.
+func _place_sun() -> void:
+	_sun_high = Vector2(_hero_x() + SUN_AT.x * PIXEL_SCALE, _ground_y() + SUN_AT.y * PIXEL_SCALE)
+	_sun_low = Vector2(_sun_high.x, _ground_y() + SUN_LOW * PIXEL_SCALE)
+	for e in Game.combat.enemies:
+		var sprite: Node2D = _enemy_sprites.get(e["id"])
+		if sprite and (e["boss"] or e["trial"]):
+			_sun_low = _enemy_body(sprite)
+			var top: float = (sprite as EnemySprite).head().y - SUN_CLEAR * PIXEL_SCALE
+			_sun_high = Vector2(_sun_low.x, clampf(top, BUTTON_Y + 62 + SUN_CLEAR * PIXEL_SCALE, _sun_high.y))
+
+
 ## A slow blow begins: its name floats up and he leans back, weapon raised, for `seconds`. Before a draw
 ## or a stab he sinks into a low stance instead.
 func _raise(id: String, seconds: float) -> void:
@@ -824,6 +886,7 @@ func _on_events(events: Array) -> void:
 					if sprite:
 						_play_skill_fx(_cast_id, _enemy_body(sprite))
 					if e["wave"] == 1:
+						_beat_heart(_cast_id)
 						_add_trauma(SKILL_FX[_cast_id]["shake"])
 						_hit_stop(SKILL_FX[_cast_id]["stop"])
 				var delay := 0.0
@@ -839,6 +902,8 @@ func _on_events(events: Array) -> void:
 					elif e.has("round"):
 						delay = e["round"] * SPIN_TIME
 						spread = Vector2((int(e["round"]) % 2) * 26 - 13, -int(e["round"]) * 14)
+					elif e.has("bunched"): # they stand so close that their numbers would cover each other
+						spread = Vector2(int(e["bunched"]) * 20, -int(e["bunched"]) * 26)
 					_cast_hit += 1
 				if sprite and not _killed_by(events, i): # a kill shows the death burst and the loot instead
 					_flash_enemy(sprite)
@@ -848,9 +913,10 @@ func _on_events(events: Array) -> void:
 							SkillDB.grade_color("riposte").lightened(0.5) if opening else HIT_SPARK, false, 1.5 if opening else 1.0)
 					var crit: bool = e["crit"]
 					var burst: bool = e.get("burst", false) # an ember going off
+					var shut: bool = e.get("low", false) # a tear closing on one low on HP
 					var color := UITheme.GOLD if crit else (DOT_COLOR["burn"] if burst else UITheme.CYAN if skill else Color.WHITE)
 					_float_text(Stats.short(e["dmg"]) + ("!" if crit else ""), _enemy_head(sprite) + spread,
-						color, 34 if crit or burst else 26, delay)
+						color, 42 if shut else 34 if crit or burst or e.has("collapse") else 26, delay)
 			"kill":
 				Sound.play_battle("kill")
 				if e.get("boss", false):
@@ -902,6 +968,8 @@ func _on_events(events: Array) -> void:
 				if raised:
 					var stab: bool = SKILL_FX[id].get("move", "") == "stab"
 					_bring_down(STAB_STEP if stab else DRAW_STEP if SKILL_FX[id].has("draw") else RAISE_STEP, stab)
+				elif SkillDB.info(id).has("pulls"): # he lifts his weapon to the sun he calls
+					hero.raise(Combat.SUN_LIFT - 0.1)
 				elif not passive and SkillDB.info(id)["kind"] in ["strike", "aoe"] and hero.anim != "attack" \
 						and Game.combat.dead_timer <= 0.0:
 					hero.swing(SKILL_WINDUP)
@@ -911,7 +979,32 @@ func _on_events(events: Array) -> void:
 				match SKILL_FX[id].get("move", ""):
 					"spin": _spin(SkillDB.info(id)["hits"])
 					"ram": _shoulder_charge(targets[0] if not targets.is_empty() else null)
+				if not SKILL_FX[id].has("draw") and not SKILL_FX[id]["at"] in ["road", "sky"] \
+						and SkillDB.effect(id).get("kind", "") != "collapse": # those land later
+					_beat_heart(id)
 				_show_skill(id, targets, not passive and not raised, " +%d%%" % roundi(e["value"] * 100.0) if e.has("value") else "")
+			"collapse":
+				_cast_id = e["id"]
+				Sound.play_battle("void_close")
+				var sprite: Node2D = _enemy_sprites.get(e["enemy"])
+				var low := false
+				if i + 1 < events.size():
+					low = events[i + 1].get("low", false)
+				var at := _enemy_body(sprite) if sprite else Vector2(_hero_x() + e["x"] * PIXEL_SCALE, _hero_mid().y)
+				var tex := _skill_sheet(TEAR_SHUT)
+				_play_fx(TEAR_SHUT, at, Color.WHITE, false, TEAR_LOW if low else 1.0, tex.get_width() / tex.get_height() / SKILL_FX_FPS)
+				if sprite:
+					_beat_heart(e["id"])
+					_add_trauma(TEAR_SHAKE)
+					_hit_stop(TEAR_STOP)
+			"sunfall":
+				_cast_id = e["id"]
+				Sound.play_battle("sun_fall")
+				_play_skill_fx(e["id"], _sun_low)
+				if not e["enemies"].is_empty():
+					_beat_heart(e["id"])
+					_add_trauma(SUN_SHAKE)
+					_hit_stop(SUN_STOP)
 			"ember":
 				_cast_id = "heartfire"
 				Sound.play_battle("ember_burst")
@@ -975,6 +1068,7 @@ func _open_cut(cut: Dictionary, sprite: Node2D) -> void:
 	_play_fx(id, _enemy_body(sprite), Color.WHITE, int(cut["cut"]) % 2 == 1, 1.5 if last else 1.0,
 		tex.get_width() / tex.get_height() / SKILL_FX_FPS)
 	if last:
+		_beat_heart(id)
 		_add_trauma(SKILL_FX[id]["shake"])
 		_hit_stop(SKILL_FX[id]["stop"])
 
@@ -1139,6 +1233,8 @@ func _draw() -> void:
 		_draw_biome(_old_layers, 1.0)
 	_draw_biome(_layers, _fade if not _old_layers.is_empty() else 1.0)
 	_draw_motes(Biomes.for_stage(Game.state.stage)["motes"])
+	if _dark > 0.0: # behind the fighters, who are nodes of their own
+		draw_rect(Rect2(Vector2.ZERO, size).grow(SHAKE_PX), Color(DARK, DARK.a * _dark))
 
 
 ## Drifting snow, embers, fireflies, dust... worked out from the clock alone,

@@ -64,22 +64,24 @@ func test_strike_waits_for_an_enemy_the_sword_wont_kill() -> void:
 	_enemy(c, 50.0, 60.0) # one plain blow (100) kills it
 	assert_eq(_casts(_cast(c)), 0, "(held for something tougher)")
 	assert_eq(c.skills[0]["cd"], 0.0, "(still ready)")
-	var tough := _enemy(c, 5000.0, 120.0)
-	assert_eq(_casts(_cast(c)), 1)
+	var tough := _enemy(c, 5000.0, 100.0)
+	assert_eq(_cast(c).size(), 1)
+	_land(c)
 	assert_true(tough["hp"] < 5000.0, "(the tough one was hit)")
 
 
 func test_strike_reaches_an_enemy_out_of_sword_reach() -> void:
 	var c := _combat("void_rend")
-	var e := _enemy(c, 5000.0, 150.0)
-	assert_eq(_casts(_cast(c)), 1)
+	var e := _enemy(c, 5000.0, Combat.reach_px(3))
+	assert_eq(_cast(c).size(), 1)
+	_land(c)
 	assert_true(e["hp"] < 5000.0)
 
 
 func test_skills_ignore_enemies_off_screen() -> void:
 	var c := _combat("void_rend")
 	_enemy(c, 5000.0, Combat.SKILL_RANGE + 10.0)
-	assert_eq(_casts(_cast(c)), 0)
+	assert_eq(_cast(c).size(), 0)
 
 
 func test_strike_picks_the_toughest() -> void:
@@ -87,6 +89,7 @@ func test_strike_picks_the_toughest() -> void:
 	var weak := _enemy(c, 2000.0, 40.0)
 	var strong := _enemy(c, 8000.0, 80.0)
 	_cast(c)
+	_land(c)
 	assert_eq(weak["hp"], 2000.0)
 	assert_true(strong["hp"] < 8000.0)
 
@@ -292,16 +295,89 @@ func test_flurry_goes_on_when_they_fall() -> void:
 	assert_true(c.cuts.is_empty(), "(no one left)")
 
 
-func test_void_rend_executes_low_enemies() -> void:
+## Lets Void Rend's tear close.
+func _shut(c: Combat, dt := 1.0) -> Array[Dictionary]:
+	var events: Array[Dictionary] = []
+	c._tick_tear(dt, PlayerState.new(), _rng(), events)
+	return events
+
+
+func test_void_rend_cuts_then_closes() -> void:
 	var c := _combat("void_rend")
-	var fresh := _enemy(c, 1000000.0, 60.0)
+	var e := _enemy(c, 1e6, 60.0)
+	assert_eq(_cast(c)[0]["type"], "raise")
+	_land(c)
+	assert_near(1e6 - e["hp"], 2200.0, 0.01)
+	assert_eq(_shut(c, 0.9).size(), 0, "(it hangs open)")
+	c.buffs = [{"id": "battle_cry", "stat": "atk", "value": 0.5, "time": 5.0}]
+	var events := _shut(c, 0.2)
+	assert_near(1e6 - e["hp"], 2200.0 + 6600.0, 0.01, "(twice the cut, with the buffs of its own moment)")
+	assert_eq(events[0]["type"], "collapse")
+	assert_true(c.tear.is_empty())
+
+
+func test_void_rend_closes_twice_as_hard_on_low_enemies() -> void:
+	var c := _combat("void_rend")
+	var e := _enemy(c, 10000.0, 60.0)
+	e["hp"] = 50000.0
+	e["max_hp"] = 150000.0
 	_cast(c)
-	var fresh_dmg: float = 1000000.0 - fresh["hp"]
-	var d := _combat("void_rend")
-	var low := _enemy(d, 1000000.0, 60.0)
-	low["hp"] = 200000.0 # under 30%
-	_cast(d)
-	assert_near(200000.0 - low["hp"], fresh_dmg * 2.0, 1.0)
+	_land(c)
+	assert_near(e["hp"], 47800.0, 0.01, "(the cut is the same on anyone)")
+	e["hp"] = 44000.0 # under 30% now
+	var events := _shut(c)
+	assert_near(44000.0 - e["hp"], 8800.0, 0.01)
+	assert_true(events[1]["low"])
+
+
+func test_a_tear_closes_on_a_neighbour_when_its_enemy_falls() -> void:
+	var c := _combat("void_rend")
+	_enemy(c, 2000.0, 60.0)
+	var beside := _enemy(c, 1500.0, 60.0 + Combat.SPACING)
+	var far := _enemy(c, 1500.0, 60.0 + Combat.SPACING * 2.0)
+	_cast(c)
+	_land(c)
+	assert_eq(c.enemies.size(), 2)
+	_shut(c)
+	assert_false(c.enemies.has(beside))
+	assert_true(c.enemies.has(far))
+	c.tear = {"id": "void_rend", "mult": 22.0, "enemy": -1, "x": 32.0, "at": c.distance, "time": 0.5}
+	far["x"] = 140.0
+	assert_eq(_shut(c).size(), 1, "(no one near: it closes on nothing)")
+
+
+func test_void_rend_waits_for_the_armor_break() -> void:
+	var c := _combat("void_rend")
+	c.skills.append({"id": "rend", "level": 1, "cd": 3.0})
+	_enemy(c, 1e6, Combat.ATTACK_RANGE, true)
+	assert_eq(_cast(c).size(), 0)
+	c.skills[1]["cd"] = 0.0
+	assert_eq(_cast(c)[0]["id"], "rend")
+	_land(c)
+	assert_eq(_cast(c)[0]["id"], "void_rend", "(into the broken armor)")
+	var late := _combat("void_rend")
+	late.skills.append({"id": "rend", "level": 1, "cd": 3.0})
+	_enemy(late, 1e6, Combat.ATTACK_RANGE, true)
+	late._tick_held(1.5)
+	assert_eq(_cast(late).size(), 1, "(it can't come in time any more)")
+
+
+func test_a_big_hit_waits_for_a_last_stack_that_is_nearly_there() -> void:
+	for at in [[5, 3.6, 0], [5, 3.4, 1], [4, 4.9, 1], [6, 0.0, 1]]: # stacks, seconds toward the next, casts
+		var c := _combat("rend")
+		c.skills.append({"id": "cinderbrand", "level": 1, "cd": 0.0})
+		c.stacks["cinderbrand"] = at[0]
+		c._heat = at[1]
+		_enemy(c, 1e6, Combat.ATTACK_RANGE)
+		assert_eq(_cast(c).size(), at[2], str(at))
+	var blow := _combat("rend")
+	blow.skills.append({"id": "heavy_blow", "level": 1, "cd": 0.0})
+	blow.stacks["heavy_blow"] = 7
+	blow.swings_landed = 4
+	_enemy(blow, 1e6, Combat.ATTACK_RANGE)
+	assert_eq(_cast(blow).size(), 0, "(the next swing brings it)")
+	blow.swings_landed = 0
+	assert_eq(_cast(blow).size(), 1)
 
 
 func test_battle_cry_makes_them_lose_their_blow() -> void:
@@ -552,10 +628,129 @@ func test_abyssal_pact_costs_hp() -> void:
 	var c := _combat("abyssal_pact")
 	_enemy(c, 5000.0, 60.0)
 	var events := _cast(c)
-	assert_near(c.hero_hp, 900.0, 0.001)
+	assert_near(c.hero_hp, 650.0, 0.001)
 	var cost := events.filter(func(e): return e["type"] == "hp_cost")
 	assert_eq(cost.size(), 1, "the battle view floats the cost")
-	assert_near(cost[0]["amount"], 100.0, 0.001)
+	assert_near(cost[0]["amount"], 350.0, 0.001)
+
+
+func test_auto_pays_for_the_pact_only_above_half_his_hp() -> void:
+	var c := _combat("abyssal_pact")
+	c.hero_hp = 500.0
+	_enemy(c, 5000.0, 60.0)
+	c._tick_held(60.0)
+	assert_eq(_casts(_cast(c)), 0, "(however long it has waited)")
+	assert_true(c.request_cast("abyssal_pact"), "a tap may")
+	assert_eq(_casts(_cast(c)), 1)
+	assert_near(c.hero_hp, 325.0, 0.001)
+	# A big hit doesn't wait for a pact he can't pay for.
+	var both := _combat("rend")
+	both.skills.append({"id": "abyssal_pact", "level": 1, "cd": 0.0})
+	both.hero_hp = 400.0
+	_enemy(both, 1e6, Combat.ATTACK_RANGE)
+	assert_eq(_cast(both)[0]["id"], "rend")
+
+
+func test_the_pact_holds_for_a_big_hit() -> void:
+	var c := _combat("abyssal_pact")
+	c.skills.append({"id": "rend", "level": 1, "cd": 3.0})
+	_enemy(c, 1e6, Combat.ATTACK_RANGE)
+	assert_eq(_cast(c).size(), 0)
+	c.skills[1]["cd"] = 0.0
+	var ids := _cast(c).filter(func(ev): return ev["type"] in ["skill", "raise"]).map(func(ev): return ev["id"])
+	assert_eq(ids, ["abyssal_pact", "rend"])
+	var far_off := _combat("abyssal_pact")
+	far_off.skills.append({"id": "rend", "level": 1, "cd": 9.0})
+	_enemy(far_off, 1e6, Combat.ATTACK_RANGE)
+	assert_eq(_casts(_cast(far_off)), 1, "(no use waiting)")
+
+
+func test_the_pact_feeds_bloodrite() -> void:
+	var c := _combat("bloodrite") # in the first slot, but the pact still goes first
+	c.skills.append({"id": "abyssal_pact", "level": 1, "cd": 0.0})
+	_enemy(c, 1e6, Combat.ATTACK_RANGE)
+	var ids := _cast(c).filter(func(ev): return ev["type"] == "skill").map(func(ev): return ev["id"])
+	assert_eq(ids, ["abyssal_pact", "bloodrite"])
+	assert_near(c._eff_crit_rate(), 0.45 + 0.35 * 0.35, 0.001)
+	var hurt := _combat("bloodrite")
+	hurt.hero_hp = 650.0
+	hurt.skills.append({"id": "abyssal_pact", "level": 1, "cd": 2.0})
+	_enemy(hurt, 1e6, Combat.ATTACK_RANGE)
+	assert_eq(_casts(_cast(hurt)), 0, "(the price is about to make it stronger)")
+	hurt.skills[1]["cd"] = 20.0
+	assert_eq(_casts(_cast(hurt)), 1)
+
+
+## Runs the sun and the road for `seconds`, without swings or blows.
+func _sun_for(c: Combat, seconds: float) -> Array[Dictionary]:
+	var events: Array[Dictionary] = []
+	for i in roundi(seconds / 0.05):
+		c._move(0.05)
+		c._tick_sun(0.05, PlayerState.new(), _rng(), events)
+	return events
+
+
+func test_black_sun_bunches_the_pack_and_falls_on_it() -> void:
+	var c := _combat("black_sun")
+	var pack := [32.0, 66.0, 100.0].map(func(x): return _enemy(c, 1e6, x))
+	pack[0]["attack_cd"] = 0.2
+	assert_eq(_casts(_cast(c)), 1)
+	assert_true(pack[0]["attack_cd"] > 1.0, "(it loses the blow it was about to land)")
+	_sun_for(c, Combat.SUN_GATHER)
+	for i in 3:
+		assert_near(pack[i]["x"], Combat.ATTACK_RANGE + i * Combat.SUN_GAP, 0.01)
+		assert_eq(c.until_blow(pack[i]), INF)
+	var events := _sun_for(c, 1.6)
+	assert_eq(events[0]["type"], "sunfall")
+	assert_near(1e6 - pack[2]["hp"], 6000.0, 0.01, "(half as hard again for the two beyond the first)")
+	assert_true(c.sun.is_empty())
+	var from: float = pack[2]["x"]
+	c._move(0.05)
+	assert_true(pack[2]["x"] - from < 6.0, "(they step apart, they don't jump)")
+	_sun_for(c, 2.0)
+	assert_near(pack[1]["x"], 32.0 + Combat.SPACING * 0.85, 0.01)
+
+
+func test_black_sun_only_hits_a_boss() -> void:
+	var c := _combat("black_sun")
+	var boss := _enemy(c, 1e6, 60.0, true)
+	boss["attack_cd"] = 0.2
+	assert_eq(_casts(_cast(c)), 1)
+	assert_near(boss["attack_cd"], 0.2, 0.001)
+	assert_false(c.held(boss))
+	_sun_for(c, 2.1)
+	assert_near(1e6 - boss["hp"], 6000.0, 0.01, "(a boss counts as three)")
+
+
+func test_black_sun_takes_hold_of_those_who_come_late() -> void:
+	var c := _combat("black_sun")
+	_enemy(c, 1e6, 32.0)
+	_enemy(c, 1e6, 66.0)
+	_cast(c)
+	var late := _enemy(c, 1e6, Combat.SKILL_RANGE + 20.0)
+	assert_false(c.held(late))
+	_sun_for(c, 1.5)
+	assert_true(c.held(late))
+	assert_near(late["x"], Combat.ATTACK_RANGE + 2 * Combat.SUN_GAP, 0.01)
+
+
+func test_area_skills_wait_for_black_sun() -> void:
+	var c := _combat("cleave")
+	c.skills.append({"id": "black_sun", "level": 1, "cd": 1.0})
+	for x in [32.0, 60.0, 130.0]:
+		_enemy(c, 1e6, x)
+	assert_eq(_casts(_cast(c)), 0)
+	c.skills[1]["cd"] = 0.0
+	assert_eq(_cast(c)[0]["id"], "black_sun")
+	_sun_for(c, Combat.SUN_GATHER)
+	assert_eq(_casts(_cast(c)), 1)
+	assert_true(c.enemies.all(func(e): return e["hp"] < 1e6), "(all three are in its reach now)")
+	var slow := _combat("cleave")
+	slow.skills.append({"id": "black_sun", "level": 1, "cd": 1.5})
+	_enemy(slow, 1e6, 32.0)
+	_enemy(slow, 1e6, 60.0)
+	slow._tick_held(1.0)
+	assert_eq(_casts(_cast(slow)), 1, "(never more than two seconds)")
 
 
 func test_whirlwind_hits_everyone_in_reach_harder_each_spin() -> void:

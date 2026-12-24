@@ -56,6 +56,15 @@ const CHARGE_USED := 0.75 ## Moonwell waits until this share of the cooldown it 
 const CHARGE_WAIT := 5.0 ## ...or until it has waited this long in a fight.
 const WOUND_BELOW := 0.7 ## Bloodrite waits until he has less than this share of his HP...
 const WOUND_WAIT := 5.0 ## ...or until it has waited this long beside a tough enemy.
+const PRICE_ABOVE := 0.5 ## AUTO pays HP for Abyssal Pact only above this share of it...
+const PRICE_WAIT := 4.0 ## ...and holds it up to this many seconds for a big hit to be ready.
+const STACK_WAIT := 1.5 ## A big hit waits for the last stack of a passive that raises it if it's this many seconds away or less.
+const SUN_WAIT := 2.0 ## Area skills wait up to this many seconds for Black Sun to bunch a pack up.
+const SUN_PULL := 220.0 ## Art px a second it drags enemies...
+const SUN_GATHER := 0.5 ## ...so within this many seconds they're all there.
+const SUN_LIFT := 0.45 ## Seconds he holds his weapon up to it.
+const SUN_GAP := 10.0 ## Gap between the enemies it holds.
+const SPREAD := 90.0 ## Art px a second enemies crowded together move apart.
 const LEAD_WAIT := 4.0 ## Heartfire waits up to this many seconds for a buff or a big hit to go in before.
 const WAVE_SPEED := 250.0 ## Art px a second a wave (Ember Wave) runs along the road.
 const WAVE_START := 18.0 ## Where it starts, just ahead of him.
@@ -89,6 +98,8 @@ var swing := {} ## The swing under way: {"enemy": id, "time": seconds until it h
 var raised := {} ## A slow blow under way (SkillDB "windup"): {"id", "enemy", "time": seconds until it lands, "mult"}, or empty.
 var cuts := {} ## A draw whose cuts are still opening (SkillDB "beat"): {"id", "level", "mult", "enemies": ids in reach at the draw, "next": number of the next cut, "time": seconds until it}, or empty.
 var wave := {} ## A wave on the road (SkillDB "rolls"): {"id", "level", "mult", "x": how far it has come, "hit": ids of those it has passed}, or empty.
+var tear := {} ## A tear in the air (SkillDB "collapse"): {"id", "mult", "enemy", "x": where it hangs, "at": the distance run then, "time": seconds until it closes}, or empty.
+var sun := {} ## A sun over the road (SkillDB "pulls"): {"id", "level", "mult", "time": seconds until it falls, "held": ids of the enemies it holds}, or empty.
 var follow_up := 0.0 ## How much harder his next swing hits after a parry (Riposte), as a fraction.
 var run_kills := 0 ## Kills in the run under way (state.kills counts toward the auto-boss).
 var runs := 0 ## Runs started so far (it goes up at every reset).
@@ -218,8 +229,12 @@ func step(dt: float, state: PlayerState, rng: RandomNumberGenerator) -> Array[Di
 		raised = {}
 		cuts = {}
 		wave = {}
+		tear = {}
+		sun = {}
 	else:
 		_tick_wave(dt, state, rng, events)
+		_tick_tear(dt, state, rng, events)
+		_tick_sun(dt, state, rng, events)
 		_tick_cuts(dt, state, rng, events)
 		_land_raised(dt, state, rng, events)
 		_cast_skills(state, rng, events)
@@ -365,6 +380,8 @@ func _drop_blows() -> void:
 	raised = {}
 	cuts = {}
 	wave = {}
+	tear = {}
+	sun = {}
 	follow_up = 0.0
 
 
@@ -383,9 +400,16 @@ func _move(dt: float) -> void:
 	distance += scroll
 	for i in enemies.size():
 		var e := enemies[i]
+		var from: float = e["x"]
+		if held(e):
+			var place := ATTACK_RANGE + i * SUN_GAP
+			e["x"] = maxf(move_toward(from - scroll, place, SUN_PULL * dt), ATTACK_RANGE)
+			continue
 		e["x"] -= scroll + _walk(e) * dt
-		var min_x: float = ATTACK_RANGE if i == 0 else enemies[i - 1]["x"] + SPACING * 0.85
-		e["x"] = maxf(e["x"], min_x)
+		if i == 0:
+			e["x"] = maxf(e["x"], ATTACK_RANGE)
+		else: # enemies the sun has crowded together move apart, not jump
+			e["x"] = maxf(e["x"], minf(enemies[i - 1]["x"] + SPACING * 0.85, from + SPREAD * dt))
 
 
 # --- Hero offense -------------------------------------------------------------
@@ -612,7 +636,7 @@ func _toughest(sight: Array[Dictionary]) -> Dictionary:
 
 ## Casts each ready skill whose moment has come (see SkillDB for the rules), and
 ## first the one the player tapped (request_cast), whatever the rules would hold it for.
-## Buffs go before the rest, so that what's cast with them gets them, then Heartfire, so that its ember does. With the AUTO switch off
+## Buffs go before the rest, so that what's cast with them gets them (Abyssal Pact first of all, as its price feeds Bloodrite), then Heartfire, so that its ember does. With the AUTO switch off
 ## (settings "auto_skills") only taps cast. Nothing casts while he raises a slow blow, and a tap waits for it.
 func _cast_skills(state: PlayerState, rng: RandomNumberGenerator, events: Array[Dictionary]) -> void:
 	if not raised.is_empty():
@@ -626,7 +650,8 @@ func _cast_skills(state: PlayerState, rng: RandomNumberGenerator, events: Array[
 		return
 	var is_buff := func(sk): return SkillDB.info(sk["id"])["kind"] == "buff"
 	var leads := func(sk): return SkillDB.info(sk["id"]).get("timing", "") == "lead"
-	for sk in skills.filter(is_buff) + skills.filter(leads) \
+	var pays := func(sk): return SkillDB.info(sk["id"]).get("timing", "") == "price"
+	for sk in skills.filter(pays) + skills.filter(func(o): return is_buff.call(o) and not pays.call(o)) + skills.filter(leads) \
 			+ skills.filter(func(o): return not is_buff.call(o) and not leads.call(o)):
 		if sk["cd"] > 0.0:
 			continue
@@ -702,12 +727,13 @@ func _try_cast(sk: Dictionary, forced: bool, state: PlayerState, rng: RandomNumb
 			and not _about_to_strike(target) and sk.get("held", 0.0) < BLOW_WAIT:
 		return false
 	var big := sight.any(func(e): return e["boss"] or e["trial"])
-	if info.get("timing", "") == "buff" and not forced and (big or info["kind"] == "strike") \
-			and (_buff_coming(sk) or _moon_coming(sk)):
+	if not forced and (big or info["kind"] == "strike") and _big_hit_waits(sk):
+		return false
+	if not forced and info["kind"] == "aoe" and _sun_coming(sk, sight):
 		return false
 	if info.get("timing", "") == "lead" and not forced and _lead_waits(sk):
 		return false
-	if info.get("timing", "") == "wound" and not forced and _wound_wait(sk) > 0.0:
+	if info.get("timing", "") in ["wound", "price"] and not forced and _own_wait(sk) > 0.0:
 		return false
 	if forced and target.is_empty(): # a tap aims at the toughest enemy, tough or not
 		target = sight[0]
@@ -729,6 +755,13 @@ func _try_cast(sk: Dictionary, forced: bool, state: PlayerState, rng: RandomNumb
 			if sight.size() < 2 and not big and not forced:
 				return false
 			p *= _begin_cast(sk, events)
+			if info.has("pulls"):
+				sun = {"id": sk["id"], "level": sk["level"], "mult": p / (SkillDB.power(sk["id"], sk["level"]) / 100.0),
+					"time": info["pulls"], "held": []}
+				swing = {} # he lifts his weapon to it
+				_attack_cd = maxf(_attack_cd, SUN_LIFT)
+				_hold_in_sun()
+				return true
 			if info.get("rolls", false):
 				wave = {"id": sk["id"], "level": sk["level"], "mult": p / (SkillDB.power(sk["id"], sk["level"]) / 100.0),
 					"x": WAVE_START, "hit": []}
@@ -852,14 +885,77 @@ func _buff_coming(sk: Dictionary) -> bool:
 	if buffs.any(func(b): return raises.call(b["id"])):
 		return false
 	var left: float = BUFF_WAIT - sk.get("held", 0.0)
-	return left > 0.0 and skills.any(func(o): return raises.call(o["id"]) and maxf(o["cd"], 0.0) + _wound_wait(o) <= left)
+	return left > 0.0 and skills.any(func(o): return raises.call(o["id"]) and maxf(o["cd"], 0.0) + _own_wait(o, sk) <= left)
 
 
-## Seconds a buff that grows with his wounds (Bloodrite) would still wait for one, 0 for other skills.
-func _wound_wait(sk: Dictionary) -> float:
-	if SkillDB.info(sk["id"]).get("timing", "") != "wound" or hero_hp < stats["hp"] * WOUND_BELOW:
-		return 0.0
-	return maxf(WOUND_WAIT - sk.get("held", 0.0), 0.0)
+## Seconds a buff would still wait for its own moment, 0 for one that waits for nothing: Bloodrite for a wound, or for
+## the pact whose price gives him one, and Abyssal Pact for a big hit, though never while he has too little HP to
+## pay (INF). `asking` is the big hit that waits for it, and so comes as soon as it does.
+func _own_wait(sk: Dictionary, asking := {}) -> float:
+	match SkillDB.info(sk["id"]).get("timing", ""):
+		"wound":
+			var left := maxf(WOUND_WAIT - sk.get("held", 0.0), 0.0)
+			if hero_hp >= stats["hp"] * WOUND_BELOW:
+				return left
+			for o in skills: # hurt already: only a pact about to go is worth a wait
+				if SkillDB.info(o["id"]).get("timing", "") == "price" and hero_hp > stats["hp"] * PRICE_ABOVE \
+						and maxf(o["cd"], 0.0) <= left:
+					return maxf(o["cd"], 0.01)
+		"price":
+			if hero_hp <= stats["hp"] * PRICE_ABOVE:
+				return INF
+			var left: float = PRICE_WAIT - sk.get("held", 0.0)
+			if left <= 0.0 or not asking.is_empty():
+				return 0.0
+			var next := INF
+			for o in skills:
+				if SkillDB.big_hit(o["id"]):
+					next = minf(next, maxf(o["cd"], 0.0))
+			return next if next <= left else 0.0
+	return 0.0
+
+
+## True while a big hit should wait for something that raises it and is nearly there. What it waits for adds up to
+## no more than BUFF_WAIT.
+func _big_hit_waits(sk: Dictionary) -> bool:
+	if SkillDB.info(sk["id"]).get("timing", "") == "buff" and (_buff_coming(sk) or _moon_coming(sk) or _break_coming(sk)):
+		return true
+	return SkillDB.big_hit(sk["id"]) and _stack_coming(sk)
+
+
+## True while Void Rend should wait for the other Rend's armor break.
+func _break_coming(sk: Dictionary) -> bool:
+	if SkillDB.effect(sk["id"]).get("kind", "") != "collapse" or enemies.any(func(e): return e["vuln_time"] > 0.0):
+		return false
+	var left: float = BUFF_WAIT - sk.get("held", 0.0)
+	return left > 0.0 and skills.any(func(o): return SkillDB.effect(o["id"]).get("kind", "") == "armor_break" and o["cd"] <= left)
+
+
+## True while a passive that raises his ATK (Cinderbrand, Heavy Blow) gets its last stack within STACK_WAIT.
+func _stack_coming(sk: Dictionary) -> bool:
+	var left := minf(BUFF_WAIT - sk.get("held", 0.0), STACK_WAIT)
+	if left <= 0.0 or _idle_time >= STACK_HOLD:
+		return false
+	for o in skills:
+		var info := SkillDB.info(o["id"])
+		var filled: int = stacks.get(o["id"], 0)
+		if info.get("trigger", "") == "heat" and filled == int(info["max"]) - 1 and info["every"] - _heat <= left:
+			return true
+		if SkillDB.effect(o["id"]).get("kind", "") == "stacks" and filled == int(SkillDB.effect(o["id"])["max"]) - 1:
+			var swings: int = int(info["every"]) - swings_landed % int(info["every"])
+			if maxf(_attack_cd, 0.0) + _windup() + (swings - 1) * _swing_interval() <= left:
+				return true
+	return false
+
+
+## True while an area skill should wait for Black Sun to bunch up the pack in `sight`, or for the pack it's dragging in to be there.
+func _sun_coming(sk: Dictionary, sight: Array[Dictionary]) -> bool:
+	if SkillDB.info(sk["id"]).has("pulls") or not _in_sight().any(func(e): return not e["boss"] and not e["trial"]):
+		return false
+	if not sun.is_empty():
+		return sun["time"] > SkillDB.info(sun["id"])["pulls"] - SUN_GATHER
+	var left: float = SUN_WAIT - sk.get("held", 0.0)
+	return left > 0.0 and sight.size() > 1 and skills.any(func(o): return SkillDB.info(o["id"]).has("pulls") and o["cd"] <= left)
 
 
 ## True while Heartfire should wait: a buff or another big hit comes within the LEAD_WAIT that's left, and
@@ -876,9 +972,9 @@ func _lead_waits(sk: Dictionary) -> bool:
 		if o["id"] == sk["id"]:
 			continue
 		if raises.call(o["id"]):
-			coming = coming or maxf(o["cd"], 0.0) + _wound_wait(o) <= left
+			coming = coming or maxf(o["cd"], 0.0) + _own_wait(o, sk) <= left
 		elif SkillDB.big_hit(o["id"]) and o["cd"] <= left:
-			if o["cd"] <= 0.0 and not _buff_coming(o) and not _moon_coming(o):
+			if o["cd"] <= 0.0 and not _big_hit_waits(o):
 				return false
 			coming = true
 	return coming
@@ -925,12 +1021,13 @@ func _cast_moon(id: String, events: Array[Dictionary]) -> float:
 ## Counts how long each skill that waits for its moment has waited, ready, beside a tough enemy.
 func _tick_held(dt: float) -> void:
 	for sk in skills:
-		if not SkillDB.info(sk["id"]).has("timing"):
+		if not SkillDB.info(sk["id"]).has("timing") and not SkillDB.deals(sk["id"]):
 			continue
 		if sk["cd"] > 0.0:
 			sk["held"] = 0.0
-		elif SkillDB.info(sk["id"])["kind"] == "aoe": # it only waits for a boss or Trial monster
-			if _in_sight(SkillDB.reach(sk["id"])).any(func(e): return e["boss"] or e["trial"]):
+		elif SkillDB.info(sk["id"])["kind"] == "aoe": # beside enough for it to cast
+			var sight := _in_sight(SkillDB.reach(sk["id"]))
+			if sight.size() > 1 or sight.any(func(e): return e["boss"] or e["trial"]):
 				sk["held"] = sk.get("held", 0.0) + dt
 		elif not _toughest(_in_sight(SkillDB.reach(sk["id"]))).is_empty():
 			sk["held"] = sk.get("held", 0.0) + dt
@@ -989,8 +1086,10 @@ func _land_raised(dt: float, state: PlayerState, rng: RandomNumberGenerator, eve
 			cuts = {"id": sk["id"], "level": sk["level"], "mult": blow["mult"], "next": 0, "time": info["beat"],
 				"enemies": sight.map(func(e): return e["id"])}
 			return
-		_strike(info, SkillDB.effect(sk["id"]), SkillDB.power(sk["id"], sk["level"]) / 100.0 * blow["mult"],
-			target, state, rng, events)
+		var p: float = SkillDB.power(sk["id"], sk["level"]) / 100.0 * blow["mult"]
+		if SkillDB.effect(sk["id"]).get("kind", "") == "collapse":
+			tear = {"id": sk["id"], "mult": p, "enemy": target["id"], "x": target["x"], "at": distance, "time": SkillDB.effect(sk["id"])["time"]}
+		_strike(info, SkillDB.effect(sk["id"]), p, target, state, rng, events)
 		return
 
 
@@ -1050,6 +1149,80 @@ func _tick_wave(dt: float, state: PlayerState, rng: RandomNumberGenerator, event
 		wave = {}
 
 
+## The tear a strike left (Void Rend) closes on its enemy, twice as hard on one low on HP. If that enemy has fallen, it
+## closes on the nearest one within a step of it, if any. Rolled now, with the buffs of now.
+func _tick_tear(dt: float, state: PlayerState, rng: RandomNumberGenerator, events: Array[Dictionary]) -> void:
+	if tear.is_empty():
+		return
+	tear["time"] -= dt
+	var target := {}
+	for e in enemies:
+		if e["id"] == tear["enemy"]:
+			target = e
+			tear.merge({"x": e["x"], "at": distance}, true)
+	if target.is_empty(): # it hangs in its place on the road
+		tear["x"] -= distance - tear["at"]
+		tear["at"] = distance
+	if tear["time"] > 0.0:
+		return
+	var t := tear
+	tear = {}
+	if target.is_empty():
+		for e in _in_sight():
+			if absf(e["x"] - t["x"]) <= SPACING + REACH_SLACK \
+					and (target.is_empty() or absf(e["x"] - t["x"]) < absf(target["x"] - t["x"])):
+				target = e
+	events.append({"type": "collapse", "id": t["id"], "x": t["x"], "enemy": target.get("id", -1)})
+	if target.is_empty():
+		return
+	var eff := SkillDB.effect(t["id"])
+	var low: bool = target["hp"] < target["max_hp"] * eff["below"] / 100.0
+	var hit := _roll_hit(t["mult"] * eff["mult"] * (eff["low"] if low else 1.0) * stats["skill_dmg"], rng)
+	var at := events.size()
+	_damage(target, hit[0], hit[1], true, state, events)
+	events[at].merge({"collapse": true, "low": low})
+
+
+## True for an enemy the sun holds: it neither walks nor strikes.
+func held(e: Dictionary) -> bool:
+	return not sun.is_empty() and e["id"] in sun["held"]
+
+
+## The sun takes hold of every ordinary enemy in reach that it hasn't yet, and each loses its blow.
+func _hold_in_sun() -> void:
+	for e in _in_sight(SkillDB.reach(sun["id"])):
+		if not e["boss"] and not e["trial"] and not held(e):
+			sun["held"].append(e["id"])
+			_interrupt(e)
+
+
+## The sun hangs over the road (_move drags the enemies it holds), then falls on everyone in sight, harder
+## the more there are.
+func _tick_sun(dt: float, state: PlayerState, rng: RandomNumberGenerator, events: Array[Dictionary]) -> void:
+	if sun.is_empty():
+		return
+	_hold_in_sun()
+	sun["time"] -= dt
+	if sun["time"] > 0.0:
+		return
+	var w := sun
+	sun = {}
+	var id: String = w["id"]
+	var eff := SkillDB.effect(id)
+	var caught := _in_sight(SkillDB.reach(id))
+	var count := 0
+	for e in caught:
+		count += int(eff["boss"]) if e["boss"] or e["trial"] else 1
+	var mult: float = SkillDB.power(id, w["level"]) / 100.0 * w["mult"] * stats["skill_dmg"] * (1.0 + maxi(count - 1, 0) * eff["pct"] / 100.0)
+	events.append({"type": "sunfall", "id": id, "enemies": caught.map(func(e): return e["id"])})
+	for i in caught.size():
+		if enemies.has(caught[i]): # a bursting ember may have felled it
+			var hit := _roll_hit(mult, rng)
+			var at := events.size()
+			_damage(caught[i], hit[0], hit[1], true, state, events)
+			events[at]["bunched"] = i # for the view to spread the numbers out
+
+
 ## The ember in `e` bursts for its share of the damage taken in: on it when its time is up, or if it's
 ## falling (`early`) on those within a step of it.
 func _burst_ember(e: Dictionary, early: bool, state: PlayerState, events: Array[Dictionary]) -> void:
@@ -1088,8 +1261,6 @@ func _strike(info: Dictionary, eff: Dictionary, p: float, target: Dictionary,
 		if not enemies.has(e):
 			break
 		var mult: float = p * stats["skill_dmg"]
-		if eff.get("kind") == "execute" and e["hp"] < e["max_hp"] * eff["below"] / 100.0:
-			mult *= eff["mult"]
 		if eff.get("kind") == "opener" and _out_of_sword_reach(e):
 			mult *= 1.0 + eff["pct"] / 100.0
 		var hit := _roll_hit(mult, rng)
@@ -1292,7 +1463,7 @@ static func _blow_mult(e: Dictionary) -> float:
 
 ## Seconds until an enemy's next blow lands, or INF while none is coming (BattleView winds it up).
 func until_blow(e: Dictionary) -> float:
-	if enemies.is_empty() or enemies[0] != e or e["x"] > ATTACK_RANGE or e["stun"] > 0.0 or dead_timer > 0.0:
+	if enemies.is_empty() or enemies[0] != e or e["x"] > ATTACK_RANGE or e["stun"] > 0.0 or held(e) or dead_timer > 0.0:
 		return INF
 	return e["attack_cd"]
 
@@ -1303,7 +1474,7 @@ static func _blow_interval(e: Dictionary) -> float:
 
 func _enemy_attacks(dt: float, enemy: Dictionary, state: PlayerState, events: Array[Dictionary],
 		rng: RandomNumberGenerator = null) -> void:
-	if enemy["stun"] > 0.0:
+	if enemy["stun"] > 0.0 or held(enemy):
 		return
 	enemy["attack_cd"] -= dt
 	if enemy["attack_cd"] > 0.0:
