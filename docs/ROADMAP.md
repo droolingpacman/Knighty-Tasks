@@ -58,6 +58,8 @@ Settled: no mana (cooldowns and stacks set the rhythm); second phases for Trial 
    Trial monsters. Set boss HP together with item 8's ramp.
    - **A health bar for each Trial monster**, its frame styled after the monster, in place of the plain gold bar all of them share (`BattleView._draw_overlay`).
      It has to hold the layers and the timer above.
+   - **A name of its own for each Trial monster**, shown as part of its health bar. Today they go by what they are, such as Griffon or Ash Dragon (`Promotion.MONSTERS`).
+     Offer the user names to pick from.
    - **A short entrance for each Trial monster:** the fight stops for a moment while the camera moves to it and zooms in or out to suit its size, and it plays
      an entrance animation of its own. Today they only walk, stomp, loom, swoop or rise in (`BattleView.ENTRANCES`) while the fight goes on. The Trial's timer waits for it.
 5. **Skill screens:** what a held skill is waiting for, clearer callouts, and item 10's loadouts. Ask the user what else to change on the Skills page and the slots.
