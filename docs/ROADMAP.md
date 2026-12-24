@@ -49,7 +49,7 @@ Settled: no mana (cooldowns and stacks set the rhythm); second phases for Trial 
 
 1. **Rusted skills** are in and checked on the phone. **Iron: check on the phone:** Whirlwind's spin, Second Wind's slow half, Vigil's ring, and Shoulder Bash:
    does AUTO visibly stop blows, and is the spin plain enough for Iron? **Steel** is in and checked on
-   the phone. **Moonsteel** is in and the user likes it. **Ashen: check on the phone:** Ember Wave's roll, whether Cinderbrand's glow
+   the phone. **Moonsteel** is in and the user likes it. **Ashen** is in and looks good to the user. **Still open, to check on the phone:** Ember Wave's roll, whether Cinderbrand's glow
    shows well on every weapon, Heartfire's thrust and burst, and whether AUTO's timing of Bloodrite and Heartfire feels right.
 2. **The last grade**, Abyssal, as above. Until then its skills reach the whole screen.
    Void Heart's beat on every cast is too much: offer something quieter, such as a beat only on big hits.
@@ -70,11 +70,25 @@ Settled: no mana (cooldowns and stacks set the rhythm); second phases for Trial 
    let the user pick.
 - **Balance at the end of each grade:** `/skill-table`, `/sim-year`. With Rusted alone Champion came about 12 days late; with Iron in, seeds 1 to 3
   were back to day 83 to 92, about where it was. With Steel, ten seeds average day 99 against 91 before it, each about 10 days either way; with Moonsteel still 99, with Ashen 102.
-  Compare ten seeds, not three, and re-tune once the other grades are in.
+  Compare ten seeds, not three, and re-tune once Abyssal and the new enemy pacing are in.
 - Also left from the first pass: a looping aura per buff instead of the one shared loop tinted by grade,
   a look for a stunned enemy, a setting to turn the screen shake
   down, and a listen to the skill sounds on the phone against the music (Whirlwind, Shoulder Bash, Rend, Battle Tempo, Moonlit Flurry, Frenzy, Full Moon, Ember Wave, Cinderbrand and Heartfire are new).
 - **Done when** every skill is settled with the user and in with tests, bosses fight as above, and the year sim holds.
+
+### Enemy pacing: enemies that come faster and faster
+The user finds that enemies come a little too slowly, and wants them to come faster and faster as the game goes on, as in Slayer Legend.
+- **Today** the pace never changes: one enemy every 2.5 s on average (`Combat.SPAWN_GAP`) in packs of 2 or 3, no more than 3 on the road (`MAX_ALIVE`), walking up at one speed
+  (`ENEMY_WALK`, `RUN_SPEED`), 10 to a run with a chest and a fade between runs. In the year sim the knight kills most enemies in one blow by about day 90, so from
+  then on he mostly runs and waits for the next.
+- **A little quicker from the start, then a steady climb** within [the slow build-up](DESIGN.md#1-the-vision-in-one-paragraph): the early game stays calm, and crowds and a very fast road belong
+  late in the year. What can grow: the gap between enemies, pack size, how many are on the road, how fast he runs and they walk, and how long the break between runs is.
+- **Ask the user first** what sets the pace (the stage, his rank, or how easily he kills), how fast it should be at the start and at the end, and which of those should change most.
+- **Income must not run away:** gold and EXP are paid per kill, so more kills an hour need less for each, or a re-tuned enemy curve. `Combat.seconds_per_kill` and `run_break`, which
+  offline earnings and the year sim use, have to follow the new pace.
+- **More enemies at once** also means more blows taken, more worth for area skills (`SkillDB.AOE_SHARE`) and shorter gaps for stacks, and the pack still has to read well on the phone.
+- Plan it together with item 8's wave sizes, and before the skills' final re-tune, which it would upset.
+- **Done when** the user likes the pace on the phone early, in the middle and late, tests cover how it grows, the estimates match live fights, and the year sim keeps the ranks on their days.
 
 ### The Shop and crests: check on the phone
 - **Check on the phone:** the full-screen Shop on both Fold screens, whether its fade from the camp feels right, and whether the expand button
@@ -113,7 +127,7 @@ The user wants to collect the Gold and EXP earned while the game was closed by t
 
 ### Floating icons over the battle: check on the phone
 In: [plain icons without plates](MENUS.md#pages), with Vesper's lantern at the bottom left (the user's pick, for now) and lasting buffs in a row at the top right.
-- **Check on the phone:** whether the lantern is easy to hit and in nobody's way, whether AUTO on and off tell apart at a glance, and whether a claimable
+- **Check on the phone:** whether the lantern is easy to hit and in nobody's way, whether AUTO on and off tell apart at a glance and it stays in the corner with a menu open, and whether a claimable
   favor's glow is noticed. Short skill buffs (Battle Cry, Frenzy) have no icons, as they'd flicker in and out.
 - **Done when** the user has tried it on the phone.
 
@@ -214,8 +228,7 @@ ranks on the days in the year sim: new multipliers mean re-tuning the enemy curv
 - **A breather in the curve**: a flatter stretch of enemy growth in the middle of the year, so progress there
   feels earned rather than gated. Place it with the year sim. The dry spells to fix are listed in
   [SKILLS_AND_PROMOTIONS](SKILLS_AND_PROMOTIONS.md#simulated-year).
-- **Waves and spawn timing**: `Combat` already sends packs of 2–3 (`PACK`), timed at `SPAWN_GAP` (2.5 s)
-  per enemy, which `seconds_per_kill` assumes; bigger waves should keep that budget so gold per hour holds.
+- **Spawn timing** speeds up over the year: see [Enemy pacing](#enemy-pacing-enemies-that-come-faster-and-faster).
 - **Done when** the battle view spawns waves, tests cover wave size and boss multiples, and the year sim
   keeps the ranks on their days.
 
