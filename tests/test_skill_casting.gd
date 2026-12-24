@@ -127,33 +127,19 @@ func test_heal_heals_when_hurt() -> void:
 	_enemy(c, 50.0, 60.0)
 	var events := _cast(c)
 	assert_eq(_casts(events), 1)
-	assert_near(c.hero_hp, 550.0, 0.01, "(+25% of max HP)")
-	assert_eq(c.shield, 0.0)
+	assert_near(c.hero_hp, 450.0, 0.01, "(+15% of max HP at once)")
+	var rest: Array[Dictionary] = []
+	for i in 60:
+		c._tick_statuses(0.1, PlayerState.new(), rest)
+	assert_near(c.hero_hp, 600.0, 0.01, "(and the same again over 5 seconds)")
+	assert_eq(rest.size(), 5, "one number a second")
 
 
-func test_heal_shields_when_unhurt_and_a_tough_enemy_comes() -> void:
+func test_heal_waits_while_he_is_well() -> void:
 	var c := _combat("second_wind")
-	_enemy(c, 50.0, 60.0)
-	assert_eq(_casts(_cast(c)), 0, "(nothing to guard against)")
-	_enemy(c, 5000.0, 120.0)
-	var events := _cast(c)
-	assert_eq(_casts(events), 1)
-	assert_near(c.shield, 120.0, 0.01, "(12% of max HP)")
-	assert_true(events.any(func(e): return e["type"] == "shield"))
-
-
-func test_shield_absorbs_blows_and_fades() -> void:
-	var c := _combat("second_wind")
-	c.shield = 15.0
-	c.shield_time = 6.0
-	var e := _enemy(c, 5000.0, Combat.ATTACK_RANGE)
-	e["attack_cd"] = 0.0
-	var events: Array[Dictionary] = []
-	c._enemy_attacks(0.01, e, PlayerState.new(), events)
-	assert_eq(c.hero_hp, 1000.0, "(10 absorbed)")
-	assert_near(c.shield, 5.0, 0.001)
-	c._tick_statuses(7.0, PlayerState.new(), events)
-	assert_eq(c.shield, 0.0, "(gone after its time)")
+	c.hero_hp = 700.0
+	_enemy(c, 5000.0, 60.0)
+	assert_eq(_casts(_cast(c)), 0)
 
 
 # --- Second effects --------------------------------------------------------------
@@ -290,12 +276,52 @@ func test_abyssal_pact_costs_hp() -> void:
 	assert_near(cost[0]["amount"], 100.0, 0.001)
 
 
-func test_whirlwind_lifesteals() -> void:
+func test_whirlwind_hits_everyone_in_reach_harder_each_spin() -> void:
 	var c := _combat("whirlwind")
-	c.hero_hp = 500.0
-	var e := _enemy(c, 100000.0, 60.0)
-	_cast(c)
-	assert_near(c.hero_hp, 500.0 + (100000.0 - e["hp"]) * 0.1, 0.01)
+	var near := _enemy(c, 100000.0, Combat.ATTACK_RANGE)
+	var second := _enemy(c, 100000.0, Combat.reach_px(2))
+	var far := _enemy(c, 100000.0, Combat.reach_px(2) + 1.0)
+	var hits := _cast(c).filter(func(e): return e["type"] == "hit" and e["enemy"] == near["id"])
+	assert_eq(hits.size(), 4)
+	for i in 4:
+		assert_near(hits[i]["dmg"], 90.0 * pow(1.15, i), 0.01)
+		assert_eq(hits[i]["round"], i)
+	assert_near(second["hp"], near["hp"], 0.01)
+	assert_eq(far["hp"], 100000.0, "(out of reach)")
+
+
+func test_shoulder_bash_waits_for_the_blow_and_stops_it() -> void:
+	var c := _combat("shoulder_bash")
+	var e := _enemy(c, 100000.0, Combat.ATTACK_RANGE)
+	e["attack_cd"] = 1.0
+	assert_eq(_casts(_cast(c)), 0, "(no blow coming yet)")
+	e["attack_cd"] = 0.2
+	assert_eq(_casts(_cast(c)), 1)
+	assert_near(e["stun"], 1.5, 0.001)
+	assert_near(e["attack_cd"], Combat.ENEMY_ATTACK_INTERVAL, 0.001, "(it starts over)")
+	assert_near(e["hp"], 99400.0, 0.01)
+
+
+func test_shoulder_bash_is_saved_for_a_boss_special_but_not_for_long() -> void:
+	var c := _combat("shoulder_bash")
+	var boss := _enemy(c, 100000.0, Combat.ATTACK_RANGE, true)
+	boss["attack_cd"] = 0.2
+	assert_eq(_casts(_cast(c)), 0, "(an ordinary blow)")
+	boss["blows"] = Combat.SPECIAL_EVERY - 1
+	assert_true(Combat.is_special(boss))
+	assert_eq(_casts(_cast(c)), 1)
+	assert_false(Combat.is_special(boss), "the special is lost, not put off")
+	var idle := _combat("shoulder_bash")
+	_enemy(idle, 100000.0, Combat.ATTACK_RANGE, true)["attack_cd"] = 0.9
+	idle._tick_held(Combat.BLOW_WAIT)
+	assert_eq(_casts(_cast(idle)), 1, "(no chance came)")
+
+
+func test_a_tap_bashes_at_any_time() -> void:
+	var c := _combat("shoulder_bash")
+	_enemy(c, 100000.0, Combat.ATTACK_RANGE)["attack_cd"] = 1.0
+	assert_true(c.request_cast("shoulder_bash"))
+	assert_eq(_casts(_cast(c)), 1)
 
 
 # --- Passives, support and innate skills ----------------------------------------
@@ -368,14 +394,20 @@ func test_riposte_strikes_back_once_per_cooldown() -> void:
 	assert_near(c.skills[0]["cd"], 3.0, 0.001)
 
 
-func test_vigil_heals_while_enemies_are_near() -> void:
+func test_vigil_hardens_him_with_each_blow() -> void:
 	var c := _combat("vigil")
-	c.hero_hp = 500.0
-	c._regen_passives(1.0)
-	assert_eq(c.hero_hp, 500.0, "(no enemies: no healing)")
-	_enemy(c, 5000.0, 60.0)
-	c._regen_passives(1.0)
-	assert_near(c.hero_hp, 515.0, 0.001, "(1.5% of max HP a second)")
+	var e := _enemy(c, 5000.0, Combat.ATTACK_RANGE)
+	var events: Array[Dictionary] = []
+	for i in 12:
+		e["attack_cd"] = 0.0
+		c._enemy_attacks(0.01, e, PlayerState.new(), events)
+	assert_near(events[0]["dmg"], 10.0, 0.001)
+	assert_near(events[1]["dmg"], 9.8, 0.001, "(2% less)")
+	assert_near(events[11]["dmg"], 8.0, 0.001, "(10 times at most)")
+	assert_eq(c.stacks["vigil"], 10)
+	assert_near(c._eff_atk(), 100.0, 0.001, "(no ATK from it)")
+	c._tick_stacks(Combat.STACK_HOLD + Combat.STACK_FADE)
+	assert_eq(c.stacks["vigil"], 9, "(fades when the fighting stops)")
 
 
 func test_moonwell_charges_the_other_skills() -> void:
@@ -469,14 +501,6 @@ func test_area_skills_beat_strikes_from_two_enemies() -> void:
 	assert_true(per_enemy * 2.0 > SkillDB.value("lunge"))
 
 
-func test_lifesteal_counts_no_overkill() -> void:
-	var c := _combat("whirlwind")
-	c.hero_hp = 500.0
-	_enemy(c, 150.0, 60.0) # tough (one blow is 100) but far less HP than the cuts deal
-	_cast(c)
-	assert_near(c.hero_hp, 515.0, 0.01, "(10% of the 150 HP it had)")
-
-
 func test_bleed_on_a_broken_enemy_is_not_raised_twice() -> void:
 	var c := _combat("cleave")
 	var a := _enemy(c, 100000.0, 60.0)
@@ -522,9 +546,7 @@ func test_a_tap_needs_something_to_do() -> void:
 	assert_false(passive.request_cast("heavy_blow"), "passives don't cast")
 	var heal := _combat("second_wind")
 	_enemy(heal, 50.0, 60.0)
-	assert_true(heal.request_cast("second_wind"), "unhurt: it raises a shield")
-	heal.shield_time = 3.0
-	assert_false(heal.request_cast("second_wind"), "shielded and unhurt: nothing to do")
+	assert_false(heal.request_cast("second_wind"), "unhurt: nothing to do")
 	heal.hero_hp = 900.0
 	assert_true(heal.request_cast("second_wind"), "a little hurt: a tap heals")
 	_cast(heal)

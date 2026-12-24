@@ -17,6 +17,7 @@ const ANIMS := {
 	"attack": {"row": 2, "frames": 5, "fps": 20.0, "loop": false}, ## Wind-up 2, slash, follow-through 2.
 }
 const ATTACK_HIT_FRAME := 2 ## The frame with the full slash arc, where the blow lands.
+const RAM_FRAME := 2 ## The run's stride he rams with (ram()).
 const SHADER := preload("res://scripts/battle/palette_swap.gdshader")
 const WEAPON_SHEET := "res://assets/sprites/hero/held/weapon_%d.png"
 const MOVES := "res://assets/sprites/hero/held/moves.json"
@@ -31,6 +32,7 @@ var _time := 0.0
 var _frame := 0
 var _layers := {} ## HeroLook.LAYERS name -> Sprite2D
 var _weapon := Sprite2D.new()
+var _held := 0.0 ## Seconds left of a pose held still (hold()): swings and steps wait for it.
 var _lunging := false ## This attack is a thrust whatever he holds (thrust()).
 var _thrusts := false ## He thrusts with the weapon he holds.
 var _motes := WeaponMotes.new()
@@ -97,7 +99,7 @@ func hide_weapon() -> void:
 
 
 func play(new_anim: String, restart := false) -> void:
-	if new_anim == anim and not restart:
+	if _held > 0.0 or (new_anim == anim and not restart):
 		return
 	anim = new_anim
 	_time = 0.0
@@ -107,6 +109,8 @@ func play(new_anim: String, restart := false) -> void:
 
 ## Plays the attack so that the frame its blow lands on shows `windup` seconds from now.
 func swing(windup: float) -> void:
+	if _held > 0.0:
+		return
 	speed_scale = ATTACK_HIT_FRAME / (ANIMS["attack"]["fps"] * maxf(windup, 0.01))
 	_lunging = false
 	play("attack", true)
@@ -116,6 +120,29 @@ func swing(windup: float) -> void:
 func thrust(windup: float) -> void:
 	swing(windup)
 	_lunging = true
+	_apply_frame()
+
+
+## Holds the full thrust, weapon straight out, for `seconds` (a spin).
+func hold(seconds: float) -> void:
+	_held = 0.0
+	thrust(0.01)
+	_frame = ATTACK_HIT_FRAME
+	_time = _frame
+	speed_scale = 1.0
+	_held = seconds
+	_apply_frame()
+
+
+## Holds a long stride, weapon low and shoulder first, for `seconds`.
+func ram(seconds: float) -> void:
+	_held = 0.0
+	_lunging = false
+	anim = "run"
+	_frame = RAM_FRAME
+	_time = _frame
+	speed_scale = 1.0
+	_held = seconds
 	_apply_frame()
 
 
@@ -136,6 +163,9 @@ func light(color: Color) -> void:
 
 
 func _process(delta: float) -> void:
+	if _held > 0.0:
+		_held -= delta
+		return
 	var a: Dictionary = ANIMS[anim]
 	_time += delta * a["fps"] * speed_scale
 	var f := int(_time)

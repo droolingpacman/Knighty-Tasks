@@ -452,7 +452,8 @@ func test_battle_view_handles_every_event() -> void:
 		{"type": "status", "enemy": chest_id, "status": "bleed", "time": 3.0},
 		{"type": "hit", "enemy": chest_id, "dmg": 3.0, "crit": false, "skill": true, "dot": "burn"},
 		{"type": "hp_cost", "amount": 9.0},
-		{"type": "shield", "amount": 9.0},
+		{"type": "skill", "id": "whirlwind"},
+		{"type": "skill", "id": "shoulder_bash"},
 	])
 	assert_eq(view._opened.size(), 1, "(the open chest stays on the road)")
 	c.runs += 1

@@ -14,7 +14,7 @@ extends RefCounted
 ## Each run starts at full HP; skill cooldowns and buffs carry over.
 ## Each skill sees the enemies within its own reach (reach_px) and casts by kind: strikes and
 ## buffs wait for an enemy a plain blow won't kill, a boss or the Trial monster; area
-## skills for 2+ enemies; the heal for low HP, or else it shields (SkillDB).
+## skills for 2+ enemies; the heal for low HP (SkillDB).
 ## The hero's attacks are swings: a "swing" event starts one and its "hit"
 ## comes a wind-up later, so the drawn slash lands with the damage. He runs
 ## straight through enemies that one hit kills, and stops only for tougher
@@ -22,7 +22,7 @@ extends RefCounted
 ## is in reach.
 ##
 ## Events: swing, hit, kill, chest_spawned, chest_opened, run_reset, stage_clear, hero_hit, hero_died, hero_revived,
-## boss_spawned, boss_failed, skill, dash, heal, shield, status, buff_end, trial_spawned,
+## boss_spawned, boss_failed, skill, dash, heal, status, buff_end, trial_spawned,
 ## promoted, trial_failed, level_up.
 
 const RUN_SPEED := 60.0 ## How fast the world scrolls while the hero runs.
@@ -45,10 +45,12 @@ const SPAR_HIT := 0.1 ## ...and no hit of his takes more than this share of the 
 const SPECIAL_EVERY := 3 ## Every so many blows a boss's or Trial monster's is its special attack.
 const SPECIAL_MULT := 1.4 ## It hits this much harder; the others a little softer, so the average is the boss's attack.
 const RESPAWN_TIME := 2.0
-const HEAL_BELOW := 0.6 ## Healing skills heal below this HP fraction (above it they shield).
+const HEAL_BELOW := 0.6 ## Healing skills cast below this HP fraction.
 const SKILL_RANGE := 150.0 ## Skills reach enemies this close: well inside the screen (its edge is ~178).
 const REACH_SLACK := 8.0 ## A reach covers this much more than its steps, so a pack walking up counts just before it stands.
 const DASH_RECOVER := 0.25 ## Seconds after a dash before his next swing, for the thrust to be seen.
+const BLOW_SOON := 0.3 ## A skill timed to stop a blow casts this many seconds before it lands...
+const BLOW_WAIT := 3.0 ## ...or once it has waited this long beside a tough enemy.
 const STACK_HOLD := 4.0 ## Seconds without landing a swing before a passive's stacks start to fade...
 const STACK_FADE := 0.5 ## ...one every so many seconds.
 const DOT_TICK := 0.5 ## Seconds between bleed and burn ticks.
@@ -71,8 +73,8 @@ var skills: Array[Dictionary] = [] ## [{"id", "level", "cd"}] equipped skills an
 var buffs: Array[Dictionary] = [] ## [{"id", "stat", "value", "time"}] active buffs.
 var stacks := {} ## Skill id -> stacks its passive has built (SkillDB "stacks").
 var swings_landed := 0 ## Swings landed so far, for "every Nth swing" passives.
-var shield := 0.0 ## Damage the hero's shield still absorbs.
-var shield_time := 0.0 ## Seconds the shield lasts.
+var recover_time := 0.0 ## Seconds of healing left from a cast that heals over time (Second Wind)...
+var recover_rate := 0.0 ## ...and the HP a second it gives.
 var swing := {} ## The swing under way: {"enemy": id, "time": seconds until it hits}, or empty.
 var run_kills := 0 ## Kills in the run under way (state.kills counts toward the auto-boss).
 var runs := 0 ## Runs started so far (it goes up at every reset).
@@ -188,7 +190,7 @@ func step(dt: float, state: PlayerState, rng: RandomNumberGenerator) -> Array[Di
 	_tick_buffs(dt, events)
 	_tick_stacks(dt)
 	_tick_statuses(dt, state, events)
-	_regen_passives(dt)
+	_tick_held(dt)
 	for sk in skills:
 		sk["cd"] -= dt # cooldowns run even while walking between fights
 	_attack_cd -= dt
@@ -368,8 +370,17 @@ func _buff_total(stat: String) -> float:
 func _stack_total() -> float:
 	var t := 0.0
 	for id in stacks:
-		t += stacks[id] * SkillDB.effect(id)["pct"] / 100.0
+		t += stacks[id] * SkillDB.effect(id).get("pct", 0.0) / 100.0 # Vigil's stacks guard instead
 	return t
+
+
+## The share of a blow that gets through to him (Vigil).
+func _guard() -> float:
+	var t := 0.0
+	for sk in skills:
+		if SkillDB.info(sk["id"]).get("trigger", "") == "guard":
+			t += stacks.get(sk["id"], 0) * SkillDB.power(sk["id"], sk["level"]) / 100.0
+	return maxf(1.0 - t, 0.0)
 
 
 func _eff_atk() -> float:
@@ -452,7 +463,7 @@ func _hero_attacks(dt: float, state: PlayerState, rng: RandomNumberGenerator,
 
 
 ## Deals `dmg` (raised by armor break) and returns the HP it took (no overkill),
-## before armor break, for lifesteal and bleed or burn to work from. `dot` names
+## before armor break, for bleed or burn to work from. `dot` names
 ## a bleed or burn tick.
 func _damage(enemy: Dictionary, dmg: float, crit: bool, skill: bool, state: PlayerState,
 		events: Array[Dictionary], dot := "") -> float:
@@ -542,7 +553,7 @@ func request_cast(id: String) -> bool:
 
 ## True if tapping the equipped skill `id` would cast it now: off cooldown, a castable
 ## kind, the knight up and fighting with an enemy in sight, and the skill has something
-## to do (the heal: HP to restore or a shield to raise; support: a skill to charge).
+## to do (the heal: HP to restore; support: a skill to charge).
 func can_cast_now(id: String) -> bool:
 	var sk := {}
 	for o in skills:
@@ -555,7 +566,7 @@ func can_cast_now(id: String) -> bool:
 		"passive", "innate":
 			return false
 		"heal":
-			return hero_hp < stats["hp"] or (shield_time <= 0.0 and SkillDB.effect(id).get("kind") == "shield")
+			return hero_hp < stats["hp"]
 		"support":
 			return not _waiting(sk).is_empty()
 	return true
@@ -580,6 +591,9 @@ func _try_cast(sk: Dictionary, forced: bool, state: PlayerState, rng: RandomNumb
 	var target := _toughest(sight)
 	if info.get("aim", "") == "nearest":
 		target = sight[0] if forced or _tough(sight[0]) or _out_of_sword_reach(sight[0]) else {}
+	if info.get("timing", "") == "blow" and not forced and not target.is_empty() \
+			and not _about_to_strike(target) and sk.get("held", 0.0) < BLOW_WAIT:
+		return false
 	if forced and target.is_empty(): # a tap aims at the toughest enemy, tough or not
 		target = sight[0]
 		for e in sight:
@@ -598,21 +612,22 @@ func _try_cast(sk: Dictionary, forced: bool, state: PlayerState, rng: RandomNumb
 			if sight.size() < 2 and not big and not forced:
 				return false
 			_begin_cast(sk, events)
-			for e in sight:
-				if not enemies.has(e):
-					continue
-				var hit := _roll_hit(p * stats["skill_dmg"], rng)
-				var dealt := _damage(e, hit[0], hit[1], true, state, events)
-				_apply_effect(eff, e, dealt, events)
+			for i in int(info.get("hits", 1)):
+				for e in sight:
+					if not enemies.has(e):
+						continue
+					var hit := _roll_hit(p * SkillDB.ramp(sk["id"], i) * stats["skill_dmg"], rng)
+					var at := events.size()
+					var dealt := _damage(e, hit[0], hit[1], true, state, events)
+					events[at]["round"] = i # for the view to spread the rounds out
+					_apply_effect(eff, e, dealt, events)
 		"heal":
 			if hero_hp < stats["hp"] * (1.0 if forced else HEAL_BELOW):
 				_begin_cast(sk, events)
 				_heal(stats["hp"] * p, events)
-			elif not target.is_empty() and shield_time <= 0.0 and eff.get("kind") == "shield":
-				_begin_cast(sk, events)
-				shield = stats["hp"] * eff["pct"] / 100.0
-				shield_time = eff["time"]
-				events.append({"type": "shield", "amount": shield})
+				if eff.get("kind") == "recover":
+					recover_time = eff["time"]
+					recover_rate = stats["hp"] * p / eff["time"]
 			else:
 				return false
 		"support":
@@ -678,13 +693,29 @@ func _struck_passives(attacker: Dictionary, state: PlayerState, events: Array[Di
 		_damage(attacker, hit[0], hit[1], true, state, events)
 
 
-## Always-on healing passives (Vigil), while enemies are on screen. Silent.
-func _regen_passives(dt: float) -> void:
-	if hero_hp >= stats["hp"] or _in_sight().is_empty():
-		return
+## Guarding passives (Vigil): a blow he stood through makes the next ones hurt less.
+func _guard_passives() -> void:
 	for sk in skills:
-		if SkillDB.info(sk["id"]).get("trigger", "") == "always":
-			hero_hp = minf(stats["hp"], hero_hp + stats["hp"] * SkillDB.power(sk["id"], sk["level"]) / 100.0 * dt)
+		var info := SkillDB.info(sk["id"])
+		if info.get("trigger", "") == "guard":
+			stacks[sk["id"]] = mini(stacks.get(sk["id"], 0) + 1, info["max"])
+
+
+## True for an enemy whose next blow is worth stopping and lands within BLOW_SOON. Of a boss's or
+## Trial monster's, only the special is.
+func _about_to_strike(e: Dictionary) -> bool:
+	return until_blow(e) <= BLOW_SOON and (is_special(e) or not (e["boss"] or e["trial"]))
+
+
+## Counts how long each skill timed to stop a blow has waited, ready, beside a tough enemy.
+func _tick_held(dt: float) -> void:
+	for sk in skills:
+		if SkillDB.info(sk["id"]).get("timing", "") != "blow":
+			continue
+		if sk["cd"] > 0.0:
+			sk["held"] = 0.0
+		elif not _toughest(_in_sight(SkillDB.reach(sk["id"]))).is_empty():
+			sk["held"] = sk.get("held", 0.0) + dt
 
 
 func _begin_cast(sk: Dictionary, events: Array[Dictionary]) -> void:
@@ -713,7 +744,6 @@ func _strike(info: Dictionary, eff: Dictionary, p: float, target: Dictionary, si
 		var rest := sight.filter(func(e): return e != target)
 		rest.sort_custom(func(a, b): return a["hp"] > b["hp"])
 		order.append_array(rest)
-	var dealt := 0.0
 	var turn := 0
 	for i in info["hits"]:
 		order = order.filter(func(e): return enemies.has(e))
@@ -728,10 +758,7 @@ func _strike(info: Dictionary, eff: Dictionary, p: float, target: Dictionary, si
 			mult *= 1.0 + eff["pct"] / 100.0
 		var hit := _roll_hit(mult, rng)
 		var d := _damage(e, hit[0], hit[1], true, state, events)
-		dealt += d
 		_apply_effect(eff, e, d, events)
-	if eff.get("kind") == "lifesteal":
-		_heal(dealt * eff["pct"] / 100.0, events)
 
 
 ## The second effects that land on an enemy hit for `dealt`.
@@ -749,6 +776,12 @@ func _apply_effect(eff: Dictionary, e: Dictionary, dealt: float, events: Array[D
 			e["vuln"] = eff["pct"] / 100.0
 			e["vuln_time"] = eff["time"]
 			events.append({"type": "status", "enemy": e["id"], "status": "armor_break", "time": eff["time"]})
+		"stun":
+			if until_blow(e) <= BLOW_SOON: # the blow it was winding up is lost
+				e["blows"] += 1
+			e["attack_cd"] = maxf(e["attack_cd"], _blow_interval(e))
+			e["stun"] = eff["time"]
+			events.append({"type": "status", "enemy": e["id"], "status": "stun", "time": eff["time"]})
 		"knockback":
 			e["x"] += eff["dist"]
 			e["attack_cd"] = maxf(e["attack_cd"], ENEMY_FIRST_STRIKE)
@@ -773,11 +806,13 @@ func _buff_effect(kind: String) -> Dictionary:
 	return {}
 
 
-## Ticks the shield and each enemy's stun, armor break, bleed and burn.
+## Ticks his recovery (a small heal a second) and each enemy's stun, armor break, bleed and burn.
 func _tick_statuses(dt: float, state: PlayerState, events: Array[Dictionary]) -> void:
-	shield_time = maxf(shield_time - dt, 0.0)
-	if shield_time <= 0.0:
-		shield = 0.0
+	if recover_time > 0.0:
+		var seconds := ceilf(recover_time) - ceilf(maxf(recover_time - dt, 0.0))
+		recover_time = maxf(recover_time - dt, 0.0)
+		if seconds > 0.0 and hero_hp < stats["hp"]:
+			_heal(recover_rate * seconds, events, true)
 	for e in enemies.duplicate():
 		if e["chest"]:
 			continue
@@ -887,6 +922,10 @@ func until_blow(e: Dictionary) -> float:
 	return e["attack_cd"]
 
 
+static func _blow_interval(e: Dictionary) -> float:
+	return BOSS_ATTACK_INTERVAL if (e["boss"] or e["trial"]) else ENEMY_ATTACK_INTERVAL
+
+
 func _enemy_attacks(dt: float, enemy: Dictionary, state: PlayerState, events: Array[Dictionary],
 		rng: RandomNumberGenerator = null) -> void:
 	if enemy["stun"] > 0.0:
@@ -894,24 +933,21 @@ func _enemy_attacks(dt: float, enemy: Dictionary, state: PlayerState, events: Ar
 	enemy["attack_cd"] -= dt
 	if enemy["attack_cd"] > 0.0:
 		return
-	enemy["attack_cd"] += BOSS_ATTACK_INTERVAL if (enemy["boss"] or enemy["trial"]) else ENEMY_ATTACK_INTERVAL
+	enemy["attack_cd"] += _blow_interval(enemy)
 	var special := is_special(enemy)
-	var dmg: float = enemy["atk"] * _blow_mult(enemy)
+	var dmg: float = enemy["atk"] * _blow_mult(enemy) * _guard()
 	enemy["blows"] += 1
-	var absorbed := minf(shield, dmg)
-	shield -= absorbed
-	dmg -= absorbed
 	hero_hp -= dmg
-	events.append({"type": "hero_hit", "enemy": enemy["id"], "dmg": dmg, "absorbed": absorbed, "special": special})
+	events.append({"type": "hero_hit", "enemy": enemy["id"], "dmg": dmg, "special": special})
 	if hero_hp > 0.0:
+		_guard_passives()
 		_struck_passives(enemy, state, events, rng if rng else _passive_rng)
 	if hero_hp <= 0.0:
 		hero_hp = 0.0
 		dead_timer = RESPAWN_TIME
 		stacks.clear()
 		buffs.clear()
-		shield = 0.0
-		shield_time = 0.0
+		recover_time = 0.0
 		swing = {}
 		events.append({"type": "hero_died"})
 		var duel := boss_active or trial_active

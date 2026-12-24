@@ -23,7 +23,7 @@ const SFX := {
 	# One per skill ("skill_" + id); passives that proc often are quieter.
 	"skill_cleave": [-8.0, 2, 0.1, 0.04], "skill_lunge": [-8.0, 2, 0.1, 0.04], "skill_heavy_blow": [-11.0, 1, 0.3, 0.06],
 	"skill_thrown_dagger": [-12.0, 2, 0.1, 0.06],
-	"skill_second_wind": [-9.0, 1, 0.3, 0.0], "skill_whirlwind": [-8.0, 2, 0.1, 0.04], "skill_vigil": [-14.0, 1, 3.0, 0.0],
+	"skill_second_wind": [-9.0, 1, 0.3, 0.0], "skill_shoulder_bash": [-8.0, 1, 0.3, 0.04], "skill_whirlwind": [-8.0, 2, 0.1, 0.04], "skill_vigil": [-14.0, 1, 3.0, 0.0],
 	"skill_battle_cry": [-6.0, 1, 0.3, 0.0], "skill_rend": [-7.0, 2, 0.1, 0.04], "skill_riposte": [-10.0, 1, 0.3, 0.06],
 	"skill_moon_flurry": [-8.0, 1, 0.2, 0.03], "skill_frenzy": [-8.0, 1, 0.3, 0.0], "skill_moonwell": [-9.0, 1, 0.3, 0.0],
 	"skill_ember_wave": [-6.0, 1, 0.2, 0.03], "skill_bloodrite": [-7.0, 1, 0.3, 0.0], "skill_cinderbrand": [-11.0, 1, 0.3, 0.06],

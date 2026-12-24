@@ -53,6 +53,7 @@ const SKILL_FX_FPS := 16.0
 ## How each skill's sheet plays. at: "target" (on each enemy the cast hits), "hits" (on each hit in turn,
 ## HIT_GAP apart), "feet" (under the knight), "hero" (on his chest), "front" (just ahead of him) or
 ## "throw" (it flies from his hand to the enemy hit).
+## move: what he does with his body, "spin" (a turn per round of hits) or "ram" (shoulder first).
 ## shake: screen-shake trauma when it lands; stop: hit-stop seconds when it hits.
 const SKILL_FX := {
 	"cleave": {"at": "front", "shake": 0.15},
@@ -60,7 +61,8 @@ const SKILL_FX := {
 	"heavy_blow": {"at": "target", "shake": 0.2},
 	"thrown_dagger": {"at": "throw"},
 	"second_wind": {"at": "feet"},
-	"whirlwind": {"at": "hits", "shake": 0.3},
+	"whirlwind": {"at": "hero", "shake": 0.15, "move": "spin"},
+	"shoulder_bash": {"at": "target", "shake": 0.25, "move": "ram"},
 	"vigil": {"at": "feet"},
 	"battle_cry": {"at": "front", "shake": 0.4},
 	"rend": {"at": "target", "shake": 0.5, "stop": 0.06},
@@ -83,6 +85,9 @@ const SHAKE_DECAY := 1.6 ## Trauma lost a second.
 const DASH_TIME := 0.1 ## Seconds a dash takes him to his target.
 const DASH_CATCH_UP := 0.45 ## Seconds the view then takes to bring him back to his place on the screen.
 const THROW_TIME := 0.14 ## Seconds a thrown weapon flies.
+const SPIN_TIME := 0.14 ## Seconds each turn of a spin takes, and so between its rounds of hits.
+const RAM := 12.0 ## Art px he throws himself forward in a shoulder charge...
+const RAM_JOLT := 7.0 ## ...and the enemy is jolted back, for a moment.
 const KNOCKBACK_SLIDE := 0.18 ## Seconds a knocked-back enemy slides to where it now stands.
 const STATUS_TEX := preload("res://assets/sprites/fx/status.png") ## 8x8 markers, two frames each.
 const STATUS_ORDER := ["bleed", "burn", "stun", "armor_break"]
@@ -110,7 +115,8 @@ var owl := OwlEscort.new() ## Alistair, flying along while Last Light waits.
 var _auto: AutoButton ## The AUTO switch at the bottom right, while the home pane's skill slots show.
 var _aura: Sprite2D ## Loops under the hero while a buff skill is active.
 var _aura_id := ""
-var _vigil: Sprite2D ## Loops under the hero while Vigil heals.
+var _vigil: Sprite2D ## Loops under the hero while Vigil guards him, brighter with each stack.
+var _recovery: Sprite2D ## Loops around him while Second Wind goes on healing.
 var _skill_tex := {} ## skill id -> its effect sheet, loaded on first use.
 var _cast_id := "" ## The skill whose hits the events being read now are.
 var _cast_hit := 0 ## Hits of it drawn so far.
@@ -122,6 +128,8 @@ var _frame_scale := 1.0 ## The game speed this frame's delta was measured at (as
 var _dash := 0.0 ## Art px the knight still has to cover in a dash (negative: he's behind where he'll stand).
 var _lag := 0.0 ## Art px the view trails the battle after a dash: everything is drawn this much further right.
 var _dash_tween: Tween
+var _ram := 0.0 ## Art px he is ahead of his place in a shoulder charge.
+var _turn := 1.0 ## Which way he faces in a spin: 1 forward, -1 back.
 var _pose := Vector2.ONE ## Squash and stretch of the knight (a cast pose).
 var _heal_sum := 0.0 ## Quiet heals waiting to float as one number.
 var _name_time := -10.0 ## When the last skill name floated up...
@@ -205,13 +213,8 @@ func _ready() -> void:
 	_aura.visible = false
 	_world.add_child(_aura)
 	_world.move_child(_aura, 0) # under the knight
-	_vigil = Sprite2D.new()
-	_vigil.texture = _skill_sheet("vigil")
-	_vigil.hframes = _vigil.texture.get_width() / _vigil.texture.get_height()
-	_vigil.scale = Vector2(PIXEL_SCALE, PIXEL_SCALE)
-	_vigil.visible = false
-	_world.add_child(_vigil)
-	_world.move_child(_vigil, 0)
+	_vigil = _loop_under_hero("vigil")
+	_recovery = _loop_under_hero("recovery")
 
 	Game.combat_events.connect(_on_events)
 	Game.look_changed.connect(_refresh_look)
@@ -263,8 +266,8 @@ func _process(delta: float) -> void:
 		hero.speed_scale = 1.0
 		hero.play("idle")
 	# The pose scales the knight about his feet.
-	hero.scale = Vector2(PIXEL_SCALE, PIXEL_SCALE) * _pose
-	hero.position = Vector2(_hero_x() + snappedf(lunge + _dash - _recoil, 1.0) * PIXEL_SCALE
+	hero.scale = Vector2(PIXEL_SCALE, PIXEL_SCALE) * _pose * Vector2(_turn, 1.0)
+	hero.position = Vector2(_hero_x() + snappedf(lunge + _dash + _ram - _recoil, 1.0) * PIXEL_SCALE
 		- HERO_ANCHOR * hero.scale.x, _ground_y() - (FEET_ROW + 1) * hero.scale.y + 2 * PIXEL_SCALE)
 	_sync_feel(delta)
 
@@ -279,6 +282,7 @@ func _process(delta: float) -> void:
 	_sync_enemies(delta)
 	_sync_aura()
 	_sync_vigil()
+	_sync_recovery()
 	_sync_cat(delta)
 	if is_visible_in_tree(): # else it would call out unseen, over the camp
 		owl.step(delta, Vector2(_hero_x(), _ground_y()), size.x)
@@ -624,17 +628,57 @@ func _exit_tree() -> void:
 		Engine.time_scale = 1.0
 
 
-## Vigil's quiet watch: a ring and rising motes under the knight while it heals him.
+## A skill's looping sheet under the knight, hidden until it's needed.
+func _loop_under_hero(id: String) -> Sprite2D:
+	var loop := Sprite2D.new()
+	loop.texture = _skill_sheet(id)
+	loop.hframes = loop.texture.get_width() / loop.texture.get_height()
+	loop.scale = Vector2(PIXEL_SCALE, PIXEL_SCALE)
+	loop.visible = false
+	_world.add_child(loop)
+	_world.move_child(loop, 0)
+	return loop
+
+
+## Motes of green light rise around him while Second Wind goes on healing.
+func _sync_recovery() -> void:
+	var c := Game.combat
+	_recovery.visible = c.recover_time > 0.0 and c.dead_timer <= 0.0 and c.fade_alpha() <= 0.0
+	_recovery.frame = int(_time * 8.0) % _recovery.hframes
+	_recovery.position = _hero_feet("recovery")
+
+
+## Turns him round `rounds` times on the spot, weapon out.
+func _spin(rounds: int) -> void:
+	hero.hold(rounds * SPIN_TIME)
+	var t := create_tween()
+	t.tween_method(func(k: float): _turn = -1.0 if fmod(k, 1.0) >= 0.5 else 1.0, 0.0, float(rounds), rounds * SPIN_TIME)
+	t.tween_callback(func(): _turn = 1.0)
+
+
+## Throws him shoulder first into `target`, which is jolted back and slides home.
+func _shoulder_charge(target: Node2D) -> void:
+	hero.ram(0.2)
+	var t := create_tween()
+	t.tween_property(self, "_ram", RAM, 0.06).set_ease(Tween.EASE_OUT)
+	t.tween_interval(0.08)
+	t.tween_property(self, "_ram", 0.0, 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+	if target:
+		_knock_back(target, -RAM_JOLT)
+
+
+## Vigil's quiet watch: a ring at the knight's feet that brightens as the blows harden him.
 func _sync_vigil() -> void:
 	var c := Game.combat
-	var on: bool = c.dead_timer <= 0.0 and c.fade_alpha() <= 0.0 and c.hero_hp < c.stats["hp"] \
-		and c.skills.any(func(sk): return sk["id"] == "vigil") and not c._in_sight().is_empty()
+	var share: float = c.stacks.get("vigil", 0) / float(SkillDB.info("vigil")["max"])
+	var on: bool = c.dead_timer <= 0.0 and c.fade_alpha() <= 0.0 and share > 0.0
 	if on and not _vigil.visible:
 		Sound.play_battle("skill_vigil")
 	_vigil.visible = on
 	if on:
 		_vigil.frame = int(_time * 8.0) % _vigil.hframes
 		_vigil.position = _hero_feet("vigil")
+		_vigil.modulate.a = 0.3 + 0.7 * share
 
 
 ## True if the enemy hit at events[index] dies from it (its kill follows in the same batch).
@@ -676,6 +720,9 @@ func _on_events(events: Array) -> void:
 						_play_skill_fx(_cast_id, _enemy_body(sprite), delay)
 					elif SKILL_FX[_cast_id]["at"] == "throw":
 						delay = THROW_TIME
+					elif e.has("round"):
+						delay = e["round"] * SPIN_TIME
+						spread = Vector2((int(e["round"]) % 2) * 26 - 13, -int(e["round"]) * 14)
 					_cast_hit += 1
 				if sprite and not _killed_by(events, i): # a kill shows the death burst and the loot instead
 					_flash_enemy(sprite)
@@ -711,10 +758,7 @@ func _on_events(events: Array) -> void:
 				Sound.play_battle("hero_hit")
 				hero.flash(Color("ff3030"), 0.6)
 				create_tween().tween_method(func(v): hero.flash(Color("ff3030"), v), 0.6, 0.0, 0.25)
-				if e["dmg"] > 0.0:
-					_float_text("-" + Stats.short(e["dmg"]), Vector2(_hero_x(), _ground_y() - 150), Color("ff6060"), 24)
-				else:
-					_float_text("Blocked", Vector2(_hero_x(), _ground_y() - 150), HEAL_COLOR, 24)
+				_float_text("-" + Stats.short(e["dmg"]), Vector2(_hero_x(), _ground_y() - 150), Color("ff6060"), 24)
 			"chest_opened":
 				_open_chest(e)
 			"hero_died":
@@ -735,7 +779,11 @@ func _on_events(events: Array) -> void:
 				if not passive and SkillDB.info(id)["kind"] in ["strike", "aoe"] and hero.anim != "attack" \
 						and Game.combat.dead_timer <= 0.0:
 					hero.swing(SKILL_WINDUP)
-				_show_skill(id, _skill_targets(events, i), not passive)
+				var targets := _skill_targets(events, i)
+				match SKILL_FX[id].get("move", ""):
+					"spin": _spin(SkillDB.info(id)["hits"])
+					"ram": _shoulder_charge(targets[0] if not targets.is_empty() else null)
+				_show_skill(id, targets, not passive)
 			"status":
 				var sprite: Node2D = _enemy_sprites.get(e["enemy"])
 				if sprite and e["status"] == "knockback":
@@ -744,10 +792,8 @@ func _on_events(events: Array) -> void:
 				# Bleed, burn, stun and armor break show as markers over the enemy (_draw_overlay).
 			"dash":
 				_dash_forward(e["ground"])
-			"shield":
-				_float_text("Shield", Vector2(_hero_x(), _ground_y() - 170), HEAL_COLOR, 28)
 			"heal":
-				if e.get("quiet", false): # one per crit: summed into one number
+				if e.get("quiet", false): # one per crit, or a second of recovery: summed into one number
 					if _heal_sum <= 0.0:
 						get_tree().create_timer(HEAL_SUM_WAIT).timeout.connect(_float_heal_sum)
 					_heal_sum += e["amount"]

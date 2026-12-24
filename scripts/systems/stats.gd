@@ -121,9 +121,9 @@ static func estimated_dps(s: Dictionary) -> float:
 			"armor_break": vuln += eff["pct"] / 100.0 * minf(eff["time"] / cd, 1.0)
 		match info["kind"]:
 			"strike":
-				skill_dps += hit * p * info["hits"] * s["skill_dmg"] * extra / cd
+				skill_dps += hit * p * SkillDB.hit_total(sk["id"]) * s["skill_dmg"] * extra / cd
 			"aoe":
-				skill_dps += hit * p * s["skill_dmg"] * extra / cd
+				skill_dps += hit * p * SkillDB.hit_total(sk["id"]) * s["skill_dmg"] * extra / cd
 			"buff":
 				var uptime := minf(info["duration"] / cd, 1.0)
 				match info["stat"]:
