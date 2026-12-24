@@ -429,6 +429,10 @@
 			"description": "a glowing green heart with swirling green wind",
 			"seed": 901
 		},
+		"shoulder_bash": {
+			"description": "a knight in plain steel armor with a closed round helmet leaning far forward, charging to the right shoulder first, one very big round steel shoulder plate in front, white impact star at the shoulder, side view. No weapon, no horns",
+			"seed": 901
+		},
 		"whirlwind": {
 			"description": "a spinning steel blade inside a round green whirlwind",
 			"seed": 901

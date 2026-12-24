@@ -182,9 +182,14 @@ def skill_second_wind():
 
 
 def skill_whirlwind():
-    """Spinning blades: four swishes in a row."""
-    return reverb(mix(*[(swish(0.1, 7000 - i * 600, 1500, 0.45), i * 0.075) for i in range(4)],
-                      (ring(950, 0.3, 10, 0.12), 0.25)), 0.35, 0.25)
+    """Four turns of a heavy blade, each swish quicker and louder than the last."""
+    return reverb(mix(*[(swish(0.13, 4200 + i * 900, 1300, 0.28 + i * 0.07), i * 0.14) for i in range(4)],
+                      (ring(950, 0.3, 10, 0.12), 0.46)), 0.35, 0.2)
+
+
+def skill_shoulder_bash():
+    """Armor rammed into a body: a deep thud and a short clank."""
+    return reverb(mix((thud(85, 0.22, 0.9), 0.05), (thud(170, 0.1, 0.4), 0.05), (ring(620, 0.2, 18, 0.14), 0.06)), 0.25, 0.15)
 
 
 def skill_vigil():

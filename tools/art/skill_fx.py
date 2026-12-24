@@ -173,26 +173,61 @@ def second_wind(i, n):
 
 
 def whirlwind(i, n):
-    """A spinning ring of blades: two crescents chasing round, a blur of green steel."""
-    cv = Canvas(48, 48, IRON)
-    rot = i * (360 / n) * 1.5
+    """Two steel arcs chasing round him, two enemies wide, bolder as he gathers speed; a faint green wind inside."""
+    cv = Canvas(136, 136, {**IRON, "s": "#d8dce2", "m": "#9aa0a8"})
+    t = i / (n - 1)
+    rot = i * 360 * 4 / n                            # four turns, one to a round of hits
     for k in range(2):
         a0 = rot + k * 180
 
         def key(kk, q, x, y):
-            if q > 0.75:
-                return "W" if kk > 0.5 else "l"
-            return "g" if kk > 0.35 or dither(x, y, kk * 2) else None
-        band(cv, 24, 24, 13, 19, a0, a0 + 130, key, sy=0.55)
-    band(cv, 24, 24, 6, 9, -180, 180, lambda kk, q, x, y: "G" if dither(x, y, 0.35) else None, sy=0.55)
-    for k in range(4):
-        x, y = polar(24, 24, 21, rot * 1.3 + k * 90)
-        cv.set(x, 24 + (y - 24) * 0.55, "l")
+            back = y < 68                            # the far side of the ring is behind him: fainter
+            if q < 1 - (0.35 + 0.65 * t) * kk:
+                return None
+            if back and not dither(x, y, 0.35 + 0.3 * t):
+                return None
+            return "W" if kk > 0.75 and not back else ("s" if kk > 0.4 else "m")
+        band(cv, 68, 68, 44, 65, a0, a0 + 100 + 40 * t, key, sy=0.32)
+    for k in range(3):
+        a0 = rot * 0.8 + k * 120
+        band(cv, 68, 68, 34, 40, a0, a0 + 60, lambda kk, q, x, y: "g" if dither(x, y, kk * 0.7) else None, sy=0.32)
     return cv.image()
 
 
 def vigil(i, n):
-    """A quiet watch: a faint ring at the feet and motes of green light drifting up (loops)."""
+    """A steady watch: a ring on the ground, a light going round it like a sentry on his rounds (loops)."""
+    cv = Canvas(48, 48, IRON)
+    band(cv, 24, 42, 16, 20, -180, 180, lambda k, q, x, y: "g" if y >= 42 else "G", sy=0.25)
+    for k in range(2):                               # two lights, half a round apart, each with a tail
+        a = 180 * k + 180 * i / n
+        band(cv, 24, 42, 15, 20, a - 50, a, lambda kk, q, x, y: "W" if kk > 0.7 else "l", sy=0.25)
+        x, y = polar(24, 42, 18, a)
+        y = 42 + (y - 42) * 0.25
+        cv.line((x, y - 4), (x, y), "l")
+        cv.set(x, y - 5, "W")
+    return cv.image()
+
+
+def shoulder_bash(i, n):
+    """A blunt impact: a short burst, a ring of pushed air and a little dust. No blade in it."""
+    cv = Canvas(48, 48, {**IRON, "s": "#d8dce2", "m": "#9aa0a8", "b": "#8a7a68"})
+    t = (i + 1) / n
+    if i < 2:
+        cv.circle(20, 24, 6 - 2 * i, "s")
+        cv.circle(20, 24, 3 - i, "W")
+    band(cv, 14, 24, 8 + 16 * t - 2, 8 + 16 * t, -55, 55,
+         lambda k, q, x, y: ("W" if i < 2 else "m") if t < 0.7 or dither(x, y, 0.5) else None)
+    for k, a in enumerate((-50, -18, 18, 50)):
+        if i < 3:
+            cv.line(polar(20, 24, 7 + 5 * i, a), polar(20, 24, 11 + 6 * i, a), "s")
+    for k in range(4):
+        if i >= 1:
+            cv.circle(18 + 7 * k * t, 41 - 2 * t - k % 2, 2 * (1 - t) + 0.6, "b")
+    return cv.image()
+
+
+def recovery(i, n):
+    """Second Wind still healing: a faint ring at the feet and motes of green light drifting up (loops)."""
     cv = Canvas(48, 48, IRON)
     for x in range(8, 40):
         for y in range(41, 46):
@@ -501,7 +536,9 @@ def void_heart(i, n):
 SKILL_SHEETS = {
     "cleave": (cleave, 6), "lunge": (lunge, 5), "heavy_blow": (heavy_blow, 6),
     "thrown_dagger": (thrown_dagger, 4),
-    "second_wind": (second_wind, 8), "whirlwind": (whirlwind, 6), "vigil": (vigil, 6),
+    "second_wind": (second_wind, 8), "whirlwind": (whirlwind, 12), "vigil": (vigil, 6),
+    "shoulder_bash": (shoulder_bash, 5),
+    "recovery": (recovery, 6),  # Second Wind goes on healing
     "battle_cry": (battle_cry, 6), "rend": (rend, 6), "riposte": (riposte, 5),
     "moon_flurry": (moon_flurry, 5), "frenzy": (frenzy, 6), "moonwell": (moonwell, 8),
     "ember_wave": (ember_wave, 8), "bloodrite": (bloodrite, 8), "cinderbrand": (cinderbrand, 6),
