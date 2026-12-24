@@ -47,9 +47,15 @@ casts and its second effect, a grade at a time, and build it once they've picked
 
 Settled: no mana (cooldowns and stacks set the rhythm); second phases for Trial monsters only; AUTO bursts decently and a well-timed tap does better.
 
-1. **Rusted skills: check on the phone.** In: reach in steps, Lunge's dash, Cleave over two enemies, Heavy Blow's stacks and the new Thrown Dagger.
-   Does the dash feel good and stay easy to follow, is it used too often on easy stages, are 4 seconds right before stacks fade?
-2. **The other grades**, Iron to Abyssal, a grade at a time as above. Until then their skills reach the whole screen. Slower and plainer the lower the grade.
+1. **Rusted skills** are in and checked on the phone.
+   **Iron, as picked by the user, to build:**
+   - **Whirlwind:** reach 2, spins 4 times where he stands and hits every enemy in reach. No healing; each spin hits 15% harder than the one before.
+   - **Second Wind:** heals 15% of max HP at once and 15% more over 5 s. AUTO waits until he's below 60% HP. No shield.
+   - **Vigil:** each hit he takes makes him take 2% less damage, up to 10 times; fades when the fighting stops, like Heavy Blow. No healing.
+   - **Shoulder Bash (new):** reach 1, about 9 s, rams with his shoulder and stuns one enemy for 1.5 s. AUTO waits for a tough enemy about to strike, and
+     after a few seconds without a chance bashes anyway. To stop boss wind-ups once those exist.
+2. **The other grades**, Steel to Abyssal, a grade at a time as above. Until then their skills reach the whole screen. Slower and plainer the lower the grade.
+   Void Heart's beat on every cast is too much: offer something quieter, such as a beat only on big hits.
 3. **AUTO saves for a burst:** big hits wait a little for a buff or full stacks, never so long that a cast is wasted.
 4. **Boss fights:** health in layers and a timer bar, a wind-up to see before a special attack, bosses that knock the knight back, and a second phase for
    Trial monsters. Set boss HP together with item 8's ramp.
