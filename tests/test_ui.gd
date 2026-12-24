@@ -454,6 +454,11 @@ func test_battle_view_handles_every_event() -> void:
 		{"type": "hp_cost", "amount": 9.0},
 		{"type": "skill", "id": "whirlwind"},
 		{"type": "skill", "id": "shoulder_bash"},
+		{"type": "raise", "id": "rend", "time": 0.4},
+		{"type": "skill", "id": "rend", "raised": true},
+		{"type": "status", "enemy": chest_id, "status": "flinch", "time": 0.0},
+		{"type": "hero_hit", "enemy": chest_id, "dmg": 5.0, "parried": true},
+		{"type": "skill", "id": "battle_tempo", "passive": true},
 	])
 	assert_eq(view._opened.size(), 1, "(the open chest stays on the road)")
 	c.runs += 1
@@ -530,7 +535,7 @@ func test_tapping_a_skill_icon_casts_it() -> void:
 	assert_false(bar.tap_skill("heavy_blow"), "a passive takes no tap")
 	assert_true(bar.tap_skill("rend"), "a ready skill casts")
 	var events := c.step(0.01, _game.state, _game.rng)
-	assert_true(events.any(func(e): return e["type"] == "skill" and e["id"] == "rend"), "on the next step")
+	assert_true(events.any(func(e): return e["type"] == "raise" and e["id"] == "rend"), "on the next step")
 	assert_false(bar.tap_skill("rend"), "then it's on cooldown")
 	c.enemies.clear()
 	c.skills = saved_skills

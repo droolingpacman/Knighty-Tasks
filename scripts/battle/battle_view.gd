@@ -64,9 +64,10 @@ const SKILL_FX := {
 	"whirlwind": {"at": "hero", "shake": 0.15, "move": "spin"},
 	"shoulder_bash": {"at": "target", "shake": 0.25, "move": "ram"},
 	"vigil": {"at": "feet"},
-	"battle_cry": {"at": "front", "shake": 0.4},
-	"rend": {"at": "target", "shake": 0.5, "stop": 0.06},
+	"battle_cry": {"at": "front", "shake": 0.3},
+	"rend": {"at": "target", "shake": 0.45, "stop": 0.06},
 	"riposte": {"at": "target", "shake": 0.15},
+	"battle_tempo": {"at": "feet"},
 	"moon_flurry": {"at": "hits", "shake": 0.35},
 	"frenzy": {"at": "feet"},
 	"moonwell": {"at": "feet"},
@@ -88,6 +89,9 @@ const THROW_TIME := 0.14 ## Seconds a thrown weapon flies.
 const SPIN_TIME := 0.14 ## Seconds each turn of a spin takes, and so between its rounds of hits.
 const RAM := 12.0 ## Art px he throws himself forward in a shoulder charge...
 const RAM_JOLT := 7.0 ## ...and the enemy is jolted back, for a moment.
+const RAISE_LEAN := -3.0 ## Art px he leans back with a weapon raised for a slow blow...
+const RAISE_STEP := 9.0 ## ...and steps in as it comes down.
+const FLINCH := 5.0 ## Art px a shout makes an enemy start back.
 const KNOCKBACK_SLIDE := 0.18 ## Seconds a knocked-back enemy slides to where it now stands.
 const STATUS_TEX := preload("res://assets/sprites/fx/status.png") ## 8x8 markers, two frames each.
 const STATUS_ORDER := ["bleed", "burn", "stun", "armor_break"]
@@ -117,6 +121,7 @@ var _aura: Sprite2D ## Loops under the hero while a buff skill is active.
 var _aura_id := ""
 var _vigil: Sprite2D ## Loops under the hero while Vigil guards him, brighter with each stack.
 var _recovery: Sprite2D ## Loops around him while Second Wind goes on healing.
+var _tempo: Sprite2D ## Loops around him while Battle Tempo has all its stacks.
 var _skill_tex := {} ## skill id -> its effect sheet, loaded on first use.
 var _cast_id := "" ## The skill whose hits the events being read now are.
 var _cast_hit := 0 ## Hits of it drawn so far.
@@ -215,6 +220,7 @@ func _ready() -> void:
 	_world.move_child(_aura, 0) # under the knight
 	_vigil = _loop_under_hero("vigil")
 	_recovery = _loop_under_hero("recovery")
+	_tempo = _loop_under_hero("full_tempo")
 
 	Game.combat_events.connect(_on_events)
 	Game.look_changed.connect(_refresh_look)
@@ -283,6 +289,7 @@ func _process(delta: float) -> void:
 	_sync_aura()
 	_sync_vigil()
 	_sync_recovery()
+	_sync_tempo()
 	_sync_cat(delta)
 	if is_visible_in_tree(): # else it would call out unseen, over the camp
 		owl.step(delta, Vector2(_hero_x(), _ground_y()), size.x)
@@ -502,14 +509,10 @@ func _hero_feet(id: String) -> Vector2:
 ## Plays a skill's effect; `named` (a cast, not a passive's proc) also floats its name and
 ## puts the knight in a cast pose.
 func _show_skill(id: String, targets: Array[Node2D], named := true) -> void:
-	var info := SkillDB.info(id)
 	var look: Dictionary = SKILL_FX[id]
 	var color := SkillDB.grade_color(id)
 	if named:
-		_name_slot = _name_slot + 1 if _time - _name_time < 0.5 else 0
-		_name_time = _time
-		_float_text(info["name"], Vector2(_hero_x() - 30, _ground_y() - 210 - _name_slot * 30),
-			color.lightened(0.2), 26)
+		_float_name(id)
 		_cast_pose(id, color)
 	match look["at"]:
 		"target", "hits":
@@ -536,6 +539,14 @@ func _show_skill(id: String, targets: Array[Node2D], named := true) -> void:
 	if named and Game.state.skills.has("void_heart"):
 		Sound.play_battle("skill_void_heart")
 		_play_skill_fx("void_heart", _hero_mid() + Vector2(0, -6 * PIXEL_SCALE))
+
+
+## Floats a cast skill's name over him; names cast together stack.
+func _float_name(id: String) -> void:
+	_name_slot = _name_slot + 1 if _time - _name_time < 0.5 else 0
+	_name_time = _time
+	_float_text(SkillDB.info(id)["name"], Vector2(_hero_x() - 30, _ground_y() - 210 - _name_slot * 30),
+		SkillDB.grade_color(id).lightened(0.2), 26)
 
 
 ## A cast: the knight flashes in the skill's grade color. Skills that don't swing (heals, buffs,
@@ -648,6 +659,32 @@ func _sync_recovery() -> void:
 	_recovery.position = _hero_feet("recovery")
 
 
+## Strokes of light keep time beside him while he's at full tempo.
+func _sync_tempo() -> void:
+	var c := Game.combat
+	_tempo.visible = c.stacks.has("battle_tempo") and c.full_tempo("battle_tempo") and c.dead_timer <= 0.0 \
+		and c.fade_alpha() <= 0.0
+	_tempo.frame = int(_time * 12.0) % _tempo.hframes
+	_tempo.position = _hero_feet("full_tempo")
+
+
+## A slow blow begins: its name floats up and he leans back, weapon raised, for `seconds`.
+func _raise(id: String, seconds: float) -> void:
+	_float_name(id)
+	_cast_pose(id, SkillDB.grade_color(id))
+	hero.raise(seconds)
+	create_tween().tween_property(self, "_ram", RAISE_LEAN, seconds * 0.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+
+## The raised weapon comes down as he steps in.
+func _bring_down() -> void:
+	hero.bring_down()
+	var t := create_tween()
+	t.tween_property(self, "_ram", RAISE_STEP, 0.05).set_ease(Tween.EASE_OUT)
+	t.tween_interval(0.12)
+	t.tween_property(self, "_ram", 0.0, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+
+
 ## Turns him round `rounds` times on the spot, weapon out.
 func _spin(rounds: int) -> void:
 	hero.hold(rounds * SPIN_TIME)
@@ -726,8 +763,10 @@ func _on_events(events: Array) -> void:
 					_cast_hit += 1
 				if sprite and not _killed_by(events, i): # a kill shows the death burst and the loot instead
 					_flash_enemy(sprite)
+					var opening: bool = e.get("opening", false) # the swing after a parry
 					if not skill:
-						_play_fx("spark", _enemy_body(sprite) - Vector2(8 * PIXEL_SCALE, 0), HIT_SPARK)
+						_play_fx("spark", _enemy_body(sprite) - Vector2(8 * PIXEL_SCALE, 0),
+							SkillDB.grade_color("riposte").lightened(0.5) if opening else HIT_SPARK, false, 1.5 if opening else 1.0)
 					var crit: bool = e["crit"]
 					var color := UITheme.GOLD if crit else (UITheme.CYAN if skill else Color.WHITE)
 					_float_text(Stats.short(e["dmg"]) + ("!" if crit else ""), _enemy_head(sprite) + spread,
@@ -754,10 +793,13 @@ func _on_events(events: Array) -> void:
 					_enemy_lunge(attacker)
 					if e.get("special", false):
 						_add_trauma(SPECIAL_SHAKE)
-				_knock_back_hero()
-				Sound.play_battle("hero_hit")
-				hero.flash(Color("ff3030"), 0.6)
-				create_tween().tween_method(func(v): hero.flash(Color("ff3030"), v), 0.6, 0.0, 0.25)
+				if e.get("parried", false): # turned aside: he thrusts back instead of rocking from it
+					hero.thrust(SKILL_WINDUP)
+				else:
+					_knock_back_hero()
+					Sound.play_battle("hero_hit")
+					hero.flash(Color("ff3030"), 0.6)
+					create_tween().tween_method(func(v): hero.flash(Color("ff3030"), v), 0.6, 0.0, 0.25)
 				_float_text("-" + Stats.short(e["dmg"]), Vector2(_hero_x(), _ground_y() - 150), Color("ff6060"), 24)
 			"chest_opened":
 				_open_chest(e)
@@ -776,20 +818,27 @@ func _on_events(events: Array) -> void:
 				_cast_id = id
 				_cast_hit = 0
 				var passive: bool = e.get("passive", false) # rides on a swing or a blow taken
-				if not passive and SkillDB.info(id)["kind"] in ["strike", "aoe"] and hero.anim != "attack" \
+				var raised: bool = e.get("raised", false) # its name floated up when he raised it
+				if raised:
+					_bring_down()
+				elif not passive and SkillDB.info(id)["kind"] in ["strike", "aoe"] and hero.anim != "attack" \
 						and Game.combat.dead_timer <= 0.0:
 					hero.swing(SKILL_WINDUP)
 				var targets := _skill_targets(events, i)
 				match SKILL_FX[id].get("move", ""):
 					"spin": _spin(SkillDB.info(id)["hits"])
 					"ram": _shoulder_charge(targets[0] if not targets.is_empty() else null)
-				_show_skill(id, targets, not passive)
+				_show_skill(id, targets, not passive and not raised)
 			"status":
 				var sprite: Node2D = _enemy_sprites.get(e["enemy"])
 				if sprite and e["status"] == "knockback":
 					var eff: Dictionary = SkillDB.effect(_cast_id) if _cast_id != "" else {}
 					_knock_back(sprite, eff.get("dist", 0.0))
+				elif sprite and e["status"] == "flinch":
+					_knock_back(sprite, -FLINCH)
 				# Bleed, burn, stun and armor break show as markers over the enemy (_draw_overlay).
+			"raise":
+				_raise(e["id"], e["time"])
 			"dash":
 				_dash_forward(e["ground"])
 			"heal":

@@ -51,6 +51,8 @@ const REACH_SLACK := 8.0 ## A reach covers this much more than its steps, so a p
 const DASH_RECOVER := 0.25 ## Seconds after a dash before his next swing, for the thrust to be seen.
 const BLOW_SOON := 0.3 ## A skill timed to stop a blow casts this many seconds before it lands...
 const BLOW_WAIT := 3.0 ## ...or once it has waited this long beside a tough enemy.
+const BUFF_WAIT := 4.0 ## A big hit waits up to this many seconds for a buff that raises it.
+const PARRY_SLACK := 0.1 ## A parry this close to ready counts as ready, or a boss's specials, as far apart as its cooldown, would slip by.
 const STACK_HOLD := 4.0 ## Seconds without landing a swing before a passive's stacks start to fade...
 const STACK_FADE := 0.5 ## ...one every so many seconds.
 const DOT_TICK := 0.5 ## Seconds between bleed and burn ticks.
@@ -76,6 +78,8 @@ var swings_landed := 0 ## Swings landed so far, for "every Nth swing" passives.
 var recover_time := 0.0 ## Seconds of healing left from a cast that heals over time (Second Wind)...
 var recover_rate := 0.0 ## ...and the HP a second it gives.
 var swing := {} ## The swing under way: {"enemy": id, "time": seconds until it hits}, or empty.
+var raised := {} ## A slow blow under way (SkillDB "windup"): {"id", "enemy", "time": seconds until it lands}, or empty.
+var follow_up := 0.0 ## How much harder his next swing hits after a parry (Riposte), as a fraction.
 var run_kills := 0 ## Kills in the run under way (state.kills counts toward the auto-boss).
 var runs := 0 ## Runs started so far (it goes up at every reset).
 var fade_timer := 0.0 ## > 0 while a run ends: the fade plays over its last FADE_TIME seconds.
@@ -198,7 +202,10 @@ func step(dt: float, state: PlayerState, rng: RandomNumberGenerator) -> Array[Di
 	_spawn(state, rng, events)
 	_move(dt)
 
-	if not _run_over:
+	if _run_over:
+		raised = {}
+	else:
+		_land_raised(dt, state, rng, events)
 		_cast_skills(state, rng, events)
 	_hero_attacks(dt, state, rng, events)
 	if not enemies.is_empty() and enemies[0]["x"] <= ATTACK_RANGE and not _runs_through(enemies[0]) \
@@ -236,6 +243,7 @@ func _spawn(state: PlayerState, rng: RandomNumberGenerator, events: Array[Dictio
 		if not _fresh and fade_timer > 0.0:
 			enemies.clear() # still fading in: the new run's pack goes, and the fight comes in its place
 			swing = {}
+			raised = {}
 		elif not _fresh:
 			_end_run(0.0) # cut the run short: the fight starts once the screen is black
 			return
@@ -327,6 +335,8 @@ func _end_run(delay: float) -> void:
 func _reset_run(events: Array[Dictionary]) -> void:
 	enemies.clear()
 	swing = {}
+	raised = {}
+	follow_up = 0.0
 	run_kills = 0
 	_spawn_cd = 0.0
 	_run_over = false
@@ -370,8 +380,32 @@ func _buff_total(stat: String) -> float:
 func _stack_total() -> float:
 	var t := 0.0
 	for id in stacks:
-		t += stacks[id] * SkillDB.effect(id).get("pct", 0.0) / 100.0 # Vigil's stacks guard instead
+		if SkillDB.effect(id).get("kind", "") == "stacks": # Vigil's guard and Battle Tempo's quicken instead
+			t += stacks[id] * SkillDB.effect(id)["pct"] / 100.0
 	return t
+
+
+## Attack speed that Battle Tempo's stacks add now, as a fraction.
+func _tempo_speed() -> float:
+	var t := 0.0
+	for id in stacks:
+		if SkillDB.effect(id).get("kind", "") == "tempo":
+			t += stacks[id] * SkillDB.effect(id)["pct"] / 100.0
+	return t
+
+
+## True while the "tempo" passive `id` has all its stacks.
+func full_tempo(id: String) -> bool:
+	return stacks.get(id, 0) >= SkillDB.effect(id)["max"]
+
+
+## What a plain swing deals before crits: harder at full tempo.
+func _swing_atk() -> float:
+	var harder := 0.0
+	for sk in skills:
+		if SkillDB.effect(sk["id"]).get("kind", "") == "tempo" and full_tempo(sk["id"]):
+			harder += SkillDB.power(sk["id"], sk["level"]) / 100.0
+	return _eff_atk() * (1.0 + harder)
 
 
 ## The share of a blow that gets through to him (Vigil).
@@ -392,8 +426,12 @@ func _eff_crit_rate() -> float:
 
 
 func _roll_hit(mult: float, rng: RandomNumberGenerator) -> Array:
+	return _roll(_eff_atk() * mult, rng)
+
+
+func _roll(dmg: float, rng: RandomNumberGenerator) -> Array:
 	var crit := rng.randf() < _eff_crit_rate()
-	return [_eff_atk() * mult * (stats["crit_dmg"] if crit else 1.0), crit]
+	return [dmg * (stats["crit_dmg"] if crit else 1.0), crit]
 
 
 static func _walk(e: Dictionary) -> float:
@@ -403,7 +441,7 @@ static func _walk(e: Dictionary) -> float:
 
 
 func _swing_interval() -> float:
-	return 1.0 / (stats["atk_speed"] * (1.0 + _buff_total("atk_speed")))
+	return 1.0 / (stats["atk_speed"] * (1.0 + _buff_total("atk_speed") + _tempo_speed()))
 
 
 ## Seconds from the start of a swing to its hit.
@@ -420,7 +458,7 @@ func _reach(e: Dictionary) -> float:
 ## True if the hero keeps running into this enemy: an ordinary enemy that one
 ## plain hit kills, with a swing at it under way or ready to start.
 func _runs_through(e: Dictionary) -> bool:
-	if e["boss"] or e["trial"] or e["hp"] > _eff_atk():
+	if e["boss"] or e["trial"] or e["hp"] > _swing_atk():
 		return false
 	return swing.get("enemy", -1) == e["id"] or (swing.is_empty() and _attack_cd <= 0.0)
 
@@ -439,15 +477,19 @@ func _hero_attacks(dt: float, state: PlayerState, rng: RandomNumberGenerator,
 			var e := enemies[i]
 			if e["id"] == id: # gone if a skill got there first
 				var behind: Dictionary = enemies[i + 1] if i + 1 < enemies.size() else {}
-				var hit := _roll_hit(1.0, rng)
+				var hit := _roll(_swing_atk() * (1.0 + follow_up), rng)
+				var at := events.size()
 				_damage(e, hit[0], hit[1], false, state, events)
+				if follow_up > 0.0 and at < events.size():
+					events[at]["opening"] = true # for the view
+				follow_up = 0.0
 				swings_landed += 1
 				_idle_time = 0.0
 				_swing_passives(e, state, rng, events)
 				var cleave := _buff_effect("cleave_through")
 				if not cleave.is_empty() and not behind.is_empty() and not behind["chest"] \
 						and behind["x"] <= CLEAVE_REACH and enemies.has(behind):
-					var hit2 := _roll_hit(cleave["pct"] / 100.0, rng)
+					var hit2 := _roll(_swing_atk() * cleave["pct"] / 100.0, rng)
 					_damage(behind, hit2[0], hit2[1], false, state, events)
 				break
 		# Fall through: with long steps (the year sim) the next swing may be due already.
@@ -511,7 +553,7 @@ func _out_of_sword_reach(e: Dictionary) -> bool:
 
 ## True for an enemy worth a skill: a boss, the Trial monster, or one a plain blow won't kill.
 func _tough(e: Dictionary) -> bool:
-	return e["boss"] or e["trial"] or e["hp"] > _eff_atk()
+	return e["boss"] or e["trial"] or e["hp"] > _swing_atk()
 
 
 ## The toughest enemy in `sight` worth a skill, or {}.
@@ -525,8 +567,11 @@ func _toughest(sight: Array[Dictionary]) -> Dictionary:
 
 ## Casts each ready skill whose moment has come (see SkillDB for the rules), and
 ## first the one the player tapped (request_cast), whatever the rules would hold it for.
-## With the AUTO switch off (settings "auto_skills") only taps cast.
+## Buffs go before the rest, so that what's cast with them gets them. With the AUTO switch off
+## (settings "auto_skills") only taps cast. Nothing casts while he raises a slow blow, and a tap waits for it.
 func _cast_skills(state: PlayerState, rng: RandomNumberGenerator, events: Array[Dictionary]) -> void:
+	if not raised.is_empty():
+		return
 	var asked := _cast_requested
 	_cast_requested = ""
 	for sk in skills:
@@ -534,10 +579,11 @@ func _cast_skills(state: PlayerState, rng: RandomNumberGenerator, events: Array[
 			_try_cast(sk, true, state, rng, events)
 	if not state.settings.get("auto_skills", true):
 		return
-	for sk in skills:
+	var is_buff := func(sk): return SkillDB.info(sk["id"])["kind"] == "buff"
+	for sk in skills.filter(is_buff) + skills.filter(func(o): return not is_buff.call(o)):
 		if sk["cd"] > 0.0:
 			continue
-		if _in_sight().is_empty():
+		if _in_sight().is_empty() or not raised.is_empty():
 			return
 		_try_cast(sk, false, state, rng, events)
 
@@ -594,6 +640,8 @@ func _try_cast(sk: Dictionary, forced: bool, state: PlayerState, rng: RandomNumb
 	if info.get("timing", "") == "blow" and not forced and not target.is_empty() \
 			and not _about_to_strike(target) and sk.get("held", 0.0) < BLOW_WAIT:
 		return false
+	if info.get("timing", "") == "buff" and not forced and _buff_coming(sk):
+		return false
 	if forced and target.is_empty(): # a tap aims at the toughest enemy, tough or not
 		target = sight[0]
 		for e in sight:
@@ -604,6 +652,9 @@ func _try_cast(sk: Dictionary, forced: bool, state: PlayerState, rng: RandomNumb
 		"strike":
 			if target.is_empty():
 				return false
+			if info.has("windup"):
+				_raise(sk, target, events)
+				return true
 			_begin_cast(sk, events)
 			if info.get("dash", false):
 				_dash_to(target, events)
@@ -644,10 +695,10 @@ func _try_cast(sk: Dictionary, forced: bool, state: PlayerState, rng: RandomNumb
 			buffs = buffs.filter(func(b): return b["id"] != sk["id"]) # recast refreshes
 			buffs.append({"id": sk["id"], "stat": info["stat"], "value": p, "time": info["duration"]})
 			match eff.get("kind", ""):
-				"stun":
+				"flinch":
 					for e in sight:
-						e["stun"] = eff["time"]
-						events.append({"type": "status", "enemy": e["id"], "status": "stun", "time": eff["time"]})
+						_interrupt(e)
+						events.append({"type": "status", "enemy": e["id"], "status": "flinch", "time": 0.0})
 				"hp_cost":
 					var cost: float = hero_hp * eff["pct"] / 100.0
 					hero_hp -= cost
@@ -664,6 +715,12 @@ func _swing_passives(target: Dictionary, state: PlayerState, rng: RandomNumberGe
 		var info := SkillDB.info(sk["id"])
 		if info.get("trigger", "") != "swing_n" or swings_landed % int(info["every"]) != 0:
 			continue
+		var eff := SkillDB.effect(sk["id"])
+		if eff.get("kind", "") == "tempo": # no hit of its own: he only quickens
+			if not full_tempo(sk["id"]):
+				stacks[sk["id"]] = stacks.get(sk["id"], 0) + 1
+				events.append({"type": "skill", "id": sk["id"], "passive": true})
+			continue
 		var sight := _in_sight(SkillDB.reach(sk["id"]))
 		var hits: Array = sight if info.get("area", false) else \
 			([target] if enemies.has(target) else sight.slice(0, 1))
@@ -675,22 +732,29 @@ func _swing_passives(target: Dictionary, state: PlayerState, rng: RandomNumberGe
 			if enemies.has(e):
 				var hit := _roll_hit(p * stats["skill_dmg"], rng)
 				_damage(e, hit[0], hit[1], true, state, events)
-		var eff := SkillDB.effect(sk["id"])
 		if eff.get("kind", "") == "stacks":
 			stacks[sk["id"]] = mini(stacks.get(sk["id"], 0) + 1, eff["max"])
 
 
-## Struck passives (Riposte): strike `attacker` back once off cooldown.
-func _struck_passives(attacker: Dictionary, state: PlayerState, events: Array[Dictionary],
-		rng: RandomNumberGenerator) -> void:
+## The equipped parry (Riposte) that turns this blow aside, or {}: any blow of an ordinary enemy's,
+## but of a boss's or Trial monster's only the special.
+func _parry(attacker: Dictionary) -> Dictionary:
+	if (attacker["boss"] or attacker["trial"]) and not is_special(attacker):
+		return {}
 	for sk in skills:
-		if SkillDB.info(sk["id"]).get("trigger", "") != "struck" or sk["cd"] > 0.0 or not enemies.has(attacker):
-			continue
-		sk["cd"] = _cooldown(sk["id"])
-		events.append({"type": "skill", "id": sk["id"], "passive": true})
-		var p := SkillDB.power(sk["id"], sk["level"]) / 100.0
-		var hit := _roll_hit(p * stats["skill_dmg"], rng)
-		_damage(attacker, hit[0], hit[1], true, state, events)
+		if SkillDB.info(sk["id"]).get("trigger", "") == "parry" and sk["cd"] <= PARRY_SLACK:
+			return sk
+	return {}
+
+
+## The thrust that follows a parry, and the opening it leaves for his next swing.
+func _counter(sk: Dictionary, attacker: Dictionary, state: PlayerState, events: Array[Dictionary],
+		rng: RandomNumberGenerator) -> void:
+	sk["cd"] = _cooldown(sk["id"])
+	events.append({"type": "skill", "id": sk["id"], "passive": true})
+	var hit := _roll_hit(SkillDB.power(sk["id"], sk["level"]) / 100.0 * stats["skill_dmg"], rng)
+	_damage(attacker, hit[0], hit[1], true, state, events)
+	follow_up = SkillDB.effect(sk["id"])["pct"] / 100.0
 
 
 ## Guarding passives (Vigil): a blow he stood through makes the next ones hurt less.
@@ -707,10 +771,20 @@ func _about_to_strike(e: Dictionary) -> bool:
 	return until_blow(e) <= BLOW_SOON and (is_special(e) or not (e["boss"] or e["trial"]))
 
 
-## Counts how long each skill timed to stop a blow has waited, ready, beside a tough enemy.
+## True while a big hit should wait: a buff that would raise it is nearly ready, none is up yet, and
+## it hasn't waited BUFF_WAIT already.
+func _buff_coming(sk: Dictionary) -> bool:
+	var raises := func(id: String): return SkillDB.info(id).get("stat", "") in ["atk", "crit_rate"]
+	if buffs.any(func(b): return raises.call(b["id"])):
+		return false
+	var left: float = BUFF_WAIT - sk.get("held", 0.0)
+	return left > 0.0 and skills.any(func(o): return raises.call(o["id"]) and o["cd"] <= left)
+
+
+## Counts how long each skill that waits for its moment has waited, ready, beside a tough enemy.
 func _tick_held(dt: float) -> void:
 	for sk in skills:
-		if SkillDB.info(sk["id"]).get("timing", "") != "blow":
+		if not SkillDB.info(sk["id"]).has("timing"):
 			continue
 		if sk["cd"] > 0.0:
 			sk["held"] = 0.0
@@ -721,6 +795,44 @@ func _tick_held(dt: float) -> void:
 func _begin_cast(sk: Dictionary, events: Array[Dictionary]) -> void:
 	sk["cd"] = _cooldown(sk["id"])
 	events.append({"type": "skill", "id": sk["id"]})
+
+
+## A slow blow: he raises his weapon now and brings it down after its windup, walking on toward the
+## enemy meanwhile. A swing under way is let go.
+func _raise(sk: Dictionary, target: Dictionary, events: Array[Dictionary]) -> void:
+	var time: float = SkillDB.info(sk["id"])["windup"]
+	sk["cd"] = _cooldown(sk["id"])
+	raised = {"id": sk["id"], "enemy": target["id"], "time": time}
+	swing = {}
+	_attack_cd = time + DASH_RECOVER
+	events.append({"type": "raise", "id": sk["id"], "time": time})
+
+
+## Brings the raised blow down on its target, or if that fell on the toughest enemy still in reach.
+## With no one left to hit it's ready again.
+func _land_raised(dt: float, state: PlayerState, rng: RandomNumberGenerator, events: Array[Dictionary]) -> void:
+	if raised.is_empty():
+		return
+	raised["time"] -= dt
+	if raised["time"] > 0.0:
+		return
+	var blow := raised
+	raised = {}
+	for sk in skills: # none if it was taken off meanwhile
+		if sk["id"] != blow["id"]:
+			continue
+		var sight := _in_sight(SkillDB.reach(sk["id"]))
+		if sight.is_empty():
+			sk["cd"] = 0.0
+			return
+		var target: Dictionary = sight.reduce(func(a, b): return b if b["hp"] > a["hp"] else a)
+		for e in sight:
+			if e["id"] == blow["enemy"]:
+				target = e
+		events.append({"type": "skill", "id": sk["id"], "raised": true})
+		_strike(SkillDB.info(sk["id"]), SkillDB.effect(sk["id"]), SkillDB.power(sk["id"], sk["level"]) / 100.0,
+			target, sight, state, rng, events)
+		return
 
 
 ## A dash: the knight covers the ground to `target` at once and stands in sword reach of it, the
@@ -777,9 +889,7 @@ func _apply_effect(eff: Dictionary, e: Dictionary, dealt: float, events: Array[D
 			e["vuln_time"] = eff["time"]
 			events.append({"type": "status", "enemy": e["id"], "status": "armor_break", "time": eff["time"]})
 		"stun":
-			if until_blow(e) <= BLOW_SOON: # the blow it was winding up is lost
-				e["blows"] += 1
-			e["attack_cd"] = maxf(e["attack_cd"], _blow_interval(e))
+			_interrupt(e)
 			e["stun"] = eff["time"]
 			events.append({"type": "status", "enemy": e["id"], "status": "stun", "time": eff["time"]})
 		"knockback":
@@ -787,6 +897,13 @@ func _apply_effect(eff: Dictionary, e: Dictionary, dealt: float, events: Array[D
 			e["attack_cd"] = maxf(e["attack_cd"], ENEMY_FIRST_STRIKE)
 			enemies.sort_custom(func(a, b): return a["x"] < b["x"])
 			events.append({"type": "status", "enemy": e["id"], "status": "knockback", "time": 0.0})
+
+
+## An enemy loses the blow it was winding up, if any, and starts on the next from the beginning.
+func _interrupt(e: Dictionary) -> void:
+	if until_blow(e) <= BLOW_SOON:
+		e["blows"] += 1
+	e["attack_cd"] = maxf(e["attack_cd"], _blow_interval(e))
 
 
 ## Heals the hero. A `quiet` heal (one per crit) has no sound.
@@ -935,13 +1052,18 @@ func _enemy_attacks(dt: float, enemy: Dictionary, state: PlayerState, events: Ar
 		return
 	enemy["attack_cd"] += _blow_interval(enemy)
 	var special := is_special(enemy)
+	var parry := _parry(enemy)
 	var dmg: float = enemy["atk"] * _blow_mult(enemy) * _guard()
+	if not parry.is_empty():
+		dmg *= 1.0 - SkillDB.info(parry["id"])["blocks"] / 100.0
 	enemy["blows"] += 1
 	hero_hp -= dmg
-	events.append({"type": "hero_hit", "enemy": enemy["id"], "dmg": dmg, "special": special})
+	events.append({"type": "hero_hit", "enemy": enemy["id"], "dmg": dmg, "special": special,
+		"parried": not parry.is_empty()})
 	if hero_hp > 0.0:
 		_guard_passives()
-		_struck_passives(enemy, state, events, rng if rng else _passive_rng)
+		if not parry.is_empty():
+			_counter(parry, enemy, state, events, rng if rng else _passive_rng)
 	if hero_hp <= 0.0:
 		hero_hp = 0.0
 		dead_timer = RESPAWN_TIME
@@ -949,6 +1071,8 @@ func _enemy_attacks(dt: float, enemy: Dictionary, state: PlayerState, events: Ar
 		buffs.clear()
 		recover_time = 0.0
 		swing = {}
+		raised = {}
+		follow_up = 0.0
 		events.append({"type": "hero_died"})
 		var duel := boss_active or trial_active
 		if boss_active:

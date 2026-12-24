@@ -87,6 +87,7 @@ static func estimated_dps(s: Dictionary) -> float:
 	var crit_buff := 0.0
 	var skill_dps := 0.0
 	var vuln := 0.0 ## Average extra damage taken from armor break.
+	var swing_bonus := 0.0 ## How much harder plain swings hit (Battle Tempo), as a fraction.
 	var swing_proc := 0.0 ## Extra hits (in % ATK) every-Nth-swing passives add to each swing.
 	var charge := 0.0 ## Support skills: share of each skill's cooldown refunded per second.
 	for sk in s["skills"]:
@@ -98,12 +99,15 @@ static func estimated_dps(s: Dictionary) -> float:
 		if info["kind"] == "passive":
 			var pp := SkillDB.power(sk["id"], sk["level"]) / 100.0
 			match info["trigger"]:
+				"swing_n" when SkillDB.effect(sk["id"]).get("kind", "") == "tempo":
+					swing_bonus += pp * SkillDB.TEMPO_SHARE
+					speed_buff += SkillDB.tempo_speed(sk["id"])
 				"swing_n":
 					swing_proc += pp / info["every"]
 					atk_buff += SkillDB.stack_bonus(sk["id"], s["atk_speed"])
 				# Assumes the knight is struck all the time, as against a boss or a tough pack:
 				# on stages where he runs through one-blow enemies Riposte adds less than this.
-				"struck": skill_dps += hit * pp * s["skill_dmg"] \
+				"parry": skill_dps += hit * (pp * s["skill_dmg"] + SkillDB.effect(sk["id"])["pct"] / 100.0) \
 					* minf(1.0 / Combat.ENEMY_ATTACK_INTERVAL, 1.0 / (info["cooldown"] * (1.0 - s["cdr"])))
 			continue
 		if info["kind"] in ["support", "heal"]:
@@ -135,6 +139,7 @@ static func estimated_dps(s: Dictionary) -> float:
 	var buff_ratio := buffed_hit / hit if hit > 0.0 else 1.0 # skills hit harder while buffs are up too
 	var swing_dps: float = buffed_hit * s["atk_speed"] * (1.0 + speed_buff)
 	var proc_dps: float = swing_dps * swing_proc * s["skill_dmg"]
+	swing_dps *= 1.0 + swing_bonus
 	return (swing_dps + proc_dps + skill_dps * buff_ratio) * (1.0 + vuln)
 
 

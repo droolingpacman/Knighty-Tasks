@@ -16,20 +16,24 @@ extends RefCounted
 ##             and also casts on a weak one still out of sword reach.
 ##             With `dash` the knight covers the ground to his target and stays there.
 ##             With `timing` "blow" it waits for a tough enemy about to strike (a boss's or Trial
-##             monster's special), but no longer than Combat.BLOW_WAIT.
+##             monster's special), but no longer than Combat.BLOW_WAIT. With "buff" it waits
+##             for a buff that raises it and is nearly ready, no longer than Combat.BUFF_WAIT.
+##             With `windup` he raises his weapon first, and the blow lands that many seconds later.
 ##   aoe     - `hits` hits (1 by default) of `power`% ATK on every enemy in reach. Casts
 ##             when 2+ enemies are in reach, or a boss or Trial monster.
 ##   heal    - restores `power`% of max HP when HP is under Combat.HEAL_BELOW.
 ##   buff    - +`power`% to `stat` for `duration` seconds. Held for a boss, the
-##             Trial monster or an enemy a plain blow won't kill.
+##             Trial monster or an enemy a plain blow won't kill, then cast before anything else.
 ##   support - charges every other equipped skill: takes `power`% of its full
 ##             cooldown off what's left. Held for a fight, with another skill
 ##             waiting on its cooldown.
 ##   passive - no cast: works by its `trigger`:
 ##               swing_n - every `every`th swing adds a hit of `power`% ATK on
-##                         its target (with `area`, on every enemy on screen)
-##               struck  - when an enemy's blow lands, strikes it back for
-##                         `power`% ATK, at most once per `cooldown` s
+##                         its target (with `area`, on every enemy on screen), or a stack
+##                         of its "tempo" effect and no hit
+##               parry   - turns `blocks`% of an enemy's blow aside and strikes it back for
+##                         `power`% ATK, at most once per `cooldown` s. Saved for the special
+##                         attack of a boss or Trial monster
 ##               guard   - each blow he takes makes him take `power`% less damage, up
 ##                         to `max` times; fades like `stacks` below
 ##   innate  - takes no slot: owning it gives +`power`% skill damage (Stats).
@@ -42,8 +46,12 @@ extends RefCounted
 ##   armor_break   - the target takes +`pct`% damage from everything for `time` s
 ##   chain         - each hit goes to the next enemy on screen in turn
 ##   execute       - hits on a target under `below`% HP deal ×`mult`
-##   stun          - every enemy on screen (a strike: its target, which also loses the blow it was
-##                   about to land) stops for `time` s: no walking, no blows
+##   stun          - its target stops for `time` s, no walking and no blows, and loses the blow it
+##                   was about to land
+##   flinch        - every enemy in reach loses the blow it was about to land and starts it over
+##   follow_up     - (parry passives) his next swing hits +`pct`% harder
+##   tempo         - (swing_n passives) each one adds +`pct`% attack speed, up to `max` times;
+##                   with all of them, swings hit +`power`% harder. Fades like `stacks`
 ##   cleave_through- while the buff lasts, swings also hit the next enemy for `pct`%
 ##   crit_heal     - while the buff lasts, each crit heals `pct`% of max HP
 ##   hp_cost       - casting costs `pct`% of current HP
@@ -72,12 +80,14 @@ const SKILLS := {
 	"shoulder_bash": {"name": "Shoulder Bash", "grade": 1, "kind": "strike", "reach": 1, "aim": "nearest", "timing": "blow",
 		"power": 600.0, "hits": 1, "cooldown": 9.0, "effect": {"kind": "stun", "time": 1.5}},
 	# Steel
-	"battle_cry": {"name": "Battle Cry", "grade": 2, "kind": "buff", "stat": "atk", "power": 60.0, "duration": 10.0,
-		"cooldown": 20.0, "effect": {"kind": "stun", "time": 1.0}},
-	"rend": {"name": "Rend", "grade": 2, "kind": "strike", "power": 900.0, "hits": 1, "cooldown": 12.0,
-		"effect": {"kind": "armor_break", "pct": 25.0, "time": 5.0}},
-	"riposte": {"name": "Riposte", "grade": 2, "kind": "passive", "trigger": "struck", "reach": 1, "power": 330.0,
-		"cooldown": 3.0},
+	"battle_cry": {"name": "Battle Cry", "grade": 2, "kind": "buff", "reach": 3, "stat": "atk", "power": 60.0,
+		"duration": 10.0, "cooldown": 20.0, "effect": {"kind": "flinch"}},
+	"rend": {"name": "Rend", "grade": 2, "kind": "strike", "reach": 2, "timing": "buff", "windup": 0.4,
+		"power": 800.0, "hits": 1, "cooldown": 12.0, "effect": {"kind": "armor_break", "pct": 40.0, "time": 4.0}},
+	"riposte": {"name": "Riposte", "grade": 2, "kind": "passive", "trigger": "parry", "reach": 1, "blocks": 50.0,
+		"power": 280.0, "cooldown": 3.0, "effect": {"kind": "follow_up", "pct": 50.0}},
+	"battle_tempo": {"name": "Battle Tempo", "grade": 2, "kind": "passive", "trigger": "swing_n", "every": 5, "reach": 1,
+		"power": 60.0, "cooldown": 0.0, "effect": {"kind": "tempo", "pct": 5.0, "max": 6}},
 	# Moonsteel
 	"moon_flurry": {"name": "Moonlit Flurry", "grade": 3, "kind": "strike", "power": 325.0, "hits": 7, "cooldown": 14.0,
 		"effect": {"kind": "chain"}},
@@ -141,9 +151,10 @@ static func reach(id: String) -> int:
 	return SKILLS[id].get("reach", SCREEN_REACH)
 
 
-## True for skills that hit enemies, so that their reach matters.
+## True for skills that hit enemies or shout at them, so that their reach matters.
 static func hits(id: String) -> bool:
-	return SKILLS[id]["kind"] in ["strike", "aoe"] or SKILLS[id].get("trigger", "") in ["swing_n", "struck"]
+	return SKILLS[id]["kind"] in ["strike", "aoe"] or SKILLS[id].get("trigger", "") in ["swing_n", "parry"] \
+		or effect(id).get("kind", "") == "flinch"
 
 
 ## Its reach as the player reads it.
@@ -171,6 +182,7 @@ const KIT_SKILLS := 2.0 ## A typical kit: swings (100% ATK a second) plus this m
 const BUFF_REACH := {"atk": 1.0, "crit_rate": 1.5, "atk_speed": 0.4} ## Share of the kit +100% of the stat adds (crits ~2.5x; speed only speeds swings and procs).
 const STRUCK_RATE := 1.0 / 1.3 ## Blows a second a fighting knight takes (ENEMY_ATTACK_INTERVAL).
 const SWINGS_PER_SECOND := 1.0 ## The swing rate value() assumes.
+const TEMPO_SHARE := 0.9 ## Share of the time a "tempo" passive is full, measured on roads whose enemies take 3+ blows (it lasts between packs and runs).
 const STACK_FIGHT := 30.0 ## Seconds of fighting a stacking passive's worth is averaged over.
 
 
@@ -184,6 +196,12 @@ static func stack_bonus(id: String, rate: float) -> float:
 	for i in int(eff["max"]):
 		total += maxf(STACK_FIGHT - gap * (i + 1), 0.0) # how long the i-th stack is up
 	return total / STACK_FIGHT * eff["pct"] / 100.0
+
+
+## Average attack speed (as a fraction) a "tempo" passive adds, 0 for other skills.
+static func tempo_speed(id: String) -> float:
+	var eff := effect(id)
+	return eff["pct"] * eff["max"] / 100.0 * TEMPO_SHARE if eff.get("kind", "") == "tempo" else 0.0
 
 
 ## What a cast's hits on one enemy add up to, in hits of its `power`.
@@ -236,12 +254,14 @@ static func value(id: String, level := 1) -> float:
 			return v
 		"passive":
 			match s["trigger"]:
+				"swing_n" when eff.get("kind", "") == "tempo":
+					return p * TEMPO_SHARE * SWINGS_PER_SECOND + tempo_speed(id) * BUFF_REACH["atk_speed"] * kit(s["grade"])
 				"swing_n":
 					var v: float = p * SWINGS_PER_SECOND / s["every"]
 					v += stack_bonus(id, SWINGS_PER_SECOND) * kit(s["grade"])
 					return v / AOE_SHARE if s.get("area", false) else v
-				"struck":
-					return p * minf(STRUCK_RATE, 1.0 / s["cooldown"])
+				"parry":
+					return (p + eff["pct"]) * minf(STRUCK_RATE, 1.0 / s["cooldown"])
 	return 0.0
 
 
@@ -258,6 +278,10 @@ static func level_cost(level: int) -> int:
 static func cast_rule(id: String) -> String:
 	if SKILLS[id].get("timing", "") == "blow":
 		return "Casts on a tough enemy just before it strikes, saved for a boss's special attack."
+	if SKILLS[id].get("timing", "") == "buff":
+		return "Casts on a boss, a Trial monster or an enemy one blow won't kill. Waits up to %ds for a buff to ATK or crit chance that's nearly ready." % Combat.BUFF_WAIT
+	if SKILLS[id].get("trigger", "") == "parry":
+		return "Never cast: always at work while equipped. Saved for the special attack of a boss or Trial monster."
 	if SKILLS[id].get("aim", "") == "nearest":
 		return "Casts on an enemy still out of sword reach, or one that one blow won't kill."
 	match SKILLS[id]["kind"]:
@@ -285,10 +309,12 @@ static func numbers(id: String, level: int) -> String:
 		"innate": return "+%s skill damage" % p
 		"passive":
 			match s["trigger"]:
+				"swing_n" when effect(id).get("kind", "") == "tempo":
+					return "At full tempo, swings hit %s harder" % p
 				"swing_n":
 					return "%s ATK every %s swing%s" % [p, _ordinal(s["every"]),
 						" on every enemy on screen" if s.get("area", false) else ""]
-				"struck": return "%s ATK back at a striking enemy" % p
+				"parry": return "Parries a blow: takes %s less damage and strikes back for %s ATK" % [_pct(s["blocks"]), p]
 				"guard": return "Each blow taken: %s less damage, up to %d times" % [p, s["max"]]
 	return ""
 
@@ -306,9 +332,11 @@ static func effect_text(id: String) -> String:
 		"chain": return "Chain: the hits leap from enemy to enemy"
 		"execute": return "Execute: ×%s damage on enemies under %s HP" % [_num(e["mult"]), _pct(e["below"])]
 		"stun":
-			if SKILLS[id]["kind"] == "strike":
-				return "Stun: the enemy loses its blow and stops for %ss" % _num(e["time"])
-			return "Stun: every enemy on screen stops for %ss" % _num(e["time"])
+			return "Stun: the enemy loses its blow and stops for %ss" % _num(e["time"])
+		"flinch": return "Flinch: enemies in reach lose the blow they were about to land"
+		"follow_up": return "Opening: his next swing hits %s harder" % _pct(e["pct"])
+		"tempo": return "Tempo: every %s swing adds +%s attack speed, up to %d times, until the fighting stops" % [
+			_ordinal(SKILLS[id]["every"]), _pct(e["pct"]), e["max"]]
 		"cleave_through": return "Cleave: swings also hit the next enemy for %s" % _pct(e["pct"])
 		"crit_heal": return "Crit heal: each crit heals %s of max HP" % _pct(e["pct"])
 		"opener": return "First strike: +%s damage on an enemy still out of sword reach" % _pct(e["pct"])

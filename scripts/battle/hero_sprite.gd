@@ -17,6 +17,8 @@ const ANIMS := {
 	"attack": {"row": 2, "frames": 5, "fps": 20.0, "loop": false}, ## Wind-up 2, slash, follow-through 2.
 }
 const ATTACK_HIT_FRAME := 2 ## The frame with the full slash arc, where the blow lands.
+const SLASH_TIME := 0.12 ## How slowly a raised blow follows through, as a swing's wind-up.
+const RAISED_FRAME := 0 ## Weapon held upright, before a slow blow (raise()).
 const RAM_FRAME := 2 ## The run's stride he rams with (ram()).
 const SHADER := preload("res://scripts/battle/palette_swap.gdshader")
 const WEAPON_SHEET := "res://assets/sprites/hero/held/weapon_%d.png"
@@ -131,6 +133,26 @@ func hold(seconds: float) -> void:
 	_time = _frame
 	speed_scale = 1.0
 	_held = seconds
+	_apply_frame()
+
+
+## Raises his weapon and holds it there for `seconds`, until bring_down().
+func raise(seconds: float) -> void:
+	_held = 0.0
+	swing(1.0)
+	_frame = RAISED_FRAME
+	_time = _frame
+	speed_scale = 1.0
+	_held = seconds + 0.1 # the blow, which ends it, comes a little after a slow frame
+	_apply_frame()
+
+
+## The raised weapon comes down: straight to the slash, as the blow lands now.
+func bring_down() -> void:
+	_held = 0.0
+	swing(SLASH_TIME)
+	_frame = ATTACK_HIT_FRAME
+	_time = _frame
 	_apply_frame()
 
 

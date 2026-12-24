@@ -36,6 +36,23 @@ func _cast(c: Combat) -> Array[Dictionary]:
 	return events
 
 
+## Lets a raised blow come down.
+func _land(c: Combat) -> Array[Dictionary]:
+	var events: Array[Dictionary] = []
+	c._land_raised(1.0, PlayerState.new(), _rng(), events)
+	return events
+
+
+## Lands `n` plain swings on `e`.
+func _swings(c: Combat, e: Dictionary, n: int) -> Array[Dictionary]:
+	var events: Array[Dictionary] = []
+	for i in n:
+		c.swing = {"enemy": e["id"], "time": 0.0}
+		c._attack_cd = 1.0
+		c._hero_attacks(0.01, PlayerState.new(), _rng(), events)
+	return events
+
+
 func _casts(events: Array) -> int:
 	return events.filter(func(e): return e["type"] == "skill").size()
 
@@ -43,7 +60,7 @@ func _casts(events: Array) -> int:
 # --- When skills cast ------------------------------------------------------------
 
 func test_strike_waits_for_an_enemy_the_sword_wont_kill() -> void:
-	var c := _combat("rend")
+	var c := _combat("void_rend")
 	_enemy(c, 50.0, 60.0) # one plain blow (100) kills it
 	assert_eq(_casts(_cast(c)), 0, "(held for something tougher)")
 	assert_eq(c.skills[0]["cd"], 0.0, "(still ready)")
@@ -53,20 +70,20 @@ func test_strike_waits_for_an_enemy_the_sword_wont_kill() -> void:
 
 
 func test_strike_reaches_an_enemy_out_of_sword_reach() -> void:
-	var c := _combat("rend")
+	var c := _combat("void_rend")
 	var e := _enemy(c, 5000.0, 150.0)
 	assert_eq(_casts(_cast(c)), 1)
 	assert_true(e["hp"] < 5000.0)
 
 
 func test_skills_ignore_enemies_off_screen() -> void:
-	var c := _combat("rend")
+	var c := _combat("void_rend")
 	_enemy(c, 5000.0, Combat.SKILL_RANGE + 10.0)
 	assert_eq(_casts(_cast(c)), 0)
 
 
 func test_strike_picks_the_toughest() -> void:
-	var c := _combat("rend")
+	var c := _combat("void_rend")
 	var weak := _enemy(c, 2000.0, 40.0)
 	var strong := _enemy(c, 8000.0, 80.0)
 	_cast(c)
@@ -117,6 +134,8 @@ func test_buff_held_until_a_tough_enemy() -> void:
 	_enemy(c, 50.0, 100.0)
 	assert_eq(_casts(_cast(c)), 0)
 	_enemy(c, 5000.0, 140.0)
+	assert_eq(_casts(_cast(c)), 0, "(too far to hear him)")
+	c.enemies[-1]["x"] = Combat.reach_px(3)
 	assert_eq(_casts(_cast(c)), 1)
 	assert_eq(c.buffs.size(), 1)
 
@@ -162,9 +181,10 @@ func test_armor_break_raises_damage_taken() -> void:
 	var c := _combat("rend")
 	var e := _enemy(c, 100000.0, 60.0)
 	_cast(c)
+	_land(c)
 	var hp: float = e["hp"]
 	c._damage(e, 100.0, false, false, PlayerState.new(), [])
-	assert_near(hp - e["hp"], 125.0, 0.001)
+	assert_near(hp - e["hp"], 140.0, 0.001)
 	c._tick_statuses(6.0, PlayerState.new(), [])
 	hp = e["hp"]
 	c._damage(e, 100.0, false, false, PlayerState.new(), [])
@@ -234,16 +254,89 @@ func test_void_rend_executes_low_enemies() -> void:
 	assert_near(200000.0 - low["hp"], fresh_dmg * 2.0, 1.0)
 
 
-func test_battle_cry_stuns() -> void:
+func test_battle_cry_makes_them_lose_their_blow() -> void:
 	var c := _combat("battle_cry")
-	var e := _enemy(c, 5000.0, Combat.ATTACK_RANGE)
-	e["attack_cd"] = 0.0
+	var boss := _enemy(c, 5000.0, Combat.ATTACK_RANGE, true)
+	var far := _enemy(c, 5000.0, Combat.reach_px(3) + 1.0)
+	boss["blows"] = Combat.SPECIAL_EVERY - 1
+	boss["attack_cd"] = 0.2
+	far["attack_cd"] = 0.2
+	var events := _cast(c)
+	assert_false(Combat.is_special(boss), "the special it was winding up is lost")
+	assert_near(boss["attack_cd"], Combat.BOSS_ATTACK_INTERVAL, 0.001, "(it starts over)")
+	assert_near(far["attack_cd"], 0.2, 0.001, "(out of reach)")
+	assert_eq(boss["stun"], 0.0, "(no stun)")
+	assert_eq(events.filter(func(e): return e.get("status", "") == "flinch").size(), 1)
+
+
+func test_battle_cry_goes_before_what_it_raises() -> void:
+	var c := _combat("shoulder_bash")
+	c.skills.append({"id": "battle_cry", "level": 1, "cd": 0.0})
+	var e := _enemy(c, 100000.0, Combat.ATTACK_RANGE)
+	c.skills[0]["held"] = Combat.BLOW_WAIT
+	var order := _cast(c).filter(func(ev): return ev["type"] == "skill").map(func(ev): return ev["id"])
+	assert_eq(order, ["battle_cry", "shoulder_bash"], "whatever slot it's in")
+	assert_near(100000.0 - e["hp"], 600.0 * 1.6, 0.01)
+
+
+func test_rend_is_raised_before_it_lands() -> void:
+	var c := _combat("rend")
+	var e := _enemy(c, 100000.0, Combat.reach_px(2) + 1.0)
+	assert_eq(_cast(c).size(), 0, "(beyond its two steps)")
+	e["x"] = Combat.reach_px(2)
+	c.swing = {"enemy": e["id"], "time": 0.05}
+	var events := _cast(c)
+	assert_eq(events[0]["type"], "raise")
+	assert_eq(e["hp"], 100000.0, "(not yet)")
+	assert_true(c.swing.is_empty(), "(the swing under way is let go)")
+	c.skills.append({"id": "thrown_dagger", "level": 1, "cd": 0.0})
+	assert_true(c.request_cast("thrown_dagger"))
+	assert_eq(_casts(_cast(c)), 0, "nothing else casts meanwhile")
+	c._land_raised(0.1, PlayerState.new(), _rng(), events)
+	assert_eq(_casts(events), 0, "(still raised)")
+	assert_eq(_casts(_land(c)), 1)
+	assert_near(e["hp"], 99200.0, 0.01)
+	assert_eq(_casts(_cast(c)), 1, "and the tap waited for it")
+
+
+func test_rend_finds_another_when_its_target_falls() -> void:
+	var c := _combat("rend")
+	var first := _enemy(c, 9000.0, 40.0)
+	var second := _enemy(c, 5000.0, 70.0)
 	_cast(c)
-	assert_near(e["stun"], 1.0, 0.001)
-	var events: Array[Dictionary] = []
-	c._enemy_attacks(0.1, e, PlayerState.new(), events)
-	assert_eq(c.hero_hp, 1000.0, "(no blow while stunned)")
-	assert_eq(Combat._walk(e), 0.0, "(no walking either)")
+	c.enemies.erase(first)
+	_land(c)
+	assert_near(second["hp"], 4200.0, 0.01)
+	c.skills[0]["cd"] = 0.0
+	_cast(c)
+	assert_true(c.skills[0]["cd"] > 0.0)
+	c.enemies.clear()
+	assert_eq(_casts(_land(c)), 0)
+	assert_eq(c.skills[0]["cd"], 0.0, "no one left: it's ready again")
+
+
+func test_rend_waits_for_a_buff_but_not_for_long() -> void:
+	var c := _combat("rend")
+	c.skills.append({"id": "battle_cry", "level": 1, "cd": 3.0})
+	_enemy(c, 100000.0, Combat.ATTACK_RANGE)
+	assert_eq(_cast(c).size(), 0, "(the cry is nearly ready)")
+	c._tick_held(1.5)
+	assert_false(_cast(c).is_empty(), "(it can't come within the 4 seconds any more)")
+	var far_off := _combat("rend")
+	far_off.skills.append({"id": "battle_cry", "level": 1, "cd": 10.0})
+	_enemy(far_off, 100000.0, Combat.ATTACK_RANGE)
+	assert_false(_cast(far_off).is_empty(), "(no use waiting)")
+	var up := _combat("rend")
+	up.skills.append({"id": "battle_cry", "level": 1, "cd": 0.0})
+	var e := _enemy(up, 100000.0, Combat.ATTACK_RANGE)
+	_cast(up)
+	_land(up)
+	assert_near(100000.0 - e["hp"], 800.0 * 1.6, 0.01, "(the cry first, then the blow inside it)")
+	var tapped := _combat("rend")
+	tapped.skills.append({"id": "battle_cry", "level": 1, "cd": 3.0})
+	_enemy(tapped, 100000.0, Combat.ATTACK_RANGE)
+	tapped.request_cast("rend")
+	assert_false(_cast(tapped).is_empty(), "a tap doesn't wait")
 
 
 func test_frenzy_swings_cleave_the_next_enemy() -> void:
@@ -383,15 +476,65 @@ func test_cinderbrand_hits_every_enemy() -> void:
 	assert_near(1000000.0 - b["hp"], 580.0, 0.01, "(the burst reached the one behind)")
 
 
-func test_riposte_strikes_back_once_per_cooldown() -> void:
+func test_riposte_parries_and_strikes_back_once_per_cooldown() -> void:
 	var c := _combat("riposte")
 	var e := _enemy(c, 1000000.0, Combat.ATTACK_RANGE)
 	var events: Array[Dictionary] = []
 	for i in 2:
 		e["attack_cd"] = 0.0
 		c._enemy_attacks(0.01, e, PlayerState.new(), events)
-	assert_near(1000000.0 - e["hp"], 330.0, 0.01, "(only the first blow is answered)")
+	assert_near(1000000.0 - e["hp"], 280.0, 0.01, "(only the first blow is answered)")
 	assert_near(c.skills[0]["cd"], 3.0, 0.001)
+	var blows := events.filter(func(ev): return ev["type"] == "hero_hit")
+	assert_near(blows[0]["dmg"], 5.0, 0.001, "(half of it turned aside)")
+	assert_true(blows[0]["parried"])
+	assert_near(blows[1]["dmg"], 10.0, 0.001)
+	assert_false(blows[1]["parried"])
+
+
+func test_riposte_opens_the_enemy_to_his_next_swing() -> void:
+	var c := _combat("riposte")
+	var e := _enemy(c, 1000000.0, Combat.ATTACK_RANGE)
+	e["attack_cd"] = 0.0
+	c._enemy_attacks(0.01, e, PlayerState.new(), [])
+	var hits := _swings(c, e, 2).filter(func(ev): return ev["type"] == "hit")
+	assert_near(hits[0]["dmg"], 150.0, 0.01)
+	assert_true(hits[0]["opening"])
+	assert_near(hits[1]["dmg"], 100.0, 0.01, "(one swing only)")
+
+
+func test_riposte_is_saved_for_a_boss_special() -> void:
+	# Every special of a long fight is parried, though they come exactly as often as the parry does.
+	var c := _combat("riposte")
+	c.stats["hp"] = 1e9
+	c.hero_hp = 1e9
+	var boss := _enemy(c, 1e12, Combat.ATTACK_RANGE, true)
+	var events: Array[Dictionary] = []
+	for i in 60 * 30:
+		c.skills[0]["cd"] -= 1.0 / 60.0
+		c._enemy_attacks(1.0 / 60.0, boss, PlayerState.new(), events)
+	var blows := events.filter(func(ev): return ev["type"] == "hero_hit")
+	assert_true(blows.size() >= 29)
+	for b in blows:
+		assert_eq(b["parried"], b["special"])
+
+
+func test_battle_tempo_quickens_then_hits_harder() -> void:
+	var c := _combat("battle_tempo")
+	var e := _enemy(c, 1e9, Combat.ATTACK_RANGE)
+	var slow := c._swing_interval()
+	var events := _swings(c, e, 5)
+	assert_eq(_casts(events), 1)
+	assert_eq(events.filter(func(ev): return ev["type"] == "hit").size(), 5, "(no hit of its own)")
+	assert_near(c._swing_interval(), slow / 1.05, 0.0001)
+	assert_near(c._eff_atk(), 100.0, 0.001, "(no ATK from it)")
+	events = _swings(c, e, 30)
+	assert_eq(_casts(events), 5, "(six in all, then it's full)")
+	assert_near(c._swing_interval(), slow / 1.3, 0.0001)
+	assert_near(events[-1]["dmg"], 160.0, 0.01, "(at full tempo)")
+	assert_near(c._eff_atk(), 100.0, 0.001, "(only swings, not skills)")
+	c._tick_stacks(Combat.STACK_HOLD + Combat.STACK_FADE)
+	assert_near(_swings(c, e, 1)[-1]["dmg"], 100.0, 0.01, "(lost with the first stack)")
 
 
 func test_vigil_hardens_him_with_each_blow() -> void:
@@ -420,8 +563,8 @@ func test_moonwell_charges_the_other_skills() -> void:
 
 func test_moonwell_waits_when_nothing_is_on_cooldown() -> void:
 	var c := _combat("moonwell")
-	c.skills.append({"id": "rend", "level": 1, "cd": 0.0})
-	_enemy(c, 50.0, 60.0) # rend holds for something tougher, so stays ready
+	c.skills.append({"id": "void_rend", "level": 1, "cd": 0.0})
+	_enemy(c, 50.0, 60.0) # it holds for something tougher, so stays ready
 	assert_eq(_casts(_cast(c)), 0)
 
 
