@@ -241,6 +241,8 @@ The check-in is a talk at [the camp](CAMP.md), which is to become the player's o
 - Whether the panel leaves enough of the camp in sight. On a short phone it covers the knight and the fire.
 - The pace: six questions with a tap between each. If it drags, a reply could go on by itself.
 - Whether the owl over the battle is easy to tap and nice to have there, or in the way.
+- **To change: Alistair flies down only once a night,** the first time the player comes to the camp (or its shop) after Last Light opens at 5 PM. Flying in on every
+  visit feels odd. On later visits that night it's already on its perch, also after the game was closed and opened again, so the night it last flew in has to be saved.
 - The hoot and the wings on real speakers.
 - Whether the note stays clear of the on-screen keyboard.
 
