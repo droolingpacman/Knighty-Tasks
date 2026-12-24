@@ -19,14 +19,17 @@ extends RefCounted
 ##             monster's special), but no longer than Combat.BLOW_WAIT. With "buff" it waits
 ##             for a buff that raises it and is nearly ready, no longer than Combat.BUFF_WAIT.
 ##             With `windup` he raises his weapon first, and the blow lands that many seconds later.
+##             With `beat` too he stands still meanwhile, makes one draw, and that many seconds after it
+##             the hits open one by one, going round the enemies in reach.
 ##   aoe     - `hits` hits (1 by default) of `power`% ATK on every enemy in reach. Casts
 ##             when 2+ enemies are in reach, or a boss or Trial monster.
 ##   heal    - restores `power`% of max HP when HP is under Combat.HEAL_BELOW.
 ##   buff    - +`power`% to `stat` for `duration` seconds. Held for a boss, the
 ##             Trial monster or an enemy a plain blow won't kill, then cast before anything else.
+##             The stat "swing" makes only plain swings harder; `speed` adds that much % attack speed.
 ##   support - charges every other equipped skill: takes `power`% of its full
-##             cooldown off what's left. Held for a fight, with another skill
-##             waiting on its cooldown.
+##             cooldown off what's left. Held for a fight, until most of that would be used
+##             (Combat.CHARGE_USED), but no longer than Combat.CHARGE_WAIT.
 ##   passive - no cast: works by its `trigger`:
 ##               swing_n - every `every`th swing adds a hit of `power`% ATK on
 ##                         its target (with `area`, on every enemy on screen), or a stack
@@ -36,6 +39,8 @@ extends RefCounted
 ##                         attack of a boss or Trial monster
 ##               guard   - each blow he takes makes him take `power`% less damage, up
 ##                         to `max` times; fades like `stacks` below
+##               moon    - each skill he casts fills a moon, full after `every`. The next big hit
+##                         (big_hit) deals +`power`% and empties it. It doesn't fade
 ##   innate  - takes no slot: owning it gives +`power`% skill damage (Stats).
 ##
 ## `effect` is the skill's second effect (Combat applies it):
@@ -44,7 +49,7 @@ extends RefCounted
 ##   ramp          - each hit of the cast is `pct`% harder than the one before
 ##   recover       - heals the cast's amount again over `time` s
 ##   armor_break   - the target takes +`pct`% damage from everything for `time` s
-##   chain         - each hit goes to the next enemy on screen in turn
+##   finisher      - the cast's last hit deals ×`mult`, on the toughest it can reach
 ##   execute       - hits on a target under `below`% HP deal ×`mult`
 ##   stun          - its target stops for `time` s, no walking and no blows, and loses the blow it
 ##                   was about to land
@@ -89,11 +94,13 @@ const SKILLS := {
 	"battle_tempo": {"name": "Battle Tempo", "grade": 2, "kind": "passive", "trigger": "swing_n", "every": 5, "reach": 1,
 		"power": 60.0, "cooldown": 0.0, "effect": {"kind": "tempo", "pct": 5.0, "max": 6}},
 	# Moonsteel
-	"moon_flurry": {"name": "Moonlit Flurry", "grade": 3, "kind": "strike", "power": 325.0, "hits": 7, "cooldown": 14.0,
-		"effect": {"kind": "chain"}},
-	"frenzy": {"name": "Frenzy", "grade": 3, "kind": "buff", "stat": "atk_speed", "power": 100.0, "duration": 10.0,
-		"cooldown": 15.0, "effect": {"kind": "cleave_through", "pct": 50.0}},
-	"moonwell": {"name": "Moonwell", "grade": 3, "kind": "support", "power": 30.0, "cooldown": 20.0},
+	"moon_flurry": {"name": "Moonlit Flurry", "grade": 3, "kind": "strike", "reach": 3, "timing": "buff", "windup": 0.5,
+		"beat": 0.3, "power": 250.0, "hits": 7, "cooldown": 14.0, "effect": {"kind": "finisher", "mult": 3.0}},
+	"frenzy": {"name": "Frenzy", "grade": 3, "kind": "buff", "reach": 2, "stat": "swing", "power": 160.0, "speed": 30.0,
+		"duration": 8.0, "cooldown": 20.0, "effect": {"kind": "cleave_through", "pct": 50.0}},
+	"moonwell": {"name": "Moonwell", "grade": 3, "kind": "support", "timing": "charge", "power": 30.0, "cooldown": 20.0},
+	"full_moon": {"name": "Full Moon", "grade": 3, "kind": "passive", "trigger": "moon", "every": 4, "power": 100.0,
+		"cooldown": 0.0},
 	# Ashen
 	"ember_wave": {"name": "Ember Wave", "grade": 4, "kind": "aoe", "power": 1600.0, "cooldown": 15.0,
 		"effect": {"kind": "burn", "pct": 30.0, "time": 4.0}},
@@ -112,6 +119,7 @@ const SKILLS := {
 const SCREEN_REACH := 5 ## The reach, in steps, that covers the screen.
 const MAX_LEVEL := 30
 const MAX_GRADE := 5 ## Highest skill grade (Abyssal). Gear goes higher; skills don't (yet).
+const BIG_COOLDOWN := 10.0 ## A damage skill with a cooldown this long is a big hit.
 const POWER_PER_LEVEL := 0.10 ## Damage/heal +10% of base per level above 1.
 const BUFF_PER_LEVEL := 0.04 ## Buffs +4% of base per level above 1.
 const OWNED_ATK_PER_LEVEL := [0.5, 1.0, 2.0, 4.0, 8.0, 16.0] ## Owned effect: ATK % per skill level, by grade.
@@ -139,11 +147,11 @@ static func power(id: String, level: int) -> float:
 	return s["power"] * (1.0 + per * maxi(level - 1, 0))
 
 
-## Buffs, support, innate skills and Vigil grow +4% a level, not +10%: they multiply
+## Buffs, support, innate skills, Vigil and Full Moon grow +4% a level, not +10%: they multiply
 ## everything else.
 static func grows_slowly(id: String) -> bool:
 	var s: Dictionary = SKILLS[id]
-	return s["kind"] in ["buff", "support", "innate"] or s.get("trigger", "") == "guard"
+	return s["kind"] in ["buff", "support", "innate"] or s.get("trigger", "") in ["guard", "moon"]
 
 
 ## How far the skill hits, in steps.
@@ -161,6 +169,16 @@ static func hits(id: String) -> bool:
 static func reach_text(id: String) -> String:
 	var steps := reach(id)
 	return "sword" if steps == 1 else "whole screen" if steps >= SCREEN_REACH else "%d steps" % steps
+
+
+## True for a damage skill he casts, slow enough to be worth saving something for.
+static func big_hit(id: String) -> bool:
+	return deals(id) and SKILLS[id]["cooldown"] >= BIG_COOLDOWN
+
+
+## True for the skills he casts to deal damage.
+static func deals(id: String) -> bool:
+	return SKILLS[id]["kind"] in ["strike", "aoe"]
 
 
 ## True for skills that fight from a slot (everything but innate skills).
@@ -215,6 +233,8 @@ static func hit_total(id: String) -> float:
 ## How much harder than the first the cast's `i`-th hit is (from 0).
 static func ramp(id: String, i: int) -> float:
 	var eff := effect(id)
+	if eff.get("kind", "") == "finisher":
+		return eff["mult"] if i == int(SKILLS[id]["hits"]) - 1 else 1.0
 	return pow(1.0 + eff["pct"] / 100.0, i) if eff.get("kind", "") == "ramp" else 1.0
 
 
@@ -248,9 +268,10 @@ static func value(id: String, level := 1) -> float:
 		"aoe":
 			return p * hit_total(id) * extra / s["cooldown"] / AOE_SHARE
 		"buff":
+			if s["stat"] == "swing": # harder, faster swings, and half of each on a second enemy
+				var swings: float = (100.0 + p) * (1.0 + s["speed"] / 100.0) * SWINGS_PER_SECOND
+				return s["duration"] / s["cooldown"] * (swings * (1.0 + eff["pct"] / 100.0 * AOE_SHARE) - 100.0 * SWINGS_PER_SECOND)
 			var v: float = p / 100.0 * s["duration"] / s["cooldown"] * kit(s["grade"]) * BUFF_REACH[s["stat"]]
-			if eff.get("kind") == "cleave_through":
-				v += eff["pct"] * s["duration"] / s["cooldown"] * AOE_SHARE
 			return v
 		"passive":
 			match s["trigger"]:
@@ -260,6 +281,8 @@ static func value(id: String, level := 1) -> float:
 					var v: float = p * SWINGS_PER_SECOND / s["every"]
 					v += stack_bonus(id, SWINGS_PER_SECOND) * kit(s["grade"])
 					return v / AOE_SHARE if s.get("area", false) else v
+				"moon": # a kit casts every 3s or so: a full moon every 12s, for a strike with a cooldown as long
+					return p / 100.0 * budget(s["grade"])
 				"parry":
 					return (p + eff["pct"]) * minf(STRUCK_RATE, 1.0 / s["cooldown"])
 	return 0.0
@@ -279,7 +302,11 @@ static func cast_rule(id: String) -> String:
 	if SKILLS[id].get("timing", "") == "blow":
 		return "Casts on a tough enemy just before it strikes, saved for a boss's special attack."
 	if SKILLS[id].get("timing", "") == "buff":
-		return "Casts on a boss, a Trial monster or an enemy one blow won't kill. Waits up to %ds for a buff to ATK or crit chance that's nearly ready." % Combat.BUFF_WAIT
+		return "Casts on a boss, a Trial monster or an enemy one blow won't kill. Waits up to %ds for a buff to ATK or crit chance, or a full moon, that's nearly there." % Combat.BUFF_WAIT
+	if SKILLS[id].get("timing", "") == "charge":
+		return "Casts in a fight once most of its charge would be used, as after the big hits. Waits %ds at most." % Combat.CHARGE_WAIT
+	if SKILLS[id].get("trigger", "") == "moon":
+		return "Never cast: always at work while equipped. Big hits have a cooldown of %ds or more; without one equipped, any damage skill counts." % BIG_COOLDOWN
 	if SKILLS[id].get("trigger", "") == "parry":
 		return "Never cast: always at work while equipped. Saved for the special attack of a boss or Trial monster."
 	if SKILLS[id].get("aim", "") == "nearest":
@@ -287,7 +314,6 @@ static func cast_rule(id: String) -> String:
 	match SKILLS[id]["kind"]:
 		"passive": return "Never cast: always at work while equipped."
 		"innate": return "Never cast, never equipped: works while owned."
-		"support": return "Casts in a fight while another skill waits on its cooldown."
 		"strike": return "Casts on a boss, a Trial monster or an enemy one blow won't kill."
 		"aoe": return "Casts when 2 or more enemies are in its reach, or a boss."
 		"heal": return "Casts when HP is under 60%."
@@ -299,11 +325,15 @@ static func numbers(id: String, level: int) -> String:
 	var s: Dictionary = SKILLS[id]
 	var p := _pct(power(id, level))
 	match s["kind"]:
+		"strike" when s.has("beat"):
+			return "%s ATK × %d hits, shared among the enemies in reach" % [p, s["hits"]]
 		"strike":
 			return "%s ATK × %d %s on the %s enemy" % [p, s["hits"], "hit" if s["hits"] == 1 else "hits",
 				s.get("aim", "toughest")]
 		"aoe": return "%s ATK%s on every enemy %s" % [p, " × %d hits" % s["hits"] if s.get("hits", 1) > 1 else "", "on screen" if reach(id) >= SCREEN_REACH else "in reach"]
 		"heal": return "Heals %s of max HP" % p
+		"buff" when s["stat"] == "swing":
+			return "Swings hit %s harder and %s faster for %ds" % [p, _pct(s["speed"]), s["duration"]]
 		"buff": return "+%s %s for %ds" % [p, STAT_NAMES[s["stat"]], s["duration"]]
 		"support": return "−%s of each other skill's full cooldown" % p
 		"innate": return "+%s skill damage" % p
@@ -315,6 +345,7 @@ static func numbers(id: String, level: int) -> String:
 					return "%s ATK every %s swing%s" % [p, _ordinal(s["every"]),
 						" on every enemy on screen" if s.get("area", false) else ""]
 				"parry": return "Parries a blow: takes %s less damage and strikes back for %s ATK" % [_pct(s["blocks"]), p]
+				"moon": return "Every %d skills cast, his next big hit deals +%s damage" % [s["every"], p]
 				"guard": return "Each blow taken: %s less damage, up to %d times" % [p, s["max"]]
 	return ""
 
@@ -329,7 +360,7 @@ static func effect_text(id: String) -> String:
 		"ramp": return "Gathering speed: each hit is %s harder than the last" % _pct(e["pct"])
 		"recover": return "Recovery: heals the same again over %ds" % e["time"]
 		"armor_break": return "Armor break: the enemy takes +%s damage for %ds" % [_pct(e["pct"]), e["time"]]
-		"chain": return "Chain: the hits leap from enemy to enemy"
+		"finisher": return "Finisher: the last hit is ×%s, on the toughest enemy" % _num(e["mult"])
 		"execute": return "Execute: ×%s damage on enemies under %s HP" % [_num(e["mult"]), _pct(e["below"])]
 		"stun":
 			return "Stun: the enemy loses its blow and stops for %ss" % _num(e["time"])

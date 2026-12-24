@@ -239,7 +239,7 @@ func _draw_skill(id: String, rect: Rect2) -> void:
 		_centered(Vector2(r.get_center().x, r.get_center().y + fs * 0.35), text, fs, UITheme.TEXT)
 	# A passive's stacks: how many it has built.
 	if c.stacks.has(id):
-		_centered(Vector2(r.get_center().x, r.get_center().y + 10), "x%d" % c.stacks[id], 30, UITheme.TEXT)
+		_centered(Vector2(r.get_center().x, r.get_center().y + 10), "FULL" if SkillDB.info(id)["trigger"] == "moon" and c.full_moon(id) else "x%d" % c.stacks[id], 30, UITheme.TEXT)
 	if SkillDB.info(id)["kind"] == "passive":
 		_centered(Vector2(r.get_center().x, r.end.y - 9), "PASSIVE", UITheme.MIN_FONT, UITheme.GOLD)
 	# A pulsing glow when a tap would cast it.

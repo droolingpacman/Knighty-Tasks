@@ -52,6 +52,9 @@ const DASH_RECOVER := 0.25 ## Seconds after a dash before his next swing, for th
 const BLOW_SOON := 0.3 ## A skill timed to stop a blow casts this many seconds before it lands...
 const BLOW_WAIT := 3.0 ## ...or once it has waited this long beside a tough enemy.
 const BUFF_WAIT := 4.0 ## A big hit waits up to this many seconds for a buff that raises it.
+const CHARGE_USED := 0.75 ## Moonwell waits until this share of the cooldown it can take off would be used...
+const CHARGE_WAIT := 5.0 ## ...or until it has waited this long in a fight.
+const CUT_GAP := 0.08 ## Seconds between the cuts of a strike that opens them one by one.
 const PARRY_SLACK := 0.1 ## A parry this close to ready counts as ready, or a boss's specials, as far apart as its cooldown, would slip by.
 const STACK_HOLD := 4.0 ## Seconds without landing a swing before a passive's stacks start to fade...
 const STACK_FADE := 0.5 ## ...one every so many seconds.
@@ -78,7 +81,8 @@ var swings_landed := 0 ## Swings landed so far, for "every Nth swing" passives.
 var recover_time := 0.0 ## Seconds of healing left from a cast that heals over time (Second Wind)...
 var recover_rate := 0.0 ## ...and the HP a second it gives.
 var swing := {} ## The swing under way: {"enemy": id, "time": seconds until it hits}, or empty.
-var raised := {} ## A slow blow under way (SkillDB "windup"): {"id", "enemy", "time": seconds until it lands}, or empty.
+var raised := {} ## A slow blow under way (SkillDB "windup"): {"id", "enemy", "time": seconds until it lands, "mult"}, or empty.
+var cuts := {} ## A draw whose cuts are still opening (SkillDB "beat"): {"id", "level", "mult", "enemies": ids in reach at the draw, "next": number of the next cut, "time": seconds until it}, or empty.
 var follow_up := 0.0 ## How much harder his next swing hits after a parry (Riposte), as a fraction.
 var run_kills := 0 ## Kills in the run under way (state.kills counts toward the auto-boss).
 var runs := 0 ## Runs started so far (it goes up at every reset).
@@ -204,7 +208,9 @@ func step(dt: float, state: PlayerState, rng: RandomNumberGenerator) -> Array[Di
 
 	if _run_over:
 		raised = {}
+		cuts = {}
 	else:
+		_tick_cuts(dt, state, rng, events)
 		_land_raised(dt, state, rng, events)
 		_cast_skills(state, rng, events)
 	_hero_attacks(dt, state, rng, events)
@@ -244,6 +250,7 @@ func _spawn(state: PlayerState, rng: RandomNumberGenerator, events: Array[Dictio
 			enemies.clear() # still fading in: the new run's pack goes, and the fight comes in its place
 			swing = {}
 			raised = {}
+			cuts = {}
 		elif not _fresh:
 			_end_run(0.0) # cut the run short: the fight starts once the screen is black
 			return
@@ -336,6 +343,7 @@ func _reset_run(events: Array[Dictionary]) -> void:
 	enemies.clear()
 	swing = {}
 	raised = {}
+	cuts = {}
 	follow_up = 0.0
 	run_kills = 0
 	_spawn_cd = 0.0
@@ -355,7 +363,7 @@ func fade_alpha() -> float:
 
 func _move(dt: float) -> void:
 	# Once the run is over the knight stands and waits for the fade.
-	running = not (_run_over and enemies.is_empty()) and (enemies.is_empty()
+	running = not (_run_over and enemies.is_empty()) and not _still() and (enemies.is_empty()
 		or enemies[0]["x"] > ATTACK_RANGE or _runs_through(enemies[0]))
 	var scroll := RUN_SPEED * dt if running else 0.0
 	distance += scroll
@@ -367,6 +375,11 @@ func _move(dt: float) -> void:
 
 
 # --- Hero offense -------------------------------------------------------------
+
+## True while he stands still for a draw (Moonlit Flurry).
+func _still() -> bool:
+	return not raised.is_empty() and SkillDB.info(raised["id"]).has("beat")
+
 
 func _buff_total(stat: String) -> float:
 	var t := 0.0
@@ -399,9 +412,9 @@ func full_tempo(id: String) -> bool:
 	return stacks.get(id, 0) >= SkillDB.effect(id)["max"]
 
 
-## What a plain swing deals before crits: harder at full tempo.
+## What a plain swing deals before crits: harder in a Frenzy and at full tempo.
 func _swing_atk() -> float:
-	var harder := 0.0
+	var harder := _buff_total("swing")
 	for sk in skills:
 		if SkillDB.effect(sk["id"]).get("kind", "") == "tempo" and full_tempo(sk["id"]):
 			harder += SkillDB.power(sk["id"], sk["level"]) / 100.0
@@ -441,7 +454,10 @@ static func _walk(e: Dictionary) -> float:
 
 
 func _swing_interval() -> float:
-	return 1.0 / (stats["atk_speed"] * (1.0 + _buff_total("atk_speed") + _tempo_speed()))
+	var faster := _buff_total("atk_speed") + _tempo_speed()
+	for b in buffs:
+		faster += SkillDB.info(b["id"]).get("speed", 0.0) / 100.0
+	return 1.0 / (stats["atk_speed"] * (1.0 + faster))
 
 
 ## Seconds from the start of a swing to its hit.
@@ -618,6 +634,20 @@ func can_cast_now(id: String) -> bool:
 	return true
 
 
+## True when a support skill (Moonwell) would use most of its charge: most of the cooldown it can take
+## off the other skills is there to take.
+func _charge_worth(sk: Dictionary) -> bool:
+	var share := SkillDB.power(sk["id"], sk["level"]) / 100.0
+	var used := 0.0
+	var most := 0.0
+	for o in skills:
+		if o != sk and SkillDB.casts(o["id"]):
+			var charge := _cooldown(o["id"]) * share
+			most += charge
+			used += clampf(o["cd"], 0.0, charge)
+	return used >= most * CHARGE_USED
+
+
 ## The other equipped skills waiting on a cooldown (what a support skill charges).
 func _waiting(sk: Dictionary) -> Array:
 	return skills.filter(func(o): return o != sk and o["cd"] > 0.0 \
@@ -640,7 +670,7 @@ func _try_cast(sk: Dictionary, forced: bool, state: PlayerState, rng: RandomNumb
 	if info.get("timing", "") == "blow" and not forced and not target.is_empty() \
 			and not _about_to_strike(target) and sk.get("held", 0.0) < BLOW_WAIT:
 		return false
-	if info.get("timing", "") == "buff" and not forced and _buff_coming(sk):
+	if info.get("timing", "") == "buff" and not forced and (_buff_coming(sk) or _moon_coming(sk)):
 		return false
 	if forced and target.is_empty(): # a tap aims at the toughest enemy, tough or not
 		target = sight[0]
@@ -655,14 +685,14 @@ func _try_cast(sk: Dictionary, forced: bool, state: PlayerState, rng: RandomNumb
 			if info.has("windup"):
 				_raise(sk, target, events)
 				return true
-			_begin_cast(sk, events)
+			p *= _begin_cast(sk, events)
 			if info.get("dash", false):
 				_dash_to(target, events)
-			_strike(info, eff, p, target, sight, state, rng, events)
+			_strike(info, eff, p, target, state, rng, events)
 		"aoe":
 			if sight.size() < 2 and not big and not forced:
 				return false
-			_begin_cast(sk, events)
+			p *= _begin_cast(sk, events)
 			for i in int(info.get("hits", 1)):
 				for e in sight:
 					if not enemies.has(e):
@@ -684,6 +714,8 @@ func _try_cast(sk: Dictionary, forced: bool, state: PlayerState, rng: RandomNumb
 		"support":
 			var waiting := _waiting(sk)
 			if target.is_empty() or waiting.is_empty():
+				return false
+			if not forced and not _charge_worth(sk) and sk.get("held", 0.0) < CHARGE_WAIT:
 				return false
 			_begin_cast(sk, events)
 			for o in waiting:
@@ -781,6 +813,44 @@ func _buff_coming(sk: Dictionary) -> bool:
 	return left > 0.0 and skills.any(func(o): return raises.call(o["id"]) and o["cd"] <= left)
 
 
+## True while a big hit should wait for the moon: the next skill he casts fills it, and one other than
+## a big hit is ready within the BUFF_WAIT that's left.
+func _moon_coming(sk: Dictionary) -> bool:
+	var left: float = BUFF_WAIT - sk.get("held", 0.0)
+	if left <= 0.0 or not _uses_moon(sk["id"]):
+		return false
+	var filling := func(o): return SkillDB.info(o["id"]).get("trigger", "") == "moon" \
+		and stacks.get(o["id"], 0) == int(SkillDB.info(o["id"])["every"]) - 1
+	return skills.any(filling) and skills.any(func(o): return o["cd"] <= left and SkillDB.casts(o["id"]) \
+		and SkillDB.info(o["id"])["kind"] != "heal" and not _uses_moon(o["id"]))
+
+
+## True if the skill `id` uses up a full moon: a big hit, or any damage skill when no big hit is equipped.
+func _uses_moon(id: String) -> bool:
+	return SkillDB.big_hit(id) or SkillDB.deals(id) and not skills.any(func(o): return SkillDB.big_hit(o["id"]))
+
+
+## True while the "moon" passive `id` is full.
+func full_moon(id: String) -> bool:
+	return stacks.get(id, 0) >= SkillDB.info(id)["every"]
+
+
+## A skill is cast: it uses up a full moon if it can, and fills it by one step if not.
+## Returns how much harder the cast hits.
+func _cast_moon(id: String, events: Array[Dictionary]) -> float:
+	for sk in skills:
+		if SkillDB.info(sk["id"]).get("trigger", "") != "moon":
+			continue
+		if not full_moon(sk["id"]):
+			stacks[sk["id"]] = stacks.get(sk["id"], 0) + 1
+			if full_moon(sk["id"]):
+				events.append({"type": "skill", "id": sk["id"], "passive": true})
+		elif _uses_moon(id):
+			stacks.erase(sk["id"])
+			return 1.0 + SkillDB.power(sk["id"], sk["level"]) / 100.0
+	return 1.0
+
+
 ## Counts how long each skill that waits for its moment has waited, ready, beside a tough enemy.
 func _tick_held(dt: float) -> void:
 	for sk in skills:
@@ -792,24 +862,29 @@ func _tick_held(dt: float) -> void:
 			sk["held"] = sk.get("held", 0.0) + dt
 
 
-func _begin_cast(sk: Dictionary, events: Array[Dictionary]) -> void:
+## Starts the cast of `sk` and returns how much harder a full moon makes it.
+func _begin_cast(sk: Dictionary, events: Array[Dictionary]) -> float:
 	sk["cd"] = _cooldown(sk["id"])
-	events.append({"type": "skill", "id": sk["id"]})
+	var mult := _cast_moon(sk["id"], events)
+	events.append({"type": "skill", "id": sk["id"], "moonlit": mult > 1.0})
+	return mult
 
 
 ## A slow blow: he raises his weapon now and brings it down after its windup, walking on toward the
-## enemy meanwhile. A swing under way is let go.
+## enemy meanwhile (or standing still for a draw). A swing under way is let go.
 func _raise(sk: Dictionary, target: Dictionary, events: Array[Dictionary]) -> void:
-	var time: float = SkillDB.info(sk["id"])["windup"]
+	var info := SkillDB.info(sk["id"])
+	var time: float = info["windup"]
 	sk["cd"] = _cooldown(sk["id"])
-	raised = {"id": sk["id"], "enemy": target["id"], "time": time}
+	var mult := _cast_moon(sk["id"], events)
+	raised = {"id": sk["id"], "enemy": target["id"], "time": time, "mult": mult}
 	swing = {}
-	_attack_cd = time + DASH_RECOVER
-	events.append({"type": "raise", "id": sk["id"], "time": time})
+	_attack_cd = time + info.get("beat", DASH_RECOVER)
+	events.append({"type": "raise", "id": sk["id"], "time": time, "moonlit": mult > 1.0})
 
 
 ## Brings the raised blow down on its target, or if that fell on the toughest enemy still in reach.
-## With no one left to hit it's ready again.
+## With no one left to hit it's ready again, and so is the moon it used.
 func _land_raised(dt: float, state: PlayerState, rng: RandomNumberGenerator, events: Array[Dictionary]) -> void:
 	if raised.is_empty():
 		return
@@ -824,15 +899,61 @@ func _land_raised(dt: float, state: PlayerState, rng: RandomNumberGenerator, eve
 		var sight := _in_sight(SkillDB.reach(sk["id"]))
 		if sight.is_empty():
 			sk["cd"] = 0.0
+			if blow["mult"] > 1.0:
+				for o in skills:
+					if SkillDB.info(o["id"]).get("trigger", "") == "moon":
+						stacks[o["id"]] = SkillDB.info(o["id"])["every"]
 			return
 		var target: Dictionary = sight.reduce(func(a, b): return b if b["hp"] > a["hp"] else a)
 		for e in sight:
 			if e["id"] == blow["enemy"]:
 				target = e
-		events.append({"type": "skill", "id": sk["id"], "raised": true})
-		_strike(SkillDB.info(sk["id"]), SkillDB.effect(sk["id"]), SkillDB.power(sk["id"], sk["level"]) / 100.0,
-			target, sight, state, rng, events)
+		events.append({"type": "skill", "id": sk["id"], "raised": true, "moonlit": blow["mult"] > 1.0})
+		var info := SkillDB.info(sk["id"])
+		if info.has("beat"):
+			sight.sort_custom(func(a, b): return a["hp"] > b["hp"])
+			cuts = {"id": sk["id"], "level": sk["level"], "mult": blow["mult"], "next": 0, "time": info["beat"],
+				"enemies": sight.map(func(e): return e["id"])}
+			return
+		_strike(info, SkillDB.effect(sk["id"]), SkillDB.power(sk["id"], sk["level"]) / 100.0 * blow["mult"],
+			target, state, rng, events)
 		return
+
+
+## After a draw: opens its cuts one by one, going round the enemies who were in reach of it (or, once
+## they've all fallen, whoever is now). The last goes to the toughest of them.
+func _tick_cuts(dt: float, state: PlayerState, rng: RandomNumberGenerator, events: Array[Dictionary]) -> void:
+	if cuts.is_empty():
+		return
+	cuts["time"] -= dt
+	var id: String = cuts["id"]
+	var count := int(SkillDB.info(id)["hits"])
+	while not cuts.is_empty() and cuts["time"] <= 0.0:
+		var in_reach := _in_sight(SkillDB.reach(id))
+		var order: Array[Dictionary] = []
+		for enemy_id in cuts["enemies"]: # in the order of the draw, so that they take turns
+			for e in enemies:
+				if e["id"] == enemy_id:
+					order.append(e)
+		if order.is_empty():
+			order = in_reach
+		if order.is_empty():
+			cuts = {}
+			return
+		var n: int = cuts["next"]
+		var last := n == count - 1
+		var e: Dictionary = order[n % order.size()]
+		if last:
+			e = order.reduce(func(a, b): return b if b["hp"] > a["hp"] else a)
+		var mult: float = SkillDB.power(id, cuts["level"]) / 100.0 * SkillDB.ramp(id, n) * cuts["mult"] * stats["skill_dmg"]
+		cuts["next"] = n + 1
+		cuts["time"] += CUT_GAP
+		if last:
+			cuts = {}
+		var hit := _roll_hit(mult, rng)
+		var at := events.size()
+		_damage(e, hit[0], hit[1], true, state, events)
+		events[at].merge({"cut": n, "last": last, "id": id})
 
 
 ## A dash: the knight covers the ground to `target` at once and stands in sword reach of it, the
@@ -848,21 +969,13 @@ func _dash_to(target: Dictionary, events: Array[Dictionary]) -> void:
 	events.append({"type": "dash", "enemy": target["id"], "ground": ground})
 
 
-## A strike's hits: on `target`, or with chain on each enemy in sight in turn, toughest first.
-func _strike(info: Dictionary, eff: Dictionary, p: float, target: Dictionary, sight: Array[Dictionary],
+## A strike's hits on `target`.
+func _strike(info: Dictionary, eff: Dictionary, p: float, target: Dictionary,
 		state: PlayerState, rng: RandomNumberGenerator, events: Array[Dictionary]) -> void:
-	var order: Array[Dictionary] = [target]
-	if eff.get("kind") == "chain":
-		var rest := sight.filter(func(e): return e != target)
-		rest.sort_custom(func(a, b): return a["hp"] > b["hp"])
-		order.append_array(rest)
-	var turn := 0
+	var e := target
 	for i in info["hits"]:
-		order = order.filter(func(e): return enemies.has(e))
-		if order.is_empty():
+		if not enemies.has(e):
 			break
-		var e: Dictionary = order[turn % order.size()]
-		turn += 1
 		var mult: float = p * stats["skill_dmg"]
 		if eff.get("kind") == "execute" and e["hp"] < e["max_hp"] * eff["below"] / 100.0:
 			mult *= eff["mult"]
@@ -956,6 +1069,8 @@ func _tick_stacks(dt: float) -> void:
 	while _idle_time >= STACK_HOLD + STACK_FADE:
 		_idle_time -= STACK_FADE
 		for id in stacks.keys():
+			if SkillDB.info(id).get("trigger", "") == "moon":
+				continue # it waits for the skill it's meant for
 			stacks[id] -= 1
 			if stacks[id] <= 0:
 				stacks.erase(id)
@@ -1072,6 +1187,7 @@ func _enemy_attacks(dt: float, enemy: Dictionary, state: PlayerState, events: Ar
 		recover_time = 0.0
 		swing = {}
 		raised = {}
+		cuts = {}
 		follow_up = 0.0
 		events.append({"type": "hero_died"})
 		var duel := boss_active or trial_active

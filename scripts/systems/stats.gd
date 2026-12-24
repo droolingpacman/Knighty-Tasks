@@ -89,6 +89,10 @@ static func estimated_dps(s: Dictionary) -> float:
 	var vuln := 0.0 ## Average extra damage taken from armor break.
 	var swing_bonus := 0.0 ## How much harder plain swings hit (Battle Tempo), as a fraction.
 	var swing_proc := 0.0 ## Extra hits (in % ATK) every-Nth-swing passives add to each swing.
+	var moon := {} ## The equipped Full Moon, or {}.
+	var casts := 0.0 ## Skills cast a second (what fills the moon)...
+	var big := [0.0, 0.0] ## ...and its big hits: a second, and what they deal.
+	var any := [0.0, 0.0] ## The same of all damage skills, which use the moon when there's no big hit.
 	var charge := 0.0 ## Support skills: share of each skill's cooldown refunded per second.
 	for sk in s["skills"]:
 		var info := SkillDB.info(sk["id"])
@@ -102,6 +106,7 @@ static func estimated_dps(s: Dictionary) -> float:
 				"swing_n" when SkillDB.effect(sk["id"]).get("kind", "") == "tempo":
 					swing_bonus += pp * SkillDB.TEMPO_SHARE
 					speed_buff += SkillDB.tempo_speed(sk["id"])
+				"moon": moon = sk
 				"swing_n":
 					swing_proc += pp / info["every"]
 					atk_buff += SkillDB.stack_bonus(sk["id"], s["atk_speed"])
@@ -110,7 +115,8 @@ static func estimated_dps(s: Dictionary) -> float:
 				"parry": skill_dps += hit * (pp * s["skill_dmg"] + SkillDB.effect(sk["id"])["pct"] / 100.0) \
 					* minf(1.0 / Combat.ENEMY_ATTACK_INTERVAL, 1.0 / (info["cooldown"] * (1.0 - s["cdr"])))
 			continue
-		if info["kind"] in ["support", "heal"]:
+		if info["kind"] in ["support", "heal"]: # a heal's casts depend on the fight: not counted
+			casts += 1.0 / (info["cooldown"] * (1.0 - s["cdr"])) if info["kind"] == "support" else 0.0
 			continue
 		# A support skill refunds charge x cd seconds a second: casts come (1 + charge x cd) as often.
 		var cd: float = info["cooldown"] * (1.0 - s["cdr"])
@@ -123,17 +129,28 @@ static func estimated_dps(s: Dictionary) -> float:
 			"execute": extra += (eff["mult"] - 1.0) * EXECUTE_SHARE
 			"opener": extra += eff["pct"] / 100.0 * OPENER_SHARE
 			"armor_break": vuln += eff["pct"] / 100.0 * minf(eff["time"] / cd, 1.0)
+		casts += 1.0 / cd
 		match info["kind"]:
-			"strike":
-				skill_dps += hit * p * SkillDB.hit_total(sk["id"]) * s["skill_dmg"] * extra / cd
-			"aoe":
-				skill_dps += hit * p * SkillDB.hit_total(sk["id"]) * s["skill_dmg"] * extra / cd
+			"strike", "aoe":
+				var dealt: float = hit * p * SkillDB.hit_total(sk["id"]) * s["skill_dmg"] * extra / cd
+				skill_dps += dealt
+				for tally in [any, big] if SkillDB.big_hit(sk["id"]) else [any]:
+					tally[0] += 1.0 / cd
+					tally[1] += dealt
 			"buff":
 				var uptime := minf(info["duration"] / cd, 1.0)
 				match info["stat"]:
 					"atk": atk_buff += p * uptime
 					"atk_speed": speed_buff += p * uptime
 					"crit_rate": crit_buff += p * uptime
+					"swing": # harder and faster at the same time
+						var faster: float = info["speed"] / 100.0
+						speed_buff += faster * uptime
+						swing_bonus += p * uptime * (1.0 + faster) / (1.0 + faster * uptime)
+	if not moon.is_empty() and any[0] > 0.0:
+		var spent: Array = big if big[0] > 0.0 else any
+		var full: float = casts / (SkillDB.info(moon["id"])["every"] + 1.0) # the cast that uses it doesn't fill it
+		skill_dps += spent[1] * minf(full / spent[0], 1.0) * SkillDB.power(moon["id"], moon["level"]) / 100.0
 	var crit_rate := minf(s["crit_rate"] + crit_buff, 1.0)
 	var buffed_hit: float = s["atk"] * (1.0 + atk_buff) * (1.0 + crit_rate * (s["crit_dmg"] - 1.0))
 	var buff_ratio := buffed_hit / hit if hit > 0.0 else 1.0 # skills hit harder while buffs are up too

@@ -51,9 +51,10 @@ const HEAL_COLOR := Color("6fe07a")
 const SKILL_FX_DIR := "res://assets/sprites/fx/skills/%s.png" ## tools/art/skill_fx.py: one sheet per skill.
 const SKILL_FX_FPS := 16.0
 ## How each skill's sheet plays. at: "target" (on each enemy the cast hits), "hits" (on each hit in turn,
-## HIT_GAP apart), "feet" (under the knight), "hero" (on his chest), "front" (just ahead of him) or
+## HIT_GAP apart, or as it opens for the cuts of a draw), "feet" (under the knight), "hero" (on his chest), "front" (just ahead of him), "moon" (on Full Moon's moon) or
 ## "throw" (it flies from his hand to the enemy hit).
 ## move: what he does with his body, "spin" (a turn per round of hits) or "ram" (shoulder first).
+## draw: a sheet that plays ahead of him in place of the skill's own, when his raised weapon comes down in one draw.
 ## shake: screen-shake trauma when it lands; stop: hit-stop seconds when it hits.
 const SKILL_FX := {
 	"cleave": {"at": "front", "shake": 0.15},
@@ -68,9 +69,10 @@ const SKILL_FX := {
 	"rend": {"at": "target", "shake": 0.45, "stop": 0.06},
 	"riposte": {"at": "target", "shake": 0.15},
 	"battle_tempo": {"at": "feet"},
-	"moon_flurry": {"at": "hits", "shake": 0.35},
+	"moon_flurry": {"at": "hits", "draw": "moon_draw", "shake": 0.35, "stop": 0.06},
 	"frenzy": {"at": "feet"},
 	"moonwell": {"at": "feet"},
+	"full_moon": {"at": "moon"},
 	"ember_wave": {"at": "target", "shake": 0.6, "stop": 0.08},
 	"bloodrite": {"at": "feet"},
 	"cinderbrand": {"at": "target", "shake": 0.2},
@@ -89,6 +91,9 @@ const THROW_TIME := 0.14 ## Seconds a thrown weapon flies.
 const SPIN_TIME := 0.14 ## Seconds each turn of a spin takes, and so between its rounds of hits.
 const RAM := 12.0 ## Art px he throws himself forward in a shoulder charge...
 const RAM_JOLT := 7.0 ## ...and the enemy is jolted back, for a moment.
+const STANCE_LEAN := -5.0 ## Art px he sinks back, low, before a draw...
+const DRAW_STEP := 14.0 ## ...and glides forward with it.
+const MOON_AT := Vector2(-15, -31) ## Where Full Moon's moon hangs, in art px from his chest.
 const RAISE_LEAN := -3.0 ## Art px he leans back with a weapon raised for a slow blow...
 const RAISE_STEP := 9.0 ## ...and steps in as it comes down.
 const FLINCH := 5.0 ## Art px a shout makes an enemy start back.
@@ -122,6 +127,7 @@ var _aura_id := ""
 var _vigil: Sprite2D ## Loops under the hero while Vigil guards him, brighter with each stack.
 var _recovery: Sprite2D ## Loops around him while Second Wind goes on healing.
 var _tempo: Sprite2D ## Loops around him while Battle Tempo has all its stacks.
+var _moon: Sprite2D ## Full Moon's moon, hanging behind his shoulder as it fills.
 var _skill_tex := {} ## skill id -> its effect sheet, loaded on first use.
 var _cast_id := "" ## The skill whose hits the events being read now are.
 var _cast_hit := 0 ## Hits of it drawn so far.
@@ -221,6 +227,7 @@ func _ready() -> void:
 	_vigil = _loop_under_hero("vigil")
 	_recovery = _loop_under_hero("recovery")
 	_tempo = _loop_under_hero("full_tempo")
+	_moon = _loop_under_hero("moon_phase")
 
 	Game.combat_events.connect(_on_events)
 	Game.look_changed.connect(_refresh_look)
@@ -290,6 +297,7 @@ func _process(delta: float) -> void:
 	_sync_vigil()
 	_sync_recovery()
 	_sync_tempo()
+	_sync_moon()
 	_sync_cat(delta)
 	if is_visible_in_tree(): # else it would call out unseen, over the camp
 		owl.step(delta, Vector2(_hero_x(), _ground_y()), size.x)
@@ -514,6 +522,10 @@ func _show_skill(id: String, targets: Array[Node2D], named := true) -> void:
 	if named:
 		_float_name(id)
 		_cast_pose(id, color)
+	if look.has("draw"): # each cut plays the skill's own sheet, and its shake and stop, as it opens
+		var w := _skill_sheet(look["draw"]).get_height()
+		_play_skill_fx(look["draw"], _hero_mid() + Vector2((w / 2.0 - 8.0) * PIXEL_SCALE, 0))
+		return
 	match look["at"]:
 		"target", "hits":
 			if targets.is_empty():
@@ -526,6 +538,8 @@ func _show_skill(id: String, targets: Array[Node2D], named := true) -> void:
 			_throw(id, _enemy_body(targets[0]) if not targets.is_empty() else _hero_mid() + Vector2(90 * PIXEL_SCALE, 0))
 		"feet":
 			_play_skill_fx(id, _hero_feet(id))
+		"moon":
+			_play_skill_fx(id, _moon_mid())
 		"hero":
 			_play_skill_fx(id, _hero_mid())
 		"front":
@@ -668,19 +682,39 @@ func _sync_tempo() -> void:
 	_tempo.position = _hero_feet("full_tempo")
 
 
-## A slow blow begins: its name floats up and he leans back, weapon raised, for `seconds`.
+func _moon_mid() -> Vector2:
+	return (_hero_mid() + MOON_AT * PIXEL_SCALE).snapped(Vector2(PIXEL_SCALE, PIXEL_SCALE))
+
+
+## Full Moon's moon waxes with each skill he casts, and breathes light once it's full.
+func _sync_moon() -> void:
+	var c := Game.combat
+	var filled: int = c.stacks.get("full_moon", 0)
+	_moon.visible = filled > 0 and c.dead_timer <= 0.0 and c.fade_alpha() <= 0.0
+	if not _moon.visible:
+		return
+	_moon.frame = filled - 1 if not c.full_moon("full_moon") else 3 + [0, 1, 2, 1][int(_time * 5.0) % 4]
+	_moon.position = _moon_mid()
+
+
+## A slow blow begins: its name floats up and he leans back, weapon raised, for `seconds`. Before a draw
+## he sinks into a low stance instead.
 func _raise(id: String, seconds: float) -> void:
 	_float_name(id)
 	_cast_pose(id, SkillDB.grade_color(id))
-	hero.raise(seconds)
-	create_tween().tween_property(self, "_ram", RAISE_LEAN, seconds * 0.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	var draws: bool = SKILL_FX[id].has("draw")
+	if draws:
+		hero.ram(seconds + 0.1)
+	else:
+		hero.raise(seconds)
+	create_tween().tween_property(self, "_ram", STANCE_LEAN if draws else RAISE_LEAN, seconds * 0.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 
-## The raised weapon comes down as he steps in.
-func _bring_down() -> void:
+## The raised weapon comes down as he steps in, or `step` art px further for a draw.
+func _bring_down(step := RAISE_STEP) -> void:
 	hero.bring_down()
 	var t := create_tween()
-	t.tween_property(self, "_ram", RAISE_STEP, 0.05).set_ease(Tween.EASE_OUT)
+	t.tween_property(self, "_ram", step, 0.05).set_ease(Tween.EASE_OUT)
 	t.tween_interval(0.12)
 	t.tween_property(self, "_ram", 0.0, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
 
@@ -737,6 +771,9 @@ func _on_events(events: Array) -> void:
 		match e["type"]:
 			"swing":
 				hero.swing(e["windup"])
+				if Game.combat.buffs.any(func(b): return b["id"] == "frenzy"):
+					var h := _skill_sheet("frenzy_swing").get_height()
+					_play_skill_fx("frenzy_swing", _hero_mid() + Vector2((h / 2.0 - 18.0) * PIXEL_SCALE, 2 * PIXEL_SCALE), e["windup"])
 			"hit":
 				var sprite: Node2D = _enemy_sprites.get(e["enemy"])
 				var skill: bool = e.get("skill", false)
@@ -748,13 +785,18 @@ func _on_events(events: Array) -> void:
 				if not skill:
 					_cast_id = ""
 					Sound.play_battle("crit" if e["crit"] else "hit")
+				if e.has("cut"): # one cut of a draw, as it opens
+					_cast_id = e["id"]
+					_cast_hit = e["cut"]
+					_open_cut(e, sprite)
 				var delay := 0.0
 				var spread := Vector2.ZERO
 				if skill and _cast_id != "":
 					if SKILL_FX[_cast_id]["at"] == "hits" and sprite:
-						delay = _cast_hit * HIT_GAP
+						delay = 0.0 if e.has("cut") else _cast_hit * HIT_GAP
 						spread = Vector2((_cast_hit % 3 - 1) * 26, -(_cast_hit % 4) * 12)
-						_play_skill_fx(_cast_id, _enemy_body(sprite), delay)
+						if not e.has("cut"):
+							_play_skill_fx(_cast_id, _enemy_body(sprite), delay)
 					elif SKILL_FX[_cast_id]["at"] == "throw":
 						delay = THROW_TIME
 					elif e.has("round"):
@@ -820,11 +862,13 @@ func _on_events(events: Array) -> void:
 				var passive: bool = e.get("passive", false) # rides on a swing or a blow taken
 				var raised: bool = e.get("raised", false) # its name floated up when he raised it
 				if raised:
-					_bring_down()
+					_bring_down(DRAW_STEP if SKILL_FX[id].has("draw") else RAISE_STEP)
 				elif not passive and SkillDB.info(id)["kind"] in ["strike", "aoe"] and hero.anim != "attack" \
 						and Game.combat.dead_timer <= 0.0:
 					hero.swing(SKILL_WINDUP)
 				var targets := _skill_targets(events, i)
+				if e.get("moonlit", false): # the moon's light goes into this one
+					_play_skill_fx("full_moon", _enemy_body(targets[0]) if not targets.is_empty() else _hero_mid())
 				match SKILL_FX[id].get("move", ""):
 					"spin": _spin(SkillDB.info(id)["hits"])
 					"ram": _shoulder_charge(targets[0] if not targets.is_empty() else null)
@@ -872,6 +916,20 @@ func _on_events(events: Array) -> void:
 				if not r.is_empty():
 					text += "\nFirst clear: " + Game.reward_text(r)
 				_banner(text, UITheme.CYAN)
+
+
+## One cut of a draw opens on `sprite`: a crescent, turned the other way each time, and the last bigger.
+func _open_cut(cut: Dictionary, sprite: Node2D) -> void:
+	if not sprite:
+		return
+	var id: String = cut["id"]
+	var last: bool = cut["last"]
+	var tex := _skill_sheet(id)
+	_play_fx(id, _enemy_body(sprite), Color.WHITE, int(cut["cut"]) % 2 == 1, 1.5 if last else 1.0,
+		tex.get_width() / tex.get_height() / SKILL_FX_FPS)
+	if last:
+		_add_trauma(SKILL_FX[id]["shake"])
+		_hit_stop(SKILL_FX[id]["stop"])
 
 
 ## A bleed or burn tick: a small number in its color and a tint on the enemy, no flash or sound.

@@ -459,6 +459,11 @@ func test_battle_view_handles_every_event() -> void:
 		{"type": "status", "enemy": chest_id, "status": "flinch", "time": 0.0},
 		{"type": "hero_hit", "enemy": chest_id, "dmg": 5.0, "parried": true},
 		{"type": "skill", "id": "battle_tempo", "passive": true},
+		{"type": "skill", "id": "full_moon", "passive": true},
+		{"type": "raise", "id": "moon_flurry", "time": 0.5, "moonlit": true},
+		{"type": "skill", "id": "moon_flurry", "raised": true, "moonlit": true},
+		{"type": "hit", "enemy": chest_id, "dmg": 3.0, "crit": false, "skill": true, "cut": 6, "last": true, "id": "moon_flurry"},
+		{"type": "hit", "enemy": -1, "dmg": 3.0, "crit": false, "skill": true, "cut": 5, "last": false, "id": "moon_flurry"},
 	])
 	assert_eq(view._opened.size(), 1, "(the open chest stays on the road)")
 	c.runs += 1
@@ -472,7 +477,7 @@ func test_battle_view_handles_every_event() -> void:
 func test_every_skill_has_an_effect_and_a_sound() -> void:
 	for id in SkillDB.SKILLS:
 		assert_true(BattleView.SKILL_FX.has(id), id)
-		assert_true(BattleView.SKILL_FX[id]["at"] in ["target", "hits", "feet", "hero", "front", "throw"], id)
+		assert_true(BattleView.SKILL_FX[id]["at"] in ["target", "hits", "feet", "hero", "front", "throw", "moon"], id)
 		var tex: Texture2D = load(BattleView.SKILL_FX_DIR % id)
 		assert_true(tex != null, "%s has a sheet" % id)
 		assert_eq(tex.get_width() % tex.get_height(), 0, "%s: a row of square frames" % id)

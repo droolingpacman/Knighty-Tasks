@@ -234,12 +234,62 @@ func test_dagger_hits_harder_before_they_arrive() -> void:
 	assert_near(5000.0 - e["hp"], 125.0, 0.01, "(plain in sword reach)")
 
 
-func test_flurry_leaps_between_enemies() -> void:
+## Lets the cuts of a draw open, all of them.
+func _open_cuts(c: Combat) -> Array[Dictionary]:
+	var events: Array[Dictionary] = []
+	c._tick_cuts(5.0, PlayerState.new(), _rng(), events)
+	return events.filter(func(e): return e["type"] == "hit")
+
+
+func test_flurry_stands_draws_then_opens_its_cuts() -> void:
+	var c := _combat("moon_flurry")
+	var boss := _enemy(c, 100000.0, Combat.reach_px(3) + 1.0, true)
+	assert_eq(_cast(c).size(), 0, "(beyond its three steps)")
+	boss["x"] = 80.0
+	assert_eq(_cast(c)[0]["type"], "raise")
+	c._move(0.1)
+	assert_false(c.running, "(he stands still for the draw)")
+	assert_near(c.distance, 0.0, 0.001)
+	assert_eq(_casts(_land(c)), 1)
+	assert_eq(boss["hp"], 100000.0, "(drawn, nothing yet)")
+	var events: Array[Dictionary] = []
+	c._tick_cuts(0.31, PlayerState.new(), _rng(), events)
+	assert_near(boss["hp"], 99750.0, 0.01, "(the first cut, a beat later)")
+	c._tick_cuts(Combat.CUT_GAP, PlayerState.new(), _rng(), events)
+	assert_near(boss["hp"], 99500.0, 0.01, "(one at a time)")
+	var rest := _open_cuts(c)
+	assert_near(boss["hp"], 100000.0 - 250.0 * 9.0, 0.01, "(a lone boss takes all seven, the last tripled)")
+	assert_near(rest[-1]["dmg"], 750.0, 0.01)
+	assert_true(rest[-1]["last"] and c.cuts.is_empty())
+
+
+func test_flurry_goes_round_the_enemies_it_reached() -> void:
 	var c := _combat("moon_flurry")
 	var a := _enemy(c, 100000.0, 40.0)
 	var b := _enemy(c, 90000.0, 80.0)
+	var far := _enemy(c, 95000.0, Combat.reach_px(3) + 5.0)
 	_cast(c)
-	assert_true(a["hp"] < 100000.0 and b["hp"] < 90000.0)
+	_land(c)
+	_open_cuts(c)
+	assert_near(100000.0 - a["hp"], 250.0 * (3.0 + 3.0), 0.01, "(three of the six, and the last: it's the toughest)")
+	assert_near(90000.0 - b["hp"], 250.0 * 3.0, 0.01)
+	assert_eq(far["hp"], 95000.0, "(out of reach)")
+
+
+func test_flurry_goes_on_when_they_fall() -> void:
+	var c := _combat("moon_flurry")
+	_enemy(c, 200.0, 40.0)
+	var second := _enemy(c, 100000.0, 70.0)
+	_cast(c)
+	_land(c)
+	assert_eq(_open_cuts(c).size(), 7)
+	assert_near(100000.0 - second["hp"], 250.0 * (5.0 + 3.0), 0.01, "(the rest take the fallen one's cuts)")
+	c.skills[0]["cd"] = 0.0
+	_cast(c)
+	_land(c)
+	c.enemies.clear()
+	assert_eq(_open_cuts(c).size(), 0)
+	assert_true(c.cuts.is_empty(), "(no one left)")
 
 
 func test_void_rend_executes_low_enemies() -> void:
@@ -339,15 +389,19 @@ func test_rend_waits_for_a_buff_but_not_for_long() -> void:
 	assert_false(_cast(tapped).is_empty(), "a tap doesn't wait")
 
 
-func test_frenzy_swings_cleave_the_next_enemy() -> void:
+func test_frenzy_swings_wide_and_hard() -> void:
 	var c := _combat("frenzy")
+	var slow := c._swing_interval()
 	var front := _enemy(c, 5000.0, Combat.ATTACK_RANGE)
 	var behind := _enemy(c, 5000.0, Combat.ATTACK_RANGE + Combat.SPACING)
 	_cast(c)
-	c.swing = {"enemy": front["id"], "time": 0.0}
-	c._hero_attacks(0.01, PlayerState.new(), _rng(), [])
-	assert_true(front["hp"] < 5000.0)
-	assert_near(5000.0 - behind["hp"], (5000.0 - front["hp"]) * 0.5, 0.01)
+	assert_near(c._swing_interval(), slow / 1.3, 0.0001, "(only a little faster)")
+	assert_near(c._eff_atk(), 100.0, 0.001, "(only swings, not skills)")
+	_swings(c, front, 1)
+	assert_near(5000.0 - front["hp"], 260.0, 0.01)
+	assert_near(5000.0 - behind["hp"], 130.0, 0.01, "(half of it)")
+	c._tick_buffs(8.1, [])
+	assert_near(c._swing_interval(), slow, 0.0001)
 
 
 func test_bloodrite_crits_heal() -> void:
@@ -553,12 +607,31 @@ func test_vigil_hardens_him_with_each_blow() -> void:
 	assert_eq(c.stacks["vigil"], 9, "(fades when the fighting stops)")
 
 
-func test_moonwell_charges_the_other_skills() -> void:
+func test_moonwell_waits_until_most_of_it_is_used() -> void:
 	var c := _combat("moonwell")
-	c.skills.append({"id": "rend", "level": 1, "cd": 10.0})
+	c.skills.append({"id": "rend", "level": 1, "cd": 2.0}) # 3.6 to take off
+	c.skills.append({"id": "whirlwind", "level": 1, "cd": 0.0}) # 3 more, but it's ready
 	_enemy(c, 5000.0, 60.0)
-	assert_eq(_casts(_cast(c)), 1)
+	assert_false(c._charge_worth(c.skills[0]))
+	c.skills[1]["cd"] = 10.0
+	c.skills[2]["cd"] = 5.0
+	assert_eq(_casts(_cast(c)), 1, "(both are spent)")
 	assert_near(c.skills[1]["cd"], 10.0 - 12.0 * 0.3, 0.001)
+	assert_near(c.skills[2]["cd"], 5.0 - 10.0 * 0.3, 0.001)
+
+
+func test_moonwell_does_not_wait_for_long_and_never_for_a_tap() -> void:
+	var c := _combat("moonwell")
+	c.skills.append({"id": "rend", "level": 1, "cd": 1.0})
+	_enemy(c, 5000.0, 60.0)
+	assert_eq(_casts(_cast(c)), 0)
+	assert_true(c.request_cast("moonwell"))
+	assert_eq(_casts(_cast(c)), 1, "(a tap casts it)")
+	c.raised = {} # the charge made Rend ready, and it went up at once
+	c.skills[0]["cd"] = 0.0
+	c.skills[1]["cd"] = 1.0
+	c._tick_held(Combat.CHARGE_WAIT)
+	assert_eq(_casts(_cast(c)), 1, "(waited long enough)")
 
 
 func test_moonwell_waits_when_nothing_is_on_cooldown() -> void:
@@ -566,6 +639,88 @@ func test_moonwell_waits_when_nothing_is_on_cooldown() -> void:
 	c.skills.append({"id": "void_rend", "level": 1, "cd": 0.0})
 	_enemy(c, 50.0, 60.0) # it holds for something tougher, so stays ready
 	assert_eq(_casts(_cast(c)), 0)
+
+
+## A combat with Full Moon beside the skills `ids`, all ready, `n` quarters filled.
+func _moon_combat(ids: Array, n: int) -> Combat:
+	var c := _combat("full_moon")
+	for id in ids:
+		c.skills.append({"id": id, "level": 1, "cd": 0.0})
+	if n > 0:
+		c.stacks["full_moon"] = n
+	return c
+
+
+func test_full_moon_fills_with_casts_and_doubles_a_big_hit() -> void:
+	var c := _moon_combat(["thrown_dagger", "whirlwind"], 2)
+	var boss := _enemy(c, 1e6, Combat.ATTACK_RANGE, true)
+	c.skills[2]["cd"] = 99.0
+	assert_eq(_casts(_cast(c)), 1, "(the dagger)")
+	assert_eq(c.stacks["full_moon"], 3)
+	c.skills[1]["cd"] = 0.0
+	assert_eq(_casts(_cast(c)), 2, "(the dagger, and the moon is full)")
+	c.skills[1]["cd"] = 0.0
+	var hp: float = boss["hp"]
+	_cast(c)
+	assert_true(c.full_moon("full_moon"), "(a quick skill never uses it)")
+	assert_near(hp - boss["hp"], 125.0, 0.01)
+	c.skills[2]["cd"] = 0.0
+	c.skills[1]["cd"] = 99.0
+	hp = boss["hp"]
+	var events := _cast(c)
+	assert_true(events[0]["moonlit"])
+	assert_near(hp - boss["hp"], 90.0 * SkillDB.hit_total("whirlwind") * 2.0, 0.01)
+	assert_false(c.stacks.has("full_moon"), "(used up)")
+
+
+func test_full_moon_lasts_until_it_is_used_or_he_falls() -> void:
+	var c := _moon_combat(["rend"], 4)
+	c._tick_stacks(60.0)
+	assert_true(c.full_moon("full_moon"), "(it doesn't fade)")
+	var e := _enemy(c, 1e6, Combat.ATTACK_RANGE)
+	_cast(c)
+	assert_false(c.stacks.has("full_moon"), "(used as he raises it)")
+	c.enemies.clear()
+	_land(c)
+	assert_true(c.full_moon("full_moon"), "(no one left to hit: it's full again)")
+	c.enemies.append(e)
+	_cast(c)
+	_land(c)
+	assert_near(1e6 - e["hp"], 1600.0, 0.01)
+	e["atk"] = 1e9
+	e["attack_cd"] = 0.0
+	c.stacks["full_moon"] = 3
+	c._enemy_attacks(0.01, e, PlayerState.new(), [])
+	assert_true(c.stacks.is_empty())
+
+
+func test_full_moon_uses_any_damage_skill_when_there_is_no_big_hit() -> void:
+	var c := _moon_combat(["thrown_dagger"], 4)
+	var e := _enemy(c, 1e6, Combat.ATTACK_RANGE)
+	_cast(c)
+	assert_near(1e6 - e["hp"], 250.0, 0.01)
+
+
+func test_a_moonlit_flurry_keeps_it_for_every_cut() -> void:
+	var c := _moon_combat(["moon_flurry"], 4)
+	var e := _enemy(c, 1e6, Combat.ATTACK_RANGE)
+	_cast(c)
+	_land(c)
+	_open_cuts(c)
+	assert_near(1e6 - e["hp"], 250.0 * 9.0 * 2.0, 0.01)
+
+
+func test_a_big_hit_waits_for_the_last_quarter() -> void:
+	var c := _moon_combat(["rend", "thrown_dagger"], 3)
+	_enemy(c, 1e6, Combat.ATTACK_RANGE)
+	c.skills[2]["cd"] = 2.0
+	assert_eq(_cast(c).size(), 0, "(the dagger will fill it soon)")
+	c.skills[1]["held"] = Combat.BUFF_WAIT - 1.0
+	assert_false(_cast(c).is_empty(), "(but not in time)")
+	var early := _moon_combat(["rend", "thrown_dagger"], 1)
+	_enemy(early, 1e6, Combat.ATTACK_RANGE)
+	early.skills[2]["cd"] = 2.0
+	assert_false(_cast(early).is_empty(), "(two casts away: no use waiting)")
 
 
 func test_void_heart_works_without_a_slot() -> void:
