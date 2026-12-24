@@ -995,7 +995,7 @@ func test_the_game_opens_on_the_home_pane() -> void:
 	var home: HomePanel = main.find_children("*", "HomePanel", true, false)[0]
 	home.open_skills.emit()
 	assert_eq(tabs.current_tab, 3, "an empty slot opens Skills")
-	assert_false(auto.visible, "and hides under a menu")
+	assert_true(auto.is_visible_in_tree(), "and AUTO stays over the menu")
 	main.toggle_expanded()
 	assert_false(main._battle.visible)
 	_buttons(nav, "Skills")[0].pressed.emit()
@@ -1058,7 +1058,6 @@ func test_the_floating_icons_keep_their_corners() -> void:
 	view.favor_button.refresh()
 	for at in [Vector2(720, 440), Vector2(720, 900), Vector2(1500, 900)]:
 		view.size = at
-		view.show_auto(true)
 		view._process(0.0)
 		var lantern := view.favor_button.get_rect()
 		var auto := view._auto.get_rect()
@@ -1070,9 +1069,6 @@ func test_the_floating_icons_keep_their_corners() -> void:
 		assert_true(buffs.position.x > at.x * 0.75, "beside a boss's HP bar")
 		assert_false(buffs.intersects(auto) or lantern.intersects(auto))
 		assert_true(lantern.end.x < view._hero_x() - 24.0 * BattleView.PIXEL_SCALE * 0.5, "not on the knight")
-		view.show_auto(false)
-		view._process(0.0)
-		assert_eq(view.favor_button.get_rect(), lantern, "it stays put when a menu opens")
 	_game.journal = journal
 	_teardown()
 

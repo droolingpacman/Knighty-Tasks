@@ -24,7 +24,7 @@ lowest grade first. It turns the hundreds of leftover low-grade copies into prog
 **Owned effect:** like gear, every skill you own adds ATK % (0.5% per level for Rusted, doubling each grade
 up to 16% per level for Abyssal), equipped or not.
 
-**Auto-cast:** with the AUTO switch over the home pane on (settings `auto_skills`, the default), equipped skills fire on their own when off cooldown, on the enemies within their reach,
+**Auto-cast:** with the AUTO switch in the corner of the battle on (settings `auto_skills`, the default), equipped skills fire on their own when off cooldown, on the enemies within their reach,
 each kind when it pays off. A skill that waits stays charged. Cooldowns keep ticking while the
 knight walks. Recasting a buff refreshes it.
 

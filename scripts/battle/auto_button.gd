@@ -1,8 +1,8 @@
 class_name AutoButton
 extends Button
-## The AUTO switch in the battle's bottom right corner, over the home pane's skill slots
+## The AUTO switch in the battle's bottom right corner, whatever menu is open
 ## (settings "auto_skills"), floating without a plate. On: gold, its gear turning. Off: grey and still, and skills cast
-## only when tapped. BattleView shows it wherever the skill slots show.
+## only when tapped.
 
 const SIZE := Vector2(92, 84)
 const GEAR := 36.0

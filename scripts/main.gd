@@ -183,9 +183,8 @@ func _fit_menus() -> void:
 	_tabs.custom_minimum_size.y = menu_height(get_viewport_rect().size.y, _nav.at_home())
 
 
-## A tab opened or closed: the menu slides to its height, and AUTO shows with the home pane's skill slots.
+## A tab opened or closed: the menu slides to its height.
 func _on_page() -> void:
-	_battle.show_auto(_nav.at_home())
 	var from := _page
 	_page = _tabs.current_tab
 	if _nav.at_home():

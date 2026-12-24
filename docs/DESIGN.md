@@ -133,7 +133,7 @@ The code and the saves call it `Fireside`, its first name. Questions and answers
   screen and the menus with a slim tab bar the bottom (Ledger / Self / Gear / Skills / [Camp](CAMP.md)). With
   no tab open the bottom is the **home pane**, a little under half the screen: the six skill slots
   to tap and cast (tasks live in the Ledger tab). The AUTO switch (off: skills cast only
-  when tapped) sits just above it in the battle's corner. Opening a tab slides the menu up a little past
+  when tapped) sits in the battle's bottom right corner, over any menu. Opening a tab slides the menu up a little past
   half; tapping its button again closes it back to the home pane, where the game starts. The top bar, as in
   most idle games, has the hero's portrait with their level at the left (tap it for Self › Level), the rank's
   crest (tap it for Self › Promotion), Gold and Stars with a thin EXP bar under them, and a menu button at the

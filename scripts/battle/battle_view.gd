@@ -116,7 +116,7 @@ var _loot: LootPanel
 var favor_button: FavorButton ## Opens Vesper's Favors, at the bottom left.
 var buffs := HBoxContainer.new() ## Lasting buffs as icons at the top right, under the stage bar. Another buff joins as a child.
 var owl := OwlEscort.new() ## Alistair, flying along while Last Light waits.
-var _auto: AutoButton ## The AUTO switch at the bottom right, while the home pane's skill slots show.
+var _auto: AutoButton ## The AUTO switch at the bottom right.
 var _aura: Sprite2D ## Loops under the hero while a buff skill is active.
 var _aura_id := ""
 var _vigil: Sprite2D ## Loops under the hero while Vigil guards him, brighter with each stack.
@@ -1134,8 +1134,3 @@ func _draw_statuses(e: Dictionary, sprite: Node2D) -> void:
 func _bar(r: Rect2, fraction: float, color: Color) -> void:
 	_overlay.draw_rect(r.grow(2), Color("0b0c10"))
 	_overlay.draw_rect(Rect2(r.position, Vector2(r.size.x * clampf(fraction, 0.0, 1.0), r.size.y)), color)
-
-
-## Shows or hides the AUTO switch.
-func show_auto(on: bool) -> void:
-	_auto.visible = on
