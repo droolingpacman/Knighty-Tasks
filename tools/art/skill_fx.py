@@ -4,7 +4,7 @@ Run from the project root:
     python3 tools/art/skill_fx.py [--preview out.png]
 
 Writes assets/sprites/fx/skills/<id>.png (one row of square frames: 48x48, 64x64
-for the big ones) and assets/sprites/fx/status.png (8x8 markers: bleed, burn,
+for the big ones, 96x96 for Cleave's long arc, 24x24 for the dagger) and assets/sprites/fx/status.png (8x8 markers: bleed, burn,
 stun, armor break, two frames each). Every sheet is in full color, built on the
 skill's grade color (Balance.GRADE_COLORS: Rusted grey, Iron green, Steel blue,
 Moonsteel violet, Ashen amber, Abyssal red) with an accent of its own, so the
@@ -63,25 +63,26 @@ RUST = {**WHITE, "s": "#d8dce2", "m": "#9aa0a8", "d": "#5a5e66", "r": "#d0402c",
 
 
 def cleave(i, n):
-    """A wide flat sweep, steel at the edge, that throws blood drops off its tail."""
-    cv = Canvas(48, 48, RUST)
+    """A plain steel arc from overhead round to the ground, long enough for two enemies in line, a few drops of blood after it."""
+    cv = Canvas(96, 96, RUST)
     t = (i + 1) / n
-    head = -150 + 300 * min(1.0, t * 1.4)
-    tail = -150 + 260 * max(0.0, (t - 0.35) / 0.65)
-    thick = 12 * (1 - t) + 4
+    head = -100 + 165 * min(1.0, t * 1.7)
+    tail = -100 + 165 * max(0.0, (t - 0.3) / 0.7)
+    thick = 11 * (1 - t) + 2
 
     def key(k, q, x, y):
-        if q > 0.82:
-            return "W"
-        if k > 0.5:
-            return "s" if q > 0.4 else "m"
-        return "m" if dither(x, y, k * 1.8) else None
-    band(cv, 24, 22, 23 - thick, 23, tail, head, key, sy=0.6)
-    if i >= 2:                           # drops flung from the blade
-        for a, sp in ((-20, 1.0), (10, 1.3), (35, 0.8), (160, 1.1), (190, 0.9)):
-            x, y = polar(24, 24, 14 + sp * 8 * (t - 0.3), a)
-            y += 10 * (t - 0.3) ** 2 * 6
-            cv.rect(x, y, x + 1, y + 1, "r" if i < n - 1 else "R")
+        edge = 4 * k * (1 - k)                       # tapers to a point at both ends
+        if q < 1 - 0.95 * edge:
+            return None
+        if q > 0.8:
+            return "W" if k > 0.4 else "s"
+        return "s" if k > 0.6 else ("m" if dither(x, y, 0.3 + k) else None)
+    band(cv, 14, 50, 66 - thick, 66, tail, head, key, sy=0.55)
+    if 2 <= i < n - 1:
+        for a, r in ((8, 40), (22, 56), (34, 48)):
+            x, y = polar(14, 50, r, a)
+            y = 50 + (y - 50) * 0.6 + (i - 2) * 4
+            cv.rect(x, y, x + 1, y + 1, "r" if i < 4 else "R")
     return cv.image()
 
 
@@ -129,6 +130,19 @@ def heavy_blow(i, n):
         y = 40 - 3 * math.sin(math.pi * min(1.0, t + k * 0.05)) - k % 3
         if i >= 1:
             cv.circle(x, y, 2.4 * (1 - t) + 1, "b" if t < 0.7 else "B")
+    return cv.image()
+
+
+def thrown_dagger(i, n):
+    """A small dagger turning over in flight, a short streak behind it."""
+    cv = Canvas(24, 24, {**RUST, "b": "#6a4a30"})
+    a = -40 + 40 * i / (n - 1)
+    cv.line(polar(12, 12, 8, a), polar(12, 12, -1, a), "s", width=2)
+    cv.line(polar(12, 12, 9, a), polar(12, 12, 2, a), "W")
+    cv.line(polar(12, 12, -2, a), polar(12, 12, -6, a), "b", width=2)
+    cv.line(polar(12, 12, -1, a - 60), polar(12, 12, -3, a + 60), "d")
+    cv.line((0, 9), (3, 9), "m")
+    cv.line((0, 14), (2, 14), "d")
     return cv.image()
 
 
@@ -486,6 +500,7 @@ def void_heart(i, n):
 
 SKILL_SHEETS = {
     "cleave": (cleave, 6), "lunge": (lunge, 5), "heavy_blow": (heavy_blow, 6),
+    "thrown_dagger": (thrown_dagger, 4),
     "second_wind": (second_wind, 8), "whirlwind": (whirlwind, 6), "vigil": (vigil, 6),
     "battle_cry": (battle_cry, 6), "rend": (rend, 6), "riposte": (riposte, 5),
     "moon_flurry": (moon_flurry, 5), "frenzy": (frenzy, 6), "moonwell": (moonwell, 8),

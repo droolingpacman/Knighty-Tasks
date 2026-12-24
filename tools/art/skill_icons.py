@@ -33,7 +33,7 @@ GRADE = [
 
 # id -> grade, in SkillDB order.
 SKILLS = {
-    "cleave": 0, "lunge": 0, "heavy_blow": 0,
+    "cleave": 0, "lunge": 0, "heavy_blow": 0, "thrown_dagger": 0,
     "second_wind": 1, "whirlwind": 1, "vigil": 1,
     "battle_cry": 2, "rend": 2, "riposte": 2,
     "moon_flurry": 3, "frenzy": 3, "moonwell": 3,

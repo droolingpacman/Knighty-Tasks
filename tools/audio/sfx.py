@@ -169,6 +169,11 @@ def skill_heavy_blow():
     return reverb(mix(thud(55, 0.35, 1.0), rumble, (thud(110, 0.1, 0.5), 0.01)), 0.4, 0.3)
 
 
+def skill_thrown_dagger():
+    """A light flick of steel through the air and a small thunk."""
+    return reverb(mix(swish(0.1, 7000, 2500, 0.4), (thud(190, 0.08, 0.5), 0.1), (ring(1600, 0.15, 24, 0.1), 0.1)), 0.2, 0.15)
+
+
 def skill_second_wind():
     """A gust and a rising breath of air, with a soft chime."""
     d = 0.8

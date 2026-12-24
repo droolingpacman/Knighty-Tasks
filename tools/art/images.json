@@ -421,6 +421,10 @@
 			"description": "an iron war hammer smashing the ground, cracks and dust",
 			"seed": 901
 		},
+		"thrown_dagger": {
+			"description": "one small steel throwing dagger flying to the right, diagonal, point first, with two short white speed lines behind it. No people",
+			"seed": 921
+		},
 		"second_wind": {
 			"description": "a glowing green heart with swirling green wind",
 			"seed": 901
