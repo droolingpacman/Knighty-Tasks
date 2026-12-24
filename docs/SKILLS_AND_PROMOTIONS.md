@@ -15,7 +15,7 @@ banner levels and rising pity grade as the gear banners. Skills stop at Abyssal:
 gives an Abyssal skill. A new game starts with *Lunge*.
 
 **Levelling:** duplicate copies level a skill up: `1 + level/2` copies per level, up to Lv 30. Each level
-adds +10% of the base damage/heal (+4% for buffs, Moonwell, Vigil and Void Heart, which multiply the rest).
+adds +10% of the base damage/heal (+4% for buffs, Moonwell, Vigil, Full Moon and Void Heart, which multiply the rest).
 
 **Fusion:** copies of a Lv 30 skill are spare. Fuse 5 spare copies into 1 copy of a random skill one grade
 up (Rusted → Iron … Ashen → Abyssal). Use *Fuse 5 → Iron* on the skill, or *Fuse spares* to fuse everything,
@@ -42,27 +42,27 @@ cooldown) but take no taps.
 
 **Reach** is counted in steps: 1 is sword reach, each step more is one enemy's space further (34 art px), and 5 is
 the whole screen (`Combat.reach_px`). A skill only sees the enemies within its reach, for casting on its own, for a tap
-and for what it hits. The Rusted, Iron and Steel skills have reaches of their own; the others still cover the screen until each is
+and for what it hits. The Rusted to Moonsteel skills have reaches of their own; the others still cover the screen until each is
 settled ([Roadmap](ROADMAP.md)).
 
 | Kind | Casts when | Target |
 |---|---|---|
 | Strike (nearest: Lunge, Thrown Dagger) | the nearest enemy in reach is still out of sword reach, or one plain blow won't kill it | the nearest enemy |
 | Strike timed to a blow (Shoulder Bash) | a tough enemy in reach lands its blow within 0.3s (of a boss or the Trial monster, only its special attack), or none has for 3s (`Combat.BLOW_SOON`, `BLOW_WAIT`) | the nearest enemy |
-| Strike that waits for a buff (Rend) | as below, but it waits up to 4s (`Combat.BUFF_WAIT`) while a buff to ATK or crit chance is nearly ready and none is up | the toughest enemy in reach |
+| Strike that waits for a buff (Rend, Moonlit Flurry) | as below, but it waits up to 4s (`Combat.BUFF_WAIT`) while a buff to ATK or crit chance is nearly ready and none is up, or while Full Moon lacks one cast and a skill that isn't a big hit is nearly ready | the toughest enemy in reach |
 | Strike | an enemy one plain blow won't kill is on screen, or a boss or the Trial monster | the toughest enemy on screen |
 | Area | 2 or more enemies are in reach, or a boss or the Trial monster | every enemy in reach |
 | Heal | HP is under 60% | the knight |
 | Buff | an enemy one plain blow won't kill is in reach, or a boss or the Trial monster; before any other skill that's ready | the knight |
-| Support | as for a buff, while another equipped skill waits on its cooldown | the other skills |
-| Passive | never cast: works on its trigger (every Nth swing, a blow parried or taken, or always) | – |
+| Support (Moonwell) | as for a buff, once at least three quarters of the cooldown it can take off would be used (`Combat.CHARGE_USED`), or after waiting 5s in a fight (`CHARGE_WAIT`) while another skill is on cooldown | the other skills |
+| Passive | never cast: works on its trigger (every Nth swing, a blow parried or taken, a skill cast, or always) | – |
 | Innate | never cast and takes no slot: works while owned | – |
 
 So on stages where every enemy falls to one blow, the other strikes and buffs are saved for the boss and area skills
 clear packs before they reach the knight.
 
 Each grade has at least three skills, and they follow [the slow build-up](DESIGN.md#1-the-vision-in-one-paragraph): plain steel at Rusted,
-wilder with each grade. Every cast skill has a second effect; most passives, Moonwell and Void Heart are the effect themselves:
+wilder with each grade. Every cast skill has a second effect; some passives, Moonwell and Void Heart are the effect themselves:
 
 | Grade | Skill | Kind | Base effect | Second effect | Cooldown |
 |---|---|---|---|---|---|
@@ -78,9 +78,10 @@ wilder with each grade. Every cast skill has a second effect; most passives, Moo
 | Steel | Rend | Slow single hit within 2 steps: raised for 0.4s, then brought down | 800% ATK | Armor break: the enemy takes +40% damage for 4s | 12s |
 | Steel | Riposte | Passive | Parries a blow: takes 50% less damage and strikes back for 280% ATK | Opening: his next swing hits 50% harder | 3s |
 | Steel | Battle Tempo | Passive | At full tempo, swings hit 60% harder | Tempo: every 5th swing adds +5% attack speed, up to 6 times | – |
-| Moonsteel | Moonlit Flurry | 7 hits | 325% ATK each | The hits leap from enemy to enemy | 14s |
-| Moonsteel | Frenzy | Buff | +100% attack speed for 10s | Swings also hit the next enemy for 50% | 15s |
+| Moonsteel | Moonlit Flurry | Stands still for 0.5s, makes one draw, and 0.3s later 7 cuts open one by one, going round the enemies within 3 steps | 250% ATK each | Finisher: the last cut is ×3, on the toughest of them | 14s |
+| Moonsteel | Frenzy | Buff | Swings hit 160% harder and 30% faster for 8s | Cleave: swings also hit the next enemy for 50% | 20s |
 | Moonsteel | Moonwell | Support | Takes 30% of their full cooldown off the other equipped skills | – | 20s |
+| Moonsteel | Full Moon | Passive | Every 4 skills cast, his next big hit deals +100% damage | – | – |
 | Ashen | Ember Wave | Hits every enemy | 1600% ATK | Burn: 30% of the hit again over 4s | 15s |
 | Ashen | Bloodrite | Buff | +60% crit chance for 12s | Each crit heals 2% of max HP | 24s |
 | Ashen | Cinderbrand | Passive | Every 4th swing hits every enemy on screen for 580% ATK | – | – |
@@ -90,6 +91,12 @@ wilder with each grade. Every cast skill has a second effect; most passives, Moo
 
 **A slow blow** (Rend) goes to the toughest enemy still in reach if its target falls while it's raised, and is ready again if no one is left. Nothing else
 casts while the weapon is up; a tap waits for it.
+
+**A draw** (Moonlit Flurry) is raised the same way, but he stands still for it. The cuts go to the enemies who were in reach of the draw, and once
+they've all fallen to whoever is in reach. They open 0.08s apart (`Combat.CUT_GAP`) while he fights on, each with the buffs of its own moment.
+
+**The full moon** fills by a quarter with every skill he casts. A big hit is a damage skill with a cooldown of 10s or more (`SkillDB.big_hit`: Whirlwind,
+Rend, Moonlit Flurry, Ember Wave, Void Rend). It empties the moon and doesn't fill it. With none equipped, any damage skill does. The moon never fades; it's lost when he falls.
 
 **The parry** (Riposte) takes any blow of an ordinary enemy, but against a boss or Trial monster it's saved for the special attack, which comes as often as the
 parry is ready.
@@ -104,8 +111,8 @@ roads whose enemies take three blows or more. Where they fall in one or two it's
 (`SkillDB.budget`). Every damage skill is rated on that scale (`SkillDB.value`): a strike by its hits over
 its cooldown (`SkillDB.hit_total` counts spins that grow); an area skill per enemy at 0.6 of a strike, so it wins from 2 enemies up; a buff by the share
 of a typical kit (swings plus two skills of its grade) it adds while it lasts. Each skill sits within 0.8–1.25
-of its budget and each grade's best is at least ×1.3 the one below (`test_skill_casting.gd`). The heals, Vigil,
-Moonwell and Void Heart are judged in play. Run `godot --headless --script res://tools/dev/skill_table.gd`
+of its budget and each grade's best is at least ×1.3 the one below (`test_skill_casting.gd`). Full Moon is rated as one big hit of its grade
+made harder every 12 seconds. The heals, Vigil, Moonwell and Void Heart are judged in play. Run `godot --headless --script res://tools/dev/skill_table.gd`
 (the `/skill-table` skill) to print the table.
 
 **Slots:** 1 to start, then more with promotions (Squire, Sergeant, Knight-Errant, Templar, Warlord: 6 max).
@@ -121,14 +128,16 @@ the enemies hit, flying to them, hit by hit for many-hit strikes, under the knig
 the skill's name in its grade color (names cast together stack) and flashes the knight in that color;
 attack skills make him swing, and the others stretch him up in a cast pose. A buff also loops an aura
 under him while it lasts, Vigil a ring at his feet that brightens with its stacks, Second Wind rising motes while he recovers, and Battle Tempo strokes of light
-beside him at full tempo. Passives play their effect and
+beside him at full tempo. Full Moon's small moon hangs behind his shoulder and waxes with each cast; when it's full it breathes light, its icon reads FULL, and a ring of light opens
+on the enemy the big hit lands on. Passives play their effect and
 sound without the name, since they fire often. Big hits shake the screen (most damage skills, scaled to
-the skill), and Rend, Ember Wave and Void Rend, or any cast skill that fells a boss or the Trial monster, also
+the skill), and Rend, Moonlit Flurry's last cut, Ember Wave and Void Rend, or any cast skill that fells a boss or the Trial monster, also
 freeze the battle for a moment (hit-stop). Lunge is a thrust whatever he holds: he darts across the
 screen to his target, knocks it back with a slide and a puff of dust, and the view catches up with him. The battle moves him at once
 (`Combat._dash_to`); only the drawing takes time (`BattleView._lag`). The dagger flies from his hand. In Whirlwind he turns on the spot with his weapon out
 (`HeroSprite.hold`), a turn to each round of hits, in Shoulder Bash he throws himself shoulder first into the enemy, which is jolted back,
-and for Rend he holds his weapon upright, then steps in as it comes down. Enemies start back at Battle Cry. A parried blow neither flashes nor rocks him: he thrusts
+for Rend he holds his weapon upright, then steps in as it comes down, and before Moonlit Flurry he sinks low, then glides forward as one line of light crosses the road and the cuts
+crisscross the enemies after it. In a Frenzy each swing draws a wide violet arc. Enemies start back at Battle Cry. A parried blow neither flashes nor rocks him: he thrusts
 straight back, and the next swing lands with a bigger blue spark. With Void Heart owned, a dark heart beats over the knight on each cast. Skill damage numbers are
 cyan (the hits of a many-hit strike pop one after another); bleed and burn ticks are smaller red and
 orange numbers with a tint on the enemy. Markers over an enemy show bleed, burn, stun and armor break

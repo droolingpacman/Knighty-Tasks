@@ -49,11 +49,12 @@ Settled: no mana (cooldowns and stacks set the rhythm); second phases for Trial 
 
 1. **Rusted skills** are in and checked on the phone. **Iron: check on the phone:** Whirlwind's spin, Second Wind's slow half, Vigil's ring, and Shoulder Bash:
    does AUTO visibly stop blows, and is the spin plain enough for Iron? **Steel** is in and checked on
-   the phone.
-2. **The other grades**, Moonsteel to Abyssal, a grade at a time as above. Until then their skills reach the whole screen. Slower and plainer the lower the grade.
+   the phone. **Moonsteel: check on the phone:** Moonlit Flurry's stance, draw and late cuts, Frenzy's wide swings (few and heavy enough?), whether Moonwell comes at a good
+   moment, and Full Moon: is the moon easy to see and in nobody's way, and does saving it for a big hit feel worth it?
+2. **The other grades**, Ashen and Abyssal, a grade at a time as above. Until then their skills reach the whole screen. Slower and plainer the lower the grade.
    Void Heart's beat on every cast is too much: offer something quieter, such as a beat only on big hits.
-3. **AUTO saves for a burst:** Rend already waits for a buff (`"timing": "buff"` in `SkillDB`). Give the other big hits the same, and let them wait for full stacks too, never so
-   long that a cast is wasted.
+3. **AUTO saves for a burst:** Rend and Moonlit Flurry wait for a buff and for the last quarter of Full Moon (`"timing": "buff"` in `SkillDB`). Give the other big hits the
+   same as their grades are settled, and let them wait for other full stacks too, never so long that a cast is wasted.
 4. **Boss fights:** health in layers and a timer bar, a wind-up to see before a special attack, bosses that knock the knight back, and a second phase for
    Trial monsters. Set boss HP together with item 8's ramp.
    - **A health bar for each Trial monster**, its frame styled after the monster, in place of the plain gold bar all of them share (`BattleView._draw_overlay`).
@@ -68,11 +69,11 @@ Settled: no mana (cooldowns and stacks set the rhythm); second phases for Trial 
    frames so `BattleView` still reads them. Compare one effect side by side with the current one before doing them all, and
    let the user pick.
 - **Balance at the end of each grade:** `/skill-table`, `/sim-year`. With Rusted alone Champion came about 12 days late; with Iron in, seeds 1 to 3
-  were back to day 83 to 92, about where it was. With Steel, ten seeds average day 99 against 91 before it, each about 10 days either way.
+  were back to day 83 to 92, about where it was. With Steel, ten seeds average day 99 against 91 before it, each about 10 days either way; with Moonsteel still 99.
   Compare ten seeds, not three, and re-tune once the other grades are in.
 - Also left from the first pass: a looping aura per buff instead of the one shared loop tinted by grade,
-  a look for Frenzy's cleave-through hit and for a stunned enemy, a setting to turn the screen shake
-  down, and a listen to the skill sounds on the phone against the music (Whirlwind, Shoulder Bash, Rend and Battle Tempo are new).
+  a look for a stunned enemy, a setting to turn the screen shake
+  down, and a listen to the skill sounds on the phone against the music (Whirlwind, Shoulder Bash, Rend, Battle Tempo, Moonlit Flurry, Frenzy and Full Moon are new).
 - **Done when** every skill is settled with the user and in with tests, bosses fight as above, and the year sim holds.
 
 ### The Shop and crests: check on the phone
