@@ -47,13 +47,8 @@ casts and its second effect, a grade at a time, and build it once they've picked
 
 Settled: no mana (cooldowns and stacks set the rhythm); second phases for Trial monsters only; AUTO bursts decently and a well-timed tap does better.
 
-1. **Rusted skills** are in and checked on the phone.
-   **Iron, as picked by the user, to build:**
-   - **Whirlwind:** reach 2, spins 4 times where he stands and hits every enemy in reach. No healing; each spin hits 15% harder than the one before.
-   - **Second Wind:** heals 15% of max HP at once and 15% more over 5 s. AUTO waits until he's below 60% HP. No shield.
-   - **Vigil:** each hit he takes makes him take 2% less damage, up to 10 times; fades when the fighting stops, like Heavy Blow. No healing.
-   - **Shoulder Bash (new):** reach 1, about 9 s, rams with his shoulder and stuns one enemy for 1.5 s. AUTO waits for a tough enemy about to strike, and
-     after a few seconds without a chance bashes anyway. To stop boss wind-ups once those exist.
+1. **Rusted skills** are in and checked on the phone. **Iron: check on the phone:** Whirlwind's spin, Second Wind's slow half, Vigil's ring, and Shoulder Bash:
+   does AUTO visibly stop blows, and is the spin plain enough for Iron?
 2. **The other grades**, Steel to Abyssal, a grade at a time as above. Until then their skills reach the whole screen. Slower and plainer the lower the grade.
    Void Heart's beat on every cast is too much: offer something quieter, such as a beat only on big hits.
 3. **AUTO saves for a burst:** big hits wait a little for a buff or full stacks, never so long that a cast is wasted.
@@ -64,8 +59,8 @@ Settled: no mana (cooldowns and stacks set the rhythm); second phases for Trial 
    animations of single images in `images.json`, which `pixellab.py` can already make, turned into the same square
    frames so `BattleView` still reads them. Compare one effect side by side with the current one before doing them all, and
    let the user pick.
-- **Balance at the end of each grade:** `/skill-table`, `/sim-year`. Rusted moved most ranks by a few days either way over seeds 1 to 5, but Champion about 12
-  days later on average; re-tune once the other grades are in.
+- **Balance at the end of each grade:** `/skill-table`, `/sim-year`. With Rusted alone Champion came about 12 days late; with Iron in, seeds 1 to 3
+  are back to day 83 to 92, about where it was. Re-tune once the other grades are in.
 - Also left from the first pass: a looping aura per buff instead of the one shared loop tinted by grade,
   a look for Frenzy's cleave-through hit and for a stunned enemy, a setting to turn the screen shake
   down, and a listen to the skill sounds on the phone against the music.
