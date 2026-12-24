@@ -48,14 +48,18 @@ casts and its second effect, a grade at a time, and build it once they've picked
 Settled: no mana (cooldowns and stacks set the rhythm); second phases for Trial monsters only; AUTO bursts decently and a well-timed tap does better.
 
 1. **Rusted skills** are in and checked on the phone. **Iron: check on the phone:** Whirlwind's spin, Second Wind's slow half, Vigil's ring, and Shoulder Bash:
-   does AUTO visibly stop blows, and is the spin plain enough for Iron? **Steel: check on the phone:** does Rend feel heavy rather than late, is Battle Cry's flinch
-   noticed, can a parry be told from a plain blow, and is Battle Tempo's full tempo plain to see?
+   does AUTO visibly stop blows, and is the spin plain enough for Iron? **Steel** is in and checked on
+   the phone.
 2. **The other grades**, Moonsteel to Abyssal, a grade at a time as above. Until then their skills reach the whole screen. Slower and plainer the lower the grade.
    Void Heart's beat on every cast is too much: offer something quieter, such as a beat only on big hits.
 3. **AUTO saves for a burst:** Rend already waits for a buff (`"timing": "buff"` in `SkillDB`). Give the other big hits the same, and let them wait for full stacks too, never so
    long that a cast is wasted.
 4. **Boss fights:** health in layers and a timer bar, a wind-up to see before a special attack, bosses that knock the knight back, and a second phase for
    Trial monsters. Set boss HP together with item 8's ramp.
+   - **A health bar for each Trial monster**, its frame styled after the monster, in place of the plain gold bar all of them share (`BattleView._draw_overlay`).
+     It has to hold the layers and the timer above.
+   - **A short entrance for each Trial monster:** the fight stops for a moment while the camera moves to it and zooms in or out to suit its size, and it plays
+     an entrance animation of its own. Today they only walk, stomp, loom, swoop or rise in (`BattleView.ENTRANCES`) while the fight goes on. The Trial's timer waits for it.
 5. **Skill screens:** what a held skill is waiting for, clearer callouts, and item 10's loadouts. Ask the user what else to change on the Skills page and the slots.
 6. **PixelLab effects.** The icons are done. Redraw the effect sheets (now `tools/art/skill_fx.py`) with PixelLab:
    animations of single images in `images.json`, which `pixellab.py` can already make, turned into the same square
