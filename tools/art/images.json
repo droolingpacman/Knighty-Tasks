@@ -497,6 +497,14 @@
 			"description": "a ritual dagger dripping blood into a red circle",
 			"seed": 903
 		},
+		"heartfire": {
+			"style": "Pixel art game icon, one single object, centered, big and bold, thick dark outline, strong contrast, no text. ",
+			"options": {
+				"no_background": true
+			},
+			"description": "a steel sword blade, diagonal, its point driven into one big round glowing orange ember, small flames licking out around the ember",
+			"seed": 903
+		},
 		"cinderbrand": {
 			"description": "a sword blade glowing hot orange with embers",
 			"seed": 901

@@ -255,9 +255,9 @@ def skill_full_moon():
 
 
 def skill_ember_wave():
-    """A wave of fire: a whoosh into a roaring crackle."""
-    d = 0.7
-    roar = lowpass(osc("noise", 0, d), freq_curve(500, 2500, d)) * env(d, 0.12, 0.1, 0.8, 0.4) * 0.6
+    """A wave of fire let go along the road: a low sweep, then a roar that rolls away."""
+    d = 0.8
+    roar = lowpass(osc("noise", 0, d), freq_curve(1900, 350, d)) * env(d, 0.08, 0.15, 0.7, 0.5) * 0.6
     crackle = highpass(osc("noise", 0, d), 3000) * (rng.random(int(d * RATE)) > 0.996) * 1.5
     return reverb(mix(roar, crackle, (thud(60, 0.3, 0.7), 0.05)), 0.5, 0.3)
 
@@ -269,10 +269,25 @@ def skill_bloodrite():
 
 
 def skill_cinderbrand():
-    """A brand flares: a hiss and a pop of sparks."""
-    d = 0.25
-    hiss = highpass(osc("noise", 0, d), 4000) * decay(d, 10) * 0.35
-    return reverb(mix(thud(150, 0.1, 0.6), hiss, (ring(2200, 0.15, 25, 0.12), 0.02)), 0.3, 0.2)
+    """The blade takes more heat: a soft breath of fire and one small tick of hot metal."""
+    d = 0.35
+    breath = lowpass(osc("noise", 0, d), freq_curve(500, 1800, d)) * env(d, 0.12, 0.05, 0.7, 0.18) * 0.35
+    return reverb(mix(breath, (ring(1750, 0.12, 28, 0.08), 0.16)), 0.3, 0.2)
+
+
+def skill_heartfire():
+    """A blade driven home: a short thrust of air, a dull stab and a hiss that stays in the wound."""
+    d = 0.4
+    hiss = highpass(osc("noise", 0, d), 3500) * env(d, 0.02, 0.08, 0.4, 0.28) * 0.2
+    return reverb(mix(swish(0.08, 6000, 1500, 0.45), (thud(95, 0.2, 0.9), 0.06), (hiss, 0.08)), 0.35, 0.2)
+
+
+def ember_burst():
+    """Heartfire's ember goes off: a deep thump with a short burst of flame and crackle."""
+    d = 0.5
+    fire = lowpass(osc("noise", 0, d), freq_curve(3200, 300, d)) * env(d, 0.01, 0.1, 0.55, 0.35) * 0.55
+    crackle = highpass(osc("noise", 0, d), 3000) * (rng.random(int(d * RATE)) > 0.996) * 1.2
+    return reverb(mix(thud(58, 0.35, 1.0), fire, (crackle, 0.05)), 0.45, 0.3)
 
 
 def skill_void_rend():

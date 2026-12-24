@@ -502,20 +502,38 @@ def flame(cv, x, y, h, w, phase):
 
 
 def ember_wave(i, n):
-    """A rolling wave of fire bursting up through the enemy and dying into smoke and embers."""
-    cv = Canvas(64, 64, ASH)
+    """The wave reaches an enemy: a few flames leap up round it and die into embers."""
+    cv = Canvas(48, 48, ASH)
     t = (i + 1) / n
-    h = 30 * math.sin(math.pi * min(1.0, t * 1.2)) + 4
-    for k, dx in enumerate((-14, -7, 0, 7, 14)):
-        flame(cv, 32 + dx, 52, h * (1.0 - abs(dx) / 30), 5, i * 1.3 + k)
-    if i >= n - 2:
-        for k in range(6):
-            cv.circle(20 + k * 5, 52 - h - 4 - (k % 3) * 3, 2, "k")
-    for k in range(8):                   # embers thrown up
-        x = 14 + k * 5 + math.sin(k * 2.1 + i) * 2
-        y = 50 - (t * 60 + k * 11) % 48
-        cv.set(x, y, "y" if k % 2 else "o")
-    band(cv, 32, 52, 12, 26 * t + 4, -180, 180, lambda kk, q, x, y: "O" if q > 0.7 else None, sy=0.2)
+    h = 20 * math.sin(math.pi * min(1.0, t * 1.15)) + 2
+    if i < n - 2:
+        for k, dx in enumerate((-10, -4, 4, 10)):
+            flame(cv, 24 + dx, 42, h * (1.0 - abs(dx) / 24), 3.5, i * 1.3 + k)
+    for k in range(5):                   # embers thrown up
+        y = 38 - (t * 34 + k * 9) % 34
+        cv.set(13 + k * 5 + math.sin(k * 2.1 + i) * 2, y, "y" if k % 2 else "o")
+    return cv.image()
+
+
+def ember_roll(i, n):
+    """Ember Wave on the road (loops): a low bank of flames leaning forward, highest at its front, dying down behind."""
+    cv = Canvas(64, 64, ASH)
+    turn = i * 2 * math.pi / n
+    for x in range(4, 52):
+        u = (x - 4) / 47
+        tongues = 0.62 + 0.24 * math.sin(x * 0.85 + turn) + 0.14 * math.sin(x * 0.37 - turn)
+        h = (2 + 24 * u ** 1.7) * tongues * min(1.0, (52 - x) / 4)
+        for s in range(int(h) + 1):
+            f = s / 24
+            q = s / max(h, 1)            # 0 at the road, 1 at the tip of the flame
+            key = "O" if q > 0.78 else "o" if q > 0.5 else "y"
+            if u > 0.75 and q < 0.3:
+                key = "W"
+            cv.set(int(x + 9 * f ** 1.4), 57 - s, key)
+            cv.set(int(x + 9 * f ** 1.4) + 1, 57 - s, key)
+    for k in range(5):                   # embers off the top
+        u = (i / n + k / 5) % 1.0
+        cv.set(50 - 26 * u - k * 2, 38 - 10 * math.sin(math.pi * u) + k, "y" if u < 0.4 else "o")
     return cv.image()
 
 
@@ -542,26 +560,71 @@ def bloodrite(i, n):
 
 
 def cinderbrand(i, n):
-    """A brand of cinders: a hot rune flares, then bursts into sparks and ash."""
+    """The blade takes one more heat: a small flare ahead of him and a few cinders drifting up."""
     cv = Canvas(48, 48, ASH)
     t = (i + 1) / n
-    if i < 2:                            # the brand: a burning rune
-        key = "W" if i == 0 else "y"
-        cv.line((24, 14), (24, 34), key, width=2)
-        cv.line((16, 20), (32, 28), "o", width=2)
-        cv.line((16, 28), (32, 20), "o", width=2)
-        cv.circle(24, 24, 3, key)
-    for k in range(12):                  # cinders burst out and fall
-        a = k * 30 + 15
-        r = 6 + 18 * t
-        x, y = polar(24, 24, r, a)
-        y += 12 * t * t
-        if i >= 1:
-            cv.rect(x, y, x + 1, y + 1, "W" if t < 0.4 else ("y" if t < 0.7 else "o"))
-            tx, ty = polar(24, 24, r - 4, a)
-            cv.set(tx, ty + 12 * t * t * 0.8, "O")
-    if 1 <= i <= 3:
-        ring(cv, 24, 24, 4 + 10 * t, 1.5, "o" if i < 3 else "O")
+    if i < 3:
+        spark4(cv, 34, 22, 4 - i, "o", "W" if i < 2 else "y")
+    for k in range(6):
+        cv.set(28 + k * 2.4 + math.sin(k * 2 + i) * 1.5, 28 - k % 3 * 3 - 14 * t, "y" if t < 0.5 else ("o" if t < 0.8 else "O"))
+    return cv.image()
+
+
+def heartfire(i, n):
+    """The thrust goes home: one hot line drawn into the enemy's chest, and sparks thrown back from it."""
+    cv = Canvas(48, 48, ASH)
+    t = (i + 1) / n
+    tail = 24 * max(0.0, (t - 0.3) / 0.7)
+    if i < n - 1:
+        cv.line((tail, 24), (24, 24), "y" if i < 2 else "o", width=2 if i < 2 else 1)
+    if i < 3:
+        cv.circle(24, 24, 4 - i, "W")
+        ring(cv, 24, 24, 5 + 2 * i, 1, "o")
+    for k in range(7):                   # back toward him, and falling
+        x, y = polar(24, 24, 4 + 17 * t, 120 + k * 20)
+        cv.set(x, y + 9 * t * t, "W" if t < 0.35 else "y" if t < 0.6 else "o")
+    return cv.image()
+
+
+def ember_glow(i, n):
+    """The ember in an enemy's chest, growing as its time runs out: five sizes, two frames of flicker each."""
+    cv = Canvas(24, 24, ASH)
+    size, f = i // 2, i % 2
+    r = 1.5 + size * 0.9 + 0.5 * f
+    cv.circle(12, 12, r + 1, "O")
+    cv.circle(12, 12, r, "o")
+    cv.circle(12, 12, max(r - 1.5, 0.6), "y")
+    if size >= 2:
+        cv.circle(12, 12, max(r - 3, 0.5), "W")
+    for k in range(size):                # cracks of light opening round it
+        x, y = polar(12, 12, r + 3 + f, k * 90 + 45)
+        cv.set(x, y, "o")
+    return cv.image()
+
+
+def ember_burst(i, n):
+    """The ember goes off: a white core, tongues of fire out of it on every side, then smoke and falling embers."""
+    cv = Canvas(64, 64, ASH)
+    t = (i + 1) / n
+    if t < 0.75:
+        for y in range(64):
+            for x in range(64):
+                dx, dy = x + 0.5 - 32, y + 0.5 - 32
+                a = math.atan2(dy, dx)
+                edge = (8 + 26 * t) * (0.72 + 0.28 * math.sin(a * 7 + i * 0.6) * math.sin(a * 3 + 1))
+                hole = 26 * max(0.0, t - 0.35) / 0.4
+                r = math.hypot(dx, dy)
+                if hole <= r <= edge:
+                    q = (r - hole) / max(edge - hole, 1)
+                    q = q * 0.7 + t * 0.55
+                    cv.set(x, y, "W" if q < 0.35 else "y" if q < 0.55 else "o" if q < 0.85 else "O")
+    else:
+        for k in range(7):
+            x, y = polar(32, 30, 17, k * 51)
+            cv.circle(x, y - 5 * t, 2 if i < n - 1 else 1, "k")
+    for k in range(10):
+        x, y = polar(32, 32, 8 + 22 * t, k * 36 + 12)
+        cv.set(x, y + 10 * t * t, "y" if t < 0.5 else "o")
     return cv.image()
 
 
@@ -657,7 +720,10 @@ SKILL_SHEETS = {
     "moon_draw": (moon_draw, 7),  # the draw before Moonlit Flurry's cuts
     "frenzy_swing": (frenzy_swing, 5),  # each swing in a Frenzy
     "moon_phase": (moon_phase, 6),  # how full Full Moon's moon is
-    "ember_wave": (ember_wave, 8), "bloodrite": (bloodrite, 8), "cinderbrand": (cinderbrand, 6),
+    "ember_wave": (ember_wave, 6), "bloodrite": (bloodrite, 8), "cinderbrand": (cinderbrand, 5),
+    "ember_roll": (ember_roll, 6),  # Ember Wave on its way down the road
+    "heartfire": (heartfire, 6),
+    "ember_glow": (ember_glow, 10), "ember_burst": (ember_burst, 8),  # Heartfire's ember in an enemy, and going off
     "void_rend": (void_rend, 8), "abyssal_pact": (abyssal_pact, 8), "void_heart": (void_heart, 6),
 }
 
