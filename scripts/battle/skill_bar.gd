@@ -237,6 +237,9 @@ func _draw_skill(id: String, rect: Rect2) -> void:
 		var text := "%d" % ceili(left) if left >= 1.0 else "%.1f" % left
 		var fs := 30
 		_centered(Vector2(r.get_center().x, r.get_center().y + fs * 0.35), text, fs, UITheme.TEXT)
+	# A passive's stacks: how many it has built.
+	if c.stacks.has(id):
+		_centered(Vector2(r.get_center().x, r.get_center().y + 10), "x%d" % c.stacks[id], 30, UITheme.TEXT)
 	if SkillDB.info(id)["kind"] == "passive":
 		_centered(Vector2(r.get_center().x, r.end.y - 9), "PASSIVE", UITheme.MIN_FONT, UITheme.GOLD)
 	# A pulsing glow when a tap would cast it.

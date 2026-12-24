@@ -284,7 +284,7 @@ func _refresh_detail() -> void:
 		" Tap it in your skill slots to cast it now." if SkillDB.casts(_selected) else "")
 	var cd: float = info["cooldown"] * (1.0 - Stats.compute(s)["cdr"])
 	var cd_text := ("Cooldown %.1fs" % cd) if cd > 0.0 else "No cooldown"
-	_detail_stats.text = "%s  ·  Owned: +%s%% ATK" % [cd_text, _num(SkillDB.owned_atk_pct(_selected, lvl))]
+	_detail_stats.text = "%s%s  ·  Owned: +%s%% ATK" % [_reach_note(_selected), cd_text, _num(SkillDB.owned_atk_pct(_selected, lvl))]
 
 	var maxed := lvl >= SkillDB.MAX_LEVEL
 	var can_fuse_up: bool = maxed and info["grade"] < SkillDB.MAX_GRADE
@@ -312,6 +312,11 @@ func _refresh_detail() -> void:
 	_fuse.disabled = not SkillBook.can_fuse(s, _selected)
 
 
+## "Reach: 3 steps  ·  " for a skill that hits enemies, "" for the rest.
+static func _reach_note(id: String) -> String:
+	return "Reach: %s  ·  " % SkillDB.reach_text(id) if SkillDB.hits(id) else ""
+
+
 ## The pop-up of a skill not owned yet: what it does at Lv 1 and where to get it, no actions.
 func _refresh_unowned(info: Dictionary) -> void:
 	_dialog.set_head(_icon_of(_selected), info["name"], SkillDB.grade_color(_selected),
@@ -321,7 +326,7 @@ func _refresh_unowned(info: Dictionary) -> void:
 	_detail_effect.visible = _detail_effect.text != ""
 	_detail_rule.text = SkillDB.cast_rule(_selected)
 	var cd: float = info["cooldown"] * (1.0 - Stats.compute(Game.state)["cdr"])
-	_detail_stats.text = ("Cooldown %.1fs" % cd) if cd > 0.0 else "No cooldown"
+	_detail_stats.text = _reach_note(_selected) + (("Cooldown %.1fs" % cd) if cd > 0.0 else "No cooldown")
 	_dialog.set_bar(0, 0, "")
 	_detail_next.text = "Summon it with Scrolls in the Shop."
 	_detail_next.visible = true

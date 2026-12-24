@@ -51,13 +51,14 @@ const HEAL_COLOR := Color("6fe07a")
 const SKILL_FX_DIR := "res://assets/sprites/fx/skills/%s.png" ## tools/art/skill_fx.py: one sheet per skill.
 const SKILL_FX_FPS := 16.0
 ## How each skill's sheet plays. at: "target" (on each enemy the cast hits), "hits" (on each hit in turn,
-## HIT_GAP apart), "feet" (under the knight), "hero" (on his chest) or "front" (just ahead of him).
-## shake: screen-shake trauma when it lands; stop: hit-stop seconds when it hits; dash: when it knocks
-## back the enemy the knight is swinging at, he darts after it, so the swing doesn't land out of reach.
+## HIT_GAP apart), "feet" (under the knight), "hero" (on his chest), "front" (just ahead of him) or
+## "throw" (it flies from his hand to the enemy hit).
+## shake: screen-shake trauma when it lands; stop: hit-stop seconds when it hits.
 const SKILL_FX := {
-	"cleave": {"at": "target", "shake": 0.3},
-	"lunge": {"at": "target", "shake": 0.3, "dash": true},
-	"heavy_blow": {"at": "target", "shake": 0.25},
+	"cleave": {"at": "front", "shake": 0.15},
+	"lunge": {"at": "target", "shake": 0.2},
+	"heavy_blow": {"at": "target", "shake": 0.2},
+	"thrown_dagger": {"at": "throw"},
 	"second_wind": {"at": "feet"},
 	"whirlwind": {"at": "hits", "shake": 0.3},
 	"vigil": {"at": "feet"},
@@ -79,7 +80,9 @@ const BOSS_HIT_STOP := 0.1 ## Hit-stop when a cast skill fells a boss or a Trial
 const STOP_SCALE := 0.05 ## Game speed during a hit-stop.
 const SHAKE_PX := 18.0 ## Screen pixels the world moves at full trauma.
 const SHAKE_DECAY := 1.6 ## Trauma lost a second.
-const DASH := 24.0 ## Art px Lunge carries the knight forward (its knockback distance).
+const DASH_TIME := 0.1 ## Seconds a dash takes him to his target.
+const DASH_CATCH_UP := 0.45 ## Seconds the view then takes to bring him back to his place on the screen.
+const THROW_TIME := 0.14 ## Seconds a thrown weapon flies.
 const KNOCKBACK_SLIDE := 0.18 ## Seconds a knocked-back enemy slides to where it now stands.
 const STATUS_TEX := preload("res://assets/sprites/fx/status.png") ## 8x8 markers, two frames each.
 const STATUS_ORDER := ["bleed", "burn", "stun", "armor_break"]
@@ -116,7 +119,9 @@ var _shake := Vector2.ZERO
 var _stop_left := 0.0 ## Real seconds of hit-stop left.
 var _real_time := 0.0 ## Seconds not slowed by hit-stop: the shake runs on it.
 var _frame_scale := 1.0 ## The game speed this frame's delta was measured at (as _sync_feel last left it).
-var _dash := 0.0 ## Art px the knight is carried forward by Lunge.
+var _dash := 0.0 ## Art px the knight still has to cover in a dash (negative: he's behind where he'll stand).
+var _lag := 0.0 ## Art px the view trails the battle after a dash: everything is drawn this much further right.
+var _dash_tween: Tween
 var _pose := Vector2.ONE ## Squash and stretch of the knight (a cast pose).
 var _heal_sum := 0.0 ## Quiet heals waiting to float as one number.
 var _name_time := -10.0 ## When the last skill name floated up...
@@ -233,7 +238,7 @@ func _ground_y() -> float:
 
 
 func _hero_x() -> float:
-	return snappedf(maxf(size.x * 0.26, size.x - AHEAD * PIXEL_SCALE), PIXEL_SCALE)
+	return snappedf(maxf(size.x * 0.26, size.x - AHEAD * PIXEL_SCALE) + _lag * PIXEL_SCALE, PIXEL_SCALE)
 
 
 func _process(delta: float) -> void:
@@ -435,7 +440,7 @@ func _skill_targets(events: Array, index: int) -> Array[Node2D]:
 	var out: Array[Node2D] = []
 	for j in range(index + 1, events.size()):
 		var ev: Dictionary = events[j]
-		if ev["type"] in ["kill", "status"]:
+		if ev["type"] in ["kill", "status", "dash"]:
 			continue
 		if ev["type"] != "hit" or not ev.get("skill", false):
 			break
@@ -510,6 +515,8 @@ func _show_skill(id: String, targets: Array[Node2D], named := true) -> void:
 				for target in targets:
 					_play_skill_fx(id, _enemy_body(target))
 			# "hits": each hit plays it as it is read (_on_events).
+		"throw":
+			_throw(id, _enemy_body(targets[0]) if not targets.is_empty() else _hero_mid() + Vector2(90 * PIXEL_SCALE, 0))
 		"feet":
 			_play_skill_fx(id, _hero_feet(id))
 		"hero":
@@ -538,13 +545,36 @@ func _cast_pose(id: String, color: Color) -> void:
 	t.tween_property(self, "_pose", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
-## Lunge: the knight darts forward with the thrust, holds while his swing lands on the enemy he
-## knocked back, then steps back to his place.
-func _dash_forward() -> void:
+## A dash over `ground` art px: the battle has already moved him, so the view stays behind, he darts
+## across the screen to his target, and then the view catches up with him.
+func _dash_forward(ground: float) -> void:
+	hero.thrust(DASH_TIME)
+	if ground <= 0.0:
+		return
+	if _dash_tween:
+		_dash_tween.kill()
+	_lag += ground
+	_dash = -ground
+	_dash_tween = create_tween()
+	_dash_tween.tween_property(self, "_dash", 0.0, DASH_TIME).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_dash_tween.tween_property(self, "_lag", 0.0, DASH_CATCH_UP).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+
+
+## A skill's sheet, turning over as it flies from the knight's hand to `to`.
+func _throw(id: String, to: Vector2) -> void:
+	var tex := _skill_sheet(id)
+	var fx := Sprite2D.new()
+	fx.texture = tex
+	fx.hframes = tex.get_width() / tex.get_height()
+	fx.scale = Vector2(PIXEL_SCALE, PIXEL_SCALE)
+	var from := _hero_mid() + Vector2(14 * PIXEL_SCALE, 0)
+	fx.position = from
+	_fx.add_child(fx)
 	var t := create_tween()
-	t.tween_property(self, "_dash", DASH, 0.08).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	t.tween_interval(0.35)
-	t.tween_property(self, "_dash", 0.0, 0.25).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+	t.tween_method(func(k: float):
+		fx.position = from.lerp(to, k).snapped(Vector2(PIXEL_SCALE, PIXEL_SCALE))
+		fx.frame = mini(int(k * fx.hframes), fx.hframes - 1), 0.0, 1.0, THROW_TIME)
+	t.tween_callback(fx.queue_free)
 
 
 ## A knocked-back enemy slides out to where it now stands, kicking up dust.
@@ -644,6 +674,8 @@ func _on_events(events: Array) -> void:
 						delay = _cast_hit * HIT_GAP
 						spread = Vector2((_cast_hit % 3 - 1) * 26, -(_cast_hit % 4) * 12)
 						_play_skill_fx(_cast_id, _enemy_body(sprite), delay)
+					elif SKILL_FX[_cast_id]["at"] == "throw":
+						delay = THROW_TIME
 					_cast_hit += 1
 				if sprite and not _killed_by(events, i): # a kill shows the death burst and the loot instead
 					_flash_enemy(sprite)
@@ -708,12 +740,10 @@ func _on_events(events: Array) -> void:
 				var sprite: Node2D = _enemy_sprites.get(e["enemy"])
 				if sprite and e["status"] == "knockback":
 					var eff: Dictionary = SkillDB.effect(_cast_id) if _cast_id != "" else {}
-					_knock_back(sprite, eff.get("dist", DASH))
-					# The swing under way at it would land out of reach: the knight dashes after it.
-					if _cast_id != "" and SKILL_FX[_cast_id].get("dash", false) \
-							and Game.combat.swing.get("enemy", -1) == e["enemy"]:
-						_dash_forward()
+					_knock_back(sprite, eff.get("dist", 0.0))
 				# Bleed, burn, stun and armor break show as markers over the enemy (_draw_overlay).
+			"dash":
+				_dash_forward(e["ground"])
 			"shield":
 				_float_text("Shield", Vector2(_hero_x(), _ground_y() - 170), HEAL_COLOR, 28)
 			"heal":
@@ -935,7 +965,7 @@ func _draw_motes(m: Dictionary) -> void:
 
 
 func _draw_biome(layers: Dictionary, alpha: float) -> void:
-	var dist := Game.combat.distance * PIXEL_SCALE
+	var dist := (Game.combat.distance - _lag) * PIXEL_SCALE
 	var tint := Color(1, 1, 1, alpha)
 	var top := _scene_top()
 	if top > 0.0: # the sky's top row carries on up
@@ -980,7 +1010,7 @@ func _draw_overlay() -> void:
 			_bar(Rect2(head.x - 30, head.y - 16, 60, 7), e["hp"] / e["max_hp"], Color("c0392b"))
 		_draw_statuses(e, sprite)
 	# Hero HP.
-	_bar(Rect2(_hero_x() - 36, _ground_y() + 14, 72, 8), c.hero_hp / c.stats["hp"], UITheme.GOOD)
+	_bar(Rect2(_hero_mid().x - 36, _ground_y() + 14, 72, 8), c.hero_hp / c.stats["hp"], UITheme.GOOD)
 
 
 ## Markers over an enemy for each status on it now: bleed, burn, stun, armor break.

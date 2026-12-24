@@ -31,6 +31,7 @@ var _time := 0.0
 var _frame := 0
 var _layers := {} ## HeroLook.LAYERS name -> Sprite2D
 var _weapon := Sprite2D.new()
+var _lunging := false ## This attack is a thrust whatever he holds (thrust()).
 var _thrusts := false ## He thrusts with the weapon he holds.
 var _motes := WeaponMotes.new()
 
@@ -107,7 +108,15 @@ func play(new_anim: String, restart := false) -> void:
 ## Plays the attack so that the frame its blow lands on shows `windup` seconds from now.
 func swing(windup: float) -> void:
 	speed_scale = ATTACK_HIT_FRAME / (ANIMS["attack"]["fps"] * maxf(windup, 0.01))
+	_lunging = false
 	play("attack", true)
+
+
+## A thrust in place of the slash, with any weapon (the Lunge skill).
+func thrust(windup: float) -> void:
+	swing(windup)
+	_lunging = true
+	_apply_frame()
 
 
 ## How far through the current animation it is, 0 to 1.
@@ -148,11 +157,11 @@ func _apply_frame() -> void:
 	var held := body
 	var arc := body
 	var move := 0.0
-	if _thrusts and anim == "attack":
-		var thrust: Dictionary = moves()["thrust"]
-		body = int(thrust["body"][_frame])
-		held = int(thrust["column"]) + _frame
-		move = thrust["move"][_frame]
+	if (_thrusts or _lunging) and anim == "attack":
+		var way: Dictionary = moves()["thrust"]
+		body = int(way["body"][_frame])
+		held = int(way["column"]) + _frame if _thrusts else body # a sword keeps the pose's own grip
+		move = way["move"][_frame]
 		arc = NO_ARC
 	for layer: String in _layers:
 		_layers[layer].frame = arc if layer == "arc" else body

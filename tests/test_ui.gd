@@ -445,6 +445,9 @@ func test_battle_view_handles_every_event() -> void:
 	# Statuses, ticks and passives (on the chest's spot, now open: nothing to draw them on is fine too).
 	view._on_events([
 		{"type": "skill", "id": "heavy_blow", "passive": true},
+		{"type": "skill", "id": "thrown_dagger"},
+		{"type": "skill", "id": "lunge"},
+		{"type": "dash", "enemy": chest_id, "ground": 40.0},
 		{"type": "status", "enemy": chest_id, "status": "knockback", "time": 0.0},
 		{"type": "status", "enemy": chest_id, "status": "bleed", "time": 3.0},
 		{"type": "hit", "enemy": chest_id, "dmg": 3.0, "crit": false, "skill": true, "dot": "burn"},
@@ -463,7 +466,7 @@ func test_battle_view_handles_every_event() -> void:
 func test_every_skill_has_an_effect_and_a_sound() -> void:
 	for id in SkillDB.SKILLS:
 		assert_true(BattleView.SKILL_FX.has(id), id)
-		assert_true(BattleView.SKILL_FX[id]["at"] in ["target", "hits", "feet", "hero", "front"], id)
+		assert_true(BattleView.SKILL_FX[id]["at"] in ["target", "hits", "feet", "hero", "front", "throw"], id)
 		var tex: Texture2D = load(BattleView.SKILL_FX_DIR % id)
 		assert_true(tex != null, "%s has a sheet" % id)
 		assert_eq(tex.get_width() % tex.get_height(), 0, "%s: a row of square frames" % id)

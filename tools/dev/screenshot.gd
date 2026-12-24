@@ -17,6 +17,7 @@ extends SceneTree
 ##   manual        the AUTO switch off: skills cast only when tapped
 ##   cast=A,B,..   skills= plus a training ground: from frame 20 two dummies that barely hit stand in
 ##                 reach, the knight sits at half HP, and every 1.5 s each skill comes off cooldown
+##   gap           with cast=: the dummies stand two steps further off each time
 ##   late          top-grade gear, some awakened
 ##   fusion        two maxed skills, one fused
 ##   shop=BANNER   the Shop section for pull= and odds: weapon, armor, accessory or skill
@@ -171,6 +172,9 @@ func _process(_d) -> bool:
 					d["x"] = Combat.ATTACK_RANGE + k * Combat.SPACING
 					c.enemies.append(d)
 				c._spawn_cd = 1e9 # no one else comes
+			if frames % 90 == 15 and OS.get_cmdline_user_args().has("gap"):
+				for k in c.enemies.size(): # ground to cover for a dash or a throw, drawn there before the cast
+					c.enemies[k]["x"] = Combat.ATTACK_RANGE + (k + 2) * Combat.SPACING
 			if frames % 90 == 20:
 				c.hero_hp = c.stats["hp"] * 0.5
 				for sk in c.skills:

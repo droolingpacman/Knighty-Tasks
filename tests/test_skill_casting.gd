@@ -43,7 +43,7 @@ func _casts(events: Array) -> int:
 # --- When skills cast ------------------------------------------------------------
 
 func test_strike_waits_for_an_enemy_the_sword_wont_kill() -> void:
-	var c := _combat("lunge")
+	var c := _combat("rend")
 	_enemy(c, 50.0, 60.0) # one plain blow (100) kills it
 	assert_eq(_casts(_cast(c)), 0, "(held for something tougher)")
 	assert_eq(c.skills[0]["cd"], 0.0, "(still ready)")
@@ -76,15 +76,38 @@ func test_strike_picks_the_toughest() -> void:
 
 func test_area_skill_waits_for_two_enemies() -> void:
 	var c := _combat("cleave")
-	_enemy(c, 5000.0, 60.0)
+	_enemy(c, 5000.0, 40.0)
 	assert_eq(_casts(_cast(c)), 0, "(one enemy)")
-	_enemy(c, 50.0, 100.0)
+	var far := _enemy(c, 50.0, Combat.reach_px(2) + 1.0)
+	assert_eq(_casts(_cast(c)), 0, "(the second is beyond its two steps)")
+	far["x"] = Combat.reach_px(2)
 	assert_eq(_casts(_cast(c)), 1, "(two enemies)")
+
+
+func test_cleave_leaves_the_third_in_line_alone() -> void:
+	var c := _combat("cleave")
+	var line := [32.0, 66.0, 100.0].map(func(x): return _enemy(c, 5000.0, x))
+	_cast(c)
+	assert_true(line[0]["hp"] < 5000.0 and line[1]["hp"] < 5000.0)
+	assert_eq(line[2]["hp"], 5000.0)
+
+
+func test_reach_steps_cover_an_enemy_each() -> void:
+	for steps in range(1, SkillDB.SCREEN_REACH):
+		var last := Combat.ATTACK_RANGE + (steps - 1) * Combat.SPACING
+		assert_true(Combat.reach_px(steps) >= last, "(the enemy %d in line)" % steps)
+		assert_true(Combat.reach_px(steps) < last + Combat.SPACING * 0.85, "(and not the one behind)")
+	assert_eq(Combat.reach_px(SkillDB.SCREEN_REACH), Combat.SKILL_RANGE)
+	for id in SkillDB.SKILLS:
+		assert_true(SkillDB.reach_text(id) != "", id)
+		assert_true(SkillDB.reach(id) >= 1 and SkillDB.reach(id) <= SkillDB.SCREEN_REACH, id)
 
 
 func test_area_skill_casts_on_a_lone_boss() -> void:
 	var c := _combat("cleave")
-	_enemy(c, 50000.0, 60.0, true)
+	var boss := _enemy(c, 50000.0, 100.0, true)
+	assert_eq(_casts(_cast(c)), 0, "(still out of its reach)")
+	boss["x"] = 60.0
 	assert_eq(_casts(_cast(c)), 1)
 
 
@@ -138,7 +161,7 @@ func test_shield_absorbs_blows_and_fades() -> void:
 func test_bleed_deals_half_the_hit_again_over_time() -> void:
 	var c := _combat("cleave")
 	var a := _enemy(c, 100000.0, 60.0)
-	_enemy(c, 100000.0, 100.0)
+	_enemy(c, 100000.0, 70.0)
 	_cast(c)
 	var after_hit: float = a["hp"]
 	var hit: float = 100000.0 - after_hit
@@ -167,6 +190,42 @@ func test_lunge_knocks_back() -> void:
 	var e := _enemy(c, 5000.0, Combat.ATTACK_RANGE)
 	_cast(c)
 	assert_near(e["x"], Combat.ATTACK_RANGE + 24.0, 0.001)
+
+
+func test_lunge_covers_the_ground_to_the_nearest() -> void:
+	var c := _combat("lunge")
+	var near := _enemy(c, 5000.0, 100.0)
+	var far := _enemy(c, 90000.0, 134.0)
+	c.swing = {"enemy": near["id"], "time": 0.05}
+	var events := _cast(c)
+	assert_near(c.distance, 68.0, 0.001, "(he really moved)")
+	assert_near(near["x"], Combat.ATTACK_RANGE + 24.0, 0.001, "(knocked back from sword reach)")
+	assert_near(far["x"], 66.0, 0.001, "(the rest of the road came along)")
+	assert_eq(far["hp"], 90000.0, "(the nearest is hit, not the toughest)")
+	assert_true(c.swing.is_empty(), "(the swing under way is let go)")
+	assert_true(events.any(func(e): return e["type"] == "dash" and is_equal_approx(e["ground"], 68.0)))
+
+
+func test_lunge_closes_gaps_but_leaves_weak_ones_to_the_sword() -> void:
+	var c := _combat("lunge")
+	var e := _enemy(c, 50.0, Combat.reach_px(3) + 1.0)
+	assert_eq(_casts(_cast(c)), 0, "(beyond its three steps)")
+	e["x"] = Combat.ATTACK_RANGE
+	assert_eq(_casts(_cast(c)), 0, "(the sword has it)")
+	e["x"] = 100.0
+	assert_eq(_casts(_cast(c)), 1, "(a gap to close)")
+
+
+func test_dagger_hits_harder_before_they_arrive() -> void:
+	var c := _combat("thrown_dagger")
+	var e := _enemy(c, 5000.0, 140.0)
+	_cast(c)
+	assert_near(5000.0 - e["hp"], 187.5, 0.01, "(+50%)")
+	e["x"] = Combat.ATTACK_RANGE
+	e["hp"] = 5000.0
+	c.skills[0]["cd"] = 0.0
+	_cast(c)
+	assert_near(5000.0 - e["hp"], 125.0, 0.01, "(plain in sword reach)")
 
 
 func test_flurry_leaps_between_enemies() -> void:
@@ -252,7 +311,34 @@ func test_heavy_blow_lands_every_fifth_swing() -> void:
 	var procs := events.filter(func(ev): return ev["type"] == "skill")
 	assert_eq(procs.size(), 1)
 	assert_true(procs[0]["passive"])
-	assert_near(1000000.0 - e["hp"], 5 * 100.0 + 240.0, 0.01)
+	assert_near(1000000.0 - e["hp"], 5 * 100.0 + 160.0, 0.01)
+
+
+func test_heavy_blow_builds_atk_that_fades_when_fighting_stops() -> void:
+	var c := _combat("heavy_blow")
+	var e := _enemy(c, 1e9, Combat.ATTACK_RANGE)
+	for i in 50:
+		c.swing = {"enemy": e["id"], "time": 0.0}
+		c._attack_cd = 1.0
+		c._hero_attacks(0.01, PlayerState.new(), _rng(), [])
+		if i == 4:
+			assert_near(c._eff_atk(), 104.0, 0.001, "(+4%)")
+	assert_eq(c.stacks["heavy_blow"], 8, "(at most eight)")
+	assert_near(c._eff_atk(), 132.0, 0.001)
+	c._tick_stacks(Combat.STACK_HOLD)
+	assert_eq(c.stacks["heavy_blow"], 8, "(held between packs)")
+	c._tick_stacks(Combat.STACK_FADE)
+	assert_eq(c.stacks["heavy_blow"], 7, "(then one at a time)")
+	c._tick_stacks(Combat.STACK_FADE * 7)
+	assert_true(c.stacks.is_empty())
+	assert_near(c._eff_atk(), 100.0, 0.001)
+
+
+func test_stacks_go_with_their_skill() -> void:
+	var c := _combat("heavy_blow")
+	c.stacks = {"heavy_blow": 5}
+	c.set_stats(c.stats) # its slot is empty in the stats
+	assert_true(c.stacks.is_empty())
 
 
 func test_passives_are_never_cast() -> void:
@@ -318,9 +404,9 @@ func test_void_heart_works_without_a_slot() -> void:
 	assert_false("void_heart" in s.skill_slots)
 
 
-func test_every_grade_has_three_skills() -> void:
+func test_every_grade_has_at_least_three_skills() -> void:
 	for g in SkillDB.MAX_GRADE + 1:
-		assert_eq(SkillDB.ids_of_grade(g).size(), 3, "(grade %d)" % g)
+		assert_true(SkillDB.ids_of_grade(g).size() >= 3, "(grade %d)" % g)
 
 
 # --- The table ---------------------------------------------------------------------
@@ -394,11 +480,11 @@ func test_lifesteal_counts_no_overkill() -> void:
 func test_bleed_on_a_broken_enemy_is_not_raised_twice() -> void:
 	var c := _combat("cleave")
 	var a := _enemy(c, 100000.0, 60.0)
-	_enemy(c, 100000.0, 100.0)
+	_enemy(c, 100000.0, 70.0)
 	a["vuln"] = 0.25
 	a["vuln_time"] = 10.0
 	_cast(c)
-	var hit: float = 100000.0 - a["hp"] # 140 raised to 175
+	var hit: float = 100000.0 - a["hp"] # 150 raised by a quarter
 	var after: float = a["hp"]
 	for i in 120:
 		c._tick_statuses(1.0 / 30.0, PlayerState.new(), [])
@@ -409,7 +495,7 @@ func test_bleed_on_a_broken_enemy_is_not_raised_twice() -> void:
 
 func test_a_tap_casts_a_held_strike() -> void:
 	var c := _combat("lunge")
-	var weak := _enemy(c, 50.0, 60.0) # the rules hold Lunge for something tougher
+	var weak := _enemy(c, 50.0, Combat.ATTACK_RANGE) # the rules hold Lunge for something tougher
 	assert_true(c.request_cast("lunge"))
 	assert_eq(_casts(_cast(c)), 1, "a tap casts it anyway")
 	assert_true(weak["hp"] < 50.0 or not c.enemies.has(weak))
@@ -454,7 +540,7 @@ func test_a_tap_lasts_one_step() -> void:
 	c.request_cast("lunge")
 	c.enemies.clear()
 	_cast(c) # nothing in sight when it came to cast
-	_enemy(c, 50.0, 60.0)
+	_enemy(c, 50.0, Combat.ATTACK_RANGE)
 	assert_eq(_casts(_cast(c)), 0, "the tap doesn't wait around")
 
 

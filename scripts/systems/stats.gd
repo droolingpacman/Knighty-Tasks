@@ -75,6 +75,7 @@ static func avg_hit(s: Dictionary) -> float:
 
 
 const EXECUTE_SHARE := 0.3 ## Share of an executing skill's casts that land on an enemy low enough.
+const OPENER_SHARE := 0.3 ## Share of a first-strike skill's casts that land on an enemy still out of sword reach.
 
 
 ## Rough single-target damage per second including skills (for offline gold,
@@ -97,7 +98,9 @@ static func estimated_dps(s: Dictionary) -> float:
 		if info["kind"] == "passive":
 			var pp := SkillDB.power(sk["id"], sk["level"]) / 100.0
 			match info["trigger"]:
-				"swing_n": swing_proc += pp / info["every"]
+				"swing_n":
+					swing_proc += pp / info["every"]
+					atk_buff += SkillDB.stack_bonus(sk["id"], s["atk_speed"])
 				# Assumes the knight is struck all the time, as against a boss or a tough pack:
 				# on stages where he runs through one-blow enemies Riposte adds less than this.
 				"struck": skill_dps += hit * pp * s["skill_dmg"] \
@@ -114,6 +117,7 @@ static func estimated_dps(s: Dictionary) -> float:
 		match eff.get("kind", ""):
 			"bleed", "burn": extra += eff["pct"] / 100.0
 			"execute": extra += (eff["mult"] - 1.0) * EXECUTE_SHARE
+			"opener": extra += eff["pct"] / 100.0 * OPENER_SHARE
 			"armor_break": vuln += eff["pct"] / 100.0 * minf(eff["time"] / cd, 1.0)
 		match info["kind"]:
 			"strike":

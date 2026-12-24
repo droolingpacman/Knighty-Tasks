@@ -12,7 +12,7 @@ extends RefCounted
 ## stage after a boss falls). A boss fight or the Trial is a run of its own,
 ## with no chest: asking for one cuts the run under way short with a fade.
 ## Each run starts at full HP; skill cooldowns and buffs carry over.
-## Skills reach any enemy on screen (SKILL_RANGE) and cast by kind: strikes and
+## Each skill sees the enemies within its own reach (reach_px) and casts by kind: strikes and
 ## buffs wait for an enemy a plain blow won't kill, a boss or the Trial monster; area
 ## skills for 2+ enemies; the heal for low HP, or else it shields (SkillDB).
 ## The hero's attacks are swings: a "swing" event starts one and its "hit"
@@ -22,7 +22,7 @@ extends RefCounted
 ## is in reach.
 ##
 ## Events: swing, hit, kill, chest_spawned, chest_opened, run_reset, stage_clear, hero_hit, hero_died, hero_revived,
-## boss_spawned, boss_failed, skill, heal, shield, status, buff_end, trial_spawned,
+## boss_spawned, boss_failed, skill, dash, heal, shield, status, buff_end, trial_spawned,
 ## promoted, trial_failed, level_up.
 
 const RUN_SPEED := 60.0 ## How fast the world scrolls while the hero runs.
@@ -47,6 +47,10 @@ const SPECIAL_MULT := 1.4 ## It hits this much harder; the others a little softe
 const RESPAWN_TIME := 2.0
 const HEAL_BELOW := 0.6 ## Healing skills heal below this HP fraction (above it they shield).
 const SKILL_RANGE := 150.0 ## Skills reach enemies this close: well inside the screen (its edge is ~178).
+const REACH_SLACK := 8.0 ## A reach covers this much more than its steps, so a pack walking up counts just before it stands.
+const DASH_RECOVER := 0.25 ## Seconds after a dash before his next swing, for the thrust to be seen.
+const STACK_HOLD := 4.0 ## Seconds without landing a swing before a passive's stacks start to fade...
+const STACK_FADE := 0.5 ## ...one every so many seconds.
 const DOT_TICK := 0.5 ## Seconds between bleed and burn ticks.
 const CLEAVE_REACH := ATTACK_RANGE + SPACING * 1.5 ## How far behind the target a cleaving swing reaches.
 const CHEST_X := SPAWN_X + 4.0 ## Where the run's treasure chest appears: just off the right edge, so the road brings it in.
@@ -65,6 +69,7 @@ var trial_active := false ## Promotion trial duel in progress.
 var trial_timer := 0.0
 var skills: Array[Dictionary] = [] ## [{"id", "level", "cd"}] equipped skills and their cooldowns.
 var buffs: Array[Dictionary] = [] ## [{"id", "stat", "value", "time"}] active buffs.
+var stacks := {} ## Skill id -> stacks its passive has built (SkillDB "stacks").
 var swings_landed := 0 ## Swings landed so far, for "every Nth swing" passives.
 var shield := 0.0 ## Damage the hero's shield still absorbs.
 var shield_time := 0.0 ## Seconds the shield lasts.
@@ -74,6 +79,7 @@ var runs := 0 ## Runs started so far (it goes up at every reset).
 var fade_timer := 0.0 ## > 0 while a run ends: the fade plays over its last FADE_TIME seconds.
 
 var _attack_cd := 0.0
+var _idle_time := 0.0 ## Seconds since a swing last landed.
 var _passive_rng := RandomNumberGenerator.new() ## Riposte's crit rolls when no rng is passed in (tests).
 var _spawn_cd := 0.0
 var _cast_requested := "" ## A skill the player tapped, cast on the next step (request_cast).
@@ -109,6 +115,9 @@ func _sync_skills() -> void:
 	for sk in stats.get("skills", []):
 		var cd: float = old.get(sk["id"], _cooldown(sk["id"]) * 0.5) # new skills come half charged
 		skills.append({"id": sk["id"], "level": sk["level"], "cd": cd})
+	for id in stacks.keys():
+		if not skills.any(func(sk): return sk["id"] == id):
+			stacks.erase(id)
 
 
 func _cooldown(id: String) -> float:
@@ -177,6 +186,7 @@ func step(dt: float, state: PlayerState, rng: RandomNumberGenerator) -> Array[Di
 
 	hero_hp = minf(stats["hp"], hero_hp + stats["regen"] * dt)
 	_tick_buffs(dt, events)
+	_tick_stacks(dt)
 	_tick_statuses(dt, state, events)
 	_regen_passives(dt)
 	for sk in skills:
@@ -354,8 +364,16 @@ func _buff_total(stat: String) -> float:
 	return t
 
 
+## ATK the passives' stacks add now, as a fraction.
+func _stack_total() -> float:
+	var t := 0.0
+	for id in stacks:
+		t += stacks[id] * SkillDB.effect(id)["pct"] / 100.0
+	return t
+
+
 func _eff_atk() -> float:
-	return stats["atk"] * (1.0 + _buff_total("atk"))
+	return stats["atk"] * (1.0 + _buff_total("atk") + _stack_total())
 
 
 func _eff_crit_rate() -> float:
@@ -413,6 +431,7 @@ func _hero_attacks(dt: float, state: PlayerState, rng: RandomNumberGenerator,
 				var hit := _roll_hit(1.0, rng)
 				_damage(e, hit[0], hit[1], false, state, events)
 				swings_landed += 1
+				_idle_time = 0.0
 				_swing_passives(e, state, rng, events)
 				var cleave := _buff_effect("cleave_through")
 				if not cleave.is_empty() and not behind.is_empty() and not behind["chest"] \
@@ -458,13 +477,25 @@ func _damage(enemy: Dictionary, dmg: float, crit: bool, skill: bool, state: Play
 	return minf(raised, maxf(hp_before, 0.0)) / (raised / dmg) if raised > 0.0 else 0.0
 
 
-## Enemies a skill can reach: everything on screen but the chest.
-func _in_sight() -> Array[Dictionary]:
+## How far `steps` of reach go, in art px: 1 is sword reach, each more another enemy's space.
+static func reach_px(steps: int) -> float:
+	if steps >= SkillDB.SCREEN_REACH:
+		return SKILL_RANGE
+	return minf(ATTACK_RANGE + (steps - 1) * SPACING + REACH_SLACK, SKILL_RANGE)
+
+
+## Enemies within `steps` of reach (everything on screen by default), nearest first. Never the chest.
+func _in_sight(steps := SkillDB.SCREEN_REACH) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for e in enemies:
-		if not e["chest"] and e["x"] <= SKILL_RANGE:
+		if not e["chest"] and e["x"] <= reach_px(steps):
 			out.append(e)
 	return out
+
+
+## True for an enemy that hasn't come within sword reach yet.
+func _out_of_sword_reach(e: Dictionary) -> bool:
+	return e["x"] > reach_px(1)
 
 
 ## True for an enemy worth a skill: a boss, the Trial monster, or one a plain blow won't kill.
@@ -517,7 +548,8 @@ func can_cast_now(id: String) -> bool:
 	for o in skills:
 		if o["id"] == id:
 			sk = o
-	if sk.is_empty() or sk["cd"] > 0.0 or dead_timer > 0.0 or _run_over or _in_sight().is_empty():
+	if sk.is_empty() or sk["cd"] > 0.0 or dead_timer > 0.0 or _run_over \
+			or _in_sight(SkillDB.reach(id)).is_empty():
 		return false
 	match SkillDB.info(id)["kind"]:
 		"passive", "innate":
@@ -539,13 +571,15 @@ func _waiting(sk: Dictionary) -> Array:
 ## hit or do. Returns whether it cast.
 func _try_cast(sk: Dictionary, forced: bool, state: PlayerState, rng: RandomNumberGenerator,
 		events: Array[Dictionary]) -> bool:
-	var sight := _in_sight()
+	var sight := _in_sight(SkillDB.reach(sk["id"]))
 	var info := SkillDB.info(sk["id"])
 	if info["kind"] == "passive" or sight.is_empty():
 		return false
 	var eff := SkillDB.effect(sk["id"])
 	var p := SkillDB.power(sk["id"], sk["level"]) / 100.0
 	var target := _toughest(sight)
+	if info.get("aim", "") == "nearest":
+		target = sight[0] if forced or _tough(sight[0]) or _out_of_sword_reach(sight[0]) else {}
 	if forced and target.is_empty(): # a tap aims at the toughest enemy, tough or not
 		target = sight[0]
 		for e in sight:
@@ -557,6 +591,8 @@ func _try_cast(sk: Dictionary, forced: bool, state: PlayerState, rng: RandomNumb
 			if target.is_empty():
 				return false
 			_begin_cast(sk, events)
+			if info.get("dash", false):
+				_dash_to(target, events)
 			_strike(info, eff, p, target, sight, state, rng, events)
 		"aoe":
 			if sight.size() < 2 and not big and not forced:
@@ -613,7 +649,7 @@ func _swing_passives(target: Dictionary, state: PlayerState, rng: RandomNumberGe
 		var info := SkillDB.info(sk["id"])
 		if info.get("trigger", "") != "swing_n" or swings_landed % int(info["every"]) != 0:
 			continue
-		var sight := _in_sight()
+		var sight := _in_sight(SkillDB.reach(sk["id"]))
 		var hits: Array = sight if info.get("area", false) else \
 			([target] if enemies.has(target) else sight.slice(0, 1))
 		if hits.is_empty():
@@ -624,6 +660,9 @@ func _swing_passives(target: Dictionary, state: PlayerState, rng: RandomNumberGe
 			if enemies.has(e):
 				var hit := _roll_hit(p * stats["skill_dmg"], rng)
 				_damage(e, hit[0], hit[1], true, state, events)
+		var eff := SkillDB.effect(sk["id"])
+		if eff.get("kind", "") == "stacks":
+			stacks[sk["id"]] = mini(stacks.get(sk["id"], 0) + 1, eff["max"])
 
 
 ## Struck passives (Riposte): strike `attacker` back once off cooldown.
@@ -653,6 +692,19 @@ func _begin_cast(sk: Dictionary, events: Array[Dictionary]) -> void:
 	events.append({"type": "skill", "id": sk["id"]})
 
 
+## A dash: the knight covers the ground to `target` at once and stands in sword reach of it, the
+## road (and everyone on it) coming that much nearer. A swing under way is let go, and the next one
+## comes as soon as the thrust is done.
+func _dash_to(target: Dictionary, events: Array[Dictionary]) -> void:
+	var ground := maxf(target["x"] - ATTACK_RANGE, 0.0)
+	distance += ground
+	for e in enemies:
+		e["x"] -= ground
+	swing = {}
+	_attack_cd = minf(maxf(_attack_cd, 0.0), DASH_RECOVER)
+	events.append({"type": "dash", "enemy": target["id"], "ground": ground})
+
+
 ## A strike's hits: on `target`, or with chain on each enemy in sight in turn, toughest first.
 func _strike(info: Dictionary, eff: Dictionary, p: float, target: Dictionary, sight: Array[Dictionary],
 		state: PlayerState, rng: RandomNumberGenerator, events: Array[Dictionary]) -> void:
@@ -672,6 +724,8 @@ func _strike(info: Dictionary, eff: Dictionary, p: float, target: Dictionary, si
 		var mult: float = p * stats["skill_dmg"]
 		if eff.get("kind") == "execute" and e["hp"] < e["max_hp"] * eff["below"] / 100.0:
 			mult *= eff["mult"]
+		if eff.get("kind") == "opener" and _out_of_sword_reach(e):
+			mult *= 1.0 + eff["pct"] / 100.0
 		var hit := _roll_hit(mult, rng)
 		var d := _damage(e, hit[0], hit[1], true, state, events)
 		dealt += d
@@ -740,6 +794,19 @@ func _tick_statuses(dt: float, state: PlayerState, events: Array[Dictionary]) ->
 				d["owed"] = 0.0
 			if d["time"] <= 0.0:
 				e["dots"].erase(d)
+
+
+## Passives' stacks hold while his swings keep landing, then fade one by one.
+func _tick_stacks(dt: float) -> void:
+	_idle_time += dt
+	if stacks.is_empty():
+		return
+	while _idle_time >= STACK_HOLD + STACK_FADE:
+		_idle_time -= STACK_FADE
+		for id in stacks.keys():
+			stacks[id] -= 1
+			if stacks[id] <= 0:
+				stacks.erase(id)
 
 
 func _tick_buffs(dt: float, events: Array[Dictionary]) -> void:
@@ -841,6 +908,7 @@ func _enemy_attacks(dt: float, enemy: Dictionary, state: PlayerState, events: Ar
 	if hero_hp <= 0.0:
 		hero_hp = 0.0
 		dead_timer = RESPAWN_TIME
+		stacks.clear()
 		buffs.clear()
 		shield = 0.0
 		shield_time = 0.0

@@ -4,13 +4,19 @@ extends RefCounted
 ## when they're equipped in a slot and off cooldown. Owning a skill also gives a
 ## small permanent ATK bonus ("owned effect"), like gear.
 ##
-## Kinds, and when each casts (Combat._cast_skills). Skills reach any enemy on
-## screen, not only one in sword reach:
+## `reach` is how far a skill hits, in steps: 1 is sword reach and each step more
+## is one enemy's space further (Combat.reach_px), up to SCREEN_REACH, the whole
+## screen (the default). A skill only sees the enemies within its reach.
+##
+## Kinds, and when each casts (Combat._cast_skills):
 ##   strike  - `hits` hits of `power`% ATK (can crit) on the toughest enemy on
 ##             screen. Held until an enemy a plain blow won't kill, a boss or the
 ##             Trial monster comes, so it isn't spent on what the sword kills anyway.
-##   aoe     - one hit of `power`% ATK on every enemy on screen. Casts when 2+
-##             enemies are on screen, or a boss or Trial monster.
+##             With `aim` "nearest" it goes for the nearest enemy in reach instead,
+##             and also casts on a weak one still out of sword reach.
+##             With `dash` the knight covers the ground to his target and stays there.
+##   aoe     - one hit of `power`% ATK on every enemy in reach. Casts when 2+
+##             enemies are in reach, or a boss or Trial monster.
 ##   heal    - restores `power`% of max HP when HP is under Combat.HEAL_BELOW;
 ##             with HP above that and a tough enemy coming, it gives a shield
 ##             instead (`effect`).
@@ -40,16 +46,21 @@ extends RefCounted
 ##   cleave_through- while the buff lasts, swings also hit the next enemy for `pct`%
 ##   crit_heal     - while the buff lasts, each crit heals `pct`% of max HP
 ##   hp_cost       - casting costs `pct`% of current HP
-## Passives, support and innate skills have no second effect.
+##   opener        - hits +`pct`% harder on an enemy still out of sword reach
+##   stacks        - (swing_n passives) each time it lands adds +`pct`% ATK, up to
+##                   `max` times; they fade once he stops fighting (Combat.STACK_HOLD)
+## Other passives, support and innate skills have no second effect.
 
 const SKILLS := {
 	# Rusted
-	"cleave": {"name": "Cleave", "grade": 0, "kind": "aoe", "power": 140.0, "cooldown": 7.0,
+	"cleave": {"name": "Cleave", "grade": 0, "kind": "aoe", "reach": 2, "power": 150.0, "cooldown": 7.0,
 		"effect": {"kind": "bleed", "pct": 50.0, "time": 3.0}},
-	"lunge": {"name": "Lunge", "grade": 0, "kind": "strike", "power": 380.0, "hits": 1, "cooldown": 8.0,
-		"effect": {"kind": "knockback", "dist": 24.0}},
-	"heavy_blow": {"name": "Heavy Blow", "grade": 0, "kind": "passive", "trigger": "swing_n", "every": 5,
-		"power": 240.0, "cooldown": 0.0},
+	"lunge": {"name": "Lunge", "grade": 0, "kind": "strike", "reach": 3, "aim": "nearest", "dash": true,
+		"power": 380.0, "hits": 1, "cooldown": 8.0, "effect": {"kind": "knockback", "dist": 24.0}},
+	"heavy_blow": {"name": "Heavy Blow", "grade": 0, "kind": "passive", "trigger": "swing_n", "every": 5, "reach": 1,
+		"power": 160.0, "cooldown": 0.0, "effect": {"kind": "stacks", "pct": 4.0, "max": 8}},
+	"thrown_dagger": {"name": "Thrown Dagger", "grade": 0, "kind": "strike", "reach": 5, "aim": "nearest",
+		"power": 125.0, "hits": 1, "cooldown": 3.0, "effect": {"kind": "opener", "pct": 50.0}},
 	# Iron
 	"second_wind": {"name": "Second Wind", "grade": 1, "kind": "heal", "power": 25.0, "cooldown": 14.0,
 		"effect": {"kind": "shield", "pct": 12.0, "time": 6.0}},
@@ -62,7 +73,7 @@ const SKILLS := {
 		"cooldown": 20.0, "effect": {"kind": "stun", "time": 1.0}},
 	"rend": {"name": "Rend", "grade": 2, "kind": "strike", "power": 900.0, "hits": 1, "cooldown": 12.0,
 		"effect": {"kind": "armor_break", "pct": 25.0, "time": 5.0}},
-	"riposte": {"name": "Riposte", "grade": 2, "kind": "passive", "trigger": "struck", "power": 330.0,
+	"riposte": {"name": "Riposte", "grade": 2, "kind": "passive", "trigger": "struck", "reach": 1, "power": 330.0,
 		"cooldown": 3.0},
 	# Moonsteel
 	"moon_flurry": {"name": "Moonlit Flurry", "grade": 3, "kind": "strike", "power": 325.0, "hits": 7, "cooldown": 14.0,
@@ -85,6 +96,7 @@ const SKILLS := {
 	"void_heart": {"name": "Void Heart", "grade": 5, "kind": "innate", "power": 30.0, "cooldown": 0.0},
 }
 
+const SCREEN_REACH := 5 ## The reach, in steps, that covers the screen.
 const MAX_LEVEL := 30
 const MAX_GRADE := 5 ## Highest skill grade (Abyssal). Gear goes higher; skills don't (yet).
 const POWER_PER_LEVEL := 0.10 ## Damage/heal +10% of base per level above 1.
@@ -121,6 +133,22 @@ static func grows_slowly(id: String) -> bool:
 	return s["kind"] in ["buff", "support", "innate"] or s.get("trigger", "") == "always"
 
 
+## How far the skill hits, in steps.
+static func reach(id: String) -> int:
+	return SKILLS[id].get("reach", SCREEN_REACH)
+
+
+## True for skills that hit enemies, so that their reach matters.
+static func hits(id: String) -> bool:
+	return SKILLS[id]["kind"] in ["strike", "aoe"] or SKILLS[id].get("trigger", "") in ["swing_n", "struck"]
+
+
+## Its reach as the player reads it.
+static func reach_text(id: String) -> String:
+	var steps := reach(id)
+	return "sword" if steps == 1 else "whole screen" if steps >= SCREEN_REACH else "%d steps" % steps
+
+
 ## True for skills that fight from a slot (everything but innate skills).
 static func slotted(id: String) -> bool:
 	return SKILLS[id]["kind"] != "innate"
@@ -140,6 +168,19 @@ const KIT_SKILLS := 2.0 ## A typical kit: swings (100% ATK a second) plus this m
 const BUFF_REACH := {"atk": 1.0, "crit_rate": 1.5, "atk_speed": 0.4} ## Share of the kit +100% of the stat adds (crits ~2.5x; speed only speeds swings and procs).
 const STRUCK_RATE := 1.0 / 1.3 ## Blows a second a fighting knight takes (ENEMY_ATTACK_INTERVAL).
 const SWINGS_PER_SECOND := 1.0 ## The swing rate value() assumes.
+const STACK_FIGHT := 30.0 ## Seconds of fighting a stacking passive's worth is averaged over.
+
+
+## Average ATK (as a fraction) a stacking passive adds over a fight, at `rate` swings a second.
+static func stack_bonus(id: String, rate: float) -> float:
+	var eff := effect(id)
+	if eff.get("kind", "") != "stacks":
+		return 0.0
+	var gap: float = SKILLS[id]["every"] / maxf(rate, 0.01)
+	var total := 0.0
+	for i in int(eff["max"]):
+		total += maxf(STACK_FIGHT - gap * (i + 1), 0.0) # how long the i-th stack is up
+	return total / STACK_FIGHT * eff["pct"] / 100.0
 
 
 static func budget(grade: int) -> float:
@@ -162,6 +203,7 @@ static func value(id: String, level := 1) -> float:
 	match eff.get("kind", ""):
 		"bleed", "burn": extra += eff["pct"] / 100.0
 		"execute": extra += (eff["mult"] - 1.0) * Stats.EXECUTE_SHARE
+		"opener": extra += eff["pct"] / 100.0 * Stats.OPENER_SHARE
 	match s["kind"]:
 		"strike":
 			var v: float = p * s["hits"] * extra / s["cooldown"]
@@ -179,6 +221,7 @@ static func value(id: String, level := 1) -> float:
 			match s["trigger"]:
 				"swing_n":
 					var v: float = p * SWINGS_PER_SECOND / s["every"]
+					v += stack_bonus(id, SWINGS_PER_SECOND) * kit(s["grade"])
 					return v / AOE_SHARE if s.get("area", false) else v
 				"struck":
 					return p * minf(STRUCK_RATE, 1.0 / s["cooldown"])
@@ -196,12 +239,14 @@ static func level_cost(level: int) -> int:
 
 ## When the skill casts, in a line for the details pop-up.
 static func cast_rule(id: String) -> String:
+	if SKILLS[id].get("aim", "") == "nearest":
+		return "Casts on an enemy still out of sword reach, or one that one blow won't kill."
 	match SKILLS[id]["kind"]:
 		"passive": return "Never cast: always at work while equipped."
 		"innate": return "Never cast, never equipped: works while owned."
 		"support": return "Casts in a fight while another skill waits on its cooldown."
 		"strike": return "Casts on a boss, a Trial monster or an enemy one blow won't kill."
-		"aoe": return "Casts when 2 or more enemies are on screen, or a boss."
+		"aoe": return "Casts when 2 or more enemies are in its reach, or a boss."
 		"heal": return "Heals when HP is under 60%; shields when a tough enemy comes."
 		_: return "Casts on a boss, a Trial monster or an enemy one blow won't kill."
 
@@ -212,8 +257,9 @@ static func numbers(id: String, level: int) -> String:
 	var p := _pct(power(id, level))
 	match s["kind"]:
 		"strike":
-			return "%s ATK × %d %s on the toughest enemy" % [p, s["hits"], "hit" if s["hits"] == 1 else "hits"]
-		"aoe": return "%s ATK on every enemy on screen" % p
+			return "%s ATK × %d %s on the %s enemy" % [p, s["hits"], "hit" if s["hits"] == 1 else "hits",
+				s.get("aim", "toughest")]
+		"aoe": return "%s ATK on every enemy %s" % [p, "on screen" if reach(id) >= SCREEN_REACH else "in reach"]
 		"heal": return "Heals %s of max HP" % p
 		"buff": return "+%s %s for %ds" % [p, STAT_NAMES[s["stat"]], s["duration"]]
 		"support": return "−%s of each other skill's full cooldown" % p
@@ -243,6 +289,8 @@ static func effect_text(id: String) -> String:
 		"stun": return "Stun: every enemy on screen stops for %ss" % _num(e["time"])
 		"cleave_through": return "Cleave: swings also hit the next enemy for %s" % _pct(e["pct"])
 		"crit_heal": return "Crit heal: each crit heals %s of max HP" % _pct(e["pct"])
+		"opener": return "First strike: +%s damage on an enemy still out of sword reach" % _pct(e["pct"])
+		"stacks": return "Momentum: each one adds +%s ATK, up to %d times, until the fighting stops" % [_pct(e["pct"]), e["max"]]
 		"hp_cost": return "Price: costs %s of current HP" % _pct(e["pct"])
 	return ""
 
