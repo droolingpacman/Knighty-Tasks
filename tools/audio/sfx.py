@@ -226,18 +226,20 @@ def skill_battle_tempo():
 
 
 def skill_moon_flurry():
-    """Moonlit cuts: quick thin swishes over a glassy shimmer."""
-    shimmer = chime(["A5", "E6", "C#6", "A6"], 0.08, 0.5, "bell", 0.18, 6)
-    cuts = mix(*[(swish(0.06, 9000, 3000, 0.3), i * 0.06) for i in range(6)])
-    return reverb(mix(cuts, shimmer), 0.6, 0.35)
+    """One draw, a held breath, then the cuts open one after another (Combat's "beat" and CUT_GAP) and the last bites."""
+    draw = mix(swish(0.16, 9000, 1800, 0.55), (ring(2100, 0.5, 9, 0.12), 0.02))
+    cuts = mix(*[(swish(0.06, 8000 + 300 * i, 3000, 0.28), i * 0.08) for i in range(6)])
+    last = mix(swish(0.1, 7000, 1500, 0.5), thud(85, 0.2, 0.7), (chime(["A5", "E6"], 0.05, 0.6, "bell", 0.22, 5), 0.01))
+    return reverb(mix(draw, (cuts, 0.3), (last, 0.78)), 0.5, 0.3)
 
 
 def skill_frenzy():
-    """Fury: a fast pounding pulse rising in pitch."""
-    beats = mix(*[(thud(90 + i * 12, 0.08, 0.6), i * 0.07) for i in range(6)])
-    d = 0.45
-    rise = lowpass(osc("saw", freq_curve(110, 330, d), d), 1400) * env(d, 0.05, 0.1, 0.7, 0.1) * 0.15
-    return reverb(mix(beats, rise), 0.35, 0.25)
+    """Fury let loose: two heavy heartbeats under a rough, rising growl."""
+    beats = mix(thud(62, 0.2, 0.9), (thud(74, 0.22, 1.0), 0.17))
+    d = 0.5
+    growl = lowpass(osc("saw", freq_curve(85, 150, d) * (1 + 0.04 * np.sin(2 * np.pi * 27 * t_axis(d))), d), 1000) \
+        * env(d, 0.06, 0.1, 0.8, 0.2) * 0.25
+    return reverb(mix(beats, growl), 0.4, 0.25)
 
 
 def skill_moonwell():
@@ -245,6 +247,11 @@ def skill_moonwell():
     drops = mix(*[(osc("sine", freq_curve(1800 - i * 200, 600, 0.06), 0.06) * decay(0.06, 50) * 0.3, i * 0.11)
                   for i in range(4)])
     return reverb(mix(drops, (chime(["D5", "A5", "D6"], 0.12, 0.9, "bell", 0.25, 3), 0.1)), 0.7, 0.4)
+
+
+def skill_full_moon():
+    """The moon is full: one clear, soft bell with a glassy fifth over it."""
+    return reverb(mix(bell(587, 1.0, 3.5, 0.3), (bell(880, 0.9, 4.0, 0.18), 0.09)), 0.7, 0.4)
 
 
 def skill_ember_wave():

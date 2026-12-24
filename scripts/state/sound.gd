@@ -25,7 +25,7 @@ const SFX := {
 	"skill_thrown_dagger": [-12.0, 2, 0.1, 0.06],
 	"skill_second_wind": [-9.0, 1, 0.3, 0.0], "skill_shoulder_bash": [-8.0, 1, 0.3, 0.04], "skill_whirlwind": [-8.0, 2, 0.1, 0.04], "skill_vigil": [-14.0, 1, 3.0, 0.0],
 	"skill_battle_cry": [-6.0, 1, 0.3, 0.0], "skill_rend": [-7.0, 2, 0.1, 0.04], "skill_riposte": [-10.0, 1, 0.3, 0.06], "skill_battle_tempo": [-12.0, 1, 0.3, 0.0],
-	"skill_moon_flurry": [-8.0, 1, 0.2, 0.03], "skill_frenzy": [-8.0, 1, 0.3, 0.0], "skill_moonwell": [-9.0, 1, 0.3, 0.0],
+	"skill_moon_flurry": [-8.0, 1, 0.2, 0.03], "skill_frenzy": [-8.0, 1, 0.3, 0.0], "skill_moonwell": [-9.0, 1, 0.3, 0.0], "skill_full_moon": [-13.0, 1, 0.3, 0.0],
 	"skill_ember_wave": [-6.0, 1, 0.2, 0.03], "skill_bloodrite": [-7.0, 1, 0.3, 0.0], "skill_cinderbrand": [-11.0, 1, 0.3, 0.06],
 	"skill_void_rend": [-5.0, 1, 0.3, 0.0], "skill_abyssal_pact": [-6.0, 1, 0.3, 0.0], "skill_void_heart": [-13.0, 1, 4.0, 0.0],
 	"heal": [-10.0, 1, 0.3, 0.0], "promoted": [-3.0, 1, 2.0, 0.0], "stage_clear": [-9.0, 1, 0.5, 0.0],

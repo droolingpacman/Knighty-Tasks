@@ -351,20 +351,58 @@ MOON = {**WHITE, "l": "#e0b8ff", "v": "#a95fe0", "V": "#5a2a8a", "c": "#c8f0ff"}
 
 
 def moon_flurry(i, n):
-    """A thin crescent-moon cut, glinting stars left behind it."""
+    """One cut opening: a slim crescent of moonlight slashed down through the enemy, a star left behind it."""
     cv = Canvas(48, 48, MOON)
-    t = (i + 1) / n
-    ang = -60 + 110 * t
-    for y in range(48):
-        for x in range(48):
-            dx, dy = x + 0.5 - 24, y + 0.5 - 24
-            r_out = math.hypot(dx, dy)
-            r_in = math.hypot(dx - 5 * math.cos(math.radians(ang)), dy - 5 * math.sin(math.radians(ang)))
-            if r_out <= 17 - 4 * t and r_in > 15 - 4 * t:
-                cv.set(x, y, "W" if r_in > 17 - 4 * t else ("c" if t < 0.6 else "l"))
-    for k, (x, y) in enumerate(((10, 14), (38, 12), (8, 34), (36, 38), (24, 6))):
-        if (k + i) % 2 == 0:
-            spark4(cv, x, y, 2 if i < n - 1 else 1, "l", "c")
+    head = (0.6, 1.0, 1.0, 1.0)[i]
+    thick = (2.2, 2.6, 1.5, 0.7)[i]
+    for k in range(200):
+        q = k / 199
+        if q > head or (i == 3 and k % 3 == 0):
+            continue
+        bow = 5 * math.sin(math.pi * q)                # a straight cut from corner to corner, bowed a little
+        x, y = 7 + 34 * q + bow * 0.7, 6 + 36 * q - bow * 0.7
+        w = thick * math.sin(math.pi * min(1.0, q / head * 0.96 + 0.02))
+        for j in range(-3, 4):
+            if abs(j) <= w:
+                cv.set(x + j * 0.7, y - j * 0.7, "W" if abs(j) < 1.2 and i < 3 else ("c" if j > 0 else "l"))
+    if i >= 1:
+        spark4(cv, 34, 13, 3 - i if i < 3 else 1, "l", "c")
+    return cv.image()
+
+
+def moon_draw(i, n):
+    """One draw: a long, thin crescent of moonlight across the road ahead, gone from the hand outward."""
+    cv = Canvas(112, 112, MOON)
+    head = min(1.0, (i + 1) / 2)
+    tail = max(0.0, (i - 1) / (n - 1)) ** 0.7
+    for x in range(4, 108):
+        q = (x - 4) / 104
+        if not tail <= q <= head:
+            continue
+        thick = 2.6 * math.sin(math.pi * q) * (1.0 if i < 3 else 0.6)
+        mid = 72 - 9 * math.sin(math.pi * q)           # bowed upward, like a flat moon
+        for y in range(int(mid - thick), int(mid + thick) + 1):
+            if i >= 4 and dither(x, y, 0.45):
+                continue
+            cv.set(x, y, "W" if abs(y - mid) < 1.2 and i < 4 else ("c" if y < mid else "l"))
+    if 1 <= i < n - 1:                                 # motes left hanging along the cut
+        for k, x in enumerate((22, 41, 63, 84, 98)):
+            if (k + i) % 2:
+                spark4(cv, x, 60 + (k * 7) % 12 + i, 1, "l", "c")
+    return cv.image()
+
+
+def frenzy_swing(i, n):
+    """A Frenzy swing: a wide, rough violet arc that carries through to the enemy behind."""
+    cv = Canvas(80, 80, {**MOON, "r": "#e04a6a"})
+    head = -80 + 150 * min(1.0, (i + 1) / 2)
+    tail = -80 + 150 * max(0.0, (i - 0.7) / (n - 1.2))
+    if head > tail:
+        def key(k, q, x, y):
+            if q < abs(k - 0.6) * 1.3 or (i >= 2 and dither(x, y, 0.2 * (i - 1))):  # thin at both ends
+                return None
+            return "W" if q > 0.8 and i < 3 else ("l" if q > 0.55 else ("v" if q > 0.25 else "r"))
+        band(cv, 18, 44, 38, 52 - 2 * i, tail, head, key, sy=0.62)
     return cv.image()
 
 
@@ -403,6 +441,48 @@ def moonwell(i, n):
     ring(cv, 24, 43, 8 + 10 * t, 2, "v", sy=0.3)
     if i >= 2:
         ring(cv, 24, 43, 4 + 8 * t, 1.5, "l", sy=0.3)
+    return cv.image()
+
+
+def moon(cv, cx, cy, r, lit):
+    """A small moon, `lit` of it (0 to 1) in the light, waxing from the right."""
+    for y in range(cv.h):
+        for x in range(cv.w):
+            dx, dy = x + 0.5 - cx, y + 0.5 - cy
+            if dx * dx + dy * dy > r * r:
+                continue
+            edge = math.sqrt(max(r * r - dy * dy, 0)) * (1 - 2 * lit)  # the line between light and dark
+            shade = "c" if dx > edge else "V"
+            if shade == "c" and (dx + 1.5) ** 2 + (dy + 1) ** 2 < 2.5:
+                shade = "l"
+            cv.set(x, y, shade)
+
+
+def moon_phase(i, n):
+    """Full Moon's moon over him: a quarter, a half, three quarters, then full with a halo that breathes (frames 3 on)."""
+    cv = Canvas(24, 24, MOON)
+    if i >= 3:
+        halo = 8 + (i - 3)
+        for k in range(16):
+            a = math.radians(k * 22.5)
+            if (k + i) % 2 == 0:
+                cv.set(12 + halo * math.cos(a), 12 + halo * math.sin(a), "l" if i < 5 else "v")
+    moon(cv, 12, 12, 6, min(1.0, (i + 1) / 4))
+    cv.outline("V")
+    return cv.image()
+
+
+def full_moon(i, n):
+    """The moon is full, or its light goes into a blow: one ring of light opens from it, with a few stars."""
+    cv = Canvas(48, 48, MOON)
+    t = (i + 1) / n
+    band(cv, 24, 24, 5 + 15 * t - 2.5 * (1.2 - t), 5 + 15 * t, -180, 180,
+         lambda k, q, x, y: ("W" if t < 0.4 else "c" if t < 0.7 else "l") if t < 0.75 or dither(x, y, 0.5) else None)
+    for k in range(6):
+        a = math.radians(30 + 60 * k)
+        if i < n - 1:
+            spark4(cv, int(24 + (8 + 13 * t) * math.cos(a)), int(24 + (8 + 13 * t) * math.sin(a)),
+                   2 if t < 0.6 else 1, "l", "c")
     return cv.image()
 
 
@@ -572,7 +652,11 @@ SKILL_SHEETS = {
     "battle_cry": (battle_cry, 7), "rend": (rend, 7), "riposte": (riposte, 5),
     "battle_tempo": (battle_tempo, 5),
     "full_tempo": (full_tempo, 8),  # Battle Tempo has all its stacks
-    "moon_flurry": (moon_flurry, 5), "frenzy": (frenzy, 6), "moonwell": (moonwell, 8),
+    "moon_flurry": (moon_flurry, 4), "frenzy": (frenzy, 6), "moonwell": (moonwell, 8),
+    "full_moon": (full_moon, 6),
+    "moon_draw": (moon_draw, 7),  # the draw before Moonlit Flurry's cuts
+    "frenzy_swing": (frenzy_swing, 5),  # each swing in a Frenzy
+    "moon_phase": (moon_phase, 6),  # how full Full Moon's moon is
     "ember_wave": (ember_wave, 8), "bloodrite": (bloodrite, 8), "cinderbrand": (cinderbrand, 6),
     "void_rend": (void_rend, 8), "abyssal_pact": (abyssal_pact, 8), "void_heart": (void_heart, 6),
 }

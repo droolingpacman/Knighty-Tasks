@@ -36,7 +36,7 @@ SKILLS = {
     "cleave": 0, "lunge": 0, "heavy_blow": 0, "thrown_dagger": 0,
     "second_wind": 1, "whirlwind": 1, "vigil": 1, "shoulder_bash": 1,
     "battle_cry": 2, "rend": 2, "riposte": 2, "battle_tempo": 2,
-    "moon_flurry": 3, "frenzy": 3, "moonwell": 3,
+    "moon_flurry": 3, "frenzy": 3, "moonwell": 3, "full_moon": 3,
     "ember_wave": 4, "bloodrite": 4, "cinderbrand": 4,
     "void_rend": 5, "abyssal_pact": 5, "void_heart": 5,
 }

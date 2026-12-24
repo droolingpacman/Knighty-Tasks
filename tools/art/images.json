@@ -477,6 +477,14 @@
 			"description": "an angry violet eye with sharp violet streaks",
 			"seed": 902
 		},
+		"full_moon": {
+			"style": "Pixel art game icon, one single object, centered, big and bold, thick dark outline, strong contrast, no text. ",
+			"options": {
+				"no_background": true
+			},
+			"description": "a big round full moon, pale cream with soft violet craters, thin violet glow around its edge",
+			"seed": 904
+		},
 		"moonwell": {
 			"description": "a round stone well full of glowing violet water, a small white moon above it",
 			"seed": 911
