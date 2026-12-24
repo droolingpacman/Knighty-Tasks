@@ -86,7 +86,7 @@ static func estimated_dps(s: Dictionary) -> float:
 	var speed_buff := 0.0
 	var crit_buff := 0.0
 	var skill_dps := 0.0
-	var vuln := 0.0 ## Average extra damage taken from armor break.
+	var vuln := 0.0 ## Average extra damage taken from armor break and embers.
 	var swing_bonus := 0.0 ## How much harder plain swings hit (Battle Tempo), as a fraction.
 	var swing_proc := 0.0 ## Extra hits (in % ATK) every-Nth-swing passives add to each swing.
 	var moon := {} ## The equipped Full Moon, or {}.
@@ -107,6 +107,9 @@ static func estimated_dps(s: Dictionary) -> float:
 					swing_bonus += pp * SkillDB.TEMPO_SHARE
 					speed_buff += SkillDB.tempo_speed(sk["id"])
 				"moon": moon = sk
+				"heat":
+					atk_buff += SkillDB.heat_bonus(sk["id"], sk["level"])
+					skill_dps += hit * SkillDB.heat_burn(sk["id"]) / 100.0
 				"swing_n":
 					swing_proc += pp / info["every"]
 					atk_buff += SkillDB.stack_bonus(sk["id"], s["atk_speed"])
@@ -129,6 +132,7 @@ static func estimated_dps(s: Dictionary) -> float:
 			"execute": extra += (eff["mult"] - 1.0) * EXECUTE_SHARE
 			"opener": extra += eff["pct"] / 100.0 * OPENER_SHARE
 			"armor_break": vuln += eff["pct"] / 100.0 * minf(eff["time"] / cd, 1.0)
+			"ember": vuln += SkillDB.ember_share(sk["id"], cd)
 		casts += 1.0 / cd
 		match info["kind"]:
 			"strike", "aoe":
@@ -139,6 +143,7 @@ static func estimated_dps(s: Dictionary) -> float:
 					tally[1] += dealt
 			"buff":
 				var uptime := minf(info["duration"] / cd, 1.0)
+				p = SkillDB.buff_power(sk["id"], sk["level"], SkillDB.WOUND_SHARE) / 100.0
 				match info["stat"]:
 					"atk": atk_buff += p * uptime
 					"atk_speed": speed_buff += p * uptime

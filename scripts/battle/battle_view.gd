@@ -52,8 +52,9 @@ const SKILL_FX_DIR := "res://assets/sprites/fx/skills/%s.png" ## tools/art/skill
 const SKILL_FX_FPS := 16.0
 ## How each skill's sheet plays. at: "target" (on each enemy the cast hits), "hits" (on each hit in turn,
 ## HIT_GAP apart, or as it opens for the cuts of a draw), "feet" (under the knight), "hero" (on his chest), "front" (just ahead of him), "moon" (on Full Moon's moon) or
-## "throw" (it flies from his hand to the enemy hit).
-## move: what he does with his body, "spin" (a turn per round of hits) or "ram" (shoulder first).
+## "throw" (it flies from his hand to the enemy hit), or "road" (on each enemy as the wave gets to it; ROLL is the wave itself).
+## move: what he does with his body, "spin" (a turn per round of hits), "ram" (shoulder first) or "stab" (a raised
+## blow drawn back low and driven straight in).
 ## draw: a sheet that plays ahead of him in place of the skill's own, when his raised weapon comes down in one draw.
 ## shake: screen-shake trauma when it lands; stop: hit-stop seconds when it hits.
 const SKILL_FX := {
@@ -73,13 +74,19 @@ const SKILL_FX := {
 	"frenzy": {"at": "feet"},
 	"moonwell": {"at": "feet"},
 	"full_moon": {"at": "moon"},
-	"ember_wave": {"at": "target", "shake": 0.6, "stop": 0.08},
+	"ember_wave": {"at": "road", "shake": 0.35, "stop": 0.05},
 	"bloodrite": {"at": "feet"},
-	"cinderbrand": {"at": "target", "shake": 0.2},
+	"cinderbrand": {"at": "hero"},
+	"heartfire": {"at": "target", "shake": 0.35, "stop": 0.06, "move": "stab"},
 	"void_rend": {"at": "hits", "shake": 0.8, "stop": 0.12},
 	"abyssal_pact": {"at": "feet", "shake": 0.35},
 	"void_heart": {"at": "hero"},
 }
+const ROLL := "ember_roll" ## Ember Wave's sheet while it runs along the road...
+const ROLL_FRONT := 18.0 ## ...and how far ahead of its middle its front is, in art px.
+const EMBER_SIZES := 5 ## Sizes of Heartfire's ember in "ember_glow", two frames each.
+const STAB_LEAN := -7.0 ## Art px he draws back before Heartfire's thrust...
+const STAB_STEP := 15.0 ## ...and steps in with it.
 const HIT_GAP := 0.07 ## Seconds between the hits of a many-hit strike as drawn (they land at once).
 const BOSS_HIT_STOP := 0.1 ## Hit-stop when a cast skill fells a boss or a Trial monster.
 const STOP_SCALE := 0.05 ## Game speed during a hit-stop.
@@ -128,6 +135,7 @@ var _vigil: Sprite2D ## Loops under the hero while Vigil guards him, brighter wi
 var _recovery: Sprite2D ## Loops around him while Second Wind goes on healing.
 var _tempo: Sprite2D ## Loops around him while Battle Tempo has all its stacks.
 var _moon: Sprite2D ## Full Moon's moon, hanging behind his shoulder as it fills.
+var _wave: Sprite2D ## Ember Wave, while it runs along the road.
 var _skill_tex := {} ## skill id -> its effect sheet, loaded on first use.
 var _cast_id := "" ## The skill whose hits the events being read now are.
 var _cast_hit := 0 ## Hits of it drawn so far.
@@ -228,6 +236,8 @@ func _ready() -> void:
 	_recovery = _loop_under_hero("recovery")
 	_tempo = _loop_under_hero("full_tempo")
 	_moon = _loop_under_hero("moon_phase")
+	_wave = _loop_under_hero(ROLL)
+	_world.move_child(_wave, -1) # over the fighters
 
 	Game.combat_events.connect(_on_events)
 	Game.look_changed.connect(_refresh_look)
@@ -298,6 +308,7 @@ func _process(delta: float) -> void:
 	_sync_recovery()
 	_sync_tempo()
 	_sync_moon()
+	_sync_fire()
 	_sync_cat(delta)
 	if is_visible_in_tree(): # else it would call out unseen, over the camp
 		owl.step(delta, Vector2(_hero_x(), _ground_y()), size.x)
@@ -516,11 +527,11 @@ func _hero_feet(id: String) -> Vector2:
 
 ## Plays a skill's effect; `named` (a cast, not a passive's proc) also floats its name and
 ## puts the knight in a cast pose.
-func _show_skill(id: String, targets: Array[Node2D], named := true) -> void:
+func _show_skill(id: String, targets: Array[Node2D], named := true, note := "") -> void:
 	var look: Dictionary = SKILL_FX[id]
 	var color := SkillDB.grade_color(id)
 	if named:
-		_float_name(id)
+		_float_name(id, note)
 		_cast_pose(id, color)
 	if look.has("draw"): # each cut plays the skill's own sheet, and its shake and stop, as it opens
 		var w := _skill_sheet(look["draw"]).get_height()
@@ -555,11 +566,11 @@ func _show_skill(id: String, targets: Array[Node2D], named := true) -> void:
 		_play_skill_fx("void_heart", _hero_mid() + Vector2(0, -6 * PIXEL_SCALE))
 
 
-## Floats a cast skill's name over him; names cast together stack.
-func _float_name(id: String) -> void:
+## Floats a cast skill's name over him, with a `note` after it; names cast together stack.
+func _float_name(id: String, note := "") -> void:
 	_name_slot = _name_slot + 1 if _time - _name_time < 0.5 else 0
 	_name_time = _time
-	_float_text(SkillDB.info(id)["name"], Vector2(_hero_x() - 30, _ground_y() - 210 - _name_slot * 30),
+	_float_text(SkillDB.info(id)["name"] + note, Vector2(_hero_x() - 30, _ground_y() - 210 - _name_slot * 30),
 		SkillDB.grade_color(id).lightened(0.2), 26)
 
 
@@ -697,22 +708,41 @@ func _sync_moon() -> void:
 	_moon.position = _moon_mid()
 
 
+## Ember Wave runs along the road and dies down at its end; and his blade glows with Cinderbrand's heat, white and
+## breathing once it has all of it.
+func _sync_fire() -> void:
+	var c := Game.combat
+	_wave.visible = not c.wave.is_empty() and c.dead_timer <= 0.0 and c.fade_alpha() <= 0.0
+	if _wave.visible:
+		var x: float = c.wave["x"]
+		var left := 1.0 - x / Combat.reach_px(SkillDB.reach(c.wave["id"]))
+		_wave.frame = int(_time * SKILL_FX_FPS) % _wave.hframes
+		_wave.modulate.a = clampf(left * 5.0, 0.0, 1.0)
+		_wave.position = Vector2(_hero_x() + snappedf(x - ROLL_FRONT, 1.0) * PIXEL_SCALE, _hero_feet(ROLL).y)
+	var heat := c.heat("cinderbrand") if c.stacks.has("cinderbrand") else 0.0
+	hero.heat(heat * 0.75 if heat < 1.0 else 0.92 + 0.08 * sin(_time * 5.0))
+
+
 ## A slow blow begins: its name floats up and he leans back, weapon raised, for `seconds`. Before a draw
-## he sinks into a low stance instead.
+## or a stab he sinks into a low stance instead.
 func _raise(id: String, seconds: float) -> void:
 	_float_name(id)
 	_cast_pose(id, SkillDB.grade_color(id))
-	var draws: bool = SKILL_FX[id].has("draw")
-	if draws:
+	var stabs: bool = SKILL_FX[id].get("move", "") == "stab"
+	var low: bool = stabs or SKILL_FX[id].has("draw")
+	if low:
 		hero.ram(seconds + 0.1)
 	else:
 		hero.raise(seconds)
-	create_tween().tween_property(self, "_ram", STANCE_LEAN if draws else RAISE_LEAN, seconds * 0.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	create_tween().tween_property(self, "_ram", STAB_LEAN if stabs else STANCE_LEAN if low else RAISE_LEAN, seconds * 0.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 
-## The raised weapon comes down as he steps in, or `step` art px further for a draw.
-func _bring_down(step := RAISE_STEP) -> void:
-	hero.bring_down()
+## The raised weapon comes down, or with `stab` goes straight in, as he steps `step` art px forward.
+func _bring_down(step := RAISE_STEP, stab := false) -> void:
+	if stab:
+		hero.hold(0.2)
+	else:
+		hero.bring_down()
 	var t := create_tween()
 	t.tween_property(self, "_ram", step, 0.05).set_ease(Tween.EASE_OUT)
 	t.tween_interval(0.12)
@@ -789,6 +819,13 @@ func _on_events(events: Array) -> void:
 					_cast_id = e["id"]
 					_cast_hit = e["cut"]
 					_open_cut(e, sprite)
+				if e.has("wave"): # the wave gets to one more enemy
+					_cast_id = e["id"]
+					if sprite:
+						_play_skill_fx(_cast_id, _enemy_body(sprite))
+					if e["wave"] == 1:
+						_add_trauma(SKILL_FX[_cast_id]["shake"])
+						_hit_stop(SKILL_FX[_cast_id]["stop"])
 				var delay := 0.0
 				var spread := Vector2.ZERO
 				if skill and _cast_id != "":
@@ -810,9 +847,10 @@ func _on_events(events: Array) -> void:
 						_play_fx("spark", _enemy_body(sprite) - Vector2(8 * PIXEL_SCALE, 0),
 							SkillDB.grade_color("riposte").lightened(0.5) if opening else HIT_SPARK, false, 1.5 if opening else 1.0)
 					var crit: bool = e["crit"]
-					var color := UITheme.GOLD if crit else (UITheme.CYAN if skill else Color.WHITE)
+					var burst: bool = e.get("burst", false) # an ember going off
+					var color := UITheme.GOLD if crit else (DOT_COLOR["burn"] if burst else UITheme.CYAN if skill else Color.WHITE)
 					_float_text(Stats.short(e["dmg"]) + ("!" if crit else ""), _enemy_head(sprite) + spread,
-						color, 34 if crit else 26, delay)
+						color, 34 if crit or burst else 26, delay)
 			"kill":
 				Sound.play_battle("kill")
 				if e.get("boss", false):
@@ -862,7 +900,8 @@ func _on_events(events: Array) -> void:
 				var passive: bool = e.get("passive", false) # rides on a swing or a blow taken
 				var raised: bool = e.get("raised", false) # its name floated up when he raised it
 				if raised:
-					_bring_down(DRAW_STEP if SKILL_FX[id].has("draw") else RAISE_STEP)
+					var stab: bool = SKILL_FX[id].get("move", "") == "stab"
+					_bring_down(STAB_STEP if stab else DRAW_STEP if SKILL_FX[id].has("draw") else RAISE_STEP, stab)
 				elif not passive and SkillDB.info(id)["kind"] in ["strike", "aoe"] and hero.anim != "attack" \
 						and Game.combat.dead_timer <= 0.0:
 					hero.swing(SKILL_WINDUP)
@@ -872,7 +911,15 @@ func _on_events(events: Array) -> void:
 				match SKILL_FX[id].get("move", ""):
 					"spin": _spin(SkillDB.info(id)["hits"])
 					"ram": _shoulder_charge(targets[0] if not targets.is_empty() else null)
-				_show_skill(id, targets, not passive and not raised)
+				_show_skill(id, targets, not passive and not raised, " +%d%%" % roundi(e["value"] * 100.0) if e.has("value") else "")
+			"ember":
+				_cast_id = "heartfire"
+				Sound.play_battle("ember_burst")
+				var sprite: Node2D = _enemy_sprites.get(e["enemy"])
+				if sprite:
+					_play_skill_fx("ember_burst", _enemy_body(sprite))
+				_add_trauma(0.4)
+				_hit_stop(0.05)
 			"status":
 				var sprite: Node2D = _enemy_sprites.get(e["enemy"])
 				if sprite and e["status"] == "knockback":
@@ -1161,6 +1208,13 @@ func _draw_overlay() -> void:
 		elif e["hp"] < e["max_hp"]:
 			var head := _enemy_head(sprite)
 			_bar(Rect2(head.x - 30, head.y - 16, 60, 7), e["hp"] / e["max_hp"], Color("c0392b"))
+		if e.has("ember"): # Heartfire's, growing in its chest
+			var ember: Dictionary = e["ember"]
+			var grown := clampi(int((1.0 - ember["time"] / ember["full"]) * EMBER_SIZES), 0, EMBER_SIZES - 1)
+			var tex := _skill_sheet("ember_glow")
+			var side := tex.get_height()
+			_overlay.draw_texture_rect_region(tex, Rect2((_enemy_body(sprite) - Vector2.ONE * side * PIXEL_SCALE / 2.0).snapped(Vector2.ONE * PIXEL_SCALE),
+				Vector2.ONE * side * PIXEL_SCALE), Rect2((grown * 2 + int(_time * 8.0) % 2) * side, 0, side, side))
 		_draw_statuses(e, sprite)
 	# Hero HP.
 	_bar(Rect2(_hero_mid().x - 36, _ground_y() + 14, 72, 8), c.hero_hp / c.stats["hp"], UITheme.GOOD)

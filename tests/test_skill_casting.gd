@@ -404,6 +404,141 @@ func test_frenzy_swings_wide_and_hard() -> void:
 	assert_near(c._swing_interval(), slow, 0.0001)
 
 
+func test_ember_wave_rolls_from_one_enemy_to_the_next() -> void:
+	var c := _combat("ember_wave")
+	var near := _enemy(c, 100000.0, Combat.ATTACK_RANGE)
+	var far := _enemy(c, 100000.0, 130.0)
+	var beyond := _enemy(c, 100000.0, Combat.reach_px(4) + 1.0)
+	assert_eq(_casts(_cast(c)), 1)
+	assert_eq(near["hp"], 100000.0, "(it has to get there)")
+	var events: Array[Dictionary] = []
+	c._tick_wave(50.0 / Combat.WAVE_SPEED, PlayerState.new(), _rng(), events)
+	assert_near(near["hp"], 98400.0, 0.01)
+	assert_eq(far["hp"], 100000.0)
+	assert_eq(near["dots"][0]["kind"], "burn")
+	c._tick_wave(1.0, PlayerState.new(), _rng(), events)
+	assert_near(near["hp"], 98400.0, 0.01, "(once each)")
+	assert_near(far["hp"], 98400.0, 0.01)
+	assert_eq(beyond["hp"], 100000.0, "(four steps)")
+	assert_true(c.wave.is_empty())
+
+
+func test_ember_wave_waits_for_a_buff_on_a_boss_only() -> void:
+	var pack := _combat("ember_wave")
+	pack.skills.append({"id": "battle_cry", "level": 1, "cd": 3.0})
+	_enemy(pack, 100000.0, 40.0)
+	_enemy(pack, 100000.0, 70.0)
+	assert_eq(_casts(_cast(pack)), 1, "(a pack doesn't wait)")
+	var c := _combat("ember_wave")
+	c.skills.append({"id": "battle_cry", "level": 1, "cd": 3.0})
+	_enemy(c, 100000.0, 40.0)
+	c._tick_held(10.0) # one tough enemy isn't worth it, and isn't a wait either
+	c.enemies.clear()
+	_enemy(c, 1e6, 40.0, true)
+	assert_eq(_casts(_cast(c)), 0)
+	c._tick_held(1.5)
+	assert_eq(_casts(_cast(c)), 1, "(the cry can't come in time any more)")
+	c.skills[0]["cd"] = 0.0
+	assert_true(c.request_cast("ember_wave"), "a tap doesn't wait")
+
+
+func test_heartfire_takes_in_damage_then_bursts() -> void:
+	var c := _combat("heartfire")
+	var e := _enemy(c, 1e6, Combat.ATTACK_RANGE)
+	_cast(c)
+	_land(c)
+	assert_near(1e6 - e["hp"], 2600.0, 0.01, "(the thrust isn't in it)")
+	e["vuln"] = 0.4
+	e["vuln_time"] = 60.0
+	_swings(c, e, 10)
+	assert_near(e["ember"]["stored"], 1400.0, 0.01)
+	var hp: float = e["hp"]
+	var events: Array[Dictionary] = []
+	c._tick_statuses(4.9, PlayerState.new(), events)
+	assert_eq(e["hp"], hp)
+	c._tick_statuses(0.2, PlayerState.new(), events)
+	assert_near(hp - e["hp"], 350.0, 0.01, "(a quarter; the broken armor counts once)")
+	assert_eq(events.filter(func(ev): return ev["type"] == "ember").size(), 1)
+	assert_false(e.has("ember"))
+
+
+func test_an_ember_bursts_on_the_neighbours_when_its_enemy_falls() -> void:
+	var c := _combat("heartfire")
+	var e := _enemy(c, 3000.0, Combat.ATTACK_RANGE)
+	var beside := _enemy(c, 1e6, Combat.ATTACK_RANGE + Combat.SPACING)
+	var far := _enemy(c, 1e6, Combat.ATTACK_RANGE + Combat.SPACING * 2.0)
+	c._apply_effect(SkillDB.effect("heartfire"), e, 0.0, [])
+	c._damage(e, 9999.0, false, false, PlayerState.new(), [])
+	assert_false(c.enemies.has(e))
+	assert_near(1e6 - beside["hp"], 750.0, 0.01, "(a quarter of what it had left, not of the overkill)")
+	assert_eq(far["hp"], 1e6)
+
+
+func test_heartfire_goes_in_just_before_a_big_hit() -> void:
+	var c := _combat("rend")
+	c.skills.append({"id": "heartfire", "level": 1, "cd": 0.0})
+	_enemy(c, 1e6, Combat.ATTACK_RANGE)
+	var raised := _cast(c).filter(func(ev): return ev["type"] == "raise")
+	assert_eq(raised[0]["id"], "heartfire", "(whatever slot it's in)")
+	_land(c)
+	assert_eq(_cast(c)[0]["id"], "rend")
+	var waits := _combat("heartfire")
+	waits.skills.append({"id": "rend", "level": 1, "cd": 2.0})
+	_enemy(waits, 1e6, Combat.ATTACK_RANGE)
+	assert_eq(_cast(waits).size(), 0, "(the big hit is on its way)")
+	waits._tick_held(Combat.LEAD_WAIT)
+	assert_eq(_cast(waits)[0]["id"], "heartfire", "(but not for long)")
+	var far_off := _combat("heartfire")
+	far_off.skills.append({"id": "rend", "level": 1, "cd": 9.0})
+	_enemy(far_off, 1e6, Combat.ATTACK_RANGE)
+	assert_false(_cast(far_off).is_empty(), "(no use waiting)")
+	var cry := _combat("heartfire")
+	cry.skills.append({"id": "battle_cry", "level": 1, "cd": 0.0})
+	_enemy(cry, 1e6, Combat.ATTACK_RANGE)
+	var ids := _cast(cry).filter(func(ev): return ev["type"] in ["skill", "raise"]).map(func(ev): return ev["id"])
+	assert_eq(ids, ["battle_cry", "heartfire"])
+
+
+func test_heartfire_and_a_waiting_big_hit_come_together() -> void:
+	# Rend holds for the cry, so the ember holds with it: both land inside the buff.
+	var c := _combat("heartfire")
+	c.skills.append({"id": "rend", "level": 1, "cd": 0.0})
+	c.skills.append({"id": "battle_cry", "level": 1, "cd": 2.0})
+	_enemy(c, 1e6, Combat.ATTACK_RANGE)
+	assert_eq(_cast(c).size(), 0)
+	c.skills[2]["cd"] = 0.0
+	_cast(c)
+	assert_eq(c.raised["id"], "heartfire")
+	assert_eq(c.buffs.size(), 1)
+
+
+func test_bloodrite_is_stronger_when_he_is_hurt() -> void:
+	for at in [[1.0, 0.45], [0.5, 0.625], [0.0001, 0.8]]:
+		var c := _combat("bloodrite")
+		c.hero_hp = 1000.0 * at[0]
+		_enemy(c, 5000.0, 60.0)
+		assert_true(c.request_cast("bloodrite"))
+		var events := _cast(c)
+		assert_near(c._eff_crit_rate(), at[1], 0.001)
+		assert_near(events[0]["value"], at[1], 0.001)
+
+
+func test_bloodrite_waits_a_little_for_a_wound() -> void:
+	var c := _combat("bloodrite")
+	_enemy(c, 5000.0, 60.0)
+	assert_eq(_casts(_cast(c)), 0, "(unhurt)")
+	c._tick_held(Combat.WOUND_WAIT)
+	assert_eq(_casts(_cast(c)), 1, "(waited long enough)")
+	c.skills[0].merge({"cd": 0.0, "held": 0.0}, true)
+	c.hero_hp = 690.0
+	assert_eq(_casts(_cast(c)), 1, "(hurt)")
+	# A big hit doesn't hold for a rite that itself waits longer than the hit would.
+	var both := _combat("rend")
+	both.skills.append({"id": "bloodrite", "level": 1, "cd": 0.0})
+	_enemy(both, 1e6, Combat.ATTACK_RANGE)
+	assert_false(_cast(both).is_empty())
+
+
 func test_bloodrite_crits_heal() -> void:
 	var c := _combat("bloodrite")
 	c.hero_hp = 500.0
@@ -520,14 +655,56 @@ func test_passives_are_never_cast() -> void:
 	assert_eq(_casts(_cast(c)), 0)
 
 
-func test_cinderbrand_hits_every_enemy() -> void:
+## Fights on for `seconds`, his swings landing on `e` all the while.
+func _fight(c: Combat, e: Dictionary, seconds: int) -> Array[Dictionary]:
+	var events: Array[Dictionary] = []
+	for i in seconds:
+		events.append_array(_swings(c, e, 1))
+		c._tick_stacks(1.0)
+		c._tick_heat(1.0, events)
+	return events
+
+
+func test_cinderbrand_heats_with_the_time_he_fights() -> void:
 	var c := _combat("cinderbrand")
-	var a := _enemy(c, 1000000.0, Combat.ATTACK_RANGE)
-	var b := _enemy(c, 1000000.0, 100.0)
-	c.swings_landed = 3
-	c.swing = {"enemy": a["id"], "time": 0.0}
-	c._hero_attacks(0.01, PlayerState.new(), _rng(), [])
-	assert_near(1000000.0 - b["hp"], 580.0, 0.01, "(the burst reached the one behind)")
+	var e := _enemy(c, 1e9, Combat.ATTACK_RANGE)
+	assert_eq(_casts(_fight(c, e, 4)), 0)
+	assert_eq(_casts(_fight(c, e, 1)), 1, "(every five seconds)")
+	assert_near(c._eff_atk(), 108.0, 0.001)
+	_fight(c, e, 24)
+	assert_true(e["dots"].is_empty(), "(not white-hot yet)")
+	_fight(c, e, 20)
+	assert_eq(c.stacks["cinderbrand"], 6, "(six at most)")
+	assert_near(c._eff_atk(), 148.0, 0.001)
+	_swings(c, e, 1)
+	assert_near(e["dots"][0]["dps"], 148.0 * 0.4 / 2.0, 0.01, "(white-hot: the swings burn)")
+	c._tick_stacks(Combat.STACK_HOLD + Combat.STACK_FADE)
+	assert_near(c._eff_atk(), 140.0, 0.001, "(it cools when the fighting stops)")
+
+
+func test_quick_swings_keep_a_burn_ticking() -> void:
+	var c := _combat("cinderbrand")
+	c.stacks["cinderbrand"] = 6
+	var e := _enemy(c, 1e9, Combat.ATTACK_RANGE)
+	var events: Array[Dictionary] = []
+	for i in 20: # ten a second, each starting the burn over
+		events.append_array(_swings(c, e, 1))
+		c._tick_statuses(0.1, PlayerState.new(), events)
+	var burnt := 0.0
+	for ev in events:
+		burnt += ev["dmg"] if ev.get("dot", "") == "burn" else 0.0
+	assert_near(burnt, 148.0 * 0.2 * 2.0, 15.0, "(two seconds of it, give or take a tick)")
+
+
+func test_a_weak_burn_leaves_a_strong_one_alone() -> void:
+	var c := _combat("cinderbrand")
+	c.stacks["cinderbrand"] = 6
+	var e := _enemy(c, 1e9, Combat.ATTACK_RANGE)
+	c._apply_effect(SkillDB.effect("ember_wave"), e, 1600.0, [])
+	_swings(c, e, 1)
+	assert_eq(e["dots"].size(), 1)
+	assert_near(e["dots"][0]["dps"], 120.0, 0.01, "(the wave's burns on)")
+	assert_near(e["dots"][0]["time"], 4.0, 0.01)
 
 
 func test_riposte_parries_and_strikes_back_once_per_cooldown() -> void:

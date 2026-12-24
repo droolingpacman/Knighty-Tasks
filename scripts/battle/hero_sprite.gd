@@ -178,6 +178,11 @@ func flash(color: Color, amount: float) -> void:
 		sprite.material.set_shader_parameter("flash_color", Color(color, amount))
 
 
+## How hot his weapon glows, 0 to 1 (the Cinderbrand skill).
+func heat(amount: float) -> void:
+	_weapon.material.set_shader_parameter("heat", amount)
+
+
 ## The color of the light on him (his weapon keeps its own).
 func light(color: Color) -> void:
 	for sprite: Sprite2D in _layers.values():
