@@ -206,18 +206,23 @@ def skill_battle_cry():
 
 
 def skill_rend():
-    """Steel tearing armor: a harsh scrape and a cracking clang."""
+    """Armor split in one blow: a short harsh scrape and a cracking clang."""
     d = 0.25
     scrape = _noise(d, 1500, 6000) * (0.6 + 0.4 * np.sign(np.sin(2 * np.pi * 70 * t_axis(d)))) \
         * env(d, 0.02, 0.05, 0.7, 0.1) * 0.4
-    return reverb(mix(scrape, (thud(80, 0.25, 1.0), 0.12), (ring(620, 0.5, 8, 0.3), 0.12),
-                      (ring(1480, 0.3, 14, 0.15), 0.13)), 0.45, 0.3)
+    return reverb(mix(scrape, (thud(80, 0.25, 1.0), 0.02), (ring(620, 0.5, 8, 0.3), 0.02),
+                      (ring(1480, 0.3, 14, 0.15), 0.03)), 0.45, 0.3)
 
 
 def skill_riposte():
     """A parry: a bright clash and a quick counter-swish."""
     return mix(ring(1800, 0.25, 16, 0.3), highpass(osc("noise", 0, 0.03), 4000) * decay(0.03, 90) * 0.4,
                (swish(0.08, 8000, 2500, 0.4), 0.09))
+
+
+def skill_battle_tempo():
+    """A beat of the war drum: two quick low taps."""
+    return reverb(mix(drum(0.18, 95, 0.5), (drum(0.22, 75, 0.7), 0.11)), 0.25, 0.15)
 
 
 def skill_moon_flurry():

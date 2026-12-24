@@ -429,6 +429,14 @@
 			"description": "a glowing green heart with swirling green wind",
 			"seed": 901
 		},
+		"battle_tempo": {
+			"style": "Pixel art game icon, one single object, centered, big and bold, thick dark outline, strong contrast, no text. ",
+			"options": {
+				"no_background": true
+			},
+			"description": "a steel war drum with blue bands, two crossed drumsticks on top, front view",
+			"seed": 903
+		},
 		"shoulder_bash": {
 			"description": "a knight in plain steel armor with a closed round helmet leaning far forward, charging to the right shoulder first, one very big round steel shoulder plate in front, white impact star at the shoulder, side view. No weapon, no horns",
 			"seed": 901
@@ -454,8 +462,8 @@
 			"options": {
 				"no_background": true
 			},
-			"description": "three diagonal bright blue claw scratch marks, parallel, sharp ends",
-			"seed": 933
+			"description": "a steel knight breastplate split open down the middle by a jagged bright blue crack, front view",
+			"seed": 942
 		},
 		"riposte": {
 			"description": "two crossed swords with a bright blue spark where they clash",

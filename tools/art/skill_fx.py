@@ -4,7 +4,7 @@ Run from the project root:
     python3 tools/art/skill_fx.py [--preview out.png]
 
 Writes assets/sprites/fx/skills/<id>.png (one row of square frames: 48x48, 64x64
-for the big ones, 96x96 for Cleave's long arc, 24x24 for the dagger) and assets/sprites/fx/status.png (8x8 markers: bleed, burn,
+for the big ones, 96x96 for Cleave's long arc, 128x128 for Battle Cry's, 24x24 for the dagger) and assets/sprites/fx/status.png (8x8 markers: bleed, burn,
 stun, armor break, two frames each). Every sheet is in full color, built on the
 skill's grade color (Balance.GRADE_COLORS: Rusted grey, Iron green, Steel blue,
 Moonsteel violet, Ashen amber, Abyssal red) with an accent of its own, so the
@@ -251,45 +251,52 @@ STEEL = {**WHITE, "l": "#a8d0ff", "b": "#4a8fe0", "B": "#24508a", "y": "#ffe070"
 
 
 def battle_cry(i, n):
-    """A roar: arcs of sound rolling forward from the knight, the air shaking."""
-    cv = Canvas(64, 64, STEEL)
+    """A shout: thin arcs of sound rolling low along the road, three enemies far, fading as they go."""
+    cv = Canvas(128, 128, STEEL)
     t = (i + 1) / n
     for k in range(3):
-        r = 6 + 34 * t - k * 9
-        if r < 4:
+        r = 14 + 94 * t - k * 15
+        if r < 8:
             continue
-        key = "W" if k == 0 and t < 0.5 else ("l" if k < 2 else "b")
-        band(cv, 14, 32, r - 2.2, r, -55, 55, lambda kk, q, x, y, key=key: key)
+        fade = max(0.0, r / 108 - 0.45) * 1.3
+
+        def key(kk, q, x, y):
+            edge = abs(kk - 0.5) * 2                  # the ends of an arc thin out first
+            if dither(x, y, min(1.0, fade + edge * edge * 0.7)):
+                return None
+            return "W" if k == 0 and t < 0.5 else ("l" if k < 2 else "b")
+        band(cv, 14, 64, r - 3, r, -38, 38, key, sy=0.8)
     if i < 2:
-        cv.circle(14, 32, 5 - 2 * i, "l")
-    for k, (a, ln) in enumerate(((-40, 6), (-15, 9), (15, 9), (40, 6))):
-        r0 = 10 + 30 * t
-        cv.line(polar(14, 32, r0, a), polar(14, 32, r0 + ln * (1 - t) + 2, a), "B")
+        cv.circle(16, 60, 4 - 2 * i, "l")
     return cv.image()
 
 
 def rend(i, n):
-    """A heavy X torn through armor, plates of it breaking off and spinning away."""
-    cv = Canvas(48, 48, STEEL)
-    t = (i + 1) / n
-    reach = 18 * min(1.0, t * 1.8)
-    w = 3 if i < 3 else 1
-    for sx in (-1, 1):
-        if sx == 1 and i == 0:
-            continue
-        a = (24 - reach, 24 - reach * sx)
-        b = (24 + reach, 24 + reach * sx)
-        cv.line(a, b, "b", width=w + 2)
-        cv.line(a, b, "l" if i < 3 else "B", width=w)
-        if i < 3:
-            cv.line(a, b, "W")
-    if 1 <= i <= 2:
-        cv.circle(24, 24, 5 - i, "W")
-    if i >= 2:                           # armor shards
-        for k, a in enumerate((-130, -60, 20, 100, 160, 220)):
-            x, y = polar(24, 24, 8 + 16 * (t - 0.3), a + i * 15)
-            y += 8 * (t - 0.3) ** 2 * 4
-            cv.rect(x, y, x + 1 + k % 2, y + 1, "B" if k % 2 else "l")
+    """One heavy blow from overhead: a broad falling edge, then the armor split down the middle, its halves falling apart."""
+    cv = Canvas(64, 64, STEEL)
+    t = i / (n - 1)
+    if i < 3:                                         # the edge coming down
+        head = -95 + 150 * min(1.0, (i + 1) / 2)
+        tail = -95 + 150 * max(0.0, (i - 0.6) / 2)
+        band(cv, 2, 38, 24 + 3 * i, 38, tail, head,
+             lambda k, q, x, y: "W" if q > 0.72 else ("l" if q > 0.35 or dither(x, y, k) else None))
+    if i >= 1:                                        # the split, opening
+        gap = min(1.6, 0.6 * i)
+        jag = (0, 2, -1, 2, -2, 1, 0)
+        pts = [(33 + jag[k], 14 + 7 * k) for k in range(7)]
+        for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+            if i < n - 1:
+                cv.line((x0, y0), (x1, y1), "b", width=int(2 * gap) + 1)
+            cv.line((x0, y0), (x1, y1), "W" if i < 4 else "l", width=2 if i < 4 else 1)
+    if i == 1:
+        cv.circle(33, 34, 6, "W")
+    if i >= 2:                                        # plates thrown off either side
+        for k in range(8):
+            side = -1 if k % 2 else 1
+            x = 33 + side * (6 + (10 + 2 * k) * t)
+            y = 18 + 4 * k - 8 * t + 26 * t * t
+            if y < 62:
+                cv.rect(x, y, x + 2 - k % 2, y + 1, "l" if k % 3 else "B")
     return cv.image()
 
 
@@ -312,6 +319,29 @@ def riposte(i, n):
             cv.line((tip - 24, y), (tip - 10, y), "B")
         if i == 2:
             spark4(cv, int(tip), 24, 4, "l")
+    return cv.image()
+
+
+def battle_tempo(i, n):
+    """A beat: one low ring struck out from his feet, like a stamp in time."""
+    cv = Canvas(48, 48, STEEL)
+    t = (i + 1) / n
+    band(cv, 24, 42, 6 + 15 * t - 2.5, 6 + 15 * t, -180, 180,
+         lambda k, q, x, y: ("l" if t < 0.6 else "b") if t < 0.7 or dither(x, y, 0.5) else None, sy=0.28)
+    if i < 3:
+        for x in (10, 38):
+            cv.line((x, 40 - 3 * i), (x, 36 - 3 * i), "W" if i == 0 else "l")
+    return cv.image()
+
+
+def full_tempo(i, n):
+    """At full tempo: a thin ring at his feet and short strokes of light rising in turn beside him, left and right (loops)."""
+    cv = Canvas(48, 48, STEEL)
+    band(cv, 24, 42, 17, 20, -180, 180, lambda k, q, x, y: "b" if dither(x, y, 0.7) else None, sy=0.25)
+    for k, x in enumerate((6, 41, 11, 36)):
+        t = (i / n + k / 4) % 1.0
+        y = 41 - 26 * t
+        cv.line((x, y), (x, y - 5 * (1 - t) - 1), "W" if t < 0.35 else ("l" if t < 0.7 else "b"))
     return cv.image()
 
 
@@ -539,7 +569,9 @@ SKILL_SHEETS = {
     "second_wind": (second_wind, 8), "whirlwind": (whirlwind, 12), "vigil": (vigil, 6),
     "shoulder_bash": (shoulder_bash, 5),
     "recovery": (recovery, 6),  # Second Wind goes on healing
-    "battle_cry": (battle_cry, 6), "rend": (rend, 6), "riposte": (riposte, 5),
+    "battle_cry": (battle_cry, 7), "rend": (rend, 7), "riposte": (riposte, 5),
+    "battle_tempo": (battle_tempo, 5),
+    "full_tempo": (full_tempo, 8),  # Battle Tempo has all its stacks
     "moon_flurry": (moon_flurry, 5), "frenzy": (frenzy, 6), "moonwell": (moonwell, 8),
     "ember_wave": (ember_wave, 8), "bloodrite": (bloodrite, 8), "cinderbrand": (cinderbrand, 6),
     "void_rend": (void_rend, 8), "abyssal_pact": (abyssal_pact, 8), "void_heart": (void_heart, 6),

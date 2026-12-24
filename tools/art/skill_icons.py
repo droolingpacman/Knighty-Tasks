@@ -35,7 +35,7 @@ GRADE = [
 SKILLS = {
     "cleave": 0, "lunge": 0, "heavy_blow": 0, "thrown_dagger": 0,
     "second_wind": 1, "whirlwind": 1, "vigil": 1, "shoulder_bash": 1,
-    "battle_cry": 2, "rend": 2, "riposte": 2,
+    "battle_cry": 2, "rend": 2, "riposte": 2, "battle_tempo": 2,
     "moon_flurry": 3, "frenzy": 3, "moonwell": 3,
     "ember_wave": 4, "bloodrite": 4, "cinderbrand": 4,
     "void_rend": 5, "abyssal_pact": 5, "void_heart": 5,
@@ -118,7 +118,7 @@ def main():
     if "--preview" in sys.argv:
         i = sys.argv.index("--preview")
         path = sys.argv[i + 1] if len(sys.argv) > i + 1 else out / "preview.png"
-        preview([imgs[:9], imgs[9:]], path, scale=6)
+        preview([imgs[:11], imgs[11:]], path, scale=6)
         print("wrote", path)
 
 
