@@ -29,7 +29,21 @@ func _setup() -> void:
 		Game.gear_changed()
 		Game.save_game()
 		note.text = "Unlocked %d items. Equip them from the Gear tab." % n if n > 0 else "You already have every item.")
-	box.add_child(gear)
+	var unlocks := HBoxContainer.new() # side by side: the dialog already fills a small screen
+	gear.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	unlocks.add_child(gear)
+	box.add_child(unlocks)
+
+	var skills := UITheme.button("Unlock all skills", 24)
+	skills.name = "Skills"
+	skills.custom_minimum_size = Vector2(0, 64)
+	skills.pressed.connect(func():
+		var n := Cheats.unlock_all_skills(Game.state)
+		Game.stats_changed()
+		Game.save_game()
+		note.text = "Unlocked %d skills. Equip them from the Skills tab." % n if n > 0 else "You already have every skill.")
+	skills.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	unlocks.add_child(skills)
 
 	var stages := UITheme.button("Unlock all regions and stages", 24)
 	stages.custom_minimum_size = Vector2(0, 64)

@@ -95,7 +95,7 @@ Sessions also use general helpers on their own for research, art drawn in parall
   or from a session: `gh api "repos/droolingpacman/Knighty-Tasks/actions/runs?branch=<branch>&per_page=1"`.
 - Cloud sessions can download release assets, but not CI artifacts.
 - For testing on the phone, **Settings › Developer › Developer mode** shows a **Cheats** menu (`Cheats` in
-  `scripts/systems/cheats.gd`): **Unlock all gear**, **Unlock all regions and stages** (every stage up to the
+  `scripts/systems/cheats.gd`): **Unlock all gear**, **Unlock all skills**, **Unlock all regions and stages** (every stage up to the
   last named area, 32-10; skipped stages pay no first-clear reward and rank trials open), **Fight the ...** (the monster of any
   promotion Trial, picked with the arrows, in a fight that promotes nobody; it is sized to the knight, so better gear does not make it easier), **Outfits** (Vesper and Alistair dressed for any holiday, until the game closes), **A cat by the road at every stage**, and **Reset to a fresh install** (after a confirm: deletes the save and the journal and
   restarts at the first run, with an empty Ledger; keeps the update channel, developer mode and the

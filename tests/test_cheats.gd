@@ -18,6 +18,18 @@ func test_unlock_all_gear_adds_every_item_once() -> void:
 	assert_eq(Cheats.unlock_all_gear(s), 0, "a second press adds nothing")
 
 
+func test_unlock_all_skills_adds_every_skill_once() -> void:
+	var s := PlayerState.new_game()
+	s.skills["lunge"] = {"count": 3, "level": 5}
+	var slots := s.skill_slots.duplicate()
+	assert_eq(Cheats.unlock_all_skills(s), SkillDB.SKILLS.size() - 1, "every skill not already owned")
+	for id in SkillDB.SKILLS:
+		assert_true(s.skills.has(id), id)
+	assert_eq(s.skills["lunge"], {"count": 3, "level": 5}, "owned skills keep their level and copies")
+	assert_eq(s.skill_slots, slots, "nothing is equipped for you")
+	assert_eq(Cheats.unlock_all_skills(s), 0, "a second press adds nothing")
+
+
 func test_developer_settings_survive_a_save() -> void:
 	var s := PlayerState.new_game()
 	s.settings["dev_mode"] = true

@@ -16,6 +16,17 @@ static func unlock_all_gear(state: PlayerState) -> int:
 	return added
 
 
+## Unlocks every skill at level 1 (owned ones are left as they are). Doesn't change
+## what's in the slots. Returns how many skills were new.
+static func unlock_all_skills(state: PlayerState) -> int:
+	var added := 0
+	for id in SkillDB.SKILLS:
+		if not state.skills.has(id):
+			state.skills[id] = {"count": 0, "level": 1}
+			added += 1
+	return added
+
+
 ## Opens every land and stage on the region map, up to the last stage of the
 ## last land's last named area (after that the land repeats it forever).
 ## Moves the deepest stage forward only, so the knight stays where it is and
