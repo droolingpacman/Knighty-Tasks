@@ -48,10 +48,12 @@ casts and its second effect, a grade at a time, and build it once they've picked
 Settled: no mana (cooldowns and stacks set the rhythm); second phases for Trial monsters only; AUTO bursts decently and a well-timed tap does better.
 
 1. **Rusted skills** are in and checked on the phone. **Iron: check on the phone:** Whirlwind's spin, Second Wind's slow half, Vigil's ring, and Shoulder Bash:
-   does AUTO visibly stop blows, and is the spin plain enough for Iron?
-2. **The other grades**, Steel to Abyssal, a grade at a time as above. Until then their skills reach the whole screen. Slower and plainer the lower the grade.
+   does AUTO visibly stop blows, and is the spin plain enough for Iron? **Steel: check on the phone:** does Rend feel heavy rather than late, is Battle Cry's flinch
+   noticed, can a parry be told from a plain blow, and is Battle Tempo's full tempo plain to see?
+2. **The other grades**, Moonsteel to Abyssal, a grade at a time as above. Until then their skills reach the whole screen. Slower and plainer the lower the grade.
    Void Heart's beat on every cast is too much: offer something quieter, such as a beat only on big hits.
-3. **AUTO saves for a burst:** big hits wait a little for a buff or full stacks, never so long that a cast is wasted.
+3. **AUTO saves for a burst:** Rend already waits for a buff (`"timing": "buff"` in `SkillDB`). Give the other big hits the same, and let them wait for full stacks too, never so
+   long that a cast is wasted.
 4. **Boss fights:** health in layers and a timer bar, a wind-up to see before a special attack, bosses that knock the knight back, and a second phase for
    Trial monsters. Set boss HP together with item 8's ramp.
 5. **Skill screens:** what a held skill is waiting for, clearer callouts, and item 10's loadouts. Ask the user what else to change on the Skills page and the slots.
@@ -60,10 +62,11 @@ Settled: no mana (cooldowns and stacks set the rhythm); second phases for Trial 
    frames so `BattleView` still reads them. Compare one effect side by side with the current one before doing them all, and
    let the user pick.
 - **Balance at the end of each grade:** `/skill-table`, `/sim-year`. With Rusted alone Champion came about 12 days late; with Iron in, seeds 1 to 3
-  are back to day 83 to 92, about where it was. Re-tune once the other grades are in.
+  were back to day 83 to 92, about where it was. With Steel, ten seeds average day 99 against 91 before it, each about 10 days either way.
+  Compare ten seeds, not three, and re-tune once the other grades are in.
 - Also left from the first pass: a looping aura per buff instead of the one shared loop tinted by grade,
   a look for Frenzy's cleave-through hit and for a stunned enemy, a setting to turn the screen shake
-  down, and a listen to the skill sounds on the phone against the music.
+  down, and a listen to the skill sounds on the phone against the music (Whirlwind, Shoulder Bash, Rend and Battle Tempo are new).
 - **Done when** every skill is settled with the user and in with tests, bosses fight as above, and the year sim holds.
 
 ### The Shop and crests: check on the phone

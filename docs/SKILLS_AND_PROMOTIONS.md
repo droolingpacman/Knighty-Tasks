@@ -42,19 +42,20 @@ cooldown) but take no taps.
 
 **Reach** is counted in steps: 1 is sword reach, each step more is one enemy's space further (34 art px), and 5 is
 the whole screen (`Combat.reach_px`). A skill only sees the enemies within its reach, for casting on its own, for a tap
-and for what it hits. The Rusted and Iron skills and Riposte have reaches of their own; the others still cover the screen until each is
+and for what it hits. The Rusted, Iron and Steel skills have reaches of their own; the others still cover the screen until each is
 settled ([Roadmap](ROADMAP.md)).
 
 | Kind | Casts when | Target |
 |---|---|---|
 | Strike (nearest: Lunge, Thrown Dagger) | the nearest enemy in reach is still out of sword reach, or one plain blow won't kill it | the nearest enemy |
 | Strike timed to a blow (Shoulder Bash) | a tough enemy in reach lands its blow within 0.3s (of a boss or the Trial monster, only its special attack), or none has for 3s (`Combat.BLOW_SOON`, `BLOW_WAIT`) | the nearest enemy |
+| Strike that waits for a buff (Rend) | as below, but it waits up to 4s (`Combat.BUFF_WAIT`) while a buff to ATK or crit chance is nearly ready and none is up | the toughest enemy in reach |
 | Strike | an enemy one plain blow won't kill is on screen, or a boss or the Trial monster | the toughest enemy on screen |
 | Area | 2 or more enemies are in reach, or a boss or the Trial monster | every enemy in reach |
 | Heal | HP is under 60% | the knight |
-| Buff | an enemy one plain blow won't kill is on screen, or a boss or the Trial monster | the knight |
+| Buff | an enemy one plain blow won't kill is in reach, or a boss or the Trial monster; before any other skill that's ready | the knight |
 | Support | as for a buff, while another equipped skill waits on its cooldown | the other skills |
-| Passive | never cast: works on its trigger (every Nth swing, a blow taken, or always) | – |
+| Passive | never cast: works on its trigger (every Nth swing, a blow parried or taken, or always) | – |
 | Innate | never cast and takes no slot: works while owned | – |
 
 So on stages where every enemy falls to one blow, the other strikes and buffs are saved for the boss and area skills
@@ -73,9 +74,10 @@ wilder with each grade. Every cast skill has a second effect; most passives, Moo
 | Iron | Whirlwind | 4 spins, each hitting every enemy within 2 steps | 90% ATK each | Gathering speed: each spin hits 15% harder than the last | 10s |
 | Iron | Vigil | Passive | Each blow taken: 2% less damage, up to 10 times | – | – |
 | Iron | Shoulder Bash | Single hit on the enemy in front of him | 600% ATK | Stun: it loses the blow it was winding up and stops for 1.5s | 9s |
-| Steel | Battle Cry | Buff | +60% ATK for 10s | Stuns every enemy on screen for 1s | 20s |
-| Steel | Rend | Single hit | 900% ATK | Armor break: the enemy takes +25% damage for 5s | 12s |
-| Steel | Riposte | Passive | When struck, strikes back for 330% ATK | – | 3s |
+| Steel | Battle Cry | Buff | +60% ATK for 10s | Flinch: enemies within 3 steps lose the blow they were winding up | 20s |
+| Steel | Rend | Slow single hit within 2 steps: raised for 0.4s, then brought down | 800% ATK | Armor break: the enemy takes +40% damage for 4s | 12s |
+| Steel | Riposte | Passive | Parries a blow: takes 50% less damage and strikes back for 280% ATK | Opening: his next swing hits 50% harder | 3s |
+| Steel | Battle Tempo | Passive | At full tempo, swings hit 60% harder | Tempo: every 5th swing adds +5% attack speed, up to 6 times | – |
 | Moonsteel | Moonlit Flurry | 7 hits | 325% ATK each | The hits leap from enemy to enemy | 14s |
 | Moonsteel | Frenzy | Buff | +100% attack speed for 10s | Swings also hit the next enemy for 50% | 15s |
 | Moonsteel | Moonwell | Support | Takes 30% of their full cooldown off the other equipped skills | – | 20s |
@@ -86,9 +88,17 @@ wilder with each grade. Every cast skill has a second effect; most passives, Moo
 | Abyssal | Abyssal Pact | Buff | +150% ATK for 12s | Costs 10% of current HP | 34s |
 | Abyssal | Void Heart | Innate | +30% skill damage while owned, with no slot | – | – |
 
-**Stacks** (Heavy Blow's and Vigil's) hold while swings keep landing. After 4 seconds without one they fade, one every half second
+**A slow blow** (Rend) goes to the toughest enemy still in reach if its target falls while it's raised, and is ready again if no one is left. Nothing else
+casts while the weapon is up; a tap waits for it.
+
+**The parry** (Riposte) takes any blow of an ordinary enemy, but against a boss or Trial monster it's saved for the special attack, which comes as often as the
+parry is ready.
+
+**Stacks** (Heavy Blow's, Vigil's and Battle Tempo's) hold while swings keep landing. After 4 seconds without one they fade, one every half second
 (`Combat.STACK_HOLD`, `STACK_FADE`), so a short walk between packs keeps them and a long one doesn't. They're lost when he falls. The skill's
-icon counts them. Heavy Blow's worth counts the average over 30 seconds of fighting (`SkillDB.stack_bonus`).
+icon counts them. Heavy Blow's worth counts the average over 30 seconds of fighting (`SkillDB.stack_bonus`). Battle
+Tempo takes about 27 seconds to fill and then lasts between packs and runs, so its worth counts it as full nine tenths of the time (`SkillDB.TEMPO_SHARE`), as on
+roads whose enemies take three blows or more. Where they fall in one or two it's full less than half the time.
 
 **Balance:** each grade has a damage budget, 48% ATK a second at Lv 1 for Rusted, ×1.5 a grade
 (`SkillDB.budget`). Every damage skill is rated on that scale (`SkillDB.value`): a strike by its hits over
@@ -110,13 +120,16 @@ with where to get it and no buttons.
 the enemies hit, flying to them, hit by hit for many-hit strikes, under the knight, on him or just ahead). A cast floats
 the skill's name in its grade color (names cast together stack) and flashes the knight in that color;
 attack skills make him swing, and the others stretch him up in a cast pose. A buff also loops an aura
-under him while it lasts, Vigil a ring at his feet that brightens with its stacks, and Second Wind rising motes while he recovers. Passives play their effect and
+under him while it lasts, Vigil a ring at his feet that brightens with its stacks, Second Wind rising motes while he recovers, and Battle Tempo strokes of light
+beside him at full tempo. Passives play their effect and
 sound without the name, since they fire often. Big hits shake the screen (most damage skills, scaled to
 the skill), and Rend, Ember Wave and Void Rend, or any cast skill that fells a boss or the Trial monster, also
 freeze the battle for a moment (hit-stop). Lunge is a thrust whatever he holds: he darts across the
 screen to his target, knocks it back with a slide and a puff of dust, and the view catches up with him. The battle moves him at once
 (`Combat._dash_to`); only the drawing takes time (`BattleView._lag`). The dagger flies from his hand. In Whirlwind he turns on the spot with his weapon out
-(`HeroSprite.hold`), a turn to each round of hits, and in Shoulder Bash he throws himself shoulder first into the enemy, which is jolted back. With Void Heart owned, a dark heart beats over the knight on each cast. Skill damage numbers are
+(`HeroSprite.hold`), a turn to each round of hits, in Shoulder Bash he throws himself shoulder first into the enemy, which is jolted back,
+and for Rend he holds his weapon upright, then steps in as it comes down. Enemies start back at Battle Cry. A parried blow neither flashes nor rocks him: he thrusts
+straight back, and the next swing lands with a bigger blue spark. With Void Heart owned, a dark heart beats over the knight on each cast. Skill damage numbers are
 cyan (the hits of a many-hit strike pop one after another); bleed and burn ticks are smaller red and
 orange numbers with a tint on the enemy. Markers over an enemy show bleed, burn, stun and armor break
 while they last. Abyssal Pact floats its HP cost; Bloodrite's heals (one per crit) float as one number
