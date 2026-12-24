@@ -38,7 +38,7 @@ SKILLS = {
     "battle_cry": 2, "rend": 2, "riposte": 2, "battle_tempo": 2,
     "moon_flurry": 3, "frenzy": 3, "moonwell": 3, "full_moon": 3,
     "ember_wave": 4, "bloodrite": 4, "cinderbrand": 4, "heartfire": 4,
-    "void_rend": 5, "abyssal_pact": 5, "void_heart": 5,
+    "void_rend": 5, "abyssal_pact": 5, "black_sun": 5, "void_heart": 5,
 }
 
 

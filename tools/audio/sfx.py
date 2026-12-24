@@ -291,12 +291,37 @@ def ember_burst():
 
 
 def skill_void_rend():
-    """The void splits: a deep tearing drop and a booming slam."""
-    d = 0.5
-    tear = lowpass(osc("noise", 0, d), freq_curve(5000, 200, d)) * env(d, 0.01, 0.1, 0.7, 0.3) * 0.5
-    sub = osc("sine", freq_curve(90, 30, 0.9), 0.9) * decay(0.9, 4) * 0.8
-    return reverb(mix(tear, (sub, 0.15), (thud(45, 0.5, 1.0), 0.15),
-                      (ring(311, 0.8, 5, 0.15), 0.15)), 0.8, 0.4)
+    """The air cut open: a slow blade, a long tearing drop, and a low hum left hanging in the tear."""
+    d = 0.45
+    tear = lowpass(osc("noise", 0, d), freq_curve(5500, 300, d)) * env(d, 0.01, 0.1, 0.6, 0.28) * 0.5
+    hum = osc("sine", freq_curve(58, 72, 0.9), 0.9) * env(0.9, 0.2, 0.1, 0.8, 0.3) * 0.35
+    return reverb(mix(swish(0.1, 5000, 900, 0.4), (tear, 0.04), (hum, 0.1), (ring(311, 0.6, 6, 0.1), 0.05)), 0.6, 0.3)
+
+
+def void_close():
+    """The tear slams shut: a snatch of air sucked in, then a boom with a crack on top."""
+    d = 0.16
+    suck = lowpass(osc("noise", 0, d), freq_curve(500, 5000, d)) * np.linspace(0, 1, int(d * RATE)) ** 2 * 0.4
+    sub = osc("sine", freq_curve(85, 32, 0.6), 0.6) * decay(0.6, 5) * 0.8
+    return reverb(mix(suck, (thud(48, 0.4, 1.0), 0.14), (sub, 0.14), (ring(415, 0.4, 9, 0.12), 0.14)), 0.6, 0.35)
+
+
+def skill_black_sun():
+    """A black sun opens: a low chord that sinks and swells while everything is drawn toward it."""
+    d = 2.0
+    drone = sum(osc("sine", note_hz(nn) * freq_curve(1.0, 0.89, d) * (1 + 0.004 * np.sin(2 * np.pi * 4 * t_axis(d) + i)), d)
+                for i, nn in enumerate(("D2", "A2", "D#3")))
+    drone = drone * env(d, 0.5, 0.2, 0.9, 0.3) * 0.22
+    wind = lowpass(osc("noise", 0, d), freq_curve(250, 1600, d)) * np.linspace(0.1, 1, int(d * RATE)) ** 2 * 0.3
+    return reverb(mix((thud(50, 0.3, 0.6), 0.0), drone, wind), 0.6, 0.3)
+
+
+def sun_fall():
+    """The black sun comes down: one deep blow, and the light closing over it."""
+    sub = osc("sine", freq_curve(75, 26, 0.9), 0.9) * decay(0.9, 4) * 0.9
+    d = 0.4
+    crack = lowpass(osc("noise", 0, d), freq_curve(4000, 250, d)) * env(d, 0.005, 0.08, 0.4, 0.28) * 0.5
+    return reverb(mix(thud(42, 0.5, 1.0), sub, crack, (ring(233, 0.7, 6, 0.1), 0.05)), 0.8, 0.4)
 
 
 def skill_abyssal_pact():
@@ -309,8 +334,8 @@ def skill_abyssal_pact():
 
 
 def skill_void_heart():
-    """The void heart beats once: a muffled double thump."""
-    return reverb(mix(thud(42, 0.18, 0.8), (thud(38, 0.2, 0.6), 0.16)), 0.4, 0.3)
+    """The void heart beats once under a big hit: a soft, low double thump."""
+    return lowpass(mix(thud(44, 0.18, 0.7), (thud(38, 0.2, 0.5), 0.17)), 240)
 
 
 def heal():

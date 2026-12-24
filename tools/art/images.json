@@ -521,6 +521,14 @@
 			"description": "one black clawed hand, open palm up, holding a crimson flame. Only the hand",
 			"seed": 911
 		},
+		"black_sun": {
+			"style": "Pixel art game icon, one single object, centered, big and bold, thick dark outline, strong contrast, no text. ",
+			"options": {
+				"no_background": true
+			},
+			"description": "a solar eclipse, one big round pure black disc with a thin glowing crimson corona of short sharp flames around its edge",
+			"seed": 904
+		},
 		"void_heart": {
 			"description": "a black heart with glowing crimson cracks",
 			"seed": 901

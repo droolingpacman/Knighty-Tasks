@@ -4,7 +4,7 @@ Run from the project root:
     python3 tools/art/skill_fx.py [--preview out.png]
 
 Writes assets/sprites/fx/skills/<id>.png (one row of square frames: 48x48, 64x64
-for the big ones, 96x96 for Cleave's long arc, 128x128 for Battle Cry's, 24x24 for the dagger) and assets/sprites/fx/status.png (8x8 markers: bleed, burn,
+for the big ones, 96x96 for Cleave's long arc, 128x128 for Battle Cry's, 32x32 for Void Heart's, 24x24 for the dagger) and assets/sprites/fx/status.png (8x8 markers: bleed, burn,
 stun, armor break, two frames each). Every sheet is in full color, built on the
 skill's grade color (Balance.GRADE_COLORS: Rusted grey, Iron green, Steel blue,
 Moonsteel violet, Ashen amber, Abyssal red) with an accent of its own, so the
@@ -633,33 +633,122 @@ def ember_burst(i, n):
 VOID = {**WHITE, "p": "#ffb0b0", "r": "#e03a3a", "R": "#7a1418", "K": "#14060c", "m": "#ff5ad2", "M": "#8a1a6a"}
 
 
-def void_rend(i, n):
-    """The void split open: a black rift edged in red, pulling shards in, then slamming shut."""
-    cv = Canvas(64, 64, VOID)
-    t = (i + 1) / n
-    open_ = math.sin(math.pi * min(1.0, t * 1.15))
-    half_w = 1 + 7 * open_
-    for y in range(6, 58):
-        f = (y - 6) / 52
-        w = half_w * math.sin(math.pi * f) + (math.sin(y * 1.7 + i) * 0.8)
-        x0 = 32 + (f - 0.5) * 10 - w
-        x1 = 32 + (f - 0.5) * 10 + w
-        if w <= 0.6:
+def rift(cv, wide, shake, glow="r"):
+    """A tear in the air, up to `wide` px to each side of its slanting middle line: black inside, a red edge."""
+    for y in range(5, 59):
+        f = (y - 5) / 53
+        w = wide * math.sin(math.pi * f) ** 0.8 + math.sin(y * 1.7 + shake) * 0.8
+        mid = 32 - (f - 0.5) * 12
+        if w <= 0.5:
             continue
-        cv.line((x0, y), (x1, y), "K")
-        cv.set(x0 - 1, y, "r")
-        cv.set(x1 + 1, y, "r")
-        if (y + i) % 3 == 0:
-            cv.set(x0 - 2, y, "m")
+        cv.line((mid - w, y), (mid + w, y), "K")
+        cv.set(mid - w - 1, y, glow)
+        cv.set(mid + w + 1, y, glow)
+        if (y * 3 + int(shake)) % 7 == 0:       # cracks run out of it
+            side = -1 if y % 2 else 1
+            cv.set(mid + side * (w + 2), y, "R")
+            cv.set(mid + side * (w + 3), y - 1, "R")
+
+
+def void_rend(i, n):
+    """The cut: one line of light from top to bottom, and the air begins to part along it."""
+    cv = Canvas(64, 64, VOID)
     if i < 2:
-        cv.line((27, 4), (37, 60), "W", width=2 if i == 0 else 1)
-    for k in range(10):                  # shards sucked into the rift
-        a = k * 36 + 10
-        r = 26 * (1 - t) + 4
+        end = 34 if i == 0 else 59
+        cv.line((38, 4), (38 - 12 * (end - 4) / 55, end), "p", width=3)
+        cv.line((38, 4), (38 - 12 * (end - 4) / 55, end), "W", width=1)
+        return cv.image()
+    rift(cv, [1.5, 2.5, 3.0][i - 2], i, "p" if i == 2 else "r")
+    for k in range(6):                   # splinters of the air fall away
+        r = 5 + 5 * (i - 2) + k % 3 * 2
+        x, y = polar(32, 32, r + 4, k * 60 + 25)
+        cv.set(x, y, "p" if i == 2 else "R")
+    return cv.image()
+
+
+def void_tear(i, n):
+    """The tear left open, breathing, with dust drifting into it. Narrow, so that the enemy behind it still shows."""
+    cv = Canvas(64, 64, VOID)
+    rift(cv, 3 + 0.6 * math.sin(math.tau * i / n), i * 2)
+    for k in range(7):
+        r = 22 - ((i / n + k * 0.37) % 1.0) * 16
+        x, y = polar(32, 32, r, k * 51 + 15)
+        cv.set(x, y, "p" if r < 13 else "R")
+    return cv.image()
+
+
+def void_close(i, n):
+    """The tear slams shut: it gapes, closes to a white line, and the air cracks out from it."""
+    cv = Canvas(64, 64, VOID)
+    if i == 0:
+        rift(cv, 7, 3, "p")
+        return cv.image()
+    if i in (1, 2):
+        cv.line((38, 4), (26, 59), "r", width=5 if i == 1 else 3)
+        cv.line((38, 4), (26, 59), "W", width=3 if i == 1 else 1)
+    out = (i - 1) / (n - 1)
+    for k in range(12):                  # shards thrown to both sides
+        a = (-40 + k % 6 * 16) + (180 if k >= 6 else 0)
+        r = 8 + (24 + k % 3 * 4) * out ** 0.6
         x, y = polar(32, 32, r, a)
-        cv.rect(x, y, x + 1, y, "p" if k % 2 else "m")
-    if i == n - 1:
-        ring(cv, 32, 32, 20, 1.5, "M")
+        x0, y0 = polar(32, 32, max(r - 7 * (1 - out), 5), a)
+        cv.line((x0, y0), (x, y), "p" if i < 3 else "r" if i < 4 else "R")
+    if i in (1, 2, 3):
+        for k in range(4):
+            y = 14 + k * 12
+            x = 38 - 12 * (y - 4) / 55
+            cv.line((x, y), (x + (9 if k % 2 else -9), y - 4), "K")
+    return cv.image()
+
+
+def sun_disc(cv, cx, cy, r, turn, sy=1.0):
+    """A black sun: an ink disc in a thin crimson rim, with short flames that lick round it."""
+    for y in range(cv.h):
+        for x in range(cv.w):
+            dx, dy = x + 0.5 - cx, (y + 0.5 - cy) / sy
+            d = math.hypot(dx, dy)
+            a = math.atan2(dy, dx)
+            flame = 1.6 + 1.5 * math.sin(a * 7 + turn) + 1.2 * math.sin(a * 11 - turn * 2)
+            if d <= r:
+                cv.set(x, y, "K")
+            elif d <= r + 1.2:
+                cv.set(x, y, "p" if math.sin(a * 2 - turn) > 0.55 else "r")
+            elif d <= r + 1.2 + max(flame, 0) * r / 14:
+                cv.set(x, y, "r" if d < r + 2.4 else "R")
+
+
+def sun_hang(i, n):
+    """The black sun over the road: it opens (the first four frames), then hangs there drawing the light in (a loop)."""
+    cv = Canvas(64, 64, VOID)
+    r = [3, 8, 14, 12][i] if i < 4 else 12.5 + 0.5 * math.sin(math.tau * (i - 4) / (n - 4))
+    if i >= 4:
+        for k in range(9):               # streaks fall into it, turning as they come
+            t = ((i - 4) / (n - 4) + k * 0.41) % 1.0
+            for s in range(3):
+                x, y = polar(32, 32, 31 - 15 * t + s, k * 40 + 50 * t - s * 5)
+                cv.set(x, y, "R" if s else "r")
+    sun_disc(cv, 32, 32, r, math.tau * max(i - 4, 0) / (n - 4))
+    return cv.image()
+
+
+def black_sun(i, n):
+    """The sun comes down on them: it swells over the road, holds, and shuts to nothing with a crack of red light."""
+    cv = Canvas(96, 96, VOID)
+    if i < 4:
+        sun_disc(cv, 48, 48, [18, 29, 32, 22][i], i * 1.3)
+        if i < 2:
+            ring(cv, 48, 48, 24 + 18 * i, 2, "p" if i == 0 else "r")
+    elif i == 4:
+        sun_disc(cv, 48, 48, 9, 0)
+    else:
+        cv.line((48 - 40 // (i - 4), 48), (48 + 40 // (i - 4), 48), "p" if i == 5 else "R")
+        spark4(cv, 48, 48, 8 if i == 5 else 3, "r")
+    if i >= 3:                           # splinters of its rim fly off
+        t = (i - 2) / (n - 2)
+        for k in range(12):
+            x, y = polar(48, 48, 20 + 24 * t, k * 30 + 9)
+            x0, y0 = polar(48, 48, 20 + 24 * t - 5 * (1 - t), k * 30 + 9)
+            cv.line((x0, y0), (x, y), "r" if i < 5 else "R")
     return cv.image()
 
 
@@ -688,21 +777,18 @@ def abyssal_pact(i, n):
 
 
 def void_heart(i, n):
-    """A dark heart beating once over the knight: red light pulsing out of a black core."""
-    cv = Canvas(48, 48, VOID)
-    s = [0.7, 1.0, 0.85, 1.05, 0.8, 0.6][i]
+    """One quiet beat of the dark heart in his chest: a small black heart that lights dim red at the edge and goes."""
+    cv = Canvas(32, 32, VOID)
+    s = [0.8, 1.15, 0.9, 1.05, 0.75][i]
 
     def heart(scale, key):
-        for y in range(48):
-            for x in range(48):
-                px, py = (x + 0.5 - 24) / (9 * scale), -(y + 0.5 - 22) / (9 * scale)
+        for y in range(32):
+            for x in range(32):
+                px, py = (x + 0.5 - 16) / (4.6 * scale), -(y + 0.5 - 15) / (4.6 * scale)
                 if (px * px + py * py - 1) ** 3 - px * px * py ** 3 <= 0:
                     cv.set(x, y, key)
-    heart(s * 1.25, "r" if i in (1, 3) else "R")
+    heart(s * 1.3, "r" if i in (1, 3) else "R")
     heart(s, "K")
-    cv.set(21, 19, "m")
-    if i in (1, 3):
-        ring(cv, 24, 23, 16 * s + 3, 1, "m")
     return cv.image()
 
 
@@ -724,7 +810,11 @@ SKILL_SHEETS = {
     "ember_roll": (ember_roll, 6),  # Ember Wave on its way down the road
     "heartfire": (heartfire, 6),
     "ember_glow": (ember_glow, 10), "ember_burst": (ember_burst, 8),  # Heartfire's ember in an enemy, and going off
-    "void_rend": (void_rend, 8), "abyssal_pact": (abyssal_pact, 8), "void_heart": (void_heart, 6),
+    "void_rend": (void_rend, 5), "abyssal_pact": (abyssal_pact, 8), "black_sun": (black_sun, 7),
+    "void_heart": (void_heart, 5),
+    "void_tear": (void_tear, 6),  # the tear Void Rend leaves open...
+    "void_close": (void_close, 6),  # ...and how it shuts
+    "sun_hang": (sun_hang, 12),  # Black Sun, opening and hanging over the road
 }
 
 
