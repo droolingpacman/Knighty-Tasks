@@ -15,7 +15,7 @@ Run `tools/dev/screenshots.sh capture <out.gif> <frames> <seconds> <tab> [option
   random, so two runs differ: set up what must be on screen with options (`stage=`, `boss`,
   `trial`, `cat=`, `skilled`), and record long enough for it to happen. For skill effects,
   `cast=ID,ID,...` equips those skills against two dummies and takes them off cooldown every 1.5 s
-  (record from frame 100).
+  (record from frame 100); add `once` for a single cast, to see what follows it.
 - For a late land, `stage=N` alone leaves the knight too weak to fight. Add `even` for a fair fight, and leave out
   `allgear`: its ring makes one critical hit kill anything.
 - Captures you only check yourself go in the scratchpad. To show the user, send the GIF with

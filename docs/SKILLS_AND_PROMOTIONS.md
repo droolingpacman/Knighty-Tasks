@@ -15,7 +15,7 @@ banner levels and rising pity grade as the gear banners. Skills stop at Abyssal:
 gives an Abyssal skill. A new game starts with *Lunge*.
 
 **Levelling:** duplicate copies level a skill up: `1 + level/2` copies per level, up to Lv 30. Each level
-adds +10% of the base damage/heal (+4% for buffs, Moonwell, Vigil, Full Moon and Void Heart, which multiply the rest).
+adds +10% of the base damage/heal (+4% for buffs, Moonwell, Vigil, Cinderbrand, Full Moon and Void Heart, which multiply the rest).
 
 **Fusion:** copies of a Lv 30 skill are spare. Fuse 5 spare copies into 1 copy of a random skill one grade
 up (Rusted → Iron … Ashen → Abyssal). Use *Fuse 5 → Iron* on the skill, or *Fuse spares* to fuse everything,
@@ -42,7 +42,7 @@ cooldown) but take no taps.
 
 **Reach** is counted in steps: 1 is sword reach, each step more is one enemy's space further (34 art px), and 5 is
 the whole screen (`Combat.reach_px`). A skill only sees the enemies within its reach, for casting on its own, for a tap
-and for what it hits. The Rusted to Moonsteel skills have reaches of their own; the others still cover the screen until each is
+and for what it hits. The Rusted to Ashen skills have reaches of their own; the others still cover the screen until each is
 settled ([Roadmap](ROADMAP.md)).
 
 | Kind | Casts when | Target |
@@ -50,12 +50,15 @@ settled ([Roadmap](ROADMAP.md)).
 | Strike (nearest: Lunge, Thrown Dagger) | the nearest enemy in reach is still out of sword reach, or one plain blow won't kill it | the nearest enemy |
 | Strike timed to a blow (Shoulder Bash) | a tough enemy in reach lands its blow within 0.3s (of a boss or the Trial monster, only its special attack), or none has for 3s (`Combat.BLOW_SOON`, `BLOW_WAIT`) | the nearest enemy |
 | Strike that waits for a buff (Rend, Moonlit Flurry) | as below, but it waits up to 4s (`Combat.BUFF_WAIT`) while a buff to ATK or crit chance is nearly ready and none is up, or while Full Moon lacks one cast and a skill that isn't a big hit is nearly ready | the toughest enemy in reach |
+| Strike that goes in first (Heartfire) | as below, but it waits up to 4s (`Combat.LEAD_WAIT`) while a buff to ATK, crit chance or swings, or another big hit, is nearly ready. It goes in ahead of the big hit, or right after the buff | the toughest enemy in reach |
 | Strike | an enemy one plain blow won't kill is on screen, or a boss or the Trial monster | the toughest enemy on screen |
 | Area | 2 or more enemies are in reach, or a boss or the Trial monster | every enemy in reach |
+| Area that waits for a buff (Ember Wave) | as above; for a boss or the Trial monster it waits like Rend, for a pack it doesn't | every enemy in reach |
 | Heal | HP is under 60% | the knight |
 | Buff | an enemy one plain blow won't kill is in reach, or a boss or the Trial monster; before any other skill that's ready | the knight |
+| Buff that waits for a wound (Bloodrite) | as above, once he's under 70% HP (`Combat.WOUND_BELOW`) or it has waited 5s (`WOUND_WAIT`) beside a tough enemy | the knight |
 | Support (Moonwell) | as for a buff, once at least three quarters of the cooldown it can take off would be used (`Combat.CHARGE_USED`), or after waiting 5s in a fight (`CHARGE_WAIT`) while another skill is on cooldown | the other skills |
-| Passive | never cast: works on its trigger (every Nth swing, a blow parried or taken, a skill cast, or always) | – |
+| Passive | never cast: works on its trigger (every Nth swing, every few seconds of fighting, a blow parried or taken, a skill cast, or always) | – |
 | Innate | never cast and takes no slot: works while owned | – |
 
 So on stages where every enemy falls to one blow, the other strikes and buffs are saved for the boss and area skills
@@ -82,9 +85,10 @@ wilder with each grade. Every cast skill has a second effect; some passives, Moo
 | Moonsteel | Frenzy | Buff | Swings hit 160% harder and 30% faster for 8s | Cleave: swings also hit the next enemy for 50% | 20s |
 | Moonsteel | Moonwell | Support | Takes 30% of their full cooldown off the other equipped skills | – | 20s |
 | Moonsteel | Full Moon | Passive | Every 4 skills cast, his next big hit deals +100% damage | – | – |
-| Ashen | Ember Wave | Hits every enemy | 1600% ATK | Burn: 30% of the hit again over 4s | 15s |
-| Ashen | Bloodrite | Buff | +60% crit chance for 12s | Each crit heals 2% of max HP | 24s |
-| Ashen | Cinderbrand | Passive | Every 4th swing hits every enemy on screen for 580% ATK | – | – |
+| Ashen | Ember Wave | A wave of fire rolls down the road for 4 steps and hits each enemy as it gets there | 1600% ATK | Burn: 30% of the hit again over 4s | 15s |
+| Ashen | Bloodrite | Buff | +45% crit chance for 12s at full HP, up to +80% the lower his HP at the cast | Each crit heals 2% of max HP | 24s |
+| Ashen | Cinderbrand | Passive | Every 5s of fighting: +8% ATK, up to 6 times | White-hot: at full heat, his swings burn for 40% of the hit over 2s | – |
+| Ashen | Heartfire | A thrust at sword reach, drawn back for 0.4s | 2600% ATK | Ember: takes in 25% of the damage the enemy takes for 5s, then bursts for as much | 16s |
 | Abyssal | Void Rend | 2 hits | 3200% ATK each | Double damage on enemies under 30% HP | 22s |
 | Abyssal | Abyssal Pact | Buff | +150% ATK for 12s | Costs 10% of current HP | 34s |
 | Abyssal | Void Heart | Innate | +30% skill damage while owned, with no slot | – | – |
@@ -95,24 +99,33 @@ casts while the weapon is up; a tap waits for it.
 **A draw** (Moonlit Flurry) is raised the same way, but he stands still for it. The cuts go to the enemies who were in reach of the draw, and once
 they've all fallen to whoever is in reach. They open 0.08s apart (`Combat.CUT_GAP`) while he fights on, each with the buffs of its own moment.
 
+**The wave** (Ember Wave) runs at 250 art px a second (`Combat.WAVE_SPEED`) while he fights on, and hits each enemy once, with the buffs of that moment.
+
+**The ember** (Heartfire) counts the HP the enemy really loses, whatever takes it, from just after the thrust. If the enemy falls first, it bursts at once on those within
+a step instead. The burst can't crit, and armor break doesn't raise it a second time.
+
+**Burns** don't add up: the stronger one burns on, and a new one at least as strong takes its place without putting off its next tick. So Cinderbrand's quick swings keep a small
+fire going and leave Ember Wave's alone.
+
 **The full moon** fills by a quarter with every skill he casts. A big hit is a damage skill with a cooldown of 10s or more (`SkillDB.big_hit`: Whirlwind,
-Rend, Moonlit Flurry, Ember Wave, Void Rend). It empties the moon and doesn't fill it. With none equipped, any damage skill does. The moon never fades; it's lost when he falls.
+Rend, Moonlit Flurry, Ember Wave, Heartfire, Void Rend). It empties the moon and doesn't fill it. With none equipped, any damage skill does. The moon never fades; it's lost when he falls.
 
 **The parry** (Riposte) takes any blow of an ordinary enemy, but against a boss or Trial monster it's saved for the special attack, which comes as often as the
 parry is ready.
 
-**Stacks** (Heavy Blow's, Vigil's and Battle Tempo's) hold while swings keep landing. After 4 seconds without one they fade, one every half second
+**Stacks** (Heavy Blow's, Vigil's, Battle Tempo's and Cinderbrand's) hold while swings keep landing. After 4 seconds without one they fade, one every half second
 (`Combat.STACK_HOLD`, `STACK_FADE`), so a short walk between packs keeps them and a long one doesn't. They're lost when he falls. The skill's
 icon counts them. Heavy Blow's worth counts the average over 30 seconds of fighting (`SkillDB.stack_bonus`). Battle
 Tempo takes about 27 seconds to fill and then lasts between packs and runs, so its worth counts it as full nine tenths of the time (`SkillDB.TEMPO_SHARE`), as on
 roads whose enemies take three blows or more. Where they fall in one or two it's full less than half the time.
+Cinderbrand counts time, not swings, and goes on heating for as long as the stacks hold; its worth counts four fifths of its heat (`SkillDB.HEAT_SHARE`).
 
 **Balance:** each grade has a damage budget, 48% ATK a second at Lv 1 for Rusted, ×1.5 a grade
 (`SkillDB.budget`). Every damage skill is rated on that scale (`SkillDB.value`): a strike by its hits over
 its cooldown (`SkillDB.hit_total` counts spins that grow); an area skill per enemy at 0.6 of a strike, so it wins from 2 enemies up; a buff by the share
 of a typical kit (swings plus two skills of its grade) it adds while it lasts. Each skill sits within 0.8–1.25
 of its budget and each grade's best is at least ×1.3 the one below (`test_skill_casting.gd`). Full Moon is rated as one big hit of its grade
-made harder every 12 seconds. The heals, Vigil, Moonwell and Void Heart are judged in play. Run `godot --headless --script res://tools/dev/skill_table.gd`
+made harder every 12 seconds, Bloodrite as cast at 70% HP, and Heartfire's ember as taking in 1.5 times the average damage, since it goes in just before the big hits. The heals, Vigil, Moonwell and Void Heart are judged in play. Run `godot --headless --script res://tools/dev/skill_table.gd`
 (the `/skill-table` skill) to print the table.
 
 **Slots:** 1 to start, then more with promotions (Squire, Sergeant, Knight-Errant, Templar, Warlord: 6 max).
@@ -131,13 +144,15 @@ under him while it lasts, Vigil a ring at his feet that brightens with its stack
 beside him at full tempo. Full Moon's small moon hangs behind his shoulder and waxes with each cast; when it's full it breathes light, its icon reads FULL, and a ring of light opens
 on the enemy the big hit lands on. Passives play their effect and
 sound without the name, since they fire often. Big hits shake the screen (most damage skills, scaled to
-the skill), and Rend, Moonlit Flurry's last cut, Ember Wave and Void Rend, or any cast skill that fells a boss or the Trial monster, also
+the skill), and Rend, Moonlit Flurry's last cut, Ember Wave's first hit, Heartfire's thrust and burst, and Void Rend, or any cast skill that fells a boss or the Trial monster, also
 freeze the battle for a moment (hit-stop). Lunge is a thrust whatever he holds: he darts across the
 screen to his target, knocks it back with a slide and a puff of dust, and the view catches up with him. The battle moves him at once
 (`Combat._dash_to`); only the drawing takes time (`BattleView._lag`). The dagger flies from his hand. In Whirlwind he turns on the spot with his weapon out
 (`HeroSprite.hold`), a turn to each round of hits, in Shoulder Bash he throws himself shoulder first into the enemy, which is jolted back,
 for Rend he holds his weapon upright, then steps in as it comes down, and before Moonlit Flurry he sinks low, then glides forward as one line of light crosses the road and the cuts
-crisscross the enemies after it. In a Frenzy each swing draws a wide violet arc. Enemies start back at Battle Cry. A parried blow neither flashes nor rocks him: he thrusts
+crisscross the enemies after it. Ember Wave's low bank of flames leaves his blade and runs along the road, a few flames
+leaping up round each enemy it reaches. With Cinderbrand his blade glows redder with each stack, and nearly white at full heat. For Heartfire he draws back low and drives his weapon
+straight in; the ember grows in the enemy's chest until it bursts, with its damage in big orange numbers. Bloodrite's name shows the crit chance it gave. In a Frenzy each swing draws a wide violet arc. Enemies start back at Battle Cry. A parried blow neither flashes nor rocks him: he thrusts
 straight back, and the next swing lands with a bigger blue spark. With Void Heart owned, a dark heart beats over the knight on each cast. Skill damage numbers are
 cyan (the hits of a many-hit strike pop one after another); bleed and burn ticks are smaller red and
 orange numbers with a tint on the enemy. Markers over an enemy show bleed, burn, stun and armor break
