@@ -42,24 +42,30 @@ cooldown) but take no taps.
 
 **Reach** is counted in steps: 1 is sword reach, each step more is one enemy's space further (34 art px), and 5 is
 the whole screen (`Combat.reach_px`). A skill only sees the enemies within its reach, for casting on its own, for a tap
-and for what it hits. The Rusted to Ashen skills have reaches of their own; the others still cover the screen until each is
-settled ([Roadmap](ROADMAP.md)).
+and for what it hits. Only Thrown Dagger and Black Sun cover the whole screen.
 
 | Kind | Casts when | Target |
 |---|---|---|
 | Strike (nearest: Lunge, Thrown Dagger) | the nearest enemy in reach is still out of sword reach, or one plain blow won't kill it | the nearest enemy |
 | Strike timed to a blow (Shoulder Bash) | a tough enemy in reach lands its blow within 0.3s (of a boss or the Trial monster, only its special attack), or none has for 3s (`Combat.BLOW_SOON`, `BLOW_WAIT`) | the nearest enemy |
 | Strike that waits for a buff (Rend, Moonlit Flurry) | as below, but it waits up to 4s (`Combat.BUFF_WAIT`) while a buff to ATK or crit chance is nearly ready and none is up, or while Full Moon lacks one cast and a skill that isn't a big hit is nearly ready | the toughest enemy in reach |
+| The same (Void Rend) | as above, and it also waits for Rend's armor break when that's nearly ready | the toughest enemy in reach |
 | Strike that goes in first (Heartfire) | as below, but it waits up to 4s (`Combat.LEAD_WAIT`) while a buff to ATK, crit chance or swings, or another big hit, is nearly ready. It goes in ahead of the big hit, or right after the buff | the toughest enemy in reach |
 | Strike | an enemy one plain blow won't kill is on screen, or a boss or the Trial monster | the toughest enemy on screen |
 | Area | 2 or more enemies are in reach, or a boss or the Trial monster | every enemy in reach |
-| Area that waits for a buff (Ember Wave) | as above; for a boss or the Trial monster it waits like Rend, for a pack it doesn't | every enemy in reach |
+| Area that waits for a buff (Ember Wave, Black Sun) | as above; for a boss or the Trial monster it waits like Rend, for a pack it doesn't | every enemy in reach |
 | Heal | HP is under 60% | the knight |
 | Buff | an enemy one plain blow won't kill is in reach, or a boss or the Trial monster; before any other skill that's ready | the knight |
 | Buff that waits for a wound (Bloodrite) | as above, once he's under 70% HP (`Combat.WOUND_BELOW`) or it has waited 5s (`WOUND_WAIT`) beside a tough enemy | the knight |
+| Buff with a price (Abyssal Pact) | as for a buff, but never under 50% HP (`Combat.PRICE_ABOVE`), and it waits up to 4s (`PRICE_WAIT`) for a big hit that's nearly ready. It goes before the other buffs, and Bloodrite waits for it | the knight |
 | Support (Moonwell) | as for a buff, once at least three quarters of the cooldown it can take off would be used (`Combat.CHARGE_USED`), or after waiting 5s in a fight (`CHARGE_WAIT`) while another skill is on cooldown | the other skills |
 | Passive | never cast: works on its trigger (every Nth swing, every few seconds of fighting, a blow parried or taken, a skill cast, or always) | – |
 | Innate | never cast and takes no slot: works while owned | – |
+
+**Every big hit** also waits up to 1.5s (`Combat.STACK_WAIT`) for the last stack of Cinderbrand or Heavy Blow, which raise it, within the 4s it may wait in all.
+Battle Tempo only raises swings, so nothing waits for it.
+
+**Other area skills** wait up to 2s (`Combat.SUN_WAIT`) for Black Sun when it's nearly ready and a pack is in reach, and then until the pack is bunched up.
 
 So on stages where every enemy falls to one blow, the other strikes and buffs are saved for the boss and area skills
 clear packs before they reach the knight.
@@ -89,8 +95,9 @@ wilder with each grade. Every cast skill has a second effect; some passives, Moo
 | Ashen | Bloodrite | Buff | +45% crit chance for 12s at full HP, up to +80% the lower his HP at the cast | Each crit heals 2% of max HP | 24s |
 | Ashen | Cinderbrand | Passive | Every 5s of fighting: +8% ATK, up to 6 times | White-hot: at full heat, his swings burn for 40% of the hit over 2s | – |
 | Ashen | Heartfire | A thrust at sword reach, drawn back for 0.4s | 2600% ATK | Ember: takes in 25% of the damage the enemy takes for 5s, then bursts for as much | 16s |
-| Abyssal | Void Rend | 2 hits | 3200% ATK each | Double damage on enemies under 30% HP | 22s |
-| Abyssal | Abyssal Pact | Buff | +150% ATK for 12s | Costs 10% of current HP | 34s |
+| Abyssal | Void Rend | Slow single hit within 3 steps, raised for 0.6s, that cuts the air open; the tear closes 1s later | 2200% ATK, then 4400% as it closes | Execute: it closes for double on an enemy under 30% HP | 22s |
+| Abyssal | Abyssal Pact | Buff | +150% ATK for 12s | Price: 35% of his current HP | 34s |
+| Abyssal | Black Sun | Drags every ordinary enemy on screen together in front of him and holds them for 2s, then falls on everyone in sight | 4000% ATK | Hunger: +25% for each enemy beyond the first; a boss or Trial monster counts as 3 | 24s |
 | Abyssal | Void Heart | Innate | +30% skill damage while owned, with no slot | – | – |
 
 **A slow blow** (Rend) goes to the toughest enemy still in reach if its target falls while it's raised, and is ready again if no one is left. Nothing else
@@ -107,8 +114,16 @@ a step instead. The burst can't crit, and armor break doesn't raise it a second 
 **Burns** don't add up: the stronger one burns on, and a new one at least as strong takes its place without putting off its next tick. So Cinderbrand's quick swings keep a small
 fire going and leave Ember Wave's alone.
 
+**The tear** (Void Rend) hangs on its enemy, and hits with the buffs of the moment it closes. If the enemy falls first, it stays where it was on the road and closes on the
+nearest one within a step.
+
+**The sun** (Black Sun) also takes hold of enemies who walk up while it hangs there. Held enemies neither walk nor strike, and lose the blow they were winding up; he fights on, and what he
+hits reaches the bunch. Afterwards they step apart again. A boss or Trial monster isn't held or stopped, only hit.
+
+**The price** (Abyssal Pact) is taken from the HP he has, so it can't fell him. Paid at full HP, it leaves him at 65%, where Bloodrite gives 57% crit chance in place of 45%.
+
 **The full moon** fills by a quarter with every skill he casts. A big hit is a damage skill with a cooldown of 10s or more (`SkillDB.big_hit`: Whirlwind,
-Rend, Moonlit Flurry, Ember Wave, Heartfire, Void Rend). It empties the moon and doesn't fill it. With none equipped, any damage skill does. The moon never fades; it's lost when he falls.
+Rend, Moonlit Flurry, Ember Wave, Heartfire, Void Rend, Black Sun). It empties the moon and doesn't fill it. With none equipped, any damage skill does. The moon never fades; it's lost when he falls.
 
 **The parry** (Riposte) takes any blow of an ordinary enemy, but against a boss or Trial monster it's saved for the special attack, which comes as often as the
 parry is ready.
@@ -125,7 +140,7 @@ Cinderbrand counts time, not swings, and goes on heating for as long as the stac
 its cooldown (`SkillDB.hit_total` counts spins that grow); an area skill per enemy at 0.6 of a strike, so it wins from 2 enemies up; a buff by the share
 of a typical kit (swings plus two skills of its grade) it adds while it lasts. Each skill sits within 0.8–1.25
 of its budget and each grade's best is at least ×1.3 the one below (`test_skill_casting.gd`). Full Moon is rated as one big hit of its grade
-made harder every 12 seconds, Bloodrite as cast at 70% HP, and Heartfire's ember as taking in 1.5 times the average damage, since it goes in just before the big hits. The heals, Vigil, Moonwell and Void Heart are judged in play. Run `godot --headless --script res://tools/dev/skill_table.gd`
+made harder every 12 seconds, Bloodrite as cast at 70% HP, and Heartfire's ember as taking in 1.5 times the average damage, since it goes in just before the big hits. Black Sun is rated with two enemies caught, and Void Rend as finding its enemy low on HP three times in ten. The heals, Vigil, Moonwell and Void Heart are judged in play. Run `godot --headless --script res://tools/dev/skill_table.gd`
 (the `/skill-table` skill) to print the table.
 
 **Slots:** 1 to start, then more with promotions (Squire, Sergeant, Knight-Errant, Templar, Warlord: 6 max).
@@ -144,7 +159,7 @@ under him while it lasts, Vigil a ring at his feet that brightens with its stack
 beside him at full tempo. Full Moon's small moon hangs behind his shoulder and waxes with each cast; when it's full it breathes light, its icon reads FULL, and a ring of light opens
 on the enemy the big hit lands on. Passives play their effect and
 sound without the name, since they fire often. Big hits shake the screen (most damage skills, scaled to
-the skill), and Rend, Moonlit Flurry's last cut, Ember Wave's first hit, Heartfire's thrust and burst, and Void Rend, or any cast skill that fells a boss or the Trial monster, also
+the skill), and Rend, Moonlit Flurry's last cut, Ember Wave's first hit, Heartfire's thrust and burst, both hits of Void Rend and Black Sun's fall, or any cast skill that fells a boss or the Trial monster, also
 freeze the battle for a moment (hit-stop). Lunge is a thrust whatever he holds: he darts across the
 screen to his target, knocks it back with a slide and a puff of dust, and the view catches up with him. The battle moves him at once
 (`Combat._dash_to`); only the drawing takes time (`BattleView._lag`). The dagger flies from his hand. In Whirlwind he turns on the spot with his weapon out
@@ -153,7 +168,9 @@ for Rend he holds his weapon upright, then steps in as it comes down, and before
 crisscross the enemies after it. Ember Wave's low bank of flames leaves his blade and runs along the road, a few flames
 leaping up round each enemy it reaches. With Cinderbrand his blade glows redder with each stack, and nearly white at full heat. For Heartfire he draws back low and drives his weapon
 straight in; the ember grows in the enemy's chest until it bursts, with its damage in big orange numbers. Bloodrite's name shows the crit chance it gave. In a Frenzy each swing draws a wide violet arc. Enemies start back at Battle Cry. A parried blow neither flashes nor rocks him: he thrusts
-straight back, and the next swing lands with a bigger blue spark. With Void Heart owned, a dark heart beats over the knight on each cast. Skill damage numbers are
+straight back, and the next swing lands with a bigger blue spark. For Void Rend he holds his weapon high, and the cut leaves a narrow black tear in
+the air that gapes and slams shut. He lifts his weapon to the Black Sun: the background goes dark behind the fighters while it hangs over the road, the only skill that does this, until it drops on the bunch and
+closes. With Void Heart owned, a small dark heart beats once in his chest as a big hit lands, and at no other time. Skill damage numbers are
 cyan (the hits of a many-hit strike pop one after another); bleed and burn ticks are smaller red and
 orange numbers with a tint on the enemy. Markers over an enemy show bleed, burn, stun and armor break
 while they last. Abyssal Pact floats its HP cost; Bloodrite's heals (one per crit) float as one number

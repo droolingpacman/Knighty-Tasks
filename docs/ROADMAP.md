@@ -47,14 +47,14 @@ casts and its second effect, a grade at a time, and build it once they've picked
 
 Settled: no mana (cooldowns and stacks set the rhythm); second phases for Trial monsters only; AUTO bursts decently and a well-timed tap does better.
 
-1. **Rusted skills** are in and checked on the phone. **Iron: check on the phone:** Whirlwind's spin, Second Wind's slow half, Vigil's ring, and Shoulder Bash:
-   does AUTO visibly stop blows, and is the spin plain enough for Iron? **Steel** is in and checked on
-   the phone. **Moonsteel** is in and the user likes it. **Ashen** is in and looks good to the user. **Still open, to check on the phone:** Ember Wave's roll, whether Cinderbrand's glow
-   shows well on every weapon, Heartfire's thrust and burst, and whether AUTO's timing of Bloodrite and Heartfire feels right.
-2. **The last grade**, Abyssal, as above. Until then its skills reach the whole screen.
-   Void Heart's beat on every cast is too much: offer something quieter, such as a beat only on big hits.
-3. **AUTO saves for a burst:** Rend, Moonlit Flurry and, on bosses, Ember Wave wait for a buff and for the last quarter of Full Moon (`"timing": "buff"` in `SkillDB`), and Heartfire goes in
-   just before them (`"lead"`). Give the Abyssal big hits the same, and let them wait for other full stacks too, never so long that a cast is wasted.
+1. **Every grade is in.** Rusted, Steel, Moonsteel and Ashen look good to the user. **Still open, to check on the phone:**
+   - Iron: Whirlwind's spin, Second Wind's slow half, Vigil's ring, and Shoulder Bash: does AUTO visibly stop blows, and is the spin plain enough for Iron?
+   - Ashen: Ember Wave's roll, whether Cinderbrand's glow shows well on every weapon, Heartfire's thrust and burst, and whether AUTO's timing of Bloodrite and Heartfire feels right.
+   - Abyssal: Void Rend's cut and slam, whether the tear hides too much of the enemy, Black Sun's dark background and how the pack bunches up, whether Abyssal Pact's price feels
+     fair with and without Bloodrite, and whether Void Heart's beat on big hits is quiet enough.
+2. **Shadow, maybe a later skill** (the user likes it): a passive. His own shadow stands behind him and repeats each big hit about a second later for part of its damage. Settle its numbers,
+   its name, its grade and its look with the user before building it.
+3. **AUTO saves for a burst** as in [Skills](SKILLS_AND_PROMOTIONS.md#1-skills). Look at it again after the enemy pacing: Black Sun is worth more in bigger packs.
 4. **Boss fights:** health in layers and a timer bar, a wind-up to see before a special attack, bosses that knock the knight back, and a second phase for
    Trial monsters. Set boss HP together with item 8's ramp.
    - **A health bar for each Trial monster**, its frame styled after the monster, in place of the plain gold bar all of them share (`BattleView._draw_overlay`).
@@ -70,10 +70,13 @@ Settled: no mana (cooldowns and stacks set the rhythm); second phases for Trial 
    let the user pick.
 - **Balance at the end of each grade:** `/skill-table`, `/sim-year`. With Rusted alone Champion came about 12 days late; with Iron in, seeds 1 to 3
   were back to day 83 to 92, about where it was. With Steel, ten seeds average day 99 against 91 before it, each about 10 days either way; with Moonsteel still 99, with Ashen 102.
-  Compare ten seeds, not three, and re-tune once Abyssal and the new enemy pacing are in.
+  With Abyssal in, ten seeds
+  over 365 days leave Champion where it was (day 99), but Lord Commander comes on day 199 against 177 and Ashen Knight on day 291 against 264. That's Black Sun: Trials are one on one, where it's
+  worth less than a strike (`"boss": 3` in its hunger), and one more skill in the grade means fewer copies of each. The other two keep the old pace.
+  Compare ten seeds, not three, and re-tune once the new enemy pacing is in.
 - Also left from the first pass: a looping aura per buff instead of the one shared loop tinted by grade,
   a look for a stunned enemy, a setting to turn the screen shake
-  down, and a listen to the skill sounds on the phone against the music (Whirlwind, Shoulder Bash, Rend, Battle Tempo, Moonlit Flurry, Frenzy, Full Moon, Ember Wave, Cinderbrand and Heartfire are new).
+  down, and a listen to the skill sounds on the phone against the music (Whirlwind, Shoulder Bash, Rend, Battle Tempo, Moonlit Flurry, Frenzy, Full Moon, Ember Wave, Cinderbrand, Heartfire, Void Rend, Black Sun and Void Heart are new).
 - **Done when** every skill is settled with the user and in with tests, bosses fight as above, and the year sim holds.
 
 ### Enemy pacing: enemies that come faster and faster

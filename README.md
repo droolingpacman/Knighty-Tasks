@@ -18,7 +18,7 @@ becomes a journal of your days.
 - **Idle auto-battle:** the knight fights on their own, stage after stage, and keeps earning while the
   app is closed.
 - **Gear:** 4 slots and 9 grades from Rusted to Primordial, with 36 different weapons shown in the knight's hands. Summon it in Vesper's shop, then merge, enhance and awaken it.
-- **Skills and promotions:** 23 skills (auto-cast, passive and innate), a passive Techniques tree, and 17 ranks won in Trial
+- **Skills and promotions:** 24 skills (auto-cast, passive and innate), a passive Techniques tree, and 17 ranks won in Trial
   duels against a monster of their own.
 - **Hero level:** kills and every logged task give EXP; each level gives a point for Might, Fortitude or
   Fortune, and Vesper's Favors guide a new knight through each system up to Banneret.
