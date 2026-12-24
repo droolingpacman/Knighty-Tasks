@@ -49,8 +49,7 @@ Settled: no mana (cooldowns and stacks set the rhythm); second phases for Trial 
 
 1. **Rusted skills** are in and checked on the phone. **Iron: check on the phone:** Whirlwind's spin, Second Wind's slow half, Vigil's ring, and Shoulder Bash:
    does AUTO visibly stop blows, and is the spin plain enough for Iron? **Steel** is in and checked on
-   the phone. **Moonsteel: check on the phone:** Moonlit Flurry's stance, draw and late cuts, Frenzy's wide swings (few and heavy enough?), whether Moonwell comes at a good
-   moment, and Full Moon: is the moon easy to see and in nobody's way, and does saving it for a big hit feel worth it?
+   the phone. **Moonsteel** is in and the user likes it.
 2. **The other grades**, Ashen and Abyssal, a grade at a time as above. Until then their skills reach the whole screen. Slower and plainer the lower the grade.
    Void Heart's beat on every cast is too much: offer something quieter, such as a beat only on big hits.
 3. **AUTO saves for a burst:** Rend and Moonlit Flurry wait for a buff and for the last quarter of Full Moon (`"timing": "buff"` in `SkillDB`). Give the other big hits the
@@ -93,6 +92,17 @@ The user wants both counters back beside Gold and Stars (`TopBar.COUNTERS`), rat
 - A currency shows in one place at a time ([Menus](MENUS.md#pages)), so take the Ingots off Gear, and the Scrolls off the Shop's skill section and Techniques.
 - Hearts and Crystals stay beside training.
 - **Done when** it's checked in screenshots on a phone and both Fold screens, `test_the_pages_show_what_they_spend` follows, and Menus and Design say where each shows.
+
+### Earnings from time away: an icon to tap
+The user wants to collect the Gold and EXP earned while the game was closed by tapping an icon, in place of the Welcome back pop-up that opens on its own (`Main._show_offline_reward`).
+- **The icon** shows only while something waits to be collected. A tap pays the Gold and EXP and tells how much of each it was. Ask the user first where it goes and what it
+  looks like (it belongs with the [floating icons](MENUS.md#pages) over the battle), and how the amounts show: a small panel, or numbers flying to the counters.
+- **Nothing is paid before the tap.** Today `Offline.collect` pays at once and the pop-up only reports it. Uncollected earnings have to be kept in the save (`/save-change`), so
+  that closing the game or updating it loses nothing, and level-ups come with the tap.
+- **Another absence before the tap** adds to what waits. Settle with the user whether the cap (8 to 12 hours) then counts for everything waiting or for each absence.
+- Coming back to a game the phone froze in the background (`Game._catch_up`) works the same way. Check what waits on the pop-up today: the camp screen, and the back button's test.
+- **Done when** no pop-up opens by itself, tests cover saving, adding up and collecting once, the icon is checked in screenshots on a phone and both Fold screens, and
+  Design, Menus and Gear & customization describe it.
 
 ### Leaner screen: what's left
 - **Fewer red dots.** With a rich save nearly every tab has one, so none stands out; maybe only the bottom
