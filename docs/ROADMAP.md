@@ -40,32 +40,30 @@ The weapons, thrust and particles are settled ([Weapons](WEAPONS.md)). Left to j
 - Are the new skill, resource, stat, bottom tab and top bar menu icons clear at their size?
 - **Done when** the user has checked these, and fixes are in.
 
-### Skills pass 2: tailored skills, their UI and PixelLab art
-The first overhaul gave every skill the same reach (anything on screen) and drew all icons and effects in
-code. This pass tunes each skill on its own, reworks the skill screens and redraws the art in PixelLab.
-Start by going through the skills with the user: decisions first, then the work.
+### Skills and combat rework
+Fights should build toward a burst, bosses should fight back, and every skill should have a reach and a motion of its own, all
+within [the slow build-up](DESIGN.md#1-the-vision-in-one-paragraph). **Ask the user before working on any skill:** offer a few options for what it does, its reach, when it
+casts and its second effect, a grade at a time, and build it once they've picked. New skills are wanted too, offered the same way.
 
-- **Each skill on its own (ask the user first).** Go through the 18 skills one at a time with short
-  multiple-choice questions: what it should feel like, its reach, when it casts, its second effect and its
-  look. Known so far: some skills should be melee only, Cleave first (it sweeps the enemies in sword reach,
-  not the whole screen). Today every skill reaches `Combat.SKILL_RANGE`; give each skill its own reach in
-  `SkillDB.SKILLS` (melee, a few enemies ahead, or the screen) and let `Combat._try_cast` and the casting
-  rules use it. Then re-check the budget (`/skill-table`; a melee area skill hits fewer enemies, so its
-  `AOE_SHARE` scoring may need a reach factor), the year sim (`/sim-year`) and the tests in
-  `test_skill_casting.gd`, and update the skill table in SKILLS_AND_PROMOTIONS.
-- **Skill UI (ask the user what to change).** The Skills page (`SkillsPanel`: the slot row, the
-  collection grid, the details pop-up) and the skill slots (`SkillBar`: icon size and place, the cooldown
-  sweep, the ready glow, the buff bar, taps). Check each change in screenshots and captures (`skills=`, `cast=`, `tap=ID@N`).
-- **PixelLab effects.** The icons are done. Redraw the effect sheets (now `tools/art/skill_fx.py`) with PixelLab:
-  animations of single images in `images.json`, which `pixellab.py` can already make, turned into the same square
-  frames so `BattleView` still reads them. Compare one effect side by side with the current one before doing all 18, and
-  let the user pick.
+Settled: no mana (cooldowns and stacks set the rhythm); second phases for Trial monsters only; AUTO bursts decently and a well-timed tap does better.
+
+1. **Rusted skills: check on the phone.** In: reach in steps, Lunge's dash, Cleave over two enemies, Heavy Blow's stacks and the new Thrown Dagger.
+   Does the dash feel good and stay easy to follow, is it used too often on easy stages, are 4 seconds right before stacks fade?
+2. **The other grades**, Iron to Abyssal, a grade at a time as above. Until then their skills reach the whole screen. Slower and plainer the lower the grade.
+3. **AUTO saves for a burst:** big hits wait a little for a buff or full stacks, never so long that a cast is wasted.
+4. **Boss fights:** health in layers and a timer bar, a wind-up to see before a special attack, bosses that knock the knight back, and a second phase for
+   Trial monsters. Set boss HP together with item 8's ramp.
+5. **Skill screens:** what a held skill is waiting for, clearer callouts, and item 10's loadouts. Ask the user what else to change on the Skills page and the slots.
+6. **PixelLab effects.** The icons are done. Redraw the effect sheets (now `tools/art/skill_fx.py`) with PixelLab:
+   animations of single images in `images.json`, which `pixellab.py` can already make, turned into the same square
+   frames so `BattleView` still reads them. Compare one effect side by side with the current one before doing them all, and
+   let the user pick.
+- **Balance at the end of each grade:** `/skill-table`, `/sim-year`. Rusted moved most ranks by a few days either way over seeds 1 to 5, but Champion about 12
+  days later on average; re-tune once the other grades are in.
 - Also left from the first pass: a looping aura per buff instead of the one shared loop tinted by grade,
   a look for Frenzy's cleave-through hit and for a stunned enemy, a setting to turn the screen shake
   down, and a listen to the skill sounds on the phone against the music.
-- **Done when** each skill's reach and role are settled with the user and in with tests, the budget and
-  the year sim hold, the reworked skill UI is checked in screenshots and captures, and the icons and
-  effects the user picked are made by PixelLab from scripts in `tools/art`.
+- **Done when** every skill is settled with the user and in with tests, bosses fight as above, and the year sim holds.
 
 ### The Shop and crests: check on the phone
 - **Check on the phone:** the full-screen Shop on both Fold screens, whether its fade from the camp feels right, and whether the expand button

@@ -24,8 +24,8 @@ lowest grade first. It turns the hundreds of leftover low-grade copies into prog
 **Owned effect:** like gear, every skill you own adds ATK % (0.5% per level for Rusted, doubling each grade
 up to 16% per level for Abyssal), equipped or not.
 
-**Auto-cast:** with the AUTO switch over the home pane on (settings `auto_skills`, the default), equipped skills fire on their own when off cooldown, on any enemy on screen (not only one in
-sword reach), each kind when it pays off. A skill that waits stays charged. Cooldowns keep ticking while the
+**Auto-cast:** with the AUTO switch over the home pane on (settings `auto_skills`, the default), equipped skills fire on their own when off cooldown, on the enemies within their reach,
+each kind when it pays off. A skill that waits stays charged. Cooldowns keep ticking while the
 knight walks. Recasting a buff refreshes it.
 
 With AUTO off only taps cast; passives still work on their own.
@@ -40,27 +40,34 @@ needs an enemy in sight and something to do (the heal: HP to restore or a shield
 skill on cooldown). A tap that can't cast plays the deny sound. Passives show their icon (Riposte its
 cooldown) but take no taps.
 
+**Reach** is counted in steps: 1 is sword reach, each step more is one enemy's space further (34 art px), and 5 is
+the whole screen (`Combat.reach_px`). A skill only sees the enemies within its reach, for casting on its own, for a tap
+and for what it hits. The Rusted skills and Riposte have reaches of their own; the others still cover the screen until each is
+settled ([Roadmap](ROADMAP.md)).
+
 | Kind | Casts when | Target |
 |---|---|---|
+| Strike (nearest: Lunge, Thrown Dagger) | the nearest enemy in reach is still out of sword reach, or one plain blow won't kill it | the nearest enemy |
 | Strike | an enemy one plain blow won't kill is on screen, or a boss or the Trial monster | the toughest enemy on screen |
-| Area | 2 or more enemies are on screen, or a boss or the Trial monster | every enemy on screen |
+| Area | 2 or more enemies are in reach, or a boss or the Trial monster | every enemy in reach |
 | Heal | HP is under 60% (it heals); above that, when a tough enemy comes (it shields) | the knight |
 | Buff | an enemy one plain blow won't kill is on screen, or a boss or the Trial monster | the knight |
 | Support | as for a buff, while another equipped skill waits on its cooldown | the other skills |
 | Passive | never cast: works on its trigger (every Nth swing, a blow taken, or always) | – |
 | Innate | never cast and takes no slot: works while owned | – |
 
-So on stages where every enemy falls to one blow, strikes and buffs are saved for the boss and area skills
+So on stages where every enemy falls to one blow, the other strikes and buffs are saved for the boss and area skills
 clear packs before they reach the knight.
 
-Each grade has three skills. Every cast skill has a second effect; passives, Moonwell and Void Heart are
-the effect themselves:
+Each grade has at least three skills, and they follow [the slow build-up](DESIGN.md#1-the-vision-in-one-paragraph): plain steel at Rusted,
+wilder with each grade. Every cast skill has a second effect; most passives, Moonwell and Void Heart are the effect themselves:
 
 | Grade | Skill | Kind | Base effect | Second effect | Cooldown |
 |---|---|---|---|---|---|
-| Rusted | Cleave | Hits every enemy | 140% ATK | Bleed: half the hit again over 3s | 7s |
-| Rusted | Lunge | Single hit | 380% ATK | Knocks the enemy back and resets its blow | 8s |
-| Rusted | Heavy Blow | Passive | Every 5th swing adds 240% ATK | – | – |
+| Rusted | Cleave | Hits every enemy within 2 steps | 150% ATK | Bleed: half the hit again over 3s | 7s |
+| Rusted | Lunge | Dashes to the nearest enemy within 3 steps and stays there | 380% ATK | Knocks the enemy back and resets its blow | 8s |
+| Rusted | Thrown Dagger | Single hit on the nearest enemy on screen | 125% ATK | First strike: +50% on an enemy still out of sword reach | 3s |
+| Rusted | Heavy Blow | Passive | Every 5th swing adds 160% ATK | Momentum: each one adds +4% ATK, up to 8 times | – |
 | Iron | Second Wind | Heal | 25% max HP | Unhurt: a shield blocking 12% of max HP for 6s | 14s |
 | Iron | Whirlwind | 4 hits | 180% ATK each | Heals 10% of the damage dealt | 10s |
 | Iron | Vigil | Passive | Heals 1.5% of max HP a second while enemies are on screen | – | – |
@@ -77,6 +84,10 @@ the effect themselves:
 | Abyssal | Abyssal Pact | Buff | +150% ATK for 12s | Costs 10% of current HP | 34s |
 | Abyssal | Void Heart | Innate | +30% skill damage while owned, with no slot | – | – |
 
+**Heavy Blow's stacks** hold while swings keep landing. After 4 seconds without one they fade, one every half second
+(`Combat.STACK_HOLD`, `STACK_FADE`), so a short walk between packs keeps them and a long one doesn't. They're lost when he falls. The skill's
+icon counts them. Its worth counts the average over 30 seconds of fighting (`SkillDB.stack_bonus`).
+
 **Balance:** each grade has a damage budget, 48% ATK a second at Lv 1 for Rusted, ×1.5 a grade
 (`SkillDB.budget`). Every damage skill is rated on that scale (`SkillDB.value`): a strike by its hits over
 its cooldown; an area skill per enemy at 0.6 of a strike, so it wins from 2 enemies up; a buff by the share
@@ -88,21 +99,21 @@ Moonwell and Void Heart are judged in play. Run `godot --headless --script res:/
 **Slots:** 1 to start, then more with promotions (Squire, Sergeant, Knight-Errant, Templar, Warlord: 6 max).
 The Skills page shows them as six cards in two rows: each equipped skill's icon, name, level and cooldown
 (after cooldown reduction; "passive" for passives), or the rank that opens a locked slot. Tapping a skill
-opens its pop-up: its numbers at its level (`SkillDB.numbers`), its second effect (`SkillDB.effect_text`),
+opens its pop-up: its numbers at its level (`SkillDB.numbers`), its second effect (`SkillDB.effect_text`), its reach,
 when it casts (`SkillDB.cast_rule`), its cooldown and owned effect, copies toward the next level and the
 next level's numbers, with Equip, Level up or Fuse. A skill not owned yet opens the same pop-up at Lv 1,
 with where to get it and no buttons.
 
 **In battle:** each skill has its own effect and sound (`BattleView.SKILL_FX` says where each plays: on
-the enemies hit, hit by hit for many-hit strikes, under the knight, on him or just ahead). A cast floats
+the enemies hit, flying to them, hit by hit for many-hit strikes, under the knight, on him or just ahead). A cast floats
 the skill's name in its grade color (names cast together stack) and flashes the knight in that color;
 attack skills make him swing, and the others stretch him up in a cast pose. A buff also loops an aura
 under him while it lasts, and Vigil a ring of rising motes while it heals. Passives play their effect and
 sound without the name, since they fire often. Big hits shake the screen (most damage skills, scaled to
 the skill), and Rend, Ember Wave and Void Rend, or any cast skill that fells a boss or the Trial monster, also
-freeze the battle for a moment (hit-stop). Lunge knocks its target back with a slide and a puff of dust;
-when that is the enemy the knight is swinging at, he dashes after it so the swing doesn't land out of
-reach. With Void Heart owned, a dark heart beats over the knight on each cast. Skill damage numbers are
+freeze the battle for a moment (hit-stop). Lunge is a thrust whatever he holds: he darts across the
+screen to his target, knocks it back with a slide and a puff of dust, and the view catches up with him. The battle moves him at once
+(`Combat._dash_to`); only the drawing takes time (`BattleView._lag`). The dagger flies from his hand. With Void Heart owned, a dark heart beats over the knight on each cast. Skill damage numbers are
 cyan (the hits of a many-hit strike pop one after another); bleed and burn ticks are smaller red and
 orange numbers with a tint on the enemy. Markers over an enemy show bleed, burn, stun and armor break
 while they last. Abyssal Pact floats its HP cost; Bloodrite's heals (one per crit) float as one number

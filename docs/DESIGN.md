@@ -18,6 +18,12 @@ got done on any day.
 Knightly Tasks belongs to the idle auto-battler genre (games like Slayer Legend), with its own name,
 characters, art, sound and world.
 
+**A slow build-up.** The game starts plain and grows wilder over the year, so that there is always something
+bigger ahead. A Rusted skill is a man with a bad sword: small effects, one clear motion, hardly any screen shake.
+Each grade, rank and new system adds a little speed, reach and light. Screens full of effects and very fast
+attacks belong to the very late game, if anywhere. New skills, effects, enemies and stats are judged against
+where in the year the player meets them.
+
 ---
 
 ## 2. Core features
