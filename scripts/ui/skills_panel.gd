@@ -142,7 +142,7 @@ func _on_dialog_visibility() -> void:
 
 ## A slot picked for the chosen skill (SkillBar only asks while `choosing`, and only for open slots).
 func _on_slot(i: int) -> void:
-	if not _choosing_slot or _selected == "" or i >= Promotion.skill_slots(Game.state.rank):
+	if not _choosing_slot or _selected == "" or i >= SkillBook.open_slots(Game.state):
 		return
 	SkillBook.equip(Game.state, i, _selected)
 	_choosing_slot = false
@@ -153,13 +153,13 @@ func _on_slot(i: int) -> void:
 func _on_equip() -> void:
 	var s := Game.state
 	var at := s.skill_slots.find(_selected)
-	if at >= 0 and at < Promotion.skill_slots(s.rank):
+	if at >= 0 and at < SkillBook.open_slots(s):
 		SkillBook.unequip(s, at)
 		_dialog.hide()
 		Game.stats_changed()
 		return
 	var free := s.skill_slots.find("")
-	if free >= 0 and free < Promotion.skill_slots(s.rank):
+	if free >= 0 and free < SkillBook.open_slots(s):
 		SkillBook.equip(s, free, _selected)
 		_dialog.hide()
 		Game.stats_changed()
@@ -230,7 +230,7 @@ func refresh() -> void:
 	var s := Game.state
 	_fuse_all.visible = SkillBook.can_fuse_any(s)
 	_slots.choosing = _choosing_slot
-	var open := Promotion.skill_slots(s.rank)
+	var open := SkillBook.open_slots(s)
 	for id in _grid_tiles:
 		var t: CollectionTile = _grid_tiles[id]
 		var owned: bool = s.skills.has(id)
@@ -272,7 +272,7 @@ func _refresh_detail() -> void:
 		return
 	var sk: Dictionary = s.skills[_selected]
 	var lvl: int = sk["level"]
-	var open := Promotion.skill_slots(s.rank)
+	var open := SkillBook.open_slots(s)
 	var at := s.skill_slots.find(_selected)
 	var equipped := at >= 0 and at < open
 	_dialog.set_head(_icon_of(_selected), info["name"], SkillDB.grade_color(_selected),

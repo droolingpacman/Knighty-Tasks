@@ -67,12 +67,26 @@ func _setup() -> void:
 	dressed.custom_minimum_size = Vector2(520, 0)
 	box.add_child(dressed)
 
+	var switches := HBoxContainer.new()
+	box.add_child(switches)
+	var slots := CheckButton.new()
+	slots.name = "Slots"
+	slots.text = "All skill slots"
+	slots.add_theme_font_size_override("font_size", 22)
+	slots.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	slots.button_pressed = bool(Game.state.settings.get("dev_slots", false))
+	slots.toggled.connect(func(on: bool):
+		Game.state.settings["dev_slots"] = on
+		Game.stats_changed()
+		Game.save_game())
+	switches.add_child(slots)
 	var cats := CheckButton.new()
-	cats.text = "A cat by the road at every stage"
+	cats.text = "Cat every stage"
+	cats.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	cats.add_theme_font_size_override("font_size", 22)
 	cats.button_pressed = bool(Game.state.settings.get("dev_cats", false))
 	cats.toggled.connect(func(on: bool): Game.state.settings["dev_cats"] = on)
-	box.add_child(cats)
+	switches.add_child(cats)
 
 	# What the phone reports about its screen, to tune ScreenFit (folded and unfolded).
 	var screen := UITheme.label(ScreenFit.describe(get_tree().root), 20, UITheme.DIM)

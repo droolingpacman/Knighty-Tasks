@@ -66,7 +66,7 @@ static func _block(tile: float, rows: int, gap: float) -> float:
 
 
 func _process(delta: float) -> void:
-	_open = Promotion.skill_slots(Game.state.rank)
+	_open = SkillBook.open_slots(Game.state)
 	var fighting := {}
 	for sk in Game.combat.skills:
 		fighting[sk["id"]] = true

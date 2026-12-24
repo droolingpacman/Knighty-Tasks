@@ -53,7 +53,7 @@ static func skills_ready(state: PlayerState) -> bool:
 			return true
 	var active := SkillBook.active(state)
 	var slottable := state.skills.keys().filter(func(id): return SkillDB.slotted(id)).size() # Void Heart needs no slot
-	return active.size() < Promotion.skill_slots(state.rank) and active.size() < slottable
+	return active.size() < SkillBook.open_slots(state) and active.size() < slottable
 
 
 static func techniques_ready(state: PlayerState) -> bool:

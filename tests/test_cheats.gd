@@ -30,6 +30,22 @@ func test_unlock_all_skills_adds_every_skill_once() -> void:
 	assert_eq(Cheats.unlock_all_skills(s), 0, "a second press adds nothing")
 
 
+func test_all_skill_slots_opens_them_at_any_rank_and_closes_them_again() -> void:
+	var s := PlayerState.new_game()
+	Cheats.unlock_all_skills(s)
+	assert_false(SkillBook.equip(s, 5, "rend"), "(a Recruit has one slot)")
+	s.settings["dev_slots"] = true
+	assert_eq(SkillBook.open_slots(s), 6)
+	assert_true(SkillBook.equip(s, 5, "rend"))
+	assert_true("rend" in SkillBook.active(s))
+	assert_eq(s.rank, 0, "the rank stays")
+	var back := PlayerState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	assert_true("rend" in SkillBook.active(back), "(kept in the save)")
+	s.settings["dev_slots"] = false
+	assert_false("rend" in SkillBook.active(s), "off: only the rank's slots fight")
+	assert_eq(s.skill_slots[5], "rend", "and the skill waits in its slot")
+
+
 func test_developer_settings_survive_a_save() -> void:
 	var s := PlayerState.new_game()
 	s.settings["dev_mode"] = true

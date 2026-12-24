@@ -5,6 +5,13 @@ extends RefCounted
 const SUMMON_COST := 2 ## Scrolls per skill pull.
 
 
+## How many skill slots are open: by rank, or all of them with the cheat on (settings "dev_slots").
+static func open_slots(state: PlayerState) -> int:
+	if state.settings.get("dev_slots", false):
+		return state.skill_slots.size()
+	return Promotion.skill_slots(state.rank)
+
+
 ## Pulls `count` skills. Uses the same grade odds, summon levels and pity as gear.
 ## Returns [{"id", "new"}], or [] if there aren't enough Scrolls.
 static func summon(state: PlayerState, count: int, rng: RandomNumberGenerator) -> Array:
@@ -34,7 +41,7 @@ static func add_skill(state: PlayerState, id: String) -> bool:
 		return false
 	state.skills[id] = {"count": 0, "level": 1}
 	var free := state.skill_slots.find("") if SkillDB.slotted(id) else -1
-	if free >= 0 and free < Promotion.skill_slots(state.rank):
+	if free >= 0 and free < SkillBook.open_slots(state):
 		state.skill_slots[free] = id
 	return true
 
@@ -64,7 +71,7 @@ static func level_all(state: PlayerState) -> int:
 
 ## Puts `id` in slot `slot` (moving it if it's already in another slot).
 static func equip(state: PlayerState, slot: int, id: String) -> bool:
-	if not state.skills.has(id) or not SkillDB.slotted(id) or slot >= Promotion.skill_slots(state.rank):
+	if not state.skills.has(id) or not SkillDB.slotted(id) or slot >= SkillBook.open_slots(state):
 		return false
 	var old := state.skill_slots.find(id)
 	if old >= 0:
@@ -80,7 +87,7 @@ static func unequip(state: PlayerState, slot: int) -> void:
 ## The skills that actually fire: equipped in an unlocked slot.
 static func active(state: PlayerState) -> Array:
 	var out := []
-	for i in Promotion.skill_slots(state.rank):
+	for i in SkillBook.open_slots(state):
 		if state.skill_slots[i] != "":
 			out.append(state.skill_slots[i])
 	return out
@@ -94,7 +101,7 @@ static func equip_best(state: PlayerState) -> void:
 		var gb: int = SkillDB.SKILLS[b]["grade"]
 		return ga > gb or (ga == gb and state.skills[a]["level"] > state.skills[b]["level"]))
 	for i in state.skill_slots.size():
-		state.skill_slots[i] = owned[i] if i < owned.size() and i < Promotion.skill_slots(state.rank) else ""
+		state.skill_slots[i] = owned[i] if i < owned.size() and i < SkillBook.open_slots(state) else ""
 
 
 ## --- Fusion -----------------------------------------------------------------
