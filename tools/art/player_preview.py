@@ -6,6 +6,8 @@
     python3 tools/art/player_preview.py --mixed out.png      random mixes of pieces from different sets, slot by slot
     python3 tools/art/player_preview.py --beside out.png PIECE[+PIECE...] [weapon rank]     him among the enemies and bosses
     python3 tools/art/player_preview.py --gif out.gif PIECE[+PIECE...] [weapon rank]        his animations one after another
+    python3 tools/art/player_preview.py --fit armor_4        him in mid-stride in an armor, as pixellab/player/clothes/armor_4_fit.png:
+                                          what PixelLab draws again as armor_4_stride. Build the armor without its stride first.
 
 A look is its pieces in order, a later one over an earlier: armor_2+long+plain. "base", "spiky" and "plain" are there already,
 and "bare" takes off the cape.
@@ -156,6 +158,12 @@ def gif(path, look, rank):
 	frames[0].save(path, save_all=True, append_images=frames[1:], duration=times, loop=0)
 
 
+def fit(name):
+	n = RIG["anims"]["run"]["cells"].index(player.CELLS.index(player.STRIDE))
+	x, y = MARGIN + player.AT[0], MARGIN + player.AT[1]
+	frame(dressed(name), "run", n).crop((x, y, x + 48, y + 48)).save(os.path.join(player.RAW, "clothes", name + "_fit.png"))
+
+
 def main():
 	mode, path = sys.argv[1], sys.argv[2]
 	zoom = int(sys.argv[sys.argv.index("--zoom") + 1]) if "--zoom" in sys.argv else 3
@@ -171,6 +179,8 @@ def main():
 		beside(path, look, rank)
 	elif mode == "--gif":
 		gif(path, look, rank)
+	elif mode == "--fit":
+		fit(path)
 
 
 if __name__ == "__main__":

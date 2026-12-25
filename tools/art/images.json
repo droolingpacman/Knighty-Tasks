@@ -242,40 +242,40 @@
     "seed": 101
    },
    "armor_0": {
-    "description": "tattered brown leather coat with patches and a frayed hem. Front view of one single empty suit of body armor from neck to waist, no head, no helmet, no person, no legs.",
-    "seed": 102
+    "description": "short patched brown leather jerkin over a tan shirt, one small rusty iron cap strapped on one shoulder, a rope belt. Front view of one single empty suit of body armor from neck to waist, no head, no helmet, no person, no legs.",
+    "seed": 201
    },
    "armor_1": {
-    "description": "heavy dark charcoal grey greatcoat with a row of iron buttons and riveted iron shoulder plates. Front view of one single empty suit of body armor from neck to waist, no head, no helmet, no person, no legs.",
-    "seed": 102
+    "description": "dark charcoal grey greatcoat with a row of iron buttons, one round riveted dull iron shoulder plate, a brown leather belt, coat tails. Front view of one single empty suit of body armor from neck to waist, no head, no helmet, no person, no legs.",
+    "seed": 201
    },
    "armor_2": {
-    "description": "brigandine of polished pale steel plates over dark blue cloth, round steel shoulder plates. Front view of one single empty suit of body armor from neck to waist, no head, no helmet, no person, no legs.",
-    "seed": 102
+    "description": "polished pale steel breastplate with rounded shoulder plates of two overlapping steel layers, a brown belt, a short deep blue cloth skirt. Front view of one single empty suit of body armor from neck to waist, no head, no helmet, no person, no legs.",
+    "seed": 202
    },
    "armor_3": {
-    "description": "pale lavender steel breastplate over a violet tunic with a violet mantle on the shoulders. Front view of one single empty suit of body armor from neck to waist, no head, no helmet, no person, no legs.",
-    "seed": 103
+    "description": "pale silver-lavender plate armor with a large silver crescent moon horn rising from each shoulder, a violet gem on the breastplate, a violet cloth skirt with a silver hem. Front view of one single empty suit of body armor from neck to waist, no head, no helmet, no person, no legs.",
+    "seed": 202
    },
    "armor_4": {
-    "description": "ash grey plate armor with bright orange gold trim and big round grey shoulder plates with gold rims. Front view of one single empty suit of body armor from neck to waist, no head, no helmet, no person, no legs.",
-    "seed": 101
+    "description": "ash grey plate armor with glowing orange edges, large shoulder plates of three overlapping layers with orange rims, a glowing ember in the middle of the breastplate. Front view of one single empty suit of body armor from neck to waist, no head, no helmet, no person, no legs.",
+    "seed": 202
    },
    "armor_5": {
-    "description": "black ragged armor with glowing crimson red cracks and torn black cloth. Front view of one single empty suit of body armor from neck to waist, no head, no helmet, no person, no legs.",
-    "seed": 101
+    "description": "black plate armor with thin silver edges, huge jagged shoulder plates with sharp spikes pointing up, a glowing crimson crack down the breastplate, a crimson belt. Front view of one single empty suit of body armor from neck to waist, no head, no helmet, no person, no legs.",
+    "seed": 202
    },
    "armor_6": {
-    "description": "ivory white plate armor with bright gold trim and golden shoulder plates. Front view of one single empty suit of body armor from neck to waist, no head, no helmet, no person, no legs.",
-    "seed": 102
+    "description": "white paladin plate armor with golden rims, round white shoulder plates with golden wings sweeping up behind them, a golden sun on the breastplate. Front view of one single empty suit of body armor from neck to waist, no head, no helmet, no person, no legs.",
+    "seed": 202
    },
    "armor_7": {
-    "description": "black plate armor with thin glowing teal lines and black shoulder plates with teal rims. Front view of one single empty suit of body armor from neck to waist, no head, no helmet, no person, no legs.",
-    "seed": 101
+    "description": "black plate armor with thin teal edges, round black shoulder plates crowned with bright teal rays like an eclipse, a glowing teal ring on the breastplate, a teal belt. Front view of one single empty suit of body armor from neck to waist, no head, no helmet, no person, no legs.",
+    "seed": 202
    },
    "armor_8": {
-    "description": "dark magenta segmented shell carapace armor with glowing hot pink seams and small spikes. Front view of one single empty suit of body armor from neck to waist, no head, no helmet, no person, no legs.",
-    "seed": 102
+    "description": "dark magenta shell carapace armor, big shell shoulder plates with long curved horns pointing up, a ribbed breastplate with a glowing hot pink core. Front view of one single empty suit of body armor from neck to waist, no head, no helmet, no person, no legs.",
+    "seed": 202
    }
   }
  },
@@ -3227,36 +3227,85 @@
     "seed": 1
    },
    "armor_0": {
-    "description": "Change only his armor and clothes: worn patched brown leather armor with a brown leather shoulder pad, rough tan cloth, rope belt, brown leather gloves and boots, no metal. The armor is built like now, with the same big rounded shoulder plate, thick gauntlets, knee plates and boots, in clear blocks of light, middle and dark, with a thick black outline. Keep his face, hair, crimson scarf, crimson cape, both fists, pose, size and place exactly the same.",
+    "description": "Change only his armor and clothes, below the neck: humble worn gear of a beginner: a short patched brown leather jerkin over a tan shirt, one small rusty iron cap strapped on his near shoulder, a rope belt, tan cloth wraps on his forearms, brown trousers, old brown leather boots. No shining metal. High quality detailed pixel art, big clean shapes, thick black outline, every piece has a light upper edge, a middle tone and a dark shadow. He is bareheaded: keep his face, blue hair, crimson scarf, crimson cape, both fists, pose, size and place exactly the same.",
+    "seed": 2
+   },
+   "armor_0_stride": {
+    "edit_of": "player/clothes/armor_0_fit",
+    "description": "Redraw his armor cleanly with finished detail, in this same running pose: a short patched brown leather jerkin over a tan shirt, a rope belt with a hanging end, the shirt's tan hem below it, brown trousers, old brown boots. Every plate has a light upper edge, a middle tone and a dark shadow below. High quality detailed pixel art, thick black outline. Keep his face, hair, scarf, cape, shoulder plate, both arms, both fists, legs, pose, size and place exactly the same.",
     "seed": 1
    },
    "armor_1": {
-    "description": "Change only his armor and clothes: a dark charcoal greatcoat to the knees over dark cloth, with a riveted dull iron shoulder plate, iron bracers and iron-capped boots. The armor is built like now, with the same big rounded shoulder plate, thick gauntlets, knee plates and boots, in clear blocks of light, middle and dark, with a thick black outline. Keep his face, hair, crimson scarf, crimson cape, both fists, pose, size and place exactly the same.",
+    "description": "Change only his armor and clothes, below the neck: a dark charcoal grey greatcoat with a row of iron buttons, open below the belt with coat tails to the knees, one round riveted dull iron shoulder plate, a brown leather belt, iron bracers, dark trousers, iron-capped black boots. High quality detailed pixel art, big clean shapes, thick black outline, every piece has a light upper edge, a middle tone and a dark shadow. He is bareheaded: keep his face, blue hair, crimson scarf, crimson cape, both fists, pose, size and place exactly the same.",
+    "seed": 1
+   },
+   "armor_1_stride": {
+    "edit_of": "player/clothes/armor_1_fit",
+    "description": "Redraw his armor cleanly with finished detail, in this same running pose: a dark charcoal grey greatcoat with a row of iron buttons, a brown leather belt, charcoal coat tails to the knees flying back, dark trousers, black boots. Every plate has a light upper edge, a middle tone and a dark shadow below. High quality detailed pixel art, thick black outline. Keep his face, hair, scarf, cape, shoulder plate, both arms, both fists, legs, pose, size and place exactly the same.",
+    "seed": 1
+   },
+   "armor_2": {
+    "description": "Change only his armor and clothes, below the neck: polished pale steel plate armor over deep blue cloth: a rounded shoulder plate of two overlapping steel layers, a smooth steel breastplate, a brown belt, a short deep blue cloth skirt over his thighs, steel knee plates and steel boots. High quality detailed pixel art, big clean shapes, thick black outline, every piece has a light upper edge, a middle tone and a dark shadow. He is bareheaded: keep his face, blue hair, crimson scarf, crimson cape, both fists, pose, size and place exactly the same.",
+    "seed": 1
+   },
+   "armor_2_stride": {
+    "edit_of": "player/clothes/armor_2_fit",
+    "description": "Redraw his armor cleanly with finished detail, in this same running pose: a smooth polished steel breastplate with a light upper edge, a brown belt, a short deep blue cloth skirt over his thighs, steel knee plates and boots. Every plate has a light upper edge, a middle tone and a dark shadow below. High quality detailed pixel art, thick black outline. Keep his face, hair, scarf, cape, shoulder plate, both arms, both fists, legs, pose, size and place exactly the same.",
     "seed": 1
    },
    "armor_3": {
-    "description": "Change only his armor and clothes: pale lavender moonsteel plates with silver edges over deep violet cloth. The armor is built like now, with the same big rounded shoulder plate, thick gauntlets, knee plates and boots, in clear blocks of light, middle and dark, with a thick black outline. Keep his face, hair, crimson scarf, crimson cape, both fists, pose, size and place exactly the same.",
+    "description": "Change only his armor and clothes, below the neck: moonsteel armor: pale silver-lavender plates over deep violet cloth, a large shoulder plate shaped like a crescent moon with one horn pointing up behind him, a violet gem on the breastplate, a violet cloth skirt with a silver hem, pale silver knee plates and boots. High quality detailed pixel art, big clean shapes, thick black outline, every piece has a light upper edge, a middle tone and a dark shadow. He is bareheaded: keep his face, blue hair, crimson scarf, crimson cape, both fists, pose, size and place exactly the same.",
+    "seed": 1
+   },
+   "armor_3_stride": {
+    "edit_of": "player/clothes/armor_3_fit",
+    "description": "Redraw his armor cleanly with finished detail, in this same running pose: a pale silver-lavender breastplate with a violet gem in its middle, a brown belt, a violet cloth skirt with a silver hem over his thighs, pale silver knee plates and boots. Every plate has a light upper edge, a middle tone and a dark shadow below. High quality detailed pixel art, thick black outline. Keep his face, hair, scarf, cape, shoulder plate, both arms, both fists, legs, pose, size and place exactly the same.",
     "seed": 1
    },
    "armor_4": {
-    "description": "Change only his armor and clothes: ash grey steel plates with thin glowing orange edges over black cloth. The armor is built like now, with the same big rounded shoulder plate, thick gauntlets, knee plates and boots, in clear blocks of light, middle and dark, with a thick black outline. Keep his face, hair, crimson scarf, crimson cape, both fists, pose, size and place exactly the same.",
+    "description": "Change only his armor and clothes, below the neck: ash grey plate armor with glowing orange edges: a large shoulder plate of three overlapping layers, each with a glowing orange rim, a grey breastplate with an ember glowing in its middle, an orange buckle, grey knee plates and boots with orange edges, black cloth below. High quality detailed pixel art, big clean shapes, thick black outline, every piece has a light upper edge, a middle tone and a dark shadow. He is bareheaded: keep his face, blue hair, crimson scarf, crimson cape, both fists, pose, size and place exactly the same.",
+    "seed": 1
+   },
+   "armor_4_stride": {
+    "edit_of": "player/clothes/armor_4_fit",
+    "description": "Redraw his armor cleanly with finished detail, in this same running pose: an ash grey breastplate with an ember glowing in its middle, orange edges, an orange belt buckle, grey hip plates with orange edges, grey knee plates and boots. Every plate has a light upper edge, a middle tone and a dark shadow below. High quality detailed pixel art, thick black outline. Keep his face, hair, scarf, cape, shoulder plate, both arms, both fists, legs, pose, size and place exactly the same.",
     "seed": 1
    },
    "armor_5": {
-    "description": "Recolor every plate of his armor, chest, shoulder, both arms, knees and boots, to jagged near-black obsidian with a few thin glowing crimson cracks, and black gauntlets. No grey or blue steel left anywhere. Keep the light and shadow on each plate, the thick black outline, his face, hair, crimson scarf, crimson cape, fists, pose, size and place exactly the same.",
-    "seed": 12
+    "description": "Change only his armor and clothes, below the neck: black plate armor of a dark knight: black plates with thin silver upper edges, one huge jagged black shoulder plate with three sharp spikes pointing up and back, a black breastplate split by a glowing crimson crack, a crimson belt, pointed black knee plates and black boots. High quality detailed pixel art, big clean shapes, thick black outline, every piece has a light upper edge, a middle tone and a dark shadow. He is bareheaded: keep his face, blue hair, crimson scarf, crimson cape, both fists, pose, size and place exactly the same.",
+    "seed": 1
+   },
+   "armor_5_stride": {
+    "edit_of": "player/clothes/armor_5_fit",
+    "description": "Redraw his armor cleanly with finished detail, in this same running pose: a black breastplate with thin silver edges, split by a glowing crimson crack, a crimson belt, black hip plates with silver edges, pointed black knee plates and boots. Every plate has a light upper edge, a middle tone and a dark shadow below. High quality detailed pixel art, thick black outline. Keep his face, hair, scarf, cape, shoulder plate, both arms, both fists, legs, pose, size and place exactly the same.",
+    "seed": 1
    },
    "armor_6": {
-    "description": "Change only his armor and clothes: ivory white plates with gold trim and a golden shoulder plate over white cloth. The armor is built like now, with the same big rounded shoulder plate, thick gauntlets, knee plates and boots, in clear blocks of light, middle and dark, with a thick black outline. Keep his face, hair, crimson scarf, crimson cape, both fists, pose, size and place exactly the same.",
+    "description": "Change only his armor and clothes, below the neck: a holy paladin's plate armor: one huge rounded white shoulder plate with a golden rim and a golden wing sweeping up behind it, big white plates with pale blue-grey shadows, a golden sun on the breastplate, a golden belt, golden knee plates, white boots with golden toes. High quality detailed pixel art, big clean shapes, thick black outline, every piece has a light upper edge, a middle tone and a dark shadow. He is bareheaded: keep his face, blue hair, crimson scarf, crimson cape, both fists, pose, size and place exactly the same.",
+    "seed": 2
+   },
+   "armor_6_stride": {
+    "edit_of": "player/clothes/armor_6_fit",
+    "description": "Redraw his armor cleanly with finished detail, in this same running pose: a white breastplate with pale blue-grey shadows and a golden sun on it, a golden belt, white hip plates, golden knee plates, white and golden boots. Every plate has a light upper edge, a middle tone and a dark shadow below. High quality detailed pixel art, thick black outline. Keep his face, hair, scarf, cape, shoulder plate, both arms, both fists, legs, pose, size and place exactly the same.",
     "seed": 1
    },
    "armor_7": {
-    "description": "Recolor every plate of his armor, chest, shoulder, both arms, knees and boots, to very dark black-green nightsteel with dark teal highlights, and give the shoulder plate a thin bright teal rim. No grey or blue steel left anywhere. Keep the light and shadow on each plate, the thick black outline, his face, hair, crimson scarf, crimson cape, fists, pose, size and place exactly the same.",
-    "seed": 12
+    "description": "Change only his armor and clothes, below the neck: black nightsteel plate armor of a solar eclipse: one huge round black shoulder plate like a dark sun, ringed by a bright teal crown of short pointed rays, a black breastplate with a glowing teal ring in its middle, black plates with thin teal edges, a teal belt, black knee plates and boots. High quality detailed pixel art, big clean shapes, thick black outline, every piece has a light upper edge, a middle tone and a dark shadow. He is bareheaded: keep his face, blue hair, crimson scarf, crimson cape, both fists, pose, size and place exactly the same.",
+    "seed": 2
+   },
+   "armor_7_stride": {
+    "edit_of": "player/clothes/armor_7_fit",
+    "description": "Redraw his armor cleanly with finished detail, in this same running pose: a black breastplate with a glowing teal ring in its middle, a teal belt, a crimson cloth hanging from it, black hip plates with thin teal edges, black boots. Every plate has a light upper edge, a middle tone and a dark shadow below. High quality detailed pixel art, thick black outline. Keep his face, hair, scarf, cape, shoulder plate, both arms, both fists, legs, pose, size and place exactly the same.",
+    "seed": 1
    },
    "armor_8": {
-    "description": "Recolor every plate of his armor, chest, shoulder, both arms, knees and boots, to dark magenta carapace with hot pink highlights, and magenta gauntlets. No grey or blue steel left anywhere. Keep the light and shadow on each plate, the thick black outline, his face, hair, crimson scarf, crimson cape, fists, pose, size and place exactly the same.",
-    "seed": 11
+    "description": "Change only his armor and clothes, below the neck: living carapace armor of an ancient beast: one huge dark magenta shell shoulder plate with two long curved horns pointing up and back, a ribbed dark magenta shell breastplate with a glowing hot pink core, overlapping shell plates on arms and thighs with hot pink seams, clawed magenta boots. High quality detailed pixel art, big clean shapes, thick black outline, every piece has a light upper edge, a middle tone and a dark shadow. He is bareheaded: keep his face, blue hair, crimson scarf, crimson cape, both fists, pose, size and place exactly the same.",
+    "seed": 1
+   },
+   "armor_8_stride": {
+    "edit_of": "player/clothes/armor_8_fit",
+    "description": "Redraw his armor cleanly with finished detail, in this same running pose: a ribbed dark magenta shell breastplate with a glowing hot pink core, overlapping magenta shell plates on his hips and thighs with hot pink seams, clawed magenta boots. Every plate has a light upper edge, a middle tone and a dark shadow below. High quality detailed pixel art, thick black outline. Keep his face, hair, scarf, cape, shoulder plate, both arms, both fists, legs, pose, size and place exactly the same.",
+    "seed": 1
    }
   }
  },

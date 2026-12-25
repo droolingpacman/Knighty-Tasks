@@ -12,18 +12,15 @@
   },
   "abyssal_layers": {
    "description": "Change only his armor, below the neck: layered dark armor of a fallen knight: two overlapping pointed shoulder plates, a breastplate with a glowing crimson gem, a crimson belt, a long torn black and crimson cloth tabard hanging over his thighs, plated shins and boots. The plates are dark slate grey with bright silver highlights along their upper edges and black shadows, so every plate reads clearly. High quality detailed pixel art, clean shapes, thick black outline. He is bareheaded: keep his face, blue hair, crimson scarf, crimson cape, both fists, pose, size and place exactly the same.",
-   "seed": 2,
-   "stride": "a dark slate grey breastplate with one glowing crimson gem, a crimson belt, a torn black and crimson cloth tabard hanging over his thighs, plated shins"
+   "seed": 2
   },
   "abyssal_trim": {
    "description": "Change only his armor, below the neck: ornate dark plate armor: a curved shoulder plate with a thin crimson rim, a breastplate with a thin crimson V, crimson knee gems, forearm plates and boots with one crimson band each. The plates are dark slate grey with bright silver highlights along their upper edges and black shadows, so every plate reads clearly. High quality detailed pixel art, clean shapes, thick black outline. He is bareheaded: keep his face, blue hair, crimson scarf, crimson cape, both fists, pose, size and place exactly the same.",
-   "seed": 1,
-   "stride": "a dark slate grey breastplate with a thin crimson V, a dark belt, dark hip plates, crimson knee gems, boots with a crimson band"
+   "seed": 1
   },
   "abyssal_slim": {
    "description": "Change only his armor, below the neck: sleek close-fitting dark armor: a small shoulder plate of three sharp layered feathers like a raven's wing, a charcoal scale chest, a bright crimson sash tied at the waist, slim arm guards, dark trousers, tall boots with steel shins. The plates are dark slate grey with bright silver highlights along their upper edges and black shadows, so every plate reads clearly. High quality detailed pixel art, clean shapes, thick black outline. He is bareheaded: keep his face, blue hair, crimson scarf, crimson cape, both fists, pose, size and place exactly the same.",
-   "seed": 2,
-   "stride": "a charcoal scale chest, a bright crimson sash tied at the waist with a hanging end, dark trousers, tall boots with steel shins"
+   "seed": 2
   },
   "hallowed_big": {
    "description": "Replace his armor with a holy paladin's plate armor: one huge rounded golden shoulder plate with an upswept wing-shaped tip, big simple white plates with pale blue-grey shadows, a golden sun on the chest, golden knee plates, white boots with golden toes. High quality detailed pixel art, clean shapes, thick black outline, light from the upper left, strong contrast between light, middle and dark. Keep his face, hair, crimson scarf, crimson cape, both fists, pose, size and place exactly the same.",
@@ -37,13 +34,11 @@
   },
   "hallowed_trim": {
    "description": "Replace his armor with ornate white plate armor with cool blue-grey shadows: every plate edged with a thin bright gold trim, a curved white shoulder plate with a golden rim, a sky blue gem on the chest, gold trimmed knee plates and boots. High quality detailed pixel art, clean shapes, thick black outline, light from the upper left, strong contrast between light, middle and dark. Keep his face, hair, crimson scarf, crimson cape, both fists, pose, size and place exactly the same.",
-   "seed": 1,
-   "stride": "a white breastplate edged with thin gold and a sky blue gem in its middle, a golden belt, white hip plates with gold edges, gold trimmed knee plates"
+   "seed": 1
   },
   "hallowed_slim": {
    "description": "Replace his armor with sleek close-fitting holy armor of a young hero: small layered white feather-shaped shoulder plate, white coat with gold edges over a light steel chest plate, a sky blue sash at the waist, slim golden arm guards, white trousers, tall white boots with golden shins. High quality detailed pixel art, clean shapes, thick black outline, light from the upper left, strong contrast between light, middle and dark. Keep his face, hair, crimson scarf, crimson cape, both fists, pose, size and place exactly the same.",
-   "seed": 1,
-   "stride": "a white coat with gold edges over a light steel chest plate, a sky blue sash at the waist, white coat tails, white trousers, tall white boots with golden shins"
+   "seed": 1
   }
  }
 }

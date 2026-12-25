@@ -150,7 +150,9 @@ def reaching(shoulder, hand):
 	long = math.dist(shoulder, hand)
 	bend = max(0.0, 13 - long) * 0.6 + 1  # The elbow hangs below the straight line.
 	elbow = ((shoulder[0] + hand[0]) / 2 - bend * (hand[1] - shoulder[1]) / long * 0.6, (shoulder[1] + hand[1]) / 2 + bend)
-	return {**{q: NEAR for q in stroke([shoulder, elbow, hand], [3.8, 2.9, 2.0])}, **{q: FIST for q in stroke([hand, hand], [2.3, 2.3])}}
+	sleeve = stroke([shoulder, elbow, hand], [3.8, 2.9, 2.0])
+	under = tuple(round(c * 0.62) for c in NEAR)  # Its lower side lies in shadow.
+	return {**{q: NEAR if (q[0], q[1] + 2) in sleeve else under for q in sleeve}, **{q: FIST for q in stroke([hand, hand], [2.3, 2.3])}}
 
 
 def without_far(colors):

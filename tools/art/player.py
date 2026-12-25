@@ -13,7 +13,6 @@ ones (characters.index_hero) with the palette beside it (.json). rig.json tells 
 A piece fills every slot that has a sheet of its name (HeroLook.sheets).
 """
 
-import colorsys
 import json
 import math
 import os
@@ -137,14 +136,6 @@ def spin(shape, turn, center):
 	return out
 
 
-def darkened(c):
-	"""PixelLab makes black steel green: it becomes black with a breath of teal. The bright rim stays."""
-	h, s, v = hsv(c)
-	if not 120 <= h <= 200 or v > 0.6:
-		return c
-	return tuple(round(k * 255) for k in colorsys.hsv_to_rgb(200 / 360, s * 0.42, min(1, v * 1.15 + 0.03)))
-
-
 def alike(a, b):
 	"""Whether a pixel is as it was: PixelLab gives back what it didn't mean to change in slightly other colors."""
 	return a is not None and max(abs(i - j) for i, j in zip(a, b)) < 14
@@ -199,7 +190,7 @@ class Clothes:
 
 	def __init__(self, wardrobe, name):
 		self.w = wardrobe
-		drawn = {q: darkened(c) if name == "clothes/armor_7" else c for q, c in at_frame(name).items()}
+		drawn = at_frame(name)
 		mine = wardrobe.mine
 		self.on = {p: {} for p in ORDER}
 		self.beyond = {p: {} for p in ORDER}
@@ -276,11 +267,11 @@ class Clothes:
 		tones = [t for t in set(self.on[part].values()) if not is_ink(t) and 0.5 * v < hsv(t)[2] < 0.88 * v and (hsv(t)[1] < 0.2 or abs(hsv(t)[0] - h) < 25)]
 		return max(tones, key=lambda t: (hsv(t)[2], t)) if tones else tuple(round(t * 0.74) for t in c)
 
-	def color(self, part, at, k=1.0, source=None):
+	def color(self, part, at, k=1.0, source=None, relit=False):
 		pose, cloth, _ = source or (self.w.still, self.on[part], None)
 		q = (round(at[0]), round(at[1]))
 		if q in cloth:
-			return cloth[q]
+			return self.shaded(part, cloth[q], k) if relit and not is_ink(cloth[q]) else cloth[q]
 		if part == "arm_far" and self.on["arm_near"]:  # Little of it shows as he stands: the rest is like the near one.
 			(x, y), (x0, y0) = (self.w.still.bones[p][0] for p in ("arm_near", part))
 			part, at = "arm_near", (at[0] + x - x0, at[1] + y - y0)
@@ -296,12 +287,14 @@ class Clothes:
 		"""{slot: {pixel: color}} for a pose."""
 		pose = self.w.poses[cell]
 		out = {slot: {} for slot in SLOTS}
-		slot_of = {**SLOT_OF, "glove_near": "hand"} if cell[2] and cell[2] != "swing" else SLOT_OF  # Both his fists close over the shaft.
+		held = cell[2] and cell[2] != "swing"
+		slot_of = {**SLOT_OF, "glove_near": "hand"} if held else SLOT_OF  # Both his fists close over the shaft.
 		rank = {p: i for i, p in enumerate(ORDER)}
 		for q, p in pose.part.items():
 			if p in SLOT_OF and self.on[p]:
 				source = self.source(cell, p)
-				out[slot_of[p]][q] = self.color(p, body.back(pose, source[0], p, q), pose.shade[q], source)
+				at = body.back(pose, source[0], p, q)
+				out[slot_of[p]][q] = self.color(p, at, pose.shade[q], source, held and p == "arm_near")  # That arm is laid anew: its light too.
 			elif p == "ink":  # A line between two parts goes with the nearer one.
 				beside = [pose.part[by(q, d)] for d in body.AROUND if pose.part.get(by(q, d)) in rank]
 				if beside:
@@ -366,6 +359,8 @@ def cloth_material(name, slot, q, c):
 		return "collar"
 	if name == "coat" and slot in ("body", "arms", "legs") and s < 0.5 and v < 0.5 and not 8 <= h <= 50:
 		return "coat"
+	if name == "armor_0" and slot in ("gloves", "hand") and is_skin(c):  # He wears no gloves yet.
+		return "skin"
 	if name == "coat" and slot == "shoulder":
 		return "armor"
 	return ""
@@ -630,7 +625,7 @@ SCARF_TONES = ((88, 12, 44), (128, 28, 62), (182, 42, 52))
 HAIR_STYLES = ("swept", "long", "cropped")
 HOODS = ("wayfarer", "squire_helm", "ashen_hood", "void_shroud", "legend_helm")
 OVER_HAIR = ("bone_mask", "grave_crown")
-CLOTHES = {"base": "base", "coat": "clothes/coat", **{"armor_%d" % g: "clothes/armor_%d" % g for g in range(9)}, "armor_2": "base"}
+CLOTHES = {"base": "base", "coat": "clothes/coat", **{"armor_%d" % g: "clothes/armor_%d" % g for g in range(9)}}
 TASKS = [("clothes", n) for n in CLOTHES] + [("own head", "spiky")] + [("head", n) for n in HAIR_STYLES + HOODS] \
 	+ [("over hair", n) for n in OVER_HAIR] + [("cape", n) for n in CAPES] + [("rig", "")]
 
