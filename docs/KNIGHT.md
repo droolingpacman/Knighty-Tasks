@@ -213,3 +213,4 @@ At [the camp](CAMP.md) he sits leaning back with one knee up (`SeatedHero`). It'
 (`tools/art/sit.py`, from PixelLab's edits in `images.json` under `sit`). His usual head and headgear go on top, moved to fit, so hair, hoods and helms need no drawing;
 only a mantle's front is cut short above his lap. He breathes by a pixel's movement of the head. A new armor needs one more edit of `sit/armor_2`,
 and a black one its two shades in `BLACK`, or its plates pass for outline and leave holes.
+A red or magenta one also needs its grade beside 5 and 8 where `sit.py` and `armor.py` call `is_red`, or its red is taken for the cape and the collar.

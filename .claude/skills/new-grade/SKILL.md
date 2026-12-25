@@ -11,7 +11,7 @@ The bar is `docs/screenshots/gear-lineup.png`. Look at it before anything else, 
    color; the shape on the armor's shoulder. The color must be told from the nine in `Balance.GRADE_COLORS`, and no shoulder or weapon outline may repeat a neighbor's.
    Say how many PixelLab generations are left (`python3 tools/art/pixellab.py --left`) and that a grade takes about 30.
    *Done when* you can fill in the new row of all three tables.
-2. **Add it to the game's lists**, as the last entry of each. With placeholder pictures it already runs, and the tests name most of what's missing.
+2. **Add it to the game's lists**, as the last entry of each. The tests name most of what's missing.
    | Where | What |
    |---|---|
    | `balance.gd` | `GRADES`, `GRADE_COLORS`, `RANKS` + 4 |
@@ -20,6 +20,17 @@ The bar is `docs/screenshots/gear-lineup.png`. Look at it before anything else, 
    | `hero_look.gd` | `BLADE_BY_GRADE` (the slash's glow), `ARMOR_BY_GRADE` |
    | `weapon_motes.gd` | `KINDS`: the four star weapon's particles |
    | `vesper_lines.gd` | `grade_<n>`: two lines in [her voice](../../../docs/VESPER.md) |
+
+   Then put four rough shapes at the end of `weapon_shapes.py`, and stand-ins for the drawings, or the art scripts and previews stop at the first missing one. With `9` as the new grade:
+   ```bash
+   cd tools/art/pixellab
+   for f in player/clothes/armor worn/armor sit/armor gear/armor gear/ring gear/amulet; do cp ${f}_8.png ${f}_9.png; done
+   cd ../../.. && python3 tools/art/weapons.py --sketch
+   cp tools/art/pixellab/weapons/sketch_grade_9.png tools/art/pixellab/weapons/shaded_grade_9.png
+   tools/art/build_all.sh && godot --headless --import
+   ```
+   There is no stand-in for `armor_9_stride.png`: it would spoil the `_fit` picture.
+   *Done when* the tests pass and the game runs with the new grade in borrowed clothes.
 
    Ranks are what saves hold, so a new grade goes at the end, never between two others. An older build keeps what it doesn't know, so no save step is needed.
 3. **Draw it**, each by its own recipe, looking at every try yourself:
@@ -30,7 +41,7 @@ The bar is `docs/screenshots/gear-lineup.png`. Look at it before anything else, 
       [him sitting](../../../docs/KNIGHT.md#sitting-by-the-fire).
 
    Then `tools/art/build_all.sh` and `godot --headless --import`.
-   *Done when* `player_preview.py --gear` shows the new row at the level of the ones above it, each icon matches what he wears or holds, and `check.py` says all the art matches.
+   *Done when* no stand-in is left (no test notices one: compare each `_9.png` above with its `_8.png`, and `worn/` and `sit/` show only on the usual knight), `player_preview.py --gear` shows the new row at the level of the ones above it, each icon matches what he wears or holds, and `check.py` says all the art matches.
 4. **See it in the game**, with `rig=player allgear weapon=<rank> armor=<rank>`: the Gear page for each slot (`2 slot=armor expanded bottom`), the shop's odds (`6 shop=weapon odds`), the camp (`4`),
    the Look page (`1 sub=3`), and a capture of a fight with the one star and the four star weapon. Do the fight once with `rig=hero` too while he's the default.
 5. **Check the pace** with `/sim-year`. A year must read as it did before; run a seed past 365 days (`sim_year.gd -- 1 600`) to see when the new grade arrives.

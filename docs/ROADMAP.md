@@ -364,6 +364,7 @@ Rare, found in review:
 
 ## Recently done
 In short, newest first. How each works is in the other docs, and the whole story in git.
+- **Nine armors with shapes of their own:** on the redrawn knight, grander by grade, with new icons for everyone, and `/new-grade`, a tried recipe for adding the next grade.
 - **A redrawn knight, as a preview:** behind Settings › Cheats › New knight, with every armor, outfit, cape and weapon, long weapons held in both hands, and parts that can grow.
 - **Boss fights:** health in layers, a timer bar, specials to break with a skill, and a throw when they land. Trial monsters have names, entrances and a second phase.
 - **Skills that carry him:** Breakthrough and Cinder Step charge through the line, Lunge crosses the empty road, and Frenzy makes him run faster.
