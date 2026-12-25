@@ -241,6 +241,14 @@
     "description": "magenta seed pod cracked open with blazing pink light inside. Front view of one single necklace, large pendant hanging from a short chain loop at the top.",
     "seed": 101
    },
+   "ring_9": {
+    "description": "dark green scaled ring, an ivory dragon claw on top gripping one big round glowing acid lime green gem. Front view of one single ring standing upright, jewelry, large open hole in the middle.",
+    "seed": 103
+   },
+   "amulet_9": {
+    "description": "round dragon eye, glowing acid lime green with a black slit pupil, set in dark green scales and held by ivory claws. Front view of one single necklace, large pendant hanging from a short chain loop at the top.",
+    "seed": 103
+   },
    "armor_0": {
     "description": "short patched brown leather jerkin over a tan shirt, one small rusty iron cap strapped on one shoulder, a rope belt. Front view of one single empty suit of body armor from neck to waist, no head, no helmet, no person, no legs.",
     "seed": 201
@@ -273,6 +281,10 @@
    "armor_8": {
     "description": "dark magenta shell carapace armor, big shell shoulder plates with long curved horns pointing up, a ribbed breastplate with a glowing hot pink core. Front view of one single empty suit of body armor from neck to waist, no head, no helmet, no person, no legs.",
     "seed": 202
+   },
+   "armor_9": {
+    "description": "nearly black dragon scale armor, one big ivory white dragon skull with glowing lime green eyes as each shoulder plate, snouts pointing outward and down, a breastplate of dark overlapping scales with two ivory ribs and a big glowing acid lime green core. Front view of one single empty suit of body armor from neck to waist, no head, no helmet, no person, no legs.",
+    "seed": 202
    }
   }
  },
@@ -288,6 +300,12 @@
 			"edit_of": "weapons/sketch_stars",
 			"style": "Refine these 27 game weapon icons with crisp pixel shading, metal highlights and small engraved details. Same shapes, same outlines, same colors, same places.",
 			"description": "the 2 to 4 star weapons, drawn the same way",
+			"seed": 706
+		},
+		"shaded_grade_9": {
+			"edit_of": "weapons/sketch_grade_9",
+			"style": "Refine these four game weapon icons with crisp pixel shading, bone and scale highlights and small engraved details. Same shapes, same outlines, same colors, same places.",
+			"description": "the four Wyrmforged weapons, drawn the same way",
 			"seed": 706
 		}
  	}
@@ -392,7 +410,10 @@
     "seed": 602},
    "armor_8": {
     "description": "plain dark magenta plate armor with a magenta shoulder plate edged in hot pink, magenta legs and magenta boots",
-    "seed": 603}
+    "seed": 603},
+   "armor_9": {
+    "description": "plain nearly black dark green scale armor with a big ivory white bone shoulder plate, a glowing lime green spot on the chest, ivory knees, nearly black legs and boots",
+    "seed": 601}
   }
  },
 "skills": {
@@ -1089,6 +1110,10 @@
 			},
 			"armor_8": {
 				"description": "plain dark magenta plate armor with a magenta shoulder plate edged in hot pink, magenta legs and magenta boots",
+				"seed": 31
+			},
+			"armor_9": {
+				"description": "plain nearly black dark green scale armor with a big ivory white bone shoulder plate, a glowing lime green spot on the chest, ivory knees, nearly black legs and boots",
 				"seed": 31
 			}
 		}
@@ -3303,6 +3328,16 @@
     "edit_of": "player/clothes/armor_8_fit",
     "description": "Redraw his armor cleanly with finished detail, in this same running pose: a ribbed dark magenta shell breastplate with a glowing hot pink core, overlapping magenta shell plates on his hips and thighs with hot pink seams, clawed magenta boots. Every plate has a light upper edge, a middle tone and a dark shadow below. High quality detailed pixel art, thick black outline. Keep his face, hair, scarf, cape, shoulder plate, both arms, both fists, legs, pose, size and place exactly the same.",
     "seed": 1
+   },
+   "armor_9": {
+    "edit_of": "candidates/player/clothes/armor_9_13",
+    "description": "Darken only the green parts of his armor: sleeves, breastplate, thighs, gauntlets and boots become nearly black dragon scale with only a hint of dark green, each plate with one thin pale ivory line along its upper edge. The core on his chest becomes a big bright acid yellow-green lime glow with a pale yellow middle, and the eye of the dragon skull the same lime. High quality detailed pixel art, big clean shapes, thick black outline. Keep the ivory dragon skull, the ivory knees, buckle and claws, his face, scarf, cape, both fists, pose, size and place exactly the same.",
+    "seed": 23
+   },
+   "armor_9_stride": {
+    "edit_of": "player/clothes/armor_9_fit",
+    "description": "Redraw his armor cleanly with finished detail, in this same running pose: a nearly black breastplate of dark dragon scale with a bright acid yellow-green lime core in its middle and two pale ivory ribs beside it, a dark belt with an ivory fang buckle, nearly black scale plates with one thin pale ivory edge on his hips and thighs, big ivory knee plates, nearly black boots with ivory claws. Every plate has a light upper edge, a middle tone and a dark shadow below. High quality detailed pixel art, thick black outline. Keep his face, hair, scarf, cape, shoulder plate, both arms, both fists, legs, pose, size and place exactly the same.",
+    "seed": 2
    }
   }
  },

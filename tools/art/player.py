@@ -480,10 +480,10 @@ def angles():
 
 
 # Swords whose guard would lie under his fist, and how many pixels they're slid forward so that he holds the handle.
-SLIDE = {4: 2, 8: 2, 12: 1, 16: 3, 19: 3, 20: 2, 24: 2, 29: 2, 32: 1}
+SLIDE = {4: 2, 8: 2, 12: 1, 16: 3, 19: 3, 20: 2, 24: 2, 29: 2, 32: 1, 36: 2}
 # How he stands with a weapon, by rank: a stance has animations of its own in mannequin.ANIMS ("idle/two_hands"). The rest are
 # held in one hand. With nothing in his hands the game asks for "empty_hands".
-STANCES = {"two_hands": (3, 7, 11, 13, 21, 23, 26, 27, 30, 31, 34)}
+STANCES = {"two_hands": (3, 7, 11, 13, 21, 23, 26, 27, 30, 31, 34, 38, 39)}
 
 
 def write_weapon(rank):

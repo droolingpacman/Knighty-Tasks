@@ -779,7 +779,7 @@ def doorway():
 STAND = (56, 72)  # A standing weapon's cell...
 STAND_FOOT = (32, 64)  # ...and where in it the weapon meets the ground.
 STAND_COLUMNS = 9
-UPRIGHT = {17, 26, 30}  # The Censer, whose fire would be in the dirt, the Crozier and the Orbstaff stand on their foot; the rest head down.
+UPRIGHT = {17, 26, 30, 39}  # The Censer and the Dragonbreath, whose fire would be in the dirt, the Crozier and the Orbstaff stand on their foot; the rest head down.
 RESTING = {1, 2, 5, 10, 22, 25, 33}  # The Hatchet, clubs, maces and hammers stand on their heads; blades and points are sunk in.
 LEAN = 8  # Degrees off upright, away from the knight.
 

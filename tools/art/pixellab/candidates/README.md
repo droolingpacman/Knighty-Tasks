@@ -1,12 +1,13 @@
 # Spare PixelLab drawings
 
 Tries that weren't picked, and samples for work still to come, kept so nobody pays to draw them again. Nothing here is
-read by a script. To use one: `python3 tools/art/pixellab.py --pick FOLDER IMAGE SEED`, or copy it over its image one folder
+read by a script, but some pictures are edits of one (`edit_of` in `images.json`), so don't delete those. To use one: `python3 tools/art/pixellab.py --pick FOLDER IMAGE SEED`, or copy it over its image one folder
 up when its name isn't `<image>_<seed>`. Then put its seed in `images.json`, and its description too if that differs.
 
 | Folder | Names | What |
 |---|---|---|
 | `icons/` | `<slot>_<grade>_<seed>` | Gear icons, 2 to 4 tries each |
+| `gear/` | `<slot>_<grade>_<seed>` | Newer gear icons, as `icons/` |
 | `held/` | `<grade>_<seed>`; `r<seed>` is Rusted again | The knight holding each weapon, before they had outlines of their own |
 | `weapons/` | `shaded_stars_<seed>` | Shadings of the 2 to 4 star weapons |
 | `heads/`, `mantles/` | `<name>_<seed>` | Hair styles, headgear and mantles; the names in `images.json` |

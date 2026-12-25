@@ -48,9 +48,9 @@ CELL, MARGIN = 96, 16  # A held frame, and how far it reaches past the hero's.
 ICON = 32
 # From the old sword's fist to where the blade starts in his gloves, by row, or by cell.
 GRIP = {0: (3, -1), 1: (3, -1), 2: (0, 0)}
-# The weapons he thrusts with instead of slashing (Pitchfork, Rapier, Partisan, Trident, Lance, Riftspear), and how far
+# The weapons he thrusts with instead of slashing (Pitchfork, Rapier, Partisan, Trident, Lance, Riftspear, Dragonbreath), and how far
 # each slides back through his hands for it: the Rapier, Lance and Riftspear have no bare pole to slide.
-THRUSTS = {3: 9, 9: 1, 11: 9, 21: 9, 27: 2, 34: 3}
+THRUSTS = {3: 9, 9: 1, 11: 9, 21: 9, 27: 2, 34: 3, 39: 9}
 # The thrust's frames, in the first row's free cells: the cell his body is taken from, how far he moves, and the
 # weapon's angle and its slide (1 = all the way back). The third is the one that lands.
 THRUST_COLUMN = 4

@@ -58,7 +58,9 @@ FIXES = {
 	4: {"coat": ((50, 54, 71), (91, 97, 111)), "boots": ((71, 76, 93), (137, 140, 148)), "trim": (228, 83, 21)},
 	7: {"coat": ((22, 23, 29), (44, 46, 56)), "boots": ((24, 25, 31), (58, 61, 72)), "gloves": True, "trim": (30, 170, 170)},
 	8: {"coat": ((52, 5, 32), (83, 8, 50)), "boots": ((83, 8, 50), (150, 20, 85)), "trim": (207, 26, 108)},
+	9: {"coat": ((24, 32, 28), (50, 64, 54)), "boots": ((26, 34, 30), (58, 74, 62)), "gloves": True, "trim": (150, 220, 40)},
 }
+BLACK_PLATE = {7: (36, 37, 46), 9: (27, 36, 31)}  # Black armors: a shade for plates PixelLab drew as dark as the outline, or they'd be holes.
 # Shoulder plates by grade: top left corner in the first frame, colors, and the shape.
 PLATES = {
 	4: ((29, 39), {"#": characters.INK, "o": (253, 138, 11), "O": (199, 80, 12), "h": (173, 178, 188), "l": (128, 133, 141),
@@ -79,6 +81,15 @@ PLATES = {
 		"#OmmmmmO#",
 		"#OO###OO#",
 		".##...##."]),
+	9: ((28, 39), {"#": characters.INK, "h": (255, 250, 226), "b": (232, 218, 176), "s": (176, 152, 104), "g": (180, 255, 40)}, [
+		".#..#.....",
+		"#h##h#....",
+		"#bh#bh##..",
+		".#bhhhhh#.",
+		".#bhggbhh#",
+		"..#bbgbhb#",
+		"..#ssbbb#.",
+		"...#####.."]),
 }
 
 
@@ -296,8 +307,8 @@ def dress(grade, pose, grid):
 		mat = ""
 		boots = q[1] >= 53
 		mine = pose.body.get(q)
-		if grade == 7 and mine and is_ink(c) and not is_ink(mine):  # Its black plate, not outline.
-			c = (36, 37, 46)
+		if grade in BLACK_PLATE and mine and is_ink(c) and not is_ink(mine):
+			c = BLACK_PLATE[grade]
 		if is_ink(c):
 			mat = "ink"
 		elif mine and characters.material(mine, q[1], TOP) == "skin" and characters.material(c, q[1], TOP) == "skin":

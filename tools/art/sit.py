@@ -27,7 +27,8 @@ CAPES = {"armor_3": ((44, 22, 82), (104, 58, 168)), "armor_5": ((16, 14, 18), (6
 	"legend_helm": ((138, 126, 104), (236, 226, 200))}
 
 # Black cloth and plate: its darkest and lightest shade. Darker ones would pass for outline, which inked() clears away inside a shape.
-BLACK = {"coat": ((37, 38, 50), (66, 69, 92)), "armor_5": ((37, 33, 42), (74, 66, 78)), "armor_7": ((36, 37, 46), (84, 88, 104))}
+BLACK = {"coat": ((37, 38, 50), (66, 69, 92)), "armor_5": ((37, 33, 42), (74, 66, 78)), "armor_7": ((36, 37, 46), (84, 88, 104)), "armor_9": ((27, 36, 31), (66, 84, 70))}
+SCALES = ("armor_9",)  # Black with a tint, and drawn as a checkerboard of plate and outline, which is filled in.
 MANTLES = ("crimson_mantle", "void_shroud", "legend_helm")
 LAP = 7  # How many rows below his chin the front of a mantle reaches; the rest would hang through his lap.
 
@@ -50,22 +51,25 @@ def cape_of(pixels):
 	return {q: pixels[q] for blob in armor.groups(red) if len(blob) > 16 and min(x for x, _ in blob) < 26 for q in blob}
 
 
-def blackened(pixels, dark, light):
+def blackened(pixels, dark, light, scales=False):
 	"""Black clothes in shades that tell them from the outline, whose lines between the plates stay."""
 	out = dict(pixels)
 	for (x, y), c in pixels.items():
-		if y > 35 and max(c) - min(c) < 12 and 12 < max(c) < 90:
+		if y > 35 and max(c) - min(c) < (40 if scales else 12) and 12 < max(c) < 90:
 			out[(x, y)] = armor.ramp(tuple(max(0, k - 20) for k in c), dark, light, 56)
 	for q, c in list(out.items()):
 		if q[1] > 35 and armor.is_ink(c) and all(n in out for n in armor.weapons.around(q, True)) \
 				and all(armor.is_ink(out[n]) for n in armor.weapons.around(q)):
 			out[q] = dark
+	if scales:
+		specks = [q for q, c in out.items() if q[1] > 35 and armor.is_ink(c) and not any(armor.is_ink(out.get(n, characters.INK)) for n in armor.weapons.around(q))]
+		out.update({q: dark for q in specks})
 	return out
 
 
 def body_of(name, seat, cape):
 	"""His clothes below the chin, and what recolors on them."""
-	pixels = blackened(drawn(name), *BLACK[name]) if name in BLACK else drawn(name)
+	pixels = blackened(drawn(name), *BLACK[name], name in SCALES) if name in BLACK else drawn(name)
 	body, mats = {}, {}
 	for q, c in pixels.items():
 		if q in seat.head or q in cape or q[1] < seat.chin - 2:
