@@ -19,5 +19,5 @@ up when its name isn't `<image>_<seed>`. Then put its seed in `images.json`, and
 | `vesper/`, and `owl/` too | `<outfit>_<image>_<seed>` | Other seeds of their holiday outfits; `--pick` takes them as `<outfit>/<image>` |
 | `sit/` | `<armor>_<seed>` | The knight sitting, in each armor |
 | `sample/` | `<name>_<seed>` | The first icon sample: Cleave and Ember Wave as painted scenes, the coin, the Gear and Self tabs at 16 and 24 px |
-| `player/` | `<look>_<seed>`, `sitting_<seed>` | The redrawn knight: two more tries of his long coat, the looks "wanderer" and "ember" (words in `words.json`), and other ways to sit. `clothes/`, `heads/` and `mantles/` hold other seeds of his wardrobe |
+| `player/` | `<look>_<seed>`, `sitting_<seed>` | The redrawn knight: the three looks he was chosen from, "coat", "wanderer" and "ember" (words in `words.json`), other tries of his body (`body_*`) and other ways to sit. `clothes/` and `heads/` hold other seeds of his wardrobe |
 | `trials/` | `<monster>_<seed>` | Monsters of the promotion Trials |

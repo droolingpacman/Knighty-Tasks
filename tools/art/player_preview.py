@@ -47,7 +47,7 @@ def dressed(look):
 		if piece == "bare":
 			out.pop("cape", None)
 		for slot in RIG["slots"]:
-			if piece in pieces(slot) and slot != "weapon" and (slot != "cape" or piece == "plain" or not piece.startswith("armor")):
+			if piece in pieces(slot) and slot != "weapon" and (slot not in ("cape", "scarf") or not piece.startswith("armor") or "own" in look):
 				out[slot] = "%s/%s" % (slot, piece)
 	return out
 

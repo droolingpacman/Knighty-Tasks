@@ -3,7 +3,7 @@
 Run from anywhere (no network, no cost), after pixellab.py:
     python3 tools/art/player.py [piece ...]
 
-A piece is one 48x48 picture: PixelLab dresses the plain standing body (pixellab/player/base.png) in it, as an edit, so
+A piece is one 48x48 picture: PixelLab dresses his standing body (pixellab/player/base.png) in it, as an edit, so
 nothing else moves (images.json "clothes" and "hair"). mannequin.py knows which part of him each pixel lies on, and here
 each part's bit of the drawing is laid on that part in all of his poses. So a piece can't flicker, and a new pose
 costs nothing.
@@ -13,6 +13,7 @@ ones (characters.index_hero) with the palette beside it (.json). rig.json tells 
 A piece fills every slot that has a sheet of its name (HeroLook.sheets).
 """
 
+import colorsys
 import json
 import math
 import os
@@ -30,15 +31,16 @@ OUT = os.path.join(characters.ROOT, "assets", "sprites", "player")
 RAW = body.RAW
 COLS = 8
 ROWS = -(-len(CELLS) // COLS)
-# Bottom to top. "shoulder" is the plate over his near arm, "hand" his near glove, closed over the weapon's grip.
-SLOTS = ["cape", "legs", "boots", "body", "arms", "gloves", "face", "hair", "gear", "shoulder", "collar", "arc", "weapon", "hand"]
-SLOT_OF = {"arm_far": "arms", "arm_near": "arms", "glove_far": "gloves", "glove_near": "hand", "leg_far": "legs", "leg_near": "legs",
+# Bottom to top. "shoulder" is the plate over his near arm, "hand" his far glove, closed over the weapon's grip.
+SLOTS = ["cape", "legs", "boots", "body", "arms", "gloves", "scarf", "face", "hair", "gear", "shoulder", "arc", "weapon", "hand"]
+SLOT_OF = {"arm_far": "arms", "arm_near": "arms", "glove_far": "hand", "glove_near": "gloves", "leg_far": "legs", "leg_near": "legs",
 	"boot_far": "boots", "boot_near": "boots", "torso": "body"}
-SHOULDER = (25.5, 33.5), (6.8, 7.2)  # Where a shoulder plate lies on the standing body: its middle, and how far it reaches.
-SHOULDER_TURN = 0.35  # How much of his arm's turn the plate follows.
+SHOULDER = (28.0, 38.2), (5.6, 4.6)  # Where a shoulder plate lies on the standing body: its middle, and how far it reaches.
 CAPE_TONES = ((74, 12, 28), (118, 20, 34), (168, 34, 42), (208, 66, 56))  # Dark to light: deep folds, folds, cloth, and where light falls.
 ANCHOR = 33
 WEAPON_CELL = 96
+HEAD_END = AT[1] + 22  # The row below his chin.
+FACE = AT[1] + 17  # The row of his brow: below it his own face stays, whatever hair he has.
 
 
 def at_frame(name):
@@ -46,16 +48,17 @@ def at_frame(name):
 
 
 class Wardrobe:
-	"""What every piece is cut from: the plain body, and the poses."""
+	"""What every piece is cut from: his standing body, and the poses."""
 
 	def __init__(self):
 		self.still = body.standing()
 		self.poses = body.poses()
 		self.plain = at_frame("base")
-		self.mine = {q: p for q, p in self.still.part.items() if p in SLOT_OF}
-		colored = body.picture("colored")
+		self.colored = colored = body.picture("colored")
 		self.mine = {q: body.part_of(c) for q, c in colored.items() if body.part_of(c) in SLOT_OF}
-		self.head = {q: c for q, c in self.plain.items() if q not in self.mine and q[1] < 33 or body.part_of(colored.get(q, INK)) == "head"}
+		self.scarf = {q for q, c in colored.items() if body.part_of(c) == "scarf"}
+		skull = {q for q, c in colored.items() if body.part_of(c) == "head"}
+		self.head = {q: c for q, c in self.plain.items() if q in skull or is_ink(c) and q[1] <= HEAD_END and any(by(q, d) in skull for d in body.AROUND)}
 		self.head = {q: self.head[q] for q in body.groups(self.head)[0]}
 		face, _ = split_head(self.head)
 		self.face = {q: c for q, c in face.items() if not is_ink(c)}
@@ -71,7 +74,7 @@ class Wardrobe:
 		here = {q: pose.shade[q] for q in pose.of["head"]}
 		mine = self.still.of["head"]
 		skull = {q: self.still.shade[q] for q in mine}
-		dark = {q for q, p in self.still.part.items() if p == "ink" and all(body.by(q, d) in self.still.part for d in body.AROUND) and q[1] < 33}
+		dark = {q for q, p in self.still.part.items() if p == "ink" and all(body.by(q, d) in self.still.part for d in body.AROUND) and q[1] < HEAD_END}
 		skull.update({q: 0.0 for q in dark if min(body.apart(q, m) for m in mine) <= 2})
 		best = None
 		cx, cy = body.middle(mine)
@@ -124,6 +127,20 @@ def spin(shape, turn, center):
 	return out
 
 
+def darkened(c):
+	"""PixelLab makes black steel green: it becomes black with a breath of teal. The bright rim stays."""
+	h, s, v = hsv(c)
+	if not 120 <= h <= 200 or v > 0.6:
+		return c
+	return tuple(round(k * 255) for k in colorsys.hsv_to_rgb(200 / 360, s * 0.42, min(1, v * 1.15 + 0.03)))
+
+
+def is_crimson(c):
+	"""His scarf and cape as PixelLab draws them."""
+	h, s, v = hsv(c)
+	return (h >= 325 or h < 8) and s > 0.55
+
+
 def is_skin(c):
 	h, s, v = hsv(c)
 	return h < 38 and 0.15 < s < 0.62 and v > 0.78
@@ -143,21 +160,20 @@ def outlined(shape, taken=()):
 class Clothes:
 	"""One drawing of clothes, cut into the bits that lie on each part and those that stick out beyond it."""
 
-	def __init__(self, wardrobe, name, plate=True):
+	def __init__(self, wardrobe, name):
 		self.w = wardrobe
-		drawn = at_frame(name)
+		drawn = {q: darkened(c) if name == "clothes/armor_7" else c for q, c in at_frame(name).items()}
 		mine = wardrobe.mine
 		self.on = {p: {} for p in ORDER}
 		self.beyond = {p: {} for p in ORDER}
 		self.plate = {}
 		for q, c in drawn.items():
-			if q in wardrobe.head and (q[1] < 29 or wardrobe.plain.get(q) == c or head_material(c) in ("hair", "skin", "eyes")):
+			if q in wardrobe.head and (q[1] < AT[1] + 16 or wardrobe.plain.get(q) == c or head_material(c) in ("hair", "skin", "eyes")):
 				continue
 			if q in mine:
-				if name == "base" or not is_skin(c):  # The bare neck above his collar, or a gap in a sleeve.
-					self.on[mine[q]][q] = c
+				self.on[mine[q]][q] = c
 				continue
-			if is_skin(c) or wardrobe.plain.get(q) == c:
+			if wardrobe.plain.get(q) == c or q in wardrobe.scarf or body.part_of(wardrobe.colored.get(q, INK)) == "cape" or is_crimson(c):
 				continue
 			if is_ink(c) and not any(by(q, d) in drawn and by(q, d) not in mine and not is_ink(drawn[by(q, d)]) for d in body.SIDES):
 				continue  # His own outline, which every pose has already.
@@ -165,8 +181,7 @@ class Clothes:
 			if mine[beside].startswith("glove") and body.apart(beside, q) > 2:  # A skirt or a sleeve behind his fist, not the glove.
 				beside = body.nearest([p for p in mine if not mine[p].startswith("glove")], q)
 			self.beyond[mine[beside]][q] = c
-		if plate:
-			self._cut_plate(drawn)
+		self._cut_plate(drawn)
 		self.filler = {p: self._cloth_of(p) for p in ORDER}
 
 	def _cloth_of(self, part):
@@ -175,20 +190,24 @@ class Clothes:
 		bright = {q for q, c in cloth.items() if hsv(c)[1] > 0.6 and hsv(c)[2] > 0.55}
 		if len(bright) < len(cloth) * 0.6:
 			cloth = {q: c for q, c in cloth.items() if q not in bright}
+		used = list(cloth.values())
+		cloth = {q: c for q, c in cloth.items() if used.count(c) > 1} or cloth  # One odd pixel mustn't become a patch.
 		return cloth or self.on[part]
 
 	def _cut_plate(self, drawn):
 		"""The shoulder plate: what lies around his near shoulder, as one solid thing in front of his hair."""
 		(cx, cy), (rx, ry) = SHOULDER
 		near = {q for q, c in drawn.items() if ((q[0] - cx) / rx) ** 2 + ((q[1] - cy) / ry) ** 2 <= 1
-			and self.w.mine.get(q) != "glove_near" and self.w.plain.get(q) != c and not is_skin(c)
-			and not (q in self.w.head and head_material(c) == "hair")}
+			and self.w.mine.get(q, "arm_near") == "arm_near" and q not in self.w.head and q not in self.w.scarf}
 		near = {q for q in near if not is_ink(drawn[q]) or any(by(q, d) in near and not is_ink(drawn[by(q, d)]) for d in body.SIDES)}
 		blob = body.groups(near)
 		self.plate = {q: drawn[q] for q in blob[0]} if blob else {}
 		for q in self.plate:
 			for p in ORDER:
 				self.beyond[p].pop(q, None)
+		bare = {q: c for q, c in self.on["arm_near"].items() if q not in self.plate}
+		if any(not is_ink(c) for c in bare.values()):  # The plate moves by itself, so the arm mustn't show it a second time.
+			self.on["arm_near"] = bare
 
 	def color(self, part, at):
 		cloth = self.on[part]
@@ -229,12 +248,12 @@ class Clothes:
 				for q in blob | {by(k, d) for k in blob for d in body.SIDES if is_ink(grown.get(by(k, d), (99, 99, 99)))}}  # Nothing loose.
 			taken = {q for q, k in pose.part.items() if k in rank or k == "head"}
 			out[SLOT_OF[p]].update(outlined(grown, taken))
-		if self.plate and "arm_near" in pose.bones:
-			joint, _, angle, _ = pose.bones["arm_near"]
-			joint0, _, angle0, _ = self.w.still.bones["arm_near"]
-			turn = (math.degrees(angle - angle0) + 180) % 360 - 180
-			turn = round(turn * SHOULDER_TURN / 15) * 15
-			dx, dy = round(joint[0] - joint0[0]), round(joint[1] - joint0[1])
+		if self.plate:  # It sits on his shoulder: it goes where his head and chest go, not where his arm swings.
+			turn, dx, dy = self.w.turns[cell]
+			joint0 = body.middle(self.w.still.of["head"])
+			if (turn or dy > 6) and "arm_near" in pose.bones:  # As he falls, his shoulder doesn't follow his head all the way.
+				joint0, joint = self.w.still.bones["arm_near"][0], pose.bones["arm_near"][0]
+				turn, dx, dy = round(turn / 30) * 15, round(joint[0] - joint0[0]), round(joint[1] - joint0[1])
 			spun = {(x + dx, y + dy): c for (x, y), c in spin(self.plate, turn, joint0).items()}
 			out["shoulder"] = {q: c for q, c in outlined(spun).items() if pose.part.get(q) not in ("glove_near", "glove_far") and q not in self.w.faces[cell]}
 		return out
@@ -303,10 +322,10 @@ def write(name, cells, size=FRAME):
 	characters.save_json(info, path + ".json")
 
 
-def write_clothes(w, name, picture, plate=True, slots=None):
-	clothes = Clothes(w, picture, plate)
+def write_clothes(w, name, picture):
+	clothes = Clothes(w, picture)
 	made = {cell: clothes.slots(cell) for cell in CELLS}
-	for slot in slots or SLOTS:
+	for slot in SLOTS:
 		cells = {cell: {q: (c, cloth_material(name, slot, q, c)) for q, c in on[slot].items()} for cell, on in made.items()}
 		if any(cells.values()):
 			write("%s/%s" % (slot, name), cells)
@@ -370,12 +389,16 @@ def cape_cells(w, tones, trim=None):
 
 
 def grips(w):
-	"""The middle of his near fist in every pose."""
-	return {cell: tuple(round(k) for k in body.middle(pose.of["glove_near"])) for cell, pose in w.poses.items()}
+	"""The middle of the fist that holds his weapon, in every pose."""
+	return {cell: tuple(round(k) for k in body.middle(pose.of["glove_far"])) for cell, pose in w.poses.items()}
 
 
 def angles():
 	return sorted({cell[2] for anim in body.ANIMS.values() for cell in anim["cells"]})
+
+
+# Swords whose guard would lie under his fist, and how many pixels they're slid forward so that he holds the handle.
+SLIDE = {4: 2, 8: 2, 12: 1, 16: 3, 19: 3, 20: 2, 24: 2, 29: 2, 32: 1}
 
 
 def write_weapon(rank):
@@ -385,7 +408,8 @@ def write_weapon(rank):
 	sheet = Image.new("RGBA", (cols * WEAPON_CELL, -(-len(turns) // cols) * WEAPON_CELL))
 	half = WEAPON_CELL // 2
 	for i, turn in enumerate(turns):
-		sheet.paste(weapons.drawn(rank, (half, half), math.radians(turn), WEAPON_CELL), (i % cols * WEAPON_CELL, i // cols * WEAPON_CELL))
+		a, slide = math.radians(turn), SLIDE.get(rank, 0)
+		sheet.paste(weapons.drawn(rank, (half + slide * math.cos(a), half + slide * math.sin(a)), a, WEAPON_CELL), (i % cols * WEAPON_CELL, i // cols * WEAPON_CELL))
 	os.makedirs(os.path.join(OUT, "held"), exist_ok=True)
 	sheet.save(os.path.join(OUT, "held", "weapon_%d.png" % rank))
 
@@ -402,7 +426,8 @@ def write_rig(w):
 	anims["stab"] = {**anims["thrust"]}  # With a pointed weapon the light is a dart; any other weapon thrusts without.
 	anims["thrust"]["arc"] = [0] * len(anims["thrust"]["cells"])
 	info = {
-		"frame": FRAME, "cols": COLS, "rows": ROWS, "anchor": ANCHOR, "face": [27, 18, 19, 19], "slots": SLOTS,
+		"frame": FRAME, "cols": COLS, "rows": ROWS, "anchor": ANCHOR, "face": [27, 21, 18, 18], "slots": SLOTS,
+		"as_drawn": {"hair_color": ["hair", 0]},
 		"weapon": {"cell": WEAPON_CELL, "cols": 6, "rows": -(-len(turns) // 6)},
 		"anims": anims,
 		"grips": {str(i): [half - margin, half - margin, round(math.radians(t), 3)] for i, t in enumerate(turns)},
@@ -419,18 +444,18 @@ def write_arc(w):
 	"""The slash's sweep of light, from behind his head down in front of him, and the thrust's dart."""
 	glow, pale, core = (79, 159, 224), (160, 210, 245), (235, 248, 255)
 	cells = {}
-	for cell, strength in ((("slash", 5), 1.0), (("slash", 6), 0.45)):
+	for cell, strength in ((("slash", 7), 1.0), (("slash", 8), 0.45)):
 		pose = w.poses[cell]
-		cx, cy = pose.bones["arm_near"][0]
+		cx, cy = pose.bones["arm_far"][0]
 		on = {}
 		for x in range(-ARC_PAST, FRAME + ARC_PAST):
 			for y in range(-ARC_PAST, FRAME + ARC_PAST):
 				r, a = math.dist((x, y), (cx, cy)), math.degrees(math.atan2(y - cy, x - cx))
-				k = (a + 118) / 138  # 0 where the swing began, 1 at the blade.
+				k = (a + 105) / 115  # 0 where the swing began, 1 at the blade.
 				if not 0 <= k <= 1 or strength < 1 and k < 0.45:
 					continue
-				wide = 13 * strength * k ** 0.8 * min(1, (1 - k) * 9 + 0.35)
-				off = 38 - r
+				wide = 9 * strength * k ** 0.8 * min(1, (1 - k) * 9 + 0.35)
+				off = 36 - r
 				if 0 <= off <= wide:
 					on[(x, y)] = (core if off < wide * 0.3 else pale if off < wide * 0.6 else glow, "blade")
 		cells[cell] = on
@@ -439,13 +464,13 @@ def write_arc(w):
 		on = {}
 		for x in range(FRAME // 2, FRAME + ARC_PAST):
 			for y in range(FRAME):
-				k, s = (x - hands[cell][0] + 8) / 48, abs(y - hands[cell][1] + (x - hands[cell][0]) * 0.035)
+				k, s = (x - hands[cell][0] + 6) / 44, abs(y - hands[cell][1] + (x - hands[cell][0]) * 0.035)
 				if not 0 <= k <= 1:
 					continue
-				half = 8.5 * strength * min((k / 0.58) ** 1.3, ((1 - k) / 0.42) ** 0.8)
+				half = 5.5 * strength * min((k / 0.58) ** 1.3, ((1 - k) / 0.42) ** 0.8)
 				if s <= half:
 					on[(x, y)] = (core if s < half * 0.45 else pale if s < half * 0.75 else glow, "blade")
-				elif strength == 1 and abs(s - 10.5) < 0.6 and 0.1 < k < 0.62 or abs(s - 7) < 0.6 and 0.0 < k < 0.4:
+				elif strength == 1 and abs(s - 7.5) < 0.6 and 0.1 < k < 0.62 or abs(s - 5) < 0.6 and 0.0 < k < 0.4:
 					on[(x, y)] = (glow, "blade")
 		cells[cell] = on
 	write("arc", cells, FRAME + ARC_PAST * 2)
@@ -455,10 +480,12 @@ def write_drawn_head(w, name):
 	"""Another hair style, a hood or a helm: all of the drawn head that isn't simply his face."""
 	drawn = at_frame("heads/" + name)
 	face, _ = split_head(w.head)
-	new = {q for q, c in drawn.items() if not is_ink(c) and w.plain.get(q) != c and q[1] < AT[1] + 32
-		and (q[1] < AT[1] + 20 or q not in w.mine or head_material(c) == "hair")}
+	new = {q for q, c in drawn.items() if not is_ink(c) and w.plain.get(q) != c and not is_crimson(c)
+		and (q[1] < HEAD_END and q not in w.scarf or name in HAIR_STYLES and q[1] < HEAD_END + 8 and head_material(c) == "hair")}
 	new = {q for blob in body.groups(new) if len(blob) > 2 and any(q in w.head for q in blob) for q in blob}
 	new |= {q for q, c in drawn.items() if q in w.head and face.get(q) != c}
+	if name in HAIR_STYLES:
+		new -= {q for q in face if q[1] >= FACE}
 	lines = {by(q, d) for q in new if not is_ink(drawn[q]) for d in body.SIDES if by(q, d) in drawn and is_ink(drawn[by(q, d)])}
 	write_head(w, "hair", name, {q: drawn[q] for q in new | lines})
 
@@ -466,7 +493,7 @@ def write_drawn_head(w, name):
 def write_over_hair(w, name):
 	"""A mask or a crown: only what's new, over whatever hair he has."""
 	drawn = at_frame("heads/" + name)
-	piece = {q for q, c in drawn.items() if q[1] < 33 and w.plain.get(q) != c and not is_ink(c) and head_material(c) not in ("hair", "eyes")
+	piece = {q for q, c in drawn.items() if q[1] < HEAD_END and w.plain.get(q) != c and not is_ink(c) and head_material(c) not in ("hair", "eyes")
 		and not (is_skin(c) and q in w.plain and is_skin(w.plain[q]))}
 	piece = body.groups(piece)[0]
 	xs, ys = zip(*piece)
@@ -475,26 +502,29 @@ def write_over_hair(w, name):
 	write_head(w, "gear", name, outlined({q: drawn[q] for q in piece | holes}), plain=True)
 
 
-def write_mantle(w, name):
-	"""What a mantle lays on his shoulders. It turns with his chest; the part that hangs behind him is a cape (CAPES)."""
-	drawn = at_frame("mantles/" + name)
-	chin = AT[1] + 20
-	new = {q: c for q, c in drawn.items() if w.plain.get(q) != c and chin - 2 <= q[1] <= chin + 5 and q not in w.head
-		and w.mine.get(q) not in ("glove_near", "glove_far")}
-	cloth = body.groups(q for q, c in new.items() if not is_ink(c))
-	piece = {q: new[q] for blob in cloth if len(blob) > 5 for q in blob}
-	joint0, _, angle0, _ = w.still.bones["torso"]
-	cells = {}
+def scarf_cells(w, tones, trim=None):
+	"""His scarf in every pose: round his neck as it's drawn, moved with his head, and its tail shaded as the mannequin's."""
+	dark, middle, light = tones
+	drawn = {q: w.plain[q] for q in w.scarf}
+	level = {q: light if max(c) > 160 else middle if max(c) > 105 else dark for q, c in drawn.items()}
+	out = {}
 	for cell, pose in w.poses.items():
-		joint, _, angle, _ = pose.bones["torso"]
-		turn = round(((math.degrees(angle - angle0) + 180) % 360 - 180) * 0.7 / 15) * 15
-		dx, dy = round(joint[0] - joint0[0]), round(joint[1] - joint0[1])
-		spun = outlined({(x + dx, y + dy): c for (x, y), c in spin(piece, turn, joint0).items()})
-		cells[cell] = {q: (c, "") for q, c in spun.items() if pose.part.get(q) not in ("glove_near", "glove_far", "head")}
-	write("collar/" + name, cells)
+		turn, dx, dy = w.turns[cell]
+		on = {}
+		for q in (q for q, p in pose.part.items() if p == "scarf"):
+			at = (q[0] - dx, q[1] - dy)
+			if not turn and at in level and at[0] > AT[0] + 23:
+				on[q] = level[at]
+			else:
+				on[q] = dark if pose.shade[q] < 0.72 else light if pose.part.get(by(q, (0, -1))) != "scarf" else middle
+		if trim:
+			on.update({q: trim for q in list(on) if pose.part.get(by(q, (0, 1))) == "ink" and q[0] - dx <= AT[0] + 13})
+		out[cell] = outlined(on, {q for q, p in pose.part.items() if p not in ("ink", "scarf")})
+	return out
 
 
-# The capes, as (four tones from dark to light, the color of the hem). His plain one takes the color the player picked.
+# The capes, as (four tones from dark to light, the color of the hem), and the scarf that goes with each. The plain ones
+# take the color the player picked.
 CAPES = {
 	"plain": (CAPE_TONES, None),
 	"armor_3": (((40, 18, 74), (64, 32, 112), (96, 52, 156), (136, 88, 196)), (196, 184, 216)),
@@ -504,13 +534,13 @@ CAPES = {
 	"void_shroud": (((22, 12, 36), (38, 20, 58), (62, 34, 90), (92, 56, 126)), (176, 60, 240)),
 	"legend_helm": (((132, 128, 140), (178, 174, 180), (226, 222, 220), (250, 248, 242)), (222, 168, 58)),
 }
+SCARF_TONES = ((88, 12, 44), (128, 28, 62), (182, 42, 52))
 HAIR_STYLES = ("swept", "long", "cropped")
 HOODS = ("wayfarer", "squire_helm", "ashen_hood", "void_shroud", "legend_helm")
 OVER_HAIR = ("bone_mask", "grave_crown")
-MANTLES = ("crimson_mantle", "void_shroud", "legend_helm")
-CLOTHES = {"base": ("base", False), "coat": ("clothes/coat", True), **{"armor_%d" % g: ("clothes/armor_%d" % g, True) for g in range(9)}}
+CLOTHES = {"base": "base", "coat": "clothes/coat", **{"armor_%d" % g: "clothes/armor_%d" % g for g in range(9)}, "armor_2": "base"}
 TASKS = [("clothes", n) for n in CLOTHES] + [("own head", "spiky")] + [("head", n) for n in HAIR_STYLES + HOODS] \
-	+ [("over hair", n) for n in OVER_HAIR] + [("mantle", n) for n in MANTLES] + [("cape", n) for n in CAPES] + [("rig", "")]
+	+ [("over hair", n) for n in OVER_HAIR] + [("cape", n) for n in CAPES] + [("rig", "")]
 
 
 def setup():
@@ -521,8 +551,7 @@ def setup():
 def job(task):
 	kind, name = task
 	if kind == "clothes":
-		picture, plate = CLOTHES[name]
-		write_clothes(W, name, picture, plate)
+		write_clothes(W, name, CLOTHES[name])
 	elif kind == "own head":
 		face, hair = split_head(W.head)
 		write_head(W, "hair", name, hair)
@@ -531,11 +560,12 @@ def job(task):
 		write_drawn_head(W, name)
 	elif kind == "over hair":
 		write_over_hair(W, name)
-	elif kind == "mantle":
-		write_mantle(W, name)
 	elif kind == "cape":
 		mat = "scarf" if name == "plain" else ""
 		write("cape/" + name, {cell: {q: (c, mat) for q, c in on.items()} for cell, on in cape_cells(W, *CAPES[name]).items()})
+		tones, trim = CAPES[name]
+		scarf = scarf_cells(W, SCARF_TONES if name == "plain" else (tones[0], tones[2], tones[3]), trim)
+		write("scarf/" + ("base" if name == "plain" else name), {cell: {q: (c, mat) for q, c in on.items()} for cell, on in scarf.items()})
 	elif kind == "rig":
 		write_arc(W)
 		write_rig(W)

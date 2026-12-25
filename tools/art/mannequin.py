@@ -6,7 +6,7 @@ turned. player.py lays clothes on that: a piece is drawn once, on the standing b
 
 A new animation is one more entry in CELLS (docs/KNIGHT.md has the recipe). Nothing in the wardrobe is drawn again.
 
-    python3 tools/art/mannequin.py --master      writes pixellab/player/colored.png, the plain body in its colors, and
+    python3 tools/art/mannequin.py --master      writes pixellab/player/colored.png, his body in its colors, and
                                                  mannequin.png, which the animations start from: that body over the bald
                                                  head and the cape PixelLab drew on it
     python3 tools/art/mannequin.py --parts out.png   every cell as the script reads it, with joints and angles, to check by eye
@@ -23,7 +23,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 RAW = os.path.join(HERE, "pixellab", "player")
 FRAME = 64
 INK = (11, 12, 16)
-AT = (8, 13)  # Where the 48x48 drawings lie in a frame: their feet on row 59.
+AT = (7, 14)  # Where the 48x48 drawings lie in a frame: their feet on row 59.
 HUES = {"glove_near": 0, "boot_near": 28, "arm_near": 52, "boot_far": 90, "torso": 140, "arm_far": 180, "leg_near": 215,
 	"leg_far": 265, "glove_far": 315}
 # Farthest to nearest. What sticks out of a part (a skirt, a cuff) goes over the parts before it only.
@@ -36,20 +36,19 @@ JOINTS = {"arm_near": ("torso", "glove_near"), "arm_far": ("torso", "glove_far")
 # The frames used, as (PixelLab's animation, its frame, the weapon's angle in degrees: 0 forward, -90 up). An animation of the
 # game is a list of them; a frame used twice is one cell of his sheets.
 ANIMS = {
-	"idle": {"cells": [("idle", n, 16) for n in range(1, 9)], "fps": 6.0, "loop": True},
-	"run": {"cells": [("run", n, 10) for n in range(1, 9)], "fps": 12.0, "loop": True},
-	"attack": {"cells": [("slash", 1, -120), ("slash", 3, -140), ("slash", 5, 14), ("slash", 6, 24), ("slash", 6, 24)], "fps": 20.0,
+	"idle": {"cells": [("idle", n, -58) for n in range(1, 9)], "fps": 5.0, "loop": True},
+	"run": {"cells": [("run", n, -50) for n in range(1, 9)], "fps": 11.0, "loop": True},
+	"attack": {"cells": [("slash", 3, -80), ("slash", 4, -118), ("slash", 7, 8), ("slash", 8, 16), ("slash", 8, -16)], "fps": 20.0,
 		"loop": False, "hit": 2},
-	"thrust": {"cells": [("thrust", 2, -8), ("thrust", 3, -6), ("thrust", 4, -2), ("thrust", 5, -2), ("thrust", 3, -12)], "fps": 20.0,
-		"loop": False, "hit": 2, "move": [-1, -2, 4, 3, 1]},
-	"raise": {"cells": [("slash", 1, -110), ("slash", 2, -96), ("slash", 3, -92)], "fps": 16.0, "loop": False},
-	"ram": {"cells": [("charge", n, 8) for n in (2, 4, 6)], "fps": 14.0, "loop": False},
-	"hit": {"cells": [("hit", 3, 40), ("hit", 4, 34), ("hit", 6, 24)], "fps": 14.0, "loop": False},
-	"death": {"cells": [("hit", 3, 40), ("death", 5, 20), ("death", 6, 34), ("death", 7, 8), ("death", 8, 4)], "fps": 9.0, "loop": False,
+	"thrust": {"cells": [("thrust", 1, -14), ("thrust", 2, -6), ("thrust", 4, 0), ("thrust", 5, 0), ("thrust", 7, -14)], "fps": 20.0,
+		"loop": False, "hit": 2},
+	"raise": {"cells": [("slash", 2, -70), ("slash", 3, -80), ("slash", 4, -100)], "fps": 16.0, "loop": False},
+	"ram": {"cells": [("charge", n, -32) for n in (2, 3, 4)], "fps": 14.0, "loop": False},
+	"hit": {"cells": [("hit", 3, -70), ("hit", 4, -64), ("hit", 5, -58)], "fps": 14.0, "loop": False},
+	"death": {"cells": [("hit", 3, -70), ("death", 1, -14), ("death", 2, 0), ("death", 4, 0), ("death", 5, 0)], "fps": 9.0, "loop": False,
 		"stay": True},
-	"cast": {"cells": [("cast", 1, 16), ("cast", 2, 16), ("cast", 3, 16), ("cast", 4, 16), ("cast", 5, 16), ("cast", 7, 16)], "fps": 12.0,
-		"loop": False},
-	"sit": {"cells": [("sitting", 0, 70)], "fps": 1.0, "loop": True},
+	"cast": {"cells": [("cast", n, -58) for n in (1, 2, 3, 4, 5, 7)], "fps": 12.0, "loop": False},
+	"sit": {"cells": [("sitting", 0, -58)], "fps": 1.0, "loop": True},
 }
 CELLS = list(dict.fromkeys(cell[:2] for anim in ANIMS.values() for cell in anim["cells"]))
 
@@ -71,8 +70,13 @@ def picture_of(cell):
 	"""The colors of a cell. Frame 0 is a picture by itself."""
 	name, n = cell
 	colors = picture("%s/%02d" % cell if n else name)
-	if name == "sitting":  # PixelLab gave both boots one color: the one out in front is the far one.
-		colors = {q: (110, 200, 24) if q[0] > 42 and part_of(c) == "boot_near" else c for q, c in colors.items()}
+	if name == "sitting":  # PixelLab gave some of his far leg other colors, and laid a ball beside him.
+		colors = {q: c for q, c in colors.items() if q[0] < 49 or q[1] < 49}
+		for q, c in colors.items():
+			if q[0] >= 43 and q[1] >= 44 and not is_ink(c):
+				colors[q] = (118, 216, 24) if part_of(c) == "boot_near" else (112, 30, 214)
+			elif q[1] >= 50 and part_of(c) in ("torso", "arm_far"):
+				colors[q] = (32, 120, 240)
 	return colors
 
 
@@ -129,6 +133,8 @@ def part_of(c):
 		return "head"
 	if s < 0.5 and (h > 330 or h < 20):
 		return "cape"
+	if s < 0.6 and 190 < h < 232:
+		return "scarf"
 	return min(HUES, key=lambda n: min(abs(HUES[n] - h), 360 - abs(HUES[n] - h)))
 
 
@@ -141,6 +147,7 @@ class Pose:
 		self.part = {q: part_of(c) for q, c in colors.items()}
 		self.shade = {q: sum(c) / 765 for q, c in colors.items()}
 		self._settle_specks()
+		self._trim_cape()
 		self._close_gaps()
 		self.of = {}
 		for q, p in self.part.items():
@@ -158,6 +165,16 @@ class Pose:
 					for q in sorted(blob):
 						near = [self.part[by(q, d)] for d in AROUND if self.part.get(by(q, d), "ink") not in ("ink", p)]
 						self.part[q] = max(sorted(set(near)), key=near.count) if near else "ink"
+
+	def _trim_cape(self):
+		"""The cape ends in cloth, not in a thread one pixel high."""
+		cape = {q for q, p in self.part.items() if p == "cape"}
+		for x in sorted({x for x, _ in cape}):
+			thread = [q for q in cape if q[0] == x]
+			if len(thread) > 1:
+				break
+			for q in thread:
+				self.part[q] = "ink"
 
 	def _close_gaps(self):
 		"""Straps of the cape across his shoulders: his body goes on beneath them."""
@@ -224,62 +241,74 @@ def back(pose, still, part, q):
 
 
 def region(x, y, c):
-	"""The part a pixel of the plain body (base.png, 48x48) belongs to: read off that one drawing by eye."""
-	h, s, v = hsv(c)
-	skin = h < 47 and s > 0.2 and v > 0.6
-	if 19 <= y <= 20 and x <= 22 and not skin:
-		return "arm_near"
-	if y <= 20 or y <= 22 and skin:
+	"""The part a pixel of his standing body (base.png, 48x48) belongs to: read off that one drawing by eye."""
+	h, s, _ = hsv(c)
+	red = (h >= 325 or h < 8) and s > 0.55
+	if red and (y <= 24 and x <= 24 or 20 <= y <= 27 and x >= 23):
+		return "scarf"
+	if red and x <= 24 and y >= 25:
+		return "cape"
+	if y <= 21 or y == 22 and 28 <= x <= 33:
 		return "head"
-	if 18 <= x <= 23 and 25 <= y <= 28:
-		return "glove_near"
-	if x >= 35 and 24 <= y <= 28:
+	if x >= 39 and 25 <= y <= 31:
 		return "glove_far"
-	if y <= 24 and x <= 20 or y <= 29 and x <= 17:
-		return "arm_near"
-	if x >= 31 and 22 <= y <= 30:
+	if x >= 34 and 25 <= y <= 30:
 		return "arm_far"
-	if y <= 31:
+	if 22 <= x <= 26 and 30 <= y <= 33:
+		return "glove_near"
+	if x <= 24 and y <= 33:
+		return "arm_near"
+	if y <= 33:
 		return "torso"
-	if y >= 39 and v < 0.36 or y >= 41:
-		return "boot_near" if x <= 21 else "boot_far"
-	return "leg_near" if x <= 24 else "leg_far"
+	if y >= 41 and x <= 23:
+		return "boot_near"
+	if y >= 40 and x >= 27:
+		return "boot_far"
+	return "leg_near" if x <= 23 or x == 24 and y < 37 else "leg_far"
 
 
 def write_colored():
-	"""The plain body with every part in its color, as bright as it's drawn. PixelLab gives this one a bald head and a cape."""
+	"""His body with every part in its color, as bright as it's drawn. PixelLab gives this one a bald head."""
 	out = Image.new("RGBA", (FRAME, FRAME))
 	for (x, y), c in picture("base").items():
+		part, k = region(x, y, c), max(c) / 255
 		if max(c) < 30:
 			new = INK
+		elif part == "head":
+			new = (int(120 + 100 * k),) * 3
+		elif part == "cape":
+			new = (252, 192, 204) if k > 0.55 else (228, 144, 156)
+		elif part == "scarf":
+			new = (176, 214, 250) if k > 0.5 else (130, 170, 214)
 		else:
-			part = region(x, y, c)
-			if part == "head":
-				k = int(70 + 170 * (0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]) / 255)
-				new = (k, k, k)
-			else:
-				full = 0.55 if part.startswith("glove") else 0.4 if part.startswith("leg") else 0.62
-				new = tuple(round(255 * k) for k in colorsys.hsv_to_rgb(HUES[part] / 360, 0.85, min(1, 0.55 + 0.45 * max(c) / 255 / full)))
+			new = tuple(round(255 * t) for t in colorsys.hsv_to_rgb(HUES[part] / 360, 0.85, min(1, 0.68 + 0.4 * k)))
 		out.putpixel((x + AT[0], y + AT[1]), new + (255,))
 	out.save(os.path.join(RAW, "colored.png"))
 
 
+# Small parts are filled in whole, so that PixelLab keeps them: (left, top, right, bottom) on the 48x48 drawing.
+SOLID = (((40, 27, 42, 30), (240, 38, 190)), ((29, 41, 34, 42), (118, 216, 24)), ((24, 37, 29, 38), (112, 30, 214)))
+
+
 def write_master():
-	"""The bald head and the cape of one drawing, behind the body of the other."""
-	body, drawn = picture("colored"), picture("bald")
-	mine = {q for q, c in body.items() if part_of(c) in HUES}
-	out = Image.new("RGBA", (FRAME, FRAME))
-	for q, c in drawn.items():
-		p = part_of(c)
-		if p in ("ink", "head", "cape"):
-			out.putpixel(q, (INK if p == "ink" else c) + (255,))
-	for q in sorted(mine):
-		out.putpixel(q, body[q] + (255,))
-		for d in SIDES:
-			n = by(q, d)
-			if n[1] > 33 and n not in mine and n in body and is_ink(body[n]):
-				out.putpixel(n, INK + (255,))
-	out.save(os.path.join(RAW, "mannequin.png"))
+	"""The bald head of one drawing on the body of the other, with fewer lines inside each part."""
+	drawn, bald = picture("colored"), picture("bald")
+	out = {q: c for q, c in drawn.items() if part_of(c) not in ("head", "ink") or q[1] >= AT[1] + 24}
+	out.update({q: INK if is_ink(c) else c for q, c in bald.items() if q not in out and part_of(c) in ("ink", "head")})
+	for (left, top, right, bottom), c in SOLID:
+		out.update({(x + AT[0], y + AT[1]): c for x in range(left, right + 1) for y in range(top, bottom + 1)})
+	for _ in range(2):
+		for q in sorted(out):
+			beside = [out.get(by(q, d)) for d in AROUND]
+			if is_ink(out[q]) and None not in beside:
+				parts = [part_of(c) for c in beside]
+				for p in sorted(set(parts) - {"ink", "head"}):
+					if parts.count(p) >= 5:
+						out[q] = beside[parts.index(p)]
+	im = Image.new("RGBA", (FRAME, FRAME))
+	for q, c in out.items():
+		im.putpixel(q, tuple(c) + (255,))
+	im.save(os.path.join(RAW, "mannequin.png"))
 
 
 def show_parts(path):
@@ -289,7 +318,7 @@ def show_parts(path):
 	for i, (cell, pose) in enumerate(poses().items()):
 		ox, oy = i % wide * FRAME * zoom, i // wide * FRAME * zoom
 		for q, p in pose.part.items():
-			c = INK if p == "ink" else (215, 215, 215) if p == "head" else (255, 190, 200) if p == "cape" \
+			c = INK if p == "ink" else (215, 215, 215) if p == "head" else (255, 190, 200) if p == "cape" else (176, 214, 250) if p == "scarf" \
 				else tuple(round(255 * k) for k in colorsys.hsv_to_rgb(HUES[p] / 360, 0.5 if q in pose.under else 0.85, 0.95))
 			draw.rectangle((ox + q[0] * zoom, oy + q[1] * zoom, ox + q[0] * zoom + zoom - 1, oy + q[1] * zoom + zoom - 1), fill=c)
 		for joint, tip, _, _ in pose.bones.values():
