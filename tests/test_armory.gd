@@ -76,15 +76,15 @@ func test_summon_pity_guarantees_epic() -> void:
 
 func test_pity_grade_rises_with_summon_level() -> void:
 	assert_eq(Balance.pity_grade(1), 3) # Moonsteel
-	assert_eq(Balance.pity_grade(10), 8) # Primordial
-	for lvl in range(2, 11):
+	assert_eq(Balance.pity_grade(Balance.SUMMON_LEVEL_PULLS.size()), Balance.GRADES.size() - 1)
+	for lvl in range(2, Balance.SUMMON_LEVEL_PULLS.size() + 1):
 		assert_true(Balance.pity_grade(lvl) >= Balance.pity_grade(lvl - 1))
 	var s := PlayerState.new()
 	s.currencies["stars"] = 1
-	s.summons["weapon"]["pulls"] = Balance.SUMMON_LEVEL_PULLS[9]
+	s.summons["weapon"]["pulls"] = Balance.SUMMON_LEVEL_PULLS[-1]
 	s.summons["weapon"]["pity"] = Balance.PITY_PULLS - 1
 	var r: Dictionary = Armory.summon(s, "weapon", 1, _rng())[0]
-	assert_eq(Balance.grade_of(r["rank"]), 8, "level 10 pity gives Primordial")
+	assert_eq(Balance.grade_of(r["rank"]), Balance.GRADES.size() - 1, "the last level's pity gives the last grade")
 
 
 func test_accessory_banner_gives_rings_and_amulets() -> void:
@@ -113,7 +113,7 @@ func test_summon_level_thresholds() -> void:
 	var second: int = Balance.SUMMON_LEVEL_PULLS[1]
 	assert_eq(Balance.summon_level(second - 1), 1)
 	assert_eq(Balance.summon_level(second), 2)
-	assert_eq(Balance.summon_level(99999), 10)
+	assert_eq(Balance.summon_level(99999), Balance.SUMMON_LEVEL_PULLS.size())
 
 
 func test_equip_best_picks_highest_effect() -> void:
@@ -129,7 +129,6 @@ func test_equip_best_picks_highest_effect() -> void:
 # --- Late grades & awakening ---------------------------------------------------
 
 func test_late_grades_exist_with_names_and_looks() -> void:
-	assert_eq(Balance.GRADES.size(), 9)
 	assert_eq(Balance.RANKS, Balance.GRADES.size() * Balance.TIERS_PER_GRADE)
 	assert_eq(Balance.GRADE_COLORS.size(), Balance.GRADES.size())
 	assert_eq(Balance.GRADE_ODDS.size(), Balance.SUMMON_LEVEL_PULLS.size())
@@ -140,8 +139,8 @@ func test_late_grades_exist_with_names_and_looks() -> void:
 	assert_eq(HeroLook.ARMOR_BY_GRADE.size(), Balance.GRADES.size())
 	for slot in GearDB.SLOTS:
 		assert_eq(GearDB.NAMES[slot].size(), Balance.RANKS if slot == "weapon" else Balance.GRADES.size(), slot)
-	assert_eq(GearDB.full_name("weapon", Balance.RANKS - 1), "Primordial Genesis Axe ★★★★")
-	assert_eq(GearDB.full_name("armor", Balance.RANKS - 1), "Primordial Carapace ★★★★")
+	assert_eq(GearDB.full_name("weapon", 35), "Primordial Genesis Axe ★★★★")
+	assert_eq(GearDB.full_name("armor", 35), "Primordial Carapace ★★★★")
 
 
 func test_every_weapon_has_a_name_and_an_icon_of_its_own() -> void:
@@ -157,9 +156,9 @@ func test_every_weapon_has_a_name_and_an_icon_of_its_own() -> void:
 
 func test_late_grades_never_drop_at_summon_level_1() -> void:
 	var odds := Balance.grade_odds(1)
-	for g in range(6, 9):
+	for g in range(6, Balance.GRADES.size()):
 		assert_eq(odds[g], 0.0)
-	assert_true(Balance.grade_odds(10)[8] > 0.0)
+	assert_true(Balance.grade_odds(Balance.SUMMON_LEVEL_PULLS.size())[-1] > 0.0)
 
 
 func test_awaken_spends_copies_and_raises_effect_and_cap() -> void:

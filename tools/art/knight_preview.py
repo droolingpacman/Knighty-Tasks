@@ -4,7 +4,7 @@
                                                                 idle, run and attack
     python3 tools/art/knight_preview.py --strip out.png         every idle and run frame of every armor side by side,
                                                                 zoomed in below the head, to spot flicker
-    python3 tools/art/knight_preview.py --weapons out.png       all 36 weapons: icon, solid outline, held and landing a
+    python3 tools/art/knight_preview.py --weapons out.png       every weapon: icon, solid outline, held and landing a
                                                                 blow, with names. Can each be told by its outline alone?
 """
 
@@ -18,8 +18,16 @@ import characters
 import weapons
 
 R = os.path.join(characters.ROOT, "assets", "sprites", "")
-GRADES = ["Rusted", "Iron", "Steel", "Moonsteel", "Ashen", "Abyssal", "Hallowed", "Eclipsed", "Primordial"]
 BACK = (58, 46, 60)
+
+
+def listed(script, after):
+	"""The names in quotes of a list in the game's scripts."""
+	text = open(os.path.join(characters.ROOT, "scripts", "systems", script)).read()
+	return re.findall(r'"([^"]+)"', text[text.index(after) + len(after):].split("]")[0])
+
+
+GRADES = listed("balance.gd", "const GRADES := [")
 
 
 def layers(g):
@@ -44,7 +52,7 @@ def icon(slot, look):
 
 def armors(path, star):
 	knights = []
-	for g in range(9):
+	for g in range(len(GRADES)):
 		worn, hand = layers(g)
 		sheet = characters.stacked(worn, hand, g * 4 + star)
 		idle, run = ([cell(sheet, r, c).crop((0, 0, 96, 96)) for c in range(n)] for r, n in ((0, 4), (1, 8)))
@@ -52,7 +60,7 @@ def armors(path, star):
 		knights.append(idle * 2 + run * 2 + attack + idle)
 	pages = []
 	for n in range(len(knights[0])):
-		page = Image.new("RGB", (1500, 620), BACK)
+		page = Image.new("RGB", (1500, -(-len(GRADES) // 5) * 310), BACK)
 		draw = ImageDraw.Draw(page)
 		for g, frames in enumerate(knights):
 			x, y = g % 5 * 300, g // 5 * 310
@@ -65,9 +73,9 @@ def armors(path, star):
 
 
 def strip(path):
-	page = Image.new("RGB", (12 * 150, 9 * 150), (90, 84, 98))
+	page = Image.new("RGB", (12 * 150, len(GRADES) * 150), (90, 84, 98))
 	draw = ImageDraw.Draw(page)
-	for g in range(9):
+	for g in range(len(GRADES)):
 		sheet = characters.stacked(*layers(g), g * 4)
 		for k, (r, c) in enumerate([(0, c) for c in range(4)] + [(1, c) for c in range(8)]):
 			paste(page, cell(sheet, r, c).crop((24, 46, 60, 78)), (k * 150, g * 150 + 18), 4)
@@ -75,15 +83,10 @@ def strip(path):
 	page.save(path)
 
 
-def names():
-	text = open(os.path.join(characters.ROOT, "scripts", "systems", "gear_db.gd")).read()
-	return re.findall(r'"([^"]+)"', text[text.index('"weapon": [', text.index("const NAMES")):].split("]")[0])[1:]
-
-
 def board(path):
-	page = Image.new("RGB", (4 * 470, 9 * 180), BACK)
+	page = Image.new("RGB", (4 * 470, len(GRADES) * 180), BACK)
 	draw = ImageDraw.Draw(page)
-	for rank, name in enumerate(names()):
+	for rank, name in enumerate(listed("gear_db.gd", '\t"weapon": [\n')):
 		x, y = rank % 4 * 470, rank // 4 * 180
 		worn, hand = layers(rank // 4)
 		im = icon("weapon", rank)

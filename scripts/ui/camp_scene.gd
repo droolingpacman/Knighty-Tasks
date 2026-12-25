@@ -40,7 +40,7 @@ const WALK := 46.0 ## ...from this far to the left...
 const WALK_SECONDS := 1.5 ## ...in this time.
 const WEAPON := Vector2(70, 256) ## Where his weapon meets the ground, behind him...
 const WEAPON_FOOT := Vector2(32, 64) ## ...in its cell...
-const WEAPON_CELLS := Vector2i(9, 4) ## ...of a sheet with a cell a rank.
+const WEAPON_COLUMNS := 9 ## ...of a sheet with a cell a rank.
 const WEAPON_WARMTH := 0.5 ## The share of the fire's glow it takes, so that its own colors can be told.
 const CAT := Vector2(180, 236)
 const CAT_FEET := Vector2(191, 258)
@@ -131,8 +131,8 @@ func _init() -> void:
 		_piece("shade_" + who, Vector2.ZERO).texture = load(ART % ("shade_" + who))
 	_lit["shade_cat"].position = CAT_FEET - _lit["shade_cat"].texture.get_size() / 2.0
 	_weapon = _piece("weapons", WEAPON - WEAPON_FOOT)
-	_weapon.hframes = WEAPON_CELLS.x
-	_weapon.vframes = WEAPON_CELLS.y
+	_weapon.hframes = WEAPON_COLUMNS
+	_weapon.vframes = ceili(float(Balance.RANKS) / WEAPON_COLUMNS)
 	_fire = _piece("fire", FIRE - Vector2(24, 34))
 	_fire.hframes = 8
 	_walker.hide_weapon() # it stands by the fire already

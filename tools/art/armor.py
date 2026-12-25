@@ -30,7 +30,7 @@ from PIL import Image
 import characters
 import weapons
 
-GRADES = 9
+GRADES = weapons.GRADES
 F = characters.FRAME
 POSES = os.path.join(characters.RAW, "hero", "poses.png")
 OUT = os.path.join(characters.ROOT, "assets", "sprites", "hero")

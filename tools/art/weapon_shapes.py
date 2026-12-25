@@ -1,4 +1,4 @@
-"""The outlines of the knight's 36 weapons, four per gear grade (one per star), for weapons.py.
+"""The outlines of the knight's weapons, four per gear grade (one per star), for weapons.py.
 
 Each weapon is a list of flat colored parts. The four of a grade are different kinds of weapon that share its material,
 colors and mood; the names are in GearDB.NAMES. Outline first: each must be told from the others in solid black.

@@ -1,4 +1,4 @@
-"""The knight's 36 weapons, one per grade and star. Each has one outline (weapon_shapes.py), used for both the weapon
+"""The knight's weapons, one per grade and star. Each has one outline (weapon_shapes.py), used for both the weapon
 in his hand and its icon, so the two always match.
 
 Run from anywhere (no network, no cost):
@@ -6,7 +6,7 @@ Run from anywhere (no network, no cost):
 
 The held one is drawn at his scale in every frame, at the angle his hands hold it, so it stays sharp when it swings;
 armor.py's "hand" layer goes over it, which closes his fingers around the grip. --sketch draws them at icon size into
-pixellab/weapons/sketch.png and sketch_stars.png, which PixelLab shades without moving anything (images.json
+pixellab/weapons/sketch*.png (SHEETS), which PixelLab shades without moving anything (images.json
 "weapons"); gear_icons.py cuts the icons from that.
 
 The first half takes the sword PixelLab animated the hero with off his frames, for armor.py.
@@ -33,9 +33,12 @@ from weapon_shapes import HOLE, SHAPES
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RAW = os.path.join(HERE, "pixellab")
-RANKS = 36  # Nine grades of four stars.
+RANKS = len(SHAPES)
+GRADES = RANKS // 4  # Four stars each.
 # The pictures PixelLab shades (sketch<name>.png to shaded<name>.png): icons in a row, and the ranks in reading order.
-SHEETS = {"": (4, [r for r in range(RANKS) if r % 4 == 0]), "_stars": (6, [r for r in range(RANKS) if r % 4])}
+# A picture is shaded whole, so a grade past the first nine has one of its own and leaves the others' icons as they are.
+SHEETS = {"": (4, [r for r in range(36) if r % 4 == 0]), "_stars": (6, [r for r in range(36) if r % 4]),
+	**{"_grade_%d" % g: (2, list(range(g * 4, g * 4 + 4))) for g in range(9, GRADES)}}
 INK = (11, 12, 16, 255)
 GLOVE = (98, 66, 46, 255)
 # Attack frame -> fist and sword tip. The other animations hold the sword as start.png does.

@@ -307,9 +307,9 @@ func test_the_weapon_he_has_stands_by_him() -> void:
 	var weapon: Sprite2D = _camp.scene._weapon
 	assert_eq(weapon.frame, maxi(state.equipped["weapon"], 0))
 	Cheats.unlock_all_gear(state)
-	state.equipped["weapon"] = 35
+	state.equipped["weapon"] = Balance.RANKS - 1
 	_game.gear_changed()
-	assert_eq(weapon.frame, 35, "it changes with the one he equips")
+	assert_eq(weapon.frame, Balance.RANKS - 1, "it changes with the one he equips")
 	state.equipped["weapon"] = -1
 	_camp.scene.dress()
 	assert_eq(weapon.frame, 0)
@@ -321,10 +321,10 @@ func test_every_weapon_has_its_place_at_the_camp() -> void:
 		var im: Image = load("res://assets/sprites/camp/%s.png" % sheet).get_image()
 		if im.is_compressed():
 			im.decompress()
-		var cell := im.get_size() / CampScene.WEAPON_CELLS
-		assert_eq(CampScene.WEAPON_CELLS.x * CampScene.WEAPON_CELLS.y, 36)
-		for rank in 36:
-			var one := im.get_region(Rect2i(Vector2i(rank % CampScene.WEAPON_CELLS.x, rank / CampScene.WEAPON_CELLS.x) * cell, cell))
+		var wide := CampScene.WEAPON_COLUMNS
+		var cell := im.get_size() / Vector2i(wide, ceili(float(Balance.RANKS) / wide))
+		for rank in Balance.RANKS:
+			var one := im.get_region(Rect2i(Vector2i(rank % wide, rank / wide) * cell, cell))
 			var used := one.get_used_rect()
 			assert_true(used.size.y > 15, "%s %d is there" % [sheet, rank])
 			assert_true(Rect2i(Vector2i.ONE, cell - Vector2i(2, 2)).encloses(used), "%s %d fits: %s" % [sheet, rank, used])

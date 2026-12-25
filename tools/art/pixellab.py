@@ -3,6 +3,7 @@ and images.json, and keeps the raw frames.
 
 Usage: python3 tools/art/pixellab.py [--redo-anims] [--portraits] [name ...]
        python3 tools/art/pixellab.py --tries FOLDER IMAGE SEED [SEED ...]
+       python3 tools/art/pixellab.py --left      how many generations are left this month (free)
   --redo-anims  delete the named characters' animations on PixelLab and draw them again
   --portraits   draw new outfits' pictures only, to look at before animating them
   --tries       draw one image of images.json once per seed into candidates/FOLDER/, and all of them side by side in
@@ -384,6 +385,9 @@ def main():
 	props = {k: v for k, v in json.load(open(os.path.join(HERE, "props.json"))).items() if not k.startswith("_")}
 	args = [a for a in sys.argv[1:] if not a.startswith("--")]
 	images = {k: v for k, v in json.load(open(os.path.join(HERE, "images.json"))).items() if not k.startswith("_")}
+	if "--left" in sys.argv:
+		print(call("GET", "/balance")["subscription"]["generations"])
+		return
 	if "--tries" in sys.argv:
 		tries(images, args[0], args[1], args[2:])
 		return

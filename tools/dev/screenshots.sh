@@ -62,7 +62,7 @@ case "${1:-docs}" in
     shot $D/journal.png 40 0 quiet rich history journal
     shot $D/gear.png 300 2 quiet rich skilled
     shot $D/skills.png 300 3 quiet rich skilled
-    shot $D/shop.png 300 6 quiet rich skilled device=phone_20x9
+    shot $D/shop.png 300 6 quiet rich skilled device=phone_20x9 clock=2026-10-06T21
     shot $D/camp.png 300 4 quiet rich skilled armor=9 clock=2026-10-06T21 campcat=sleep
     shot $D/settings.png 40 0 quiet rich tasks settings
     shot $D/level.png 300 1 quiet rich skilled level=34 favor=11 sub=1

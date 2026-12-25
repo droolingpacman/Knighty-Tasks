@@ -32,6 +32,7 @@ extends SceneTree
 ##   vesper=TOPIC  she says a line of that topic (VesperLines) that needs no words filled in, at frame 12
 ##   stuck=N       the boss of the current stage has won N times
 ##   settings      open the Settings dialog (settings_end: scrolled to the bottom)
+##   bottom        the open page scrolled to its end
 ##   journal       open Past pages (the journal)
 ##   owl=STEP      with tab 4 (and clock=, in the evening): the talk with Alistair at hello, a question (mood, energy...), its
 ##                 reply (mood:1 to mood:5), note, or chat (small talk, the evening done)
@@ -69,7 +70,7 @@ extends SceneTree
 ##   hair=N        hair style N (0 Spiky, 1 Swept, 2 Long tied, 3 Cropped)
 ##   cape=N        cape choice N (0 Crimson, 1 Ash, 2 Royal blue, 3 Gold, 4 None, 5 Armor's own)
 ##   rig=NAME      the character's art: hero (the old) or player (the new)
-##   worn=ID       show an armor (armor_0 to armor_8) or his own coat (coat)
+##   worn=ID       show an armor (armor_<grade>) or his own coat (coat)
 ##   sub=N         sub-page of the tab (Self: 0 Growth, 1 Level, 2 Promotion, 3 Look)
 ##   level=N       hero level N, partway to the next, with some points spent
 ##   quiet         Vesper has already asked for the current favor: no bubble or light
@@ -427,7 +428,7 @@ func _process(_d) -> bool:
 		root.find_children("*", "FavorButton", true, false)[0].pressed.emit()
 	if frames == 90 and OS.get_cmdline_user_args().has("favor_claim"):
 		root.find_children("*", "FavorsDialog", true, false)[0]._on_claim()
-	if frames == 8 and OS.get_cmdline_user_args().has("settings_end"):
+	if frames == 8 and (OS.get_cmdline_user_args().has("settings_end") or OS.get_cmdline_user_args().has("bottom")):
 		for sc in root.find_children("*", "ScrollContainer", true, false):
 			sc.scroll_vertical = 99999
 	var burst := 0

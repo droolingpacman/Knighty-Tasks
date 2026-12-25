@@ -25,7 +25,7 @@ assets/sprites/camp/
     vesper_<outfit>.png         and the same in each of her outfits
     spill.png                   the room's light on the steps and the ground
     shop_name.png               the letters and the moon on the shop's board, which the night darkens less
-    weapons.png                 the knight's 36 weapons standing in the ground, by rank, with their shadow and grass; and _snow
+    weapons.png                 the knight's weapons standing in the ground, by rank, with their shadow and grass; and _snow
     door_rim.png                the gold edge round the doorway and its door, which says they can be tapped (ShopDoor)
     shop_lit.png                the shop's lit window and lamp, which the night doesn't darken
     shade_knight.png, _cat.png  their shadows on the ground

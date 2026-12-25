@@ -3,8 +3,8 @@
 Run from the project root:
     python3 tools/art/gear_icons.py [--preview out.png]
 
-Writes assets/sprites/icons/gear/<slot>_<grade>.png for armor/ring/amulet and grade 0 (Rusted) .. 8 (Primordial),
-and weapon_<rank>.png for rank 0 .. 35 (GearDB.look_of).
+Writes assets/sprites/icons/gear/<slot>_<grade>.png for armor/ring/amulet and each grade from 0 (Rusted),
+and weapon_<rank>.png for each rank (GearDB.look_of).
 
 All are PixelLab's images (images.json, through pixellab.py). The weapons are the shapes he holds, drawn
 big and shaded (weapons.py); the armor on him is a drawing of its own (armor.py) that must match its icon.
@@ -20,8 +20,6 @@ from pixel import preview
 
 SIZE = 32
 RAW = Path(__file__).resolve().parent / "pixellab"
-
-GRADES = 9
 
 
 def centered(im):
@@ -49,7 +47,7 @@ def main():
     rows = []
     for slot in SLOTS:
         row = []
-        for look in range(weapons.RANKS if slot == "weapon" else GRADES):
+        for look in range(weapons.RANKS if slot == "weapon" else weapons.GRADES):
             img = drawn_icon(slot, look)
             img.save(out / f"{slot}_{look}.png")
             row.append(img)

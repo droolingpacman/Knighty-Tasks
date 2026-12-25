@@ -1,7 +1,7 @@
 class_name GearDB
 extends RefCounted
 ## Static information about every gear item: names, slots, effects.
-## An item is identified by its slot and rank (0..35). Rank = grade * 4 + tier.
+## An item is identified by its slot and rank. Rank = grade * 4 + tier.
 
 const SLOTS := ["weapon", "armor", "ring", "amulet"]
 const SLOT_NAMES := {"weapon": "Weapon", "armor": "Armor", "ring": "Ring", "amulet": "Amulet"}

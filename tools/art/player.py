@@ -625,7 +625,7 @@ SCARF_TONES = ((88, 12, 44), (128, 28, 62), (182, 42, 52))
 HAIR_STYLES = ("swept", "long", "cropped")
 HOODS = ("wayfarer", "squire_helm", "ashen_hood", "void_shroud", "legend_helm")
 OVER_HAIR = ("bone_mask", "grave_crown")
-CLOTHES = {"base": "base", "coat": "clothes/coat", **{"armor_%d" % g: "clothes/armor_%d" % g for g in range(9)}}
+CLOTHES = {"base": "base", "coat": "clothes/coat", **{"armor_%d" % g: "clothes/armor_%d" % g for g in range(weapons.GRADES)}}
 TASKS = [("clothes", n) for n in CLOTHES] + [("own head", "spiky")] + [("head", n) for n in HAIR_STYLES + HOODS] \
 	+ [("over hair", n) for n in OVER_HAIR] + [("cape", n) for n in CAPES] + [("rig", "")]
 

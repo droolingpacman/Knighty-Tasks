@@ -3,6 +3,10 @@
     python3 tools/art/player_preview.py --anims out.png PIECE[+PIECE...] [weapon rank] [--zoom N]
                                           every frame of every animation, a row each, with the weapon in hand
     python3 tools/art/player_preview.py --pieces out.png     every piece of clothes, hair and headgear, standing
+    python3 tools/art/player_preview.py --gear out.png       a grade a row: the armor's icon, then him in it with each of the
+                                          grade's four weapons and its icon. Do they match, and is each grade a step up?
+    python3 tools/art/player_preview.py --poses out.png PIECE[+PIECE...] [weapon rank]      one look big, in the poses that go wrong
+                                          first, on a light ground: empty hands, then both hands on a shaft
     python3 tools/art/player_preview.py --mixed out.png      random mixes of pieces from different sets, slot by slot
     python3 tools/art/player_preview.py --beside out.png PIECE[+PIECE...] [weapon rank]     him among the enemies and bosses
     python3 tools/art/player_preview.py --gif out.gif PIECE[+PIECE...] [weapon rank]        his animations one after another
@@ -102,6 +106,36 @@ def anims(path, look, rank, zoom):
 	page.save(path)
 
 
+# Animation, frame, and whether he holds the weapon.
+POSES = [("idle", 0, 0), ("idle", 4, 0), ("run", 0, 0), ("run", 2, 0), ("run", 3, 0), ("run", 4, 0), ("run", 5, 0),
+	("run/empty_hands", 1, 0), ("run/empty_hands", 3, 0), ("run/empty_hands", 5, 0), ("idle", 0, 1), ("run", 2, 1), ("attack", 1, 1), ("attack", 2, 1),
+	("attack", 0, 0), ("attack", 2, 0), ("stab", 2, 0), ("ram", 1, 0), ("hit", 0, 0), ("cast", 2, 0), ("death", 1, 0)]
+
+
+def poses(path, look, rank, zoom=7):
+	w, h = 44 * zoom, 46 * zoom
+	page = Image.new("RGB", (7 * w, 3 * h), (150, 120, 170))
+	on = dressed(look)
+	for i, (anim, n, holds) in enumerate(POSES):
+		paste(page, frame(on, anim, n, rank if holds else -1).crop((40, 48, 84, 94)), (i % 7 * w, i // 7 * h), zoom)
+	page.save(path)
+
+
+def gear(path, zoom=3):
+	def icon(slot, look):
+		return Image.open(os.path.join(characters.ROOT, "assets", "sprites", "icons", "gear", "%s_%d.png" % (slot, look))).convert("RGBA")
+	w, h = 100 * zoom, 64 * zoom
+	page = Image.new("RGB", (40 * zoom + 4 * w, player.weapons.GRADES * h), BACK)
+	for g in range(player.weapons.GRADES):
+		paste(page, icon("armor", g), (4 * zoom, g * h + 16 * zoom), zoom)
+		on = dressed("armor_%d" % g)
+		for star in range(4):
+			x, rank = 40 * zoom + star * w, g * 4 + star
+			paste(page, icon("weapon", rank), (x, g * h + 16 * zoom), zoom)
+			paste(page, frame(on, "idle", 0, rank).crop((40, 32, 110, 96)), (x + 28 * zoom, g * h), zoom)
+	page.save(path)
+
+
 def gallery(path, looks, zoom=4, wide=8, rank=-1):
 	page = Image.new("RGB", (wide * 60 * zoom, -(-len(looks) // wide) * 62 * zoom), BACK)
 	draw = ImageDraw.Draw(page)
@@ -173,6 +207,10 @@ def main():
 		anims(path, look, rank, zoom)
 	elif mode == "--pieces":
 		gallery(path, [(p, dressed(p)) for p in all_pieces()])
+	elif mode == "--gear":
+		gear(path)
+	elif mode == "--poses":
+		poses(path, look, rank or 11)
 	elif mode == "--mixed":
 		mixed(path)
 	elif mode == "--beside":
