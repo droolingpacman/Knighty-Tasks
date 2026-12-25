@@ -25,6 +25,8 @@ var _weapon: Sprite2D
 var _held := 0.0 ## Seconds left of a pose held still (hold()): swings and steps wait for it.
 var _lunging := false ## This attack is a thrust whatever he holds (thrust()).
 var _thrusts := false ## He thrusts with the weapon he holds.
+var _empty := false ## Nothing in his hands (hide_weapon()).
+var _stance := "" ## How he holds his weapon (HeroRig.stance).
 var _posed := "" ## The rig's own animation for a held pose, or "".
 var _motes := WeaponMotes.new()
 
@@ -48,6 +50,7 @@ func _set_rig(rig_name: String) -> void:
 		else:
 			_layers[slot] = _add(SHADER, rig.cols, rig.rows)
 			_past[slot] = Vector2.ZERO
+	_weapon.visible = not _empty
 	move_child(_motes, -1)
 	_motes.rig = rig
 
@@ -85,14 +88,18 @@ func apply_look(look: Dictionary, weapon_rank: int, armor_grade: int) -> void:
 			_past[slot] = Vector2.ONE * (sprite.texture.get_width() / rig.cols - rig.frame) / 2
 	_weapon.texture = weapon_sheet(weapon_rank)
 	_thrusts = rig.stab_grips.has(str(weapon_rank))
+	_stance = HeroRig.EMPTY_HANDS if _empty else rig.stance(weapon_rank)
 	_motes.set_weapon(weapon_rank)
 	_apply_frame()
 
 
-## For the portrait: a big weapon would stick into his face.
+## Empties his hands: for the portrait, where a big weapon would stick into his face, and where he's put it down.
 func hide_weapon() -> void:
+	_empty = true
 	_weapon.visible = false
 	_motes.visible = false
+	_stance = HeroRig.EMPTY_HANDS
+	_apply_frame()
 
 
 func play(new_anim: String, restart := false) -> void:
@@ -180,13 +187,13 @@ func _freeze(pose: String, frame: int, seconds: float) -> void:
 	_apply_frame()
 
 
-## The rig's animation for what he's doing: an attack is a slash, a thrust or, with a pointed weapon, a stab.
+## The rig's animation for what he's doing: an attack is a slash, a thrust or, with a pointed weapon, a stab. Each as he
+## does it with what's in his hands.
 func _shown() -> String:
-	if _posed != "":
-		return _posed
-	if anim != "attack":
-		return anim
-	return "stab" if _thrusts else "thrust" if _lunging else "attack"
+	var what := _posed if _posed != "" else anim
+	if what == "attack":
+		what = "stab" if _thrusts else "thrust" if _lunging else "attack"
+	return rig.in_stance(what, _stance)
 
 
 ## How far through the current animation it is, 0 to 1.

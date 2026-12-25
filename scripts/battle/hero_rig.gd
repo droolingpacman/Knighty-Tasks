@@ -12,11 +12,14 @@ extends RefCounted
 ##   anims               name -> {cells, fps, loop, hit: the frame a blow lands on, stay: whether its last frame holds,
 ##                       move: pixels he's moved in each frame, arc: cells the slash shows instead, held: weapon cells,
 ##                       at: where the weapon's cell goes in each frame}
+##                       "idle/two_hands" is the one for a stance; what a stance has none of is done as usual
+##   stances             weapon rank -> his stance with it; without one he holds it in one hand
 ##   grips               weapon cell -> [x, y, angle], for the particles
 ##   stab_grips, sparks  the same by weapon rank for pointed weapons, and the points particles come off
 
 const PATH := "res://assets/sprites/%s/rig.json"
 const DEFAULT := "hero"
+const EMPTY_HANDS := "empty_hands" ## His stance without a weapon.
 const NEW := "player" ## The redrawn character, until he takes over (Cheats > New knight).
 
 static var _loaded := {}
@@ -31,6 +34,7 @@ var slots := []
 var as_drawn := {}
 var weapon := {}
 var anims := {}
+var stances := {}
 var grips := {}
 var stab_grips := {}
 var sparks := {}
@@ -55,6 +59,7 @@ func _read(rig_name: String, d: Dictionary) -> void:
 	as_drawn = d.get("as_drawn", {})
 	weapon = d["weapon"]
 	anims = d["anims"]
+	stances = d.get("stances", {})
 	grips = d["grips"]
 	stab_grips = d["stab_grips"]
 	sparks = d["sparks"]
@@ -67,6 +72,17 @@ func margin() -> int:
 
 func has(anim: String) -> bool:
 	return anims.has(anim)
+
+
+## The stance a weapon is held in, by its rank. "" for the usual one.
+func stance(rank: int) -> String:
+	return stances.get(str(rank), "")
+
+
+## The animation he does it with in a stance: the stance's own, or the usual one.
+func in_stance(anim: String, how: String) -> String:
+	var own := "%s/%s" % [anim, how]
+	return own if anims.has(own) else anim
 
 
 func frames(anim: String) -> int:

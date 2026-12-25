@@ -280,6 +280,46 @@ func test_the_new_rigs_first_hair_color_is_the_one_its_drawn_in() -> void:
 	HeroLook.rig_name = HeroRig.DEFAULT
 
 
+func test_he_stands_with_a_weapon_as_it_asks_for() -> void:
+	HeroLook.rig_name = HeroRig.NEW
+	var rig := HeroLook.rig()
+	for rank: String in rig.stances:
+		assert_true(int(rank) < Balance.RANKS and rig.has("idle/" + rig.stances[rank]), "rank %s: %s" % [rank, rig.stances[rank]])
+	for own: String in Array(rig.anims.keys()).filter(func(n): return "/" in n):
+		var usual := own.get_slice("/", 0)
+		assert_true(rig.has(usual), own)
+		assert_eq(rig.anims[own]["loop"], rig.anims[usual]["loop"], "%s ends as the usual one does" % own)
+		if rig.anims[usual].has("hit"):
+			assert_eq(rig.frames(own), rig.frames(usual), "%s: as many frames" % own)
+			assert_eq(rig.hit_frame(own), rig.hit_frame(usual), "%s: the blow lands on the same one" % own)
+
+	var hero := HeroSprite.new()
+	var spear: int = 11
+	hero.apply_look(HeroLook.default_look(), spear, 0)
+	assert_eq(hero._shown(), "idle/two_hands", "a spear")
+	hero.swing(0.2)
+	assert_eq(hero._shown(), "stab/two_hands", "he stabs with it")
+	hero.play("death", true)
+	assert_eq(hero._shown(), "death", "what a stance has none of is done as usual")
+	hero.apply_look(HeroLook.default_look(), 8, 0)
+	hero.play("run", true)
+	assert_eq(hero._shown(), "run", "a sword")
+	hero.hide_weapon()
+	assert_eq(hero._shown(), "run/empty_hands")
+	hero.apply_look(HeroLook.default_look(), spear, 0)
+	assert_eq(hero._shown(), "run/empty_hands", "still empty in another look")
+	hero.free()
+
+	HeroLook.rig_name = HeroRig.DEFAULT
+	var walker := HeroSprite.new()
+	walker.hide_weapon()
+	HeroLook.rig_name = HeroRig.NEW
+	walker.apply_look(HeroLook.default_look(), spear, 0)
+	assert_false(walker._weapon.visible, "and when the art under him changes")
+	walker.free()
+	HeroLook.rig_name = HeroRig.DEFAULT
+
+
 func test_every_animation_stays_in_its_sheets_on_either_rig() -> void:
 	_with_each_rig(func(name: String):
 		var rig := HeroLook.rig()
