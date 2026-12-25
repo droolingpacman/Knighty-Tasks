@@ -165,9 +165,8 @@ In, as a preview behind Settings › Cheats › **New knight**: [the redrawn kni
 weapons, eleven animations, and the system that lets a piece or an animation be added without touching the rest. The usual knight stays the default until the user approves him.
 
 **The user decides:**
-- **His look.** He was grown from the first of three looks drawn (long coat, wanderer, ember: `candidates/player/`). Another one means a new plain body and new animations, but the scripts stay.
-  It goes with [his new name](#rename-the-main-character-and-maybe-the-game), so decide the two together.
-- **Check on the phone:** his size beside the enemies, whether the hit reaction comes too often when he's surrounded, how long he lies there when he falls, and each armor against its icon.
+- **[His new name](#rename-the-main-character-and-maybe-the-game).** His look is chosen: the wanderer's face and scarf with the ember look's armor (`candidates/player/`).
+- **Check on the phone:** his size beside the enemies, how he holds each weapon, whether he moves calmly enough, his run, whether the hit reaction comes too often when he's surrounded, how long he lies there when he falls, and each armor against its icon.
 
 **Still to do:**
 - Swings of their own for kinds of weapon (a heavy overhead for axes and hammers), being thrown back, and landing.

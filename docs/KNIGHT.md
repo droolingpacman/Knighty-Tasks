@@ -50,32 +50,39 @@ slot's color and its material: hair, skin, eyes, coat, scarf (the cape), collar,
 The game moves all shades of a material together (`HeroLook.shift`), so the shading survives. A sheet has room for 63 colors.
 
 ## The redrawn knight
-Bigger in the body and bolder than the usual one, with the enemies' hard outline and contrast, and made so that clothes and movement never have to be drawn
-together. It rests on one idea: **PixelLab animates a bald mannequin whose every part has its own color**, so the scripts know which pixel of each frame is
+A stern young swordsman with messy navy hair, bold steel plates, a crimson scarf over his chin and a ragged cape. He stands 41 pixels tall, among the enemies' 39 to 42, with
+their hard outline and contrast. He moves calmly: short steps, small swings, his weapon held out in front of him in his far hand, angled up and clear of his face.
+
+He's made so that clothes and movement never have to be drawn together. It rests on one idea: **PixelLab animates a bald mannequin whose every part has its own color**, so the scripts know which pixel of each frame is
 which part, and how that part is turned. A piece of clothing is then *one* drawing of him standing, and is laid on every pose.
 
 ![His whole wardrobe, a piece at a time](screenshots/new-knight.png)
 
 | Picture in `tools/art/pixellab/player/` | What |
 |---|---|
-| `base.png` | His plain body, standing (48×48). Every piece is an edit of it |
-| `mannequin.png` | The same body in its colors, bald, with a pale pink cape (`mannequin.py --master`). Every animation starts from it |
+| `base.png` | Him in steel plates, standing (48×48). Every piece is an edit of it, and his plates are the Steel armor |
+| `mannequin.png` | The same body in its colors, bald, with a pale pink cape and a pale blue scarf (`mannequin.py --master`). Every animation starts from it |
 | `<animation>/NN.png`, `sitting.png` | The mannequin moving, and sitting |
-| `clothes/`, `heads/`, `mantles/` | The pieces, one drawing each |
+| `clothes/`, `heads/` | The pieces, one drawing each |
 
-**His slots:** cape, legs, boots, body, arms, gloves, face, hair, gear, shoulder, collar, arc, weapon, hand. An armor fills seven of them,
-and each could come from another armor.
+**His slots:** cape, legs, boots, body, arms, gloves, scarf, face, hair, gear, shoulder, arc, weapon, hand. An armor fills seven of them,
+and each could come from another armor. The scarf takes the cape's color, and stays on without a cape.
 
 **His animations:** idle, run, attack, thrust, stab (a thrust with a dart of light, for pointed weapons), raise, ram, hit, death, cast and sit, all in `ANIMS` in `mannequin.py`.
 
 His weapons are the same drawings as [the usual knight's](WEAPONS.md), once at each angle he uses. The rig says where his hand is, so a weapon needs nothing for a new animation.
+His fist closes on the handle, below the guard: a sword whose guard would lie under it is slid forward in `SLIDE` in `player.py`.
+
+**Colors:** the first hair color is the one he's drawn in (`as_drawn` in `rig.json`); the others recolor it.
 
 ### Adding to him
 Each drawing costs 1 generation. Its words go in `images.json`: try seeds with `--tries`, keep one with `--pick`.
-- **Clothes:** `player/clothes`. Name the piece in `CLOTHES` in `player.py`. Good ones have an outline all round, a big plain shoulder plate on the near side, and trim in thin lines.
+- **Clothes:** `player/clothes`. Name the piece in `CLOTHES` in `player.py`. Ask for bold plates "exactly where the steel plates are", so that the outline stays,
+  with a big plain shoulder plate on the near side and trim in thin lines. If he keeps his steel, ask to recolor every plate instead.
 - **Hair, hood or helm:** `player/heads`, then `HAIR_STYLES` or `HOODS`. A mask or crown goes in `OVER_HAIR`. Ask for a helm with "no hair showing", or his hair sticks out of it.
-- **Mantle:** `player/mantles`, then `MANTLES`, and its cape's colors in `CAPES`. A cape in new colors needs only the line in `CAPES`.
-- **Animation:** `anims` of `player`. Call his limbs by color ("the red fist on the yellow arm"), or PixelLab moves the wrong one. Then list its good frames in `ANIMS`
+- **Cape or mantle:** a line in `CAPES`: four tones and a hem. The scarf that goes with it follows, and nothing is drawn.
+- **Animation:** `anims` of `player`. Call his limbs by color ("the red fist on the yellow arm"), or PixelLab moves the wrong one. Never mention a weapon, or it
+  draws one: say the magenta fist is empty. Ask for small, calm movements. Then list its good frames in `ANIMS`
   with the weapon's angle in each. Every piece follows by itself.
 - **Slot:** add it to `SLOTS` and write its sheets.
 
@@ -83,7 +90,7 @@ Then `python3 tools/art/player.py` (or with the names of the pieces to build), a
 whole wardrobe, `--mixed` for random mixes and `--beside` for him among the enemies.
 
 **How a piece is laid on a pose:** each pixel of a limb is turned back to where it is on the standing body, and takes the color drawn there. Where a pose shows more of a limb than the
-drawing does, it's filled with the plain cloth nearby, never a line or a bright trim; the far arm borrows from the near one. The shoulder plate and headgear are moved and turned whole.
+drawing does, it's filled with the plain cloth nearby, never a line or a bright trim; the far arm borrows from the near one. The shoulder plate and headgear are moved and turned whole, with his head.
 
 ## The armors
 One per grade, seen from the side on him and from the front on the icon. The two are separate drawings and must match in color,
