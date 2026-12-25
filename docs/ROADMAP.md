@@ -66,7 +66,7 @@ Settled: no mana (cooldowns and stacks set the rhythm); second phases for Trial 
    - Trial monsters: do 3 seconds of entrance get old on a retry (a tap skips it)? Can you read the twist's line and tell what to do? Is "fury" clear from the red glow? Do the frames suit their monsters?
    - Which twists are fun and which only annoy (`Promotion.TWISTS`)? The roar's sound.
 5. **Skill screens:** what a held skill is waiting for, clearer callouts, and item 10's loadouts. Ask the user what else to change on the Skills page and the slots.
-6. **PixelLab effects.** The icons are done. Redraw the effect sheets (now `tools/art/skill_fx.py`) with PixelLab:
+6. **PixelLab effects,** better after [the player character is redrawn](#1-the-player-character-redrawn-and-built-to-grow). The icons are done. Redraw the effect sheets (now `tools/art/skill_fx.py`) with PixelLab:
    animations of single images in `images.json`, which `pixellab.py` can already make, turned into the same square
    frames so `BattleView` still reads them. Compare one effect side by side with the current one before doing them all, and
    let the user pick.
@@ -160,12 +160,33 @@ Both are in ([time of day](DESIGN.md#4-learning-which-tasks-to-suggest), [Last L
 - **Maybe:** a look back over the answers (mood by week, what goes with a good day), and an evening reminder for Last Light alone once the chest is earned.
 - **Done when** the user has checked these, and fixes are in.
 
-### 1. Character art: finish the move to PixelLab
-The hero and every enemy now come from PixelLab ([How the art is made](ART_DIRECTION.md#how-the-art-is-made)).
-It beat rendering free 3D models (KayKit, through Blender), which looked like small 3D and had no ghoul or
-wraith. New characters can go ahead.
-- Hit and death animations aren't drawn (the hero flashes instead).
-- **Done when** the hero has a hit and a death animation.
+### 1. The player character: redrawn, and built to grow
+His art and animations have fallen behind the enemies and bosses. He needs a complete pass, designed in parts from the first sketch: armor, weapons, hair and
+outfits already swap, and the new system has to carry all of that and leave room for much more. How he works today is in [The knight](KNIGHT.md).
+
+**Where he falls behind today:** he's 38 pixels tall with 3 animations (idle 4 frames, run 8, attack 5), and every skill borrows from those 16 poses. Enemies have a walk, an attack and a death of
+their own, and bosses a special too. He has no hit or death animation: he flashes.
+
+**What holds growth back today:** every armor and mantle is an edit of all 16 poses, so one new pose means drawing each of them again, and an armor is a single piece (no helm, gloves or boots by themselves).
+PixelLab also draws parts a little differently from frame to frame, which costs a round of fixes for each armor.
+
+**Settle with the user first:**
+- His look: how far it moves from today's, his size and proportions beside the enemies, and his theme. That goes with [his new name](#rename-the-main-character-and-maybe-the-game), so decide the two together.
+- The animations he needs: idle, run, hit and death at least, then swings for each kind of weapon, a thrust, a slow raised blow, a charge, a cast, being thrown back, and sitting at the camp.
+- The parts that can be swapped, now and later: hair, face, headgear, body, shoulders, gloves, boots, cape, weapon, and things not here yet (off-hand, back, dyes for each part, auras, body types).
+
+**Build the system before the wardrobe:**
+- One list of slots and their drawing order, that sheets, code, the Look page and saves all read, so a new slot is an entry and not a change everywhere.
+- Fixed points in every frame (head, both hands, shoulders, back, waist), so a part drawn once follows him through every animation, old and new. Heads and weapons work much like this already.
+- Parts that hide or replace others say so in their own data, as hoods and mantles do now. A missing part falls back to a plain one instead of breaking.
+- Palettes by material stay, so everything can be recolored.
+- A check that every part has every frame, stays on its points and doesn't flicker, and a page of test combinations to look at.
+- Try two ways on one animation, one armor and one hair style, and let the user pick from captures beside an enemy: whole poses edited by PixelLab as now, or parts laid on the fixed points.
+
+**Then** bring over the 9 armors, 4 hair styles, 8 outfits, capes and all the weapons. Saves hold hair, colors and outfits by number or id, so nothing the player owns or has picked may be lost (`/save-change`).
+
+Best done before the PixelLab skill effects, more outfits and armor looks for each star: all of them are drawn to fit his poses, and would have to be done again.
+- **Done when** he holds up beside the bosses in captures of every animation, all that swaps today still does, a new piece goes in by a written recipe without touching the rest, and the docs describe it.
 
 ### 2. Lands, enemies and bosses: check on the phone
 In: fourteen lands, each with two regular enemies and a boss of its own ([Enemies](ART_DIRECTION.md#enemies), [Biomes](ART_DIRECTION.md#biomes)).
@@ -177,6 +198,8 @@ Settings › Cheats opens every stage, so any land can be visited.
 ### 3. A monster for each promotion trial: check on the phone
 In: all [seventeen](ART_DIRECTION.md#trial-monsters), in place of the recolored knight. Settings › Cheats fights any of them at any rank.
 - **Check:** the sizes, whether the shaking road under the heavy ones is too much (`BattleView.ENTRANCES`), and whether their specials read as one.
+- **Thunderlid's face needs work:** he should have one eye, but the brow and sockets of two ordinary eyes still show below it, with flat grey lids laid over them. His picture is an edit that covered
+  the small eyes (`trials/storm_cyclops` in `images.json`). Redraw the face with smooth skin and one brow over the one eye, and no sockets beside the nose. Then make his four animations again from it, and let the user pick from a few tries.
 - **Maybe:** land bosses have the same feet drawn from above, but only 2 to 5 rows of it. If one seems to float, give it a `depth` too.
 - **Done when** the user is happy with them.
 
