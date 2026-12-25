@@ -94,6 +94,11 @@ func test_every_armor_comes_with_its_own() -> void:
 	HeroLook.rig_name = HeroRig.DEFAULT
 
 
+func test_a_new_game_starts_in_the_armors_own() -> void:
+	assert_eq(HeroLook.picked(PlayerState.new_game().appearance, "scarf"), HeroLook.SCARVES.size())
+	assert_eq(HeroLook.picked(PlayerState.from_dict({}).appearance, "scarf"), 0, "a save without the choice stays Crimson")
+
+
 func test_own_cape_is_saved_and_old_saves_keep_their_color() -> void:
 	var s := PlayerState.new_game()
 	HeroLook.pick(s.appearance, "scarf", 5)

@@ -71,6 +71,7 @@ var save_version := VERSION ## The newest VERSION that wrote this save, kept so 
 ## A brand-new save: the knight starts with a rusty blade and a tattered coat.
 static func new_game() -> PlayerState:
 	var s := PlayerState.new()
+	s.appearance["cape_own"] = true # Not in default_look(), which fills in saves from before there was a choice.
 	Armory.add_item(s, "weapon", 0)
 	Armory.add_item(s, "armor", 0)
 	SkillBook.add_skill(s, "lunge")
