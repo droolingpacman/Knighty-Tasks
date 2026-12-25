@@ -7,6 +7,7 @@ extends RefCounted
 ##   frame, cols, rows   a sheet's cells: their size, and how many
 ##   anchor, face        his body's center column, and the square of the first cell the portrait shows
 ##   slots               bottom to top; "weapon" is the one in his hand
+##   as_drawn            {a choice in his look: [the material it colors, the pick that leaves it in the colors it's drawn in]}
 ##   weapon              {cell, cols, rows} of a weapon's sheet
 ##   anims               name -> {cells, fps, loop, hit: the frame a blow lands on, stay: whether its last frame holds,
 ##                       move: pixels he's moved in each frame, arc: cells the slash shows instead, held: weapon cells,
@@ -27,6 +28,7 @@ var rows := 3
 var anchor := 28
 var face := Rect2()
 var slots := []
+var as_drawn := {}
 var weapon := {}
 var anims := {}
 var grips := {}
@@ -50,6 +52,7 @@ func _read(rig_name: String, d: Dictionary) -> void:
 	anchor = int(d["anchor"])
 	face = Rect2(d["face"][0], d["face"][1], d["face"][2], d["face"][3])
 	slots = d["slots"]
+	as_drawn = d.get("as_drawn", {})
 	weapon = d["weapon"]
 	anims = d["anims"]
 	grips = d["grips"]

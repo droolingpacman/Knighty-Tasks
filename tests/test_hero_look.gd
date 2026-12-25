@@ -250,7 +250,7 @@ func test_every_look_has_sheets_that_fit_on_either_rig() -> void:
 			var info := HeroLook.palette_info(sheet)
 			assert_true(info["slots"].size() <= HeroLook.PALETTE_SIZE - 1, "%s %s fits the palette texture" % [name, sheet])
 			for mat in info["refs"]:
-				assert_true(to.has(mat), "%s %s: %s" % [name, sheet, mat]))
+				assert_true(to.has(mat) or rig.as_drawn.values().any(func(drawn): return drawn[0] == mat), "%s %s: %s" % [name, sheet, mat]))
 
 
 func test_new_rig_has_a_piece_of_its_own_for_everything() -> void:
@@ -267,6 +267,16 @@ func test_new_rig_has_a_piece_of_its_own_for_everything() -> void:
 		assert_eq(rig.has_sheet("cape", outfit["id"]), outfit.has("mantle"), "%s and the cape" % outfit["id"])
 	for grade in HeroLook.OWN_CAPES:
 		assert_true(rig.has_sheet("cape", "armor_%d" % grade), "own cape %d" % grade)
+	HeroLook.rig_name = HeroRig.DEFAULT
+
+
+func test_the_new_rigs_first_hair_color_is_the_one_its_drawn_in() -> void:
+	var look := HeroLook.default_look()
+	assert_true(HeroLook.targets(look, 0, 0).has("hair"), "the old one is recolored")
+	HeroLook.rig_name = HeroRig.NEW
+	assert_false(HeroLook.targets(look, 0, 0).has("hair"), "as drawn")
+	look["hair_color"] = 2
+	assert_eq(HeroLook.targets(look, 0, 0).get("hair"), HeroLook.HAIR_COLORS[2][1], "any other pick recolors it")
 	HeroLook.rig_name = HeroRig.DEFAULT
 
 

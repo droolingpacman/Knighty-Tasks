@@ -186,7 +186,7 @@ static func worn_pieces(look: Dictionary, armor_grade: int) -> Array:
 	if own_cape or int(look["scarf"]) != CAPE_NONE:
 		out.append(["plain", ["cape"]])
 	out.append([HAIR_STYLES[clampi(int(look.get("hair_style", 0)), 0, HAIR_STYLES.size() - 1)][1]])
-	out.append([clothes, rig().slots if own_cape else rig().slots.filter(func(slot): return slot != "cape")])
+	out.append([clothes, rig().slots if own_cape else rig().slots.filter(func(slot): return not slot in ["cape", "scarf"])])
 	var outfit := str(look.get("outfit", ""))
 	if not Outfits.find(outfit).is_empty():
 		out.append([outfit])
@@ -208,7 +208,8 @@ static func sheets(look: Dictionary, armor_grade: int) -> Dictionary:
 	return out
 
 
-## The color each recolorable material should take for a look and the equipped gear grades (-1 = none).
+## The color each recolorable material should take for a look and the equipped gear grades (-1 = none). A material left out
+## stays as it's drawn.
 static func targets(look: Dictionary, weapon_grade: int, armor_grade: int) -> Dictionary:
 	var coat: String = COATS[look["coat"]][1]
 	var scarf: String = SCARVES[look["scarf"]][1]
@@ -217,7 +218,7 @@ static func targets(look: Dictionary, weapon_grade: int, armor_grade: int) -> Di
 	if look.get("cape_own", false) and worn in OWN_CAPES:
 		collar = OWN_CAPE_COLLARS[worn]
 	collar = Outfits.find(str(look.get("outfit", ""))).get("mantle", collar)
-	return {
+	var out := {
 		"hair": HAIR_COLORS[look["hair_color"]][1],
 		"skin": SKIN_TONES[look["skin"]][1],
 		"eyes": EYE_COLORS[look["eyes"]][1],
@@ -228,6 +229,10 @@ static func targets(look: Dictionary, weapon_grade: int, armor_grade: int) -> Di
 			if look.get("show_armor", true) and armor_grade >= 0 else coat, # Hidden: the coat covers it.
 		"blade": BLADE_BY_GRADE[clampi(weapon_grade, 0, BLADE_BY_GRADE.size() - 1)][1],
 	}
+	for choice: String in rig().as_drawn:
+		if int(look[choice]) == int(rig().as_drawn[choice][1]):
+			out.erase(rig().as_drawn[choice][0])
+	return out
 
 
 ## Moves `color` the way `ref` moves onto `target`: same hue turn and value step, saturation scaled.
