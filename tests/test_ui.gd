@@ -464,6 +464,12 @@ func test_battle_view_handles_every_event() -> void:
 		{"type": "skill", "id": "moon_flurry", "raised": true, "moonlit": true},
 		{"type": "hit", "enemy": chest_id, "dmg": 3.0, "crit": false, "skill": true, "cut": 6, "last": true, "id": "moon_flurry"},
 		{"type": "hit", "enemy": -1, "dmg": 3.0, "crit": false, "skill": true, "cut": 5, "last": false, "id": "moon_flurry"},
+		{"type": "skill", "id": "breakthrough"},
+		{"type": "hit", "enemy": chest_id, "dmg": 3.0, "crit": false, "skill": true, "rush": 1, "id": "breakthrough"},
+		{"type": "skill", "id": "cinder_step"},
+		{"type": "hit", "enemy": chest_id, "dmg": 3.0, "crit": false, "skill": true, "rush": 1, "id": "cinder_step"},
+		{"type": "cinders", "id": "cinder_step", "count": 1},
+		{"type": "hit", "enemy": chest_id, "dmg": 3.0, "crit": false, "skill": true, "blast": true},
 		{"type": "skill", "id": "ember_wave"},
 		{"type": "hit", "enemy": chest_id, "dmg": 3.0, "crit": false, "skill": true, "wave": 1, "id": "ember_wave"},
 		{"type": "skill", "id": "bloodrite", "value": 0.6},
@@ -494,7 +500,7 @@ func test_battle_view_handles_every_event() -> void:
 func test_every_skill_has_an_effect_and_a_sound() -> void:
 	for id in SkillDB.SKILLS:
 		assert_true(BattleView.SKILL_FX.has(id), id)
-		assert_true(BattleView.SKILL_FX[id]["at"] in ["target", "hits", "feet", "hero", "front", "throw", "moon", "road", "sky"], id)
+		assert_true(BattleView.SKILL_FX[id]["at"] in ["target", "hits", "feet", "hero", "front", "throw", "moon", "road", "way", "sky"], id)
 		var tex: Texture2D = load(BattleView.SKILL_FX_DIR % id)
 		assert_true(tex != null, "%s has a sheet" % id)
 		assert_eq(tex.get_width() % tex.get_height(), 0, "%s: a row of square frames" % id)
@@ -518,6 +524,10 @@ func test_big_hits_stop_and_shake_then_recover() -> void:
 		{"type": "hit", "enemy": ghoul["id"], "dmg": 10.0, "crit": false, "skill": true},
 	])
 	assert_true(Engine.time_scale < 1.0, "a hit-stop")
+	view._exit_tree()
+	view._hit_stop(0.0)
+	assert_eq(Engine.time_scale, 1.0, "(none of no length, which would never end)")
+	view._hit_stop(0.1)
 	assert_true(view._trauma > 0.0, "and a shake")
 	view._on_events([{"type": "skill", "id": "rend"},
 		{"type": "hit", "enemy": ghoul["id"], "dmg": 10.0, "crit": false, "skill": true}])

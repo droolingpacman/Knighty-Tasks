@@ -130,6 +130,10 @@ static func estimated_dps(s: Dictionary, foe_hp := INF, crowd := 1) -> float:
 		# A support skill refunds charge x cd seconds a second: casts come (1 + charge x cd) as often.
 		var cd: float = info["cooldown"] * (1.0 - s["cdr"])
 		cd /= 1.0 + charge * cd
+		if foe_hp < INF and SkillDB.effect(sk["id"]).get("kind", "") == "breach": # it comes back sooner for each it fells
+			var breach := SkillDB.effect(sk["id"])
+			if hit * s["skill_dmg"] * SkillDB.power(sk["id"], sk["level"]) / 100.0 >= foe_hp:
+				cd -= minf(mini(crowd, SkillDB.reach(sk["id"])) * breach["cut"], breach["most"])
 		var p := SkillDB.power(sk["id"], sk["level"]) / 100.0
 		var eff := SkillDB.effect(sk["id"])
 		var extra := 1.0 ## Second effects that add damage to the cast itself.
@@ -137,6 +141,7 @@ static func estimated_dps(s: Dictionary, foe_hp := INF, crowd := 1) -> float:
 			"bleed", "burn": extra += eff["pct"] / 100.0
 			"hunger": extra += (eff["boss"] - 1.0) * eff["pct"] / 100.0 # one boss: the estimate is for a single target
 			"opener": extra += eff["pct"] / 100.0 * OPENER_SHARE
+			"cinders": extra += eff["pct"] / 100.0 * (1.0 + eff["each"] / 100.0) if foe_hp == INF else 0.0 # a line has mostly fallen by then
 			"armor_break": vuln += eff["pct"] / 100.0 * minf(eff["time"] / cd, 1.0)
 			"ember": vuln += SkillDB.ember_share(sk["id"], cd)
 		casts += 1.0 / cd
@@ -198,10 +203,10 @@ static func swings_to_kill(hp: float, crit_rate: float, crit_dmg: float) -> floa
 static func _dealt_to_line(id: String, share: float, hits: float, plain: float, crit_rate: float, crit_dmg: float,
 		foe_hp: float, crowd: int) -> float:
 	var info := SkillDB.info(id)
-	var in_reach := mini(crowd, mini(SkillDB.reach(id), SkillDB.SCREEN_REACH - 1)) # four of a line are on screen
+	var in_reach := mini(crowd, SkillDB.reach(id) if info.has("rush") else mini(SkillDB.reach(id), SkillDB.SCREEN_REACH - 1)) # four of a line are on screen
 	var whole := plain * share * hits
 	if info["kind"] == "aoe":
-		if crowd < 2:
+		if crowd < 2 and not info.has("rush"):
 			return 0.0
 		if info.has("pulls"):
 			whole *= 1.0 + (in_reach - 1) * SkillDB.effect(id)["pct"] / 100.0

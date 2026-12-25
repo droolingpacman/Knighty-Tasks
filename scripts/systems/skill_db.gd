@@ -85,8 +85,8 @@ const SKILLS := {
 	# Rusted
 	"cleave": {"name": "Cleave", "grade": 0, "kind": "aoe", "reach": 2, "power": 150.0, "cooldown": 7.0,
 		"effect": {"kind": "bleed", "pct": 50.0, "time": 3.0}},
-	"lunge": {"name": "Lunge", "grade": 0, "kind": "strike", "reach": 3, "aim": "nearest", "dash": true,
-		"power": 380.0, "hits": 1, "cooldown": 8.0, "effect": {"kind": "knockback", "dist": 24.0}},
+	"lunge": {"name": "Lunge", "grade": 0, "kind": "strike", "reach": 5, "aim": "nearest", "dash": true,
+		"power": 240.0, "hits": 1, "cooldown": 5.0, "effect": {"kind": "knockback", "dist": 24.0}},
 	"heavy_blow": {"name": "Heavy Blow", "grade": 0, "kind": "passive", "trigger": "swing_n", "every": 5, "reach": 1,
 		"power": 160.0, "cooldown": 0.0, "effect": {"kind": "stacks", "pct": 4.0, "max": 8}},
 	"thrown_dagger": {"name": "Thrown Dagger", "grade": 0, "kind": "strike", "reach": 5, "aim": "nearest",
@@ -109,10 +109,12 @@ const SKILLS := {
 		"power": 280.0, "cooldown": 3.0, "effect": {"kind": "follow_up", "pct": 50.0}},
 	"battle_tempo": {"name": "Battle Tempo", "grade": 2, "kind": "passive", "trigger": "swing_n", "every": 5, "reach": 1,
 		"power": 60.0, "cooldown": 0.0, "effect": {"kind": "tempo", "pct": 5.0, "max": 6}},
+	"breakthrough": {"name": "Breakthrough", "grade": 2, "kind": "aoe", "reach": 3, "rush": 420.0,
+		"power": 260.0, "cooldown": 5.0, "effect": {"kind": "breach", "cut": 0.5, "most": 2.5}},
 	# Moonsteel
 	"moon_flurry": {"name": "Moonlit Flurry", "grade": 3, "kind": "strike", "reach": 3, "timing": "buff", "windup": 0.5,
 		"beat": 0.3, "power": 250.0, "hits": 7, "cooldown": 14.0, "effect": {"kind": "finisher", "mult": 3.0}},
-	"frenzy": {"name": "Frenzy", "grade": 3, "kind": "buff", "reach": 2, "stat": "swing", "power": 160.0, "speed": 30.0,
+	"frenzy": {"name": "Frenzy", "grade": 3, "kind": "buff", "reach": 2, "stat": "swing", "power": 160.0, "speed": 30.0, "run": 50.0,
 		"duration": 8.0, "cooldown": 20.0, "effect": {"kind": "cleave_through", "pct": 50.0}},
 	"moonwell": {"name": "Moonwell", "grade": 3, "kind": "support", "timing": "charge", "power": 30.0, "cooldown": 20.0},
 	"full_moon": {"name": "Full Moon", "grade": 3, "kind": "passive", "trigger": "moon", "every": 4, "power": 100.0,
@@ -127,6 +129,8 @@ const SKILLS := {
 		"power": 8.0, "cooldown": 0.0, "effect": {"kind": "white_hot", "pct": 40.0, "time": 2.0}},
 	"heartfire": {"name": "Heartfire", "grade": 4, "kind": "strike", "reach": 1, "timing": "lead", "windup": 0.4,
 		"power": 2600.0, "hits": 1, "cooldown": 16.0, "effect": {"kind": "ember", "pct": 25.0, "time": 5.0}},
+	"cinder_step": {"name": "Cinder Step", "grade": 4, "kind": "aoe", "reach": LINE_REACH, "rush": 600.0,
+		"power": 1500.0, "cooldown": 14.0, "effect": {"kind": "cinders", "pct": 40.0, "each": 10.0}},
 	# Abyssal
 	"void_rend": {"name": "Void Rend", "grade": 5, "kind": "strike", "reach": 3, "timing": "buff", "windup": 0.6,
 		"power": 2200.0, "hits": 1, "cooldown": 22.0,
@@ -139,6 +143,7 @@ const SKILLS := {
 }
 
 const SCREEN_REACH := 5 ## The reach, in steps, that covers the screen.
+const LINE_REACH := 18 ## The reach that covers the longest wave (Balance.WAVE_ROUND), on screen or not.
 const MAX_LEVEL := 30
 const MAX_GRADE := 5 ## Highest skill grade (Abyssal). Gear goes higher; skills don't (yet).
 const BIG_COOLDOWN := 10.0 ## A damage skill with a cooldown this long is a big hit.
@@ -197,12 +202,23 @@ static func hits(id: String) -> bool:
 ## Its reach as the player reads it.
 static func reach_text(id: String) -> String:
 	var steps := reach(id)
-	return "sword" if steps == 1 else "whole screen" if steps >= SCREEN_REACH else "%d steps" % steps
+	return "sword" if steps == 1 else "whole line" if steps >= LINE_REACH else "whole screen" if steps >= SCREEN_REACH else "%d steps" % steps
 
 
 ## True for a damage skill he casts, slow enough to be worth saving something for.
 static func big_hit(id: String) -> bool:
-	return deals(id) and SKILLS[id]["cooldown"] >= BIG_COOLDOWN
+	return deals(id) and SKILLS[id]["cooldown"] >= BIG_COOLDOWN and not charges(id)
+
+
+## True for the skills that carry him forward (Lunge, Breakthrough, Cinder Step). They see the whole screen, and go off
+## the moment they're ready, on whatever is ahead.
+static func charges(id: String) -> bool:
+	return SKILLS[id].has("rush") or SKILLS[id].get("dash", false)
+
+
+## How far away, in steps, the skill sees an enemy to cast at: its reach, but for a charge the whole screen.
+static func sees(id: String) -> int:
+	return SCREEN_REACH if charges(id) else reach(id)
 
 
 ## True for the skills he casts to deal damage.
@@ -311,6 +327,7 @@ static func value(id: String, level := 1) -> float:
 		"bleed", "burn": extra += eff["pct"] / 100.0
 		"hunger": extra += eff["pct"] / 100.0 # two enemies caught
 		"opener": extra += eff["pct"] / 100.0 * Stats.OPENER_SHARE
+		"cinders": extra += eff["pct"] / 100.0 * (1.0 + eff["each"] / 100.0 * 2.0) # two enemies hit
 	match s["kind"]:
 		"strike":
 			var v: float = p * hit_total(id) * extra / s["cooldown"]
@@ -318,7 +335,7 @@ static func value(id: String, level := 1) -> float:
 				v += eff["pct"] / 100.0 * minf(eff["time"] / s["cooldown"], 1.0) * kit(s["grade"])
 			return v + ember_share(id, s["cooldown"]) * kit(s["grade"])
 		"aoe":
-			return p * hit_total(id) * extra / s["cooldown"] / AOE_SHARE
+			return p * hit_total(id) * extra / (s["cooldown"] - eff.get("cut", 0.0)) / AOE_SHARE # Breakthrough fells one enemy a cast
 		"buff":
 			if s["stat"] == "swing": # harder, faster swings, and half of each on a second enemy
 				var swings: float = (100.0 + p) * (1.0 + s["speed"] / 100.0) * SWINGS_PER_SECOND
@@ -353,6 +370,8 @@ static func level_cost(level: int) -> int:
 
 ## When the skill casts, in a line for the details pop-up.
 static func cast_rule(id: String) -> String:
+	if charges(id):
+		return "Casts the moment it's ready, at whatever is ahead, and carries him over the empty road to it."
 	if SKILLS[id].get("timing", "") == "blow":
 		return "Casts on a tough enemy just before it strikes, saved for a boss's special attack."
 	if SKILLS[id].get("timing", "") == "price":
@@ -400,10 +419,13 @@ static func numbers(id: String, level: int) -> String:
 			return "Drags every enemy on screen together and holds them for %ds, then falls on them for %s ATK" % [s["pulls"], p]
 		"aoe" when s.get("rolls", false):
 			return "A wave down the road: %s ATK on every enemy it reaches" % p
+		"aoe" when s.has("rush"):
+			return "Charges %s: %s ATK on each enemy. He stops at the first one still standing, but the blow carries on" % [
+				"through the whole line" if reach(id) >= LINE_REACH else "into the next %d enemies" % reach(id), p]
 		"aoe": return "%s ATK%s on every enemy %s" % [p, " × %d hits" % s["hits"] if s.get("hits", 1) > 1 else "", "on screen" if reach(id) >= SCREEN_REACH else "in reach"]
 		"heal": return "Heals %s of max HP" % p
 		"buff" when s["stat"] == "swing":
-			return "Swings hit %s harder and %s faster for %ds" % [p, _pct(s["speed"]), s["duration"]]
+			return "Swings hit %s harder and %s faster, and he runs %s faster, for %ds" % [p, _pct(s["speed"]), _pct(s["run"]), s["duration"]]
 		"buff" when s.has("wounded"):
 			return "+%s %s for %ds, up to +%s the lower his HP" % [p, STAT_NAMES[s["stat"]], s["duration"], _pct(buff_power(id, level, 0.0))]
 		"buff": return "+%s %s for %ds" % [p, STAT_NAMES[s["stat"]], s["duration"]]
@@ -447,6 +469,8 @@ static func effect_text(id: String) -> String:
 		"ember": return "Ember: takes in %s of all damage to the enemy for %ds, then bursts. If the enemy falls first, it burns those beside it" % [_pct(e["pct"]), e["time"]]
 		"opener": return "First strike: +%s damage on an enemy still out of sword reach" % _pct(e["pct"])
 		"stacks": return "Momentum: each one adds +%s ATK, up to %d times, until the fighting stops" % [_pct(e["pct"]), e["max"]]
+		"breach": return "Breach: each enemy it fells takes %ss off its cooldown, up to %ss" % [_num(e["cut"]), _num(e["most"])]
+		"cinders": return "Cinders: a burst where he stops, for %s of the hit and %s more for each enemy hit" % [_pct(e["pct"]), _pct(e["each"])]
 		"hp_cost": return "Price: costs %s of his current HP" % _pct(e["pct"])
 	return ""
 

@@ -53,6 +53,7 @@ const SKILL_FX_FPS := 16.0
 ## How each skill's sheet plays. at: "target" (on each enemy the cast hits), "hits" (on each hit in turn,
 ## HIT_GAP apart, or as it opens for the cuts of a draw), "feet" (under the knight), "hero" (on his chest), "front" (just ahead of him), "moon" (on Full Moon's moon) or
 ## "throw" (it flies from his hand to the enemy hit), "road" (on each enemy as the wave gets to it; ROLL is the wave itself),
+## "way" (on each enemy a charge gets to; RUSH is the charge itself),
 ## or "sky" (nothing at the cast: _sync_void hangs the sun over the road).
 ## move: what he does with his body, "spin" (a turn per round of hits), "ram" (shoulder first) or "stab" (a raised
 ## blow drawn back low and driven straight in).
@@ -71,6 +72,7 @@ const SKILL_FX := {
 	"rend": {"at": "target", "shake": 0.45, "stop": 0.06},
 	"riposte": {"at": "target", "shake": 0.15},
 	"battle_tempo": {"at": "feet"},
+	"breakthrough": {"at": "way", "shake": 0.25},
 	"moon_flurry": {"at": "hits", "draw": "moon_draw", "shake": 0.35, "stop": 0.06},
 	"frenzy": {"at": "feet"},
 	"moonwell": {"at": "feet"},
@@ -78,12 +80,19 @@ const SKILL_FX := {
 	"ember_wave": {"at": "road", "shake": 0.35, "stop": 0.05},
 	"bloodrite": {"at": "feet"},
 	"cinderbrand": {"at": "hero"},
+	"cinder_step": {"at": "way", "shake": 0.3, "stop": 0.04},
 	"heartfire": {"at": "target", "shake": 0.35, "stop": 0.06, "move": "stab"},
 	"void_rend": {"at": "target", "shake": 0.35, "stop": 0.05},
 	"abyssal_pact": {"at": "feet", "shake": 0.35},
 	"black_sun": {"at": "sky"},
 	"void_heart": {"at": "hero"},
 }
+const RUSH := {"breakthrough": "break_rush", "cinder_step": "cinder_rush"} ## A charge's sheet, on him while it carries him and then on its blow as it goes on without him.
+const RUSH_LEAD := 34.0 ## Art px he gets ahead of his place on the screen in a charge...
+const RUSH_LEAD_SPEED := 260.0 ## ...how fast, a second...
+const RUSH_BACK_SPEED := 90.0 ## ...and how fast the view catches up with him after.
+const RUSH_BLOW := 10.0 ## Where in its sheet a charge's front is, in art px ahead of its middle.
+const BURST := "cinder_burst" ## Cinder Step's fire where he stops.
 const ROLL := "ember_roll" ## Ember Wave's sheet while it runs along the road...
 const ROLL_FRONT := 18.0 ## ...and how far ahead of its middle its front is, in art px.
 const TEAR := "void_tear" ## Void Rend's tear while it hangs open...
@@ -157,6 +166,8 @@ var _sun: Sprite2D ## Black Sun, while it hangs over the road.
 var _sun_high := Vector2.ZERO ## Where it hangs...
 var _sun_low := Vector2.ZERO ## ...and where it falls.
 var _dark := 0.0 ## How far the background has darkened for it, 0 to 1.
+var _rush: Sprite2D ## A charge under way.
+var _rush_lead := 0.0 ## Art px the view trails him in a charge (part of _hero_x, as _lag is).
 var _wave: Sprite2D ## Ember Wave, while it runs along the road.
 var _skill_tex := {} ## skill id -> its effect sheet, loaded on first use.
 var _cast_id := "" ## The skill whose hits the events being read now are.
@@ -259,9 +270,10 @@ func _ready() -> void:
 	_tempo = _loop_under_hero("full_tempo")
 	_moon = _loop_under_hero("moon_phase")
 	_wave = _loop_under_hero(ROLL)
+	_rush = _loop_under_hero(RUSH["breakthrough"])
 	_tear = _loop_under_hero(TEAR)
 	_sun = _loop_under_hero(SUN)
-	for loop in [_wave, _tear, _sun]:
+	for loop in [_wave, _rush, _tear, _sun]:
 		_world.move_child(loop, -1) # over the fighters
 
 	Game.combat_events.connect(_on_events)
@@ -289,7 +301,7 @@ func _ground_y() -> float:
 
 
 func _hero_x() -> float:
-	return snappedf(maxf(size.x * 0.26, size.x - AHEAD * PIXEL_SCALE) + _lag * PIXEL_SCALE, PIXEL_SCALE)
+	return snappedf(maxf(size.x * 0.26, size.x - AHEAD * PIXEL_SCALE) + (_lag + _rush_lead) * PIXEL_SCALE, PIXEL_SCALE)
 
 
 func _process(delta: float) -> void:
@@ -308,7 +320,7 @@ func _process(delta: float) -> void:
 		hero.then_anim = "run" if c.running else "idle"
 		lunge = sin(clampf(hero.progress(), 0.0, 1.0) * PI) * LUNGE
 	elif c.running:
-		hero.speed_scale = RUN_ANIM_SCALE
+		hero.speed_scale = RUN_ANIM_SCALE * c.run_speed() / Combat.RUN_SPEED
 		hero.play("run")
 	elif hero.anim == "run":
 		hero.speed_scale = 1.0
@@ -334,6 +346,7 @@ func _process(delta: float) -> void:
 	_sync_tempo()
 	_sync_moon()
 	_sync_fire()
+	_sync_rush(delta)
 	_sync_void(delta)
 	_sync_cat(delta)
 	if is_visible_in_tree(): # else it would call out unseen, over the camp
@@ -661,7 +674,7 @@ func _add_trauma(amount: float) -> void:
 
 ## Freezes the battle for `seconds` (real time) by slowing the whole game to STOP_SCALE.
 func _hit_stop(seconds: float) -> void:
-	if not is_visible_in_tree():
+	if seconds <= 0.0 or not is_visible_in_tree():
 		return # nothing to feel, and the pages would stutter
 	_stop_left = maxf(_stop_left, seconds)
 	Engine.time_scale = STOP_SCALE
@@ -750,6 +763,26 @@ func _sync_fire() -> void:
 		_wave.position = Vector2(_hero_x() + snappedf(x - ROLL_FRONT, 1.0) * PIXEL_SCALE, _hero_feet(ROLL).y)
 	var heat := c.heat("cinderbrand") if c.stacks.has("cinderbrand") else 0.0
 	hero.heat(heat * 0.75 if heat < 1.0 else 0.92 + 0.08 * sin(_time * 5.0))
+
+
+## A charge: he leans into it (or is a streak of embers) and gets ahead of the view; once he has stopped, its blow goes on alone.
+func _sync_rush(delta: float) -> void:
+	var c := Game.combat
+	var on := not c.rush.is_empty() and c.dead_timer <= 0.0 and c.fade_alpha() <= 0.0
+	var carried := on and c.rushing()
+	_rush_lead = move_toward(_rush_lead, RUSH_LEAD if carried else 0.0, (RUSH_LEAD_SPEED if carried else RUSH_BACK_SPEED) * delta)
+	_rush.visible = on
+	if carried and c.rush["id"] == "cinder_step":
+		hero.modulate.a = 0.0 # nothing left of him but fire
+	elif carried:
+		hero.ram(0.08)
+	if not on:
+		return
+	var id: String = RUSH[c.rush["id"]]
+	_rush.texture = _skill_sheet(id)
+	_rush.hframes = _rush.texture.get_width() / _rush.texture.get_height()
+	_rush.frame = int(_time * SKILL_FX_FPS) % _rush.hframes
+	_rush.position = _hero_feet(id) + Vector2(0.0 if carried else snappedf(c.rush["ahead"] + RUSH_BLOW, 1.0) * PIXEL_SCALE, 0)
 
 
 ## Void Rend's tear hangs where it was cut, and Black Sun over the road, falling at the end, with the background dark
@@ -881,14 +914,14 @@ func _on_events(events: Array) -> void:
 					_cast_id = e["id"]
 					_cast_hit = e["cut"]
 					_open_cut(e, sprite)
-				if e.has("wave"): # the wave gets to one more enemy
+				if e.has("wave") or e.has("rush"): # the wave or the charge gets to one more enemy
 					_cast_id = e["id"]
 					if sprite:
 						_play_skill_fx(_cast_id, _enemy_body(sprite))
-					if e["wave"] == 1:
+					if e.get("wave", 0) == 1 or e.get("rush", 0) == 1:
 						_beat_heart(_cast_id)
 						_add_trauma(SKILL_FX[_cast_id]["shake"])
-						_hit_stop(SKILL_FX[_cast_id]["stop"])
+						_hit_stop(SKILL_FX[_cast_id].get("stop", 0.0))
 				var delay := 0.0
 				var spread := Vector2.ZERO
 				if skill and _cast_id != "":
@@ -912,7 +945,7 @@ func _on_events(events: Array) -> void:
 						_play_fx("spark", _enemy_body(sprite) - Vector2(8 * PIXEL_SCALE, 0),
 							SkillDB.grade_color("riposte").lightened(0.5) if opening else HIT_SPARK, false, 1.5 if opening else 1.0)
 					var crit: bool = e["crit"]
-					var burst: bool = e.get("burst", false) # an ember going off
+					var burst: bool = e.get("burst", false) or e.get("blast", false) # an ember going off, or Cinder Step's fire
 					var shut: bool = e.get("low", false) # a tear closing on one low on HP
 					var color := UITheme.GOLD if crit else (DOT_COLOR["burn"] if burst else UITheme.CYAN if skill else Color.WHITE)
 					_float_text(Stats.short(e["dmg"]) + ("!" if crit else ""), _enemy_head(sprite) + spread,
@@ -970,6 +1003,8 @@ func _on_events(events: Array) -> void:
 					_bring_down(STAB_STEP if stab else DRAW_STEP if SKILL_FX[id].has("draw") else RAISE_STEP, stab)
 				elif SkillDB.info(id).has("pulls"): # he lifts his weapon to the sun he calls
 					hero.raise(Combat.SUN_LIFT - 0.1)
+				elif SkillDB.info(id).has("rush"): # he runs into them (_sync_rush)
+					pass
 				elif not passive and SkillDB.info(id)["kind"] in ["strike", "aoe"] and hero.anim != "attack" \
 						and Game.combat.dead_timer <= 0.0:
 					hero.swing(SKILL_WINDUP)
@@ -979,7 +1014,7 @@ func _on_events(events: Array) -> void:
 				match SKILL_FX[id].get("move", ""):
 					"spin": _spin(SkillDB.info(id)["hits"])
 					"ram": _shoulder_charge(targets[0] if not targets.is_empty() else null)
-				if not SKILL_FX[id].has("draw") and not SKILL_FX[id]["at"] in ["road", "sky"] \
+				if not SKILL_FX[id].has("draw") and not SKILL_FX[id]["at"] in ["road", "way", "sky"] \
 						and SkillDB.effect(id).get("kind", "") != "collapse": # those land later
 					_beat_heart(id)
 				_show_skill(id, targets, not passive and not raised, " +%d%%" % roundi(e["value"] * 100.0) if e.has("value") else "")
@@ -1005,6 +1040,12 @@ func _on_events(events: Array) -> void:
 					_beat_heart(e["id"])
 					_add_trauma(SUN_SHAKE)
 					_hit_stop(SUN_STOP)
+			"cinders":
+				_cast_id = e["id"]
+				Sound.play_battle(BURST)
+				_play_skill_fx(BURST, _hero_feet(BURST) + Vector2(18 * PIXEL_SCALE, 0))
+				_add_trauma(0.45)
+				_hit_stop(0.05)
 			"ember":
 				_cast_id = "heartfire"
 				Sound.play_battle("ember_burst")
@@ -1261,7 +1302,7 @@ func _draw_motes(m: Dictionary) -> void:
 
 
 func _draw_biome(layers: Dictionary, alpha: float) -> void:
-	var dist := (Game.combat.distance - _lag) * PIXEL_SCALE
+	var dist := (Game.combat.distance - _lag - _rush_lead) * PIXEL_SCALE
 	var tint := Color(1, 1, 1, alpha)
 	var top := _scene_top()
 	if top > 0.0: # the sky's top row carries on up

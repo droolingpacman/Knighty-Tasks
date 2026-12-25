@@ -120,7 +120,8 @@ func test_reach_steps_cover_an_enemy_each() -> void:
 	assert_eq(Combat.reach_px(SkillDB.SCREEN_REACH), Combat.SKILL_RANGE)
 	for id in SkillDB.SKILLS:
 		assert_true(SkillDB.reach_text(id) != "", id)
-		assert_true(SkillDB.reach(id) >= 1 and SkillDB.reach(id) <= SkillDB.SCREEN_REACH, id)
+		assert_true(SkillDB.reach(id) >= 1 and (SkillDB.reach(id) <= SkillDB.SCREEN_REACH or SkillDB.info(id).has("rush")), id)
+	assert_eq(SkillDB.LINE_REACH, Balance.WAVE_ROUND.max(), "(a charge through the whole line gets to the end of the longest)")
 
 
 func test_area_skill_casts_on_a_lone_boss() -> void:
@@ -215,14 +216,156 @@ func test_lunge_covers_the_ground_to_the_nearest() -> void:
 	assert_true(events.any(func(e): return e["type"] == "dash" and is_equal_approx(e["ground"], 68.0)))
 
 
-func test_lunge_closes_gaps_but_leaves_weak_ones_to_the_sword() -> void:
-	var c := _combat("lunge")
-	var e := _enemy(c, 50.0, Combat.reach_px(3) + 1.0)
-	assert_eq(_casts(_cast(c)), 0, "(beyond its three steps)")
-	e["x"] = Combat.ATTACK_RANGE
-	assert_eq(_casts(_cast(c)), 0, "(the sword has it)")
-	e["x"] = 100.0
-	assert_eq(_casts(_cast(c)), 1, "(a gap to close)")
+func test_charges_go_off_the_moment_they_are_ready() -> void:
+	for id in ["lunge", "breakthrough", "cinder_step"]:
+		var c := _combat(id)
+		var e := _enemy(c, 50.0, Combat.SKILL_RANGE + 1.0)
+		assert_eq(_casts(_cast(c)), 0, id + " (no one in sight yet)")
+		e["x"] = Combat.SKILL_RANGE
+		assert_eq(_casts(_cast(c)), 1, id + " (across the empty road)")
+		c = _combat(id)
+		_enemy(c, 50.0, Combat.ATTACK_RANGE)
+		assert_eq(_casts(_cast(c)), 1, id + " (one weak enemy is enough)")
+		c = _combat(id)
+		_enemy(c, 0.0, Combat.ATTACK_RANGE)["chest"] = true
+		assert_eq(_casts(_cast(c)), 0, id + " (never at the chest)")
+
+
+## Casts a charge and lets it run its course at 60 steps a second: [its events, seconds it took].
+func _charge(c: Combat) -> Array:
+	var events := _cast(c)
+	var rng := _rng()
+	var ticks := 0
+	while not c.rush.is_empty() and ticks < 600:
+		c._tick_rush(1.0 / 60.0, PlayerState.new(), rng, events)
+		ticks += 1
+	return [events, ticks / 60.0]
+
+
+## A line of enemies from `x` on, with `hps` each.
+func _line(c: Combat, x: float, hps: Array) -> Array:
+	var out := []
+	for i in hps.size():
+		out.append(_enemy(c, hps[i], x + i * Combat.SPACING))
+	return out
+
+
+func test_breakthrough_runs_over_the_weak_and_comes_back_sooner() -> void:
+	var c := _combat("breakthrough")
+	var line := _line(c, 100.0, [200.0, 200.0, 200.0, 200.0, 200.0])
+	var done := _charge(c)
+	assert_eq(c.enemies, [line[3], line[4]], "(three steps: three enemies)")
+	assert_near(c.distance, 68.0 + 2 * Combat.SPACING + Combat.REACH_SLACK, 0.01, "(he ran all the way)")
+	assert_near(done[1], c.distance / 420.0, 0.03)
+	assert_near(c.skills[0]["cd"], 5.0 - 3 * 0.5, 0.001, "(half a second for each he felled)")
+	assert_near(line[3]["x"], Combat.ATTACK_RANGE + Combat.SPACING - Combat.REACH_SLACK, 0.01, "(the rest wait ahead of him)")
+
+
+func test_breakthrough_gets_back_no_more_than_its_most() -> void:
+	var c := _combat("breakthrough")
+	for i in 9: # as the black sun bunches them
+		_enemy(c, 10.0, 40.0 + i * 5.0)
+	_charge(c)
+	assert_true(c.enemies.is_empty())
+	assert_near(c.skills[0]["cd"], 5.0 - 2.5, 0.001)
+
+
+func test_a_charge_stops_at_the_first_one_standing_and_its_blow_carries_on() -> void:
+	var c := _combat("breakthrough")
+	var line := _line(c, 100.0, [200.0, 1000.0, 1000.0, 1000.0])
+	_charge(c)
+	assert_eq(c.enemies, [line[1], line[2], line[3]])
+	assert_near(line[1]["x"], Combat.ATTACK_RANGE, 0.01, "(he stands in front of it)")
+	assert_near(line[2]["x"], Combat.ATTACK_RANGE + Combat.SPACING, 0.01)
+	assert_eq([line[1]["hp"], line[2]["hp"], line[3]["hp"]], [740.0, 740.0, 1000.0], "(everyone in its reach is hit once)")
+	assert_near(c.skills[0]["cd"], 4.5, 0.001)
+
+
+func test_cinder_step_goes_through_the_longest_line() -> void:
+	var c := _combat("cinder_step")
+	var hps := []
+	hps.resize(18)
+	hps.fill(1000.0)
+	_line(c, 100.0, hps)
+	var done := _charge(c)
+	assert_true(c.enemies.is_empty(), "(on screen or not)")
+	assert_near(c.distance, 68.0 + 17 * Combat.SPACING, 0.01)
+	assert_near(done[1], c.distance / 600.0, 0.03)
+	var bursts: Array = done[0].filter(func(e): return e["type"] == "cinders")
+	assert_eq(bursts.map(func(e): return e["count"]), [18])
+	assert_near(c.skills[0]["cd"], 14.0, 0.001)
+
+
+func test_cinder_step_bursts_where_he_stops() -> void:
+	var c := _combat("cinder_step")
+	var line := _line(c, 100.0, [1000.0, 9000.0, 9000.0, 9000.0, 9000.0])
+	_charge(c)
+	assert_near(line[1]["x"], Combat.ATTACK_RANGE, 0.01)
+	var burst := 1500.0 * 0.4 * 1.5 # five hit: half as hard again
+	assert_near(9000.0 - line[1]["hp"], 1500.0 + burst, 0.01)
+	assert_near(9000.0 - line[2]["hp"], 1500.0 + burst, 0.01, "(and the one within a step)")
+	assert_near(9000.0 - line[3]["hp"], 1500.0, 0.01, "(the rest only by the fire going by)")
+	assert_near(9000.0 - line[4]["hp"], 1500.0, 0.01)
+
+
+func test_a_charge_meets_a_boss_and_hits_it_once() -> void:
+	var c := _combat("cinder_step")
+	var boss := _enemy(c, 90000.0, 140.0, true)
+	_charge(c)
+	assert_near(boss["x"], Combat.ATTACK_RANGE, 0.01)
+	assert_near(90000.0 - boss["hp"], 1500.0 * (1.0 + 0.4 * 1.1), 0.01)
+
+
+func test_nothing_else_goes_on_while_a_charge_carries_him() -> void:
+	var c := _combat("cinder_step")
+	c.skills.append({"id": "battle_cry", "level": 1, "cd": 0.0})
+	c.skills.append({"id": "ember_wave", "level": 1, "cd": 0.0})
+	var s := PlayerState.new()
+	s.settings["auto_skills"] = false
+	_line(c, 60.0, [1000.0, 1000.0, 1000.0, 1000.0, 1000.0, 1000.0, 1000.0])
+	assert_true(c.request_cast("cinder_step"))
+	c.step(1.0 / 60.0, s, _rng())
+	assert_true(c.rushing())
+	c.request_cast("ember_wave")
+	for i in 5:
+		var events := c.step(1.0 / 60.0, s, _rng())
+		assert_true(c.rushing() and c.running)
+		assert_false(events.any(func(e): return e["type"] in ["swing", "skill", "hero_hit"]))
+	var after: Array[Dictionary] = []
+	while c.rushing():
+		after.append_array(c.step(1.0 / 60.0, s, _rng()))
+	assert_eq(c.enemies.size(), 0)
+	assert_true(c.wave.is_empty(), "(the tap waits for someone to hit)")
+
+
+## The year sim and a slow phone take long steps.
+func test_long_steps_do_not_change_a_charge() -> void:
+	var c := _combat("cinder_step")
+	var line := _line(c, 100.0, [1000.0, 1000.0, 9000.0, 9000.0])
+	_cast(c)
+	c._tick_rush(2.0, PlayerState.new(), _rng(), [])
+	assert_true(c.rush.is_empty())
+	assert_eq(c.enemies, [line[2], line[3]])
+	assert_near(line[2]["x"], Combat.ATTACK_RANGE, 0.01)
+	assert_near(9000.0 - line[3]["hp"], 1500.0 + 600.0 * 1.4, 0.01)
+
+
+func test_a_charge_is_no_big_hit() -> void:
+	for id in ["lunge", "breakthrough", "cinder_step"]:
+		assert_false(SkillDB.big_hit(id), id + " (AUTO spends it at once, so nothing should be saved for it)")
+
+
+func test_frenzy_makes_him_run_faster() -> void:
+	var c := _combat("frenzy")
+	assert_near(c.run_speed(), Combat.RUN_SPEED, 0.001)
+	_enemy(c, 5000.0, 60.0)
+	_cast(c)
+	assert_near(c.run_speed(), Combat.RUN_SPEED * 1.5, 0.001)
+	c.enemies[0]["x"] = 150.0
+	c._move(0.1)
+	assert_near(c.enemies[0]["x"], 150.0 - Combat.RUN_SPEED * 0.15, 0.001)
+	c._tick_buffs(100.0, [])
+	assert_near(c.run_speed(), Combat.RUN_SPEED, 0.001)
 
 
 func test_dagger_hits_harder_before_they_arrive() -> void:
@@ -1228,9 +1371,9 @@ func test_a_tap_needs_something_to_do() -> void:
 
 
 func test_a_tap_lasts_one_step() -> void:
-	var c := _combat("lunge")
-	_enemy(c, 50.0, 60.0)
-	c.request_cast("lunge")
+	var c := _combat("shoulder_bash") # AUTO has no use for it on a weak one
+	_enemy(c, 50.0, Combat.ATTACK_RANGE)
+	assert_true(c.request_cast("shoulder_bash"))
 	c.enemies.clear()
 	_cast(c) # nothing in sight when it came to cast
 	_enemy(c, 50.0, Combat.ATTACK_RANGE)

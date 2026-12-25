@@ -17,6 +17,7 @@ extends SceneTree
 ##   manual        the AUTO switch off: skills cast only when tapped
 ##   cast=A,B,..   skills= plus a training ground: from frame 20 two dummies that barely hit stand in
 ##                 reach, the knight sits at half HP, and every 1.5 s each skill comes off cooldown
+##   ready=N       at frame N every equipped skill comes off cooldown
 ##   gap           with cast=: the dummies stand two steps further off each time
 ##   once          with cast=: the skills come off cooldown at frame 110 and not again (for what follows a cast)
 ##   late          top-grade gear, some awakened
@@ -354,6 +355,10 @@ func _process(_d) -> bool:
 				e["atk"] = fight.stats["hp"] * 0.01
 				e["max_hp"] = fight.stats["atk"] * (16.0 if e["boss"] else maxf(16.0 / Balance.wave_size(root.get_node("Game").state.stage), 0.9))
 				e["hp"] = e["max_hp"]
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("ready=") and frames == int(a.substr(6)):
+			for sk in root.get_node("Game").combat.skills:
+				sk["cd"] = 0.0
 	if frames == 5 and OS.get_cmdline_user_args().has("boss"):
 		root.get_node("Game").combat.request_boss()
 	if frames == 5 and OS.get_cmdline_user_args().has("trial"):

@@ -28,7 +28,7 @@ extends RefCounted
 ## boss_spawned, boss_failed, skill, dash, heal, status, buff_end, trial_spawned,
 ## promoted, trial_failed, level_up.
 
-const RUN_SPEED := 120.0 ## How fast he runs, in art px a second: half a screen. No stage, rank or gear changes it.
+const RUN_SPEED := 120.0 ## How fast he runs, in art px a second: half a screen. No stage, rank or gear changes it, only skills (run_speed, rush).
 const BOSS_WALK := 33.0 ## Bosses and the Trial monster stride in slowly while the hero charges to meet them.
 const SPAWN_X := 185.0 ## Where a boss or the first of a wave appears (just off the right edge).
 const ATTACK_RANGE := 32.0 ## Melee distance.
@@ -99,6 +99,7 @@ var cuts := {} ## A draw whose cuts are still opening (SkillDB "beat"): {"id", "
 var wave := {} ## A wave on the road (SkillDB "rolls"): {"id", "level", "mult", "x": how far it has come, "hit": ids of those it has passed}, or empty.
 var tear := {} ## A tear in the air (SkillDB "collapse"): {"id", "mult", "enemy", "x": where it hangs, "at": the distance run then, "time": seconds until it closes}, or empty.
 var sun := {} ## A sun over the road (SkillDB "pulls"): {"id", "level", "mult", "time": seconds until it falls, "held": ids of the enemies it holds}, or empty.
+var rush := {} ## A charge under way (SkillDB "rush"): {"id", "mult", "ground": how much further it goes, "stopped": he has met one still standing, "ahead": how far past him its blow has gone since, "hit": ids of those it has hit}, or empty.
 var follow_up := 0.0 ## How much harder his next swing hits after a parry (Riposte), as a fraction.
 var lap_over := false ## The lap's chest is open and the fade hasn't come yet (state.waves is back at 0 already).
 var runs := 0 ## Fades so far: one after each lap and each fight.
@@ -228,14 +229,17 @@ func step(dt: float, state: PlayerState, rng: RandomNumberGenerator) -> Array[Di
 		wave = {}
 		tear = {}
 		sun = {}
+		rush = {}
 	else:
+		_tick_rush(dt, state, rng, events)
 		_tick_wave(dt, state, rng, events)
 		_tick_tear(dt, state, rng, events)
 		_tick_sun(dt, state, rng, events)
 		_tick_cuts(dt, state, rng, events)
 		_land_raised(dt, state, rng, events)
 		_cast_skills(state, rng, events)
-	_hero_attacks(dt, state, rng, events)
+	if not rushing():
+		_hero_attacks(dt, state, rng, events)
 	if not enemies.is_empty() and enemies[0]["x"] <= ATTACK_RANGE and not _runs_through(enemies[0]) \
 			and not enemies[0]["chest"] and not _run_over: # no blows once the run is fading out
 		_enemy_attacks(dt, enemies[0], state, events, rng)
@@ -377,6 +381,7 @@ func _drop_blows() -> void:
 	wave = {}
 	tear = {}
 	sun = {}
+	rush = {}
 	follow_up = 0.0
 
 
@@ -387,11 +392,27 @@ func fade_alpha() -> float:
 	return 1.0 - absf(2.0 * fade_timer / FADE_TIME - 1.0)
 
 
+## True while a charge (Breakthrough, Cinder Step) carries him along.
+func rushing() -> bool:
+	return not rush.is_empty() and not rush["stopped"]
+
+
+## How fast he runs now, in art px a second: only a skill (Frenzy) makes him faster.
+func run_speed() -> float:
+	var faster := 0.0
+	for b in buffs:
+		faster += SkillDB.info(b["id"]).get("run", 0.0) / 100.0
+	return RUN_SPEED * (1.0 + faster)
+
+
 func _move(dt: float) -> void:
+	if rushing():
+		running = true
+		return # _tick_rush moves him
 	# Once the lap or the fight is over the knight stands and waits for the fade.
 	running = not (_run_over and enemies.is_empty()) and not _still() and (enemies.is_empty()
 		or enemies[0]["x"] > ATTACK_RANGE or _runs_through(enemies[0]))
-	var scroll := RUN_SPEED * dt if running else 0.0
+	var scroll := run_speed() * dt if running else 0.0
 	distance += scroll
 	for i in enemies.size():
 		var e := enemies[i]
@@ -508,7 +529,7 @@ func _windup() -> float:
 ## How close an enemy must be for a swing to start: where it will be in
 ## melee range by the time the blade lands.
 func _reach(e: Dictionary) -> float:
-	return ATTACK_RANGE + ((RUN_SPEED if running else 0.0) + _walk(e)) * _windup()
+	return ATTACK_RANGE + ((run_speed() if running else 0.0) + _walk(e)) * _windup()
 
 
 ## True if the hero keeps running into this enemy: an ordinary enemy that one
@@ -633,7 +654,7 @@ func _toughest(sight: Array[Dictionary]) -> Dictionary:
 ## Buffs go before the rest, so that what's cast with them gets them (Abyssal Pact first of all, as its price feeds Bloodrite), then Heartfire, so that its ember does. With the AUTO switch off
 ## (settings "auto_skills") only taps cast. Nothing casts while he raises a slow blow, and a tap waits for it.
 func _cast_skills(state: PlayerState, rng: RandomNumberGenerator, events: Array[Dictionary]) -> void:
-	if not raised.is_empty():
+	if not raised.is_empty() or rushing():
 		return
 	var asked := _cast_requested
 	_cast_requested = ""
@@ -649,7 +670,7 @@ func _cast_skills(state: PlayerState, rng: RandomNumberGenerator, events: Array[
 			+ skills.filter(func(o): return not is_buff.call(o) and not leads.call(o)):
 		if sk["cd"] > 0.0:
 			continue
-		if _in_sight().is_empty() or not raised.is_empty():
+		if _in_sight().is_empty() or not raised.is_empty() or rushing():
 			return
 		_try_cast(sk, false, state, rng, events)
 
@@ -672,7 +693,7 @@ func can_cast_now(id: String) -> bool:
 		if o["id"] == id:
 			sk = o
 	if sk.is_empty() or sk["cd"] > 0.0 or dead_timer > 0.0 or _run_over \
-			or _in_sight(SkillDB.reach(id)).is_empty():
+			or _in_sight(SkillDB.sees(id)).is_empty():
 		return false
 	match SkillDB.info(id)["kind"]:
 		"passive", "innate":
@@ -708,22 +729,23 @@ func _waiting(sk: Dictionary) -> Array:
 ## hit or do. Returns whether it cast.
 func _try_cast(sk: Dictionary, forced: bool, state: PlayerState, rng: RandomNumberGenerator,
 		events: Array[Dictionary]) -> bool:
-	var sight := _in_sight(SkillDB.reach(sk["id"]))
+	var sight := _in_sight(SkillDB.sees(sk["id"]))
 	var info := SkillDB.info(sk["id"])
 	if info["kind"] == "passive" or sight.is_empty():
 		return false
 	var eff := SkillDB.effect(sk["id"])
 	var p := SkillDB.power(sk["id"], sk["level"]) / 100.0
 	var target := _toughest(sight)
+	var charges := SkillDB.charges(sk["id"])
 	if info.get("aim", "") == "nearest":
-		target = sight[0] if forced or _tough(sight[0]) or _out_of_sword_reach(sight[0]) else {}
+		target = sight[0] if forced or charges or _tough(sight[0]) or _out_of_sword_reach(sight[0]) else {}
 	if info.get("timing", "") == "blow" and not forced and not target.is_empty() \
 			and not _about_to_strike(target) and sk.get("held", 0.0) < BLOW_WAIT:
 		return false
 	var big := sight.any(func(e): return e["boss"] or e["trial"])
 	if not forced and (big or info["kind"] == "strike") and _big_hit_waits(sk):
 		return false
-	if not forced and info["kind"] == "aoe" and _sun_coming(sk, sight):
+	if not forced and info["kind"] == "aoe" and not charges and _sun_coming(sk, sight):
 		return false
 	if info.get("timing", "") == "lead" and not forced and _lead_waits(sk):
 		return false
@@ -746,9 +768,12 @@ func _try_cast(sk: Dictionary, forced: bool, state: PlayerState, rng: RandomNumb
 				_dash_to(target, events)
 			_strike(info, eff, p, target, state, rng, events)
 		"aoe":
-			if sight.size() < 2 and not big and not forced:
+			if sight.size() < 2 and not big and not forced and not charges:
 				return false
 			p *= _begin_cast(sk, events)
+			if info.has("rush"):
+				_start_rush(sk, p, sight[0])
+				return true
 			if info.has("pulls"):
 				sun = {"id": sk["id"], "level": sk["level"], "mult": p / (SkillDB.power(sk["id"], sk["level"]) / 100.0),
 					"time": info["pulls"], "held": []}
@@ -1245,6 +1270,88 @@ func _dash_to(target: Dictionary, events: Array[Dictionary]) -> void:
 	swing = {}
 	_attack_cd = minf(maxf(_attack_cd, 0.0), DASH_RECOVER)
 	events.append({"type": "dash", "enemy": target["id"], "ground": ground})
+
+
+## He sets off on a charge at `first` and through those behind it, as many as its reach counts. A swing under way is let go.
+func _start_rush(sk: Dictionary, p: float, first: Dictionary) -> void:
+	swing = {}
+	rush = {"id": sk["id"], "mult": p, "stopped": false, "ahead": 0.0, "hit": [],
+		"ground": maxf(first["x"] - ATTACK_RANGE, 0.0) + (SkillDB.reach(sk["id"]) - 1) * SPACING + REACH_SLACK}
+
+
+## The charge: he runs down the line and hits each enemy as he gets to it, straight over those who fall. At the first one
+## still standing he stops, and only the blow goes on, to the rest of those in its reach.
+func _tick_rush(dt: float, state: PlayerState, rng: RandomNumberGenerator, events: Array[Dictionary]) -> void:
+	if rush.is_empty():
+		return
+	var r := rush
+	var go: float = SkillDB.info(r["id"])["rush"] * dt
+	while not r["stopped"]:
+		if enemies.is_empty():
+			_end_rush(state, rng, events)
+			return
+		var e := enemies[0]
+		var gap := maxf(e["x"] - ATTACK_RANGE, 0.0)
+		var step := minf(gap, minf(go, r["ground"]))
+		distance += step
+		for o in enemies:
+			o["x"] -= step
+		r["ground"] -= step
+		go -= step
+		if step < gap:
+			if r["ground"] <= 0.0:
+				_end_rush(state, rng, events)
+			return
+		_rush_hit(e, state, rng, events)
+		if enemies.has(e):
+			r["stopped"] = true
+			_attack_cd = minf(maxf(_attack_cd, 0.0), DASH_RECOVER)
+	r["ahead"] += go
+	var left := false
+	for e in enemies.duplicate():
+		var gap: float = e["x"] - ATTACK_RANGE
+		if e["id"] in r["hit"] or gap > r["ground"]:
+			continue
+		if gap <= r["ahead"]:
+			_rush_hit(e, state, rng, events)
+		else:
+			left = true
+	if not left:
+		_end_rush(state, rng, events)
+
+
+## The charge gets to `e`. One it fells brings it back sooner (Breakthrough).
+func _rush_hit(e: Dictionary, state: PlayerState, rng: RandomNumberGenerator, events: Array[Dictionary]) -> void:
+	var eff := SkillDB.effect(rush["id"])
+	rush["hit"].append(e["id"])
+	var hit := _roll_hit(rush["mult"] * stats["skill_dmg"], rng)
+	var at := events.size()
+	_damage(e, hit[0], hit[1], true, state, events)
+	events[at].merge({"rush": rush["hit"].size(), "id": rush["id"]})
+	if eff.get("kind", "") != "breach" or enemies.has(e):
+		return
+	rush["cut"] = rush.get("cut", 0.0) + eff["cut"]
+	if rush["cut"] <= eff["most"]:
+		for sk in skills:
+			if sk["id"] == rush["id"]:
+				sk["cd"] = maxf(sk["cd"] - eff["cut"], 0.0)
+
+
+## The charge is done, and Cinder Step's fire bursts where he stands, on those within a step.
+func _end_rush(state: PlayerState, rng: RandomNumberGenerator, events: Array[Dictionary]) -> void:
+	var r := rush
+	rush = {}
+	var eff := SkillDB.effect(r["id"])
+	if eff.get("kind", "") != "cinders":
+		return
+	events.append({"type": "cinders", "id": r["id"], "count": r["hit"].size()})
+	var mult: float = r["mult"] * stats["skill_dmg"] * eff["pct"] / 100.0 * (1.0 + eff["each"] / 100.0 * r["hit"].size())
+	for e in _in_sight(2):
+		if enemies.has(e): # a bursting ember may have felled it
+			var hit := _roll_hit(mult, rng)
+			var at := events.size()
+			_damage(e, hit[0], hit[1], true, state, events)
+			events[at]["blast"] = true
 
 
 ## A strike's hits on `target`.
