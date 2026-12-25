@@ -97,7 +97,9 @@ Then `python3 tools/art/player.py` (or with the names of the pieces to build), a
 whole wardrobe, `--mixed` for random mixes and `--beside` for him among the enemies.
 
 **How a piece is laid on a pose:** each pixel of a limb is turned back to where it is on the standing body, and takes the color drawn there. Where a pose shows more of a limb than the
-drawing does, it's filled with the plain cloth nearby, never a line or a bright trim; the far arm borrows from the near one. Headgear is moved and turned whole with his head, and the shoulder plate with
+drawing does, it's filled with the plain cloth at the same height, in the shadow the pose has there, never a line or a bright trim; the far arm borrows from the near one.
+An armor can have a second drawing, `<name>_stride.png`: his chest and belt in mid-stride (`STRIDE` in `player.py`), which his arm hides as he stands. It's an edit of the armor as it's laid on that
+pose, and is used in every animation that shows more of his chest than the first. Headgear is moved and turned whole with his head, and the shoulder plate with
 the top of his near arm. How far his arms swing as he jogs and strolls is `SWING` in `mannequin.py`, as a part of what PixelLab drew.
 
 ## The armors

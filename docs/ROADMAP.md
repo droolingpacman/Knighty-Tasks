@@ -170,7 +170,8 @@ weapons, eleven animations, one- and two-handed stances, and the system that let
 
 **Still to do:**
 - **The armors: a pass of their own.** The user finds they still need work, now that he moves and holds things right. Each is one drawing of him standing (1 generation a try), so no pose,
-  weapon or script is touched. Show a few ways to draw one or two of them first, then do all nine, each against its icon.
+  weapon or script is touched. Samples of two armors in four styles are in `candidates/player/clothes/` (`abyssal_*`, `hallowed_*`), each with a [second drawing in mid-stride](KNIGHT.md#adding-to-him). Once the user has picked a style: all nine in it, each with a
+  shape of its own rather than a new color, and new icons where the armor outgrows its old one. Still rough: the near sleeve with two hands on a spear.
 - Stances of their own for more kinds of weapon (a heavy two-handed overhead for big axes and hammers), being thrown back, and landing.
 - Once he's approved: make him the default, retire the old art and its scripts (`hero/`, `armor.py`, `heads.py`, `sit.py`), and draw the pictures in the docs and the app icon again.
 - New slots the system has room for: off-hand, something on his back, dyes for each part, mixing pieces of different armors on the Look page, body types.
