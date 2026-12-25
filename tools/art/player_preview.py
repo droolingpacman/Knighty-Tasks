@@ -14,7 +14,7 @@
                                           what PixelLab draws again as armor_4_stride. Build the armor without its stride first.
 
 A look is its pieces in order, a later one over an earlier: armor_2+long+plain. "base", "spiky" and "plain" are there already,
-and "bare" takes off the cape.
+"bare" takes off the cape, and "own" puts on the scarf and cape the armor comes with: armor_9+own.
 """
 
 import json
@@ -24,6 +24,7 @@ import sys
 
 from PIL import Image, ImageDraw
 
+import capes
 import characters
 import player
 
@@ -35,10 +36,13 @@ MARGIN = (BIG - F) // 2
 _sheets = {}
 
 
-def sheet(part):
-	if part not in _sheets:
-		_sheets[part] = characters.in_color("../player/" + part, {"blade": (240, 160, 64)})
-	return _sheets[part]
+def sheet(part, collar=None):
+	if (part, collar) not in _sheets:
+		tint = {"blade": (240, 160, 64)}
+		if collar:
+			tint["collar"] = collar
+		_sheets[(part, collar)] = characters.in_color("../player/" + part, tint)
+	return _sheets[(part, collar)]
 
 
 def pieces(slot):
@@ -47,14 +51,16 @@ def pieces(slot):
 
 
 def dressed(look):
-	"""{slot: sheet} for a look, as HeroLook.sheets."""
+	"""{slot: sheet} for a look, as HeroLook.sheets, and the color of his collar if it isn't the drawn one."""
 	out = {"arc": "arc"}
 	for piece in ["base", "spiky", "plain"] + look.split("+"):
-		if piece == "bare":
+		if piece == "bare" or "own" in look and piece.startswith("armor"):  # Not every armor's own scarf has a cape.
 			out.pop("cape", None)
 		for slot in RIG["slots"]:
 			if piece in pieces(slot) and slot != "weapon" and (slot not in ("cape", "scarf") or not piece.startswith("armor") or "own" in look):
 				out[slot] = "%s/%s" % (slot, piece)
+		if "own" in look and piece.startswith("armor"):
+			out["collar"] = capes.collar(int(piece[6:]))
 	return out
 
 
@@ -78,7 +84,7 @@ def frame(on, anim, n, rank=-1):
 			moved.paste(cell, ((BIG - HELD) // 2 + a["at"][n][0] + move, (BIG - HELD) // 2 + a["at"][n][1]))
 			im.alpha_composite(moved)
 		elif slot in on:
-			c, whole = a.get("arc", a["cells"])[n] if slot == "arc" else a["cells"][n], sheet(on[slot])
+			c, whole = a.get("arc", a["cells"])[n] if slot == "arc" else a["cells"][n], sheet(on[slot], on.get("collar"))
 			f = whole.width // RIG["cols"]
 			cell = whole.crop((c % RIG["cols"] * f, c // RIG["cols"] * f, (c % RIG["cols"] + 1) * f, (c // RIG["cols"] + 1) * f))
 			moved = Image.new("RGBA", (BIG, BIG))
@@ -128,7 +134,7 @@ def gear(path, zoom=3):
 	page = Image.new("RGB", (40 * zoom + 4 * w, player.weapons.GRADES * h), BACK)
 	for g in range(player.weapons.GRADES):
 		paste(page, icon("armor", g), (4 * zoom, g * h + 16 * zoom), zoom)
-		on = dressed("armor_%d" % g)
+		on = dressed("armor_%d+own" % g)
 		for star in range(4):
 			x, rank = 40 * zoom + star * w, g * 4 + star
 			paste(page, icon("weapon", rank), (x, g * h + 16 * zoom), zoom)
@@ -206,7 +212,7 @@ def main():
 	if mode == "--anims":
 		anims(path, look, rank, zoom)
 	elif mode == "--pieces":
-		gallery(path, [(p, dressed(p)) for p in all_pieces()])
+		gallery(path, [(p, dressed(p + "+own" if p.startswith("armor") else p)) for p in all_pieces()])
 	elif mode == "--gear":
 		gear(path)
 	elif mode == "--poses":

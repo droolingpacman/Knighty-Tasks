@@ -21,6 +21,7 @@ from concurrent.futures import ProcessPoolExecutor
 
 from PIL import Image
 
+import capes
 import characters
 import mannequin as body
 import weapons
@@ -355,7 +356,7 @@ def cloth_material(name, slot, q, c):
 	h, s, v = hsv(c)
 	if is_ink(c):
 		return "ink"
-	if (h >= 335 or h < 8) and s > 0.62 and v > 0.2 and name not in RED_KEPT:
+	if (h >= 325 or h < 8) and s > 0.62 and v > 0.2 and name not in RED_KEPT:
 		return "collar"
 	if name == "coat" and slot in ("body", "arms", "legs") and s < 0.5 and v < 0.5 and not 8 <= h <= 50:
 		return "coat"
@@ -449,8 +450,8 @@ def write_head(w, slot, name, drawing, plain=False):
 		and head_material(c) != "eyes" else head_material(c)) for q, c in on.items()} for cell, on in on_head(w, drawing, before_head).items()})
 
 
-def cape_cells(w, tones, trim=None):
-	"""The cape in every pose, shaded as the mannequin's is."""
+def cape_cells(w, tones, trim=None, grade=None):
+	"""The cape in every pose, shaded as the mannequin's is; cut and colored as a grade's own, if one is given."""
 	out = {}
 	for cell, pose in w.poses.items():
 		cloth = {q for q, p in pose.part.items() if p == "cape"} | set(pose.under)
@@ -463,7 +464,10 @@ def cape_cells(w, tones, trim=None):
 				on[q] = tones[0] if beneath or all(by(q, d) in folds or by(q, d) not in cloth for d in body.AROUND) else tones[1]
 			else:
 				on[q] = tones[1] if beneath else tones[3] if by(q, (0, -1)) not in cloth else tones[2]
-		if trim:
+		if grade is not None:
+			level = {q: tones.index(c) for q, c in on.items()}
+			on = capes.cape(grade, level, body_side, AT[1] + 46)
+		elif trim:
 			hem = {q for q in cloth if any(by(q, d) not in cloth and pose.part.get(by(q, d)) == "ink" for d in ((-1, 0), (0, 1)))}
 			on.update({q: trim for q in hem})
 		out[cell] = outlined(on)
@@ -589,7 +593,7 @@ def write_over_hair(w, name):
 	write_head(w, "gear", name, outlined({q: drawn[q] for q in piece | holes}), plain=True)
 
 
-def scarf_cells(w, tones, trim=None):
+def scarf_cells(w, tones, trim=None, bands=None):
 	"""His scarf in every pose: round his neck as it's drawn, moved with his head, and its tail shaded as the mannequin's."""
 	dark, middle, light = tones
 	drawn = {q: w.plain[q] for q in w.scarf}
@@ -606,17 +610,17 @@ def scarf_cells(w, tones, trim=None):
 				on[q] = dark if pose.shade[q] < 0.72 else light if pose.part.get(by(q, (0, -1))) != "scarf" else middle
 		if trim:
 			on.update({q: trim for q in list(on) if pose.part.get(by(q, (0, 1))) == "ink" and q[0] - dx <= AT[0] + 13})
+		if bands:  # Across the wrap at his chin, and across the tail.
+			chin = min((y for x, y in on if x - dx > AT[0] + 23), default=0)
+			on.update({q: bands for q in on if ((q[0] - dx - AT[0]) % 4 == 1 if q[0] - dx <= AT[0] + 13 else q[1] - chin in (3, 6))})
 		out[cell] = outlined(on, {q for q, p in pose.part.items() if p not in ("ink", "scarf")})
 	return out
 
 
 # The capes, as (four tones from dark to light, the color of the hem), and the scarf that goes with each. The plain ones
-# take the color the player picked.
+# take the color the player picked. The armors' own are in capes.py.
 CAPES = {
 	"plain": (CAPE_TONES, None),
-	"armor_3": (((40, 18, 74), (64, 32, 112), (96, 52, 156), (136, 88, 196)), (196, 184, 216)),
-	"armor_5": (((18, 14, 20), (30, 24, 32), (46, 38, 48), (70, 58, 70)), (150, 26, 32)),
-	"armor_8": (((52, 8, 40), (84, 12, 60), (128, 20, 88), (184, 40, 124)), (244, 70, 160)),
 	"crimson_mantle": (((44, 8, 20), (70, 12, 28), (104, 20, 40), (140, 36, 54)), (232, 178, 62)),
 	"void_shroud": (((22, 12, 36), (38, 20, 58), (62, 34, 90), (92, 56, 126)), (176, 60, 240)),
 	"legend_helm": (((132, 128, 140), (178, 174, 180), (226, 222, 220), (250, 248, 242)), (222, 168, 58)),
@@ -627,7 +631,7 @@ HOODS = ("wayfarer", "squire_helm", "ashen_hood", "void_shroud", "legend_helm")
 OVER_HAIR = ("bone_mask", "grave_crown")
 CLOTHES = {"base": "base", "coat": "clothes/coat", **{"armor_%d" % g: "clothes/armor_%d" % g for g in range(weapons.GRADES)}}
 TASKS = [("clothes", n) for n in CLOTHES] + [("own head", "spiky")] + [("head", n) for n in HAIR_STYLES + HOODS] \
-	+ [("over hair", n) for n in OVER_HAIR] + [("cape", n) for n in CAPES] + [("rig", "")]
+	+ [("over hair", n) for n in OVER_HAIR] + [("cape", n) for n in CAPES] + [("own cape", "armor_%d" % g) for g in capes.OWN] + [("rig", "")]
 
 
 def setup():
@@ -653,6 +657,11 @@ def job(task):
 		tones, trim = CAPES[name]
 		scarf = scarf_cells(W, SCARF_TONES if name == "plain" else (tones[0], tones[2], tones[3]), trim)
 		write("scarf/" + ("base" if name == "plain" else name), {cell: {q: (c, mat) for q, c in on.items()} for cell, on in scarf.items()})
+	elif kind == "own cape":
+		grade = int(name[6:])
+		cape = cape_cells(W, CAPE_TONES, grade=grade)
+		write("cape/" + name, {cell: {q: (c, "") for q, c in on.items()} for cell, on in cape.items()})
+		write("scarf/" + name, {cell: {q: (c, "") for q, c in on.items()} for cell, on in scarf_cells(W, *capes.scarf(grade)).items()})
 	elif kind == "rig":
 		write_arc(W)
 		write_rig(W)
