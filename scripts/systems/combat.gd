@@ -4,38 +4,37 @@ extends RefCounted
 ## frame and turns the returned events into animations, numbers and sounds.
 ##
 ## Positions are in art pixels, measured from the hero (hero is at x = 0,
-## enemies approach from positive x).
+## enemies ahead of him at positive x).
 ##
-## Enemies come in packs of 2-3, one enemy every SPAWN_GAP seconds on average.
-## A stage is played in runs: KILLS_PER_STAGE enemies, then a treasure chest
-## the knight opens, then a fade to black, and the run starts again (the next
-## stage after a boss falls). A boss fight or the Trial is a run of its own,
-## with no chest: asking for one cuts the run under way short with a fade.
-## Each run starts at full HP; skill cooldowns and buffs carry over.
+## A stage is played in laps: Balance.WAVES waves, then a treasure chest the
+## knight opens, then a fade to black, and the next lap (the next stage after a
+## boss falls). A wave is a line of enemies who stand and wait on the road,
+## SPACING apart; he runs into it and cuts through, and the next one comes into
+## sight once it's cleared. Balance.wave_size says how many there are, and
+## the wave's health, blows and pay are shared among them. A boss fight or the
+## Trial has the road to itself, with no chest: asking for one cuts in with a fade, and
+## a lost one goes back to the wave he left.
+## He's at full HP after each fade; skill cooldowns and buffs carry over. If he falls to a wave,
+## what's left of it waits for him to get up.
 ## Each skill sees the enemies within its own reach (reach_px) and casts by kind: strikes and
 ## buffs wait for an enemy a plain blow won't kill, a boss or the Trial monster; area
 ## skills for 2+ enemies; the heal for low HP (SkillDB).
 ## The hero's attacks are swings: a "swing" event starts one and its "hit"
 ## comes a wind-up later, so the drawn slash lands with the damage. He runs
 ## straight through enemies that one hit kills, and stops only for tougher
-## ones. A boss or the Trial monster he charges to meet, and stops only when it
-## is in reach.
+## ones. Bosses and Trial monsters stride in, and he charges to meet them.
 ##
-## Events: swing, hit, kill, chest_spawned, chest_opened, run_reset, stage_clear, hero_hit, hero_died, hero_revived,
+## Events: swing, hit, kill, wave_cleared, chest_spawned, chest_opened, run_reset, stage_clear, hero_hit, hero_died, hero_revived,
 ## boss_spawned, boss_failed, skill, dash, heal, status, buff_end, trial_spawned,
 ## promoted, trial_failed, level_up.
 
-const RUN_SPEED := 60.0 ## How fast the world scrolls while the hero runs.
-const ENEMY_WALK := 40.0 ## Enemies' own speed toward the hero.
+const RUN_SPEED := 120.0 ## How fast he runs, in art px a second: half a screen. No stage, rank or gear changes it.
 const BOSS_WALK := 33.0 ## Bosses and the Trial monster stride in slowly while the hero charges to meet them.
-const SPAWN_X := 185.0 ## Where new enemies appear (just off the right edge).
+const SPAWN_X := 185.0 ## Where a boss or the first of a wave appears (just off the right edge).
 const ATTACK_RANGE := 32.0 ## Melee distance.
-const SPACING := 34.0 ## Gap between queued enemies.
-const SPAWN_GAP := 2.5 ## Average seconds per new enemy: a pack of N comes N x this after the last.
-const PACK := [2, 3] ## Fewest and most enemies in a pack.
+const SPACING := 34.0 ## Gap between the enemies of a wave.
 const SWING_WINDUP := 0.1 ## Seconds from the start of a swing to its hit.
 const WINDUP_SHARE := 0.3 ## Fast attacks shorten the wind-up to this share of the time between swings.
-const MAX_ALIVE := 3
 const ENEMY_ATTACK_INTERVAL := 1.3
 const ENEMY_FIRST_STRIKE := 0.5 ## Seconds from reaching the knight to an ordinary enemy's first blow.
 const BOSS_ATTACK_INTERVAL := 1.0
@@ -47,7 +46,7 @@ const SPECIAL_MULT := 1.4 ## It hits this much harder; the others a little softe
 const RESPAWN_TIME := 2.0
 const HEAL_BELOW := 0.6 ## Healing skills cast below this HP fraction.
 const SKILL_RANGE := 150.0 ## Skills reach enemies this close: well inside the screen (its edge is ~178).
-const REACH_SLACK := 8.0 ## A reach covers this much more than its steps, so a pack walking up counts just before it stands.
+const REACH_SLACK := 8.0 ## A reach covers this much more than its steps, so an enemy counts just before he gets to it.
 const DASH_RECOVER := 0.25 ## Seconds after a dash before his next swing, for the thrust to be seen.
 const BLOW_SOON := 0.3 ## A skill timed to stop a blow casts this many seconds before it lands...
 const BLOW_WAIT := 3.0 ## ...or once it has waited this long beside a tough enemy.
@@ -75,8 +74,8 @@ const STACK_FADE := 0.5 ## ...one every so many seconds.
 const DOT_TICK := 0.5 ## Seconds between bleed and burn ticks.
 const CLEAVE_REACH := ATTACK_RANGE + SPACING * 1.5 ## How far behind the target a cleaving swing reaches.
 const CHEST_X := SPAWN_X + 4.0 ## Where the run's treasure chest appears: just off the right edge, so the road brings it in.
-const RUN_LINGER := 0.6 ## Seconds from a run's end (chest opened, boss beaten) to the start of the fade.
-const FADE_TIME := 1.0 ## The fade between runs: half out to black, then the reset, then half back in.
+const RUN_LINGER := 0.5 ## Seconds from a run's end (chest opened, boss beaten) to the start of the fade.
+const FADE_TIME := 0.7 ## The fade between runs: half out to black, then the reset, then half back in.
 
 var stats := {} ## Hero stats from Stats.compute().
 var hero_hp := 0.0
@@ -101,22 +100,21 @@ var wave := {} ## A wave on the road (SkillDB "rolls"): {"id", "level", "mult", 
 var tear := {} ## A tear in the air (SkillDB "collapse"): {"id", "mult", "enemy", "x": where it hangs, "at": the distance run then, "time": seconds until it closes}, or empty.
 var sun := {} ## A sun over the road (SkillDB "pulls"): {"id", "level", "mult", "time": seconds until it falls, "held": ids of the enemies it holds}, or empty.
 var follow_up := 0.0 ## How much harder his next swing hits after a parry (Riposte), as a fraction.
-var run_kills := 0 ## Kills in the run under way (state.kills counts toward the auto-boss).
-var runs := 0 ## Runs started so far (it goes up at every reset).
+var lap_over := false ## The lap's chest is open and the fade hasn't come yet (state.waves is back at 0 already).
+var runs := 0 ## Fades so far: one after each lap and each fight.
 var fade_timer := 0.0 ## > 0 while a run ends: the fade plays over its last FADE_TIME seconds.
 
 var _attack_cd := 0.0
 var _heat := 0.0 ## Seconds of fighting toward Cinderbrand's next stack.
 var _idle_time := 0.0 ## Seconds since a swing last landed.
 var _passive_rng := RandomNumberGenerator.new() ## Riposte's crit rolls when no rng is passed in (tests).
-var _spawn_cd := 0.0
 var _cast_requested := "" ## A skill the player tapped, cast on the next step (request_cast).
 var _next_id := 1
 var _boss_requested := false
 var _trial_requested := false
 var _spar_rank := 0 ## The Trial to try out (the cheat); 0 for the real one.
-var _run_over := false ## The run has ended (chest out, boss beaten or lost): no more spawns until the reset.
-var _fresh := true ## No enemy of this run has come yet, so a fight asked for can start without a fade.
+var _run_over := false ## The chest is out, or the boss beaten or lost: no more spawns until the reset.
+var _fresh := true ## No enemy has come since the fade, so a fight asked for can start without a fade.
 
 
 func _init(hero_stats: Dictionary) -> void:
@@ -152,7 +150,7 @@ func _cooldown(id: String) -> float:
 	return SkillDB.info(id)["cooldown"] * (1.0 - stats.get("cdr", 0.0))
 
 
-## Player tapped "Challenge boss": the run under way fades out and the boss comes.
+## Player tapped "Challenge boss": the wave under way fades out and the boss comes.
 func request_boss() -> void:
 	_boss_requested = true
 
@@ -172,7 +170,8 @@ func go_to_stage(state: PlayerState, stage: int) -> bool:
 	if stage == state.stage:
 		return true
 	state.stage = stage
-	state.kills = 0
+	state.waves = 0
+	state.lap_done = false
 	boss_active = false
 	boss_timer = 0.0
 	_boss_requested = false
@@ -183,7 +182,7 @@ func go_to_stage(state: PlayerState, stage: int) -> bool:
 	return true
 
 
-## Player tapped "Begin trial": the run under way fades out and its monster comes.
+## Player tapped "Begin trial": the wave under way fades out and its monster comes.
 func request_trial() -> void:
 	_trial_requested = true
 	_spar_rank = 0
@@ -208,7 +207,6 @@ func step(dt: float, state: PlayerState, rng: RandomNumberGenerator) -> Array[Di
 		dead_timer -= dt
 		if dead_timer <= 0.0:
 			hero_hp = stats["hp"]
-			_spawn_cd = 0.0 # the road was cleared: send the next pack at once
 			events.append({"type": "hero_revived"})
 		return events
 
@@ -221,7 +219,6 @@ func step(dt: float, state: PlayerState, rng: RandomNumberGenerator) -> Array[Di
 	for sk in skills:
 		sk["cd"] -= dt # cooldowns run even while walking between fights
 	_attack_cd -= dt
-	_spawn_cd -= dt
 	_spawn(state, rng, events)
 	_move(dt)
 
@@ -259,44 +256,42 @@ func step(dt: float, state: PlayerState, rng: RandomNumberGenerator) -> Array[Di
 func _spawn(state: PlayerState, rng: RandomNumberGenerator, events: Array[Dictionary]) -> void:
 	if boss_active or trial_active or _run_over:
 		return
-	if run_kills >= Balance.KILLS_PER_STAGE and enemies.is_empty():
-		_run_over = true # the run's enemies are all down
+	if state.waves >= Balance.WAVES and enemies.is_empty():
+		_run_over = true # every wave of the lap is down
 		_spawn_chest(events)
 		return
 	var trial := _trial_requested and (_spar_rank > 0 or Promotion.can_attempt(state))
 	if not trial:
 		_trial_requested = false
-	# A tap on Challenge cuts the run short. Auto-boss waits for a full run's chest
-	# (the boss's kills are saved, a run's are not).
-	var boss: bool = not trial and (_boss_requested or (_fresh and state.settings.get("auto_boss", false) \
-		and state.kills >= Balance.KILLS_PER_STAGE))
+	# A tap on Challenge cuts in at any time. Auto-boss comes after a full lap's chest.
+	var boss: bool = not trial and (_boss_requested or (_fresh and state.lap_done and state.settings.get("auto_boss", false)))
 	if trial or boss:
 		if not _fresh and fade_timer > 0.0:
-			enemies.clear() # still fading in: the new run's pack goes, and the fight comes in its place
+			enemies.clear() # still fading in: the wave goes, and the fight comes in its place
 			_drop_blows()
 		elif not _fresh:
-			_end_run(0.0) # cut the run short: the fight starts once the screen is black
+			_end_run(0.0) # the fight starts once the screen is black
 			return
 		if trial:
 			_spawn_trial(state, events)
 		else:
 			_spawn_boss(state, events)
 		return
-	# Spawn just the run's enemies.
-	var needed := Balance.KILLS_PER_STAGE - run_kills
-	if enemies.size() >= MAX_ALIVE or enemies.size() >= needed:
-		return
-	if _spawn_cd > 0.0 or (not enemies.is_empty() and enemies[-1]["x"] > SPAWN_X - SPACING):
-		return
-	# A pack, lined up from the edge outward; smaller if the field or the run has no room for it.
-	var count := mini(rng.randi_range(PACK[0], PACK[1]), mini(MAX_ALIVE, needed) - enemies.size())
-	_spawn_cd = SPAWN_GAP * count
+	if enemies.is_empty():
+		_spawn_wave(state, rng)
+
+
+## The stage's next wave: a line of enemies standing on the road from just off the right edge outward.
+func _spawn_wave(state: PlayerState, rng: RandomNumberGenerator) -> void:
 	_fresh = false
 	var st := state.stage
+	var size := Balance.wave_size(st)
+	var pay := Balance.wave_pay(st) / size
 	var kinds: Array = Biomes.for_stage(st)["enemies"]
-	for i in count:
-		var e := _make_enemy(kinds[rng.randi() % kinds.size()], Balance.enemy_hp(st),
-			Balance.enemy_atk(st), Balance.enemy_gold(st), false)
+	for i in size:
+		var e := _make_enemy(kinds[rng.randi() % kinds.size()], Balance.wave_hp(st) / size,
+			Balance.wave_atk(st) / size, Balance.enemy_gold(st) * pay, false)
+		e["exp"] = Balance.kill_exp(st) * pay
 		e["x"] = SPAWN_X + i * SPACING
 		enemies.append(e)
 
@@ -305,6 +300,7 @@ func _spawn_boss(state: PlayerState, events: Array[Dictionary]) -> void:
 	var st := state.stage
 	var boss := _make_enemy(Biomes.for_stage(st)["boss"], Balance.enemy_hp(st) * Balance.BOSS_HP_MULT,
 		Balance.enemy_atk(st) * Balance.BOSS_ATK_MULT, Balance.enemy_gold(st) * Balance.BOSS_GOLD_MULT, true)
+	boss["exp"] = Balance.kill_exp(st) * Balance.BOSS_EXP_MULT
 	enemies.append(boss)
 	_fresh = false
 	boss_active = true
@@ -337,7 +333,7 @@ func _spawn_trial(state: PlayerState, events: Array[Dictionary]) -> void:
 func _make_enemy(kind: String, hp: float, atk: float, gold: float, boss: bool) -> Dictionary:
 	var e := {
 		"id": _next_id, "kind": kind, "x": SPAWN_X, "hp": hp, "max_hp": hp,
-		"atk": atk, "gold": gold, "boss": boss, "trial": false, "chest": false, "blows": 0,
+		"atk": atk, "gold": gold, "exp": 0.0, "boss": boss, "trial": false, "chest": false, "blows": 0,
 		"attack_cd": BOSS_ATTACK_INTERVAL if boss else ENEMY_FIRST_STRIKE,
 		"dots": [], "stun": 0.0, "vuln": 0.0, "vuln_time": 0.0, 
 	}
@@ -345,7 +341,7 @@ func _make_enemy(kind: String, hp: float, atk: float, gold: float, boss: bool) -
 	return e
 
 
-## The run's treasure chest stands on the road ahead, for the knight to open as he comes up to it.
+## The lap's treasure chest stands on the road ahead, for the knight to open as he comes up to it.
 func _spawn_chest(events: Array[Dictionary]) -> void:
 	var chest := _make_enemy("chest", 0.0, 0.0, 0.0, false)
 	chest["chest"] = true
@@ -354,19 +350,18 @@ func _spawn_chest(events: Array[Dictionary]) -> void:
 	events.append({"type": "chest_spawned", "enemy": chest["id"]})
 
 
-## Ends the run: no more spawns, and after `delay` seconds the fade to the next run.
+## Clears the road: no more spawns, and after `delay` seconds the fade.
 func _end_run(delay: float) -> void:
 	_run_over = true
 	fade_timer = maxf(fade_timer, delay + FADE_TIME)
 
 
-## Starts the next run, behind the black of the fade: an empty road and full HP.
+## Starts afresh behind the black of the fade: an empty road and full HP. The lap goes on at the wave it had come to.
 ## Skill cooldowns and buffs carry over.
 func _reset_run(events: Array[Dictionary]) -> void:
 	enemies.clear()
 	_drop_blows()
-	run_kills = 0
-	_spawn_cd = 0.0
+	lap_over = false
 	_run_over = false
 	_fresh = true
 	hero_hp = stats["hp"]
@@ -393,7 +388,7 @@ func fade_alpha() -> float:
 
 
 func _move(dt: float) -> void:
-	# Once the run is over the knight stands and waits for the fade.
+	# Once the lap or the fight is over the knight stands and waits for the fade.
 	running = not (_run_over and enemies.is_empty()) and not _still() and (enemies.is_empty()
 		or enemies[0]["x"] > ATTACK_RANGE or _runs_through(enemies[0]))
 	var scroll := RUN_SPEED * dt if running else 0.0
@@ -493,10 +488,9 @@ func _roll(dmg: float, rng: RandomNumberGenerator) -> Array:
 	return [dmg * (stats["crit_dmg"] if crit else 1.0), crit]
 
 
+## Only bosses and Trial monsters walk: the rest stand and wait for him.
 static func _walk(e: Dictionary) -> float:
-	if e["chest"] or e.get("stun", 0.0) > 0.0:
-		return 0.0
-	return BOSS_WALK if e["boss"] or e["trial"] else ENEMY_WALK
+	return BOSS_WALK if (e["boss"] or e["trial"]) and e.get("stun", 0.0) <= 0.0 else 0.0
 
 
 func _swing_interval() -> float:
@@ -1411,8 +1405,7 @@ func _kill(enemy: Dictionary, state: PlayerState, events: Array[Dictionary]) -> 
 		return
 	var gold: float = enemy["gold"] * stats["gold_find"]
 	state.gold += gold
-	var exp_gain: float = Balance.kill_exp(state.stage) * (Balance.BOSS_EXP_MULT if enemy["boss"] else 1.0) \
-		* stats.get("exp_find", 1.0)
+	var exp_gain: float = enemy["exp"] * stats.get("exp_find", 1.0)
 	events.append({"type": "kill", "enemy": enemy["id"], "gold": gold, "exp": exp_gain, "boss": enemy["boss"]})
 	var from_level := state.hero_level
 	if HeroLevel.add_exp(state, exp_gain) > 0:
@@ -1426,20 +1419,25 @@ func _kill(enemy: Dictionary, state: PlayerState, events: Array[Dictionary]) -> 
 				state.currencies[key] += reward[key]
 		state.stage += 1
 		state.best_stage = maxi(state.best_stage, state.stage)
-		state.kills = 0
+		state.waves = 0
+		state.lap_done = false
 		events.append({"type": "stage_clear", "stage": state.stage, "reward": reward})
 		_end_run(RUN_LINGER)
-	else:
-		state.kills = mini(state.kills + 1, Balance.KILLS_PER_STAGE)
-		run_kills += 1
+	elif enemies.is_empty():
+		state.waves = mini(state.waves + 1, Balance.WAVES)
+		events.append({"type": "wave_cleared", "wave": state.waves})
 
 
-## The knight's blow opens the chest: a few kills' worth of gold and EXP, then the run ends.
+## The knight's blow opens the chest: a few waves' worth of gold and EXP, and the lap is done.
 func _open_chest(chest: Dictionary, state: PlayerState, events: Array[Dictionary]) -> void:
 	enemies.erase(chest)
-	var gold: float = Balance.enemy_gold(state.stage) * Balance.CHEST_KILLS * stats["gold_find"]
-	var exp_gain: float = Balance.kill_exp(state.stage) * Balance.CHEST_KILLS * stats.get("exp_find", 1.0)
+	var pay := Balance.wave_pay(state.stage) * Balance.CHEST_WAVES
+	var gold: float = Balance.enemy_gold(state.stage) * pay * stats["gold_find"]
+	var exp_gain: float = Balance.kill_exp(state.stage) * pay * stats.get("exp_find", 1.0)
 	state.gold += gold
+	state.waves = 0
+	state.lap_done = true
+	lap_over = true
 	events.append({"type": "chest_opened", "enemy": chest["id"], "gold": gold, "exp": exp_gain})
 	var from_level := state.hero_level
 	if HeroLevel.add_exp(state, exp_gain) > 0:
@@ -1506,16 +1504,18 @@ func _enemy_attacks(dt: float, enemy: Dictionary, state: PlayerState, events: Ar
 			_fail_boss(state, events, "defeat")
 		if trial_active:
 			_fail_trial(events, "defeat")
-		if duel: # a lost fight fades back into a run, black just as the knight gets up
+		if duel: # a lost fight fades back into the lap, black just as the knight gets up
 			_end_run(RESPAWN_TIME - FADE_TIME * 0.5)
-		enemies.clear()
+			enemies.clear()
+		else: # the wave waits for him to get up, and starts its blow afresh
+			enemy["attack_cd"] = ENEMY_FIRST_STRIKE
 
 
 func _fail_boss(state: PlayerState, events: Array[Dictionary], reason: String) -> void:
 	boss_active = false
 	enemies = enemies.filter(func(e): return not e["boss"])
 	if state.settings.get("auto_boss", false):
-		state.kills = 0 # earn another attempt
+		state.lap_done = false # another lap earns another attempt
 	events.append({"type": "boss_failed", "reason": reason})
 	_end_run(RUN_LINGER)
 
@@ -1529,30 +1529,34 @@ func _fail_trial(events: Array[Dictionary], reason: String) -> void:
 
 # --- Estimates (offline earnings, pacing) --------------------------------------
 
-## Seconds per normal enemy on `stage`: the fight and the next enemy's walk
-## up, but never less than the gap between spawns.
-static func seconds_per_kill(hero_stats: Dictionary, stage: int) -> float:
+const STEP_ON := 0.1 ## Seconds lost on the way from one enemy of a line to the next, however weak they are.
+
+
+## Seconds per wave on `stage`: the run up to it and the fight through the line. Fitted to live fights with the year sim's
+## knights: his damage sets the pace against tough enemies and his swings against weak ones, and between the two both do.
+## He gets ready for the next swing after the last while he runs up to the next wave.
+static func seconds_per_wave(hero_stats: Dictionary, stage: int) -> float:
+	var size := Balance.wave_size(stage)
+	var hp := Balance.wave_hp(stage) / size
+	var by_damage := hp / maxf(Stats.estimated_dps(hero_stats, hp, size), 0.001)
 	var interval: float = 1.0 / hero_stats["atk_speed"]
-	var fight := maxf(Balance.enemy_hp(stage) / maxf(hero_stats["dps"], 0.001), interval)
-	return maxf(SPAWN_GAP, fight + SPACING / (RUN_SPEED + ENEMY_WALK))
+	var each := pow(pow(by_damage, 3.0) + pow(interval + STEP_ON, 3.0), 1.0 / 3.0)
+	return size * each - interval + (SPAWN_X - ATTACK_RANGE) / RUN_SPEED
 
 
-## Seconds between runs: from the last kill of one run to the first of the next, less
-## the time an ordinary kill takes (seconds_per_kill counts that one). The knight runs to
-## the chest, waits, the fade goes to black, and the next run's first enemy walks up.
-static func run_break() -> float:
-	return (CHEST_X - ATTACK_RANGE) / RUN_SPEED + RUN_LINGER + FADE_TIME * 0.5 \
-		+ (SPAWN_X - ATTACK_RANGE) / (RUN_SPEED + ENEMY_WALK) - SPAWN_GAP
+## Seconds a lap takes beyond its waves: the run to the chest, a moment there and the fade.
+static func lap_break() -> float:
+	return (CHEST_X - ATTACK_RANGE) / RUN_SPEED + RUN_LINGER + FADE_TIME * 0.5
 
 
-## Seconds for a whole run of a stage: its kills, its chest and the fade.
-static func seconds_per_run(hero_stats: Dictionary, stage: int) -> float:
-	return Balance.KILLS_PER_STAGE * seconds_per_kill(hero_stats, stage) + run_break()
+## Seconds for a whole lap of a stage: its waves, its chest and the fade.
+static func seconds_per_lap(hero_stats: Dictionary, stage: int) -> float:
+	return Balance.WAVES * seconds_per_wave(hero_stats, stage) + lap_break()
 
 
-## Kills' worth of gold and EXP per second while farming a stage, the run's chest included.
+## Kills' worth of gold and EXP (Balance.enemy_gold, kill_exp) per second while farming a stage, the chests included.
 static func farm_rate(hero_stats: Dictionary, stage: int) -> float:
-	return (Balance.KILLS_PER_STAGE + Balance.CHEST_KILLS) / seconds_per_run(hero_stats, stage)
+	return (Balance.WAVES + Balance.CHEST_WAVES) * Balance.wave_pay(stage) / seconds_per_lap(hero_stats, stage)
 
 
 ## Kills' worth of gold and EXP earned while away, farming the current stage (chests

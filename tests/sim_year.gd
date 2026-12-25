@@ -9,16 +9,16 @@ extends SceneTree
 ##   and opens the daily chest
 ## - sits by the Fireside every evening
 ## - spends everything sensibly; boss fights and promotion trials run on the
-##   real combat engine, normal kills and run chests use the DPS estimate (for speed)
+##   real combat engine, waves and their chests use the DPS estimate (for speed)
 ##
 ## Each report day also runs LIVE_SECONDS of ordinary fighting on the real engine,
 ## on a copy of the player at their stage (it changes nothing in the year): how
-## the live kill rate compares with the estimate, and how hard regular enemies hit.
+## the live laps compare with the estimate, and how hard regular enemies hit.
 
 const ACTIVE_MINUTES := 90
 const FIRST_DAY_MINUTES := 180
 const OFFLINE_GAPS_HOURS := [8.0, 14.5]
-const LIVE_SECONDS := 120.0
+const LIVE_SECONDS := 300.0
 const REPORT_DAYS := [1, 2, 3, 5, 7, 10, 14, 21, 30, 45, 60, 90, 120, 150, 180, 240, 300, 365]
 
 var s := PlayerState.new_game()
@@ -132,7 +132,7 @@ func _play_minute(day: int) -> void:
 		_farm_minute(st) # stuck: farm the stage for gold
 
 
-## A minute of runs on the current stage: kills and their chests.
+## A minute of laps on the current stage: waves and their chests.
 func _farm_minute(st: Dictionary) -> void:
 	var paid := 60.0 * Combat.farm_rate(st, s.stage)
 	s.gold += paid * Balance.enemy_gold(s.stage) * st["gold_find"]
@@ -266,16 +266,20 @@ func _cheapest_technique() -> String:
 	return best
 
 
-## Ordinary fighting on the real engine: kills a minute (and the estimate's), blows
-## the knight takes per kill, his lowest HP and how often he falls.
+## Ordinary fighting on the real engine: how long a lap takes (and the estimate's), by the pay it brings in, kills
+## a minute, the share of the time he stands still, blows he takes per wave, his lowest HP and how often he falls.
 func _live_fights(day: int) -> void:
 	var copy := PlayerState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
 	copy.settings["auto_boss"] = false
-	copy.kills = 0
+	copy.waves = 0
+	copy.lap_done = false
 	var st := Stats.compute(copy)
 	var c := Combat.new(st)
 	var fight_rng := RandomNumberGenerator.new()
 	fight_rng.seed = day + 1000 * run_seed # its own stream, so the year itself is unchanged
+	var paid := 0.0
+	var waves := 0
+	var stood := 0.0
 	var kills := 0
 	var blows := 0
 	var deaths := 0
@@ -284,14 +288,25 @@ func _live_fights(day: int) -> void:
 	for i in int(LIVE_SECONDS / dt):
 		for e in c.step(dt, copy, fight_rng):
 			match e["type"]:
-				"kill": kills += 1
+				"kill":
+					kills += 1
+					paid += e["exp"]
+				"chest_opened": paid += e["exp"]
+				"wave_cleared": waves += 1
 				"hero_hit": blows += 1
 				"hero_died": deaths += 1
+		if not c.running:
+			stood += dt
 		if c.dead_timer <= 0.0:
 			low = minf(low, c.hero_hp / st["hp"])
-	var est := 60.0 * Balance.KILLS_PER_STAGE / Combat.seconds_per_run(st, copy.stage)
-	print("        live: %.1f kills/min (estimate %.1f) | %.2f blows taken per kill | lowest HP %d%% | fell %d times" % [
-		kills * 60.0 / LIVE_SECONDS, est, float(blows) / maxi(kills, 1), roundi(low * 100.0), deaths])
+	var lap_exp: float = (Balance.WAVES + Balance.CHEST_WAVES) * Balance.wave_pay(copy.stage) * Balance.kill_exp(copy.stage) * st["exp_find"]
+	print("        live: lap %.0fs (estimate %.0fs) | waves of %d | %.0f kills/min | stands %d%% | %.2f blows taken per wave | lowest HP %d%% | fell %d times" % [
+		LIVE_SECONDS * lap_exp / maxf(paid, 0.001), Combat.seconds_per_lap(st, copy.stage), Balance.wave_size(copy.stage),
+		kills * 60.0 / LIVE_SECONDS, roundi(100.0 * stood / LIVE_SECONDS), float(blows) / maxi(waves, 1), roundi(low * 100.0), deaths])
+	if OS.get_cmdline_user_args().has("detail"):
+		print("        a kill's health is %.2f swings, %.2fs of his damage | %.2f swings a second | skills %s" % [
+			Balance.enemy_hp(copy.stage) / Stats.avg_hit(st), Balance.enemy_hp(copy.stage) / st["dps"], st["atk_speed"],
+			", ".join(st["skills"].map(func(sk): return "%s %d" % [sk["id"], sk["level"]]))])
 
 
 func _report(day: int) -> void:

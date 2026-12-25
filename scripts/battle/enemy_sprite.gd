@@ -5,6 +5,7 @@ extends Sprite2D
 ##
 ## The wind-up of a blow follows the enemy's own attack clock, so its strike frame shows
 ## just as the damage lands. One that flies keeps moving while it waits, and drops to the road when it dies.
+## One that stands breathes: its head and shoulders sink a pixel, then its chest, and rise again.
 
 const PIXEL := 3 ## Screen pixels per art pixel (BattleView.PIXEL_SCALE).
 const WALK_FPS := 10.0
@@ -14,7 +15,10 @@ const FALL := 0.45 ## Seconds to fall when killed...
 const LIE := 0.35 ## ...to lie there...
 const FADE := 0.3 ## ...and to fade away.
 const SWOOP := 80.0 ## Art pixels over the road where one that swoops in starts.
-const RISE := preload("res://scripts/battle/rise.gdshader")
+const SHADER := preload("res://scripts/battle/enemy_sprite.gdshader")
+const BREATH := 1.9 ## Seconds to breathe in and out.
+const SHOULDERS := 0.4 ## How far down its body the first part to sink goes, from head to feet...
+const CHEST := 0.68 ## ...and the second.
 const SHADOW := Color(0.02, 0.02, 0.05, 0.5)
 const FILE := "res://assets/sprites/enemies/enemies.json"
 const SHEET := "res://assets/sprites/enemies/%s.png"
@@ -46,6 +50,9 @@ func setup(enemy_kind: String) -> void:
 	centered = false
 	_height = info["lift"]
 	scale = Vector2(PIXEL, PIXEL)
+	material = ShaderMaterial.new()
+	material.shader = SHADER
+	material.set_shader_parameter("frame_height", float(texture.get_height()) / vframes)
 	set_meta("base", modulate)
 	if info.has("shadow"):
 		_shadow = Node2D.new()
@@ -64,9 +71,6 @@ func enter(way: String, near: float) -> void:
 		"rise": # up out of the road, which hides the rest of it
 			var hidden: float = (info["feet"] - info["top"]) * (1.0 - smoothstep(0.2, 0.7, near))
 			_above = -hidden
-			if material == null:
-				material = ShaderMaterial.new()
-				material.shader = RISE
 			material.set_shader_parameter("road", info["feet"] + info["shadow"][2] + 1 - hidden if hidden > 0.0 else 10000.0)
 
 
@@ -92,6 +96,7 @@ func pose(delta: float, time: float, moving: bool, until_blow: float, special: b
 	_since_blow += delta
 	var last := hframes - 1
 	var next := "special" if special and has_anim("special") else "attack"
+	var sunk := 0.0
 	if moving:
 		_since_blow = INF
 		_show("enter" if _above > 2.0 and has_anim("enter") else "walk", 1 + int(time * WALK_FPS) % last) # the first frame is the standing one
@@ -104,6 +109,14 @@ func pose(delta: float, time: float, moving: bool, until_blow: float, special: b
 		_show("walk", 1 + int(time * WALK_FPS) % last)
 	else:
 		_show("walk", 0)
+		sunk = breath(time)
+	material.set_shader_parameter("sink", lerpf(info["top"], info["feet"], sunk) if sunk > 0.0 else 0.0)
+
+
+## How far down its body is a pixel lower at `time`, 0 (none of it) to CHEST.
+static func breath(time: float) -> float:
+	var out := 0.5 - 0.5 * cos(time / BREATH * TAU)
+	return 0.0 if out < 0.35 else SHOULDERS if out < 0.7 else CHEST
 
 
 ## Its blow has just landed.

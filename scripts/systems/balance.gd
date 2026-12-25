@@ -190,8 +190,22 @@ static func exp_to_next(level: int) -> float:
 # --- Stages & enemies --------------------------------------------------------
 
 const STAGES_PER_CHAPTER := 10
-const KILLS_PER_STAGE := 10 ## Enemies in a run of a stage; with auto-boss on, the boss comes after a full run.
-const CHEST_KILLS := 2.0 ## The treasure chest ending each run holds this many kills' worth of gold and EXP.
+const WAVES := 10 ## Waves in a lap of a stage; with auto-boss on, the boss comes after a full lap.
+const CHEST_WAVES := 2.0 ## The treasure chest ending each lap holds this many waves' worth of gold and EXP.
+## Enemies in each wave of a stage: [first stage (counted from 0), size]. From WAVE_LATE on it goes round WAVE_ROUND,
+## WAVE_HOLD stages on each, so that big crowds and small tough waves take turns.
+const WAVE_SIZES := [[0, 1], [3, 2], [6, 3], [20, 4], [30, 5], [60, 6], [74, 7], [87, 8], [100, 10], [120, 12], [130, 14], [140, 16]]
+const WAVE_LATE := 150
+const WAVE_HOLD := 4
+const WAVE_ROUND := [18, 9, 14, 6, 16, 11, 7, 17, 12, 8, 15, 10]
+## What a whole wave adds up to, in the health, blows and pay of one "kill" (enemy_hp, enemy_atk, enemy_gold and
+## kill_exp): shared among its enemies.
+const WAVE_HP := [1.8, 2.8] ## Rising from the first of WAVE_HP_OVER's stages to the second, so small late waves don't all fall at a blow each.
+const WAVE_HP_OVER := [140, 200]
+const WAVE_ATK := [1.2, 8.0] ## A big wave falls before most of it can strike.
+const WAVE_ATK_OVER := [0, 100]
+const WAVE_PAY := [2.1, 3.2] ## Rising from the first of WAVE_PAY_OVER's stages to the second, as laps get shorter.
+const WAVE_PAY_OVER := [50, 100]
 const BOSS_TIME := 30.0 ## Seconds to beat a boss.
 const BOSS_HP_MULT := 6.0
 const BOSS_ATK_MULT := 2.0
@@ -225,7 +239,34 @@ static func enemy_atk(stage: int) -> float:
 
 
 static func enemy_gold(stage: int) -> float:
-	return 3.4 * pow(ENEMY_GOLD_GROWTH, stage) # one enemy every Combat.SPAWN_GAP seconds
+	return 3.4 * pow(ENEMY_GOLD_GROWTH, stage)
+
+
+static func wave_size(stage: int) -> int:
+	if stage >= WAVE_LATE:
+		return WAVE_ROUND[(stage - WAVE_LATE) / WAVE_HOLD % WAVE_ROUND.size()]
+	var size := 1
+	for step in WAVE_SIZES:
+		if stage >= step[0]:
+			size = step[1]
+	return size
+
+
+static func wave_hp(stage: int) -> float:
+	return enemy_hp(stage) * _rising(WAVE_HP, WAVE_HP_OVER, stage)
+
+
+static func wave_atk(stage: int) -> float:
+	return enemy_atk(stage) * _rising(WAVE_ATK, WAVE_ATK_OVER, stage)
+
+
+static func wave_pay(stage: int) -> float:
+	return _rising(WAVE_PAY, WAVE_PAY_OVER, stage)
+
+
+## From the first of `values` to the second between the two `stages`.
+static func _rising(values: Array, stages: Array, stage: int) -> float:
+	return lerpf(values[0], values[1], clampf(inverse_lerp(stages[0], stages[1], stage), 0.0, 1.0))
 
 
 ## Rewards for beating a stage's boss for the first time. Kept small on purpose:

@@ -234,9 +234,12 @@ func test_trial_request_ignored_without_stage() -> void:
 func test_equipped_skills_cast_in_battle() -> void:
 	var s := PlayerState.new()
 	s.rank = 3
+	s.stage = 8 # three to a wave
 	for id in ["cleave", "second_wind", "battle_cry"]:
 		SkillBook.add_skill(s, id)
-	var c := Combat.new(Stats.compute(s))
+	var st := Stats.compute(s)
+	st["atk"] = 1e30
+	var c := Combat.new(st)
 	var events := _run(c, s, 60)
 	var cast := events.filter(func(e): return e["type"] == "skill").map(func(e): return e["id"])
 	assert_true("cleave" in cast)

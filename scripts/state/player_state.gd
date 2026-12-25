@@ -5,7 +5,8 @@ extends RefCounted
 
 const VERSION := 1
 ## Top-level save keys this build reads only to convert them (renamed or removed): never kept in `unknown`.
-const RETIRED_KEYS: Array = []
+const RETIRED_KEYS: Array = ["kills"] # 0 to OLD_RUN toward the auto-boss, before waves
+const OLD_RUN := 10
 
 var gold := 0.0
 var currencies := {"stars": 0, "ingots": 0, "crystals": 0, "hearts": 0, "scrolls": 0}
@@ -38,7 +39,8 @@ var errand := 0 ## Vesper's Favors: index of the current step (VesperFavors.coun
 
 var stage := 0 ## Current stage index (0 = 1-1).
 var best_stage := 0 ## Highest stage index reached.
-var kills := 0 ## Kills on the current stage toward the auto-boss.
+var waves := 0 ## Waves cleared in the lap under way, 0 to Balance.WAVES (all of them: the chest is next).
+var lap_done := false ## A whole lap of the stage is done since the last fight with its boss: auto-boss calls it.
 
 var appearance := HeroLook.default_look()
 var settings := {"update_channel": "stable", "update_check": true, "auto_equip": true, "auto_boss": false, "auto_skills": true, "remind_evening": true, "remind_hour": 20, "remind_loot": true,
@@ -96,7 +98,8 @@ func to_dict() -> Dictionary:
 		"errand": errand,
 		"stage": stage,
 		"best_stage": best_stage,
-		"kills": kills,
+		"waves": waves,
+		"lap_done": lap_done,
 		"appearance": appearance,
 		"settings": settings,
 		"outfits_seen": outfits_seen,
@@ -182,7 +185,9 @@ static func from_dict(saved_state: Dictionary, backup := {}) -> PlayerState:
 		HeroLevel.reset(s)
 	s.stage = maxi(int(d.get("stage", 0)), 0)
 	s.best_stage = maxi(int(d.get("best_stage", 0)), s.stage)
-	s.kills = int(d.get("kills", 0))
+	s.waves = clampi(int(d.get("waves", 0)), 0, Balance.WAVES)
+	var kills = d.get("kills", 0)
+	s.lap_done = d.get("lap_done", (kills is float or kills is int) and kills >= OLD_RUN)
 	for key in s.appearance:
 		if d.get("appearance", {}).has(key):
 			s.appearance[key] = d["appearance"][key]

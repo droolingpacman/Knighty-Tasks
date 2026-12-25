@@ -61,9 +61,9 @@ extends SceneTree
 ##   best=N        deepest stage reached (default: the stage= value)
 ##   map           open the region map
 ##   boss          tap Challenge (the boss comes after a quick fade)
-##   even          a fair fight in any land: blows barely hurt him, enemies fall in a few and bosses last a few seconds
-##   runend        the run's last enemy is next: its kill brings the treasure chest, then the fade
-##   kills=N       kills done on the current stage (10: auto-boss brings the boss after the run)
+##   even          a fair fight in any land: blows barely hurt him, a wave falls in about 16 plain hits and bosses last a few seconds
+##   runend        the lap's last wave is next: clearing it brings the treasure chest, then the fade
+##   waves=N       waves cleared in the lap under way
 ##   outfit=ID     wear an outfit
 ##   hair=N        hair style N (0 Spiky, 1 Swept, 2 Long tied, 3 Cropped)
 ##   cape=N        cape choice N (0 Crimson, 1 Ash, 2 Royal blue, 3 Gold, 4 None, 5 Armor's own)
@@ -172,7 +172,6 @@ func _process(_d) -> bool:
 					var d: Dictionary = c._make_enemy("ghoul", 1e12, 1.0, 0.0, false)
 					d["x"] = Combat.ATTACK_RANGE + k * Combat.SPACING
 					c.enemies.append(d)
-				c._spawn_cd = 1e9 # no one else comes
 			if frames % 90 == 15 and OS.get_cmdline_user_args().has("gap"):
 				for k in c.enemies.size(): # ground to cover for a dash or a throw, drawn there before the cast
 					c.enemies[k]["x"] = Combat.ATTACK_RANGE + (k + 2) * Combat.SPACING
@@ -353,7 +352,7 @@ func _process(_d) -> bool:
 			if not e.has("even"):
 				e["even"] = true
 				e["atk"] = fight.stats["hp"] * 0.01
-				e["max_hp"] = fight.stats["atk"] * (16.0 if e["boss"] else 5.0)
+				e["max_hp"] = fight.stats["atk"] * (16.0 if e["boss"] else maxf(16.0 / Balance.wave_size(root.get_node("Game").state.stage), 0.9))
 				e["hp"] = e["max_hp"]
 	if frames == 5 and OS.get_cmdline_user_args().has("boss"):
 		root.get_node("Game").combat.request_boss()
@@ -384,6 +383,7 @@ func _process(_d) -> bool:
 				var g = root.get_node("Game")
 				g.state.stage = int(a.substr(6))
 				g.state.best_stage = maxi(g.state.best_stage, g.state.stage)
+				g.combat.enemies.clear() # the first stage's wave is out already
 	if frames == 2:
 		for a in OS.get_cmdline_user_args():
 			if a.begins_with("level="):
@@ -403,10 +403,10 @@ func _process(_d) -> bool:
 				g.changed.emit()
 			if a.begins_with("best="):
 				root.get_node("Game").state.best_stage = int(a.substr(5))
-			if a.begins_with("kills="):
-				root.get_node("Game").state.kills = int(a.substr(6))
+			if a.begins_with("waves="):
+				root.get_node("Game").state.waves = int(a.substr(6))
 		if OS.get_cmdline_user_args().has("runend"):
-			root.get_node("Game").combat.run_kills = Balance.KILLS_PER_STAGE - 1
+			root.get_node("Game").state.waves = Balance.WAVES - 1
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("away=") and frames >= 30 and frames < 30 + 10 * int(a.substr(5)) and frames % 10 == 0:
 			root.get_node("Game")._offline._last_frame -= 7200.0 # as if Android froze the game

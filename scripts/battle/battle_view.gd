@@ -2,7 +2,7 @@ class_name BattleView
 extends Control
 ## Draws the battle that Game.combat simulates: scrolling world, the hero,
 ## enemies, damage numbers, death bursts and loot, the treasure chest and the
-## fade that end each run, HP bars, the stage bar (with the boss button), the trial timer and the
+## fade that end each lap, HP bars, the stage bar (with the boss button), the trial timer and the
 ## AUTO switch. It owns no game rules; it only turns Combat state and events into visuals.
 ## The trial itself starts from Self › Promotion (a red dot shows when one is open).
 
@@ -18,7 +18,7 @@ const AHEAD := 178.0
 const FRAME := 64
 const FEET_ROW := 59
 const HERO_ANCHOR := 28 ## Hero's body center column inside its frame.
-const RUN_ANIM_SCALE := 1.2 ## The run cycle plays a little faster to keep up with the road.
+const RUN_ANIM_SCALE := 1.7 ## The run cycle plays a little faster to keep up with the road.
 const LUNGE := 5.0 ## Art pixels the hero steps toward the enemy mid-swing.
 const SKILL_WINDUP := 0.05 ## The swing shown for a skill, whose damage is instant.
 
@@ -44,7 +44,7 @@ const FX_TEX := {
 	"spark": preload("res://assets/sprites/fx/spark.png"),
 }
 const HIT_SPARK := Color(1.0, 0.95, 0.8, 0.9)
-const BUTTON_Y := 94.0 ## The loot tally and trial timer, under the stage bar.
+const BUTTON_Y := 100.0 ## The loot tally and trial timer, under the stage bar.
 const FX_FRAME := 48
 const FX_SECONDS := 0.35
 const HEAL_COLOR := Color("6fe07a")
@@ -341,7 +341,7 @@ func _process(delta: float) -> void:
 
 	_stage_bar.size = Vector2(StageBar.WIDTH, StageBar.HEIGHT)
 	_stage_bar.position = Vector2(roundf((size.x - StageBar.WIDTH) / 2.0), 8)
-	_stage_bar.show_progress(s.stage, c)
+	_stage_bar.show_progress(s, c)
 	_auto.position = size - AutoButton.SIZE - Vector2(8, 8)
 	favor_button.position = Vector2(8, size.y - favor_button.size.y - 8.0)
 	buffs.size = buffs.get_combined_minimum_size()
@@ -368,13 +368,13 @@ func _sync_enemies(delta := 0.0) -> void:
 			_world.add_child(sprite)
 			_world.move_child(sprite, hero.get_index()) # behind the hero
 			_enemy_sprites[id] = sprite
-		# Walk while closing in; once it stands (in melee, or queued behind another) it holds still.
+		# A wave stands and waits for him; bosses and Trial monsters walk while they close in.
 		var x: float = e["x"]
-		var moving := absf(x - float(sprite.get_meta("last_x", INF))) > 0.01
+		var moving: bool = (e["boss"] or e["trial"]) and absf(x - float(sprite.get_meta("last_x", INF))) > 0.01
 		sprite.set_meta("last_x", x)
 		if e["trial"]:
 			_enter(sprite, Promotion.MONSTERS[e["rank"]][2], x, moving)
-		sprite.pose(delta, _time + id * 0.17, moving, Game.combat.until_blow(e), Combat.is_special(e))
+		sprite.pose(delta, _time + id * 0.37, moving, Game.combat.until_blow(e), Combat.is_special(e))
 		var lunge: float = sprite.get_meta("lunge", 0.0) + sprite.get_meta("kb", 0.0)
 		sprite.stand_at(_hero_x() + (x - lunge) * PIXEL_SCALE, _ground_y())
 	for id in _enemy_sprites.keys():
@@ -388,7 +388,7 @@ func _sync_enemies(delta := 0.0) -> void:
 			body.queue_free()
 
 
-## The run's treasure chest: it stands on the road, turned toward the knight, and the road brings it in.
+## The lap's treasure chest: it stands on the road, turned toward the knight, and the road brings it in.
 func _sync_chest(e: Dictionary) -> void:
 	var id: int = e["id"]
 	var chest: Sprite2D = _enemy_sprites.get(id)

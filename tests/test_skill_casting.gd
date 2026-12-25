@@ -722,13 +722,14 @@ func test_black_sun_only_hits_a_boss() -> void:
 	assert_near(1e6 - boss["hp"], 6000.0, 0.01, "(a boss counts as three)")
 
 
-func test_black_sun_takes_hold_of_those_who_come_late() -> void:
+func test_black_sun_takes_hold_of_those_who_come_into_reach_late() -> void:
 	var c := _combat("black_sun")
 	_enemy(c, 1e6, 32.0)
 	_enemy(c, 1e6, 66.0)
 	_cast(c)
 	var late := _enemy(c, 1e6, Combat.SKILL_RANGE + 20.0)
 	assert_false(c.held(late))
+	late["x"] = Combat.SKILL_RANGE - 10.0
 	_sun_for(c, 1.5)
 	assert_true(c.held(late))
 	assert_near(late["x"], Combat.ATTACK_RANGE + 2 * Combat.SUN_GAP, 0.01)
@@ -1127,7 +1128,7 @@ func test_every_cast_skill_has_a_second_effect_and_a_description() -> void:
 func test_skills_cast_in_normal_play() -> void:
 	# A hero at a stage where enemies take a few blows: every kind gets its moment.
 	var s := PlayerState.new()
-	s.stage = 6
+	s.stage = 14
 	s.rank = 3
 	for id in ["cleave", "rend", "battle_cry"]:
 		SkillBook.add_skill(s, id)

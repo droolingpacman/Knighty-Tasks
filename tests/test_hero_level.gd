@@ -59,7 +59,7 @@ func test_kills_give_exp_and_level_up() -> void:
 		events.append_array(c.step(0.1, s, rng))
 	var kills := events.filter(func(e): return e["type"] == "kill")
 	assert_true(kills.size() > 0, "the knight kills something in 20 s")
-	assert_eq(kills[0]["exp"], Balance.kill_exp(3))
+	assert_near(kills[0]["exp"], Balance.kill_exp(3) * Balance.wave_pay(3) / Balance.wave_size(3), 0.001)
 	var ups := events.filter(func(e): return e["type"] == "level_up")
 	assert_true(ups.size() > 0, "the first kill levels up")
 	assert_eq(ups[-1]["level"], s.hero_level)

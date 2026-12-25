@@ -174,11 +174,32 @@ func test_saves_from_older_builds_load_whole() -> void:
 		assert_false(s.damaged, file)
 		assert_eq(s.unknown, {}, file + ": something saved is no longer known")
 		assert_eq(s.over_limit, {}, file + ": something saved is now past a limit")
+		if old["save"].has("kills"): # from before the waves: a full run counts as a lap done
+			assert_eq(s.lap_done, old["save"]["kills"] >= PlayerState.OLD_RUN, file)
+			old["save"].erase("kills")
 		_assert_kept(old["save"], JSON.parse_string(JSON.stringify(s.to_dict())), file)
 		var j := Journal.from_dict(old["journal"])
 		assert_false(j.damaged, file)
 		_assert_kept(old["journal"], JSON.parse_string(JSON.stringify(j.to_dict())), file + " journal")
 		Stats.compute(s)
+
+
+func test_lap_progress_is_saved() -> void:
+	var s := PlayerState.new()
+	s.waves = 6
+	s.lap_done = true
+	var back := _reload(s)
+	assert_eq([back.waves, back.lap_done], [6, true])
+	assert_eq([PlayerState.from_dict({"waves": 99}).waves, PlayerState.from_dict({"waves": -3}).waves], [Balance.WAVES, 0], "clamped")
+
+
+## A save from before the waves counted kills toward the auto-boss, 0 to 10.
+func test_old_kills_become_a_lap_done() -> void:
+	assert_true(PlayerState.from_dict({"kills": 10.0}).lap_done)
+	assert_false(PlayerState.from_dict({"kills": 9.0}).lap_done)
+	assert_false(PlayerState.from_dict({"kills": [10]}).lap_done, "(broken)")
+	assert_false(PlayerState.from_dict({"kills": 10.0, "lap_done": false}).lap_done, "(played on an older build since)")
+	assert_false(PlayerState.from_dict({"kills": 10.0}).to_dict().has("kills"))
 
 
 ## Everything in `old` is in `now`, unchanged. (`now` may hold more: what was added since.)

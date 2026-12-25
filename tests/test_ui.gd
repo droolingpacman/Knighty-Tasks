@@ -724,19 +724,20 @@ func test_region_map_moves_the_knight() -> void:
 func test_stage_bar_boss_button() -> void:
 	var s := _setup()
 	s.stage = 3
-	s.kills = 4
+	s.waves = 4
 	var bar: StageBar = _panel("res://scripts/battle/stage_bar.gd")
 	var c := Combat.new(Stats.compute(s))
-	bar.show_progress(s.stage, c)
-	assert_eq(bar.boss_button.text, "Challenge", "(no kill count: the boss can be called at any time)")
+	bar.show_progress(s, c)
+	assert_eq(bar.boss_button.text, "Challenge", "(the boss can be called at any time)")
+	assert_eq(bar.filled, 4, "(a notch for each wave cleared)")
 	assert_false(bar.boss_button.disabled)
 	bar.boss_button.pressed.connect(func(): c.request_boss())
 	bar.boss_button.pressed.emit()
-	bar.show_progress(s.stage, c)
+	bar.show_progress(s, c)
 	assert_eq(bar.boss_button.text, "Coming…")
 	assert_true(bar.boss_button.disabled)
 	c.step(0.1, s, RandomNumberGenerator.new())
-	bar.show_progress(s.stage, c)
+	bar.show_progress(s, c)
 	assert_true(c.boss_active)
 	assert_true(bar.boss_button.text.begins_with("BOSS"), bar.boss_button.text)
 	_teardown()
@@ -1133,7 +1134,7 @@ func test_boss_button_fits_inside_the_stage_bar() -> void:
 		if st == "fight":
 			c.step(0.1, s, RandomNumberGenerator.new())
 			assert_true(c.boss_active)
-		bar.show_progress(s.stage, c)
+		bar.show_progress(s, c)
 		var need: Vector2 = bar.boss_button.get_combined_minimum_size()
 		assert_true(need.y <= StageBar.BOSS_SIZE.y, "boss button %d px tall, room for %d" % [need.y, StageBar.BOSS_SIZE.y])
 		assert_true(need.x <= StageBar.BOSS_SIZE.x, "boss button %d px wide, room for %d" % [need.x, StageBar.BOSS_SIZE.x])

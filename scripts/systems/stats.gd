@@ -77,15 +77,20 @@ static func avg_hit(s: Dictionary) -> float:
 const EXECUTE_SHARE := 0.3 ## Share of an executing skill's (Void Rend's) casts that land on an enemy low enough.
 const OPENER_SHARE := 0.3 ## Share of a first-strike skill's casts that land on an enemy still out of sword reach.
 
+const LINE_PARRIES := 0.4 ## Share of the time a parry finds a blow to turn against a line, which mostly falls before it strikes.
+
 
 ## Rough single-target damage per second including skills (for offline gold,
 ## combat power and the pacing simulation; the battle itself casts for real).
-static func estimated_dps(s: Dictionary) -> float:
+## With `foe_hp` it's against a line of `crowd` enemies with that much health each: a blow does no more than the
+## enemy has left, and an area skill hits all of those it reaches.
+static func estimated_dps(s: Dictionary, foe_hp := INF, crowd := 1) -> float:
 	var hit := avg_hit(s)
 	var atk_buff := 0.0
 	var speed_buff := 0.0
 	var crit_buff := 0.0
 	var skill_dps := 0.0
+	var landed := [] ## The damage skills' casts: [id, damage of each of its hits against a plain one's, hits, casts a second].
 	var vuln := 0.0 ## Average extra damage taken from armor break and embers.
 	var swing_bonus := 0.0 ## How much harder plain swings hit (Battle Tempo), as a fraction.
 	var swing_proc := 0.0 ## Extra hits (in % ATK) every-Nth-swing passives add to each swing.
@@ -109,14 +114,15 @@ static func estimated_dps(s: Dictionary) -> float:
 				"moon": moon = sk
 				"heat":
 					atk_buff += SkillDB.heat_bonus(sk["id"], sk["level"])
-					skill_dps += hit * SkillDB.heat_burn(sk["id"]) / 100.0
+					skill_dps += hit * SkillDB.heat_burn(sk["id"]) / 100.0 if foe_hp == INF else 0.0 # a line dies before it burns
 				"swing_n":
 					swing_proc += pp / info["every"]
 					atk_buff += SkillDB.stack_bonus(sk["id"], s["atk_speed"])
 				# Assumes the knight is struck all the time, as against a boss or a tough pack:
 				# on stages where he runs through one-blow enemies Riposte adds less than this.
-				"parry": skill_dps += hit * (pp * s["skill_dmg"] + SkillDB.effect(sk["id"])["pct"] / 100.0) \
-					* minf(1.0 / Combat.ENEMY_ATTACK_INTERVAL, 1.0 / (info["cooldown"] * (1.0 - s["cdr"])))
+				"parry": skill_dps += minf(hit * (pp * s["skill_dmg"] + SkillDB.effect(sk["id"])["pct"] / 100.0), foe_hp) \
+					* minf(1.0 / Combat.ENEMY_ATTACK_INTERVAL, 1.0 / (info["cooldown"] * (1.0 - s["cdr"]))) \
+					* (1.0 if foe_hp == INF else LINE_PARRIES)
 			continue
 		if info["kind"] in ["support", "heal"]: # a heal's casts depend on the fight: not counted
 			casts += 1.0 / (info["cooldown"] * (1.0 - s["cdr"])) if info["kind"] == "support" else 0.0
@@ -136,11 +142,7 @@ static func estimated_dps(s: Dictionary) -> float:
 		casts += 1.0 / cd
 		match info["kind"]:
 			"strike", "aoe":
-				var dealt: float = hit * p * SkillDB.hit_total(sk["id"]) * s["skill_dmg"] * extra / cd
-				skill_dps += dealt
-				for tally in [any, big] if SkillDB.big_hit(sk["id"]) else [any]:
-					tally[0] += 1.0 / cd
-					tally[1] += dealt
+				landed.append([sk["id"], p * s["skill_dmg"] * extra, SkillDB.hit_total(sk["id"]), 1.0 / cd])
 			"buff":
 				var uptime := minf(info["duration"] / cd, 1.0)
 				p = SkillDB.buff_power(sk["id"], sk["level"], SkillDB.WOUND_SHARE) / 100.0
@@ -152,17 +154,60 @@ static func estimated_dps(s: Dictionary) -> float:
 						var faster: float = info["speed"] / 100.0
 						speed_buff += faster * uptime
 						swing_bonus += p * uptime * (1.0 + faster) / (1.0 + faster * uptime)
+	var crit_rate := minf(s["crit_rate"] + crit_buff, 1.0)
+	var buffed_hit: float = s["atk"] * (1.0 + atk_buff) * (1.0 + crit_rate * (s["crit_dmg"] - 1.0))
+	var buff_ratio := buffed_hit / hit if hit > 0.0 else 1.0 # skills hit harder while buffs are up too
+	for cast in landed:
+		var dealt: float = hit * cast[1] * cast[2]
+		if foe_hp < INF:
+			dealt = _dealt_to_line(cast[0], cast[1], cast[2], buffed_hit / (1.0 + crit_rate * (s["crit_dmg"] - 1.0)), crit_rate, s["crit_dmg"],
+				foe_hp, crowd) / maxf(buff_ratio, 0.001)
+		skill_dps += dealt * cast[3]
+		for tally in [any, big] if SkillDB.big_hit(cast[0]) else [any]:
+			tally[0] += cast[3]
+			tally[1] += dealt * cast[3]
 	if not moon.is_empty() and any[0] > 0.0:
 		var spent: Array = big if big[0] > 0.0 else any
 		var full: float = casts / (SkillDB.info(moon["id"])["every"] + 1.0) # the cast that uses it doesn't fill it
 		skill_dps += spent[1] * minf(full / spent[0], 1.0) * SkillDB.power(moon["id"], moon["level"]) / 100.0
-	var crit_rate := minf(s["crit_rate"] + crit_buff, 1.0)
-	var buffed_hit: float = s["atk"] * (1.0 + atk_buff) * (1.0 + crit_rate * (s["crit_dmg"] - 1.0))
-	var buff_ratio := buffed_hit / hit if hit > 0.0 else 1.0 # skills hit harder while buffs are up too
 	var swing_dps: float = buffed_hit * s["atk_speed"] * (1.0 + speed_buff)
 	var proc_dps: float = swing_dps * swing_proc * s["skill_dmg"]
 	swing_dps *= 1.0 + swing_bonus
+	if foe_hp < INF:
+		var plain: float = s["atk"] * (1.0 + atk_buff) * (1.0 + swing_bonus + swing_proc * s["skill_dmg"])
+		swing_dps = s["atk_speed"] * (1.0 + speed_buff) * foe_hp / swings_to_kill(foe_hp / maxf(plain, 0.001), crit_rate, s["crit_dmg"])
+		proc_dps = 0.0
 	return (swing_dps + proc_dps + skill_dps * buff_ratio) * (1.0 + vuln)
+
+
+## Swings it takes on average to fell an enemy with `hp` times a plain hit's health, whose last blow and crits are partly wasted.
+static func swings_to_kill(hp: float, crit_rate: float, crit_dmg: float) -> float:
+	const STEPS := 60 # past this many plain hits the waste is small
+	var average := 1.0 + crit_rate * (crit_dmg - 1.0)
+	if hp > STEPS:
+		return hp / average + 0.5
+	var needed := [0.0] # by plain hits left
+	for i in range(1, ceili(hp) + 1):
+		var after_crit := hp - ceili(hp) + i - crit_dmg # `hp` is what the last step stands for
+		needed.append(1.0 + (1.0 - crit_rate) * needed[i - 1] + crit_rate * needed[maxi(ceili(after_crit), 0)])
+	return maxf(needed[-1], 1.0)
+
+
+## What a cast of the damage skill `id` takes off a line of `crowd` enemies with `foe_hp` each: `share` x a plain hit
+## (`plain`) for each of `hits`, no more than there is.
+static func _dealt_to_line(id: String, share: float, hits: float, plain: float, crit_rate: float, crit_dmg: float,
+		foe_hp: float, crowd: int) -> float:
+	var info := SkillDB.info(id)
+	var in_reach := mini(crowd, mini(SkillDB.reach(id), SkillDB.SCREEN_REACH - 1)) # four of a line are on screen
+	var whole := plain * share * hits
+	if info["kind"] == "aoe":
+		if crowd < 2:
+			return 0.0
+		if info.has("pulls"):
+			whole *= 1.0 + (in_reach - 1) * SkillDB.effect(id)["pct"] / 100.0
+		return in_reach * ((1.0 - crit_rate) * minf(whole, foe_hp) + crit_rate * minf(whole * crit_dmg, foe_hp))
+	var most := foe_hp * (in_reach if info.has("beat") else 1) # a draw's cuts go round
+	return (1.0 - crit_rate) * minf(whole, most) + crit_rate * minf(whole * crit_dmg, most)
 
 
 ## One number summarizing strength: damage per second plus a share of HP.
