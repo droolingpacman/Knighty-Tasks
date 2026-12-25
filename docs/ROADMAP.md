@@ -166,7 +166,7 @@ weapons, eleven animations, one- and two-handed stances, and the system that let
 
 **The user decides:**
 - **[His new name](#rename-the-main-character-and-maybe-the-game).** His look is chosen: the wanderer's face and scarf with the ember look's armor (`candidates/player/`).
-- **Check on the phone:** his size beside the enemies, spears in two hands, whether his arms move enough, the stroll into camp, whether the hit reaction comes too often when he's surrounded, how long he lies there when he falls, and each armor against its icon.
+- **Check on the phone:** his size beside the enemies, spears in two hands, whether his arms swing the right amount and the shoulder plate sits right on them, the stroll into camp, whether the hit reaction comes too often when he's surrounded, how long he lies there when he falls, and each armor against its icon.
 
 **Still to do:**
 - **The armors: a pass of their own.** The user finds they still need work, now that he moves and holds things right. Each is one drawing of him standing (1 generation a try), so no pose,
@@ -360,6 +360,11 @@ Rare, found in review:
 
 ## Recently done
 In short, newest first. How each works is in the other docs, and the whole story in git.
+- **A redrawn knight, as a preview:** behind Settings › Cheats › New knight, with every armor, outfit, cape and weapon, long weapons held in both hands, and parts that can grow.
+- **Boss fights:** health in layers, a timer bar, specials to break with a skill, and a throw when they land. Trial monsters have names, entrances and a second phase.
+- **Skills that carry him:** Breakthrough and Cinder Step charge through the line, Lunge crosses the empty road, and Frenzy makes him run faster.
+- **Level flow:** ten waves to a lap, with a progress bar and a chest at the end, and monsters who stand and wait.
+- **The combat rework:** every skill has a reach and a motion of its own, with new skills in most grades, up to the Abyssal Black Sun.
 - **Holiday outfits:** Vesper and Alistair dress for seven holidays by the date, with lines about what they have on.
 - **Fourteen lands with their own enemies:** six new lands, 28 enemies and 14 bosses that walk, attack and die, a special attack for each boss, and a road that
   goes from boars and wolves to the things beyond.
