@@ -62,7 +62,7 @@ func test_he_can_sit_in_everything_he_wears() -> void:
 		var look := HeroLook.default_look()
 		for outfit: String in [""] + Outfits.LIST.map(func(o): return o["id"]):
 			look["outfit"] = outfit
-			for grade in range(-1, 9):
+			for grade in range(-1, Balance.GRADES.size()):
 				var worn := SeatedHero.sheets(look, grade)
 				for layer in worn:
 					if worn[layer] == "":
