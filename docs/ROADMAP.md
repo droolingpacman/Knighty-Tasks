@@ -88,14 +88,12 @@ only the new skills' details are still to be settled with them.
    - Does a long line read well? Ice wolves and ink horrors overlap the most (`Combat.SPACING`). Is the breathing visible but calm?
    - Are the ten notches and the chest clear at their size?
    - Bosses and Trial monsters still stride in, but he now runs to meet them twice as fast, so their entrance lasts about 1 second. Lengthen it with the boss fights below.
-2. **The speed skills.** Stage, rank and gear never change how fast he runs; skills do:
-   - **Lunge** (Rusted): the early charge. It comes back sooner and hits softer, and also carries him over the empty stretch between waves.
-   - **A new Steel skill:** the farming charge, a short dash through everything within about 3 steps on a cooldown of a few seconds. Lunge can't fill this for long: it hits one enemy, and a
-     Rusted skill is outgrown in about a month.
-   - **Frenzy** (Moonsteel) also makes him run about 50% faster while it lasts.
-   - **A new Ashen skill:** a long charge through the whole line that hits everything on the way.
-   - **Settle with the user** the two new skills' names, looks, numbers and second effects, and what happens when a monster survives a charge (suggested: he stops at the first one still standing).
-     AUTO needs a rule for charging along an empty road.
+2. **In: the [speed skills](SKILLS_AND_PROMOTIONS.md#1-skills),** Lunge across the empty road, Breakthrough (Steel), Cinder Step (Ashen) and Frenzy's faster run. **Check on the phone:**
+   - Do the charges feel fast but calm? Does Breakthrough come round too often? With two or three charges equipped, is he ever still?
+   - Is it clear that he stops at the first one still standing and the blow goes on without him?
+   - Does the view follow him well (`BattleView.RUSH_LEAD`), and is it right that Cinder Step hides him in the fire?
+   - Breakthrough reaches three enemies, so it gets back 1.5s at most, and the full 2.5s only when Black Sun has bunched them up. Is that worth it, or should each kill give back more?
+   - The new sounds: Breakthrough, Cinder Step and its burst.
 3. **The skills' final re-tune.** Area skills gain a lot from long lines (`SkillDB.AOE_SHARE`, Black Sun's hunger). Small waves should still favor single-target skills.
 - **What Slayer Legend does,** measured from clips: ten waves fill the bar, a chest ends the lap, monsters never move, a wave of 10 takes about 8.7 s with skills off. He runs 1.07 screens a second on any
   stage, about 1.8 with its speed buff (10 s of every 20), 2.5 to 3 in its short charge (every 0.5 s) and 3.7 in its long one (every 5 s). He stands still 53% of the time without skills and 20% with them.

@@ -42,11 +42,12 @@ cooldown) but take no taps.
 
 **Reach** is counted in steps: 1 is sword reach, each step more is one enemy's space further (34 art px), and 5 is
 the whole screen (`Combat.reach_px`). A skill only sees the enemies within its reach, for casting on its own, for a tap
-and for what it hits. Only Thrown Dagger and Black Sun cover the whole screen.
+and for what it hits. Only Lunge, Thrown Dagger and Black Sun cover the whole screen. A charge sees the whole screen too, and counts its reach from the first enemy it meets.
 
 | Kind | Casts when | Target |
 |---|---|---|
-| Strike (nearest: Lunge, Thrown Dagger) | the nearest enemy in reach is still out of sword reach, or one plain blow won't kill it | the nearest enemy |
+| Charge (Lunge, Breakthrough, Cinder Step) | it's ready and anyone is on screen, also across the empty road | the nearest enemy, and for the last two those behind it |
+| Strike (nearest: Thrown Dagger) | the nearest enemy in reach is still out of sword reach, or one plain blow won't kill it | the nearest enemy |
 | Strike timed to a blow (Shoulder Bash) | a tough enemy in reach lands its blow within 0.3s (of a boss or the Trial monster, only its special attack), or none has for 3s (`Combat.BLOW_SOON`, `BLOW_WAIT`) | the nearest enemy |
 | Strike that waits for a buff (Rend, Moonlit Flurry) | as below, but it waits up to 4s (`Combat.BUFF_WAIT`) while a buff to ATK or crit chance is nearly ready and none is up, or while Full Moon lacks one cast and a skill that isn't a big hit is nearly ready | the toughest enemy in reach |
 | The same (Void Rend) | as above, and it also waits for Rend's armor break when that's nearly ready | the toughest enemy in reach |
@@ -76,7 +77,7 @@ wilder with each grade. Every cast skill has a second effect; some passives, Moo
 | Grade | Skill | Kind | Base effect | Second effect | Cooldown |
 |---|---|---|---|---|---|
 | Rusted | Cleave | Hits every enemy within 2 steps | 150% ATK | Bleed: half the hit again over 3s | 7s |
-| Rusted | Lunge | Dashes to the nearest enemy within 3 steps and stays there | 380% ATK | Knocks the enemy back and resets its blow | 8s |
+| Rusted | Lunge | Dashes to the nearest enemy on screen and stays there | 240% ATK | Knocks the enemy back and resets its blow | 5s |
 | Rusted | Thrown Dagger | Single hit on the nearest enemy on screen | 125% ATK | First strike: +50% on an enemy still out of sword reach | 3s |
 | Rusted | Heavy Blow | Passive | Every 5th swing adds 160% ATK | Momentum: each one adds +4% ATK, up to 8 times | – |
 | Iron | Second Wind | Heal | 15% max HP | Recovery: the same again over 5s | 14s |
@@ -87,18 +88,24 @@ wilder with each grade. Every cast skill has a second effect; some passives, Moo
 | Steel | Rend | Slow single hit within 2 steps: raised for 0.4s, then brought down | 800% ATK | Armor break: the enemy takes +40% damage for 4s | 12s |
 | Steel | Riposte | Passive | Parries a blow: takes 50% less damage and strikes back for 280% ATK | Opening: his next swing hits 50% harder | 3s |
 | Steel | Battle Tempo | Passive | At full tempo, swings hit 60% harder | Tempo: every 5th swing adds +5% attack speed, up to 6 times | – |
+| Steel | Breakthrough | Charges into the next 3 enemies | 260% ATK | Breach: each enemy it fells takes 0.5s off its cooldown, up to 2.5s | 5s |
 | Moonsteel | Moonlit Flurry | Stands still for 0.5s, makes one draw, and 0.3s later 7 cuts open one by one, going round the enemies within 3 steps | 250% ATK each | Finisher: the last cut is ×3, on the toughest of them | 14s |
-| Moonsteel | Frenzy | Buff | Swings hit 160% harder and 30% faster for 8s | Cleave: swings also hit the next enemy for 50% | 20s |
+| Moonsteel | Frenzy | Buff | Swings hit 160% harder and 30% faster, and he runs 50% faster, for 8s | Cleave: swings also hit the next enemy for 50% | 20s |
 | Moonsteel | Moonwell | Support | Takes 30% of their full cooldown off the other equipped skills | – | 20s |
 | Moonsteel | Full Moon | Passive | Every 4 skills cast, his next big hit deals +100% damage | – | – |
 | Ashen | Ember Wave | A wave of fire rolls down the road for 4 steps and hits each enemy as it gets there | 1600% ATK | Burn: 30% of the hit again over 4s | 15s |
 | Ashen | Bloodrite | Buff | +45% crit chance for 12s at full HP, up to +80% the lower his HP at the cast | Each crit heals 2% of max HP | 24s |
 | Ashen | Cinderbrand | Passive | Every 5s of fighting: +8% ATK, up to 6 times | White-hot: at full heat, his swings burn for 40% of the hit over 2s | – |
 | Ashen | Heartfire | A thrust at sword reach, drawn back for 0.4s | 2600% ATK | Ember: takes in 25% of the damage the enemy takes for 5s, then bursts for as much | 16s |
+| Ashen | Cinder Step | Charges through the whole line, on screen or not | 1500% ATK | Cinders: a burst where he stops, on everyone within a step, for 40% of the hit and 10% more for each enemy hit | 14s |
 | Abyssal | Void Rend | Slow single hit within 3 steps, raised for 0.6s, that cuts the air open; the tear closes 1s later | 2200% ATK, then 4400% as it closes | Execute: it closes for double on an enemy under 30% HP | 22s |
 | Abyssal | Abyssal Pact | Buff | +150% ATK for 12s | Price: 35% of his current HP | 34s |
 | Abyssal | Black Sun | Drags every ordinary enemy on screen together in front of him and holds them for 2s, then falls on everyone in sight | 4000% ATK | Hunger: +25% for each enemy beyond the first; a boss or Trial monster counts as 3 | 24s |
 | Abyssal | Void Heart | Innate | +30% skill damage while owned, with no slot | – | – |
+
+**A charge** (Breakthrough at 420 art px a second, Cinder Step at 600: `"rush"` in `SkillDB`) carries him down the line. He hits each enemy as he gets to it and runs straight over those who fall. At the first
+one still standing he stops, and only the blow goes on, to the rest of those in its reach, once each, so nobody alive is ever left behind him. He neither swings nor casts on the way; a tap waits. Cinder Step's
+burst goes off once the fire has reached the last of them. AUTO spends a charge the moment it's ready, so nothing waits for one and it doesn't count as a big hit.
 
 **A slow blow** (Rend) goes to the toughest enemy still in reach if its target falls while it's raised, and is ready again if no one is left. Nothing else
 casts while the weapon is up; a tap waits for it.
@@ -140,7 +147,7 @@ Cinderbrand counts time, not swings, and goes on heating for as long as the stac
 its cooldown (`SkillDB.hit_total` counts spins that grow); an area skill per enemy at 0.6 of a strike, so it wins from 2 enemies up; a buff by the share
 of a typical kit (swings plus two skills of its grade) it adds while it lasts. Each skill sits within 0.8–1.25
 of its budget and each grade's best is at least ×1.3 the one below (`test_skill_casting.gd`). Full Moon is rated as one big hit of its grade
-made harder every 12 seconds, Bloodrite as cast at 70% HP, and Heartfire's ember as taking in 1.5 times the average damage, since it goes in just before the big hits. Black Sun is rated with two enemies caught, and Void Rend as finding its enemy low on HP three times in ten. The heals, Vigil, Moonwell and Void Heart are judged in play. Run `godot --headless --script res://tools/dev/skill_table.gd`
+made harder every 12 seconds, Bloodrite as cast at 70% HP, and Heartfire's ember as taking in 1.5 times the average damage, since it goes in just before the big hits. Black Sun is rated with two enemies caught, Cinder Step's burst with two hit, Breakthrough as felling one enemy a cast, and Void Rend as finding its enemy low on HP three times in ten. The heals, Vigil, Moonwell and Void Heart are judged in play. Run `godot --headless --script res://tools/dev/skill_table.gd`
 (the `/skill-table` skill) to print the table.
 
 **Slots:** 1 to start, then more with promotions (Squire, Sergeant, Knight-Errant, Templar, Warlord: 6 max).
@@ -167,7 +174,8 @@ screen to his target, knocks it back with a slide and a puff of dust, and the vi
 for Rend he holds his weapon upright, then steps in as it comes down, and before Moonlit Flurry he sinks low, then glides forward as one line of light crosses the road and the cuts
 crisscross the enemies after it. Ember Wave's low bank of flames leaves his blade and runs along the road, a few flames
 leaping up round each enemy it reaches. With Cinderbrand his blade glows redder with each stack, and nearly white at full heat. For Heartfire he draws back low and drives his weapon
-straight in; the ember grows in the enemy's chest until it bursts, with its damage in big orange numbers. Bloodrite's name shows the crit chance it gave. In a Frenzy each swing draws a wide violet arc. Enemies start back at Battle Cry. A parried blow neither flashes nor rocks him: he thrusts
+straight in; the ember grows in the enemy's chest until it bursts, with its damage in big orange numbers. For Breakthrough he goes in shoulder first behind a bow of white air, with dust at his heels, and each enemy he runs over bursts in splinters. In Cinder Step there's nothing of him to see but a streak of fire, until he steps out of the burst it ends in. In both he
+gets ahead of the view, which catches up after (`BattleView._sync_rush`), and when he's stopped the bow or the streak goes on alone. Bloodrite's name shows the crit chance it gave. In a Frenzy each swing draws a wide violet arc. Enemies start back at Battle Cry. A parried blow neither flashes nor rocks him: he thrusts
 straight back, and the next swing lands with a bigger blue spark. For Void Rend he holds his weapon high, and the cut leaves a narrow black tear in
 the air that gapes and slams shut. He lifts his weapon to the Black Sun: the background goes dark behind the fighters while it hangs over the road, the only skill that does this, until it drops on the bunch and
 closes. With Void Heart owned, a small dark heart beats once in his chest as a big hit lands, and at no other time. Skill damage numbers are
