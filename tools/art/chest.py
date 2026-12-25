@@ -12,6 +12,9 @@ PixelLab drew it looking slightly down, so its base is a V; the closed chest is 
 corner rests on the knight's line (row 57), the nearer base sitting on the cobbles, with a shadow under it.
 The open chest's base is flatter, so its frames are lined up with the closed one by the base's lowest
 corner: the body stays put when the lid opens.
+
+It also writes assets/sprites/icons/lap_chest.png, the small chest at the end of the stage bar's row of waves,
+drawn here pixel by pixel: 2 frames of 15x12, closed and open.
 """
 
 import sys
@@ -19,7 +22,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from pixel import dither, hex_rgba, preview, sheet
+from pixel import Canvas, dither, hex_rgba, preview, sheet
 
 HERE = Path(__file__).resolve().parent
 RAW = HERE / "pixellab" / "chest"
@@ -103,13 +106,57 @@ def frames():
     return [grounded(closed, drop)] + [grounded(with_light(opened, k), open_drop) for k in (1.2, 0.7, 0.3)]
 
 
+SMALL_COLORS = {"O": "#1a1218", "d": "#4a2c1e", "w": "#7a4a2a", "l": "#a06a3a", "g": "#d8a83c", "G": "#ffe58a", "k": "#2a1a14"}
+SMALL = {
+    "closed": [
+        "...............",
+        "...............",
+        "..OOOOOOOOOOO..",
+        ".OlgllllllgllO.",
+        ".OwgwwwwwwgwwO.",
+        ".OwgwwwwwwgwwO.",
+        ".OggggGGgggggO.",
+        ".OdgdwGkwdgddO.",
+        ".OwgwwggwwgwwO.",
+        ".OwgwwwwwwgwwO.",
+        ".OdgddddddgddO.",
+        "..OOOOOOOOOOO..",
+    ],
+    "open": [
+        "..OOOOOOOOOOO..",
+        ".OlgllllllgllO.",
+        ".OwgwwwwwwgwwO.",
+        ".OkkkkkkkkkkkO.",
+        ".OkGgGGgGGgGkO.",
+        ".OGGgGGGgGGgGO.",
+        ".OggggGGgggggO.",
+        ".OdgdwGkwdgddO.",
+        ".OwgwwggwwgwwO.",
+        ".OwgwwwwwwgwwO.",
+        ".OdgddddddgddO.",
+        "..OOOOOOOOOOO..",
+    ],
+}
+
+
+def small():
+    out = []
+    for rows in SMALL.values():
+        c = Canvas(15, 12, SMALL_COLORS)
+        c.blit(rows, 0, 0)
+        out.append(c.image())
+    return out
+
+
 def main():
     root = HERE.parents[1]
     out = root / "assets" / "sprites" / "props"
     out.mkdir(parents=True, exist_ok=True)
     fr = frames()
     sheet(fr).save(out / "chest.png")
-    print("wrote", out / "chest.png")
+    icon = root / "assets" / "sprites" / "icons" / "lap_chest.png"
+    sheet(small()).save(icon)
+    print("wrote", out / "chest.png", "and", icon)
     if "--preview" in sys.argv:
         i = sys.argv.index("--preview")
         path = sys.argv[i + 1] if len(sys.argv) > i + 1 else out / "preview.png"
