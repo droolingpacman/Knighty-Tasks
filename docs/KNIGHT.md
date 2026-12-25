@@ -69,6 +69,7 @@ which part, and how that part is turned. A piece of clothing is then *one* drawi
 
 **His slots:** cape, legs, boots, body, arms, gloves, scarf, face, hair, gear, shoulder, arc, weapon, hand. An armor fills seven of them,
 and each could come from another armor. The scarf takes the cape's color, and stays on without a cape.
+Every armor also comes with [a scarf and cape of its own](#the-armors), worn when the Look page's Cape says "Armor's own".
 
 **His animations:** idle, run, attack, thrust, stab (a thrust with a dart of light, for pointed weapons), raise, ram, hit, death, cast and sit, all in `ANIMS` in `mannequin.py`.
 
@@ -84,7 +85,7 @@ His fist closes on the handle, below the guard: a sword whose guard would lie un
 Each drawing costs 1 generation. Its words go in `images.json`: try seeds with `--tries`, keep one with `--pick`.
 - **Clothes:** `player/clothes`, named in `CLOTHES` in `player.py` (an armor per grade is there by itself). [How an armor is drawn](#drawing-an-armor), step by step.
 - **Hair, hood or helm:** `player/heads`, then `HAIR_STYLES` or `HOODS`. A mask or crown goes in `OVER_HAIR`. Ask for a helm with "no hair showing", or his hair sticks out of it.
-- **Cape or mantle:** a line in `CAPES`: four tones and a hem. The scarf that goes with it follows, and nothing is drawn.
+- **Mantle:** a line in `CAPES`: four tones and a hem. The scarf that goes with it follows, and nothing is drawn. An armor's own scarf and cape: [step 6](#drawing-an-armor).
 - **Animation:** `anims` of `player`. Call his limbs by color ("the red fist on the yellow arm"), or PixelLab moves the wrong one. Never mention a weapon, or it
   draws one: say the magenta fist is empty. Ask for small, calm movements. Then list its good frames in `ANIMS`
   with the weapon's angle in each. Every piece follows by itself.
@@ -122,7 +123,9 @@ About 10 generations with the tries, icon included; up to 20 if the armor takes 
    | Looks like another grade when small | A bigger or different shoulder, not more detail |
    | The sleeve is a flat patch with both hands on a shaft | Shade the upper arm more in the words |
    | It doesn't match its icon | Change the icon: it's cheaper |
-6. **A cape of its own** is a line in `CAPES` in `player.py` and in `HeroLook.OWN_CAPES`, with its collar in `OWN_CAPE_COLLARS`. Few armors have one.
+6. **Its own scarf and cape**, free: a row in `OWN` in `capes.py`, and its collar (`capes.collar`) in `HeroLook.OWN_COLLARS`. A scarf, a cape or both, whichever fits the armor, and unlike every other grade's
+   in more than color: its length, a torn or pointed edge, ribs, a glowing hem, a patch, stripes. The cape is mostly hidden by his body, so it's told by its hem and its light side; a pattern in the middle is lost.
+   A cape in the color of the armor beside it turns to mush. Look with `armor_10+own`: a longer cape shows its faults when he runs, is hit and has empty hands.
 
 **How a piece is laid on a pose:** each pixel of a limb is turned back to where it is on the standing body, and takes the color drawn there. Where a pose shows more of a limb than the
 drawing does, it's filled with the plain cloth at the same height, in the shadow the pose has there, never a line or a bright trim; the far arm borrows from the near one.
@@ -144,15 +147,32 @@ This picture is the bar for a new one. It's made by `player_preview.py --gear do
 | Rusted | Coat | A patched brown leather jerkin over a tan shirt, a small rusty iron cap on one shoulder, a rope belt, bare hands |
 | Iron | Greatcoat | A dark charcoal coat with tails, a round riveted iron shoulder plate, a leather belt |
 | Steel | Brigandine | Polished pale steel, a shoulder plate of two rounded layers, a deep blue cloth skirt |
-| Moonsteel | Mantle | Silver-lavender plates, a shoulder plate with a tall crescent moon, a violet gem and skirt; a violet cape of its own |
+| Moonsteel | Mantle | Silver-lavender plates, a shoulder plate with a tall crescent moon, a violet gem and skirt |
 | Ashen | Warplate | Ash-grey plates edged in glowing orange, a shoulder of three layers, an ember in his chest |
-| Abyssal | Shroud | Jet black plates, the shoulder jagged with three spikes and one thin silver edge, a glowing crimson crack, a torn crimson cloth; a black cape of its own |
+| Abyssal | Shroud | Jet black plates, the shoulder jagged with three spikes and one thin silver edge, a glowing crimson crack, a torn crimson cloth |
 | Hallowed | Aegis | White plates with a golden wing sweeping up from the shoulder, a golden sun, golden knees |
 | Eclipsed | Nightplate | Black plates, a dark sun on the shoulder with a crown of teal rays, a teal ring on his chest |
-| Primordial | Carapace | Dark magenta shell with two horns on the shoulder and a hot pink core; a magenta cape of its own |
+| Primordial | Carapace | Dark magenta shell with two horns on the shoulder and a hot pink core |
 | Wyrmforged | Scalemail | Near-black dragon scale, an ivory dragon's skull with a lime eye for a shoulder, a lime core, ivory knees and claws |
 
-The picked cape color shows on every armor, and his collar and trim follow it.
+**The scarf and cape each comes with** on the redrawn knight, humble at first and grander with the grades (`tools/art/capes.py`):
+
+| Grade | Scarf and cape |
+|---|---|
+| Rusted | Ochre sackcloth: a scarf and a short torn cape with a rust-red patch |
+| Iron | A soldier's green wool scarf with pale stripes, and no cape |
+| Steel | Royal blue with a silver hem |
+| Moonsteel | Violet with a pale lavender hem |
+| Ashen | Charred grey, torn, its hem still burning |
+| Abyssal | Black with a crimson hem |
+| Hallowed | A long ivory cape with a golden hem |
+| Eclipsed | A long black cape that fades into glowing teal; a teal scarf |
+| Primordial | Magenta with a hot pink hem |
+| Wyrmforged | A long dragon's wing: green skin, ivory ribs, a pointed lime edge; a green scarf |
+
+The usual knight has only the capes three armors were drawn with (Moonsteel, Abyssal, Primordial).
+
+A cape color picked instead shows on every armor. Either way his collar, his trim and the red cloth on his armor follow it; only Abyssal and Primordial keep their own.
 
 ## The outfits
 Fabric and metal look used, colors stay muted, and one detail glows at most. Hoods and helms replace his hair; the mask and the crown go over
@@ -189,7 +209,7 @@ While he is the default, a new grade needs him drawn in it too, plainly and in f
    - `FIXES`: bits of navy coat, brown boot or red hem that PixelLab left, recolored by grade.
    - `PLATES`: a shoulder plate drawn in code at the same place in every frame, when PixelLab's one jumps.
    - `BLACK_PLATE`: a black armor's darkest plate. Without it, plates as dark as the outline are taken for outline and leave holes.
-   - `OWN_CAPE`, `DYED_CAPE`: an armor drawn with its own cape. Also list it in `HeroLook.OWN_CAPES` with its collar color.
+   - `OWN_CAPE`, `DYED_CAPE`: an armor drawn with its own cape. Its collar is in `HeroLook.OWN_COLLARS`.
 
 ### A new hair style or headgear
 1. Add it to `heads` in `images.json` and try seeds: `--tries heads NAME 801 802 803`. Hair is asked for in his dark blue, so it recolors.

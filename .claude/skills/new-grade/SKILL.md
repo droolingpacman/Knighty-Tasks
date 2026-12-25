@@ -18,7 +18,8 @@ The bar is `docs/screenshots/gear-lineup.png`. Look at it before anything else, 
    | `balance.gd` | `GRADES`, `GRADE_COLORS`, `RANKS` + 4 |
    | `balance.gd`: a new summon level | One entry in `SUMMON_LEVEL_PULLS` and `PITY_GRADE` (the new grade), and a row in `GRADE_ODDS`; every older row gets a `0.0`. So nobody's odds or pity today change |
    | `gear_db.gd` | `NAMES`: four weapons, one armor, ring and amulet |
-   | `hero_look.gd` | `BLADE_BY_GRADE` (the slash's glow), `ARMOR_BY_GRADE` |
+   | `hero_look.gd` | `BLADE_BY_GRADE` (the slash's glow), `ARMOR_BY_GRADE`, `OWN_COLLARS` |
+   | `tools/art/capes.py` | `OWN`: its [scarf and cape](../../../docs/KNIGHT.md#drawing-an-armor) (step 6 there) |
    | `weapon_motes.gd` | `KINDS`: the four star weapon's particles |
    | `vesper_lines.gd` | `grade_<n>`: two lines in [her voice](../../../docs/VESPER.md) |
 

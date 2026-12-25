@@ -37,6 +37,7 @@ wider menus" for the opened Fold.
 ### The knight's new look: check on the phone
 The weapons, thrust and particles are settled ([Weapons](WEAPONS.md)). Left to judge by eye on the phone:
 - Does any armor, cape or outfit still flicker or leave a stray pixel?
+- The [scarf and cape of each armor](KNIGHT.md#the-armors) on the redrawn knight (Look › Cape › Armor's own): does each fit its armor, and should it be what a new game starts with, in place of Crimson?
 - Are the new skill, resource, stat, bottom tab and top bar menu icons clear at their size?
 - **Done when** the user has checked these, and fixes are in.
 
@@ -365,6 +366,7 @@ Rare, found in review:
 
 ## Recently done
 In short, newest first. How each works is in the other docs, and the whole story in git.
+- **A scarf and cape for every armor:** on the redrawn knight, from a patched sackcloth to a dragon's wing.
 - **A tenth gear grade, Wyrmforged:** dragon scale, bone and lime fire, for the weeks after the first year. It was the test of `/new-grade`, which is corrected from it.
 - **Nine armors with shapes of their own:** on the redrawn knight, grander by grade, with new icons for everyone, and `/new-grade`, a tried recipe for adding the next grade.
 - **A redrawn knight, as a preview:** behind Settings › Cheats › New knight, with every armor, outfit, cape and weapon, long weapons held in both hands, and parts that can grow.
