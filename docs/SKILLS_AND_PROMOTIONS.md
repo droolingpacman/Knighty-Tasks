@@ -132,6 +132,9 @@ hits reaches the bunch. Afterwards they step apart again. A boss or Trial monste
 **The full moon** fills by a quarter with every skill he casts. A big hit is a damage skill with a cooldown of 10s or more (`SkillDB.big_hit`: Whirlwind,
 Rend, Moonlit Flurry, Ember Wave, Heartfire, Void Rend, Black Sun). It empties the moon and doesn't fill it. With none equipped, any damage skill does. The moon never fades; it's lost when he falls.
 
+**Breaking a special:** a big hit, Shoulder Bash or Riposte's parry breaks the special attack a boss or Trial monster is [winding up](GEAR_AND_CUSTOMIZATION.md#boss-fights) (`SkillDB.breaks`). AUTO saves Shoulder Bash and
+Riposte for it, but breaks one with a big hit only by luck, so a well-timed tap does better. A slow blow has to be tapped early enough to land in time. Battle Cry's flinch also takes the special away, without the stagger.
+
 **The parry** (Riposte) takes any blow of an ordinary enemy, but against a boss or Trial monster it's saved for the special attack, which comes as often as the
 parry is ready.
 
@@ -291,20 +294,20 @@ one Fortitude, every favor claimed, the Shop's free pull taken on each banner in
 
 | Rank | Day | Rank | Day |
 |---|---|---|---|
-| Squire, Man-at-Arms | 1 | Warden | 45–75 (63) |
-| Sergeant | 1–3 | Paladin | 55–95 (85) |
-| Knight | 4–8 (6) | Champion | 83–133 (107) |
-| Knight-Errant | 7–18 (14) | Warlord | 118–179 (147) |
-| Banneret | 16–33 (25) | Lord Commander | 167–237 (189) |
-| Templar | 27–56 (41) | Ashen Knight | 238–295 (270) |
-| | | Grave Knight | 313–348 (329) |
+| Squire, Man-at-Arms | 1 | Warden | 36–77 (52) |
+| Sergeant | 1–3 | Paladin | 64–89 (78) |
+| Knight | 2–8 (5) | Champion | 66–129 (97) |
+| Knight-Errant | 10–17 (14) | Warlord | 95–172 (138) |
+| Banneret | 12–28 (24) | Lord Commander | 158–220 (181) |
+| Templar | 27–47 (35) | Ashen Knight | 231–306 (266) |
+| | | Grave Knight | 312–341 (328) |
 
 Much of the spread comes from summon luck: ten seeds can put Champion a week or more off, so compare twenty before tuning for a few days. The 18 skills added power, which the enemy curve took back
 (`ENEMY_HP_RATE_EARLY` 0.30 → 0.305, `ENEMY_HP_RATE_LATE` 0.068 → 0.069): over seeds 1–8 the medians stay
 within a few days of before, except Warlord, about 2 weeks later. The Shop's free pull moves the medians over seeds 1–8 by about a week or less,
 except Warlord, 12 days sooner. Last Light moves them over seeds 1–6 by about a week or less up to Lord Commander (Warlord two weeks later)
 and brings the ranks after it 2–4 weeks sooner; the option `no_fireside` runs the year without it.
-The Trial monsters' special attacks move the averages over seeds 1–8 by 10 days or less, except Warlord, 13 days sooner.
+Specials that can be broken bring the ranks from Warden to Lord Commander 6 to 11 days sooner, though AUTO breaks only some.
 
 The hero level reaches 29–35 on day 1, 58–67 in week 1, 92–107 on day 30, 141–162 on day 90, 188–204 on
 day 180 and 243–250 on day 365. Tasks and the daily chest give 56% of the EXP.

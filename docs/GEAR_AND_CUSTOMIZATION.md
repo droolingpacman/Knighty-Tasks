@@ -138,7 +138,7 @@ Vitality training (Hearts) is +5% HP and Regen per level.
   hit hard, and a big one is a crowd to cut through. A lap takes about 2 minutes early in the year, and from 50 seconds to
   2 minutes late, longest where the waves are biggest.
 - Tap **Challenge** on the stage plate to fight the stage's boss at any time. The lap under way ends in a
-  quick fade and the boss comes at once, with a **30-second timer** counting down on the same button.
+  quick fade and the boss comes at once, with **30 seconds** to beat it ([below](#boss-fights)).
   Until you tap, the knight keeps farming laps. With *Challenge bosses automatically* (Settings, off by
   default) the boss also comes by itself after a lap's chest, and after a loss it comes again after
   the next chest.
@@ -163,6 +163,17 @@ year, with Grave Knight in its last quarter and the last ranks beyond it. Detail
   and only for absences over a minute), the laps' chests included (`Combat.farm_rate`) (up to 8 hours, 12 with the Warden and Champion ranks).
 
 ---
+
+### Boss fights
+Bosses and [Trial monsters](SKILLS_AND_PROMOTIONS.md#3-promotions-self--promotion) fight by the same rules:
+- **The bar** (`BossBar`) sits under the stage plate: the name, the health in layers, how many are left, and a timer that turns red for its last 8 seconds.
+  Each layer has its own color, and the next one shows under it as it empties. There are 2 layers at first and 10 late in the year
+  (`Balance.BOSS_LAYERS`). They only show the health; the total is the same.
+- **The special** is every third blow (a Trial monster's second of every three): 1.4 times as hard, where the others are 0.8, so the damage evens out. The boss winds it up for 1.2 seconds
+  (`Combat.SPECIAL_WINDUP`): it rears up and glows while a ring closes on it, and the blow falls as the ring shuts.
+- **Breaking it:** a big hit, a stun or a parry in that time ([which skills](SKILLS_AND_PROMOTIONS.md#1-skills)) takes the special away. The boss staggers for 1.5 seconds: it doesn't strike, and takes 30% more damage.
+- **The throw:** a special that lands throws the knight back, a push from early bosses and about two steps later (`Balance.BOSS_THROW`). He loses the swing under way and runs in again, which takes
+  about half a second; Lunge, Breakthrough and Cinder Step bring him back at once.
 
 ## 5. Character customization
 

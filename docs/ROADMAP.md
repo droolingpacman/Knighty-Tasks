@@ -55,10 +55,14 @@ Settled: no mana (cooldowns and stacks set the rhythm); second phases for Trial 
 2. **Shadow, maybe a later skill** (the user likes it): a passive. His own shadow stands behind him and repeats each big hit about a second later for part of its damage. Settle its numbers,
    its name, its grade and its look with the user before building it.
 3. **AUTO saves for a burst** as in [Skills](SKILLS_AND_PROMOTIONS.md#1-skills). Look at it again now that enemies stand in [long lines](#level-flow-ten-waves-to-a-stage): most of a line falls in a blow or two, so there the big hits are mostly wasted and he may as well save them for the boss.
-4. **Boss fights:** health in layers and a timer bar, a wind-up to see before a special attack, bosses that knock the knight back, and a second phase for
-   Trial monsters. Set boss HP together with item 8's ramp.
-   - **A health bar for each Trial monster**, its frame styled after the monster, in place of the plain gold bar all of them share (`BattleView._draw_overlay`).
-     It has to hold the layers and the timer above.
+4. **Boss fights.** In: [health in layers, a timer bar, specials to break and the throw](GEAR_AND_CUSTOMIZATION.md#boss-fights). Next is item 8's health ramp, then what Trial monsters get of their own (below).
+   **Check on the phone:**
+   - Is 1.2 seconds enough to see the wind-up and tap a skill, and does the ring show when the blow falls (`Combat.SPECIAL_WINDUP`)? Rend, Heartfire and Void Rend are raised first, so they need an early tap.
+   - Is breaking a special worth it (`STAGGER_TIME`, `STAGGER_VULN`)? Riposte breaks every one by itself: too strong?
+   - Is being thrown back a blow you feel, or a nuisance (`Balance.BOSS_THROW`)?
+   - Are the layers' colors and the thin timer clear? The three new sounds: the growl, the break and the throw.
+   - **A second phase** for Trial monsters only. Settle with the user what changes in it.
+   - **A health bar for each Trial monster**, its frame styled after the monster, in place of the plain frame all bosses share (`BossBar`).
    - **A name of its own for each Trial monster**, shown as part of its health bar. Today they go by what they are, such as Griffon or Ash Dragon (`Promotion.MONSTERS`).
      Offer the user names to pick from.
    - **A short entrance for each Trial monster:** the fight stops for a moment while the camera moves to it and zooms in or out to suit its size, and it plays
@@ -169,7 +173,6 @@ wraith. New characters can go ahead.
 In: fourteen lands, each with two regular enemies and a boss of its own ([Enemies](ART_DIRECTION.md#enemies), [Biomes](ART_DIRECTION.md#biomes)).
 Settings › Cheats opens every stage, so any land can be visited.
 - **Size:** are the enemies right beside the knight? The wraith is the smallest, and kept its old look.
-- **Specials:** do bosses' special attacks feel heavier than their other blows (`Combat.SPECIAL_MULT`, `BattleView.SPECIAL_SHAKE`)?
 - **Pace:** do the lands change often enough? The Plague Quarter, the Bone Wastes and the Sunken Library have one chapter each.
 - **Done when** the user has checked these, and fixes are in.
 
