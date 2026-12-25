@@ -37,7 +37,7 @@ wider menus" for the opened Fold.
 ### The knight's new look: check on the phone
 The weapons, thrust and particles are settled ([Weapons](WEAPONS.md)). Left to judge by eye on the phone:
 - Does any armor, cape or outfit still flicker or leave a stray pixel?
-- The [scarf and cape of each armor](KNIGHT.md#the-armors) on the redrawn knight (Look › Cape › Armor's own): does each fit its armor, and should it be what a new game starts with, in place of Crimson?
+- The [scarf and cape of each armor](KNIGHT.md#the-armors) on the redrawn knight (Look › Cape › Armor's own): does each fit its armor?
 - Are the new skill, resource, stat, bottom tab and top bar menu icons clear at their size?
 - **Done when** the user has checked these, and fixes are in.
 

@@ -194,7 +194,7 @@ Self › Look.
 | Skin tone | 5 tones |
 | Eye color | Steel, Amber, Cyan, Crimson, Violet |
 | Coat color | Black, Ash grey, Midnight blue, Blood red, Forest, Bone white (offered while he wears his own coat) |
-| Cape | Crimson, Ash, Royal blue, Gold, None (no cape), Armor's own. "Armor's own" shows the [scarf and cape each armor comes with](KNIGHT.md#the-armors); on the usual knight only Moonsteel, Abyssal and Primordial have one, and the others show Crimson then |
+| Cape | Crimson, Ash, Royal blue, Gold, None (no cape), Armor's own (the default in a new game). "Armor's own" shows the [scarf and cape each armor comes with](KNIGHT.md#the-armors); on the usual knight only Moonsteel, Abyssal and Primordial have one, and the others show Crimson then |
 | Show shoulder armor | On / Off (on his own coat; its color follows your Armor grade; off, it takes the coat's color) |
 
 ### Outfits (earned by logging, never bought)
