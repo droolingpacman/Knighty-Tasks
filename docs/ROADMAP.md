@@ -50,11 +50,11 @@ Settled: no mana (cooldowns and stacks set the rhythm); second phases for Trial 
 1. **Every grade is in.** Rusted, Steel, Moonsteel and Ashen look good to the user. **Still open, to check on the phone:**
    - Iron: Whirlwind's spin, Second Wind's slow half, Vigil's ring, and Shoulder Bash: does AUTO visibly stop blows, and is the spin plain enough for Iron?
    - Ashen: Ember Wave's roll, whether Cinderbrand's glow shows well on every weapon, Heartfire's thrust and burst, and whether AUTO's timing of Bloodrite and Heartfire feels right.
-   - Abyssal: Void Rend's cut and slam, whether the tear hides too much of the enemy, Black Sun's dark background and how the pack bunches up, whether Abyssal Pact's price feels
+   - Abyssal: Void Rend's cut and slam, whether the tear hides too much of the enemy, Black Sun's dark background and how the line bunches up, whether Abyssal Pact's price feels
      fair with and without Bloodrite, and whether Void Heart's beat on big hits is quiet enough.
 2. **Shadow, maybe a later skill** (the user likes it): a passive. His own shadow stands behind him and repeats each big hit about a second later for part of its damage. Settle its numbers,
    its name, its grade and its look with the user before building it.
-3. **AUTO saves for a burst** as in [Skills](SKILLS_AND_PROMOTIONS.md#1-skills). Look at it again after the new [level flow](#level-flow-ten-waves-to-a-stage): Black Sun is worth more in bigger packs.
+3. **AUTO saves for a burst** as in [Skills](SKILLS_AND_PROMOTIONS.md#1-skills). Look at it again now that enemies stand in [long lines](#level-flow-ten-waves-to-a-stage): Black Sun is worth more in bigger ones.
 4. **Boss fights:** health in layers and a timer bar, a wind-up to see before a special attack, bosses that knock the knight back, and a second phase for
    Trial monsters. Set boss HP together with item 8's ramp.
    - **A health bar for each Trial monster**, its frame styled after the monster, in place of the plain gold bar all of them share (`BattleView._draw_overlay`).
@@ -73,7 +73,8 @@ Settled: no mana (cooldowns and stacks set the rhythm); second phases for Trial 
   With Abyssal in, ten seeds
   over 365 days leave Champion where it was (day 99), but Lord Commander comes on day 199 against 177 and Ashen Knight on day 291 against 264. That's Black Sun: Trials are one on one, where it's
   worth less than a strike (`"boss": 3` in its hunger), and one more skill in the grade means fewer copies of each. The other two keep the old pace.
-  Compare ten seeds, not three, and re-tune once the new level flow is in.
+  With waves in, ten seeds give Champion day 95, Warlord 147, Lord Commander 207, Ashen Knight 284 and Grave Knight 336.
+  Compare ten seeds, not three, and re-tune once the speed skills are in.
 - Also left from the first pass: a looping aura per buff instead of the one shared loop tinted by grade,
   a look for a stunned enemy, a setting to turn the screen shake
   down, and a listen to the skill sounds on the phone against the music (Whirlwind, Shoulder Bash, Rend, Battle Tempo, Moonlit Flurry, Frenzy, Full Moon, Ember Wave, Cinderbrand, Heartfire, Void Rend, Black Sun and Void Heart are new).
@@ -82,43 +83,24 @@ Settled: no mana (cooldowns and stacks set the rhythm); second phases for Trial 
 ### Level flow: ten waves to a stage
 Farming should flow more as it does in Slayer Legend (inspiration, not a copy): he runs, cuts through a line of monsters and runs on. The plan is agreed with the user;
 only the new skills' details are still to be settled with them.
-- **Today** a stage is played in runs of 10 enemies, one every 2.5 s on average (`Combat.SPAWN_GAP`) in packs of 2 or 3, no more than 3 on the road (`MAX_ALIVE`), walking at him
-  (`ENEMY_WALK`). In the year sim he needs 3 to 8 swings an enemy in the first weeks, 2 to 6 on day 30 and one or less from about day 60 to 90, so from then on he mostly waits.
-- **A lap is 10 waves, then the chest,** then a shorter fade than now. Challenge still works any time, and auto-boss comes after a full lap's chest.
-- **A progress bar** under the stage's name (`StageBar`): ten notches with a chest at the end, one notch filling for each wave cleared.
-- **Monsters stand and wait,** breathing a little (they have a standing frame but no idle animation). Bosses and Trial monsters still stride in: that's their entrance.
-- **A wave is a line** he runs into and cuts through, all of it on the road at once, with a short empty stretch before the next. The limit of 3 goes. It has to read well on the phone.
-- **Wave size belongs to the stage,** the same for all ten waves:
-
-  | Stages (counted from 1) | About when | Monsters a wave |
-  |---|---|---|
-  | 1–10 | the first minutes | 1, growing to 3 |
-  | 11–30 | day 1 | 3–4 |
-  | 31–60 | week 1 | 5 |
-  | 61–100 | month 1 | 6, growing to 8 |
-  | 101–120 | month 2 | 10 |
-  | 121–150 | month 3 | 12–16 |
-  | 151 on | after that | the first 18, then anywhere from 6 to 18, holding for a few stages at a time |
-
-- **Health, blows, gold and EXP are set per wave** and shared among its monsters, so on the same stage a small wave has tougher monsters that hit harder and a big one is a crowd to cut
-  through (one in a wave of 4 has 4.5 times the health of one in a wave of 18). The wave's total still grows with the stage. Bosses and Trials don't change with wave size.
-- **He runs at one speed all year,** about 0.5 screens a second (120 art px on a 240 px wide road; today he runs at 60 while they walk at him at 40). His stage, rank and gear never change it. The rest comes from skills:
-  - **Lunge** (Rusted): the early charge. It comes back sooner and hits softer, and also carries him over the empty stretch between waves.
-  - **A new Steel skill:** the farming charge, a short dash through everything within about 3 steps on a cooldown of a few seconds. Lunge can't fill this for long: it hits one enemy, and a
-    Rusted skill is outgrown in about a month.
-  - **Frenzy** (Moonsteel) also makes him run about 50% faster while it lasts.
-  - **A new Ashen skill:** a long charge through the whole line that hits everything on the way.
-  - **Settle with the user** the two new skills' names, looks, numbers and second effects, and what happens when a monster survives a charge (suggested: he stops at the first one still standing).
-    AUTO needs a rule for charging along an empty road.
-- **Laps to aim for:** about 2 minutes early and 1½ late, with late kills coming 2 to 3 times as fast as today or more.
-- **Income must not run away:** `Combat.seconds_per_kill`, `run_break`, `seconds_per_run` and `farm_rate`, which offline earnings and the year sim use, have to follow waves and laps, and the
-  gold and EXP of a wave are set so the ranks stay on their days. The chest stays worth about a fifth of its lap.
-- **The save:** `PlayerState.kills` counts 0 to 10 toward auto-boss today and can count waves instead (`/save-change`).
-- **Area skills gain a lot** from long lines (`SkillDB.AOE_SHARE`, Black Sun's hunger), so the skills' final re-tune comes right after.
+1. **In: [laps and waves](GEAR_AND_CUSTOMIZATION.md#4-battle-loop),** with standing monsters, the progress bar, and estimates that match live laps. **Check on the phone:**
+   - Does it flow early, in the middle and late? Is running at one speed right (`Combat.RUN_SPEED`), and the empty road between waves long enough (`SPAWN_X`)?
+   - Does a long line read well? Ice wolves and ink horrors overlap the most (`Combat.SPACING`). Is the breathing visible but calm?
+   - Are the ten notches and the chest clear at their size?
+   - Bosses and Trial monsters still stride in, but he now runs to meet them twice as fast, so their entrance lasts about 1 second. Lengthen it with the boss fights below.
+2. **The speed skills.** Stage, rank and gear never change how fast he runs; skills do:
+   - **Lunge** (Rusted): the early charge. It comes back sooner and hits softer, and also carries him over the empty stretch between waves.
+   - **A new Steel skill:** the farming charge, a short dash through everything within about 3 steps on a cooldown of a few seconds. Lunge can't fill this for long: it hits one enemy, and a
+     Rusted skill is outgrown in about a month.
+   - **Frenzy** (Moonsteel) also makes him run about 50% faster while it lasts.
+   - **A new Ashen skill:** a long charge through the whole line that hits everything on the way.
+   - **Settle with the user** the two new skills' names, looks, numbers and second effects, and what happens when a monster survives a charge (suggested: he stops at the first one still standing).
+     AUTO needs a rule for charging along an empty road.
+3. **The skills' final re-tune.** Area skills gain a lot from long lines (`SkillDB.AOE_SHARE`, Black Sun's hunger). Small waves should still favor single-target skills.
 - **What Slayer Legend does,** measured from clips: ten waves fill the bar, a chest ends the lap, monsters never move, a wave of 10 takes about 8.7 s with skills off. He runs 1.07 screens a second on any
   stage, about 1.8 with its speed buff (10 s of every 20), 2.5 to 3 in its short charge (every 0.5 s) and 3.7 in its long one (every 5 s). He stands still 53% of the time without skills and 20% with them.
-  Its monsters' health doesn't depend on wave size; ours does on purpose.
-- **Done when** the user likes the flow on the phone early, in the middle and late, tests cover wave sizes, shares and laps, the estimates match live fights, and the year sim keeps the ranks on their days.
+  Its monsters' health doesn't depend on wave size; ours does on purpose. In the year sim he stands still about 75% of the time in the first weeks and 40% late, before the speed skills.
+- **Done when** the user likes the flow on the phone early, in the middle and late, and the year sim keeps the ranks on their days with the speed skills in.
 
 ### The Shop and crests: check on the phone
 - **Check on the phone:** the full-screen Shop on both Fold screens, whether its fade from the camp feels right, and whether the expand button
@@ -196,7 +178,6 @@ wraith. New characters can go ahead.
 In: fourteen lands, each with two regular enemies and a boss of its own ([Enemies](ART_DIRECTION.md#enemies), [Biomes](ART_DIRECTION.md#biomes)).
 Settings › Cheats opens every stage, so any land can be visited.
 - **Size:** are the enemies right beside the knight? The wraith is the smallest, and kept its old look.
-- **Crowding:** does a pack of three read well? Ice wolves and ink horrors overlap the most (`Combat.SPACING`).
 - **Specials:** do bosses' special attacks feel heavier than their other blows (`Combat.SPECIAL_MULT`, `BattleView.SPECIAL_SHAKE`)?
 - **Pace:** do the lands change often enough? The Plague Quarter, the Bone Wastes and the Sunken Library have one chapter each.
 - **Done when** the user has checked these, and fixes are in.
@@ -355,20 +336,17 @@ The check-in is a talk at [the camp](CAMP.md), which is to become the player's o
   edits of his 16 poses ([recipe](KNIGHT.md#a-new-armor-or-a-new-look-for-one)), each checked for flicker.
 - Vesper and Alistair could also have outfits that are earned or picked rather than dated; what's owned and picked would be new save data.
 - More outfits for the knight: seasonal ones and new milestones ([recipe](KNIGHT.md#a-new-outfit)).
-- Live fights kill slower than `Combat.seconds_per_kill` estimates in the first two months (the year sim's
-  `live:` lines: 8–17 kills a minute against an estimate of 15–24), so offline time and the sim's own
-  farming pay more than playing does then. The estimate could count the stops for tough enemies. From
-  about day 90 live runs go up to 12% faster than `Combat.seconds_per_run`, whose `run_break` is a rough
-  guess at the chest and fade's time; measuring it from live runs would tighten both ends.
+- Late laps on stages with small waves (6 to 8 enemies) last only 50 to 60 s, against about 90 where waves are bigger: nearly every enemy falls to one blow
+  even with a late wave's extra health (`Balance.WAVE_HP`). Look at it in the skills' re-tune.
 - With Challenge open at any time, the year sim's player beats early bosses as soon as its power allows and
   reaches stages whose regular enemies it can't yet clear well: the knight falls a few times in weeks 1–2
-  (lowest HP 2%), which it didn't when each boss waited for a full run. Watch whether players hit this.
-- Tapping Challenge while a run's chest is out waits for the knight to open it and the fade (about 3 s);
+  (lowest HP 2%), which it didn't when each boss waited for ten kills. Watch whether players hit this.
+- Tapping Challenge while a lap's chest is out waits for the knight to open it and the fade (about 3 s);
   if that feels slow, the chest could be skipped (or opened at once) when a fight is asked for.
 
 - The boss button in the stage plate is 42 px tall (about 24 dp), well under the 48 dp touch target; check
   on the phone whether it's easy enough to hit.
-- Traveling on the region map jumps to the new stage at once; it could use the runs' fade.
+- Traveling on the region map jumps to the new stage at once; it could use the laps' fade.
 
 ## Bugs
 - The Promotion page's estimate of a Trial (`promotion_panel.gd`) uses average damage, crits included. With a late ring and little Crit, one rare crit is worth

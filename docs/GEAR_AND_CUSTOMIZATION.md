@@ -125,18 +125,25 @@ Vitality training (Hearts) is +5% HP and Regen per level.
 
 - Chapters of **10 stages**. Each chapter is a named area of its land and each stage a zone in it, so stage
   6-3 is "Rotwood Hollow III".
-- The **stage plate** at the top middle of the battle shows the stage number, the area and zone, and
-  the boss button (crossed swords).
-- **Runs:** a stage is played in runs of **10 enemies**. After the last one the road brings a large
-  treasure chest into view, its front turned toward the knight, and he opens it for 2 kills' worth of Gold and EXP (`Balance.CHEST_KILLS`). The
-  screen then fades to black and the run starts again at full HP; skill cooldowns and buffs carry over.
-- Tap **Challenge** on the stage plate to fight the stage's boss at any time. The run under way ends in a
+- The **stage plate** at the top middle of the battle shows the stage number, the area and zone, the lap's progress
+  (`StageBar`: a notch lights up for each wave cleared, and the chest at the end opens with the real one) and the boss button (crossed swords).
+- **Laps:** a stage is played in laps of **ten waves**. After the last one the road brings a large
+  treasure chest into view, its front turned toward the knight, and he opens it for 2 waves' worth of Gold and EXP (`Balance.CHEST_WAVES`). The
+  screen then fades to black and a new lap starts at full HP; skill cooldowns and buffs carry over. Falling to a wave costs time, not
+  the lap: he gets up at full HP in front of the ones still standing. A boss or a Trial leaves the lap where it was, but a lost boss
+  that came by itself wants a new chest first.
+- **Waves:** every wave of a stage has the same number of enemies (`Balance.WAVE_SIZES`, `WAVE_ROUND`): 1 to 3 on stages 1–10, 3 or 4 to stage 30, 5 to 60,
+  6 to 8 to 100, 10 to 120, 12 to 16 to 150, and from there on anywhere from 6 to 18, a few stages on each size. Health, blows, Gold and EXP belong to
+  the whole wave (`Balance.wave_hp`, `wave_atk`, `wave_pay`) and are shared among its enemies. So on the same stage a small wave has tough enemies that
+  hit hard, and a big one is a crowd to cut through. A lap takes about 2 minutes early in the year, and from 50 seconds to
+  2 minutes late, longest where the waves are biggest.
+- Tap **Challenge** on the stage plate to fight the stage's boss at any time. The lap under way ends in a
   quick fade and the boss comes at once, with a **30-second timer** counting down on the same button.
-  Until you tap, the knight keeps farming runs. With *Challenge bosses automatically* (Settings, off by
-  default) the boss also comes by itself after a full run's chest, and after a loss it comes again after
-  another full run.
+  Until you tap, the knight keeps farming laps. With *Challenge bosses automatically* (Settings, off by
+  default) the boss also comes by itself after a lap's chest, and after a loss it comes again after
+  the next chest.
 - Win: a fade into the next stage, plus first-clear rewards the first time (below). Boss fights have no chest.
-- Lose (timer runs out or the knight falls): a fade back into the same stage's runs; challenge again
+- Lose (timer runs out or the knight falls): a fade back into the same stage's laps; challenge again
   whenever you like.
 - **Region map** (tap the stage plate): a banner for each land, cut from its background, with locked lands
   dimmed until their first stage is reached. Tap a land for its stages and tap a stage to go there: any
@@ -153,7 +160,7 @@ year, with Grave Knight in its last quarter and the last ranks beyond it. Detail
 [SKILLS_AND_PROMOTIONS.md](SKILLS_AND_PROMOTIONS.md#5-the-1-year-pace).
 - **Offline earnings:** when you return you get the Gold and EXP you'd have earned on your current stage
   while you were away (`Offline`; whether the phone closed the game or kept it frozen in the background,
-  and only for absences over a minute), run chests included (`Combat.farm_rate`) (up to 8 hours, 12 with the Warden and Champion ranks).
+  and only for absences over a minute), the laps' chests included (`Combat.farm_rate`) (up to 8 hours, 12 with the Warden and Champion ranks).
 
 ---
 

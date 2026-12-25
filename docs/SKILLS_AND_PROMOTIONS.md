@@ -26,7 +26,7 @@ up to 16% per level for Abyssal), equipped or not.
 
 **Auto-cast:** with the AUTO switch in the corner of the battle on (settings `auto_skills`, the default), equipped skills fire on their own when off cooldown, on the enemies within their reach,
 each kind when it pays off. A skill that waits stays charged. Cooldowns keep ticking while the
-knight walks. Recasting a buff refreshes it.
+knight runs. Recasting a buff refreshes it.
 
 With AUTO off only taps cast; passives still work on their own.
 
@@ -68,7 +68,7 @@ Battle Tempo only raises swings, so nothing waits for it.
 **Other area skills** wait up to 2s (`Combat.SUN_WAIT`) for Black Sun when it's nearly ready and a pack is in reach, and then until the pack is bunched up.
 
 So on stages where every enemy falls to one blow, the other strikes and buffs are saved for the boss and area skills
-clear packs before they reach the knight.
+cut through the line.
 
 Each grade has at least three skills, and they follow [the slow build-up](DESIGN.md#1-the-vision-in-one-paragraph): plain steel at Rusted,
 wilder with each grade. Every cast skill has a second effect; some passives, Moonwell and Void Heart are the effect themselves:
@@ -117,7 +117,7 @@ fire going and leave Ember Wave's alone.
 **The tear** (Void Rend) hangs on its enemy, and hits with the buffs of the moment it closes. If the enemy falls first, it stays where it was on the road and closes on the
 nearest one within a step.
 
-**The sun** (Black Sun) also takes hold of enemies who walk up while it hangs there. Held enemies neither walk nor strike, and lose the blow they were winding up; he fights on, and what he
+**The sun** (Black Sun) also takes hold of enemies who come into reach while it hangs there. Held enemies neither walk nor strike, and lose the blow they were winding up; he fights on, and what he
 hits reaches the bunch. Afterwards they step apart again. A boss or Trial monster isn't held or stopped, only hit.
 
 **The price** (Abyssal Pact) is taken from the HP he has, so it can't fell him. Paid at full HP, it leaves him at 65%, where Bloodrite gives 57% crit chance in place of 45%.
@@ -129,9 +129,9 @@ Rend, Moonlit Flurry, Ember Wave, Heartfire, Void Rend, Black Sun). It empties t
 parry is ready.
 
 **Stacks** (Heavy Blow's, Vigil's, Battle Tempo's and Cinderbrand's) hold while swings keep landing. After 4 seconds without one they fade, one every half second
-(`Combat.STACK_HOLD`, `STACK_FADE`), so a short walk between packs keeps them and a long one doesn't. They're lost when he falls. The skill's
+(`Combat.STACK_HOLD`, `STACK_FADE`), so the empty road between two waves keeps them. They're lost when he falls. The skill's
 icon counts them. Heavy Blow's worth counts the average over 30 seconds of fighting (`SkillDB.stack_bonus`). Battle
-Tempo takes about 27 seconds to fill and then lasts between packs and runs, so its worth counts it as full nine tenths of the time (`SkillDB.TEMPO_SHARE`), as on
+Tempo takes about 27 seconds to fill and then lasts between waves and laps, so its worth counts it as full nine tenths of the time (`SkillDB.TEMPO_SHARE`), as on
 roads whose enemies take three blows or more. Where they fall in one or two it's full less than half the time.
 Cinderbrand counts time, not swings, and goes on heating for as long as the stacks hold; its worth counts four fifths of its heat (`SkillDB.HEAT_SHARE`).
 
@@ -225,10 +225,11 @@ Every rank multiplies ATK and HP **for good**:
 The genre's third progression track, beside stage and rank. Like there, the level adds a little power
 directly; it mostly marks progress and, later, opens content (Adventure is planned to be gated by it).
 
-**EXP.** Each normal kill gives `kill_exp(stage)` = 2 × 1.09^stage (bosses 4.7×), growing like enemy gold.
+**EXP.** A kill's worth of EXP is `kill_exp(stage)` = 2 × 1.09^stage, growing like enemy gold. A whole wave gives 2 to 3 of them
+(`Balance.wave_pay`), shared among its enemies, and a boss 4.7.
 Offline time pays EXP the same way it pays Gold. A paid task gives 2,500 / 7,500 / 20,000 kills' worth at
 the deepest stage reached (Small / Medium / Big), the daily chest 5,000, and each favor 500. On a typical
-day tasks and the daily chest give about 60% of the EXP.
+day tasks and the daily chest give over half of the EXP.
 
 **Levels.** Going from level L to L+1 costs `kill_exp(L) × (10 + 5L²)`: kills at the stage matching the
 level, more of them each level. Because EXP follows the stage you're on, the level keeps pace with the stage
@@ -252,7 +253,7 @@ because more of either made the first ranks come days early in the year sim. The
 events, so none can be missed and an older save claims what it has already done. The save holds only the step's number (still under its old key,
 `errand`), so steps are never moved or removed, only added at the end. How Vesper guides the player through them is in
 [DESIGN](DESIGN.md#the-tutorial).
-In the year sim the chain ends on days 21–33, with Banneret.
+In the year sim the chain ends on days 23–33, with Banneret.
 
 ## 5. The 1-year pace
 
@@ -276,17 +277,17 @@ Sources: [Slayer Legend Wiki](https://slayerlegend.wiki/), [Promotions](https://
 ### Simulated year
 `tests/sim_year.gd` plays a year with a simple, sensible strategy: 90 minutes of active play a day,
 offline the rest, a typical task log (work on weekdays, chores and care daily), points split two Might to
-one Fortitude, every favor claimed, the Shop's free pull taken on each banner in turn, and Last Light every evening. Days each rank was reached, over 4 seeds:
+one Fortitude, every favor claimed, the Shop's free pull taken on each banner in turn, and Last Light every evening. Days each rank was reached, over 10 seeds (and the average):
 
 | Rank | Day | Rank | Day |
 |---|---|---|---|
-| Squire, Man-at-Arms | 1 | Paladin | 58–84 |
-| Sergeant | 1–2 | Champion | 82–98 |
-| Knight | 4–7 | Warlord | 96–142 |
-| Knight-Errant | 13–17 | Lord Commander | 162–183 |
-| Banneret | 23–26 | Ashen Knight | 210–250 |
-| Templar | 25–42 | Grave Knight | 277–299 |
-| Warden | 35–60 | Abyssal Knight | 321–343 |
+| Squire, Man-at-Arms | 1 | Warden | 42–69 (59) |
+| Sergeant | 1–3 | Paladin | 58–92 (78) |
+| Knight | 4–7 (5) | Champion | 76–114 (95) |
+| Knight-Errant | 10–17 (13) | Warlord | 115–171 (147) |
+| Banneret | 23–33 (25) | Lord Commander | 172–277 (207) |
+| Templar | 24–50 (38) | Ashen Knight | 266–307 (284) |
+| | | Grave Knight | 326–343 (336) |
 
 Much of the spread comes from summon luck. The 18 skills added power, which the enemy curve took back
 (`ENEMY_HP_RATE_EARLY` 0.30 → 0.305, `ENEMY_HP_RATE_LATE` 0.068 → 0.069): over seeds 1–8 the medians stay
@@ -295,18 +296,18 @@ except Warlord, 12 days sooner. Last Light moves them over seeds 1–6 by about 
 and brings the ranks after it 2–4 weeks sooner; the option `no_fireside` runs the year without it.
 The Trial monsters' special attacks move the averages over seeds 1–8 by 10 days or less, except Warlord, 13 days sooner.
 
-The hero level reaches 29–33 on day 1, 59–61 in week 1, 94–110 on day 30, 151–168 on day 90, 200–207 on
-day 180 and 253–262 on day 365. Tasks and the daily chest give 61% of the EXP.
+The hero level reaches 28–36 on day 1, 57–66 in week 1, 94–114 on day 30, 142–166 on day 90, 190–200 on
+day 180 and 243–248 on day 365. Tasks and the daily chest give 55% of the EXP.
 
 The weapon reaches a new gear grade along the way too (days in
 [GEAR_AND_CUSTOMIZATION.md](GEAR_AND_CUSTOMIZATION.md#grades-and-tiers)).
 
 Voidbound and Legend are past the first year on purpose: a long tail for dedicated players.
-The sim still shows dry spells with no new rank for 8 weeks or more: Lord Commander to Ashen Knight on some
-seeds (up to 9 weeks, with only Emberhold or the Sunken Library in between), and Ashen Knight to
-Grave Knight on every seed (up to 12 weeks, with only the Eclipsed weapon). Roadmap item 8's breather is meant to fix them.
+The sim still shows dry spells with no new rank for 8 weeks or more: Lord Commander to Ashen Knight on most
+seeds (up to 17 weeks, with little but Emberhold or the Sunken Library in between), and Ashen Knight to
+Grave Knight on some (up to 9 weeks). Roadmap item 8's breather is meant to fix them.
 
-Run it yourself (takes ~30 s):
+Run it yourself (takes about a minute):
 ```
 godot --headless --script res://tests/sim_year.gd -- <seed> <days>
 ```
@@ -320,6 +321,7 @@ the gaps between them, so visible upgrades never dry up.
 | Want | Change |
 |---|---|
 | Faster/slower overall | `Balance.ENEMY_HP_RATE_LATE` (late growth per stage) |
+| Longer laps, tougher or richer waves | `Balance.WAVE_HP`, `WAVE_ATK`, `WAVE_PAY`; sizes in `WAVE_SIZES`, `WAVE_ROUND` |
 | Easier start | `Balance.ENEMY_HP_RATE_EARLY`, `FALLOFF` |
 | Bigger promotion jumps | `Promotion.COVER_EARLY/LATE` |
 | Easier trials | `Promotion.TRIAL_HP_MULT`, `TRIAL_ATK_MULT`, `TRIAL_TIME` |

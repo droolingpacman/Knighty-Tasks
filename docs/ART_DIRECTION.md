@@ -64,7 +64,7 @@ Gear, skills, crests and glows all use the grade's color (`Balance.GRADE_COLORS`
 | Hero sprite | 64×64 px frame | Facing right, about 38 px tall (chibi), feet on row 59. Animations: idle (4), run (8), attack (5: two wind-up frames, the slash, the follow-through held for two) |
 | Regular enemies | 64×64 | About the hero's height (beasts are wider), facing left. Walk, attack and death, 9 frames each, the first being the standing pose ([Enemies](#enemies)) |
 | Bosses | 128×128 | About twice the hero's height, drawn at the same pixel size as he is, with a special attack as well |
-| Treasure chest | 64×72 | The chest ending each run, about the knight's height, at a slight three-quarter angle with its front and lock turned toward the knight coming from the left: closed, then open in a burst of light that fades to a glow (4 frames) |
+| Treasure chest | 64×72 | The chest ending each lap, about the knight's height, at a slight three-quarter angle with its front and lock turned toward the knight coming from the left: closed, then open in a burst of light that fades to a glow (4 frames) |
 | Background layers | 360 px tall, tileable horizontally | 3–4 parallax layers: sky, far ruins, near ruins, ground |
 | UI icons | 32×32 | Resources (Gold, Stars, Ingots, Scrolls, Hearts, Crystals) and the EXP orb |
 
@@ -167,7 +167,7 @@ lantern in `nav_icons.py`, needs [a new base](DESIGN.md#updates).
 | `nav_icons.py` | Menu icons. From PixelLab (32×32, shown at 2×): the five bottom tabs (open book with a check, a helmeted knight with a flame in his chest, sword over shield, lightning bolt in a violet rune circle, a tent with a fire before it), the top bar menu's Past pages (a closed book, a gem on its clasp) and Settings (a steel cog with gold rivets), and Vesper's lantern, which opens her Favors over the battle (its iron recolored to match [hers](VESPER.md#how-she-looks)), and Last Light's scroll with a flame on it. Drawn in code (16×16, shown at 3×): the top bar's menu bars, the AUTO button's small cog (it turns at 2×, too small for the Settings one), the red alert dot, the expand/collapse chevrons, the daily chest, open and shining, and the symbols the body font lacks (quill for edit, red X for remove, check mark, crossed swords for power and bosses, fleur-de-lis for trials). From PixelLab (24×24, shown at 2×): the Hero growth stats (sword, heart, green cross, bullseye, starburst, winged dagger; training adds a cyan up-arrow) and the hero level attributes (war hammer for Might, blue kite shield for Fortitude, coin pouch for Fortune) |
 | `bold_font.py` | The bold body font: DotGothic16 with its dots joined and strokes thickened (needs `fontTools`) |
 | `skill_icons.py` | 22 skill icons (32×32): PixelLab's drawing of each skill, cut out and set in a dark tile framed in the skill's grade color. Bold and simple, so the cooldown number reads on top |
-| `chest.py` | The treasure chest's sheet, from PixelLab's closed and open chest: sinks the closed chest into the road so its front corner rests on the knight's line and its nearer base on the cobbles, with a shadow under it, lines the open chest up with it by the base's lowest corner so the body doesn't move as the lid opens, and adds the light pouring out of it as it opens |
+| `chest.py` | The treasure chest's sheet, from PixelLab's closed and open chest: sinks the closed chest into the road so its front corner rests on the knight's line and its nearer base on the cobbles, with a shadow under it, lines the open chest up with it by the base's lowest corner so the body doesn't move as the lid opens, and adds the light pouring out of it as it opens. Also draws, in code, the small chest at the end of the lap's progress bar (15×12, closed and open, shown at 2×) |
 | `shop.py` | The Shop (below): [Vesper's](VESPER.md) sheet and one for each of her outfits, the shelves behind her, dimmed and tiling sideways, and the counter's edge |
 | `app_icon.py` | [The app icon](#the-app-icon) in all its forms, the start-up screen's lantern and the reminders' small white one |
 | `owl.py` | [Alistair](ALISTAIR.md) sitting and flying, and its perch, plain and under snow |
@@ -208,7 +208,8 @@ To add one:
 
 An enemy that isn't a creature, like the living grimoire, needs its own `style` in `images.json` ("one single object, no person"), or PixelLab adds someone beside it.
 
-`EnemySprite` starts a blow before it lands, so the strike frame shows as the damage does. The dead lie on the road, which carries them off as they fade.
+`EnemySprite` starts a blow before it lands, so the strike frame shows as the damage does. Between blows a standing enemy breathes: its upper part sinks a pixel and rises again, each a little out of step with its neighbors (`enemy_sprite.gdshader`, on the standing frame, so no idle
+frames are needed). The dead lie on the road, which carries them off as they fade.
 
 ### Trial monsters
 Each [promotion Trial](SKILLS_AND_PROMOTIONS.md#3-promotions-self--promotion) has a monster of its own, suited to the land it opens in. They grow up the ranks, from 1.4 times
