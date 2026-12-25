@@ -261,10 +261,7 @@
     "description": "ash grey plate armor with glowing orange edges, large shoulder plates of three overlapping layers with orange rims, a glowing ember in the middle of the breastplate. Front view of one single empty suit of body armor from neck to waist, no head, no helmet, no person, no legs.",
     "seed": 202
    },
-   "armor_5": {
-    "description": "black plate armor with thin silver edges, huge jagged shoulder plates with sharp spikes pointing up, a glowing crimson crack down the breastplate, a crimson belt. Front view of one single empty suit of body armor from neck to waist, no head, no helmet, no person, no legs.",
-    "seed": 202
-   },
+   "armor_5": {"edit_of": "candidates/gear/armor_5_202", "style": "%s", "description": "Make this suit of armor jet black: the big shoulder spikes and every plate solid black and very dark charcoal, with only one thin line of pale silver along the upper edge of each. Keep the glowing crimson crack, the crimson belt and cloth, the shapes, the outline, size and place exactly the same.", "seed": 2},
    "armor_6": {
     "description": "white paladin plate armor with golden rims, round white shoulder plates with golden wings sweeping up behind them, a golden sun on the breastplate. Front view of one single empty suit of body armor from neck to waist, no head, no helmet, no person, no legs.",
     "seed": 202
@@ -3272,12 +3269,12 @@
     "seed": 1
    },
    "armor_5": {
-    "description": "Change only his armor and clothes, below the neck: black plate armor of a dark knight: black plates with thin silver upper edges, one huge jagged black shoulder plate with three sharp spikes pointing up and back, a black breastplate split by a glowing crimson crack, a crimson belt, pointed black knee plates and black boots. High quality detailed pixel art, big clean shapes, thick black outline, every piece has a light upper edge, a middle tone and a dark shadow. He is bareheaded: keep his face, blue hair, crimson scarf, crimson cape, both fists, pose, size and place exactly the same.",
+    "description": "Change only his armor and clothes, below the neck: jet black plate armor of a dark knight, almost no grey: solid black plates, each with only one thin line of pale silver along its upper edge, one huge jagged jet black shoulder plate with three sharp spikes pointing up and back, a black breastplate split by a glowing crimson crack, a crimson belt, pointed black knee plates, black gauntlets and black boots. High quality detailed pixel art, big clean shapes, thick black outline. He is bareheaded: keep his face, blue hair, crimson scarf, crimson cape, both fists, pose, size and place exactly the same.",
     "seed": 1
    },
    "armor_5_stride": {
     "edit_of": "player/clothes/armor_5_fit",
-    "description": "Redraw his armor cleanly with finished detail, in this same running pose: a black breastplate with thin silver edges, split by a glowing crimson crack, a crimson belt, black hip plates with silver edges, pointed black knee plates and boots. Every plate has a light upper edge, a middle tone and a dark shadow below. High quality detailed pixel art, thick black outline. Keep his face, hair, scarf, cape, shoulder plate, both arms, both fists, legs, pose, size and place exactly the same.",
+    "description": "Redraw his armor cleanly with finished detail, in this same running pose: a jet black breastplate split by a glowing crimson crack, a crimson belt, a short torn crimson cloth hanging over his thighs, solid black hip plates each with one thin line of silver, pointed black knee plates and black boots. Almost no grey. Every plate is nearly black with a thin light upper edge. High quality detailed pixel art, thick black outline. Keep his face, hair, scarf, cape, shoulder plate, both arms, both fists, legs, pose, size and place exactly the same.",
     "seed": 1
    },
    "armor_6": {
