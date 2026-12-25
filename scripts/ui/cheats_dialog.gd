@@ -120,7 +120,7 @@ func _sparring() -> Control:
 	fight.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var last := Promotion.MONSTERS.size() - 1
 	var pick := [clampi(Game.state.rank + 1, 1, last)]
-	var show_pick := func(): fight.text = "Fight the %s" % Promotion.monster_name(pick[0])
+	var show_pick := func(): fight.text = "Fight %s" % Promotion.monster_card(pick[0])[0]
 	for step in [-1, 1]:
 		var turn := UITheme.button("<" if step < 0 else ">", 24)
 		turn.custom_minimum_size = Vector2(64, 64)

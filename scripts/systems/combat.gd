@@ -26,7 +26,7 @@ extends RefCounted
 ##
 ## Events: swing, hit, kill, wave_cleared, chest_spawned, chest_opened, run_reset, stage_clear, hero_hit, hero_died, hero_revived,
 ## boss_spawned, boss_failed, skill, dash, heal, status, buff_end, trial_spawned,
-## promoted, trial_failed, level_up, break (a special broken), thrown (he's thrown back).
+## promoted, trial_failed, level_up, fury and twist (a Trial monster's second phase), break (a special broken), thrown (he's thrown back).
 
 const RUN_SPEED := 120.0 ## How fast he runs, in art px a second: half a screen. No stage, rank or gear changes it, only skills (run_speed, rush).
 const BOSS_WALK := 33.0 ## Bosses and the Trial monster stride in slowly while the hero charges to meet them.
@@ -47,6 +47,15 @@ const SPECIAL_WINDUP := 1.2 ## Seconds it winds up a special, for all to see. A 
 const SPECIAL_GAP := 1.4 ## ...and the seconds from the blow before it.
 const STAGGER_TIME := 1.5 ## A broken special leaves it staggering this long, neither walking nor striking...
 const STAGGER_VULN := 0.3 ## ...and taking this much more damage.
+const INTRO_TIME := 3.0 ## Seconds a Trial monster's entrance takes. The fight, its timer and the cooldowns wait for it...
+const INTRO_WALK := 1.7 ## ...as it comes in this long, and then roars...
+const INTRO_X := 90.0 ## ...standing here.
+const FURY_AT := 0.5 ## A Trial monster turns furious at this share of its health, which no blow takes it past...
+const FURY_EVERY := 2 ## ...and from then on every second blow is its special. Its blows add up to the same.
+const FURY_THROW := 34.0 ## Its roar throws him back this far at least, in art px...
+const ROAR_TIME := 1.0 ## ...and it does nothing else this long.
+const TWIST_LIFTED := 6.0 ## Seconds a broken special takes its twist away (Promotion.TWISTS).
+const ECHO_GAP := 0.22 ## Seconds between the strikes of a special that strikes three times.
 const THROW_TIME := 0.15 ## Seconds he's in the air when a special that lands throws him back.
 const RESPAWN_TIME := 2.0
 const HEAL_BELOW := 0.6 ## Healing skills cast below this HP fraction.
@@ -105,6 +114,8 @@ var wave := {} ## A wave on the road (SkillDB "rolls"): {"id", "level", "mult", 
 var tear := {} ## A tear in the air (SkillDB "collapse"): {"id", "mult", "enemy", "x": where it hangs, "at": the distance run then, "time": seconds until it closes}, or empty.
 var sun := {} ## A sun over the road (SkillDB "pulls"): {"id", "level", "mult", "time": seconds until it falls, "held": ids of the enemies it holds}, or empty.
 var rush := {} ## A charge under way (SkillDB "rush"): {"id", "mult", "ground": how much further it goes, "stopped": he has met one still standing, "ahead": how far past him its blow has gone since, "hit": ids of those it has hit}, or empty.
+var intro := 0.0 ## Seconds left of a Trial monster's entrance.
+var hero_burn := {} ## A Trial monster's fire on him: {left (seconds), dps}.
 var thrown := 0.0 ## Seconds he's still in the air, thrown back by a special.
 var follow_up := 0.0 ## How much harder his next swing hits after a parry (Riposte), as a fraction.
 var lap_over := false ## The lap's chest is open and the fade hasn't come yet (state.waves is back at 0 already).
@@ -217,11 +228,20 @@ func step(dt: float, state: PlayerState, rng: RandomNumberGenerator) -> Array[Di
 			events.append({"type": "hero_revived"})
 		return events
 
-	hero_hp = minf(stats["hp"], hero_hp + stats["regen"] * dt)
+	if not trial_active or enemies.is_empty():
+		intro = 0.0
+	if intro > 0.0:
+		_tick_intro(dt)
+		return events
+
+	hero_hp = minf(stats["hp"], hero_hp + stats["regen"] * _mending() * dt)
 	_tick_buffs(dt, events)
 	_tick_stacks(dt)
 	_tick_heat(dt, events)
 	_tick_statuses(dt, state, events)
+	_tick_fury(dt, state, events)
+	if dead_timer > 0.0:
+		return events # its fire was his end
 	_tick_held(dt)
 	for sk in skills:
 		sk["cd"] -= dt # cooldowns run even while walking between fights
@@ -342,6 +362,8 @@ func _spawn_trial(state: PlayerState, events: Array[Dictionary]) -> void:
 	_trial_requested = false
 	hero_hp = stats["hp"] # start the duel fresh
 	events.append({"type": "trial_spawned", "enemy": monster["id"], "rank": rank})
+	intro = INTRO_TIME
+	running = false
 
 
 func _make_enemy(kind: String, hp: float, atk: float, gold: float, boss: bool) -> Dictionary:
@@ -350,6 +372,7 @@ func _make_enemy(kind: String, hp: float, atk: float, gold: float, boss: bool) -
 		"atk": atk, "gold": gold, "exp": 0.0, "boss": boss, "trial": false, "chest": false, "blows": 0,
 		"attack_cd": BOSS_ATTACK_INTERVAL if boss else ENEMY_FIRST_STRIKE,
 		"dots": [], "stun": 0.0, "vuln": 0.0, "vuln_time": 0.0, "stagger": 0.0, "layers": 1, "throw": 0.0,
+		"fury": false, "roar": 0.0, "lifted": 0.0, "ward": 0.0, "charge": 0.0, "echo": {},
 	}
 	_next_id += 1
 	return e
@@ -392,6 +415,7 @@ func _drop_blows() -> void:
 	tear = {}
 	sun = {}
 	rush = {}
+	hero_burn = {}
 	thrown = 0.0
 	follow_up = 0.0
 
@@ -605,7 +629,13 @@ func _damage(enemy: Dictionary, dmg: float, crit: bool, skill: bool, state: Play
 		return 0.0
 	var hp_before: float = enemy["hp"]
 	var raised := dmg * _exposed(enemy)
-	enemy["hp"] -= minf(raised, enemy["max_hp"] * SPAR_HIT) if enemy.get("spar", false) else raised
+	var warded := minf(enemy["ward"], raised)
+	enemy["ward"] -= warded
+	var taken := raised - warded
+	enemy["hp"] -= minf(taken, enemy["max_hp"] * SPAR_HIT) if enemy.get("spar", false) else taken
+	var enraged: bool = enemy["trial"] and not enemy["fury"] and enemy["hp"] <= enemy["max_hp"] * FURY_AT
+	if enraged:
+		enemy["hp"] = enemy["max_hp"] * FURY_AT
 	var ev := {"type": "hit", "enemy": enemy["id"], "dmg": raised, "crit": crit, "skill": skill}
 	if dot != "":
 		ev["dot"] = dot
@@ -616,18 +646,23 @@ func _damage(enemy: Dictionary, dmg: float, crit: bool, skill: bool, state: Play
 		var crit_heal := _buff_effect("crit_heal")
 		if not crit_heal.is_empty():
 			_heal(stats["hp"] * crit_heal["pct"] / 100.0, events, true)
-	if enemy["hp"] <= 0.0 and enemies.has(enemy):
+	if enraged:
+		_enrage(enemy, events)
+	elif enemy["hp"] <= 0.0 and enemies.has(enemy) and twist(enemy) == "rise" and not enemy.has("risen"):
+		_rise(enemy, events)
+	elif enemy["hp"] <= 0.0 and enemies.has(enemy):
 		if enemy.has("ember"):
 			_burst_ember(enemy, true, state, events)
 		_kill(enemy, state, events)
 	elif by != "" and SkillDB.breaks(by) and winding(enemy):
 		_break(enemy, events)
-	return minf(raised, maxf(hp_before, 0.0)) / (raised / dmg) if raised > 0.0 else 0.0
+	return minf(taken, maxf(hp_before, 0.0)) / (raised / dmg) if raised > 0.0 else 0.0
 
 
-## How much harder hits on it land: armor break and a stagger.
+## How much harder hits on it land: armor break, a stagger, and a hide of ice against them.
 static func _exposed(e: Dictionary) -> float:
-	return (1.0 + (e["vuln"] if e["vuln_time"] > 0.0 else 0.0)) * (1.0 + (STAGGER_VULN if e["stagger"] > 0.0 else 0.0))
+	var hide := 1.0 - (_twist_pct(e) if twist(e) == "hide" else 0.0)
+	return hide * (1.0 + (e["vuln"] if e["vuln_time"] > 0.0 else 0.0)) * (1.0 + (STAGGER_VULN if e["stagger"] > 0.0 else 0.0))
 
 
 ## How far `steps` of reach go, in art px: 1 is sword reach, each more another enemy's space.
@@ -1433,6 +1468,7 @@ func _interrupt(e: Dictionary) -> void:
 func _heal(amount: float, events: Array[Dictionary], quiet := false) -> void:
 	if amount <= 0.0:
 		return
+	amount *= _mending()
 	hero_hp = minf(stats["hp"], hero_hp + amount)
 	events.append({"type": "heal", "amount": amount, "quiet": quiet})
 
@@ -1574,18 +1610,26 @@ func _open_chest(chest: Dictionary, state: PlayerState, events: Array[Dictionary
 ## Whether an enemy's next blow is the special attack that bosses and Trial monsters have. A Trial monster's comes a blow
 ## sooner: with the softer blows on both sides of it, a short Trial hits as hard as if all its blows were the same.
 static func is_special(e: Dictionary) -> bool:
+	if e["fury"]:
+		return int(e["blows"]) % FURY_EVERY == FURY_EVERY - 1
 	return (e["boss"] or e["trial"]) and int(e["blows"]) % SPECIAL_EVERY == SPECIAL_EVERY - (2 if e["trial"] else 1)
+
+
+## A round of its blows ends with a special: how many there are in it.
+static func _round(e: Dictionary) -> int:
+	return FURY_EVERY if e["fury"] else SPECIAL_EVERY
 
 
 static func _blow_mult(e: Dictionary) -> float:
 	if not e["boss"] and not e["trial"]:
 		return 1.0
-	return SPECIAL_MULT if is_special(e) else (SPECIAL_EVERY - SPECIAL_MULT) / (SPECIAL_EVERY - 1)
+	return (SPECIAL_MULT if is_special(e) else (_round(e) - SPECIAL_MULT) / (_round(e) - 1)) * (1.0 + e["charge"])
 
 
 ## Seconds until an enemy's next blow lands, or INF while none is coming (BattleView winds it up).
 func until_blow(e: Dictionary) -> float:
-	if enemies.is_empty() or enemies[0] != e or e["x"] > ATTACK_RANGE or e["stun"] > 0.0 or held(e) or dead_timer > 0.0:
+	if enemies.is_empty() or enemies[0] != e or e["x"] > ATTACK_RANGE or e["stun"] > 0.0 or e["roar"] > 0.0 \
+			or held(e) or dead_timer > 0.0:
 		return INF
 	return e["attack_cd"]
 
@@ -1602,12 +1646,13 @@ func _break(e: Dictionary, events: Array[Dictionary]) -> void:
 		e["attack_cd"] = _blow_interval(e)
 	e["stun"] = maxf(e["stun"], STAGGER_TIME)
 	e["stagger"] = STAGGER_TIME
+	e.merge({"lifted": TWIST_LIFTED, "ward": 0.0, "charge": 0.0, "echo": {}}, true)
 	events.append({"type": "break", "enemy": e["id"]})
 
 
 ## A special he took on his feet throws him back down the road, and the swing under way is lost.
-func _throw_back(e: Dictionary, events: Array[Dictionary]) -> void:
-	var ground: float = e["throw"]
+func _throw_back(e: Dictionary, events: Array[Dictionary], least := 0.0) -> void:
+	var ground := maxf(e["throw"], least)
 	if ground <= 0.0:
 		return
 	distance -= ground
@@ -1624,12 +1669,12 @@ func _throw_back(e: Dictionary, events: Array[Dictionary]) -> void:
 static func _blow_interval(e: Dictionary) -> float:
 	if not e["boss"] and not e["trial"]:
 		return ENEMY_ATTACK_INTERVAL
-	return SPECIAL_GAP if is_special(e) else (SPECIAL_EVERY * BOSS_ATTACK_INTERVAL - SPECIAL_GAP) / (SPECIAL_EVERY - 1)
+	return SPECIAL_GAP if is_special(e) else (_round(e) * BOSS_ATTACK_INTERVAL - SPECIAL_GAP) / (_round(e) - 1)
 
 
 func _enemy_attacks(dt: float, enemy: Dictionary, state: PlayerState, events: Array[Dictionary],
 		rng: RandomNumberGenerator = null) -> void:
-	if enemy["stun"] > 0.0 or held(enemy):
+	if enemy["stun"] > 0.0 or enemy["roar"] > 0.0 or held(enemy):
 		return
 	enemy["attack_cd"] -= dt
 	if enemy["attack_cd"] > 0.0:
@@ -1650,8 +1695,16 @@ func _enemy_attacks(dt: float, enemy: Dictionary, state: PlayerState, events: Ar
 			_counter(parry, enemy, state, events, rng if rng else _passive_rng)
 			if special and enemies.has(enemy):
 				_break(enemy, events)
+		elif special and twist(enemy) == "triple":
+			enemy["echo"] = {"left": 2, "in": ECHO_GAP, "dmg": dmg * _twist_pct(enemy)} # the last one throws him
 		elif special:
+			_twist_lands(enemy, dmg, events)
 			_throw_back(enemy, events)
+	_check_fall(enemy, state, events)
+
+
+## He falls if he has no health left. A lost boss fight or Trial fades back into the lap.
+func _check_fall(enemy: Dictionary, state: PlayerState, events: Array[Dictionary]) -> void:
 	if hero_hp <= 0.0:
 		hero_hp = 0.0
 		dead_timer = RESPAWN_TIME
@@ -1670,6 +1723,114 @@ func _enemy_attacks(dt: float, enemy: Dictionary, state: PlayerState, events: Ar
 			enemies.clear()
 		else: # the wave waits for him to get up, and starts its blow afresh
 			enemy["attack_cd"] = ENEMY_FIRST_STRIKE
+
+
+# --- Trial monsters: the entrance, fury and twists -----------------------------
+
+## The monster comes in and roars, and the knight stands and watches.
+func _tick_intro(dt: float) -> void:
+	intro = maxf(intro - dt, 0.0)
+	running = intro <= 0.0
+	enemies[0]["x"] = lerpf(SPAWN_X, INTRO_X, clampf((INTRO_TIME - intro) / INTRO_WALK, 0.0, 1.0))
+	if intro <= 0.0:
+		enemies[0]["x"] = INTRO_X
+
+
+## A tap: the rest of the entrance is skipped.
+func skip_intro() -> void:
+	if intro > 0.0:
+		_tick_intro(intro)
+
+
+## True while a Trial monster roars, at the end of its entrance or as it turns furious.
+func roaring(e: Dictionary) -> bool:
+	return e["roar"] > 0.0 or (intro > 0.0 and e["trial"] and INTRO_TIME - intro >= INTRO_WALK)
+
+
+## A furious monster's twist on the fight (Promotion.TWISTS), or "" while it has none or a broken special has taken it away.
+static func twist(e: Dictionary) -> String:
+	if not e["fury"] or e["lifted"] > 0.0:
+		return ""
+	return Promotion.TWISTS.get(e["kind"], {}).get("kind", "")
+
+
+static func _twist_pct(e: Dictionary) -> float:
+	return Promotion.TWISTS[e["kind"]]["pct"] / 100.0
+
+
+## Half its health is gone: it roars, throws him back and turns furious.
+func _enrage(e: Dictionary, events: Array[Dictionary]) -> void:
+	e["fury"] = true
+	_roar(e, events)
+	events.append({"type": "fury", "enemy": e["id"], "rank": e["rank"]})
+
+
+## It gets up once more.
+func _rise(e: Dictionary, events: Array[Dictionary]) -> void:
+	e["hp"] = e["max_hp"] * _twist_pct(e)
+	e["risen"] = true
+	e["dots"] = []
+	e.erase("ember")
+	_roar(e, events)
+	events.append({"type": "twist", "enemy": e["id"], "kind": "rise"})
+
+
+func _roar(e: Dictionary, events: Array[Dictionary]) -> void:
+	e.merge({"roar": ROAR_TIME, "stun": 0.0, "stagger": 0.0, "blows": 0, "echo": {}}, true)
+	e["attack_cd"] = _blow_interval(e)
+	_throw_back(e, events, FURY_THROW)
+
+
+## What its twist adds to a special that landed for `dmg`.
+func _twist_lands(e: Dictionary, dmg: float, events: Array[Dictionary]) -> void:
+	var on := twist(e)
+	match on:
+		"heads": e["hp"] = minf(e["hp"] + e["max_hp"] * _twist_pct(e), e["max_hp"] * FURY_AT)
+		"storm": e["charge"] += _twist_pct(e)
+		"burn": hero_burn = {"left": Promotion.TWISTS[e["kind"]]["secs"], "dps": dmg * _twist_pct(e) / Promotion.TWISTS[e["kind"]]["secs"]}
+		"ward": e["ward"] = e["max_hp"] * _twist_pct(e)
+		"drain":
+			for sk in skills:
+				if sk["cd"] > 0.0:
+					sk["cd"] += Promotion.TWISTS[e["kind"]]["secs"]
+		"devour": trial_timer -= Promotion.TWISTS[e["kind"]]["secs"]
+		_: return
+	events.append({"type": "twist", "enemy": e["id"], "kind": on})
+
+
+## How much of a heal reaches him.
+func _mending() -> float:
+	if trial_active and not enemies.is_empty() and twist(enemies[0]) == "tide":
+		return 1.0 - _twist_pct(enemies[0])
+	return 1.0
+
+
+func _tick_fury(dt: float, state: PlayerState, events: Array[Dictionary]) -> void:
+	if not trial_active or enemies.is_empty():
+		return
+	var e := enemies[0]
+	e["roar"] = maxf(e["roar"] - dt, 0.0)
+	e["lifted"] = maxf(e["lifted"] - dt, 0.0)
+	if twist(e) == "regrow":
+		e["hp"] = minf(e["hp"] + e["max_hp"] * _twist_pct(e) * dt, e["max_hp"] * FURY_AT)
+	if not hero_burn.is_empty():
+		hero_hp -= hero_burn["dps"] * minf(dt, hero_burn["left"])
+		hero_burn["left"] -= dt
+		if hero_burn["left"] <= 0.0:
+			hero_burn = {}
+	if not e["echo"].is_empty():
+		e["echo"]["in"] -= dt
+		if e["echo"]["in"] <= 0.0:
+			var echo: Dictionary = e["echo"]
+			echo["left"] -= 1
+			echo["in"] += ECHO_GAP
+			hero_hp -= echo["dmg"]
+			events.append({"type": "hero_hit", "enemy": e["id"], "dmg": echo["dmg"], "special": true, "parried": false})
+			if echo["left"] <= 0:
+				e["echo"] = {}
+				if hero_hp > 0.0:
+					_throw_back(e, events)
+	_check_fall(e, state, events)
 
 
 func _fail_boss(state: PlayerState, events: Array[Dictionary], reason: String) -> void:

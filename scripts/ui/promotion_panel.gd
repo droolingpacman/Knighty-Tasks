@@ -149,8 +149,8 @@ func refresh() -> void:
 			Promotion.name_of(next), _mult_text(Promotion.rank_multiplier(next)),
 			(", " + unlock) if unlock != "" else ""]
 		var reached := s.best_stage >= need
-		_next_info.text = "%s Reach stage %s (best so far: %s)\nThen beat the %s within %d seconds. Lose, and you can try again any time." % [
-			"✔" if reached else "✘", Balance.stage_name(need), Balance.stage_name(s.best_stage), Promotion.monster_name(next), int(Promotion.TRIAL_TIME)]
+		_next_info.text = "%s Reach stage %s (best so far: %s)\nThen beat %s within %d seconds. Lose, and you can try again any time." % [
+			"✔" if reached else "✘", Balance.stage_name(need), Balance.stage_name(s.best_stage), Promotion.monster_name(next) + ("," if Promotion.monster_card(next)[1] != "" else ""), int(Promotion.TRIAL_TIME)]
 		# A hint, not a gate: the level a typical player has when winning this rank.
 		_next_info.text += "\nRecommended hero level: %d (yours: %d)" % [Promotion.recommended_level(next), s.hero_level]
 		_estimate.text = _estimate_text(next) if reached else ""

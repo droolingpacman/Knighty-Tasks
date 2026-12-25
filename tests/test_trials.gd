@@ -112,3 +112,28 @@ func test_sparring_is_won_whatever_the_gear() -> void:
 				if from >= 0 and not c.trial_active:
 					break
 			assert_true(won > 5 * 30, "geared %s, luck %d: beaten, and not before it can be seen (%d frames)" % [geared, luck, won])
+
+
+func test_every_monster_has_a_name_a_frame_and_a_card() -> void:
+	var seen := []
+	for rank in range(1, Promotion.RANKS.size()):
+		var kind := Promotion.monster(rank)
+		var name := Promotion.monster_name(rank)
+		assert_false(name in seen, name)
+		seen.append(name)
+		var card := Promotion.monster_card(rank)
+		assert_true(card[0] != "")
+		assert_eq(name, card[0] if card[1] == "" else "%s, %s" % card)
+		assert_true(UITheme.outlined_label(name, 22).get_minimum_size().x <= BossBar.BAR.x + 2.0 * BossBar.FRAME_END, "%s fits over its bar" % name)
+		var frame: Texture2D = load(BossBar.FRAME % kind)
+		assert_eq(frame.get_size(), (BossBar.BAR / BattleView.PIXEL_SCALE) + Vector2(BossBar.HOLE.x * 2.0, BossBar.HOLE.y * 2.0))
+		var hole := frame.get_image().get_region(Rect2i(Vector2i(BossBar.HOLE), Vector2i(BossBar.BAR / BattleView.PIXEL_SCALE)))
+		assert_true(hole.is_invisible(), "%s: the bar shows through" % kind)
+
+
+func test_every_twist_says_what_it_does() -> void:
+	for kind in Promotion.TWISTS:
+		var twist: Dictionary = Promotion.TWISTS[kind]
+		assert_true(twist["text"].length() <= 50, twist["text"])
+	for word in BattleView.TWIST_WORDS:
+		assert_true(Promotion.TWISTS.values().any(func(t): return t["kind"] == word), word)

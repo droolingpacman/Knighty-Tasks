@@ -370,13 +370,14 @@ func test_hero_charges_to_meet_the_trial_monster() -> void:
 	var c := _strong(s)
 	c.request_trial()
 	var stood := [0]
-	var tl := _timeline(c, s, 4, _stood_still.bind(stood))
+	var tl := _timeline(c, s, 7, func(cb): if cb.intro <= 0.0 and cb.thrown <= 0.0: _stood_still(cb, stood))
 	var spawned: Array = _times(tl, "trial_spawned")
 	assert_eq(spawned.size(), 1)
 	assert_eq(stood[0], 0, "(runs at the monster rather than waiting)")
 	var hits: Array = _times(tl, "hit")
 	assert_true(hits.size() > 0)
-	assert_true(hits[0] - spawned[0] < STAND_AND_WAIT * 0.5)
+	assert_true(hits[0] - spawned[0] > Combat.INTRO_TIME, "(its entrance comes first)")
+	assert_true(hits[0] - spawned[0] - Combat.INTRO_TIME < 1.0)
 
 
 func test_a_wave_takes_as_long_as_its_health_or_his_swings() -> void:

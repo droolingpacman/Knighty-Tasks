@@ -31,6 +31,7 @@ const CHEST_COINS := 6
 const ENEMY_LUNGE := 7.0 ## Art pixels an enemy lunges at the knight with each blow.
 const ENEMY_LUNGE_IN := 0.07 ## Seconds to lunge in...
 const ENEMY_LUNGE_OUT := 0.2 ## ...and to step back.
+const ROAR_SHAKE := 0.6
 const BREAK_STOP := 0.08 ## Seconds the battle freezes as a special is broken.
 const SPECIAL_SHAKE := 0.45 ## Screen-shake trauma of a boss's special attack.
 ## How a Trial monster comes in (EnemySprite.enter): the trauma of each of its footfalls.
@@ -121,6 +122,13 @@ const BOSS_HIT_STOP := 0.1 ## Hit-stop when a cast skill fells a boss or a Trial
 const STOP_SCALE := 0.05 ## Game speed during a hit-stop.
 const SHAKE_PX := 18.0 ## Screen pixels the world moves at full trauma.
 const SHAKE_DECAY := 1.6 ## Trauma lost a second.
+const CAMERA_TIME := 0.55 ## Seconds the camera takes to a Trial monster as it comes in, and back.
+const CLOSE_UP := 0.6 ## Share of the height over the road a monster should fill then...
+const ZOOMS := [3, 5] ## ...at one of these zooms, in thirds: whole screen pixels to an art pixel.
+const FURY_GLOW := Color(1.3, 0.78, 0.7)
+const ALIGHT := Color("ff8030")
+const TWIST_WORDS := {"heads": "A head grows back", "storm": "The storm grows", "burn": "Alight!", "ward": "Warded", "drain": "Skills slowed", "devour": "Time eaten",
+	"rise": "It rises again!"}
 const FLIGHT := 0.2 ## Seconds he's in the air, thrown back by a boss's special...
 const HOP := 9.0 ## ...and how high, in art px, by a full throw.
 const DASH_TIME := 0.1 ## Seconds a dash takes him to his target.
@@ -191,6 +199,13 @@ var _pose := Vector2.ONE ## Squash and stretch of the knight (a cast pose).
 var _heal_sum := 0.0 ## Quiet heals waiting to float as one number.
 var _name_time := -10.0 ## When the last skill name floated up...
 var _name_slot := 0 ## ...and how many lines up it went, so names cast together stack.
+var _camera := 0.0 ## 0 on the knight, 1 on a Trial monster making its entrance.
+var _pan := 0.0 ## Art px the view has moved up the road for it (part of _hero_x, as _lag is).
+var _zoom := 1.0
+var _close_up := 1.0 ## The zoom that suits the monster.
+var _reach_out := 0.0 ## How far the monster's middle is up the road from him, in art px.
+var _card := VBoxContainer.new() ## Its name, as it roars.
+var _was_alight := false
 var _hop := 0.0 ## Art pixels he's off the road, thrown back.
 var _recoil := 0.0 ## Art pixels the knight is knocked back just now (tweened back to 0).
 var _opened: Array[Node2D] = [] ## Opened chests, left on the road until the run resets.
@@ -259,6 +274,10 @@ func _ready() -> void:
 	add_child(_auto)
 
 	add_child(_boss_bar)
+	_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_card.add_theme_constant_override("separation", -4)
+	_card.modulate.a = 0.0
+	add_child(_card)
 
 
 	_aura = Sprite2D.new()
@@ -305,13 +324,80 @@ func _ground_y() -> float:
 
 
 func _hero_x() -> float:
-	return snappedf(maxf(size.x * 0.26, size.x - AHEAD * PIXEL_SCALE) + (_lag + _rush_lead) * PIXEL_SCALE, PIXEL_SCALE)
+	return snappedf(maxf(size.x * 0.26, size.x - AHEAD * PIXEL_SCALE) + (_lag + _rush_lead - _pan) * PIXEL_SCALE, PIXEL_SCALE)
+
+
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and Game.combat.intro > 0.0:
+		Game.combat.skip_intro()
+		accept_event()
+
+
+## The camera goes to a Trial monster for its entrance, close enough for its size, and comes back to the knight.
+func _sync_camera(delta: float) -> void:
+	var c := Game.combat
+	if c.intro > 0.0:
+		for e in c.enemies:
+			if e["trial"]:
+				var info: Dictionary = EnemySprite.all()[e["kind"]]
+				_reach_out = Combat.INTRO_X + info["body"][0] - info["anchor"]
+				var fits: float = CLOSE_UP * _ground_y() / ((info["feet"] - info["top"]) * PIXEL_SCALE)
+				_close_up = clampi(floori(fits * 3.0), ZOOMS[0], ZOOMS[1]) / 3.0
+	_camera = move_toward(_camera, 1.0 if c.intro > 0.0 else 0.0, delta / CAMERA_TIME)
+	var k := smoothstep(0.0, 1.0, _camera)
+	_pan = 0.0
+	_pan = roundf(k * maxf((_hero_x() - size.x / 2.0) / PIXEL_SCALE + _reach_out, 0.0))
+	_zoom = lerpf(1.0, _close_up, k)
+
+
+## Where the zoom leaves the world's corner: it grows from the middle of the road.
+func _zoom_offset() -> Vector2:
+	return Vector2(size.x / 2.0, _ground_y()) * (1.0 - _zoom)
+
+
+## A Trial monster's name comes up as it roars.
+func _show_card(rank: int, sparring: bool) -> void:
+	for old in _card.get_children():
+		old.queue_free()
+	var lines := Promotion.monster_card(rank)
+	for line in [[lines[0], 44, UITheme.GOLD], [lines[1], 28, UITheme.TEXT], ["Sparring" if sparring else "Trial for " + Promotion.name_of(rank), 22, UITheme.DIM]]:
+		if line[0] == "":
+			continue
+		var l := UITheme.outlined_label(line[0], line[1], line[2])
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_card.add_child(l)
+	_card.position = Vector2(0, BUTTON_Y + 4)
+	_card.size.x = size.x
+	_card.modulate.a = 0.0
+	var t := create_tween()
+	t.tween_property(_card, "modulate:a", 1.0, 0.12)
+
+
+## A roar shakes the road, once for each.
+func _sync_roar(e: Dictionary, sprite: EnemySprite) -> bool:
+	var on := Game.combat.roaring(e)
+	if on and not sprite.get_meta("roaring", false):
+		sprite.set_meta("roar_began", _time)
+		Sound.play_battle("roar")
+		_add_trauma(ROAR_SHAKE)
+		if Game.combat.intro > 0.0:
+			_show_card(e["rank"], e["spar"])
+	sprite.set_meta("roaring", on)
+	return on
 
 
 func _process(delta: float) -> void:
 	_time += delta
 	var c := Game.combat
 	var s := Game.state
+	_sync_camera(delta)
+	if c.intro <= 0.0 and _card.modulate.a > 0.0:
+		_card.modulate.a = maxf(_card.modulate.a - delta / 0.2, 0.0)
+	var alight := not c.hero_burn.is_empty()
+	if alight or _was_alight:
+		hero.flash(ALIGHT, 0.3 + 0.15 * sin(_time * 18.0) if alight else 0.0)
+	_was_alight = alight
 
 	# Hero animation follows what the simulation is doing. A swing always plays to
 	# the end, then turns into the run or the ready stance.
@@ -391,7 +477,12 @@ func _sync_enemies(delta := 0.0) -> void:
 		sprite.set_meta("last_x", x)
 		if e["trial"]:
 			_enter(sprite, Promotion.MONSTERS[e["rank"]][2], x, moving)
-		sprite.pose(delta, _time + id * 0.37, moving, Game.combat.until_blow(e), Combat.is_special(e))
+		if e["trial"] and _sync_roar(e, sprite): # it rears up as for its special
+			var since := _time - float(sprite.get_meta("roar_began"))
+			sprite.pose(delta, _time, false, maxf(Combat.SPECIAL_WINDUP - since, EnemySprite.TREMBLE), true)
+			sprite.set_meta("lunge", int(_time * 24.0) % 2)
+		else:
+			sprite.pose(delta, _time + id * 0.37, moving, Game.combat.until_blow(e), Combat.is_special(e))
 		var lunge: float = sprite.get_meta("lunge", 0.0) + sprite.get_meta("kb", 0.0)
 		_sync_windup(e, sprite)
 		if sprite.get_meta("winding", false) and Game.combat.until_blow(e) < EnemySprite.TREMBLE:
@@ -411,13 +502,17 @@ func _sync_enemies(delta := 0.0) -> void:
 ## A boss glows as it winds up its special, and growls as it starts.
 func _sync_windup(e: Dictionary, sprite: EnemySprite) -> void:
 	var on := Game.combat.winding(e)
+	var calm := Color.WHITE
+	if e["fury"]: # duller while a broken special has hold of it
+		calm = Color.WHITE.lerp(FURY_GLOW, 0.35 if e["lifted"] > 0.0 else 0.75 + 0.25 * sin(_time * 5.0))
+		sprite.self_modulate = calm
 	if on:
 		var k := 1.0 - Game.combat.until_blow(e) / Combat.SPECIAL_WINDUP
-		sprite.self_modulate = Color.WHITE.lerp(WIND_GLOW, k * (0.75 + 0.25 * sin(_time * 24.0)))
+		sprite.self_modulate = calm.lerp(WIND_GLOW, k * (0.75 + 0.25 * sin(_time * 24.0)))
 		if not sprite.get_meta("winding", false):
 			Sound.play_battle("boss_windup")
 	elif sprite.get_meta("winding", false):
-		sprite.self_modulate = Color.WHITE
+		sprite.self_modulate = calm
 	sprite.set_meta("winding", on)
 
 
@@ -461,7 +556,7 @@ func _open_chest(e: Dictionary) -> void:
 
 ## A Trial monster on its way in: its entrance, and the road shaking under its feet.
 func _enter(sprite: EnemySprite, way: String, x: float, moving: bool) -> void:
-	sprite.enter(way, inverse_lerp(Combat.SPAWN_X, Combat.ATTACK_RANGE, x))
+	sprite.enter(way, clampf(inverse_lerp(Combat.SPAWN_X, Combat.INTRO_X, x), 0.0, 1.0))
 	var step := int(_time * FOOTFALLS)
 	if moving and step != sprite.get_meta("step", step) and ENTRANCES[way] > 0.0:
 		_add_trauma(ENTRANCES[way])
@@ -670,12 +765,13 @@ func _sync_boss_bar(delta: float) -> void:
 	for e in c.enemies:
 		if e["boss"] or e["trial"]:
 			foe = e
-	_boss_bar.visible = not foe.is_empty()
+	_boss_bar.visible = not foe.is_empty() and c.intro <= 0.0 and _card.modulate.a <= 0.0
 	if foe.is_empty():
 		return
 	_boss_bar.position = Vector2(roundf((size.x - BossBar.BAR.x) / 2.0), BUTTON_Y)
 	if foe["trial"]:
-		_boss_bar.show_fight(foe, Promotion.monster_name(foe["rank"]), c.trial_timer, Promotion.TRIAL_TIME, delta)
+		_boss_bar.show_fight(foe, Promotion.monster_name(foe["rank"]), c.trial_timer, Promotion.TRIAL_TIME, delta,
+			Promotion.TWISTS.get(foe["kind"], {}).get("text", "") if foe["fury"] else "", foe["lifted"] > 0.0)
 	else:
 		_boss_bar.show_fight(foe, String(foe["kind"]).capitalize(), c.boss_timer, Balance.BOSS_TIME, delta)
 
@@ -760,9 +856,11 @@ func _sync_feel(delta: float) -> void:
 	var k := _trauma * _trauma * SHAKE_PX
 	_shake = Vector2(sin(_real_time * 61.0), sin(_real_time * 47.0 + 1.3)) * k
 	_shake = _shake.snapped(Vector2(PIXEL_SCALE, PIXEL_SCALE)) if k > 0.0 else Vector2.ZERO
-	_world.position = _shake
+	_world.position = _shake + _zoom_offset()
+	_world.scale = Vector2.ONE * _zoom
 	_fx.position = _shake
-	_overlay.position = _shake
+	_overlay.position = _shake + _zoom_offset()
+	_overlay.scale = Vector2.ONE * _zoom
 	_frame_scale = Engine.time_scale
 
 
@@ -1157,7 +1255,14 @@ func _on_events(events: Array) -> void:
 			"trial_spawned":
 				Sound.play_battle("trial")
 				_loot.clear() # the trial timer takes its place
-				_banner("TRIAL: %s" % Promotion.monster_name(e["rank"]), UITheme.GOLD)
+			"fury":
+				var furious: EnemySprite = _enemy_sprites.get(e["enemy"])
+				if furious:
+					_float_text("Furious!", _enemy_head(furious) - Vector2(16, 44), Color("ff6a50"), 34)
+			"twist":
+				var twister: Node2D = _enemy_sprites.get(e["enemy"])
+				if twister:
+					_float_text(TWIST_WORDS[e["kind"]], _enemy_head(twister) - Vector2(16, 44), Color("ff9a60"), 28)
 			"trial_failed":
 				Sound.play_battle("trial_failed")
 				_banner("Trial lost: out of time" if e["reason"] == "time" else "Trial lost", Color("ff8a80"))
@@ -1345,7 +1450,7 @@ func _sync_biome(delta: float) -> void:
 
 
 func _draw() -> void:
-	draw_set_transform(_shake)
+	draw_set_transform(_shake + _zoom_offset(), 0.0, Vector2.ONE * _zoom)
 	if _layers.is_empty():
 		_layers = Biomes.layers(Biomes.for_stage(Game.state.stage)["id"])
 	if _fade < 1.0 and not _old_layers.is_empty():
@@ -1380,7 +1485,7 @@ func _draw_motes(m: Dictionary) -> void:
 
 
 func _draw_biome(layers: Dictionary, alpha: float) -> void:
-	var dist := (Game.combat.distance - _lag - _rush_lead) * PIXEL_SCALE
+	var dist := (Game.combat.distance - _lag - _rush_lead + _pan) * PIXEL_SCALE
 	var tint := Color(1, 1, 1, alpha)
 	var top := _scene_top()
 	if top > 0.0: # the sky's top row carries on up

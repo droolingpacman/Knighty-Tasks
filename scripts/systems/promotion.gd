@@ -37,24 +37,40 @@ const OFFLINE_RANKS := [8, 10] ## Each adds 2 hours of offline earnings.
 ## ranks, from a little bigger than an enemy to four times the knight's height.
 const MONSTERS := [
 	[],
-	["dire_badger", "Dire Badger", "walk"],
-	["dire_bear", "Dire Bear", "stomp"],
-	["ogre", "Ogre", "stomp"],
-	["burrow_wyrm", "Burrow Wyrm", "rise"],
-	["griffon", "Griffon", "swoop"],
-	["basilisk", "Basilisk", "walk"],
-	["elder_treant", "Elder Treant", "stomp"],
-	["hydra", "Hydra", "stomp"],
-	["frozen_mammoth", "Frozen Mammoth", "stomp"],
-	["chimera", "Chimera", "stomp"],
-	["bone_dragon", "Bone Dragon", "rise"],
-	["storm_cyclops", "Storm Cyclops", "stomp"],
-	["ash_dragon", "Ash Dragon", "swoop"],
-	["leviathan", "Leviathan", "rise"],
-	["fallen_seraph", "Fallen Seraph", "swoop"],
-	["void_titan", "Void Titan", "loom"],
-	["world_eater", "World-Eater", "loom"],
+	["dire_badger", "Old Gnasher, the Dire Badger", "walk"],
+	["dire_bear", "Mother Thornhide, the Dire Bear", "stomp"],
+	["ogre", "Grubb the Toll-Keeper", "stomp"],
+	["burrow_wyrm", "Undermaw, the Burrow Wyrm", "rise"],
+	["griffon", "Skarnwing, the Griffon", "swoop"],
+	["basilisk", "Stonegaze, the Basilisk", "walk"],
+	["elder_treant", "Grandfather Rot", "stomp"],
+	["hydra", "The Quarrel", "stomp"],
+	["frozen_mammoth", "Winterback, the Frozen Mammoth", "stomp"],
+	["chimera", "Threefold, the Chimera", "stomp"],
+	["bone_dragon", "Cairnwing, the Bone Dragon", "rise"],
+	["storm_cyclops", "Thunderlid, the Storm Cyclops", "stomp"],
+	["ash_dragon", "Cindermaw, the Ash Dragon", "swoop"],
+	["leviathan", "The Drowned King", "rise"],
+	["fallen_seraph", "Ashen Grace, the Fallen Seraph", "swoop"],
+	["void_titan", "Hollowheart, the Void Titan", "loom"],
+	["world_eater", "The End of Roads", "loom"],
 ]
+
+## What a furious Trial monster adds to the fight, by kind: from Templar on, each something of its own. Combat.twist says
+## when it's on; `text` stands under its bar. A broken special takes it away for a while (Combat.TWIST_LIFTED).
+const TWISTS := {
+	"elder_treant": {"kind": "regrow", "pct": 1.0, "text": "The rot mends it: break its special"}, # of its health, a second
+	"hydra": {"kind": "heads", "pct": 5.0, "text": "A special that lands regrows a head"}, # of its health
+	"frozen_mammoth": {"kind": "hide", "pct": 30.0, "text": "A hide of ice: break its special"}, # less damage taken
+	"chimera": {"kind": "triple", "pct": 30.0, "text": "Its special strikes three times"}, # of the first strike, for the other two
+	"bone_dragon": {"kind": "rise", "pct": 15.0, "text": "Its bones may rise again"}, # of its health
+	"storm_cyclops": {"kind": "storm", "pct": 12.0, "text": "Each special that lands feeds the storm"}, # harder blows
+	"ash_dragon": {"kind": "burn", "pct": 50.0, "secs": 4.0, "text": "A special that lands sets you alight"}, # of the special's damage
+	"leviathan": {"kind": "tide", "pct": 50.0, "text": "The tide halves your healing: break its special"},
+	"fallen_seraph": {"kind": "ward", "pct": 5.0, "text": "A special that lands wards it in light"}, # of its health
+	"void_titan": {"kind": "drain", "secs": 1.5, "text": "A special that lands slows your skills"},
+	"world_eater": {"kind": "devour", "secs": 3.0, "text": "A special that lands eats your time"},
+}
 
 const TRIAL_TIME := 45.0
 const TRIAL_HP_MULT := 2.0 ## Trial monster HP vs. the boss of the required stage...
@@ -77,6 +93,12 @@ static func monster(rank: int) -> String:
 
 static func monster_name(rank: int) -> String:
 	return MONSTERS[rank][1]
+
+
+## Its name in two lines, for its entrance: what it's called, and what it is ("" when the name says it all).
+static func monster_card(rank: int) -> Array:
+	var parts := monster_name(rank).split(", ")
+	return [parts[0], parts[1] if parts.size() > 1 else ""]
 
 
 static func is_max(rank: int) -> bool:

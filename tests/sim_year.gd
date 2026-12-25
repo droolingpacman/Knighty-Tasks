@@ -179,7 +179,7 @@ func _trial(day: int) -> void:
 	var at := Promotion.required_stage(s.rank + 1)
 	var c := Combat.new(Stats.compute(s))
 	c.request_trial()
-	for i in 600:
+	for i in 700: # its entrance too
 		for e in c.step(0.1, s, rng):
 			if e["type"] == "promoted":
 				_note_fight("trial", at, "won", i * 0.1)
