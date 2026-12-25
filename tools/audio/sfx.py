@@ -137,6 +137,16 @@ def boss_windup():
     return reverb(mix(growl, air), 0.35, 0.2)
 
 
+def roar():
+    """A Trial monster roars: a torn, deep voice that opens and falls away, with a rumble under it."""
+    d = 1.15
+    rough = 0.6 + 0.4 * osc("saw", 31, d)
+    voice = (osc("saw", freq_curve(118, 58, d), d) + osc("saw", freq_curve(125, 61, d), d) * 0.7) * rough
+    voice = lowpass(voice, freq_curve(1900, 420, d)) * env(d, 0.09, 0.2, 0.75, 0.5) * 0.4
+    breath = highpass(lowpass(osc("noise", 0, d), freq_curve(2600, 700, d)), 250) * env(d, 0.05, 0.25, 0.5, 0.5) * 0.26
+    return reverb(mix(voice, breath, thud(40, 0.7, 0.6)), 0.6, 0.3)
+
+
 def boss_break():
     """Its special is broken: a hard crack, something splitting, and a bright ring over a thud."""
     crack = highpass(osc("noise", 0, 0.12), 1200) * env(0.12, 0.001, 0.04, 0.2, 0.06) * 0.7
