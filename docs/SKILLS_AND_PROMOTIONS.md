@@ -100,7 +100,7 @@ wilder with each grade. Every cast skill has a second effect; some passives, Moo
 | Ashen | Cinder Step | Charges through the whole line, on screen or not | 1500% ATK | Cinders: a burst where he stops, on everyone within a step, for 40% of the hit and 10% more for each enemy hit | 14s |
 | Abyssal | Void Rend | Slow single hit within 3 steps, raised for 0.6s, that cuts the air open; the tear closes 1s later | 2200% ATK, then 4400% as it closes | Execute: it closes for double on an enemy under 30% HP | 22s |
 | Abyssal | Abyssal Pact | Buff | +150% ATK for 12s | Price: 35% of his current HP | 34s |
-| Abyssal | Black Sun | Drags every ordinary enemy on screen together in front of him and holds them for 2s, then falls on everyone in sight | 4000% ATK | Hunger: +25% for each enemy beyond the first; a boss or Trial monster counts as 3 | 24s |
+| Abyssal | Black Sun | Drags every ordinary enemy on screen together in front of him and holds them for 2s, then falls on everyone in sight | 4000% ATK | Hunger: +25% for each enemy beyond the first; a boss or Trial monster counts as 5 | 24s |
 | Abyssal | Void Heart | Innate | +30% skill damage while owned, with no slot | – | – |
 
 **A charge** (Breakthrough at 420 art px a second, Cinder Step at 600: `"rush"` in `SkillDB`) carries him down the line. He hits each enemy as he gets to it and runs straight over those who fall. At the first
@@ -147,7 +147,9 @@ Cinderbrand counts time, not swings, and goes on heating for as long as the stac
 its cooldown (`SkillDB.hit_total` counts spins that grow); an area skill per enemy at 0.6 of a strike, so it wins from 2 enemies up; a buff by the share
 of a typical kit (swings plus two skills of its grade) it adds while it lasts. Each skill sits within 0.8–1.25
 of its budget and each grade's best is at least ×1.3 the one below (`test_skill_casting.gd`). Full Moon is rated as one big hit of its grade
-made harder every 12 seconds, Bloodrite as cast at 70% HP, and Heartfire's ember as taking in 1.5 times the average damage, since it goes in just before the big hits. Black Sun is rated with two enemies caught, Cinder Step's burst with two hit, Breakthrough as felling one enemy a cast, and Void Rend as finding its enemy low on HP three times in ten. The heals, Vigil, Moonwell and Void Heart are judged in play. Run `godot --headless --script res://tools/dev/skill_table.gd`
+made harder every 12 seconds, Bloodrite as cast at 70% HP, and Heartfire's ember as taking in 1.5 times the average damage, since it goes in just before the big hits. Black Sun is rated with two enemies caught, Cinder Step's burst with two hit, Breakthrough as felling one enemy a cast, and Void Rend as finding its enemy low on HP three times in ten. The heals, Vigil, Moonwell and Void Heart are judged in play.
+In live fights the two sides of the budget come apart, as they should: against a lone Trial monster the slow single hits add the most (Void Rend, Moonlit Flurry), while against a line they add next to nothing, since they waste most of
+their blow on one weak enemy. There Frenzy, the charges and whatever makes swings better earn their slots, the charges and Frenzy more the longer the line, the swings more the smaller it is. Run `godot --headless --script res://tools/dev/skill_table.gd`
 (the `/skill-table` skill) to print the table.
 
 **Slots:** 1 to start, then more with promotions (Squire, Sergeant, Knight-Errant, Templar, Warlord: 6 max).
@@ -285,35 +287,35 @@ Sources: [Slayer Legend Wiki](https://slayerlegend.wiki/), [Promotions](https://
 ### Simulated year
 `tests/sim_year.gd` plays a year with a simple, sensible strategy: 90 minutes of active play a day,
 offline the rest, a typical task log (work on weekdays, chores and care daily), points split two Might to
-one Fortitude, every favor claimed, the Shop's free pull taken on each banner in turn, and Last Light every evening. Days each rank was reached, over 10 seeds (and the average):
+one Fortitude, every favor claimed, the Shop's free pull taken on each banner in turn, and Last Light every evening. Days each rank was reached, over 20 seeds (and the average):
 
 | Rank | Day | Rank | Day |
 |---|---|---|---|
-| Squire, Man-at-Arms | 1 | Warden | 42–69 (59) |
-| Sergeant | 1–3 | Paladin | 58–92 (78) |
-| Knight | 4–7 (5) | Champion | 76–114 (95) |
-| Knight-Errant | 10–17 (13) | Warlord | 115–171 (147) |
-| Banneret | 23–33 (25) | Lord Commander | 172–277 (207) |
-| Templar | 24–50 (38) | Ashen Knight | 266–307 (284) |
-| | | Grave Knight | 326–343 (336) |
+| Squire, Man-at-Arms | 1 | Warden | 45–75 (63) |
+| Sergeant | 1–3 | Paladin | 55–95 (85) |
+| Knight | 4–8 (6) | Champion | 83–133 (107) |
+| Knight-Errant | 7–18 (14) | Warlord | 118–179 (147) |
+| Banneret | 16–33 (25) | Lord Commander | 167–237 (189) |
+| Templar | 27–56 (41) | Ashen Knight | 238–295 (270) |
+| | | Grave Knight | 313–348 (329) |
 
-Much of the spread comes from summon luck. The 18 skills added power, which the enemy curve took back
+Much of the spread comes from summon luck: ten seeds can put Champion a week or more off, so compare twenty before tuning for a few days. The 18 skills added power, which the enemy curve took back
 (`ENEMY_HP_RATE_EARLY` 0.30 → 0.305, `ENEMY_HP_RATE_LATE` 0.068 → 0.069): over seeds 1–8 the medians stay
 within a few days of before, except Warlord, about 2 weeks later. The Shop's free pull moves the medians over seeds 1–8 by about a week or less,
 except Warlord, 12 days sooner. Last Light moves them over seeds 1–6 by about a week or less up to Lord Commander (Warlord two weeks later)
 and brings the ranks after it 2–4 weeks sooner; the option `no_fireside` runs the year without it.
 The Trial monsters' special attacks move the averages over seeds 1–8 by 10 days or less, except Warlord, 13 days sooner.
 
-The hero level reaches 28–36 on day 1, 57–66 in week 1, 94–114 on day 30, 142–166 on day 90, 190–200 on
-day 180 and 243–248 on day 365. Tasks and the daily chest give 55% of the EXP.
+The hero level reaches 29–35 on day 1, 58–67 in week 1, 92–107 on day 30, 141–162 on day 90, 188–204 on
+day 180 and 243–250 on day 365. Tasks and the daily chest give 56% of the EXP.
 
 The weapon reaches a new gear grade along the way too (days in
 [GEAR_AND_CUSTOMIZATION.md](GEAR_AND_CUSTOMIZATION.md#grades-and-tiers)).
 
 Voidbound and Legend are past the first year on purpose: a long tail for dedicated players.
 The sim still shows dry spells with no new rank for 8 weeks or more: Lord Commander to Ashen Knight on most
-seeds (up to 17 weeks, with little but Emberhold or the Sunken Library in between), and Ashen Knight to
-Grave Knight on some (up to 9 weeks). Roadmap item 8's breather is meant to fix them.
+seeds (up to 16 weeks, with little but Emberhold or the Sunken Library in between), and Ashen Knight to
+Grave Knight on half of them (up to 13 weeks). Roadmap item 8's breather is meant to fix them.
 
 Run it yourself (takes about a minute):
 ```

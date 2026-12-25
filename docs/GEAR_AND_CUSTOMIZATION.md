@@ -41,13 +41,13 @@ Nine grades, each with four tiers (★1 → ★4), for **36 ranks per slot**:
 |---|---|---|---|
 | Rusted | grey | Shortsword, Hatchet, Spiked Club, Pitchfork | day 1 |
 | Iron | green | Arming Sword, Mace, War Axe, Halberd | day 1 |
-| Steel | blue | Longsword, Rapier, Warhammer, Partisan | days 4–8 |
-| Moonsteel | purple | Katana, Naginata, Crescent Axe, Ringblade | days 4–13 |
-| Ashen | orange | Runeblade, Censer, Greataxe, Flamberge | days 20–31 |
-| Abyssal | crimson | Voidglass Edge, Trident, Thornmaul, Twinfang | days 71–81 |
-| Hallowed | pale gold | Greatsword, Morningstar, Crozier, Lance | days 131–155 |
-| Eclipsed | teal | Reaver, Kris, Orbstaff, Harvester | days 230–265 |
-| Primordial | magenta | Worldcleaver, Starhammer, Riftspear, Genesis Axe | days 312–322 |
+| Steel | blue | Longsword, Rapier, Warhammer, Partisan | days 1–10 |
+| Moonsteel | purple | Katana, Naginata, Crescent Axe, Ringblade | days 1–13 |
+| Ashen | orange | Runeblade, Censer, Greataxe, Flamberge | days 21–33 |
+| Abyssal | crimson | Voidglass Edge, Trident, Thornmaul, Twinfang | about day 70 |
+| Hallowed | pale gold | Greatsword, Morningstar, Crozier, Lance | days 101–159 |
+| Eclipsed | teal | Reaver, Kris, Orbstaff, Harvester | days 233–265 |
+| Primordial | magenta | Worldcleaver, Starhammer, Riftspear, Genesis Axe | about day 315 |
 
 \* From `tests/sim_year.gd`: a simulated year of steady task logging, seeds 1–4, counting drops and merges.
 

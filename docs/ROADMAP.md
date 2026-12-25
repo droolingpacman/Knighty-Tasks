@@ -54,7 +54,7 @@ Settled: no mana (cooldowns and stacks set the rhythm); second phases for Trial 
      fair with and without Bloodrite, and whether Void Heart's beat on big hits is quiet enough.
 2. **Shadow, maybe a later skill** (the user likes it): a passive. His own shadow stands behind him and repeats each big hit about a second later for part of its damage. Settle its numbers,
    its name, its grade and its look with the user before building it.
-3. **AUTO saves for a burst** as in [Skills](SKILLS_AND_PROMOTIONS.md#1-skills). Look at it again now that enemies stand in [long lines](#level-flow-ten-waves-to-a-stage): Black Sun is worth more in bigger ones.
+3. **AUTO saves for a burst** as in [Skills](SKILLS_AND_PROMOTIONS.md#1-skills). Look at it again now that enemies stand in [long lines](#level-flow-ten-waves-to-a-stage): most of a line falls in a blow or two, so there the big hits are mostly wasted and he may as well save them for the boss.
 4. **Boss fights:** health in layers and a timer bar, a wind-up to see before a special attack, bosses that knock the knight back, and a second phase for
    Trial monsters. Set boss HP together with item 8's ramp.
    - **A health bar for each Trial monster**, its frame styled after the monster, in place of the plain gold bar all of them share (`BattleView._draw_overlay`).
@@ -68,21 +68,15 @@ Settled: no mana (cooldowns and stacks set the rhythm); second phases for Trial 
    animations of single images in `images.json`, which `pixellab.py` can already make, turned into the same square
    frames so `BattleView` still reads them. Compare one effect side by side with the current one before doing them all, and
    let the user pick.
-- **Balance at the end of each grade:** `/skill-table`, `/sim-year`. With Rusted alone Champion came about 12 days late; with Iron in, seeds 1 to 3
-  were back to day 83 to 92, about where it was. With Steel, ten seeds average day 99 against 91 before it, each about 10 days either way; with Moonsteel still 99, with Ashen 102.
-  With Abyssal in, ten seeds
-  over 365 days leave Champion where it was (day 99), but Lord Commander comes on day 199 against 177 and Ashen Knight on day 291 against 264. That's Black Sun: Trials are one on one, where it's
-  worth less than a strike (`"boss": 3` in its hunger), and one more skill in the grade means fewer copies of each. The other two keep the old pace.
-  With waves in, ten seeds give Champion day 95, Warlord 147, Lord Commander 207, Ashen Knight 284 and Grave Knight 336.
-  Compare ten seeds, not three, and re-tune once the speed skills are in.
+- **Balance:** the final re-tune is in, and the [year](SKILLS_AND_PROMOTIONS.md#simulated-year) keeps its pace. After any change to a skill: `/skill-table`, `/sim-year`. Trials are one on one, so a skill
+  that only shines against lines slows the ranks.
 - Also left from the first pass: a looping aura per buff instead of the one shared loop tinted by grade,
   a look for a stunned enemy, a setting to turn the screen shake
-  down, and a listen to the skill sounds on the phone against the music (Whirlwind, Shoulder Bash, Rend, Battle Tempo, Moonlit Flurry, Frenzy, Full Moon, Ember Wave, Cinderbrand, Heartfire, Void Rend, Black Sun and Void Heart are new).
+  down, and a listen to the skill sounds on the phone against the music (Whirlwind, Shoulder Bash, Rend, Battle Tempo, Moonlit Flurry, Frenzy, Full Moon, Ember Wave, Cinderbrand, Heartfire, Void Rend, Black Sun, Void Heart, Breakthrough and Cinder Step are new).
 - **Done when** every skill is settled with the user and in with tests, bosses fight as above, and the year sim holds.
 
 ### Level flow: ten waves to a stage
-Farming should flow more as it does in Slayer Legend (inspiration, not a copy): he runs, cuts through a line of monsters and runs on. The plan is agreed with the user;
-only the new skills' details are still to be settled with them.
+Farming should flow more as it does in Slayer Legend (inspiration, not a copy): he runs, cuts through a line of monsters and runs on. The plan was agreed with the user and is built; it's left to be judged on the phone.
 1. **In: [laps and waves](GEAR_AND_CUSTOMIZATION.md#4-battle-loop),** with standing monsters, the progress bar, and estimates that match live laps. **Check on the phone:**
    - Does it flow early, in the middle and late? Is running at one speed right (`Combat.RUN_SPEED`), and the empty road between waves long enough (`SPAWN_X`)?
    - Does a long line read well? Ice wolves and ink horrors overlap the most (`Combat.SPACING`). Is the breathing visible but calm?
@@ -94,11 +88,10 @@ only the new skills' details are still to be settled with them.
    - Does the view follow him well (`BattleView.RUSH_LEAD`), and is it right that Cinder Step hides him in the fire?
    - Breakthrough reaches three enemies, so it gets back 1.5s at most, and the full 2.5s only when Black Sun has bunched them up. Is that worth it, or should each kill give back more?
    - The new sounds: Breakthrough, Cinder Step and its burst.
-3. **The skills' final re-tune.** Area skills gain a lot from long lines (`SkillDB.AOE_SHARE`, Black Sun's hunger). Small waves should still favor single-target skills.
 - **What Slayer Legend does,** measured from clips: ten waves fill the bar, a chest ends the lap, monsters never move, a wave of 10 takes about 8.7 s with skills off. He runs 1.07 screens a second on any
   stage, about 1.8 with its speed buff (10 s of every 20), 2.5 to 3 in its short charge (every 0.5 s) and 3.7 in its long one (every 5 s). He stands still 53% of the time without skills and 20% with them.
-  Its monsters' health doesn't depend on wave size; ours does on purpose. In the year sim he stands still about 75% of the time in the first weeks and 40% late, before the speed skills.
-- **Done when** the user likes the flow on the phone early, in the middle and late, and the year sim keeps the ranks on their days with the speed skills in.
+  Its monsters' health doesn't depend on wave size; ours does on purpose. In the year sim he stands still about 73% of the time in the first weeks and 45% late.
+- **Done when** the user likes the flow on the phone early, in the middle and late.
 
 ### The Shop and crests: check on the phone
 - **Check on the phone:** the full-screen Shop on both Fold screens, whether its fade from the camp feels right, and whether the expand button
@@ -248,7 +241,7 @@ Gold and EXP per wave are in [Level flow](#level-flow-ten-waves-to-a-stage).
   sim still paces.
 
 ### 10. Skill loadouts and the "what's holding you back" hint
-- Two saved skill loadouts, Farming (where the charges and Frenzy earn their slots) and Bosses. Boss fights and promotion trials switch to Bosses on their
+- Two saved skill loadouts, Farming (where the charges, Frenzy and Battle Tempo earn their slots) and Bosses (Void Rend, Moonlit Flurry, Black Sun). Equip best goes by grade alone; it could pick for each loadout. Boss fights and promotion trials switch to Bosses on their
   own.
 - The Promotion page names what's holding you back, in this order: a trial waiting, then the loadout, then
   the upgrade furthest behind (gear, training, Techniques), then farming.
@@ -334,8 +327,8 @@ The check-in is a talk at [the camp](CAMP.md), which is to become the player's o
   edits of his 16 poses ([recipe](KNIGHT.md#a-new-armor-or-a-new-look-for-one)), each checked for flicker.
 - Vesper and Alistair could also have outfits that are earned or picked rather than dated; what's owned and picked would be new save data.
 - More outfits for the knight: seasonal ones and new milestones ([recipe](KNIGHT.md#a-new-outfit)).
-- Late laps on stages with small waves (6 to 8 enemies) last only 50 to 60 s, against about 90 where waves are bigger: nearly every enemy falls to one blow
-  even with a late wave's extra health (`Balance.WAVE_HP`). Look at it in the skills' re-tune.
+- Late laps last about 82 s on average, but 50 to 60 s where waves are small (6 to 9 enemies) and 90 to 110 s where they're big. If the short ones feel hurried on the phone, give small
+  late waves more health and as much more pay (`Balance.WAVE_HP`, `WAVE_PAY`).
 - With Challenge open at any time, the year sim's player beats early bosses as soon as its power allows and
   reaches stages whose regular enemies it can't yet clear well: the knight falls a few times in weeks 1–2
   (lowest HP 2%), which it didn't when each boss waited for ten kills. Watch whether players hit this.
