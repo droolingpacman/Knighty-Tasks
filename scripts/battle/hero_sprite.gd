@@ -20,6 +20,7 @@ var then_anim := "idle" ## What a one-shot animation (the attack) turns into whe
 var _time := 0.0
 var _frame := 0
 var _layers := {} ## Slot -> Sprite2D, all but the weapon's
+var _past := {} ## Slot -> how far its sheet's cells reach past his on every side (a wide slash)
 var _weapon: Sprite2D
 var _held := 0.0 ## Seconds left of a pose held still (hold()): swings and steps wait for it.
 var _lunging := false ## This attack is a thrust whatever he holds (thrust()).
@@ -46,6 +47,7 @@ func _set_rig(rig_name: String) -> void:
 			_weapon = _add(WEAPON_SHADER, int(rig.weapon["cols"]), int(rig.weapon["rows"]))
 		else:
 			_layers[slot] = _add(SHADER, rig.cols, rig.rows)
+			_past[slot] = Vector2.ZERO
 	move_child(_motes, -1)
 	_motes.rig = rig
 
@@ -80,6 +82,7 @@ func apply_look(look: Dictionary, weapon_rank: int, armor_grade: int) -> void:
 		if sprite.visible:
 			sprite.texture = load(rig.sheet(sheets[slot]))
 			sprite.material.set_shader_parameter("palette", HeroLook.palette_texture(sheets[slot], to))
+			_past[slot] = Vector2.ONE * (sprite.texture.get_width() / rig.cols - rig.frame) / 2
 	_weapon.texture = weapon_sheet(weapon_rank)
 	_thrusts = rig.stab_grips.has(str(weapon_rank))
 	_motes.set_weapon(weapon_rank)
@@ -120,6 +123,20 @@ func _strike(windup: float, lunging: bool) -> void:
 	play("attack", true)
 	var shown := _shown()
 	speed_scale = rig.hit_frame(shown) / (rig.fps(shown) * maxf(windup, 0.01))
+
+
+## A short reaction of his rig's own, such as "hit" or "cast", unless he's in the middle of a blow. True if he shows it.
+func react(what: String) -> bool:
+	if _held > 0.0 or anim == "attack" or not rig.has(what):
+		return false
+	speed_scale = 1.0
+	play(what, true)
+	return true
+
+
+## Whether he's in the middle of something that plays to its end before he runs or stands again.
+func busy() -> bool:
+	return anim != "idle" and anim != "run" and not rig.anims.get(anim, {}).get("stay", false)
 
 
 ## Holds the full thrust, weapon straight out, for `seconds` (a spin).
@@ -225,7 +242,7 @@ func _apply_frame() -> void:
 	var now := rig.shown(_shown(), _frame)
 	for slot: String in _layers:
 		_layers[slot].frame = now["arc"] if slot == "arc" else now["cell"]
-		_layers[slot].position.x = now["move"]
+		_layers[slot].position = Vector2(now["move"], 0.0) - _past[slot]
 	_weapon.frame = now["held"]
 	_weapon.position = Vector2(now["move"] - rig.margin(), -rig.margin()) + now["at"]
 	_motes.follow(now, anim)

@@ -31,7 +31,7 @@ func _ready() -> void:
 	stage.clip_contents = true
 	left.add_child(stage)
 	_hero.scale = Vector2(PREVIEW_SCALE, PREVIEW_SCALE)
-	_hero.position = Vector2(135 - 30 * PREVIEW_SCALE, 300 - HeroLook.rig().frame * PREVIEW_SCALE - 4)
+	_hero.position = Vector2(135 - (HeroLook.rig().anchor + 2) * PREVIEW_SCALE, 300 - HeroLook.rig().frame * PREVIEW_SCALE - 4)
 	stage.add_child(_hero)
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 6)

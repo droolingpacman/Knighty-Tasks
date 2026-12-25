@@ -87,6 +87,17 @@ func _setup() -> void:
 	cats.button_pressed = bool(Game.state.settings.get("dev_cats", false))
 	cats.toggled.connect(func(on: bool): Game.state.settings["dev_cats"] = on)
 	switches.add_child(cats)
+	var knight := CheckButton.new()
+	knight.name = "NewKnight"
+	knight.text = "New knight (preview)"
+	knight.add_theme_font_size_override("font_size", 22)
+	knight.button_pressed = bool(Game.state.settings.get("dev_hero", false))
+	knight.toggled.connect(func(on: bool):
+		Game.state.settings["dev_hero"] = on
+		HeroLook.follow(Game.state.settings)
+		Game.look_changed.emit()
+		Game.save_game())
+	box.add_child(knight)
 
 	# What the phone reports about its screen, to tune ScreenFit (folded and unfolded).
 	var screen := UITheme.label(ScreenFit.describe(get_tree().root), 20, UITheme.DIM)

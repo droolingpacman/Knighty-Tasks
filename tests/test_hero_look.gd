@@ -205,3 +205,124 @@ func test_only_four_star_weapons_give_off_particles() -> void:
 			hero._motes._spawn()
 			assert_eq(hero._motes.count(), 1, "the last weapon's are gone")
 	hero.free()
+
+
+## Runs `check` once with each rig on, by name. The old one is back on afterwards.
+func _with_each_rig(check: Callable) -> void:
+	for rig_name in [HeroRig.DEFAULT, HeroRig.NEW]:
+		HeroLook.rig_name = rig_name
+		check.call(rig_name)
+	HeroLook.rig_name = HeroRig.DEFAULT
+
+
+## Every look worth telling apart: each hair, armor, cape and outfit by itself.
+func _looks() -> Array:
+	var out := []
+	for style in HeroLook.HAIR_STYLES.size():
+		for cape in [0, HeroLook.CAPE_NONE, 5]:
+			for outfit in [""] + Outfits.LIST.map(func(o): return o["id"]):
+				var look := HeroLook.default_look()
+				HeroLook.pick(look, "hair_style", style)
+				HeroLook.pick(look, "scarf", cape)
+				look["outfit"] = outfit
+				out.append(look)
+	return out
+
+
+func test_every_look_has_sheets_that_fit_on_either_rig() -> void:
+	_with_each_rig(func(name: String):
+		var rig := HeroLook.rig()
+		var to := HeroLook.targets(HeroLook.default_look(), 0, 0)
+		var seen := {}
+		for look: Dictionary in _looks():
+			for armor in range(-1, Balance.GRADES.size()):
+				var worn := HeroLook.sheets(look, armor)
+				for slot in ["cape", "body", "arc", "hand"]:
+					if slot != "cape":
+						assert_true(worn[slot] != "", "%s: %s shows" % [name, slot])
+				for sheet: String in worn.values():
+					seen[sheet] = true
+		seen.erase("")
+		for sheet: String in seen:
+			var size: Vector2 = load(rig.sheet(sheet)).get_size() / Vector2(rig.cols, rig.rows)
+			assert_eq(size.x, size.y, "%s %s: square cells" % [name, sheet])
+			assert_true(size.x >= rig.frame and int(size.x - rig.frame) % 2 == 0, "%s %s: as big as his frame, or evenly past it" % [name, sheet])
+			var info := HeroLook.palette_info(sheet)
+			assert_true(info["slots"].size() <= HeroLook.PALETTE_SIZE - 1, "%s %s fits the palette texture" % [name, sheet])
+			for mat in info["refs"]:
+				assert_true(to.has(mat), "%s %s: %s" % [name, sheet, mat]))
+
+
+func test_new_rig_has_a_piece_of_its_own_for_everything() -> void:
+	HeroLook.rig_name = HeroRig.NEW
+	var rig := HeroLook.rig()
+	for armor in Balance.GRADES.size():
+		for slot in ["legs", "boots", "body", "arms", "gloves"]:
+			assert_true(rig.has_sheet(slot, "armor_%d" % armor), "armor_%d: %s" % [armor, slot])
+	for style in HeroLook.HAIR_STYLES:
+		assert_true(rig.has_sheet("hair", style[1]), style[1])
+	for outfit in Outfits.LIST:
+		assert_true(rig.slots.any(func(slot): return rig.has_sheet(slot, outfit["id"])), outfit["id"])
+		assert_eq(rig.has_sheet("hair", outfit["id"]), outfit.get("hides_hair", false), "%s and hair" % outfit["id"])
+		assert_eq(rig.has_sheet("cape", outfit["id"]), outfit.has("mantle"), "%s and the cape" % outfit["id"])
+	for grade in HeroLook.OWN_CAPES:
+		assert_true(rig.has_sheet("cape", "armor_%d" % grade), "own cape %d" % grade)
+	HeroLook.rig_name = HeroRig.DEFAULT
+
+
+func test_every_animation_stays_in_its_sheets_on_either_rig() -> void:
+	_with_each_rig(func(name: String):
+		var rig := HeroLook.rig()
+		for anim: String in ["idle", "run", "attack", "thrust", "stab"]:
+			assert_true(rig.has(anim), "%s: %s" % [name, anim])
+		for anim: String in rig.anims:
+			var what := "%s %s" % [name, anim]
+			assert_true(rig.frames(anim) > 0 and rig.fps(anim) > 0.0, what)
+			assert_true(rig.hit_frame(anim) < rig.frames(anim), what)
+			for f in rig.frames(anim):
+				var now := rig.shown(anim, f)
+				assert_true(now["cell"] >= 0 and now["cell"] < rig.cols * rig.rows, what)
+				assert_true(now["arc"] >= 0 and now["arc"] < rig.cols * rig.rows, what)
+				assert_true(now["held"] >= 0 and now["held"] < int(rig.weapon["cols"]) * int(rig.weapon["rows"]), what))
+
+
+func test_new_rig_shows_him_in_every_frame() -> void:
+	HeroLook.rig_name = HeroRig.NEW
+	var rig := HeroLook.rig()
+	for sheet in ["legs/base", "body/base", "arms/base", "face/base", "hair/spiky", "cape/plain", "legs/armor_4", "body/armor_4", "hair/legend_helm"]:
+		var img: Image = load(rig.sheet(sheet)).get_image()
+		for anim: String in rig.anims:
+			for f in rig.frames(anim):
+				var cell := int(rig.shown(anim, f)["cell"])
+				var area := Rect2i(Vector2i(cell % rig.cols, cell / rig.cols) * rig.frame, Vector2i.ONE * rig.frame)
+				assert_true(img.get_region(area).get_used_rect().has_area(), "%s in %s, frame %d" % [sheet, anim, f])
+	HeroLook.rig_name = HeroRig.DEFAULT
+
+
+func test_a_piece_without_a_sheet_falls_back_to_the_plain_one() -> void:
+	HeroLook.rig_name = HeroRig.NEW
+	var look := HeroLook.default_look()
+	assert_eq(HeroLook.sheets(look, -1)["face"], "face/base", "no clothes have a face of their own")
+	assert_eq(HeroLook.sheets(look, 2)["gear"], "", "nothing on his head")
+	HeroLook.rig_name = HeroRig.DEFAULT
+
+
+func test_switching_the_art_dresses_him_again() -> void:
+	var hero := HeroSprite.new()
+	var look := HeroLook.default_look()
+	hero.apply_look(look, 27, 4)
+	assert_eq(hero.rig.name, HeroRig.DEFAULT)
+	assert_false(hero.react("hit"), "the old art has no such animation")
+	HeroLook.follow({"dev_hero": true})
+	hero.apply_look(look, 27, 4)
+	assert_eq(hero.rig.name, HeroRig.NEW)
+	assert_true(hero.react("hit"))
+	assert_true(hero.busy(), "it plays to its end")
+	hero.swing(0.1)
+	assert_false(hero.react("cast"), "a blow comes first")
+	hero.play("death")
+	assert_false(hero.busy(), "he lies there until something else happens")
+	HeroLook.follow({})
+	hero.apply_look(look, 27, 4)
+	assert_eq(hero.rig.name, HeroRig.DEFAULT, "and back")
+	hero.free()

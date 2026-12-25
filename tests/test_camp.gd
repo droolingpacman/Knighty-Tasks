@@ -57,17 +57,24 @@ func test_every_land_has_a_horizon() -> void:
 
 
 func test_he_can_sit_in_everything_he_wears() -> void:
-	var look := HeroLook.default_look()
-	for outfit: String in [""] + Outfits.LIST.map(func(o): return o["id"]):
-		look["outfit"] = outfit
-		for grade in range(-1, 9):
-			var worn := SeatedHero.sheets(look, grade)
-			for layer in worn:
-				if worn[layer] == "":
-					continue
-				assert_true(ResourceLoader.exists(HeroLook.rig().sheet(worn[layer])), "%s, armor %d: %s" % [outfit, grade, worn[layer]])
-				if layer in SeatedHero.DRAWN:
-					assert_true(worn[layer].begins_with("sit/"))
+	for rig_name in [HeroRig.DEFAULT, HeroRig.NEW]:
+		HeroLook.rig_name = rig_name
+		var look := HeroLook.default_look()
+		for outfit: String in [""] + Outfits.LIST.map(func(o): return o["id"]):
+			look["outfit"] = outfit
+			for grade in range(-1, 9):
+				var worn := SeatedHero.sheets(look, grade)
+				for layer in worn:
+					if worn[layer] == "":
+						continue
+					var what := "%s: %s, armor %d: %s" % [rig_name, outfit, grade, worn[layer]]
+					assert_true(ResourceLoader.exists(HeroLook.rig().sheet(worn[layer])), what)
+					if layer in SeatedHero.DRAWN:
+						assert_true(HeroLook.rig().has("sit") or worn[layer].begins_with("sit/"), what)
+		var sitting := SeatedHero.new()
+		sitting.apply_look(look, 3, 4)
+		sitting.free()
+	HeroLook.rig_name = HeroRig.DEFAULT
 
 
 func test_the_camp_takes_the_battles_space() -> void:

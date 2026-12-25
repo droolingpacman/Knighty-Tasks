@@ -5,10 +5,10 @@ extends Control
 
 signal pressed
 
-const CROP := Rect2(26, 24, 19, 19) ## The head in the first idle frame (64x64 cells).
+const CROP := Vector2(19, 19) ## How much of the first idle frame shows; HeroRig.face says where.
 const ZOOM := 4
 const BORDER := 3 ## One art pixel, as on the other frames.
-const FRAME := CROP.size.x * ZOOM + 2 * BORDER ## The square frame, in screen pixels.
+const FRAME := CROP.x * ZOOM + 2 * BORDER ## The square frame, in screen pixels.
 const SIZE := Vector2(FRAME, FRAME + 8) ## The level hangs 8 px below the frame.
 
 var _hero := HeroSprite.new()
@@ -23,12 +23,11 @@ func _init() -> void:
 	add_child(_layer(true))
 	var face := Control.new()
 	face.position = Vector2(BORDER, BORDER)
-	face.size = CROP.size * ZOOM
+	face.size = CROP * ZOOM
 	face.clip_contents = true
 	face.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(face)
 	_hero.scale = Vector2(ZOOM, ZOOM)
-	_hero.position = -CROP.position * ZOOM
 	_hero.process_mode = Node.PROCESS_MODE_DISABLED # He holds still for it.
 	_hero.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	face.add_child(_hero)
@@ -71,6 +70,7 @@ func _ready() -> void:
 
 func refresh_look() -> void:
 	var s := Game.state
+	_hero.position = -HeroLook.rig().face.position * ZOOM
 	_hero.apply_look(s.appearance, s.equipped["weapon"], _grade(s.equipped["armor"]))
 
 

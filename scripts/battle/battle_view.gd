@@ -17,7 +17,6 @@ const SCENE_HEIGHT := 460.0
 const AHEAD := 178.0
 const FRAME := 64
 const FEET_ROW := 59
-const HERO_ANCHOR := 28 ## Hero's body center column inside its frame.
 const RUN_ANIM_SCALE := 1.7 ## The run cycle plays a little faster to keep up with the road.
 const LUNGE := 5.0 ## Art pixels the hero steps toward the enemy mid-swing.
 const SKILL_WINDUP := 0.05 ## The swing shown for a skill, whose damage is instant.
@@ -402,23 +401,25 @@ func _process(delta: float) -> void:
 	# Hero animation follows what the simulation is doing. A swing always plays to
 	# the end, then turns into the run or the ready stance.
 	var lunge := 0.0
-	hero.modulate.a = 0.35 if c.dead_timer > 0.0 else 1.0
+	var falls := hero.rig.has("death") # or he stands there like a ghost
+	hero.modulate.a = 0.35 if c.dead_timer > 0.0 and not falls else 1.0
 	if c.dead_timer > 0.0:
 		hero.speed_scale = 1.0
-		hero.play("idle")
-	elif hero.anim == "attack":
+		hero.play("death" if falls else "idle")
+	elif hero.busy():
 		hero.then_anim = "run" if c.running else "idle"
-		lunge = sin(clampf(hero.progress(), 0.0, 1.0) * PI) * LUNGE
+		if hero.anim == "attack":
+			lunge = sin(clampf(hero.progress(), 0.0, 1.0) * PI) * LUNGE
 	elif c.running:
 		hero.speed_scale = RUN_ANIM_SCALE * c.run_speed() / Combat.RUN_SPEED
 		hero.play("run")
-	elif hero.anim == "run":
+	elif hero.anim != "idle":
 		hero.speed_scale = 1.0
 		hero.play("idle")
 	# The pose scales the knight about his feet.
 	hero.scale = Vector2(PIXEL_SCALE, PIXEL_SCALE) * _pose * Vector2(_turn, 1.0)
 	hero.position = Vector2(_hero_x() + snappedf(lunge + _dash + _ram - _recoil, 1.0) * PIXEL_SCALE
-		- HERO_ANCHOR * hero.scale.x, _ground_y() - (FEET_ROW + 1) * hero.scale.y + (2 - roundf(_hop)) * PIXEL_SCALE)
+		- hero.rig.anchor * hero.scale.x, _ground_y() - (FEET_ROW + 1) * hero.scale.y + (2 - roundf(_hop)) * PIXEL_SCALE)
 	_sync_feel(delta)
 
 	if c.runs != _run: # a new run (or another stage): clear the road of opened chests
@@ -1140,6 +1141,8 @@ func _on_events(events: Array) -> void:
 					hero.thrust(SKILL_WINDUP)
 				else:
 					_knock_back_hero()
+					if not Game.combat.running:
+						hero.react("hit")
 					Sound.play_battle("hero_hit")
 					hero.flash(Color("ff3030"), 0.6)
 					create_tween().tween_method(func(v): hero.flash(Color("ff3030"), v), 0.6, 0.0, 0.25)
@@ -1184,6 +1187,8 @@ func _on_events(events: Array) -> void:
 				elif not passive and SkillDB.info(id)["kind"] in ["strike", "aoe"] and hero.anim != "attack" \
 						and Game.combat.dead_timer <= 0.0:
 					hero.swing(SKILL_WINDUP)
+				elif not passive and not Game.combat.running and Game.combat.dead_timer <= 0.0:
+					hero.react("cast")
 				var targets := _skill_targets(events, i)
 				if e.get("moonlit", false): # the moon's light goes into this one
 					_play_skill_fx("full_moon", _enemy_body(targets[0]) if not targets.is_empty() else _hero_mid())

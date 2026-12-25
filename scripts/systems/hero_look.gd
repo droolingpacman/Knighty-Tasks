@@ -158,6 +158,11 @@ static var rig_name := HeroRig.DEFAULT ## The art he's drawn with. Everything th
 static var _palettes := {}
 
 
+## Which art the settings ask for (Cheats > New knight).
+static func follow(settings: Dictionary) -> void:
+	rig_name = HeroRig.NEW if settings.get("dev_hero", false) else HeroRig.DEFAULT
+
+
 static func rig() -> HeroRig:
 	return HeroRig.named(rig_name)
 

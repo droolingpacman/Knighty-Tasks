@@ -16,6 +16,7 @@ extends RefCounted
 
 const PATH := "res://assets/sprites/%s/rig.json"
 const DEFAULT := "hero"
+const NEW := "player" ## The redrawn character, until he takes over (Cheats > New knight).
 
 static var _loaded := {}
 

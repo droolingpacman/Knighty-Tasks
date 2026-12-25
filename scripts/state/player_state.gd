@@ -44,7 +44,7 @@ var lap_done := false ## A whole lap of the stage is done since the last fight w
 
 var appearance := HeroLook.default_look()
 var settings := {"update_channel": "stable", "update_check": true, "auto_equip": true, "auto_boss": false, "auto_skills": true, "remind_evening": true, "remind_hour": 20, "remind_loot": true,
-	"music_vol": 60, "sfx_vol": 80, "dev_mode": false, "dev_cats": false, "dev_slots": false}
+	"music_vol": 60, "sfx_vol": 80, "dev_mode": false, "dev_cats": false, "dev_slots": false, "dev_hero": false}
 var last_seen := 0 ## Unix time of the last save.
 var rested_until := 0 ## Unix time the Fireside's rest wears off (Fireside).
 var cat_day := "" ## Day key of the last cat met, by the road or at the camp ("" = never): one a day (CatCameo).
