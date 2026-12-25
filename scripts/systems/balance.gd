@@ -207,8 +207,11 @@ const WAVE_ATK_OVER := [0, 100]
 const WAVE_PAY := [2.1, 3.2] ## Rising from the first of WAVE_PAY_OVER's stages to the second, as laps get shorter.
 const WAVE_PAY_OVER := [50, 100]
 const BOSS_TIME := 30.0 ## Seconds to beat a boss.
-const BOSS_HP_MULT := 6.0
-const BOSS_ATK_MULT := 2.0
+## A boss's health and blows against enemy_hp and enemy_atk, going over BOSS_OVER's stages: early bosses are over quickly,
+## late ones are a long test of damage against the clock, with blows soft enough to last that long.
+const BOSS_HP := [6.0, 100.0]
+const BOSS_ATK := [2.0, 1.1]
+const BOSS_OVER := [90, 240]
 const BOSS_LAYERS := [2, 10] ## A boss's health bar is this many layers deep, rising over the first BOSS_LAYERS_OVER stages.
 const BOSS_LAYERS_OVER := [0, 240]
 const BOSS_THROW := [12.0, 64.0] ## How far a boss's special throws him back, in art px: a push at first, about two steps later.
@@ -262,6 +265,14 @@ static func wave_hp(stage: int) -> float:
 
 static func wave_atk(stage: int) -> float:
 	return enemy_atk(stage) * _rising(WAVE_ATK, WAVE_ATK_OVER, stage)
+
+
+static func boss_hp(stage: int) -> float:
+	return enemy_hp(stage) * _rising(BOSS_HP, BOSS_OVER, stage)
+
+
+static func boss_atk(stage: int) -> float:
+	return enemy_atk(stage) * _rising(BOSS_ATK, BOSS_OVER, stage)
 
 
 static func boss_layers(stage: int) -> int:

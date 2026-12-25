@@ -185,3 +185,26 @@ func test_the_details_say_which_skills_break_specials() -> void:
 		assert_eq(SkillDB.break_text(id) != "", SkillDB.breaks(id), id)
 	assert_true(SkillDB.breaks("riposte") and SkillDB.breaks("shoulder_bash") and SkillDB.breaks("rend"))
 	assert_false(SkillDB.breaks("cinder_step") or SkillDB.breaks("lunge") or SkillDB.breaks("battle_cry"))
+
+
+func test_boss_health_climbs_and_their_blows_soften() -> void:
+	var health := func(stage: int) -> float: return Balance.boss_hp(stage) / Balance.enemy_hp(stage)
+	var blows := func(stage: int) -> float: return Balance.boss_atk(stage) / Balance.enemy_atk(stage)
+	assert_near(health.call(0), 6.0, 0.001)
+	assert_near(health.call(80), 6.0, 0.001, "(calm at first)")
+	assert_true(health.call(165) > 45.0 and health.call(165) < 60.0, "(midway up)")
+	assert_near(health.call(240), 100.0, 0.001)
+	assert_near(health.call(500), 100.0, 0.001, "(and no further)")
+	for stage in range(1, 300):
+		assert_true(health.call(stage) >= health.call(stage - 1) - 0.001)
+		assert_true(blows.call(stage) <= blows.call(stage - 1) + 0.001)
+		assert_true(Balance.boss_hp(stage) > Balance.boss_hp(stage - 1), "stage %d is tougher than the last" % stage)
+		assert_true(Balance.boss_atk(stage) > Balance.boss_atk(stage - 1), "stage %d hits harder than the last" % stage)
+
+
+func test_a_trial_is_more_than_its_stages_boss() -> void:
+	for rank in range(1, Promotion.RANKS.size()):
+		var monster := Promotion.trial_enemy(rank)
+		var stage := Promotion.required_stage(rank)
+		assert_near(monster["hp"] / Balance.boss_hp(stage), Promotion.TRIAL_HP_MULT, 0.001)
+		assert_near(monster["atk"] / Balance.boss_atk(stage), Promotion.TRIAL_ATK_MULT, 0.001)

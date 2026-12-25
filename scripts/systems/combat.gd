@@ -309,8 +309,8 @@ func _spawn_wave(state: PlayerState, rng: RandomNumberGenerator) -> void:
 
 func _spawn_boss(state: PlayerState, events: Array[Dictionary]) -> void:
 	var st := state.stage
-	var boss := _make_enemy(Biomes.for_stage(st)["boss"], Balance.enemy_hp(st) * Balance.BOSS_HP_MULT,
-		Balance.enemy_atk(st) * Balance.BOSS_ATK_MULT, Balance.enemy_gold(st) * Balance.BOSS_GOLD_MULT, true)
+	var boss := _make_enemy(Biomes.for_stage(st)["boss"], Balance.boss_hp(st),
+		Balance.boss_atk(st), Balance.enemy_gold(st) * Balance.BOSS_GOLD_MULT, true)
 	boss["exp"] = Balance.kill_exp(st) * Balance.BOSS_EXP_MULT
 	boss.merge({"layers": Balance.boss_layers(st), "throw": Balance.boss_throw(st)}, true)
 	enemies.append(boss)

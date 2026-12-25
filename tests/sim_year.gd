@@ -28,6 +28,7 @@ var spent_tech := 0
 var spent_skill := 0
 var last_fail_power := 0.0
 var last_trial_fail_power := 0.0
+var fights := {} ## "boss" / "trial" -> stage band (first stage of 50) -> [wins, seconds they took, lost to time, lost to blows]
 var promoted_day := {}
 var land_day := {} ## land id -> day the knight first came there
 var grade_day := {} ## gear grade name -> first day the weapon reached it
@@ -75,6 +76,10 @@ func _initialize() -> void:
 	print("weapon grades on day: ", grade_day)
 	print("lands reached on day: ", land_day)
 	print("failures: ", fails)
+	for kind in fights:
+		for band in fights[kind]:
+			var f: Array = fights[kind][band]
+			print("%s fights, stages %d+: %d won in %.0fs on average, lost %d to time and %d to blows" % [kind, band, f[0], f[1] / maxi(f[0], 1), f[2], f[3]])
 	print("hero level on day: ", level_day)
 	print("hero level at promotion: ", rank_level)
 	print("Vesper's Favors finished on day: ", favors_done_day)
@@ -139,7 +144,19 @@ func _farm_minute(st: Dictionary) -> void:
 	_gain(paid * Balance.kill_exp(s.stage) * st["exp_find"], "kills")
 
 
+## Notes how a boss fight or a Trial at `stage` ended, for the report.
+func _note_fight(kind: String, stage: int, how: String, seconds := 0.0) -> void:
+	var band: Array = fights.get_or_add(kind, {}).get_or_add(stage / 50 * 50, [0, 0.0, 0, 0])
+	match how:
+		"won":
+			band[0] += 1
+			band[1] += seconds
+		"time": band[2] += 1
+		"defeat": band[3] += 1
+
+
 func _boss() -> void:
+	var at := s.stage
 	var c := Combat.new(Stats.compute(s))
 	c.request_boss() # the player taps Challenge as soon as the knight may be strong enough
 	for i in 500:
@@ -147,9 +164,11 @@ func _boss() -> void:
 			if e["type"] == "kill":
 				exp_from["kills"] += e.get("exp", 0.0) # Combat already added it to the save
 			if e["type"] == "stage_clear":
+				_note_fight("boss", at, "won", i * 0.1)
 				last_fail_power = 0.0
 				return
 			if e["type"] == "boss_failed":
+				_note_fight("boss", at, e["reason"])
 				var key: String = "boss_" + e["reason"]
 				fails[key] = fails.get(key, 0) + 1
 				last_fail_power = Stats.compute(s)["power"]
@@ -157,16 +176,19 @@ func _boss() -> void:
 
 
 func _trial(day: int) -> void:
+	var at := Promotion.required_stage(s.rank + 1)
 	var c := Combat.new(Stats.compute(s))
 	c.request_trial()
 	for i in 600:
 		for e in c.step(0.1, s, rng):
 			if e["type"] == "promoted":
+				_note_fight("trial", at, "won", i * 0.1)
 				promoted_day[Promotion.name_of(s.rank)] = day
 				rank_level[Promotion.name_of(s.rank)] = s.hero_level
 				last_trial_fail_power = 0.0
 				return
 			if e["type"] == "trial_failed":
+				_note_fight("trial", at, e["reason"])
 				var key: String = "trial_" + e["reason"]
 				fails[key] = fails.get(key, 0) + 1
 				last_trial_fail_power = Stats.compute(s)["power"]

@@ -57,8 +57,8 @@ const MONSTERS := [
 ]
 
 const TRIAL_TIME := 45.0
-const TRIAL_HP_MULT := 12.0 ## Trial monster HP vs. a normal enemy of the required stage.
-const TRIAL_ATK_MULT := 2.5
+const TRIAL_HP_MULT := 2.0 ## Trial monster HP vs. the boss of the required stage...
+const TRIAL_ATK_MULT := 1.25 ## ...and its blows.
 
 
 static func name_of(rank: int) -> String:
@@ -136,4 +136,4 @@ static func offline_hours(rank: int) -> float:
 ## Stats of the Trial champion for promoting into `next_rank`.
 static func trial_enemy(next_rank: int) -> Dictionary:
 	var st := required_stage(next_rank)
-	return {"hp": Balance.enemy_hp(st) * TRIAL_HP_MULT, "atk": Balance.enemy_atk(st) * TRIAL_ATK_MULT}
+	return {"hp": Balance.boss_hp(st) * TRIAL_HP_MULT, "atk": Balance.boss_atk(st) * TRIAL_ATK_MULT}
