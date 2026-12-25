@@ -465,6 +465,14 @@
 			"description": "a steel knight breastplate split open down the middle by a jagged bright blue crack, front view",
 			"seed": 942
 		},
+		"breakthrough": {
+			"style": "Pixel art game icon, one single object, centered, big and bold, thick dark outline, strong contrast, no text. ",
+			"options": {
+				"no_background": true
+			},
+			"description": "a thick wooden castle door with iron bands, smashed open through the middle by a big jagged hole, bright blue light in the hole, splinters flying to the right, front view",
+			"seed": 903
+		},
 		"riposte": {
 			"description": "two crossed swords with a bright blue spark where they clash",
 			"seed": 901
@@ -504,6 +512,14 @@
 			},
 			"description": "a steel sword blade, diagonal, its point driven into one big round glowing orange ember, small flames licking out around the ember",
 			"seed": 903
+		},
+		"cinder_step": {
+			"style": "Pixel art game icon, one single object, centered, big and bold, thick dark outline, strong contrast, no text. ",
+			"options": {
+				"no_background": true
+			},
+			"description": "one steel knight boot, side view, toe to the right, stepping forward, a long trail of orange fire and embers streaming behind its heel to the left",
+			"seed": 902
 		},
 		"cinderbrand": {
 			"description": "a sword blade glowing hot orange with embers",

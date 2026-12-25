@@ -225,6 +225,14 @@ def skill_battle_tempo():
     return reverb(mix(drum(0.18, 95, 0.5), (drum(0.22, 75, 0.7), 0.11)), 0.25, 0.15)
 
 
+def skill_breakthrough():
+    """A charge: boots and armor picking up speed under a rush of air, into one blunt crash."""
+    d = 0.3
+    rush = lowpass(osc("noise", 0, d), freq_curve(500, 3200, d)) * env(d, 0.2, 0.03, 0.8, 0.07) * 0.4
+    steps = mix(*[(thud(120, 0.07, 0.35 + 0.1 * i), i * 0.075) for i in range(3)])
+    return reverb(mix(rush, steps, (thud(80, 0.22, 0.8), 0.22), (ring(740, 0.2, 18, 0.12), 0.23)), 0.3, 0.2)
+
+
 def skill_moon_flurry():
     """One draw, a held breath, then the cuts open one after another (Combat's "beat" and CUT_GAP) and the last bites."""
     draw = mix(swish(0.16, 9000, 1800, 0.55), (ring(2100, 0.5, 9, 0.12), 0.02))
@@ -288,6 +296,22 @@ def ember_burst():
     fire = lowpass(osc("noise", 0, d), freq_curve(3200, 300, d)) * env(d, 0.01, 0.1, 0.55, 0.35) * 0.55
     crackle = highpass(osc("noise", 0, d), 3000) * (rng.random(int(d * RATE)) > 0.996) * 1.2
     return reverb(mix(thud(58, 0.35, 1.0), fire, (crackle, 0.05)), 0.45, 0.3)
+
+
+def skill_cinder_step():
+    """He goes up in embers: a soft catch of flame, then a long streak of fire racing off."""
+    d = 0.7
+    streak = lowpass(osc("noise", 0, d), freq_curve(700, 4200, d)) * env(d, 0.12, 0.1, 0.7, 0.35) * 0.45
+    crackle = highpass(osc("noise", 0, d), 3500) * (rng.random(int(d * RATE)) > 0.995) * 1.1
+    return reverb(mix((thud(70, 0.16, 0.5), 0.0), streak, (crackle, 0.05)), 0.45, 0.3)
+
+
+def cinder_burst():
+    """Cinder Step ends: a low thump and a fan of fire thrown out over the road, falling away in crackle."""
+    d = 0.6
+    fan = lowpass(osc("noise", 0, d), freq_curve(2600, 250, d)) * env(d, 0.01, 0.12, 0.5, 0.42) * 0.55
+    crackle = highpass(osc("noise", 0, d), 3000) * (rng.random(int(d * RATE)) > 0.995) * 1.1
+    return reverb(mix(thud(52, 0.32, 0.95), fan, (crackle, 0.12)), 0.45, 0.3)
 
 
 def skill_void_rend():

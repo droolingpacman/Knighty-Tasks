@@ -322,6 +322,41 @@ def riposte(i, n):
     return cv.image()
 
 
+def break_rush(i, n):
+    """Breakthrough on its way (loops): air pushed ahead of his shoulder in two steel-white bows, speed lines and dust behind."""
+    cv = Canvas(96, 96, {**STEEL, "s": "#d8dce2", "m": "#9aa0a8", "b": "#8a7a68", "B": "#5e5246"})
+    for k, (r, w) in enumerate(((22, 3), (27, 1.6))):
+        r += (i % 2) * 1.0
+        band(cv, 48, 66, r - w, r, -58 + 8 * k, 58 - 8 * k,
+             lambda a, q, x, y, k=k: ("W" if k == 0 and 0.25 < a < 0.75 else "s" if k == 0 else "l")
+             if k == 0 or dither(x, y, 0.75) else None, 1.05)
+    for k in range(6):                   # speed lines streaming past him
+        x = 44 - ((i * 13 + k * 23) % 40)
+        y = 46 + k * 7
+        cv.line((max(1, x - 14 - 3 * (k % 3)), y), (x, y), "s" if k % 2 else "m")
+    for k in range(6):                   # dust kicked up at his heels
+        u = (i / n + k / 6) % 1.0
+        cv.circle(38 - 32 * u, 84 - 9 * math.sin(math.pi * u * 0.8), 3.2 * (1 - u) + 0.6, "b" if k % 2 else "B")
+    return cv.image()
+
+
+def breakthrough(i, n):
+    """The charge goes through an enemy: a hard flat star, and splinters thrown forward."""
+    cv = Canvas(48, 48, {**STEEL, "s": "#d8dce2", "m": "#9aa0a8"})
+    t = (i + 1) / n
+    if i < 3:
+        r = 13 - 3 * i
+        for a in (-150, -90, -35, 0, 35, 90, 150):
+            far = r * (1.6 if a == 0 else 1.0)
+            cv.line(polar(20, 25, 3 + 4 * i, a), polar(20, 25, 3 + 4 * i + far * (1 - t), a), "W" if i < 2 else "s")
+    if i < 2:
+        cv.circle(20, 25, 5 - 2 * i, "W")
+    for k, a in enumerate((-48, -26, -9, 10, 27, 46)):
+        x, y = polar(18, 25, 8 + 24 * t, a)
+        cv.line((x, y + 5 * t * t), (x + 3 * (1 - t), y + 5 * t * t), "s" if k % 2 else "l")
+    return cv.image()
+
+
 def battle_tempo(i, n):
     """A beat: one low ring struck out from his feet, like a stamp in time."""
     cv = Canvas(48, 48, STEEL)
@@ -534,6 +569,76 @@ def ember_roll(i, n):
     for k in range(5):                   # embers off the top
         u = (i / n + k / 5) % 1.0
         cv.set(50 - 26 * u - k * 2, 38 - 10 * math.sin(math.pi * u) + k, "y" if u < 0.4 else "o")
+    return cv.image()
+
+
+def cinder_rush(i, n):
+    """Cinder Step on its way (loops): he's a streak of embers, a hot head leaning into the run and a long tail of fire torn off behind."""
+    cv = Canvas(96, 96, ASH)
+    turn = i * 2 * math.pi / n
+    for x in range(2, 66):
+        u = (x - 2) / 63                 # 0 at the end of the tail, 1 at the front
+        mid = 66 - 6 * u + 3 * math.sin(x * 0.22 - turn) * (1 - u)
+        nose = math.sqrt(max(0.0, 1 - (max(0, x - 50) / 16) ** 2))
+        half = (2 + 15 * u ** 1.4) * nose
+        ragged = 1 - (0.3 + 0.3 * math.sin(x * 0.9 + turn) * math.sin(x * 0.41 - turn)) * (1 - u ** 3)
+        for y in range(96):
+            q = abs(y + 0.5 - mid) / max(half * ragged, 0.6)
+            if q > 1 or (u < 0.45 and not dither(x, y, 0.35 + 1.3 * u)):
+                continue
+            heat = q + (1 - u) * 0.75
+            cv.set(x, y, "W" if heat < 0.42 else "y" if heat < 0.75 else "o" if heat < 1.15 else "O")
+    for k in range(9):                   # embers left in the air
+        u = (i / n + k / 9) % 1.0
+        x, y = 58 - 54 * u, 44 + (k * 17) % 38 - 5 * math.sin(math.pi * u)
+        cv.rect(x, y, x + (k % 2), y, "y" if u < 0.4 else "o")
+    return cv.image()
+
+
+def cinder_step(i, n):
+    """He goes through an enemy: a slash of fire along his way, falling apart into cinders."""
+    cv = Canvas(48, 48, ASH)
+    t = (i + 1) / n
+    for x in range(2, 46):
+        u = (x - 2) / 43
+        half = 4.5 * math.sin(math.pi * u) * (1 - t) + 0.4
+        if u < t * 1.8 and u > t * 1.5 - 0.75:
+            for y in range(48):
+                q = abs(y + 0.5 - (26 - 6 * u)) / max(half, 0.5)
+                if q <= 1:
+                    cv.set(x, y, "W" if q < 0.4 and t < 0.6 else "y" if q < 0.7 else "o")
+    for k in range(8):
+        x, y = 8 + k * 5 + 6 * t, 25 - k * 0.7 + (k % 3 - 1) * 12 * t + 10 * t * t
+        if t > 0.25:
+            cv.set(x, y, "o" if k % 2 or t > 0.7 else "y")
+    return cv.image()
+
+
+def cinder_burst(i, n):
+    """Where he stops: a low fan of fire thrown forward along the road, then smoke and cinders coming down."""
+    cv = Canvas(96, 96, ASH)
+    t = (i + 1) / n
+    if t < 0.8:
+        for k in range(15):              # tongues thrown out low, the longest ahead of him
+            a = -174 + k * 12 + 5 * math.sin(k * 2.7)
+            ahead = 0.62 + 0.38 * (k / 14)
+            far = (14 + 40 * min(1.0, t * 1.5)) * ahead * (0.7 + 0.3 * math.sin(k * 4.1 + 1))
+            near = far * max(0.0, t - 0.25) * 1.5
+            for s in range(int(near), int(far) + 1):
+                q = (s - near) / max(far - near, 1)
+                x, y = polar(40, 84, s, a + 10 * q * math.sin(k * 1.9 + i * 0.7))
+                y = 84 - (84 - y) * 0.8  # flattened along the road
+                cv.circle(x, y, (3.6 * (1 - q) + 0.7) * (1.15 - t * 0.7),
+                          "W" if q + t < 0.55 else "y" if q + t * 0.8 < 0.85 else "o" if q + t * 0.5 < 1.1 else "O")
+        if i < 2:
+            cv.circle(40, 80, 8 - 3 * i, "W")
+    else:
+        for k in range(8):
+            x, y = polar(40, 84, 26 + 9 * math.sin(k * 2.3), -165 + k * 21)
+            cv.circle(x + 6, y - 6 * t, 2.4 if i < n - 1 else 1.2, "k")
+    for k in range(12):
+        x, y = polar(40, 84, 14 + 36 * t, -170 + k * 15)
+        cv.set(x, min(y + 16 * t * t, 86), "y" if t < 0.5 else "o")
     return cv.image()
 
 
@@ -799,7 +904,8 @@ SKILL_SHEETS = {
     "shoulder_bash": (shoulder_bash, 5),
     "recovery": (recovery, 6),  # Second Wind goes on healing
     "battle_cry": (battle_cry, 7), "rend": (rend, 7), "riposte": (riposte, 5),
-    "battle_tempo": (battle_tempo, 5),
+    "battle_tempo": (battle_tempo, 5), "breakthrough": (breakthrough, 5),
+    "break_rush": (break_rush, 4),  # Breakthrough while it carries him
     "full_tempo": (full_tempo, 8),  # Battle Tempo has all its stacks
     "moon_flurry": (moon_flurry, 4), "frenzy": (frenzy, 6), "moonwell": (moonwell, 8),
     "full_moon": (full_moon, 6),
@@ -808,7 +914,8 @@ SKILL_SHEETS = {
     "moon_phase": (moon_phase, 6),  # how full Full Moon's moon is
     "ember_wave": (ember_wave, 6), "bloodrite": (bloodrite, 8), "cinderbrand": (cinderbrand, 5),
     "ember_roll": (ember_roll, 6),  # Ember Wave on its way down the road
-    "heartfire": (heartfire, 6),
+    "heartfire": (heartfire, 6), "cinder_step": (cinder_step, 5),
+    "cinder_rush": (cinder_rush, 6), "cinder_burst": (cinder_burst, 8),  # Cinder Step while it carries him, and where he stops
     "ember_glow": (ember_glow, 10), "ember_burst": (ember_burst, 8),  # Heartfire's ember in an enemy, and going off
     "void_rend": (void_rend, 5), "abyssal_pact": (abyssal_pact, 8), "black_sun": (black_sun, 7),
     "void_heart": (void_heart, 5),
