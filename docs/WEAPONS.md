@@ -1,9 +1,9 @@
 # Weapons
 
-How the knight's 36 weapons look, how he holds and swings them, and how to make more. What a weapon does for his stats,
+How the knight's weapons look, how he holds and swings them, and how to make more. What a weapon does for his stats,
 and when it's found, is in [Gear](GEAR_AND_CUSTOMIZATION.md#2-gear). The knight himself is in [The knight](KNIGHT.md).
 
-![All 36 weapons: icon, outline, in his hands and landing a blow](screenshots/weapons.png)
+![Every weapon: icon, outline, in his hands and landing a blow](screenshots/weapons.png)
 
 ## The rules
 - **One weapon per rank.** The four stars of a grade are four different *kinds* of weapon (a sword, a mace, an axe, a
@@ -63,7 +63,7 @@ of them in the later grades and while he attacks. The numbers are `WeaponMotes.K
 | `scripts/systems/gear_db.gd` | Names (`NAMES`), and the icon of any item (`GearDB.icon`) |
 | `scripts/battle/hero_sprite.gd`, `weapon_motes.gd` | Show the held weapon and its attack; draw the particles |
 
-A rank is grade × 4 + star − 1, from 0 to 35. Saves hold the rank, so a new look or name changes no save.
+A rank is grade × 4 + star − 1, from 0. Saves hold the rank, so a new look or name changes no save.
 
 ## Making or changing a weapon
 1. **Pick the kind and the name.** Check that no other weapon of the grade, or a neighbor grade, has that outline.
@@ -76,12 +76,15 @@ A rank is grade × 4 + star − 1, from 0 to 35. Saves hold the rank, so a new l
    - Details under 2 pixels wide are lost. Two or three colors and one accent are enough.
 3. **Pointed?** Add its rank to `THRUSTS`, with how far it slides back through his hands: 9 for a bare pole, 1 to 3 when
    the grip is short.
-   A long shaft? Add it to `STANCES` in `player.py` too, and [the redrawn knight](KNIGHT.md#the-redrawn-knight) holds it in both hands.
+   A long shaft? Add it to `STANCES` in `player.py` too, and [the redrawn knight](KNIGHT.md#the-redrawn-knight) holds it in both hands. A sword whose guard lies under his fist is slid forward
+   in `SLIDE` there.
 4. **Build and look** (free, repeat until it's right):
    ```
    python3 tools/art/weapons.py --sketch && python3 tools/art/weapons.py
    python3 tools/art/knight_preview.py --weapons out.png
+   python3 tools/art/player.py && python3 tools/art/player_preview.py --gear out2.png
    ```
+   The first picture has the solid outlines and a blow, the second the redrawn knight holding them.
    The icons in the picture are still the old ones until step 5. Check the outline, the grip, his face and the size.
    Show the user the shapes before paying for the shading.
 5. **Shade the icons** with PixelLab, a few seeds at a time ([how](ART_DIRECTION.md#trying-seeds)):
@@ -90,12 +93,13 @@ A rank is grade × 4 + star − 1, from 0 to 35. Saves hold the rank, so a new l
    python3 tools/art/pixellab.py --pick weapons shaded_stars 706
    python3 tools/art/gear_icons.py
    ```
-   `shaded` holds the one star weapons and `shaded_stars` the rest. A picture is shaded whole, so the other weapons on it
-   change slightly too. To keep them, copy only the new 32×32 cell into the old picture, and say so in its
+   A picture is shaded whole. A grade past the first nine has one of its own, `shaded_grade_<grade>` with its four weapons: copy the entry of `shaded_stars` in `images.json`, make it an
+   edit of `weapons/sketch_grade_<grade>`, and say "these four". In the first nine, `shaded` holds the one star weapons and `shaded_stars` the rest, and the other weapons on it
+   change slightly too: to keep them, copy only the new 32×32 cell into the old picture, and say so in its
    `description` in `images.json`. Pick the seed that keeps the shapes and adds no speckle.
 6. **Name it** in `GearDB.NAMES`.
 7. **Stand it at the camp:** run `python3 tools/art/camp.py`. Look at it there in `assets/sprites/camp/weapons.png`, and
-   [change how it stands](CAMP.md#changing-the-shops-front-or-the-weapons) if head down makes no sense for it.
+   [change how it stands](CAMP.md#changing-the-shops-front-or-the-weapons) if head down makes no sense for it (`UPRIGHT`), or it's blunt and rests on its head (`RESTING`).
 8. **Check it** in the game, with [the usual checks](ART_DIRECTION.md#before-it-goes-in):
    `tools/dev/screenshots.sh capture out.gif 60 2 1 sub=3 allgear weapon=RANK`.
 

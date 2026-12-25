@@ -5,7 +5,7 @@ The style everything shares, how art and sound are made, and the lands, shop and
 | Document | Holds |
 |---|---|
 | [The knight](KNIGHT.md) | His layers, armor, capes, hair and outfits, and how to draw more |
-| [Weapons](WEAPONS.md) | The 36 weapons, his attacks, the four star particles, and how to make more |
+| [Weapons](WEAPONS.md) | His weapons, his attacks, the four star particles, and how to make more |
 | [Vesper](VESPER.md) | The shopkeeper, and how to draw her outfits |
 | [Alistair](ALISTAIR.md) | The owl at the camp: its character, voice and looks |
 | [The camp](CAMP.md) | The clearing by the shop: what happens there, its look, and how to add to it |
@@ -43,7 +43,7 @@ Grim · weathered · lonely · determined · cold neon against rust and ash · a
 | Gold / rewards | Tarnished gold | `#c9a24a` |
 | Text | Bone white | `#d8d4c8` |
 
-## The nine grades
+## The grades
 Gear, skills, crests and glows all use the grade's color (`Balance.GRADE_COLORS`), and gear its material. A grade is told by both.
 
 | Grade | Color | Material | Rings and amulets |
@@ -111,7 +111,7 @@ making the next one. PixelLab is best at shading or changing a picture that's al
 ### A new icon
 All are 32×32 on their own words in `images.json`: one object, centered, bold, a thick dark outline, no text. Add it to its folder, try seeds, then
 run its script:
-- **Ring or amulet** (`gear`, `gear_icons.py`): the material and color of its [grade](#the-nine-grades). Its look can't be told by outline
+- **Ring or amulet** (`gear`, `gear_icons.py`): the material and color of its [grade](#the-grades). Its look can't be told by outline
   alone at this size, so let the gem and color do it.
 - **Skill** (`skills`, `skill_icons.py`): what the skill does as one object, not a scene and no people. The script cuts it out and frames it in the grade's color;
   a cooldown number must read on top.

@@ -166,7 +166,7 @@ weapons, eleven animations, one- and two-handed stances, and the system that let
 
 **The user decides:**
 - **[His new name](#rename-the-main-character-and-maybe-the-game).** His look is chosen: the wanderer's face and scarf with the ember look's armor (`candidates/player/`).
-- **Check on the phone:** his size beside the enemies, spears in two hands, whether his arms swing the right amount and the shoulder plate sits right on them, the stroll into camp, whether the hit reaction comes too often when he's surrounded, how long he lies there when he falls, and [the nine armors](KNIGHT.md#the-armors): does each read at a glance, are the tall shoulders (Moonsteel, Hallowed, Primordial) too much, and is Abyssal dark enough?
+- **Check on the phone:** his size beside the enemies, spears in two hands, whether his arms swing the right amount and the shoulder plate sits right on them, the stroll into camp, whether the hit reaction comes too often when he's surrounded, how long he lies there when he falls, and [the nine armors](KNIGHT.md#the-armors): does each read at a glance, and are the tall shoulders (Moonsteel, Hallowed, Primordial) too much?
 
 **Still to do:**
 - Stances of their own for more kinds of weapon (a heavy two-handed overhead for big axes and hammers), being thrown back, and landing.
@@ -175,6 +175,12 @@ weapons, eleven animations, one- and two-handed stances, and the system that let
 
 Best settled before the PixelLab skill effects, more outfits and armor looks for each star: all of them are drawn to fit his poses.
 - **Done when** he's the default and holds up beside the bosses in captures of every animation, and the docs describe only him.
+
+### A tenth gear grade
+Four weapons, an armor, a ring and an amulet past Primordial, made in a session of its own by following `/new-grade`. It's also the test of that recipe: what the session had to work out
+for itself, or got wrong, goes back into the recipe and the docs it points to.
+- **To settle with the user first:** its name, material and color, the shape of the armor's shoulder, and when in the year it arrives.
+- **Done when** it's in, looks at home beside the nine, and the year still paces as it did.
 
 ### 2. Lands, enemies and bosses: check on the phone
 In: fourteen lands, each with two regular enemies and a boss of its own ([Enemies](ART_DIRECTION.md#enemies), [Biomes](ART_DIRECTION.md#biomes)).

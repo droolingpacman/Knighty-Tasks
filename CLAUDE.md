@@ -44,6 +44,7 @@ Each fact lives in one document; this file holds only the always-on rules and po
 - Commands and project layout: `README.md` (Build from source, Project layout)
 - How the systems work, updates and builds: `docs/DESIGN.md`; gear: `docs/GEAR_AND_CUSTOMIZATION.md`;
   skills, ranks and pacing: `docs/SKILLS_AND_PROMOTIONS.md`
+- A new gear grade, armor or weapon: start with `/new-grade`
 - Vesper (character, lines, looks, drawing outfits): `docs/VESPER.md`
 - Alistair, the owl of Last Light (character, lines, looks): `docs/ALISTAIR.md`
 - The camp (how it works, its look, adding pieces): `docs/CAMP.md`

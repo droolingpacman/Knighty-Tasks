@@ -56,7 +56,7 @@ new gear to chase.
 
 Every weapon rank is a **different kind of weapon** with its own name and look, and every grade has its own armor. Both
 show on the knight and match their icons, so upgrading is visible. Rings and amulets have a look per grade. How they look
-is in [Weapons](WEAPONS.md) and [The knight](KNIGHT.md#the-armors).
+is in [Weapons](WEAPONS.md) and [The knight](KNIGHT.md#the-armors). A grade is added with [`/new-grade`](WORKFLOW.md#chat-shortcuts).
 
 ### Getting gear: the Shop
 - The **Shop**, entered from [the camp](CAMP.md), sells summons over the counter of its keeper, [Vesper](VESPER.md):
