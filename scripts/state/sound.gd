@@ -19,6 +19,7 @@ const SFX := {
 	"hit": [-13.0, 3, 0.06, 0.08], "crit": [-8.0, 2, 0.08, 0.05], "kill": [-11.0, 2, 0.08, 0.06],
 	"hero_hit": [-12.0, 2, 0.1, 0.06], "hero_died": [-5.0, 1, 1.0, 0.0],
 	"boss": [-4.0, 1, 1.0, 0.0], "boss_failed": [-6.0, 1, 1.0, 0.0],
+	"boss_windup": [-9.0, 1, 0.5, 0.05], "boss_break": [-6.0, 1, 0.3, 0.03], "boss_throw": [-7.0, 1, 0.3, 0.04],
 	"trial": [-4.0, 1, 1.0, 0.0], "trial_failed": [-6.0, 1, 1.0, 0.0],
 	# One per skill ("skill_" + id); passives that proc often are quieter.
 	"skill_cleave": [-8.0, 2, 0.1, 0.04], "skill_lunge": [-8.0, 2, 0.1, 0.04], "skill_heavy_blow": [-11.0, 1, 0.3, 0.06],

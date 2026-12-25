@@ -129,6 +129,26 @@ def boss():
                       (horn("A2", 1.0, 0.35, 1100), 0.45)), 0.8, 0.35)
 
 
+def boss_windup():
+    """A boss draws itself up for its special: a low growl that swells and climbs."""
+    d = 0.95
+    growl = lowpass(osc("saw", freq_curve(48, 78, d), d) * (0.7 + 0.3 * osc("sine", 27, d)), freq_curve(260, 900, d)) * env(d, 0.6, 0.05, 0.9, 0.2) * 0.5
+    air = lowpass(osc("noise", 0, d), freq_curve(300, 1800, d)) * env(d, 0.7, 0.02, 0.9, 0.15) * 0.16
+    return reverb(mix(growl, air), 0.35, 0.2)
+
+
+def boss_break():
+    """Its special is broken: a hard crack, something splitting, and a bright ring over a thud."""
+    crack = highpass(osc("noise", 0, 0.12), 1200) * env(0.12, 0.001, 0.04, 0.2, 0.06) * 0.7
+    return reverb(mix(thud(70, 0.28, 0.9), crack, (crack * 0.5, 0.07), (ring(1180, 0.6, 7, 0.22), 0.02), (ring(1770, 0.5, 8, 0.12), 0.05)), 0.45, 0.28)
+
+
+def boss_throw():
+    """The knight is thrown: a deep blow, a rush of air and armor hitting the road."""
+    air = lowpass(osc("noise", 0, 0.3), freq_curve(2400, 400, 0.3)) * env(0.3, 0.02, 0.1, 0.5, 0.16) * 0.3
+    return reverb(mix(thud(48, 0.34, 1.0), air, (thud(130, 0.1, 0.4), 0.24), (ring(520, 0.14, 22, 0.1), 0.25)), 0.35, 0.22)
+
+
 def boss_failed():
     return reverb(mix(horn("A2", 0.5, 0.45, 800), (horn("F2", 0.9, 0.45, 700), 0.35)), 0.7, 0.35)
 
