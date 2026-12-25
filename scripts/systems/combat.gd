@@ -1648,7 +1648,7 @@ static func seconds_per_wave(hero_stats: Dictionary, stage: int) -> float:
 	var by_damage := hp / maxf(Stats.estimated_dps(hero_stats, hp, size), 0.001)
 	var interval: float = 1.0 / hero_stats["atk_speed"]
 	var each := pow(pow(by_damage, 3.0) + pow(interval + STEP_ON, 3.0), 1.0 / 3.0)
-	return size * each - interval + (SPAWN_X - ATTACK_RANGE) / RUN_SPEED
+	return size * each - interval + (SPAWN_X - ATTACK_RANGE) / (RUN_SPEED * (1.0 + Stats.run_bonus(hero_stats)))
 
 
 ## Seconds a lap takes beyond its waves: the run to the chest, a moment there and the fade.

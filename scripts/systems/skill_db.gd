@@ -138,7 +138,7 @@ const SKILLS := {
 	"abyssal_pact": {"name": "Abyssal Pact", "grade": 5, "kind": "buff", "reach": 3, "stat": "atk", "timing": "price",
 		"power": 150.0, "duration": 12.0, "cooldown": 34.0, "effect": {"kind": "hp_cost", "pct": 35.0}},
 	"black_sun": {"name": "Black Sun", "grade": 5, "kind": "aoe", "reach": 5, "timing": "buff", "pulls": 2.0,
-		"power": 4000.0, "cooldown": 24.0, "effect": {"kind": "hunger", "pct": 25.0, "boss": 3}},
+		"power": 4000.0, "cooldown": 24.0, "effect": {"kind": "hunger", "pct": 25.0, "boss": 5}},
 	"void_heart": {"name": "Void Heart", "grade": 5, "kind": "innate", "power": 30.0, "cooldown": 0.0},
 }
 

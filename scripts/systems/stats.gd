@@ -93,6 +93,7 @@ static func estimated_dps(s: Dictionary, foe_hp := INF, crowd := 1) -> float:
 	var landed := [] ## The damage skills' casts: [id, damage of each of its hits against a plain one's, hits, casts a second].
 	var vuln := 0.0 ## Average extra damage taken from armor break and embers.
 	var swing_bonus := 0.0 ## How much harder plain swings hit (Battle Tempo), as a fraction.
+	var cleave := 0.0 ## Share of each swing that also hits the next enemy of a line (Frenzy), on average.
 	var swing_proc := 0.0 ## Extra hits (in % ATK) every-Nth-swing passives add to each swing.
 	var moon := {} ## The equipped Full Moon, or {}.
 	var casts := 0.0 ## Skills cast a second (what fills the moon)...
@@ -158,6 +159,7 @@ static func estimated_dps(s: Dictionary, foe_hp := INF, crowd := 1) -> float:
 					"swing": # harder and faster at the same time
 						var faster: float = info["speed"] / 100.0
 						speed_buff += faster * uptime
+						cleave += eff["pct"] / 100.0 * uptime if crowd > 1 else 0.0
 						swing_bonus += p * uptime * (1.0 + faster) / (1.0 + faster * uptime)
 	var crit_rate := minf(s["crit_rate"] + crit_buff, 1.0)
 	var buffed_hit: float = s["atk"] * (1.0 + atk_buff) * (1.0 + crit_rate * (s["crit_dmg"] - 1.0))
@@ -180,9 +182,19 @@ static func estimated_dps(s: Dictionary, foe_hp := INF, crowd := 1) -> float:
 	swing_dps *= 1.0 + swing_bonus
 	if foe_hp < INF:
 		var plain: float = s["atk"] * (1.0 + atk_buff) * (1.0 + swing_bonus + swing_proc * s["skill_dmg"])
-		swing_dps = s["atk_speed"] * (1.0 + speed_buff) * foe_hp / swings_to_kill(foe_hp / maxf(plain, 0.001), crit_rate, s["crit_dmg"])
+		swing_dps = s["atk_speed"] * (1.0 + speed_buff) * foe_hp / swings_to_kill(foe_hp / maxf(plain, 0.001), crit_rate, s["crit_dmg"]) * (1.0 + cleave)
 		proc_dps = 0.0
 	return (swing_dps + proc_dps + skill_dps * buff_ratio) * (1.0 + vuln)
+
+
+## How much faster he runs on average with his skills (Frenzy), as a fraction.
+static func run_bonus(s: Dictionary) -> float:
+	var out := 0.0
+	for sk in s["skills"]:
+		var info := SkillDB.info(sk["id"])
+		if info.has("run"):
+			out += info["run"] / 100.0 * minf(info["duration"] / (info["cooldown"] * (1.0 - s["cdr"])), 1.0)
+	return out
 
 
 ## Swings it takes on average to fell an enemy with `hp` times a plain hit's health, whose last blow and crits are partly wasted.

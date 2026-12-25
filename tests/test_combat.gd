@@ -602,6 +602,8 @@ func _typical(stage: int, atk_hits: float, speed: float, crit: float, crit_dmg: 
 func test_offline_estimate_matches_the_live_laps() -> void:
 	for knight in [_typical(0, 4.0, 1.0, 0.05, 1.5, []), _typical(45, 6.0, 1.3, 0.12, 3.5, ["whirlwind", "second_wind"]),
 			_typical(85, 10.0, 1.75, 0.22, 15.0, ["battle_tempo", "rend", "whirlwind"]),
+			_typical(85, 10.0, 1.75, 0.22, 15.0, ["breakthrough", "battle_tempo", "rend"]),
+			_typical(120, 12.0, 2.0, 0.3, 20.0, ["frenzy", "moonwell", "cinder_step"]),
 			_typical(150, 25.0, 2.3, 0.38, 80.0, ["ember_wave", "bloodrite", "cinderbrand", "full_moon"]),
 			_typical(222, 200.0, 2.58, 0.52, 400.0, ["void_rend", "abyssal_pact", "black_sun", "ember_wave", "bloodrite"])]:
 		var s: PlayerState = knight[0]

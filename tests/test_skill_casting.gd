@@ -862,7 +862,7 @@ func test_black_sun_only_hits_a_boss() -> void:
 	assert_near(boss["attack_cd"], 0.2, 0.001)
 	assert_false(c.held(boss))
 	_sun_for(c, 2.1)
-	assert_near(1e6 - boss["hp"], 6000.0, 0.01, "(a boss counts as three)")
+	assert_near(1e6 - boss["hp"], 8000.0, 0.01, "(a boss counts as five)")
 
 
 func test_black_sun_takes_hold_of_those_who_come_into_reach_late() -> void:
