@@ -224,14 +224,15 @@ class Clothes:
 		"""{slot: {pixel: color}} for a pose."""
 		pose = self.w.poses[cell]
 		out = {slot: {} for slot in SLOTS}
+		slot_of = {**SLOT_OF, "glove_near": "hand"} if cell[2] else SLOT_OF  # Both his fists close over the shaft.
 		rank = {p: i for i, p in enumerate(ORDER)}
 		for q, p in pose.part.items():
 			if p in SLOT_OF and self.on[p]:
-				out[SLOT_OF[p]][q] = self.color(p, body.back(pose, self.w.still, p, q))
+				out[slot_of[p]][q] = self.color(p, body.back(pose, self.w.still, p, q))
 			elif p == "ink":  # A line between two parts goes with the nearer one.
 				beside = [pose.part[by(q, d)] for d in body.AROUND if pose.part.get(by(q, d)) in rank]
 				if beside:
-					out[SLOT_OF[max(beside, key=rank.get)]][q] = INK
+					out[slot_of[max(beside, key=rank.get)]][q] = INK
 		for i, p in enumerate(ORDER):
 			if p not in pose.bones or not self.beyond[p]:
 				continue
@@ -247,7 +248,7 @@ class Clothes:
 			grown = {q: grown[q] for blob in body.groups(k for k, c in grown.items() if not is_ink(c)) if len(blob) > 2 and blob & near
 				for q in blob | {by(k, d) for k in blob for d in body.SIDES if is_ink(grown.get(by(k, d), (99, 99, 99)))}}  # Nothing loose.
 			taken = {q for q, k in pose.part.items() if k in rank or k == "head"}
-			out[SLOT_OF[p]].update(outlined(grown, taken))
+			out[slot_of[p]].update(outlined(grown, taken))
 		if self.plate:  # It sits on his shoulder: it goes where his head and chest go, not where his arm swings.
 			turn, dx, dy = self.w.turns[cell]
 			joint0 = body.middle(self.w.still.of["head"])
@@ -394,11 +395,14 @@ def grips(w):
 
 
 def angles():
-	return sorted({cell[2] for anim in body.ANIMS.values() for cell in anim["cells"]})
+	return sorted({turn for anim in body.ANIMS.values() for _, turn in anim["cells"]})
 
 
 # Swords whose guard would lie under his fist, and how many pixels they're slid forward so that he holds the handle.
 SLIDE = {4: 2, 8: 2, 12: 1, 16: 3, 19: 3, 20: 2, 24: 2, 29: 2, 32: 1}
+# How he stands with a weapon, by rank: a stance has animations of its own in mannequin.ANIMS ("idle/two_hands"). The rest are
+# held in one hand. With nothing in his hands the game asks for "empty_hands".
+STANCES = {"two_hands": (3, 7, 11, 13, 21, 23, 26, 27, 30, 31, 34)}
 
 
 def write_weapon(rank):
@@ -420,17 +424,19 @@ def write_rig(w):
 	half, margin = WEAPON_CELL // 2, (WEAPON_CELL - FRAME) // 2
 	anims = {}
 	for name, anim in body.ANIMS.items():
-		hands = [at[cell[:2]] for cell in anim["cells"]]
-		anims[name] = {**anim, "cells": [CELLS.index(cell[:2]) for cell in anim["cells"]], "held": [turns.index(cell[2]) for cell in anim["cells"]],
+		hands = [at[shows] for shows, _ in anim["cells"]]
+		anims[name] = {**anim, "cells": [CELLS.index(shows) for shows, _ in anim["cells"]], "held": [turns.index(turn) for _, turn in anim["cells"]],
 			"at": [[x + margin - half, y + margin - half] for x, y in hands]}
-	anims["stab"] = {**anims["thrust"]}  # With a pointed weapon the light is a dart; any other weapon thrusts without.
-	anims["thrust"]["arc"] = [0] * len(anims["thrust"]["cells"])
+	for name in [n for n in anims if n.split("/")[0] == "thrust"]:  # With a pointed weapon the light is a dart; any other thrusts without.
+		anims[name.replace("thrust", "stab")] = {**anims[name]}
+		anims[name]["arc"] = [0] * len(anims[name]["cells"])
 	info = {
 		"frame": FRAME, "cols": COLS, "rows": ROWS, "anchor": ANCHOR, "face": [27, 21, 18, 18], "slots": SLOTS,
 		"as_drawn": {"hair_color": ["hair", 0]},
 		"weapon": {"cell": WEAPON_CELL, "cols": 6, "rows": -(-len(turns) // 6)},
 		"anims": anims,
 		"grips": {str(i): [half - margin, half - margin, round(math.radians(t), 3)] for i, t in enumerate(turns)},
+		"stances": {str(r): stance for stance, ranks in STANCES.items() for r in ranks},
 		"stab_grips": {str(r): {} for r in weapons.THRUSTS},
 		"sparks": {str(r): weapons.spark_points(r) for r in range(3, weapons.RANKS, 4)},
 	}
@@ -444,7 +450,7 @@ def write_arc(w):
 	"""The slash's sweep of light, from behind his head down in front of him, and the thrust's dart."""
 	glow, pale, core = (79, 159, 224), (160, 210, 245), (235, 248, 255)
 	cells = {}
-	for cell, strength in ((("slash", 7), 1.0), (("slash", 8), 0.45)):
+	for cell, strength in [(c, k) for c in CELLS for n, k in ((7, 1.0), (8, 0.45)) if c[:2] == ("slash", n)]:
 		pose = w.poses[cell]
 		cx, cy = pose.bones["arm_far"][0]
 		on = {}
@@ -460,7 +466,7 @@ def write_arc(w):
 					on[(x, y)] = (core if off < wide * 0.3 else pale if off < wide * 0.6 else glow, "blade")
 		cells[cell] = on
 	hands = grips(w)
-	for cell, strength in ((("thrust", 4), 1.0), (("thrust", 5), 0.55)):  # The dart: a long point of light around the weapon.
+	for cell, strength in [(c, k) for c in CELLS for n, k in ((4, 1.0), (5, 0.55)) if c[:2] == ("thrust", n)]:  # The dart: a long point of light around the weapon.
 		on = {}
 		for x in range(FRAME // 2, FRAME + ARC_PAST):
 			for y in range(FRAME):

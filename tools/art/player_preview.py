@@ -52,9 +52,15 @@ def dressed(look):
 	return out
 
 
+def as_held(anim, rank):
+	"""The animation of the weapon's stance, if it has one (HeroRig.in_stance)."""
+	own = "%s/%s" % (anim, RIG["stances"].get(str(rank), ""))
+	return own if own in RIG["anims"] else anim
+
+
 def frame(on, anim, n, rank=-1):
-	"""One frame of an animation."""
-	a = RIG["anims"][anim]
+	"""One frame of an animation, as he stands with that weapon."""
+	a = RIG["anims"][as_held(anim, rank)]
 	im = Image.new("RGBA", (BIG, BIG))
 	move = a.get("move", [0] * 99)[n]
 	for slot in RIG["slots"]:
@@ -81,14 +87,14 @@ def paste(page, im, at, zoom):
 
 
 def anims(path, look, rank, zoom):
-	names = [n for n in RIG["anims"] if n != "thrust"]
+	names = [n for n in RIG["anims"] if n != "thrust" and "/" not in n]
 	box = (18, 16, 122, 98)
 	w, h = (box[2] - box[0]) * zoom, (box[3] - box[1]) * zoom
 	page = Image.new("RGB", (8 * w, len(names) * h), BACK)
 	draw = ImageDraw.Draw(page)
 	on = dressed(look)
 	for y, name in enumerate(names):
-		for x in range(len(RIG["anims"][name]["cells"])):
+		for x in range(len(RIG["anims"][as_held(name, rank)]["cells"])):
 			paste(page, frame(on, name, x, rank).crop(box), (x * w, y * h), zoom)
 		draw.text((4, y * h + 4), name, fill="white")
 	page.save(path)
@@ -140,7 +146,7 @@ def gif(path, look, rank):
 	on = dressed(look)
 	frames, times = [], []
 	for name, loops in (("idle", 2), ("run", 3), ("attack", 2), ("stab", 2), ("cast", 1), ("raise", 1), ("ram", 1), ("hit", 2), ("death", 1)):
-		a = RIG["anims"][name]
+		a = RIG["anims"][as_held(name, rank)]
 		for _ in range(loops):
 			for n in range(len(a["cells"])):
 				page = Image.new("RGB", (100 * 5, 84 * 5), BACK)

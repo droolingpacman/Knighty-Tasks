@@ -3171,14 +3171,19 @@
    }
   },
   "anims": {
+   "walk": [
+    "mannequin",
+    "The mannequin lowers the cyan arm so that the magenta fist hangs down beside his hip, and strolls to the right on the spot at an easy pace: short steps, one foot after the other, the red fist and the magenta fist hanging low and swinging a little in turn, body upright, head level, the pink cape hanging behind him. The movement is small and calm. No weapon, no motion lines, no trails, no glow, no effects of any kind. He stays in place on the canvas, keeps his size and keeps facing right.",
+    8
+   ],
    "idle": [
     "mannequin",
-    "The magenta fist on the cyan arm is empty and stays still in front of him at waist height. The mannequin stands almost still and breathes: his chest and head sink and rise by a hair, his feet never move, the tail of the pale blue scarf stirs softly, in a calm loop. The movement is small and calm. No weapon, no motion lines, no trails, no glow, no effects of any kind. He stays in place on the canvas, keeps his size and keeps facing right.",
+    "The mannequin breathes in a calm fighting stance: both arms move gently with each breath, the yellow elbow opens and closes a little so that the red fist rises and falls, and the empty magenta fist held out in front of him bobs slowly up and down. His feet never move, in a calm loop. The movement is small and calm. No weapon, no motion lines, no trails, no glow, no effects of any kind. He stays in place on the canvas, keeps his size and keeps facing right.",
     8
    ],
    "run": [
     "mannequin",
-    "The magenta fist on the cyan arm is empty and stays still in front of him at waist height. The mannequin jogs to the right on the spot in a light, easy looping jog: short quick steps, feet barely leaving the ground, knees low, body upright and steady, head level, the pink cape and pale blue scarf tail lifting only a little behind him. The movement is small and calm. No weapon, no motion lines, no trails, no glow, no effects of any kind. He stays in place on the canvas, keeps his size and keeps facing right.",
+    "The mannequin jogs to the right on the spot in a light, easy looping jog: short quick steps, knees low, body upright, head level. The yellow arm is bent and the red fist swings gently forward and back with each step. The empty magenta fist on the cyan arm stays out in front of him at waist height and bobs softly up and down. The pink cape and pale blue scarf tail lift only a little behind him. The movement is small and calm. No weapon, no motion lines, no trails, no glow, no effects of any kind. He stays in place on the canvas, keeps his size and keeps facing right.",
     8
    ],
    "slash": [

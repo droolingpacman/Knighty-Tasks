@@ -4,7 +4,7 @@ PixelLab animates a mannequin whose shirt, sleeves, gloves, trousers, boots and 
 (pixellab/player/<animation>/). The colors survive, so they say where each part is, in front of what, and how it's
 turned. player.py lays clothes on that: a piece is drawn once, on the standing body, and follows him everywhere.
 
-A new animation is one more entry in CELLS (docs/KNIGHT.md has the recipe). Nothing in the wardrobe is drawn again.
+A new animation is one more entry in ANIMS (docs/KNIGHT.md has the recipe). Nothing in the wardrobe is drawn again.
 
     python3 tools/art/mannequin.py --master      writes pixellab/player/colored.png, his body in its colors, and
                                                  mannequin.png, which the animations start from: that body over the bald
@@ -33,24 +33,50 @@ JOINTS = {"arm_near": ("torso", "glove_near"), "arm_far": ("torso", "glove_far")
 	"leg_far": ("torso", "boot_far"), "glove_near": ("arm_near", None), "glove_far": ("arm_far", None),
 	"boot_near": ("leg_near", None), "boot_far": ("leg_far", None), "torso": ("head", None)}
 
-# The frames used, as (PixelLab's animation, its frame, the weapon's angle in degrees: 0 forward, -90 up). An animation of the
-# game is a list of them; a frame used twice is one cell of his sheets.
+
+
+def drawn(name, frames, *angles):
+	"""Cells as PixelLab drew them. A cell is (what shows, the weapon's angle in degrees: 0 forward, -90 up), and what shows is
+	(PixelLab's animation, its frame, how his arms are moved, or None). The last angle given goes on."""
+	return [((name, n, None), angles[min(i, len(angles) - 1)]) for i, n in enumerate(frames)]
+
+
+def both(name, frames, *holds):
+	"""The same with both hands on the shaft (hold): each of `holds` is (the weapon's angle, how far his front hand is moved, how far
+	behind it his other hand grips)."""
+	out = []
+	for i, n in enumerate(frames):
+		angle, move, behind = holds[min(i, len(holds) - 1)]
+		out.append(((name, n, (move, angle, behind)), angle))
+	return out
+
+
+# An animation of the game is a list of cells; what shows twice is one cell of his sheets. "idle/two_hands" is the idle of the
+# stance "two_hands" (STANCES in player.py), and an animation that a stance doesn't have is the usual one.
 ANIMS = {
-	"idle": {"cells": [("idle", n, -58) for n in range(1, 9)], "fps": 5.0, "loop": True},
-	"run": {"cells": [("run", n, -50) for n in range(1, 9)], "fps": 11.0, "loop": True},
-	"attack": {"cells": [("slash", 3, -80), ("slash", 4, -118), ("slash", 7, 8), ("slash", 8, 16), ("slash", 8, -16)], "fps": 20.0,
-		"loop": False, "hit": 2},
-	"thrust": {"cells": [("thrust", 1, -14), ("thrust", 2, -6), ("thrust", 4, 0), ("thrust", 5, 0), ("thrust", 7, -14)], "fps": 20.0,
-		"loop": False, "hit": 2},
-	"raise": {"cells": [("slash", 2, -70), ("slash", 3, -80), ("slash", 4, -100)], "fps": 16.0, "loop": False},
-	"ram": {"cells": [("charge", n, -32) for n in (2, 3, 4)], "fps": 14.0, "loop": False},
-	"hit": {"cells": [("hit", 3, -70), ("hit", 4, -64), ("hit", 5, -58)], "fps": 14.0, "loop": False},
-	"death": {"cells": [("hit", 3, -70), ("death", 1, -14), ("death", 2, 0), ("death", 4, 0), ("death", 5, 0)], "fps": 9.0, "loop": False,
-		"stay": True},
-	"cast": {"cells": [("cast", n, -58) for n in (1, 2, 3, 4, 5, 7)], "fps": 12.0, "loop": False},
-	"sit": {"cells": [("sitting", 0, -58)], "fps": 1.0, "loop": True},
+	"idle": {"cells": drawn("idle", range(1, 9), -58), "fps": 5.0, "loop": True},
+	"run": {"cells": drawn("run", range(1, 8), -50), "fps": 10.0, "loop": True},
+	"attack": {"cells": drawn("slash", (3, 4, 7, 8, 8), -80, -118, 8, 16, -16), "fps": 20.0, "loop": False, "hit": 2},
+	"thrust": {"cells": drawn("thrust", (1, 2, 4, 5, 7), -14, -6, 0, 0, -14), "fps": 20.0, "loop": False, "hit": 2},
+	"raise": {"cells": drawn("slash", (2, 3, 4), -70, -80, -100), "fps": 16.0, "loop": False},
+	"ram": {"cells": drawn("charge", (2, 3, 4), -32), "fps": 14.0, "loop": False},
+	"hit": {"cells": drawn("hit", (3, 4, 5), -70, -64, -58), "fps": 14.0, "loop": False},
+	"death": {"cells": drawn("hit", (3,), -70) + drawn("death", (1, 2, 4, 5), -14, 0), "fps": 9.0, "loop": False, "stay": True},
+	"cast": {"cells": drawn("cast", (1, 2, 3, 4, 5, 7), -58), "fps": 12.0, "loop": False},
+	"sit": {"cells": drawn("sitting", (0,), -58), "fps": 1.0, "loop": True},
+	"idle/two_hands": {"cells": both("idle", range(1, 9), (-32, (-3, 1), 11)), "fps": 5.0, "loop": True},
+	"run/two_hands": {"cells": both("run", range(1, 8), (-32, (-3, 1), 11)), "fps": 10.0, "loop": True},
+	"attack/two_hands": {"cells": both("slash", (2, 2, 7, 8, 8), (-62, (-4, 2), 11), (-76, (-5, 0), 11), (6, (0, -2), 11), (12, (0, -1), 11),
+		(-14, (-2, 0), 11)), "fps": 20.0, "loop": False, "hit": 2},
+	"thrust/two_hands": {"cells": both("thrust", (1, 2, 4, 5, 7), (-10, (0, 4), 10), (-4, (0, 4), 10), (0, (-2, 2), 11), (0, (-2, 2), 11),
+		(-12, (-3, 2), 11)), "fps": 20.0, "loop": False, "hit": 2},
+	"raise/two_hands": {"cells": both("slash", (2,), (-62, (-4, 2), 11)) + both("slash", (2,), (-76, (-5, 0), 11)), "fps": 12.0, "loop": False},
+	"ram/two_hands": {"cells": both("charge", (2, 3, 4), (-20, (-1, 0), 11)), "fps": 14.0, "loop": False},
+	"hit/two_hands": {"cells": both("hit", (3, 4, 5), (-44, (-1, 1), 11), (-38, (-1, 1), 11), (-32, (-3, 1), 11)), "fps": 14.0, "loop": False},
+	"idle/empty_hands": {"cells": drawn("walk", (3,), -58), "fps": 1.0, "loop": True},
+	"run/empty_hands": {"cells": drawn("walk", range(2, 9), -58), "fps": 13.0, "loop": True},  # The camp plays it slower.
 }
-CELLS = list(dict.fromkeys(cell[:2] for anim in ANIMS.values() for cell in anim["cells"]))
+CELLS = list(dict.fromkeys(shows for anim in ANIMS.values() for shows, _ in anim["cells"]))
 
 SIDES = ((1, 0), (-1, 0), (0, 1), (0, -1))
 AROUND = SIDES + ((1, 1), (1, -1), (-1, 1), (-1, -1))
@@ -66,10 +92,13 @@ def pixels(im, at=(0, 0)):
 	return {(x + at[0], y + at[1]): px[x, y][:3] for x in range(im.width) for y in range(im.height) if px[x, y][3] >= 128}
 
 
+LOWER = {("run", 2): 1, ("run", 3): 2, ("run", 4): 2}  # Pixels a frame is moved down: he jogs, he doesn't hop.
+
+
 def picture_of(cell):
 	"""The colors of a cell. Frame 0 is a picture by itself."""
-	name, n = cell
-	colors = picture("%s/%02d" % cell if n else name)
+	name, n, arms = cell
+	colors = picture("%s/%02d" % (name, n) if n else name, (0, LOWER.get((name, n), 0)))
 	if name == "sitting":  # PixelLab gave some of his far leg other colors, and laid a ball beside him.
 		colors = {q: c for q, c in colors.items() if q[0] < 49 or q[1] < 49}
 		for q, c in colors.items():
@@ -77,7 +106,75 @@ def picture_of(cell):
 				colors[q] = (118, 216, 24) if part_of(c) == "boot_near" else (112, 30, 214)
 			elif q[1] >= 50 and part_of(c) in ("torso", "arm_far"):
 				colors[q] = (32, 120, 240)
-	return colors
+	return hold(colors, *arms) if arms else colors
+
+
+CHEST, NEAR, FIST = (24, 236, 92), (250, 217, 37), (240, 34, 34)
+
+
+def hold(colors, move, angle, behind):
+	"""Both his hands on a shaft: the front fist moved a little, and the near arm drawn anew from its shoulder to a fist `behind` pixels
+	further down the shaft. Everything he wears follows, as it follows any arm."""
+	part = {q: part_of(c) for q, c in colors.items()}
+	limb = lambda *names: {q for q, p in part.items() if p in names}
+	rim = lambda shape: {by(q, d) for q in shape for d in AROUND if part.get(by(q, d)) == "ink"}
+	out = dict(colors)
+
+	near = groups(limb("arm_near", "glove_near"))[0]
+	low = {q: c for q, c in colors.items() if part[q] in ("leg_near", "leg_far", "boot_near", "boot_far", "torso")}
+	hip = min(y for x, y in low if part[(x, y)].startswith("leg"))
+	gap = near | {q for q in rim(near) if all(by(q, d) in colors for d in SIDES)}
+	for q in gap:  # What was behind the arm: his body goes on there.
+		out[q] = CHEST if q[1] < hip else low[nearest(low, q)]
+
+	arm, fist = limb("arm_far"), limb("glove_far")
+	x0, x1 = min(x for x, _ in arm | fist), middle(fist)[0]
+	for q in arm | fist | rim(arm | fist):
+		if not any(part.get(by(q, d)) in ("torso", "scarf", "head", "cape", "leg_far", "leg_near") for d in SIDES) or q in arm | fist:
+			out.pop(q, None)
+	front = {by(q, move): colors[q] for q in fist}
+	to = middle(front)
+	start = (x0 + 1, middle(arm)[1])
+	reach = {q: colors[nearest(arm, q)] for q in stroke([start, to], [2.2, 2.0])} if arm else {}
+	lay(out, {**reach, **front}, lambda q: q not in out or part.get(q) in ("arm_far", "glove_far"))
+
+	a = math.radians(angle)
+	hand = (to[0] - behind * math.cos(a), to[1] - behind * math.sin(a))
+	top = min(y for _, y in near)
+	shoulder = (middle(q for q in near if q[1] < top + 5)[0], top + 3.5)
+	long = math.dist(shoulder, hand)
+	bend = max(0.0, 13 - long) * 0.6 + 1  # The elbow hangs below the straight line.
+	elbow = ((shoulder[0] + hand[0]) / 2 - bend * (hand[1] - shoulder[1]) / long * 0.6, (shoulder[1] + hand[1]) / 2 + bend)
+	sleeve, fingers = stroke([shoulder, elbow, hand], [3.8, 2.9, 2.0]), stroke([hand, hand], [2.3, 2.3])
+	cape = limb("cape")
+	for q in gap:  # Behind his back it's the cape.
+		if cape and q[0] < min((x for x, y in sleeve if y == q[1]), default=0):
+			out[q] = colors[nearest(cape, q)]
+	lay(out, {**{q: NEAR for q in sleeve}, **{q: FIST for q in fingers}}, lambda q: part.get(q) not in ("head", "scarf"))
+	return out
+
+
+def stroke(points, wide):
+	"""The pixels of a thick line through `points`, `wide` to each side at each of them."""
+	out = set()
+	for (p, r), (q, s) in zip(list(zip(points, wide)), list(zip(points, wide))[1:]):
+		steps = max(1, round(math.dist(p, q) * 3))
+		for i in range(steps + 1):
+			k = i / steps
+			x, y, reach = p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k, r + (s - r) * k
+			out |= {(u, v) for u in range(math.floor(x - reach), math.ceil(x + reach) + 1) for v in range(math.floor(y - reach), math.ceil(y + reach) + 1)
+				if math.dist((u, v), (x, y)) <= reach}
+	return out
+
+
+def lay(out, shape, may):
+	"""Puts a limb over a picture with a line round it, on the pixels it `may` cover."""
+	shape = {q: c for q, c in shape.items() if may(q)}
+	for q in shape:
+		for d in SIDES:
+			if by(q, d) not in shape and may(by(q, d)):
+				out[by(q, d)] = INK
+	out.update(shape)
 
 
 def picture(name, at=(0, 0)):
@@ -218,7 +315,7 @@ def standing():
 
 
 def poses():
-	"""{(animation, frame): Pose} for all of CELLS."""
+	"""{what shows: Pose} for all of CELLS."""
 	still = standing()
 	out = {}
 	for cell in CELLS:
@@ -323,7 +420,7 @@ def show_parts(path):
 			draw.rectangle((ox + q[0] * zoom, oy + q[1] * zoom, ox + q[0] * zoom + zoom - 1, oy + q[1] * zoom + zoom - 1), fill=c)
 		for joint, tip, _, _ in pose.bones.values():
 			draw.line([tuple(o + (k + 0.5) * zoom for o, k in zip((ox, oy), p)) for p in (joint, tip)], fill=(0, 0, 0), width=2)
-		draw.text((ox + 4, oy + 4), "%s %d" % cell, fill="white")
+		draw.text((ox + 4, oy + 4), "%s %d%s" % (*cell[:2], " held" if cell[2] else ""), fill="white")
 	board.save(path)
 
 
