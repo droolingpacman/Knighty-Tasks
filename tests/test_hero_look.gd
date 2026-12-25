@@ -180,7 +180,7 @@ func test_pointed_weapons_thrust() -> void:
 	for rank in Balance.RANKS:
 		if rig.stab_grips.has(str(rank)):
 			names.append(GearDB.NAMES["weapon"][rank])
-	assert_eq(names, ["Pitchfork", "Rapier", "Partisan", "Trident", "Lance", "Riftspear"])
+	assert_eq(names, ["Pitchfork", "Rapier", "Partisan", "Trident", "Lance", "Riftspear", "Dragonbreath"])
 	var hero := HeroSprite.new()
 	for rank: int in [27, 26]:
 		hero.apply_look(HeroLook.default_look(), rank, -1)

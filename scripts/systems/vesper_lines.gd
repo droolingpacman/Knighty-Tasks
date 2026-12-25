@@ -60,6 +60,7 @@ const LINES := {
 	"grade_6": ["Hallowed. My eyes. Take it somewhere brighter.", "Your first Hallowed. The skulls asked me to move it."],
 	"grade_7": ["Eclipsed. I've seen two. That's the second.", "Your first Eclipsed. The candles bent toward it."],
 	"grade_8": ["Primordial. That's older than the shop. And the hill.", "Your first Primordial. I have nothing dry to say. Well done."],
+	"grade_9": ["Wyrmforged. The skulls went quiet when it came in.", "Your first Wyrmforged. It's still breathing. Don't mind it."],
 	"grade_up": ["{grade}. I haven't had one of those on the shelf before.", "Your first {grade}. Handle it like you mean it."],
 	"streak_7": ["A week of days, every one in the ledger. Neat work.", "Seven days running. That's a whole row filled in."],
 	"streak_14": ["Two weeks running. Most of my candles don't last that.", "Two weeks. The ledger falls open at your page now."],

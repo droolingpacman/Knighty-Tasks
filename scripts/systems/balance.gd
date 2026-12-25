@@ -5,12 +5,12 @@ extends RefCounted
 # --- Gear ------------------------------------------------------------------
 
 ## Gritty grade names (lowest to highest). Colors follow the usual grey/green/blue/purple/orange/red
-## order so the ranking still reads at a glance. The three past Abyssal are the late game: they only
-## start dropping at high summon levels, so they arrive over the course of the year.
-const GRADES := ["Rusted", "Iron", "Steel", "Moonsteel", "Ashen", "Abyssal", "Hallowed", "Eclipsed", "Primordial"]
-const GRADE_COLORS := ["9aa0a8", "5fbf5a", "4a8fe0", "a95fe0", "f0a040", "e03a3a", "f0dc8c", "2fd6b0", "ff5ad2"]
+## order so the ranking still reads at a glance. The four past Abyssal are the late game: they only
+## start dropping at high summon levels, so they arrive over the course of the year, and Wyrmforged after it.
+const GRADES := ["Rusted", "Iron", "Steel", "Moonsteel", "Ashen", "Abyssal", "Hallowed", "Eclipsed", "Primordial", "Wyrmforged"]
+const GRADE_COLORS := ["9aa0a8", "5fbf5a", "4a8fe0", "a95fe0", "f0a040", "e03a3a", "f0dc8c", "2fd6b0", "ff5ad2", "b4ff28"]
 const TIERS_PER_GRADE := 4
-const RANKS := 36 ## GRADES.size() * TIERS_PER_GRADE
+const RANKS := 40 ## GRADES.size() * TIERS_PER_GRADE
 
 const MERGE_COST := 5 ## Spare copies consumed to make one of the next rank.
 const OWNED_EFFECT_RATIO := 0.25 ## Owned effect = equipped effect x this.
@@ -59,25 +59,26 @@ static func tier_of(rank: int) -> int:
 
 const SUMMON_COST := 1 ## Stars per pull.
 const PITY_PULLS := 100 ## A banner guarantees its pity grade (or better) after this many pulls without one.
-## Total pulls on a banner needed to reach summon level 1, 2, ... 10. At ~6-7 pulls a day
+## Total pulls on a banner needed to reach summon level 1, 2, ... 11. At ~6-7 pulls a day
 ## (a typical task log) a banner gains a level every month or two through the first year.
-const SUMMON_LEVEL_PULLS := [0, 50, 150, 300, 500, 760, 1060, 1420, 1820, 2250]
-## Grade odds (%) per summon level: Rusted .. Primordial. Late grades unlock level by level.
+const SUMMON_LEVEL_PULLS := [0, 50, 150, 300, 500, 760, 1060, 1420, 1820, 2250, 2720]
+## Grade odds (%) per summon level: Rusted .. Wyrmforged. Late grades unlock level by level.
 const GRADE_ODDS := [
-	[80.0, 17.0, 2.7, 0.27, 0.03, 0.0, 0.0, 0.0, 0.0],
-	[72.0, 22.0, 5.0, 0.9, 0.1, 0.01, 0.0, 0.0, 0.0],
-	[64.0, 26.0, 8.0, 1.7, 0.25, 0.03, 0.0, 0.0, 0.0],
-	[58.0, 28.0, 11.0, 2.5, 0.45, 0.06, 0.005, 0.0, 0.0],
-	[53.0, 30.0, 13.0, 3.3, 0.65, 0.1, 0.012, 0.0, 0.0],
-	[49.0, 31.0, 15.0, 4.0, 0.85, 0.15, 0.025, 0.002, 0.0],
-	[46.0, 32.0, 16.0, 5.0, 1.1, 0.2, 0.04, 0.005, 0.0005],
-	[43.0, 32.0, 17.0, 6.0, 1.3, 0.25, 0.06, 0.01, 0.001],
-	[41.0, 33.0, 17.5, 6.5, 1.5, 0.28, 0.08, 0.015, 0.002],
-	[40.0, 33.0, 18.0, 7.0, 1.7, 0.3, 0.1, 0.02, 0.003],
+	[80.0, 17.0, 2.7, 0.27, 0.03, 0.0, 0.0, 0.0, 0.0, 0.0],
+	[72.0, 22.0, 5.0, 0.9, 0.1, 0.01, 0.0, 0.0, 0.0, 0.0],
+	[64.0, 26.0, 8.0, 1.7, 0.25, 0.03, 0.0, 0.0, 0.0, 0.0],
+	[58.0, 28.0, 11.0, 2.5, 0.45, 0.06, 0.005, 0.0, 0.0, 0.0],
+	[53.0, 30.0, 13.0, 3.3, 0.65, 0.1, 0.012, 0.0, 0.0, 0.0],
+	[49.0, 31.0, 15.0, 4.0, 0.85, 0.15, 0.025, 0.002, 0.0, 0.0],
+	[46.0, 32.0, 16.0, 5.0, 1.1, 0.2, 0.04, 0.005, 0.0005, 0.0],
+	[43.0, 32.0, 17.0, 6.0, 1.3, 0.25, 0.06, 0.01, 0.001, 0.0],
+	[41.0, 33.0, 17.5, 6.5, 1.5, 0.28, 0.08, 0.015, 0.002, 0.0],
+	[40.0, 33.0, 18.0, 7.0, 1.7, 0.3, 0.1, 0.02, 0.003, 0.0],
+	[39.0, 33.0, 18.5, 7.4, 1.85, 0.33, 0.12, 0.025, 0.005, 0.001],
 ]
-## Pity grade per summon level: Moonsteel at first, rising to Primordial at level 10.
+## Pity grade per summon level: Moonsteel at first, rising to Primordial at level 10 and Wyrmforged at 11.
 ## This is what makes each late grade arrive on a schedule instead of pure luck.
-const PITY_GRADE := [3, 3, 4, 4, 5, 5, 6, 6, 7, 8]
+const PITY_GRADE := [3, 3, 4, 4, 5, 5, 6, 6, 7, 8, 9]
 const TIER_ODDS := [50.0, 30.0, 15.0, 5.0]
 
 

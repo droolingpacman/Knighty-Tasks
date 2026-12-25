@@ -71,6 +71,7 @@ const BLADE_BY_GRADE := [
 	["#f4efe0", "#f0dc8c", "#ffffff"], # Hallowed: bone-white steel, pale gold glow
 	["#1a2228", "#2fd6b0", "#c8fff0"], # Eclipsed: black blade, teal glow
 	["#fff0fa", "#ff5ad2", "#ffffff"], # Primordial: white core, magenta glow
+	["#e8dfc0", "#b4ff28", "#f4ffd0"], # Wyrmforged: ivory fang, lime dragonfire
 ]
 ## Shoulder armor look per armor grade: [base, highlight, shadow].
 const ARMOR_BY_GRADE := [
@@ -83,6 +84,7 @@ const ARMOR_BY_GRADE := [
 	["#c8b880", "#f4ecc8", "#8a7a48"], # hallowed
 	["#1e2a30", "#3a8a80", "#0e1418"], # eclipsed
 	["#6a2a60", "#e070c8", "#3a1034"], # primordial
+	["#2e3c2a", "#8aa84a", "#141c14"], # wyrmforged
 ]
 
 

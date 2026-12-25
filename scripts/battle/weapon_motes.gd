@@ -29,6 +29,8 @@ const KINDS := [
 		"pull": Vector2(-10, -6), "big": 0.15, "sway": 3.0}, # Eclipsed: cold smoke
 	{"colors": ["ffffff", "ffb0ea", "ff5ad2", "a03cff"], "rate": 30.0, "life": 0.7, "vel": Vector2(0, -4), "spread": 15.0,
 		"pull": Vector2.ZERO, "big": 0.45, "sway": 1.5}, # Primordial: newborn stars
+	{"colors": ["f8ffd8", "c8ff4a", "7ad81e", "2a5a1c"], "rate": 30.0, "life": 0.6, "vel": Vector2(9, -5), "spread": 7.0,
+		"pull": Vector2(-26, -34), "big": 0.3, "sway": 2.0}, # Wyrmforged: dragonfire licks forward, then up
 ]
 
 var rig: HeroRig

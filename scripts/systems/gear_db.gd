@@ -27,13 +27,14 @@ const NAMES := {
 		"Voidglass Edge", "Trident", "Thornmaul", "Twinfang",
 		"Greatsword", "Morningstar", "Crozier", "Lance",
 		"Reaver", "Kris", "Orbstaff", "Harvester",
-		"Worldcleaver", "Starhammer", "Riftspear", "Genesis Axe"],
+		"Worldcleaver", "Starhammer", "Riftspear", "Genesis Axe",
+		"Fang", "Jawbone", "Wingblade", "Dragonbreath"],
 	"armor": ["Coat", "Greatcoat", "Brigandine", "Mantle", "Warplate", "Shroud",
-		"Aegis", "Nightplate", "Carapace"],
+		"Aegis", "Nightplate", "Carapace", "Scalemail"],
 	"ring": ["Band", "Ring", "Signet", "Bloodstone Ring", "Sunfire Signet", "Grave Ring",
-		"Halo", "Umbral Loop", "Ouroboros"],
+		"Halo", "Umbral Loop", "Ouroboros", "Talon Ring"],
 	"amulet": ["Charm", "Pendant", "Amulet", "Wraith Locket", "Talisman", "Heart",
-		"Reliquary", "Dusk Sigil", "Ember Seed"],
+		"Reliquary", "Dusk Sigil", "Ember Seed", "Wakeful Eye"],
 }
 
 
