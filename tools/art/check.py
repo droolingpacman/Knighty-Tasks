@@ -15,7 +15,7 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
-STARTS = (("mannequin.py", "--master"), ("armor.py", "--poses"), ("heads.py", "--standing"), ("weapons.py", "--sketch"))
+STARTS = (("mannequin.py", "--master"), ("weapons.py", "--sketch"))
 
 
 def same(a, b):
@@ -29,7 +29,7 @@ def main():
 	with tempfile.TemporaryDirectory() as folder:
 		copy = Path(folder)
 		for part in ("tools/art", "assets", "scripts", "native"):
-			shutil.copytree(ROOT / part, copy / part, ignore=shutil.ignore_patterns("*.import", "__pycache__", "audio"))
+			shutil.copytree(ROOT / part, copy / part, ignore=shutil.ignore_patterns("*.import", "__pycache__", "audio", "archive"))
 		for script, option in STARTS:
 			subprocess.run([sys.executable, copy / "tools/art" / script, option], check=True, stdout=subprocess.DEVNULL)
 		subprocess.run(["bash", copy / "tools/art/build_all.sh"], check=True, stdout=subprocess.DEVNULL)

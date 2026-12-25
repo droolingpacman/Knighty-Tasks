@@ -7,7 +7,7 @@ Writes assets/sprites/icons/gear/<slot>_<grade>.png for armor/ring/amulet and ea
 and weapon_<rank>.png for each rank (GearDB.look_of).
 
 All are PixelLab's images (images.json, through pixellab.py). The weapons are the shapes he holds, drawn
-big and shaded (weapons.py); the armor on him is a drawing of its own (armor.py) that must match its icon.
+big and shaded (weapons.py); the armor on him is a drawing of its own (player/clothes in images.json) that must match its icon.
 """
 
 import sys

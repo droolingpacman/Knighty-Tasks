@@ -5,6 +5,8 @@
     python3 tools/art/player_preview.py --pieces out.png     every piece of clothes, hair and headgear, standing
     python3 tools/art/player_preview.py --gear out.png       a grade a row: the armor's icon, then him in it with each of the
                                           grade's four weapons and its icon. Do they match, and is each grade a step up?
+    python3 tools/art/player_preview.py --weapons out.png    every weapon: icon, solid outline, held and landing a blow, with names.
+                                          Can each be told by its outline alone?
     python3 tools/art/player_preview.py --poses out.png PIECE[+PIECE...] [weapon rank]      one look big, in the poses that go wrong
                                           first, on a light ground: empty hands, then both hands on a shaft
     python3 tools/art/player_preview.py --mixed out.png      random mixes of pieces from different sets, slot by slot
@@ -20,6 +22,7 @@ A look is its pieces in order, a later one over an earlier: armor_2+long+plain. 
 import json
 import os
 import random
+import re
 import sys
 
 from PIL import Image, ImageDraw
@@ -36,13 +39,13 @@ MARGIN = (BIG - F) // 2
 _sheets = {}
 
 
-def sheet(part, collar=None):
-	if (part, collar) not in _sheets:
-		tint = {"blade": (240, 160, 64)}
+def sheet(part, collar=None, glow=(240, 160, 64)):
+	if (part, collar, glow) not in _sheets:
+		tint = {"blade": glow}
 		if collar:
 			tint["collar"] = collar
-		_sheets[(part, collar)] = characters.in_color("../player/" + part, tint)
-	return _sheets[(part, collar)]
+		_sheets[(part, collar, glow)] = characters.in_color(part, tint)
+	return _sheets[(part, collar, glow)]
 
 
 def pieces(slot):
@@ -84,7 +87,7 @@ def frame(on, anim, n, rank=-1):
 			moved.paste(cell, ((BIG - HELD) // 2 + a["at"][n][0] + move, (BIG - HELD) // 2 + a["at"][n][1]))
 			im.alpha_composite(moved)
 		elif slot in on:
-			c, whole = a.get("arc", a["cells"])[n] if slot == "arc" else a["cells"][n], sheet(on[slot], on.get("collar"))
+			c, whole = a.get("arc", a["cells"])[n] if slot == "arc" else a["cells"][n], sheet(on[slot], on.get("collar"), on.get("glow", (240, 160, 64)))
 			f = whole.width // RIG["cols"]
 			cell = whole.crop((c % RIG["cols"] * f, c // RIG["cols"] * f, (c % RIG["cols"] + 1) * f, (c // RIG["cols"] + 1) * f))
 			moved = Image.new("RGBA", (BIG, BIG))
@@ -127,9 +130,37 @@ def poses(path, look, rank, zoom=7):
 	page.save(path)
 
 
+def icon(slot, look):
+	return Image.open(os.path.join(characters.ROOT, "assets", "sprites", "icons", "gear", "%s_%d.png" % (slot, look))).convert("RGBA")
+
+
+def listed(script, after, end="]"):
+	"""The words in quotes of a list in the game's scripts."""
+	text = open(os.path.join(characters.ROOT, "scripts", "systems", script)).read()
+	return re.findall(r'"([^"]+)"', text[text.index(after) + len(after):].split(end)[0])
+
+
+def weapon_board(path):
+	grades, names = listed("balance.gd", "const GRADES := ["), listed("gear_db.gd", '\t"weapon": [\n')
+	glows = listed("hero_look.gd", "const BLADE_BY_GRADE := [", "\n]")[1::3]
+	page = Image.new("RGB", (4 * 490, len(grades) * 200), BACK)
+	draw = ImageDraw.Draw(page)
+	for rank, name in enumerate(names):
+		x, y, grade = rank % 4 * 490, rank // 4 * 200, rank // 4
+		on = {**dressed("armor_%d+own" % grade), "glow": tuple(int(glows[grade][i:i + 2], 16) for i in (1, 3, 5))}
+		im = icon("weapon", rank)
+		solid = Image.new("RGBA", im.size, (235, 230, 220, 255))
+		solid.putalpha(im.getchannel("A"))
+		paste(page, im, (x + 6, y + 6), 2)
+		paste(page, solid, (x + 6, y + 76), 2)
+		paste(page, frame(on, "idle", 0, rank).crop((40, 32, 108, 94)), (x + 74, y), 3)
+		blow = "stab" if str(rank) in RIG["stab_grips"] else "attack"
+		paste(page, frame(on, blow, RIG["anims"][as_held(blow, rank)]["hit"], rank).crop((24, 22, 128, 94)), (x + 280, y + 24), 2)
+		draw.text((x + 8, y + 182), "%s %s, %d star" % (grades[grade], name, rank % 4 + 1), fill="white")
+	page.save(path)
+
+
 def gear(path, zoom=3):
-	def icon(slot, look):
-		return Image.open(os.path.join(characters.ROOT, "assets", "sprites", "icons", "gear", "%s_%d.png" % (slot, look))).convert("RGBA")
 	w, h = 100 * zoom, 64 * zoom
 	page = Image.new("RGB", (40 * zoom + 4 * w, player.weapons.GRADES * h), BACK)
 	for g in range(player.weapons.GRADES):
@@ -215,6 +246,8 @@ def main():
 		gallery(path, [(p, dressed(p + "+own" if p.startswith("armor") else p)) for p in all_pieces()])
 	elif mode == "--gear":
 		gear(path)
+	elif mode == "--weapons":
+		weapon_board(path)
 	elif mode == "--poses":
 		poses(path, look, rank or 11)
 	elif mode == "--mixed":

@@ -1,4 +1,4 @@
-"""The scarf and the cape each grade's armor comes with on the redrawn knight ("Armor's own" on the Look page). Nothing is
+"""The scarf and the cape each grade's armor comes with ("Armor's own" on the Look page). Nothing is
 drawn by hand or by PixelLab: player.py finds the cloth in every pose, and cape() cuts and colors it.
 
 A cape is measured from its hem and from the shoulder it hangs on, never in pixels of the frame, so its cut and its

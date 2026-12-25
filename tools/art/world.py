@@ -259,10 +259,9 @@ def scene(layers, enemy, hero_x=40):
         img.alpha_composite(layers[name].crop((0, 0, 240, SKY_H)), (0, 0))
     for x in range(0, 240, GROUND_TILE_W):
         img.alpha_composite(layers["ground"], (x, SKY_H))
-    import characters
-    hero = characters.stacked([characters.in_color(n) for n in ("cape/plain", "body/coat", "head/spiky")],
-        characters.in_color("hand/coat"), 8).crop((0, 0, 96, 96))
-    img.alpha_composite(hero, (hero_x - 16, SKY_H - 60 + 2 - 16))
+    import player_preview as knight
+    hero = knight.frame(knight.dressed("coat"), "idle", 0, 8)
+    img.alpha_composite(hero, (hero_x - knight.MARGIN, SKY_H - 60 + 2 - knight.MARGIN))
     folder = root / "assets" / "sprites" / "enemies"
     feet = json.loads((folder / "enemies.json").read_text())[enemy]["feet"]
     img.alpha_composite(Image.open(folder / (enemy + ".png")).convert("RGBA").crop((0, 0, 64, 64)), (160, SKY_H - feet + 1))
