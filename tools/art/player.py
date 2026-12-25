@@ -36,6 +36,7 @@ SLOTS = ["cape", "legs", "boots", "body", "arms", "gloves", "scarf", "face", "ha
 SLOT_OF = {"arm_far": "arms", "arm_near": "arms", "glove_far": "hand", "glove_near": "gloves", "leg_far": "legs", "leg_near": "legs",
 	"boot_far": "boots", "boot_near": "boots", "torso": "body"}
 SHOULDER = (28.0, 38.2), (5.6, 4.6)  # Where a shoulder plate lies on the standing body: its middle, and how far it reaches.
+PLATE_TURN = 0.5  # How much of his arm's turn the plate on it follows.
 CAPE_TONES = ((74, 12, 28), (118, 20, 34), (168, 34, 42), (208, 66, 56))  # Dark to light: deep folds, folds, cloth, and where light falls.
 ANCHOR = 33
 WEAPON_CELL = 96
@@ -224,7 +225,7 @@ class Clothes:
 		"""{slot: {pixel: color}} for a pose."""
 		pose = self.w.poses[cell]
 		out = {slot: {} for slot in SLOTS}
-		slot_of = {**SLOT_OF, "glove_near": "hand"} if cell[2] else SLOT_OF  # Both his fists close over the shaft.
+		slot_of = {**SLOT_OF, "glove_near": "hand"} if cell[2] and cell[2] != "swing" else SLOT_OF  # Both his fists close over the shaft.
 		rank = {p: i for i, p in enumerate(ORDER)}
 		for q, p in pose.part.items():
 			if p in SLOT_OF and self.on[p]:
@@ -249,12 +250,10 @@ class Clothes:
 				for q in blob | {by(k, d) for k in blob for d in body.SIDES if is_ink(grown.get(by(k, d), (99, 99, 99)))}}  # Nothing loose.
 			taken = {q for q, k in pose.part.items() if k in rank or k == "head"}
 			out[slot_of[p]].update(outlined(grown, taken))
-		if self.plate:  # It sits on his shoulder: it goes where his head and chest go, not where his arm swings.
-			turn, dx, dy = self.w.turns[cell]
-			joint0 = body.middle(self.w.still.of["head"])
-			if (turn or dy > 6) and "arm_near" in pose.bones:  # As he falls, his shoulder doesn't follow his head all the way.
-				joint0, joint = self.w.still.bones["arm_near"][0], pose.bones["arm_near"][0]
-				turn, dx, dy = round(turn / 30) * 15, round(joint[0] - joint0[0]), round(joint[1] - joint0[1])
+		if self.plate and "arm_near" in pose.of:  # It sits on his shoulder, and goes and turns with that arm.
+			joint0, joint = top_of(self.w.still.of["arm_near"]), top_of(pose.of["arm_near"])
+			turn = math.degrees(pose.bones["arm_near"][2] - self.w.still.bones["arm_near"][2]) * PLATE_TURN
+			turn, dx, dy = round(turn / 15) * 15, round(joint[0] - joint0[0]), round(joint[1] - joint0[1])
 			spun = {(x + dx, y + dy): c for (x, y), c in spin(self.plate, turn, joint0).items()}
 			out["shoulder"] = {q: c for q, c in outlined(spun).items() if pose.part.get(q) not in ("glove_near", "glove_far") and q not in self.w.faces[cell]}
 		return out
@@ -269,6 +268,12 @@ class Clothes:
 			return all(rank.get(pose.part.get(by(q, d)), -1) <= i for d in body.SIDES) \
 				and not any(pose.part.get(by(q, d)) == "head" for d in body.SIDES)
 		return p in rank and rank[p] < i and ORDER[i] in ("torso", "arm_near")
+
+
+def top_of(arm):
+	"""The top of an arm: the middle of its upper rows."""
+	top = min(y for _, y in arm)
+	return body.middle(q for q in arm if q[1] < top + 5)
 
 
 def cloth_material(name, slot, q, c):

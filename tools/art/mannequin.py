@@ -13,6 +13,7 @@ A new animation is one more entry in ANIMS (docs/KNIGHT.md has the recipe). Noth
 """
 
 import colorsys
+import functools
 import math
 import os
 import sys
@@ -35,10 +36,10 @@ JOINTS = {"arm_near": ("torso", "glove_near"), "arm_far": ("torso", "glove_far")
 
 
 
-def drawn(name, frames, *angles):
-	"""Cells as PixelLab drew them. A cell is (what shows, the weapon's angle in degrees: 0 forward, -90 up), and what shows is
+def drawn(name, frames, *angles, arms=None):
+	"""Cells as PixelLab drew them, or with his arms' "swing" toned down (SWING). A cell is (what shows, the weapon's angle in degrees: 0 forward, -90 up), and what shows is
 	(PixelLab's animation, its frame, how his arms are moved, or None). The last angle given goes on."""
-	return [((name, n, None), angles[min(i, len(angles) - 1)]) for i, n in enumerate(frames)]
+	return [((name, n, arms), angles[min(i, len(angles) - 1)]) for i, n in enumerate(frames)]
 
 
 def both(name, frames, *holds):
@@ -55,7 +56,7 @@ def both(name, frames, *holds):
 # stance "two_hands" (STANCES in player.py), and an animation that a stance doesn't have is the usual one.
 ANIMS = {
 	"idle": {"cells": drawn("idle", range(1, 9), -58), "fps": 5.0, "loop": True},
-	"run": {"cells": drawn("run", range(1, 8), -50), "fps": 10.0, "loop": True},
+	"run": {"cells": drawn("run", range(1, 8), -50, arms="swing"), "fps": 10.0, "loop": True},
 	"attack": {"cells": drawn("slash", (3, 4, 7, 8, 8), -80, -118, 8, 16, -16), "fps": 20.0, "loop": False, "hit": 2},
 	"thrust": {"cells": drawn("thrust", (1, 2, 4, 5, 7), -14, -6, 0, 0, -14), "fps": 20.0, "loop": False, "hit": 2},
 	"raise": {"cells": drawn("slash", (2, 3, 4), -70, -80, -100), "fps": 16.0, "loop": False},
@@ -73,8 +74,8 @@ ANIMS = {
 	"raise/two_hands": {"cells": both("slash", (2,), (-62, (-4, 2), 11)) + both("slash", (2,), (-76, (-5, 0), 11)), "fps": 12.0, "loop": False},
 	"ram/two_hands": {"cells": both("charge", (2, 3, 4), (-20, (-1, 0), 11)), "fps": 14.0, "loop": False},
 	"hit/two_hands": {"cells": both("hit", (3, 4, 5), (-44, (-1, 1), 11), (-38, (-1, 1), 11), (-32, (-3, 1), 11)), "fps": 14.0, "loop": False},
-	"idle/empty_hands": {"cells": drawn("walk", (3,), -58), "fps": 1.0, "loop": True},
-	"run/empty_hands": {"cells": drawn("walk", range(2, 9), -58), "fps": 13.0, "loop": True},  # The camp plays it slower.
+	"idle/empty_hands": {"cells": drawn("walk", (3,), -58, arms="swing"), "fps": 1.0, "loop": True},
+	"run/empty_hands": {"cells": drawn("walk", range(2, 9), -58, arms="swing"), "fps": 13.0, "loop": True},  # The camp plays it slower.
 }
 CELLS = list(dict.fromkeys(shows for anim in ANIMS.values() for shows, _ in anim["cells"]))
 
@@ -106,52 +107,108 @@ def picture_of(cell):
 				colors[q] = (118, 216, 24) if part_of(c) == "boot_near" else (112, 30, 214)
 			elif q[1] >= 50 and part_of(c) in ("torso", "arm_far"):
 				colors[q] = (32, 120, 240)
-	return hold(colors, *arms) if arms else colors
+	return swing(colors, name) if arms == "swing" else hold(colors, *arms) if arms else colors
 
 
 CHEST, NEAR, FIST = (24, 236, 92), (250, 217, 37), (240, 34, 34)
 
 
-def hold(colors, move, angle, behind):
-	"""Both his hands on a shaft: the front fist moved a little, and the near arm drawn anew from its shoulder to a fist `behind` pixels
-	further down the shaft. Everything he wears follows, as it follows any arm."""
-	part = {q: part_of(c) for q, c in colors.items()}
-	limb = lambda *names: {q for q, p in part.items() if p in names}
-	rim = lambda shape: {by(q, d) for q in shape for d in AROUND if part.get(by(q, d)) == "ink"}
-	out = dict(colors)
+def limb(colors, *names):
+	return {q for q, c in colors.items() if part_of(c) in names}
 
-	near = groups(limb("arm_near", "glove_near"))[0]
-	low = {q: c for q, c in colors.items() if part[q] in ("leg_near", "leg_far", "boot_near", "boot_far", "torso")}
-	hip = min(y for x, y in low if part[(x, y)].startswith("leg"))
-	gap = near | {q for q in rim(near) if all(by(q, d) in colors for d in SIDES)}
-	for q in gap:  # What was behind the arm: his body goes on there.
-		out[q] = CHEST if q[1] < hip else low[nearest(low, q)]
 
-	arm, fist = limb("arm_far"), limb("glove_far")
-	x0, x1 = min(x for x, _ in arm | fist), middle(fist)[0]
-	for q in arm | fist | rim(arm | fist):
-		if not any(part.get(by(q, d)) in ("torso", "scarf", "head", "cape", "leg_far", "leg_near") for d in SIDES) or q in arm | fist:
-			out.pop(q, None)
-	front = {by(q, move): colors[q] for q in fist}
-	to = middle(front)
-	start = (x0 + 1, middle(arm)[1])
-	reach = {q: colors[nearest(arm, q)] for q in stroke([start, to], [2.2, 2.0])} if arm else {}
-	lay(out, {**reach, **front}, lambda q: q not in out or part.get(q) in ("arm_far", "glove_far"))
+def rim(colors, shape):
+	"""The lines round a shape."""
+	return {by(q, d) for q in shape for d in AROUND if by(q, d) in colors and part_of(colors[by(q, d)]) == "ink"}
 
-	a = math.radians(angle)
-	hand = (to[0] - behind * math.cos(a), to[1] - behind * math.sin(a))
+
+def near_arm(colors):
+	"""Where his near arm is drawn: (its pixels, its shoulder, the middle of its fist)."""
+	near = groups(limb(colors, "arm_near", "glove_near"))[0]
 	top = min(y for _, y in near)
-	shoulder = (middle(q for q in near if q[1] < top + 5)[0], top + 3.5)
+	return near, (middle(q for q in near if q[1] < top + 5)[0], top + 3.5), middle(q for q in near if part_of(colors[q]) == "glove_near")
+
+
+def with_near(colors, arm):
+	"""The picture with another near arm, {pixel: color}, and his body or his cape where the old one was. Everything he wears follows,
+	as it follows any arm."""
+	near, _, _ = near_arm(colors)
+	out = dict(colors)
+	low = {q: colors[q] for q in limb(colors, "leg_near", "leg_far", "boot_near", "boot_far", "torso")}
+	hip = min(y for x, y in low if part_of(low[(x, y)]).startswith("leg"))
+	cape = limb(colors, "cape")
+	for q in near | {q for q in rim(colors, near) if all(by(q, d) in colors for d in SIDES)}:
+		behind = cape and q[0] < min((x for x, y in arm if y == q[1]), default=0)
+		out[q] = colors[nearest(cape, q)] if behind else CHEST if q[1] < hip else low[nearest(low, q)]
+	covered = limb(colors, "head", "scarf")
+	lay(out, arm, lambda q: q not in covered)
+	return out
+
+
+def reaching(shoulder, hand):
+	"""A near arm drawn from its shoulder to its fist."""
 	long = math.dist(shoulder, hand)
 	bend = max(0.0, 13 - long) * 0.6 + 1  # The elbow hangs below the straight line.
 	elbow = ((shoulder[0] + hand[0]) / 2 - bend * (hand[1] - shoulder[1]) / long * 0.6, (shoulder[1] + hand[1]) / 2 + bend)
-	sleeve, fingers = stroke([shoulder, elbow, hand], [3.8, 2.9, 2.0]), stroke([hand, hand], [2.3, 2.3])
-	cape = limb("cape")
-	for q in gap:  # Behind his back it's the cape.
-		if cape and q[0] < min((x for x, y in sleeve if y == q[1]), default=0):
-			out[q] = colors[nearest(cape, q)]
-	lay(out, {**{q: NEAR for q in sleeve}, **{q: FIST for q in fingers}}, lambda q: part.get(q) not in ("head", "scarf"))
-	return out
+	return {**{q: NEAR for q in stroke([shoulder, elbow, hand], [3.8, 2.9, 2.0])}, **{q: FIST for q in stroke([hand, hand], [2.3, 2.3])}}
+
+
+def without_far(colors):
+	"""The picture without his far arm, and that arm's pixels."""
+	far = limb(colors, "arm_far", "glove_far")
+	solid = limb(colors, "torso", "scarf", "head", "cape", "leg_far", "leg_near")
+	return {q: c for q, c in colors.items() if q not in far and (q not in rim(colors, far) or any(by(q, d) in solid for d in SIDES))}, far
+
+
+def hold(colors, move, angle, behind):
+	"""Both his hands on a shaft: the front fist moved a little, and the near one `behind` pixels further down the shaft."""
+	out, far = without_far(colors)
+	arm, fist = limb(colors, "arm_far"), limb(colors, "glove_far")
+	front = {by(q, move): colors[q] for q in fist}
+	to = middle(front)
+	reach = {q: colors[nearest(arm, q)] for q in stroke([(min(x for x, _ in far) + 1, middle(arm)[1]), to], [2.2, 2.0])} if arm else {}
+	lay(out, {**reach, **front}, lambda q: q not in out or q in far)
+	a = math.radians(angle)
+	return with_near(out, reaching(near_arm(colors)[1], (to[0] - behind * math.cos(a), to[1] - behind * math.sin(a))))
+
+
+# How far his arms swing in an animation, as a part of how far PixelLab swung them.
+SWING = {"run": 0.7, "walk": 0.7}
+
+
+@functools.cache
+def rest(name):
+	"""The middle of a swing, over all the frames used: (his shoulder's column, his fist from his shoulder, his far fist's column)."""
+	frames = [picture_of((name, n, None)) for shows, n, _ in CELLS if shows == name and _ == "swing"]
+	near = [near_arm(f)[1:] for f in frames]
+	far = [middle(limb(f, "glove_far"))[0] for f in frames if limb(f, "glove_far")]
+	return middle(s for s, _ in near)[0], middle((h[0] - s[0], h[1] - s[1]) for s, h in near), sum(far) / len(far)
+
+
+def swing(colors, name):
+	"""His arms nearer to the middle of their swing (SWING)."""
+	part = SWING[name]
+	near, (x, y), hand = near_arm(colors)
+	near |= {q for q in rim(colors, near) if sum(by(q, d) in near for d in AROUND) > 4}  # With the lines inside it.
+	near = {q: colors[q] for q in near}
+	column, (rx, ry), far_column = rest(name)
+	if name == "walk":  # Running, his far hand holds the weapon.
+		out, far = without_far(colors)
+		if limb(colors, "glove_far"):
+			top, low = min(y for _, y in far), middle(limb(colors, "glove_far"))
+			moved = lambda y: round((far_column - low[0]) * (1 - part) * min(1, (y - top) / max(1, low[1] - top)))
+			lay(out, {(x + moved(y), y): colors[(x, y)] for x, y in far}, lambda q: q not in out or q in far)
+			colors = out
+	step = (column - x) * (1 - part)
+	fist = (rx - (hand[0] - x)) * (1 - part), (ry - (hand[1] - y)) * (1 - part)
+	arm = {}
+	for u in range(min(u for u, _ in near) - 4, max(u for u, _ in near) + 5):
+		for v in range(min(v for _, v in near) - 3, max(v for _, v in near) + 4):
+			k = min(1.0, max(0.0, (v - y) / (hand[1] - y)))  # The nearer to his fist, the further it's moved.
+			q = (u - round(step + fist[0] * k), v - round(fist[1] * k))
+			if q in near:
+				arm[(u, v)] = near[q]
+	return with_near(colors, arm)
 
 
 def stroke(points, wide):
@@ -221,6 +278,7 @@ def nearest(points, to):
 	return min(points, key=lambda p: (apart(p, to), p))
 
 
+@functools.cache
 def part_of(c):
 	"""The part a mannequin's color stands for."""
 	if max(c) < 48:
@@ -420,7 +478,7 @@ def show_parts(path):
 			draw.rectangle((ox + q[0] * zoom, oy + q[1] * zoom, ox + q[0] * zoom + zoom - 1, oy + q[1] * zoom + zoom - 1), fill=c)
 		for joint, tip, _, _ in pose.bones.values():
 			draw.line([tuple(o + (k + 0.5) * zoom for o, k in zip((ox, oy), p)) for p in (joint, tip)], fill=(0, 0, 0), width=2)
-		draw.text((ox + 4, oy + 4), "%s %d%s" % (*cell[:2], " held" if cell[2] else ""), fill="white")
+		draw.text((ox + 4, oy + 4), "%s %d%s" % (*cell[:2], " %s" % (cell[2] if cell[2] == "swing" else "held") if cell[2] else ""), fill="white")
 	board.save(path)
 
 
