@@ -206,7 +206,7 @@ Scrolls are shared with skill summons, so the player chooses how to split them.
 
 Reach a rank's stage, then tap **Begin Trial** on the Self tab's Promotion page (a red dot on the tab shows
 when one is open). The menu closes, the rank's own [monster](ART_DIRECTION.md#trial-monsters) comes, bigger with every rank, and you have **45 seconds** to beat
-it. It has 12× the HP and 2.5× the damage of a normal enemy at that stage. Losing costs nothing;
+it. It has twice the health of [that stage's boss](GEAR_AND_CUSTOMIZATION.md#boss-fights) and hits 1.25× as hard. Losing costs nothing;
 try again when you're stronger. The Promotion page shows a forecast ("Looks winnable", "Close fight",
 "Not yet") from your current damage and toughness, and a recommended hero level: the level a typical player
 has when winning that rank in the year sim (`Promotion.RECOMMENDED_LEVEL`). It's a hint, never a gate.
@@ -294,31 +294,32 @@ one Fortitude, every favor claimed, the Shop's free pull taken on each banner in
 
 | Rank | Day | Rank | Day |
 |---|---|---|---|
-| Squire, Man-at-Arms | 1 | Warden | 36–77 (52) |
-| Sergeant | 1–3 | Paladin | 64–89 (78) |
-| Knight | 2–8 (5) | Champion | 66–129 (97) |
-| Knight-Errant | 10–17 (14) | Warlord | 95–172 (138) |
-| Banneret | 12–28 (24) | Lord Commander | 158–220 (181) |
-| Templar | 27–47 (35) | Ashen Knight | 231–306 (266) |
-| | | Grave Knight | 312–341 (328) |
+| Squire, Man-at-Arms | 1 | Warden | 42–77 (65) |
+| Sergeant | 1–3 | Paladin | 74–110 (89) |
+| Knight | 2–8 (5) | Champion | 100–146 (117) |
+| Knight-Errant | 10–17 (14) | Warlord | 129–167 (156) |
+| Banneret | 12–28 (24) | Lord Commander | 152–204 (184) |
+| Templar | 26–50 (39) | Ashen Knight | 214–283 (259) |
+| | | Grave Knight | 290–332 (317) |
 
 Much of the spread comes from summon luck: ten seeds can put Champion a week or more off, so compare twenty before tuning for a few days. The 18 skills added power, which the enemy curve took back
 (`ENEMY_HP_RATE_EARLY` 0.30 → 0.305, `ENEMY_HP_RATE_LATE` 0.068 → 0.069): over seeds 1–8 the medians stay
 within a few days of before, except Warlord, about 2 weeks later. The Shop's free pull moves the medians over seeds 1–8 by about a week or less,
 except Warlord, 12 days sooner. Last Light moves them over seeds 1–6 by about a week or less up to Lord Commander (Warlord two weeks later)
 and brings the ranks after it 2–4 weeks sooner; the option `no_fireside` runs the year without it.
-Specials that can be broken bring the ranks from Warden to Lord Commander 6 to 11 days sooner, though AUTO breaks only some.
+The boss fights (specials to break, and [health that climbs](GEAR_AND_CUSTOMIZATION.md#boss-fights)) move the averages by 12 days or less: Champion and Warlord about 10 later, Ashen Knight and Grave Knight about 11 sooner. The sim also
+reports how long won fights last (about 12 seconds early, 14 to 17 from stage 50 on) and whether the others are lost to the clock or to blows.
 
-The hero level reaches 29–35 on day 1, 58–67 in week 1, 92–107 on day 30, 141–162 on day 90, 188–204 on
-day 180 and 243–250 on day 365. Tasks and the daily chest give 56% of the EXP.
+The hero level reaches 29–36 on day 1, 59–68 in week 1, 95–110 on day 30, 137–155 on day 90, 191–210 on
+day 180 and 249–263 on day 365. Tasks and the daily chest give 55% of the EXP.
 
 The weapon reaches a new gear grade along the way too (days in
 [GEAR_AND_CUSTOMIZATION.md](GEAR_AND_CUSTOMIZATION.md#grades-and-tiers)).
 
 Voidbound and Legend are past the first year on purpose: a long tail for dedicated players.
-The sim still shows dry spells with no new rank for 8 weeks or more: Lord Commander to Ashen Knight on most
-seeds (up to 16 weeks, with little but Emberhold or the Sunken Library in between), and Ashen Knight to
-Grave Knight on half of them (up to 13 weeks). Roadmap item 8's breather is meant to fix them.
+The sim still shows dry spells with no new rank for 8 weeks or more: Lord Commander to Ashen Knight on 17 of
+20 seeds (up to 15 weeks, with little but Emberhold or the Sunken Library in between), and Ashen Knight to
+Grave Knight on 10 of them (up to 14 weeks). Roadmap item 8's breather is meant to fix them.
 
 Run it yourself (takes about a minute):
 ```
@@ -337,7 +338,8 @@ the gaps between them, so visible upgrades never dry up.
 | Longer laps, tougher or richer waves | `Balance.WAVE_HP`, `WAVE_ATK`, `WAVE_PAY`; sizes in `WAVE_SIZES`, `WAVE_ROUND` |
 | Easier start | `Balance.ENEMY_HP_RATE_EARLY`, `FALLOFF` |
 | Bigger promotion jumps | `Promotion.COVER_EARLY/LATE` |
-| Easier trials | `Promotion.TRIAL_HP_MULT`, `TRIAL_ATK_MULT`, `TRIAL_TIME` |
+| Easier or longer boss fights and trials | `Balance.BOSS_HP`, `BOSS_ATK`, `BOSS_OVER`: blows move the ranks far more than health does |
+| Easier trials alone | `Promotion.TRIAL_HP_MULT`, `TRIAL_ATK_MULT`, `TRIAL_TIME` |
 | More skill copies | `SkillBook.SUMMON_COST`, `SkillDB.level_cost()`, `SkillBook.FUSE_COST` |
 | Stronger skills per grade | `SkillDB.BUDGET_BASE`, `GRADE_STEP` (then fit each skill with `/skill-table`) |
 | Faster/slower hero levels | `Balance.KILLS_PER_LEVEL_BASE`, `KILLS_PER_LEVEL_SQ` |

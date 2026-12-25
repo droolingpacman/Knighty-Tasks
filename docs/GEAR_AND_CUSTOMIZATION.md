@@ -149,7 +149,7 @@ Vitality training (Hearts) is +5% HP and Regen per level.
   dimmed until their first stage is reached. Tap a land for its stages and tap a stage to go there: any
   cleared stage and the next one. Moving starts the stage afresh; travel waits while a promotion Trial is on.
 - Enemy HP grows ~35% per stage early, settling to ~7% per stage late; damage grows more slowly; gold 9%.
-  Bosses have 6× HP.
+  Bosses have [many times that](#boss-fights).
 - First clear of a boss: a few Ingots. At a chapter's end, also 5 Stars and 3 Scrolls.
 - **Promotion Trials:** once you reach a rank's stage, beat its monster to be promoted (big permanent
   ATK/HP multiplier). See [SKILLS_AND_PROMOTIONS.md](SKILLS_AND_PROMOTIONS.md).
@@ -169,6 +169,8 @@ Bosses and [Trial monsters](SKILLS_AND_PROMOTIONS.md#3-promotions-self--promotio
 - **The bar** (`BossBar`) sits under the stage plate: the name, the health in layers, how many are left, and a timer that turns red for its last 8 seconds.
   Each layer has its own color, and the next one shows under it as it empties. There are 2 layers at first and 10 late in the year
   (`Balance.BOSS_LAYERS`). They only show the health; the total is the same.
+- **Health and blows:** a boss has 6 times the enemy health of its stage up to stage 90, climbing to 100 times by stage 240, while its blows soften from 2 times to 1.1 (`Balance.BOSS_HP`,
+  `BOSS_ATK`). So early bosses are over quickly, and late ones are a longer test of damage.
 - **The special** is every third blow (a Trial monster's second of every three): 1.4 times as hard, where the others are 0.8, so the damage evens out. The boss winds it up for 1.2 seconds
   (`Combat.SPECIAL_WINDUP`): it rears up and glows while a ring closes on it, and the blow falls as the ring shuts.
 - **Breaking it:** a big hit, a stun or a parry in that time ([which skills](SKILLS_AND_PROMOTIONS.md#1-skills)) takes the special away. The boss staggers for 1.5 seconds: it doesn't strike, and takes 30% more damage.

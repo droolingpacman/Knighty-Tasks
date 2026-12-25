@@ -55,11 +55,12 @@ Settled: no mana (cooldowns and stacks set the rhythm); second phases for Trial 
 2. **Shadow, maybe a later skill** (the user likes it): a passive. His own shadow stands behind him and repeats each big hit about a second later for part of its damage. Settle its numbers,
    its name, its grade and its look with the user before building it.
 3. **AUTO saves for a burst** as in [Skills](SKILLS_AND_PROMOTIONS.md#1-skills). Look at it again now that enemies stand in [long lines](#level-flow-ten-waves-to-a-stage): most of a line falls in a blow or two, so there the big hits are mostly wasted and he may as well save them for the boss.
-4. **Boss fights.** In: [health in layers, a timer bar, specials to break and the throw](GEAR_AND_CUSTOMIZATION.md#boss-fights). Next is item 8's health ramp, then what Trial monsters get of their own (below).
+4. **Boss fights.** In: [health in layers, a timer bar, specials to break and the throw](GEAR_AND_CUSTOMIZATION.md#boss-fights). The health ramp is in too. Next is what Trial monsters get of their own (below).
    **Check on the phone:**
    - Is 1.2 seconds enough to see the wind-up and tap a skill, and does the ring show when the blow falls (`Combat.SPECIAL_WINDUP`)? Rend, Heartfire and Void Rend are raised first, so they need an early tap.
    - Is breaking a special worth it (`STAGGER_TIME`, `STAGGER_VULN`)? Riposte breaks every one by itself: too strong?
    - Is being thrown back a blow you feel, or a nuisance (`Balance.BOSS_THROW`)?
+   - Do late bosses last long enough, and do you lose to the clock as well as to blows? In the year sim, late fights are lost to blows only; softer blows with more health would change that (`Balance.BOSS_HP`, `BOSS_ATK`).
    - Are the layers' colors and the thin timer clear? The three new sounds: the growl, the break and the throw.
    - **A second phase** for Trial monsters only. Settle with the user what changes in it.
    - **A health bar for each Trial monster**, its frame styled after the monster, in place of the plain frame all bosses share (`BossBar`).
@@ -223,14 +224,12 @@ ranks on the days in the year sim: new multipliers mean re-tuning the enemy curv
   steps up every 10 stages, so pushing deeper pays even when you farm lower.
 - **Done when** both are in with tests and the year sim still paces to ~1 year.
 
-### 8. Stage road: boss ramp and a breather
+### 8. Stage road: a breather
 The waves themselves are in [Level flow](#level-flow-ten-waves-to-a-stage).
-- **Boss HP multiple that ramps**: about 6× early, rising through the mid game to something like 50–100× by
-  late chapters, so late bosses test burst damage rather than staying power.
 - **A breather in the curve**: a flatter stretch of enemy growth in the middle of the year, so progress there
   feels earned rather than gated. Place it with the year sim. The dry spells to fix are listed in
   [SKILLS_AND_PROMOTIONS](SKILLS_AND_PROMOTIONS.md#simulated-year).
-- **Done when** tests cover the boss multiples and the year sim keeps the ranks on their days.
+- **Done when** the year sim shows shorter dry spells and keeps the ranks on their days.
 
 ### 9. Stage rewards: per-kill materials, gear drops
 Gold and EXP per wave are in [Level flow](#level-flow-ten-waves-to-a-stage).
