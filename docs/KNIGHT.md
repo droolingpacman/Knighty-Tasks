@@ -19,6 +19,8 @@ Everything that shows him follows it: battle, portrait, Look page and camp.
   plain one. No code lists which piece goes where.
 - **An animation is a list of cells**, with where his weapon is in each. An optional one (`hit`, `death`, `cast`, `raise`, `ram`, `sit`) is used if it's
   there; without it he makes do with a frame of another.
+- **A stance is how he holds what's in his hands.** `stances` names one for a weapon, and an animation called `idle/two_hands` is the one he does in it. What a stance
+  has none of he does as usual, so a new stance can start with one animation. With his hands empty (walking into camp) he's in `empty_hands`.
 
 ## Who he is on screen
 A small swordsman in the anime style: big head, spiky hair over his face, a long coat and a red cape. He faces right, stands about
@@ -51,7 +53,7 @@ The game moves all shades of a material together (`HeroLook.shift`), so the shad
 
 ## The redrawn knight
 A stern young swordsman with messy navy hair, bold steel plates, a crimson scarf over his chin and a ragged cape. He stands 41 pixels tall, among the enemies' 39 to 42, with
-their hard outline and contrast. He moves calmly: short steps, small swings, his weapon held out in front of him in his far hand, angled up and clear of his face.
+their hard outline and contrast. He moves calmly: short steps, small swings, and arms that rise with his breath and swing as he jogs. His weapon is held out in front of him in his far hand, or in both, angled up and clear of his face.
 
 He's made so that clothes and movement never have to be drawn together. It rests on one idea: **PixelLab animates a bald mannequin whose every part has its own color**, so the scripts know which pixel of each frame is
 which part, and how that part is turned. A piece of clothing is then *one* drawing of him standing, and is laid on every pose.
@@ -70,6 +72,9 @@ and each could come from another armor. The scarf takes the cape's color, and st
 
 **His animations:** idle, run, attack, thrust, stab (a thrust with a dart of light, for pointed weapons), raise, ram, hit, death, cast and sit, all in `ANIMS` in `mannequin.py`.
 
+**His stances:** one hand (most weapons), two hands (`STANCES` in `player.py`: spears and everything else on a long shaft) and empty hands. For two hands nothing is drawn:
+`hold` in `mannequin.py` lays his near arm anew on the mannequin, from the shoulder to a fist on the shaft, and every armor follows it.
+
 His weapons are the same drawings as [the usual knight's](WEAPONS.md), once at each angle he uses. The rig says where his hand is, so a weapon needs nothing for a new animation.
 His fist closes on the handle, below the guard: a sword whose guard would lie under it is slid forward in `SLIDE` in `player.py`.
 
@@ -84,6 +89,8 @@ Each drawing costs 1 generation. Its words go in `images.json`: try seeds with `
 - **Animation:** `anims` of `player`. Call his limbs by color ("the red fist on the yellow arm"), or PixelLab moves the wrong one. Never mention a weapon, or it
   draws one: say the magenta fist is empty. Ask for small, calm movements. Then list its good frames in `ANIMS`
   with the weapon's angle in each. Every piece follows by itself.
+- **Stance:** give the weapons' ranks a name in `STANCES`, and list its animations in `ANIMS` as `idle/<name>` and so on, with `drawn` for frames as they are or
+  `both` for two hands on the shaft: the weapon's angle, how far the front hand is moved, and how far behind it the other one grips.
 - **Slot:** add it to `SLOTS` and write its sheets.
 
 Then `python3 tools/art/player.py` (or with the names of the pieces to build), and look at them with `player_preview.py`: `--anims` for every frame in a look, `--pieces` for the

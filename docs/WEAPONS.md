@@ -76,6 +76,7 @@ A rank is grade × 4 + star − 1, from 0 to 35. Saves hold the rank, so a new l
    - Details under 2 pixels wide are lost. Two or three colors and one accent are enough.
 3. **Pointed?** Add its rank to `THRUSTS`, with how far it slides back through his hands: 9 for a bare pole, 1 to 3 when
    the grip is short.
+   A long shaft? Add it to `STANCES` in `player.py` too, and [the redrawn knight](KNIGHT.md#the-redrawn-knight) holds it in both hands.
 4. **Build and look** (free, repeat until it's right):
    ```
    python3 tools/art/weapons.py --sketch && python3 tools/art/weapons.py

@@ -162,14 +162,16 @@ Both are in ([time of day](DESIGN.md#4-learning-which-tasks-to-suggest), [Last L
 
 ### 1. The player character: redrawn, and built to grow
 In, as a preview behind Settings › Cheats › **New knight**: [the redrawn knight](KNIGHT.md#the-redrawn-knight), with the 9 armors, his coat, 4 hair styles, 8 outfits, capes and all the
-weapons, eleven animations, and the system that lets a piece or an animation be added without touching the rest. The usual knight stays the default until the user approves him.
+weapons, eleven animations, one- and two-handed stances, and the system that lets a piece or an animation be added without touching the rest. The usual knight stays the default until the user approves him.
 
 **The user decides:**
 - **[His new name](#rename-the-main-character-and-maybe-the-game).** His look is chosen: the wanderer's face and scarf with the ember look's armor (`candidates/player/`).
-- **Check on the phone:** his size beside the enemies, how he holds each weapon, whether he moves calmly enough, his run, whether the hit reaction comes too often when he's surrounded, how long he lies there when he falls, and each armor against its icon.
+- **Check on the phone:** his size beside the enemies, spears in two hands, whether his arms move enough, the stroll into camp, whether the hit reaction comes too often when he's surrounded, how long he lies there when he falls, and each armor against its icon.
 
 **Still to do:**
-- Swings of their own for kinds of weapon (a heavy overhead for axes and hammers), being thrown back, and landing.
+- **The armors: a pass of their own.** The user finds they still need work, now that he moves and holds things right. Each is one drawing of him standing (1 generation a try), so no pose,
+  weapon or script is touched. Show a few ways to draw one or two of them first, then do all nine, each against its icon.
+- Stances of their own for more kinds of weapon (a heavy two-handed overhead for big axes and hammers), being thrown back, and landing.
 - Once he's approved: make him the default, retire the old art and its scripts (`hero/`, `armor.py`, `heads.py`, `sit.py`), and draw the pictures in the docs and the app icon again.
 - New slots the system has room for: off-hand, something on his back, dyes for each part, mixing pieces of different armors on the Look page, body types.
 
