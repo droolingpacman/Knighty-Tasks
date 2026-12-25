@@ -62,10 +62,10 @@ which part, and how that part is turned. A piece of clothing is then *one* drawi
 
 | Picture in `tools/art/pixellab/player/` | What |
 |---|---|
-| `base.png` | Him in steel plates, standing (48×48). Every piece is an edit of it, and his plates are the Steel armor |
+| `base.png` | Him in steel plates, standing (48×48). Every piece is an edit of it |
 | `mannequin.png` | The same body in its colors, bald, with a pale pink cape and a pale blue scarf (`mannequin.py --master`). Every animation starts from it |
 | `<animation>/NN.png`, `sitting.png` | The mannequin moving, and sitting |
-| `clothes/`, `heads/` | The pieces, one drawing each |
+| `clothes/`, `heads/` | The pieces, one drawing each, and for an armor two: `_stride` is drawn from `_fit` |
 
 **His slots:** cape, legs, boots, body, arms, gloves, scarf, face, hair, gear, shoulder, arc, weapon, hand. An armor fills seven of them,
 and each could come from another armor. The scarf takes the cape's color, and stays on without a cape.
@@ -82,8 +82,11 @@ His fist closes on the handle, below the guard: a sword whose guard would lie un
 
 ### Adding to him
 Each drawing costs 1 generation. Its words go in `images.json`: try seeds with `--tries`, keep one with `--pick`.
-- **Clothes:** `player/clothes`. Name the piece in `CLOTHES` in `player.py`. Ask for bold plates "exactly where the steel plates are", so that the outline stays,
-  with a big plain shoulder plate on the near side and trim in thin lines. If he keeps his steel, ask to recolor every plate instead.
+- **Clothes:** `player/clothes`, named in `CLOTHES` in `player.py`. Two drawings (2 generations and a few tries):
+  1. *Standing.* Name one big shape for the near shoulder, then the chest, belt, cloth over the thighs, knees and boots, a color and an edge for each, and one thing that glows at most.
+     Ask for a light upper edge, a middle tone and a dark shadow on every piece. "He is bareheaded" leaves out his hair, so it can't hide the shoulder. Spikes and wings may rise as far
+     behind him as `RISES`. Dark armor needs light edges, or it's a black shape when small.
+  2. *In mid-stride.* Build the piece, save him in it with `player_preview.py --fit NAME`, look at that picture, and have it drawn again as `NAME_stride` (`edit_of` in `images.json`). Then build again.
 - **Hair, hood or helm:** `player/heads`, then `HAIR_STYLES` or `HOODS`. A mask or crown goes in `OVER_HAIR`. Ask for a helm with "no hair showing", or his hair sticks out of it.
 - **Cape or mantle:** a line in `CAPES`: four tones and a hem. The scarf that goes with it follows, and nothing is drawn.
 - **Animation:** `anims` of `player`. Call his limbs by color ("the red fist on the yellow arm"), or PixelLab moves the wrong one. Never mention a weapon, or it
@@ -103,20 +106,21 @@ pose, and is used in every animation that shows more of his chest than the first
 the top of his near arm. How far his arms swing as he jogs and strolls is `SWING` in `mannequin.py`, as a part of what PixelLab drew.
 
 ## The armors
-One per grade, seen from the side on him and from the front on the icon. The two are separate drawings and must match in color,
-material and the shoulder plate.
+One per grade, seen from the side on him and from the front on the icon. The two are separate drawings and must match in color, material and the shoulder plate.
+Each has **a shape of its own**, not only a color, and they grow grander with the grades: Rusted and Iron are small and plain, the middle ones gain trim and cloth, and the last have the
+biggest shoulders. The icons match [the redrawn knight](#the-redrawn-knight), whose armors these are; the usual one wears simpler ones in the same colors.
 
 | Grade | Name | On him |
 |---|---|---|
-| Rusted | Coat | Worn brown leather, patched, a small leather shoulder pad |
-| Iron | Greatcoat | Dark charcoal coat, a riveted iron shoulder plate |
-| Steel | Brigandine | Steel plates over blue cloth, polished shoulders and greaves |
-| Moonsteel | Mantle | Violet tunic, pale lavender plates, silver trim; a violet cape of its own |
-| Ashen | Warplate | Ash-grey plate, a thin orange edge, a round grey shoulder plate |
-| Abyssal | Shroud | Black with glowing crimson cracks and ragged cloth; a black cape of its own |
-| Hallowed | Aegis | Ivory white plate, gold trim, a tall golden shoulder plate |
-| Eclipsed | Nightplate | Plain black plate, a black shoulder plate with a teal edge |
-| Primordial | Carapace | Dark magenta plate, hot pink edges; a magenta cape of its own |
+| Rusted | Coat | A patched brown leather jerkin over a tan shirt, a small rusty iron cap on one shoulder, a rope belt, bare hands |
+| Iron | Greatcoat | A dark charcoal coat with tails, a round riveted iron shoulder plate, a leather belt |
+| Steel | Brigandine | Polished pale steel, a shoulder plate of two rounded layers, a deep blue cloth skirt |
+| Moonsteel | Mantle | Silver-lavender plates, a shoulder plate with a tall crescent moon, a violet gem and skirt; a violet cape of its own |
+| Ashen | Warplate | Ash-grey plates edged in glowing orange, a shoulder of three layers, an ember in his chest |
+| Abyssal | Shroud | Black plates with thin silver edges, a jagged shoulder plate with three spikes, a glowing crimson crack; a black cape of its own |
+| Hallowed | Aegis | White plates with a golden wing sweeping up from the shoulder, a golden sun, golden knees |
+| Eclipsed | Nightplate | Black plates, a dark sun on the shoulder with a crown of teal rays, a teal ring on his chest |
+| Primordial | Carapace | Dark magenta shell with two horns on the shoulder and a hot pink core; a magenta cape of its own |
 
 The picked cape color shows on every armor, and his collar and trim follow it.
 
