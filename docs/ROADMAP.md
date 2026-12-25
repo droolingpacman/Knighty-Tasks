@@ -161,12 +161,12 @@ Both are in ([time of day](DESIGN.md#4-learning-which-tasks-to-suggest), [Last L
 - **Done when** the user has checked these, and fixes are in.
 
 ### 1. The player character: redrawn, and built to grow
-In, as a preview behind Settings › Cheats › **New knight**: [the redrawn knight](KNIGHT.md#the-redrawn-knight), with the 9 armors, his coat, 4 hair styles, 8 outfits, capes and all the
+In, as a preview behind Settings › Cheats › **New knight**: [the redrawn knight](KNIGHT.md#the-redrawn-knight), with an armor for every grade, his coat, 4 hair styles, 8 outfits, capes and all the
 weapons, eleven animations, one- and two-handed stances, and the system that lets a piece or an animation be added without touching the rest. The usual knight stays the default until the user approves him.
 
 **The user decides:**
 - **[His new name](#rename-the-main-character-and-maybe-the-game).** His look is chosen: the wanderer's face and scarf with the ember look's armor (`candidates/player/`).
-- **Check on the phone:** his size beside the enemies, spears in two hands, whether his arms swing the right amount and the shoulder plate sits right on them, the stroll into camp, whether the hit reaction comes too often when he's surrounded, how long he lies there when he falls, and [the nine armors](KNIGHT.md#the-armors): does each read at a glance, and are the tall shoulders (Moonsteel, Hallowed, Primordial) too much?
+- **Check on the phone:** his size beside the enemies, spears in two hands, whether his arms swing the right amount and the shoulder plate sits right on them, the stroll into camp, whether the hit reaction comes too often when he's surrounded, how long he lies there when he falls, and [the armors](KNIGHT.md#the-armors): does each read at a glance, and are the tall shoulders (Moonsteel, Hallowed, Primordial, Wyrmforged) too much?
 
 **Still to do:**
 - Stances of their own for more kinds of weapon (a heavy two-handed overhead for big axes and hammers), being thrown back, and landing.
@@ -176,11 +176,10 @@ weapons, eleven animations, one- and two-handed stances, and the system that let
 Best settled before the PixelLab skill effects, more outfits and armor looks for each star: all of them are drawn to fit his poses.
 - **Done when** he's the default and holds up beside the bosses in captures of every animation, and the docs describe only him.
 
-### A tenth gear grade
-Four weapons, an armor, a ring and an amulet past Primordial, made in a session of its own by following `/new-grade`. It's also the test of that recipe: what the session had to work out
-for itself, or got wrong, goes back into the recipe and the docs it points to.
-- **To settle with the user first:** its name, material and color, the shape of the armor's shoulder, and when in the year it arrives.
-- **Done when** it's in, looks at home beside the nine, and the year still paces as it did.
+### The tenth gear grade: check on the phone
+In: [Wyrmforged](ART_DIRECTION.md#the-grades), past Primordial. It arrives about day 385, and the year before it is unchanged. Settings › Cheats › Unlock all gear shows it at once.
+- **Check:** whether the dragon's skull reads as one on his shoulder at real size, on both knights, whether its near-black body stands out in the darkest lands, and whether the Dragonbreath is too big beside his face.
+- **Done when** the user is happy with it.
 
 ### 2. Lands, enemies and bosses: check on the phone
 In: fourteen lands, each with two regular enemies and a boss of its own ([Enemies](ART_DIRECTION.md#enemies), [Biomes](ART_DIRECTION.md#biomes)).
@@ -339,7 +338,7 @@ The check-in is a talk at [the camp](CAMP.md), which is to become the player's o
   can uncheck). If it gets in the way, let the box pass touches on and find its tap in the row's handler.
 - The slim Begin Trial button is 56 px tall (about 32 dp), under the 48 dp touch target; check on the phone
   whether it's easy enough to hit.
-- A look of its own for each star of a grade for armor, rings and amulets too, as weapons have. Armor is the big job: 27 more
+- A look of its own for each star of a grade for armor, rings and amulets too, as weapons have. Armor is the big job: 30 more
   edits of his 16 poses ([recipe](KNIGHT.md#a-new-armor-or-a-new-look-for-one)), each checked for flicker.
 - Vesper and Alistair could also have outfits that are earned or picked rather than dated; what's owned and picked would be new save data.
 - More outfits for the knight: seasonal ones and new milestones ([recipe](KNIGHT.md#a-new-outfit)).
@@ -358,12 +357,15 @@ The check-in is a talk at [the camp](CAMP.md), which is to become the player's o
 ## Bugs
 - The Promotion page's estimate of a Trial (`promotion_panel.gd`) uses average damage, crits included. With a late ring and little Crit, one rare crit is worth
   hundreds of blows, so it can promise a win that luck then denies. Judge by damage without crits, or show a range.
+- **The Look page cuts off long weapons** on the redrawn knight (Riftspear, Crozier, Dragonbreath): his picture's frame is narrower than the weapon held out in front of him. Show him smaller or further left there.
+
 Rare, found in review:
 - **A rollback cut short** between throwing the bad pack away and putting `prev.pck` back runs the APK's version instead. Finish the
   move in `Boot._mount` when only `prev.pck` is there, and limit its loop to two passes. Both need a new base, so do them with the next one.
 
 ## Recently done
 In short, newest first. How each works is in the other docs, and the whole story in git.
+- **A tenth gear grade, Wyrmforged:** dragon scale, bone and lime fire, for the weeks after the first year. It was the test of `/new-grade`, which is corrected from it.
 - **Nine armors with shapes of their own:** on the redrawn knight, grander by grade, with new icons for everyone, and `/new-grade`, a tried recipe for adding the next grade.
 - **A redrawn knight, as a preview:** behind Settings › Cheats › New knight, with every armor, outfit, cape and weapon, long weapons held in both hands, and parts that can grow.
 - **Boss fights:** health in layers, a timer bar, specials to break with a skill, and a throw when they land. Trial monsters have names, entrances and a second phase.

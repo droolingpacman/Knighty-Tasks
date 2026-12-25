@@ -96,7 +96,7 @@ Then `python3 tools/art/player.py` (or with the names of the pieces to build), a
 whole wardrobe, `--gear` for every armor with its weapons and icons, `--poses` for the poses that go wrong first, `--mixed` for random mixes and `--beside` for him among the enemies.
 
 ### Drawing an armor
-About 10 generations with the tries, icon included. Look at the nine there are first ([the armors](#the-armors)): a new one must be told from them at a glance, by its shoulder first.
+About 10 generations with the tries, icon included; up to 20 if the armor takes more than one round. Look at the ones there are first ([the armors](#the-armors)): a new one must be told from them at a glance, by its shoulder first.
 1. **Words, standing.** Copy `armor_8` under `player/clothes` in `images.json` as `armor_<grade>` and change only the middle, between "below the neck:" and "High quality". The start and the end are
    what keeps his face, size and pose, and gives the shading. In the middle:
    - What it is in a few words ("living carapace armor of an ancient beast"), then **one huge shape for the near shoulder**. It's what the armor is known by.
@@ -104,15 +104,17 @@ About 10 generations with the tries, icon included. Look at the nine there are f
    - **One thing that glows**, on the chest, in the grade's color.
    - Big plain shapes. Rivets, runes and patterns turn to noise at this size.
    - Dark armor: say "solid black" and "almost no grey" for the plates, and "one thin line of pale silver along its upper edge". Without the edge it's a black shape when small; with more than that it turns grey.
-2. **Try three or four seeds** and pick: `pixellab.py --tries player/clothes armor_9 1 2 3 4`, then `--pick player/clothes armor_9 2`, and put the seed in `images.json`. Look for one clear shoulder,
+2. **Try three or four seeds** and pick: `pixellab.py --tries player/clothes armor_10 1 2 3 4`, then `--pick player/clothes armor_10 2`, and put the seed in `images.json`. Look for one clear shoulder,
    a chest you can read, his face and fists unchanged, and nothing above his head. A shoulder may rise 16 pixels behind him (`RISES`); what's higher is cut off. He's drawn bald on purpose:
    his hair would hide the shoulder, and his head isn't taken from this drawing.
-3. **Mid-stride.** `player.py armor_9`, then `player_preview.py --fit armor_9`, and look at `armor_9_fit.png`: that's him running in it, with his chest filled in plainly. Copy the words of `armor_8_stride`
-   (its `edit_of` is the new `_fit`), name the same chest, belt, cloth and boots, try two seeds, pick, and run `player.py armor_9` again. Build the `_fit` without a `_stride` drawing in the folder,
+   - **See a try on him before picking**, for free: copy it over `player/clothes/armor_10.png`, run `player.py armor_10`, then `--poses` and `--gear` (step 5). A good drawing can still turn to blotches at his size.
+   - **The shoulder is right and the body isn't**, or the other way round: [edit that try](ART_DIRECTION.md#trying-seeds) (Wyrmforged took three rounds). Mid tones of one color read as camouflage; near black with light edges reads as armor.
+3. **Mid-stride.** `player.py armor_10`, then `player_preview.py --fit armor_10`, and look at `armor_10_fit.png`: that's him running in it, with his chest filled in plainly. Copy the words of `armor_8_stride`
+   (its `edit_of` is the new `_fit`), name the same chest, belt, cloth and boots, try two seeds, pick, and run `player.py armor_10` again. Only his chest and belt are taken from it, so a changed shoulder doesn't matter. Build the `_fit` without a `_stride` drawing in the folder,
    or it's drawn from its own old one.
 4. **The icon** (`gear` in `images.json`): the same colors, shoulder and chest in the words, seen from the front as "one single empty suit". If the shape is right and the color isn't, make the icon an edit
    of that try (`armor_5` is one) rather than drawing it anew. Then `gear_icons.py`.
-5. **Look**, on every pose: `player_preview.py --poses out.png armor_9`, and `--gear out.png` beside the other grades. Then in a fight at its real size, with [`/capture`](WORKFLOW.md#chat-shortcuts).
+5. **Look**, on every pose: `player_preview.py --poses out.png armor_10`, and `--gear out.png` beside the other grades. Then in a fight at its real size, with [`/capture`](WORKFLOW.md#chat-shortcuts).
    | What to look for | What to do |
    |---|---|
    | The chest is a plain patch when he runs or attacks | The stride drawing is missing, or was made from an old `_fit` |
@@ -148,6 +150,7 @@ This picture is the bar for a new one. It's made by `player_preview.py --gear do
 | Hallowed | Aegis | White plates with a golden wing sweeping up from the shoulder, a golden sun, golden knees |
 | Eclipsed | Nightplate | Black plates, a dark sun on the shoulder with a crown of teal rays, a teal ring on his chest |
 | Primordial | Carapace | Dark magenta shell with two horns on the shoulder and a hot pink core; a magenta cape of its own |
+| Wyrmforged | Scalemail | Near-black dragon scale, an ivory dragon's skull with a lime eye for a shoulder, a lime core, ivory knees and claws |
 
 The picked cape color shows on every armor, and his collar and trim follow it.
 
@@ -177,7 +180,7 @@ While he is the default, a new grade needs him drawn in it too, plainly and in f
 1. **The icon:** its words go under `gear` in `images.json`. [Try a few seeds](ART_DIRECTION.md#trying-seeds):
    `python3 tools/art/pixellab.py --tries gear armor_4 101 102 103`.
 2. **On him:** its words go under `worn`, naming the same colors and shoulder plate as the icon. Try several seeds:
-   `--tries worn armor_4 601 602 603`. Look for one that keeps his hair, cape and poses in every frame.
+   `--tries worn armor_4 601 602 603`. Look for one that keeps his cape and poses in every frame. Hair, face and a stray sword in the last row don't matter: the script leaves them out.
 3. `--pick` both, and put their seeds in `images.json`.
 4. Build: `python3 tools/art/armor.py && python3 tools/art/gear_icons.py`.
 5. Look for flicker: `python3 tools/art/knight_preview.py out.gif --strip strip.png`. The strip has every idle and run frame
@@ -185,6 +188,7 @@ While he is the default, a new grade needs him drawn in it too, plainly and in f
 6. Fix what's left in `armor.py`, before paying for more tries:
    - `FIXES`: bits of navy coat, brown boot or red hem that PixelLab left, recolored by grade.
    - `PLATES`: a shoulder plate drawn in code at the same place in every frame, when PixelLab's one jumps.
+   - `BLACK_PLATE`: a black armor's darkest plate. Without it, plates as dark as the outline are taken for outline and leave holes.
    - `OWN_CAPE`, `DYED_CAPE`: an armor drawn with its own cape. Also list it in `HeroLook.OWN_CAPES` with its collar color.
 
 ### A new hair style or headgear
@@ -212,5 +216,5 @@ Finish with [the usual checks](ART_DIRECTION.md#before-it-goes-in). Look at the 
 At [the camp](CAMP.md) he sits leaning back with one knee up (`SeatedHero`). It's a single still body for each armor and his coat, and a cape
 (`tools/art/sit.py`, from PixelLab's edits in `images.json` under `sit`). His usual head and headgear go on top, moved to fit, so hair, hoods and helms need no drawing;
 only a mantle's front is cut short above his lap. He breathes by a pixel's movement of the head. A new armor needs one more edit of `sit/armor_2`,
-and a black one its two shades in `BLACK`, or its plates pass for outline and leave holes.
+and a black one its two shades in `BLACK`, or its plates pass for outline and leave holes; if the black has a tint or a scale pattern, name it in `SCALES` too.
 A red or magenta one also needs its grade beside 5 and 8 where `sit.py` and `armor.py` call `is_red`, or its red is taken for the cape and the collar.

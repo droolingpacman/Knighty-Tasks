@@ -35,7 +35,7 @@ The idle half (Gold) gives slow, steady growth. The real-life half (tasks) pays 
 in your bag.
 
 ### Grades and tiers
-Nine grades, each with four tiers (★1 → ★4), for **36 ranks per slot**:
+Ten grades, each with four tiers (★1 → ★4), for **40 ranks per slot**:
 
 | Grade | Color | Weapons, ★1 to ★4 | Weapon first equipped* |
 |---|---|---|---|
@@ -48,11 +48,12 @@ Nine grades, each with four tiers (★1 → ★4), for **36 ranks per slot**:
 | Hallowed | pale gold | Greatsword, Morningstar, Crozier, Lance | days 101–159 |
 | Eclipsed | teal | Reaver, Kris, Orbstaff, Harvester | days 233–265 |
 | Primordial | magenta | Worldcleaver, Starhammer, Riftspear, Genesis Axe | about day 315 |
+| Wyrmforged | acid lime | Fang, Jawbone, Wingblade, Dragonbreath | about day 385, after the year |
 
 \* From `tests/sim_year.gd`: a simulated year of steady task logging, seeds 1–4, counting drops and merges.
 
-The grade name doubles as the item's material (Moonsteel Katana). The last three grades exist so the year never runs out of
-new gear to chase.
+The grade name doubles as the item's material (Moonsteel Katana). The last four grades exist so the year never runs out of
+new gear to chase, and the first weeks after it still have some.
 
 Every weapon rank is a **different kind of weapon** with its own name and look, and every grade has its own armor. Both
 show on the knight, so upgrading is visible. The icons match what [the redrawn knight](KNIGHT.md#the-redrawn-knight) wears; the usual one wears simpler armor in the same colors. Rings and amulets have a look per grade. How they look
@@ -65,19 +66,20 @@ is in [Weapons](WEAPONS.md) and [The knight](KNIGHT.md#the-armors). A grade is a
   any other, and comes back at midnight.
 - Pay **1 Star per pull** (×1, ×10 or ×30 at once). Each slot type has its own banner: Weapons, Armor,
   Accessories.
-- **Summon level** (1–10) goes up as you pull on a banner (50, 150, 300 … 2,250 pulls). Each level has its own
+- **Summon level** (1–11) goes up as you pull on a banner (50, 150, 300 … 2,720 pulls). Each level has its own
   odds table (`Balance.GRADE_ODDS`), and the late grades only appear at higher levels:
 
-| Level | Rusted | Iron | Steel | Moonsteel | Ashen | Abyssal | Hallowed | Eclipsed | Primordial |
-|---|---|---|---|---|---|---|---|---|---|
-| 1 | 80% | 17% | 2.7% | 0.27% | 0.03% | — | — | — | — |
-| 4 | 58% | 28% | 11% | 2.5% | 0.45% | 0.06% | 0.005% | — | — |
-| 7 | 46% | 32% | 16% | 5% | 1.1% | 0.2% | 0.04% | 0.005% | 0.0005% |
-| 10 | 40% | 33% | 18% | 7% | 1.7% | 0.3% | 0.1% | 0.02% | 0.003% |
+| Level | Rusted | Iron | Steel | Moonsteel | Ashen | Abyssal | Hallowed | Eclipsed | Primordial | Wyrmforged |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 80% | 17% | 2.7% | 0.27% | 0.03% | — | — | — | — | — |
+| 4 | 58% | 28% | 11% | 2.5% | 0.45% | 0.06% | 0.005% | — | — | — |
+| 7 | 46% | 32% | 16% | 5% | 1.1% | 0.2% | 0.04% | 0.005% | 0.0005% | — |
+| 10 | 40% | 33% | 18% | 7% | 1.7% | 0.3% | 0.1% | 0.02% | 0.003% | — |
+| 11 | 39% | 33% | 18.5% | 7.4% | 1.85% | 0.33% | 0.12% | 0.025% | 0.005% | 0.001% |
 
 - **Pity:** if 100 pulls in a row give nothing of the banner's pity grade or better, the next pull is
   guaranteed it. The pity grade rises with summon level: Moonsteel (levels 1–2), Ashen (3–4), Abyssal (5–6),
-  Hallowed (7–8), Eclipsed (9), Primordial (10). Each banner shows "<grade>+ in N", and its
+  Hallowed (7–8), Eclipsed (9), Primordial (10), Wyrmforged (11). Each banner shows "<grade>+ in N", and its
   **Odds** button lists the odds at this summon level and the next.
 - Tier odds within a grade: ★1 50%, ★2 30%, ★3 15%, ★4 5%.
 
@@ -85,11 +87,11 @@ is in [Weapons](WEAPONS.md) and [The knight](KNIGHT.md#the-armors). A grade is a
 - **Merge:** 5 copies of an item → 1 copy of the next rank (★4 Steel → ★1 Moonsteel). A *Merge All* button does
   every possible merge.
 - **Enhance:** spend Ingots to level an item up. Each level adds +10% to both its equipped and owned
-  effect. Max level rises with grade (Rusted 10 … Primordial 90).
+  effect. Max level rises with grade (Rusted 10 … Wyrmforged 100).
 - **Awaken** (✦, up to 5): spend spare copies of an item (1, then 2, 3, 4, 5) to make it **+25% stronger**
   and raise its max level by 5. It's the use for copies you can't merge yet: late-game merging takes
   months, so awakening the item you're wearing keeps it growing in between.
-- Item strength grows 30% per rank up to ★4 Abyssal, then a gentler 15% per rank through Primordial, so the
+- Item strength grows 30% per rank up to ★4 Abyssal, then a gentler 15% per rank through Wyrmforged, so the
   last grades stay a slow climb instead of instantly doubling your power.
 - **Equip:** one item per slot. New gear auto-equips if it's better than what you're wearing (can be
   turned off).

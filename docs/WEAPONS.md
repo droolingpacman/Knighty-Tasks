@@ -32,11 +32,12 @@ A new weapon takes its colors from its grade's row. The glow, which colors the s
 | Hallowed | White and gold, suns and wings | `#fffdf4`, gold `#ffdc6e` | ivory `#faf6e8` | Greatsword | Morningstar | Crozier | Lance |
 | Eclipsed | Black steel, cold teal edge, black sun | `#545a70`, `#28f0e2` | `#4a4e60` | Reaver | Kris | Orbstaff | Harvester |
 | Primordial | Raw magenta crystal, white-hot core, loose shards | `#ff54ba`, `#fffcff` | `#96307a` | Worldcleaver | Starhammer | Riftspear | Genesis Axe |
+| Wyrmforged | Dragon bone and scale, ivory with lime fire along the edge | ivory `#f0e8cc`, scale `#425c3a`, `#b4ff28` | dark hide `#564e38` | Fang | Jawbone | Wingblade | Dragonbreath |
 
 ## How he attacks
 Both attacks take five frames at 20 a second, and the blow lands on the third, so timing and damage never depend on the weapon.
 - **Slash** (most weapons): two frames of wind-up, then a wide arc in the grade's glow.
-- **Thrust** (Pitchfork, Rapier, Partisan, Trident, Lance, Riftspear): for weapons made to stab. He draws the weapon back level,
+- **Thrust** (Pitchfork, Rapier, Partisan, Trident, Lance, Riftspear, Dragonbreath): for weapons made to stab. He draws the weapon back level,
   lunges, and a dart of light in the grade's glow replaces the arc. It's put together from his ready and lunge
   poses, so every armor, cape and outfit has it already. A weapon with a chopping blade slashes, even on a pole
   (the Halberd, the Naginata).
@@ -50,6 +51,7 @@ of them in the later grades and while he attacks. The numbers are `WeaponMotes.K
 | Rusted | Falling rust flakes | Moonsteel | Moonlight drifting up | Hallowed | Light lifting off |
 | Iron | Sparks off the edge | Ashen | Rising embers | Eclipsed | Cold teal smoke |
 | Steel | Blue glints | Abyssal | Red drips | Primordial | Pink and violet stars |
+| Wyrmforged | Lime dragonfire, forward and up | | | | |
 
 ## Files
 | File | What it holds |
@@ -73,8 +75,9 @@ A rank is grade × 4 + star − 1, from 0. Saves hold the rank, so a new look or
      blade starts at about 3, a pole weapon's head at about 14.
    - Across above 0 is the cutting edge. Before 8 along, stay within about 6 either way, or it covers his face.
    - `bar`, `mirrored`, `curve`, `disc` and `star` save typing. A part in the color `HOLE` cuts through.
+   - A head or a creature needs its parts apart to read: the Dragonbreath was a blob until its jaws were open 4 pixels to each side of the flame.
    - Details under 2 pixels wide are lost. Two or three colors and one accent are enough.
-3. **Pointed?** Add its rank to `THRUSTS`, with how far it slides back through his hands: 9 for a bare pole, 1 to 3 when
+3. **Pointed?** Add its rank to `THRUSTS` (and its name to the list in `test_pointed_weapons_thrust`), with how far it slides back through his hands: 9 for a bare pole, 1 to 3 when
    the grip is short.
    A long shaft? Add it to `STANCES` in `player.py` too, and [the redrawn knight](KNIGHT.md#the-redrawn-knight) holds it in both hands. A sword whose guard lies under his fist is slid forward
    in `SLIDE` there.
@@ -93,13 +96,13 @@ A rank is grade × 4 + star − 1, from 0. Saves hold the rank, so a new look or
    python3 tools/art/pixellab.py --pick weapons shaded_stars 706
    python3 tools/art/gear_icons.py
    ```
-   A picture is shaded whole. A grade past the first nine has one of its own, `shaded_grade_<grade>` with its four weapons: copy the entry of `shaded_stars` in `images.json`, make it an
-   edit of `weapons/sketch_grade_<grade>`, and say "these four". In the first nine, `shaded` holds the one star weapons and `shaded_stars` the rest, and the other weapons on it
+   A picture is shaded whole. A grade past the first nine has one of its own, `shaded_grade_<grade>` with its four weapons: copy the entry of `shaded_grade_9` in `images.json`, make it an
+   edit of `weapons/sketch_grade_<grade>`. In the first nine, `shaded` holds the one star weapons and `shaded_stars` the rest, and the other weapons on it
    change slightly too: to keep them, copy only the new 32×32 cell into the old picture, and say so in its
    `description` in `images.json`. Pick the seed that keeps the shapes and adds no speckle.
 6. **Name it** in `GearDB.NAMES`.
 7. **Stand it at the camp:** run `python3 tools/art/camp.py`. Look at it there in `assets/sprites/camp/weapons.png`, and
-   [change how it stands](CAMP.md#changing-the-shops-front-or-the-weapons) if head down makes no sense for it (`UPRIGHT`), or it's blunt and rests on its head (`RESTING`).
+   [change how it stands](CAMP.md#changing-the-shops-front-or-the-weapons) if head down makes no sense for it (`UPRIGHT`), or it's blunt and rests on its head (`RESTING`). A head with a face or a fire in it stands `UPRIGHT`.
 8. **Check it** in the game, with [the usual checks](ART_DIRECTION.md#before-it-goes-in):
    `tools/dev/screenshots.sh capture out.gif 60 2 1 sub=3 allgear weapon=RANK`.
 

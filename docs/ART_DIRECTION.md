@@ -17,7 +17,7 @@ kill you.
 
 **Inspiration, not imitation:** the mood takes cues from Sword Art Online's "trapped in a VRMMO" feel, pushed
 darker and dirtier. None of its characters, names, locations, logos or UI are used; all art and sound in
-this project is original. Names are original too, and gritty (gear runs from Rusted to Primordial).
+this project is original. Names are original too, and gritty (gear runs from Rusted to Wyrmforged).
 
 ---
 
@@ -57,6 +57,7 @@ Gear, skills, crests and glows all use the grade's color (`Balance.GRADE_COLORS`
 | Hallowed | Pale gold | White and gold | Halos and reliquaries |
 | Eclipsed | Teal | Black steel, thin teal light | Black suns and moons rimmed in teal |
 | Primordial | Magenta | Living crystal and shell, white-hot inside | Serpent and seed, blazing pink |
+| Wyrmforged | Acid lime | Near-black green dragon scale, ivory bone and fangs, lime dragonfire | Claws round a lime gem, a dragon's eye |
 
 ## Technical specs (so the art drops straight into Godot)
 | Asset | Size | Notes |
@@ -101,9 +102,11 @@ price. Icons that name one object and say "no people" come out plainest.
 The same words with another seed give another drawing, so try a few and pick by eye:
 1. Write the image's words in `images.json`: what it is, its colors and material, and what must stay the same.
 2. `python3 tools/art/pixellab.py --tries FOLDER IMAGE SEED SEED SEED` draws each (1 generation) into `candidates/FOLDER/` and
-   puts them side by side in one picture.
+   puts them side by side in one picture. A seed that's already there is kept, not drawn again: after changing the words, use new numbers.
 3. `python3 tools/art/pixellab.py --pick FOLDER IMAGE SEED` puts the best in place. Set its `seed` in `images.json`.
 4. Leave the good spares in `candidates/`, delete the side-by-side picture and the bad ones.
+
+**Half right?** Don't start over: make the next try an edit of it (`"edit_of": "candidates/FOLDER/IMAGE_SEED"`), naming the one thing to change and everything to keep. That try stays in `candidates/`, since the words now start from it.
 
 A seed gives nearly the same picture again, not exactly. So **the saved drawing is the record**, and it's committed; the words and seed are for
 making the next one. PixelLab is best at shading or changing a picture that's already right, and worst at exact shapes, small sizes and the same thing twice.

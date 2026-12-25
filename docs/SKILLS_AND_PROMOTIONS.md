@@ -348,7 +348,7 @@ godot --headless --script res://tests/sim_year.gd -- <seed> <days>
 ```
 
 ### Late game
-Three top grades (Hallowed, Eclipsed, Primordial) only appear at high summon levels, a pity grade rises with
+Four top grades (Hallowed, Eclipsed, Primordial, Wyrmforged) only appear at high summon levels, a pity grade rises with
 summon level, and **awakening** spends spare copies. A new grade lands every few months and awakening fills
 the gaps between them, so visible upgrades never dry up.
 

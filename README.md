@@ -17,7 +17,7 @@ becomes a journal of your days.
   open a chest.
 - **Idle auto-battle:** the knight fights on their own, stage after stage, and keeps earning while the
   app is closed.
-- **Gear:** 4 slots and 9 grades from Rusted to Primordial, with 36 different weapons shown in the knight's hands. Summon it in Vesper's shop, then merge, enhance and awaken it.
+- **Gear:** 4 slots and 10 grades from Rusted to Wyrmforged, with 40 different weapons shown in the knight's hands. Summon it in Vesper's shop, then merge, enhance and awaken it.
 - **Skills and promotions:** 26 skills (auto-cast, passive and innate), a passive Techniques tree, and 17 ranks won in Trial
   duels against a monster of their own.
 - **Hero level:** kills and every logged task give EXP; each level gives a point for Might, Fortitude or
@@ -83,7 +83,7 @@ After that the game updates itself from **Settings › Updates** (in the top bar
 - [Art & sound direction](docs/ART_DIRECTION.md): style, palette, grades, lands, how art and sound are made
   ([hear the effects](docs/audio/sfx-demo.ogg))
 - [The knight](docs/KNIGHT.md): his layers, armor, capes, hair and outfits, and how to draw more
-- [Weapons](docs/WEAPONS.md): all 36, the slash and the thrust, particles, and how to make more
+- [Weapons](docs/WEAPONS.md): all 40, the slash and the thrust, particles, and how to make more
 - [Menus](docs/MENUS.md): the UI kit, pages, fonts and sizes for a phone
 
 ## Project layout
