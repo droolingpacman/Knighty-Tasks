@@ -57,24 +57,16 @@ func test_every_land_has_a_horizon() -> void:
 
 
 func test_he_can_sit_in_everything_he_wears() -> void:
-	for rig_name in [HeroRig.DEFAULT, HeroRig.NEW]:
-		HeroLook.rig_name = rig_name
-		var look := HeroLook.default_look()
-		for outfit: String in [""] + Outfits.LIST.map(func(o): return o["id"]):
-			look["outfit"] = outfit
-			for grade in range(-1, Balance.GRADES.size()):
-				var worn := SeatedHero.sheets(look, grade)
-				for layer in worn:
-					if worn[layer] == "":
-						continue
-					var what := "%s: %s, armor %d: %s" % [rig_name, outfit, grade, worn[layer]]
-					assert_true(ResourceLoader.exists(HeroLook.rig().sheet(worn[layer])), what)
-					if layer in SeatedHero.DRAWN:
-						assert_true(HeroLook.rig().has("sit") or worn[layer].begins_with("sit/"), what)
-		var sitting := SeatedHero.new()
-		sitting.apply_look(look, 3, 4)
-		sitting.free()
-	HeroLook.rig_name = HeroRig.DEFAULT
+	var sitting := SeatedHero.new()
+	var look := HeroLook.default_look()
+	for outfit: String in [""] + Outfits.LIST.map(func(o): return o["id"]):
+		look["outfit"] = outfit
+		for grade in range(-1, Balance.GRADES.size()):
+			sitting.apply_look(look, 3, grade)
+			for slot: String in ["body", "legs", "face", "hair"]:
+				var sprite: Sprite2D = sitting._layers[slot]
+				assert_true(sprite.visible and sprite.texture != null, "%s, armor %d: %s" % [outfit, grade, slot])
+	sitting.free()
 
 
 func test_the_camp_takes_the_battles_space() -> void:
@@ -277,9 +269,19 @@ func test_a_talk_put_off_can_be_finished_after_midnight() -> void:
 
 
 func test_no_clothes_have_holes_as_he_sits() -> void:
-	for clothes in ["coat"] + range(Balance.GRADES.size()).map(func(g): return "armor_%d" % g):
-		var image: Image = load("res://assets/sprites/hero/sit/body/%s.png" % clothes).get_image()
-		assert_true(_enclosed(image) <= 6, "%s: %d see-through pixels inside" % [clothes, _enclosed(image)])
+	var rig := HeroLook.rig()
+	var cell := int(rig.shown("sit", 0)["cell"])
+	var area := Rect2i(Vector2i(cell % rig.cols, cell / rig.cols) * rig.frame, Vector2i.ONE * rig.frame)
+	for grade in range(-1, Balance.GRADES.size()):
+		var whole := Image.create(rig.frame, rig.frame, false, Image.FORMAT_RGBA8)
+		var worn := HeroLook.sheets(HeroLook.default_look(), grade)
+		for slot: String in worn:
+			if worn[slot] != "" and slot != "arc":
+				var sheet: Image = load(rig.sheet(worn[slot])).get_image()
+				sheet.convert(Image.FORMAT_RGBA8)
+				whole.blend_rect(sheet, area, Vector2i.ZERO)
+		assert_true(_enclosed(whole) <= 10, # The most is the gap between Moonsteel's crescent and his hair.
+			 "armor %d: %d see-through pixels inside" % [grade, _enclosed(whole)])
 
 
 ## How many empty pixels of a picture can't be reached from its edge.

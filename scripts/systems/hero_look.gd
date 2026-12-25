@@ -12,7 +12,7 @@ const PALETTE_SIZE := 64
 const WORN_MATCH := "" ## Whatever armor is equipped.
 const WORN_COAT := "coat" ## His own coat, in the colors picked for it.
 
-## name, sheet in assets/sprites/hero/head/
+## name, sheet in assets/sprites/player/hair/
 const HAIR_STYLES := [["Spiky", "spiky"], ["Swept", "swept"], ["Long tied", "long"], ["Cropped", "cropped"]]
 
 ## name, [base, highlight]
@@ -54,8 +54,7 @@ const SCARVES := [
 	["None", "", ""], # No cape at all.
 ]
 const CAPE_NONE := 4
-## One more choice, saved as look["cape_own"]: the scarf and cape the armor comes with. On the redrawn knight
-## every armor has some (tools/art/capes.py), on the usual one only three.
+## One more choice, saved as look["cape_own"]: the scarf and cape the armor comes with (tools/art/capes.py).
 ## A key of its own, since builds from before it would crash on a sixth scarf.
 const CAPE_OWN := "Armor's own"
 ## What matches it on him, by armor grade: capes.collar() of the same script.
@@ -157,17 +156,11 @@ static func _names(list: Array) -> Array:
 	return list.map(func(entry): return entry[0])
 
 
-static var rig_name := HeroRig.DEFAULT ## The art he's drawn with. Everything that shows him follows it.
 static var _palettes := {}
 
 
-## Which art the settings ask for (Cheats > New knight).
-static func follow(settings: Dictionary) -> void:
-	rig_name = HeroRig.NEW if settings.get("dev_hero", false) else HeroRig.DEFAULT
-
-
 static func rig() -> HeroRig:
-	return HeroRig.named(rig_name)
+	return HeroRig.his()
 
 
 ## {"slots": [[color, material], ...], "refs": {material: color}} of a layer's sheet, such as "body/coat".
@@ -179,7 +172,7 @@ static func palette_info(sheet: String) -> Dictionary:
 
 
 ## What a look and an armor put on him, as pieces, first to last. A piece fills every slot that has a sheet of its name
-## (assets/sprites/<rig>/<slot>/<piece>), over whatever an earlier one put there: so a new piece, or a new slot for an old
+## (assets/sprites/player/<slot>/<piece>), over whatever an earlier one put there: so a new piece, or a new slot for an old
 ## one, needs only its sheets. [piece] or [piece, the only slots it may fill].
 static func worn_pieces(look: Dictionary, armor_grade: int) -> Array:
 	var worn := worn_grade(look, armor_grade)

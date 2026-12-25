@@ -7,7 +7,7 @@ extends Node2D
 const ATTACK_RATE := 3.0 ## Times as many while he attacks.
 const RUN_DRIFT := -14.0 ## Pixels a second they fall behind while he runs.
 const MAX := 48
-const HEAD := Rect2(17, 19, 28, 23) ## His head in his frame: none are drawn over it.
+const HEAD := Rect2(23, 17, 24, 20) ## His head in his frame: none are drawn over it.
 ## By grade. colors: over a mote's life; rate: a second; life: seconds; vel: pixels a second, give or take spread;
 ## pull: how that changes a second; big: the share that are stars of five pixels; sway: pixels side to side.
 const KINDS := [
@@ -33,7 +33,7 @@ const KINDS := [
 		"pull": Vector2(-26, -34), "big": 0.3, "sway": 2.0}, # Wyrmforged: dragonfire licks forward, then up
 ]
 
-var rig: HeroRig
+var rig := HeroLook.rig()
 var _kind := {} ## One of KINDS, or empty for a weapon without particles.
 var _points := [] ## [along, across] the weapon
 var _grips := {} ## weapon sheet frame -> [x, y, angle]

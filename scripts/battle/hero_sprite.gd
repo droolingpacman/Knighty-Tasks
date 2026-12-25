@@ -1,20 +1,18 @@
 class_name HeroSprite
 extends Node2D
-## The hero, drawn as a stack of indexed-color sheets with the same frames (his cape, clothes, head, headgear,
+## The hero, drawn as a stack of indexed-color sheets with the same frames (his cape, clothes, hair, headgear,
 ## slash arc and gloves: HeroLook.sheets) that a palette shader recolors, with the equipped weapon's own sheet
-## (in full color, tools/art/weapons.py) under the gloves that grip it.
+## (in full color) under the hand that grips it.
 ## HeroRig says which slots there are, which cells each animation shows and where the weapon goes.
 ## Call apply_look() when appearance or gear changes, play() to switch animation.
 
 const SLASH_TIME := 0.12 ## How slowly a raised blow follows through, as a swing's wind-up.
-const RAISED_FRAME := 0 ## Of the attack: weapon held upright, before a slow blow (raise())...
-const RAM_FRAME := 2 ## ...and of the run: the stride he rams with (ram()). For a rig without poses of their own.
 const SHADER := preload("res://scripts/battle/palette_swap.gdshader")
 const WEAPON_SHEET := "held/weapon_%d"
 const WEAPON_SHADER := preload("res://scripts/battle/flash.gdshader")
 
-var rig: HeroRig
-var anim := "idle" ## What he's doing: "idle", "run", "attack", or one of his rig's own, such as "death".
+var rig := HeroLook.rig()
+var anim := "idle" ## What he's doing: "idle", "run", "attack", or a rarer one, such as "death".
 var speed_scale := 1.0 ## Multiplies the animation fps.
 var then_anim := "idle" ## What a one-shot animation (the attack) turns into when it ends.
 var _time := 0.0
@@ -27,34 +25,19 @@ var _lunging := false ## This attack is a thrust whatever he holds (thrust()).
 var _thrusts := false ## He thrusts with the weapon he holds.
 var _empty := false ## Nothing in his hands (hide_weapon()).
 var _stance := "" ## How he holds his weapon (HeroRig.stance).
-var _posed := "" ## The rig's own animation for a held pose, or "".
+var _posed := "" ## The animation of a held pose ("raise", "ram"), or "".
 var _motes := WeaponMotes.new()
 
 
 func _init() -> void:
-	add_child(_motes)
-	_set_rig(HeroLook.rig_name)
-	apply_look(HeroLook.default_look(), 0, -1)
-
-
-## Stacks the slots of a rig, under the weapon's particles.
-func _set_rig(rig_name: String) -> void:
-	rig = HeroRig.named(rig_name)
-	_held = 0.0 # Its poses may be ones this rig lacks.
-	_posed = ""
-	for sprite: Sprite2D in get_children().filter(func(n): return n is Sprite2D):
-		remove_child(sprite)
-		sprite.free()
-	_layers = {}
 	for slot: String in rig.slots:
 		if slot == "weapon":
 			_weapon = _add(WEAPON_SHADER, int(rig.weapon["cols"]), int(rig.weapon["rows"]))
 		else:
 			_layers[slot] = _add(SHADER, rig.cols, rig.rows)
 			_past[slot] = Vector2.ZERO
-	_weapon.visible = not _empty
-	move_child(_motes, -1)
-	_motes.rig = rig
+	add_child(_motes)
+	apply_look(HeroLook.default_look(), 0, -1)
 
 
 func _add(shader: Shader, across: int, down: int) -> Sprite2D:
@@ -76,9 +59,6 @@ func weapon_sheet(rank: int) -> Texture2D:
 
 ## Dresses the hero for a look, the equipped weapon's rank and the armor's grade (-1 = none), and hands him the weapon.
 func apply_look(look: Dictionary, weapon_rank: int, armor_grade: int) -> void:
-	if rig.name != HeroLook.rig_name:
-		_set_rig(HeroLook.rig_name)
-		play("idle", true)
 	var sheets := HeroLook.sheets(look, armor_grade)
 	var to := HeroLook.targets(look, Balance.grade_of(maxi(weapon_rank, 0)), armor_grade)
 	for slot: String in _layers:
@@ -134,9 +114,9 @@ func _strike(windup: float, lunging: bool) -> void:
 	speed_scale = rig.hit_frame(shown) / (rig.fps(shown) * maxf(windup, 0.01))
 
 
-## A short reaction of his rig's own, such as "hit" or "cast", unless he's in the middle of a blow. True if he shows it.
+## A short reaction, "hit" or "cast", unless he's in the middle of a blow. True if he shows it.
 func react(what: String) -> bool:
-	if _held > 0.0 or anim == "attack" or not rig.has(what):
+	if _held > 0.0 or anim == "attack":
 		return false
 	speed_scale = 1.0
 	play(what, true)
@@ -152,14 +132,15 @@ func busy() -> bool:
 func hold(seconds: float) -> void:
 	_held = 0.0
 	thrust(0.01)
-	_freeze("", rig.hit_frame(_shown()), seconds)
+	_frame = rig.hit_frame(_shown())
+	_freeze("", seconds)
 
 
 ## Raises his weapon and holds it there for `seconds`, until bring_down().
 func raise(seconds: float) -> void:
 	_held = 0.0
 	swing(1.0)
-	_freeze("raise", RAISED_FRAME, seconds + 0.1) # the blow, which ends it, comes a little after a slow frame
+	_freeze("raise", seconds + 0.1) # the blow, which ends it, comes a little after a slow frame
 
 
 ## The raised weapon comes down: straight to the slash, as the blow lands now.
@@ -176,13 +157,14 @@ func ram(seconds: float) -> void:
 	_held = 0.0
 	_lunging = false
 	anim = "run"
-	_freeze("ram", RAM_FRAME, seconds)
+	_freeze("ram", seconds)
 
 
-## Stays in one pose for `seconds`: the rig's own `pose`, played once to its end, or a frame of what he's doing.
-func _freeze(pose: String, frame: int, seconds: float) -> void:
-	_posed = pose if rig.has(pose) else ""
-	_frame = 0 if _posed != "" else frame
+## Stays in one pose for `seconds`: the animation `pose`, played once to its end, or "" for the frame he's in.
+func _freeze(pose: String, seconds: float) -> void:
+	_posed = pose
+	if pose != "":
+		_frame = 0
 	_time = _frame
 	speed_scale = 1.0
 	_held = seconds

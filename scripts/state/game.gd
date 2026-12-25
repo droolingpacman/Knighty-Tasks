@@ -142,7 +142,6 @@ func load_game() -> void:
 	if state.damaged and found["status"] == "ok":
 		state = PlayerState.from_dict(found["data"], SaveFile.read_backup(SAVE_PATH))
 	_after_load(SAVE_PATH, found["status"], state.damaged, state.mended, "save")
-	HeroLook.follow(state.settings)
 	if state.last_seen > 0:
 		var now := Time.get_unix_time_from_system()
 		Fireside.settle(state, now)
@@ -331,7 +330,6 @@ func reset_to_fresh_install() -> void:
 	Cheats.delete_files([SAVE_PATH, JOURNAL_PATH])
 	var fresh := Cheats.fresh_install(state)
 	state = fresh["state"]
-	HeroLook.follow(state.settings)
 	Sound.apply_volumes() # the volumes go back to their defaults with the settings
 	journal = fresh["journal"]
 	combat = Combat.new(current_stats())

@@ -50,14 +50,9 @@ func test_developer_settings_survive_a_save() -> void:
 	var s := PlayerState.new_game()
 	s.settings["dev_mode"] = true
 	s.settings["dev_cats"] = true
-	s.settings["dev_hero"] = true
 	var back := PlayerState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
 	assert_true(back.settings["dev_mode"], "(developer mode kept)")
 	assert_true(back.settings["dev_cats"], "(cat cheat kept)")
-	assert_true(back.settings["dev_hero"], "(new knight kept)")
-	var old: Dictionary = JSON.parse_string(JSON.stringify(s.to_dict()))
-	old["settings"].erase("dev_hero")
-	assert_false(PlayerState.from_dict(old).settings["dev_hero"], "a save from before it has the usual knight")
 
 
 func test_unlock_all_stages_opens_every_land_without_moving_the_knight() -> void:

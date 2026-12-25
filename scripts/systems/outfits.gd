@@ -4,9 +4,8 @@ extends RefCounted
 ## tracks: your best logging streak (days in a row with at least one task) and
 ## the total number of tasks you've ever logged. Pick one on Self › Look.
 ##
-## Art: tools/art/heads.py. "hides_hair": his head is drawn anew (head/<id>); "over": something lies over his
-## head or shoulders (gear/<id>); "mantle": the color his collar takes to match a mantle that replaces his
-## cape (cape/<id>).
+## Art: tools/art/player.py. "hides_hair": a hood or helm in place of his hair (hair/<id>); "over": something lies
+## over his head (gear/<id>); "mantle": the color his collar takes to match a mantle that replaces his cape (cape/<id>).
 
 const LIST := [
 	{"id": "wayfarer", "name": "Wayfarer's Hood", "track": "streak", "goal": 3, "hides_hair": true},

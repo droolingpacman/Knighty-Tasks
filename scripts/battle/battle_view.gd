@@ -401,11 +401,10 @@ func _process(delta: float) -> void:
 	# Hero animation follows what the simulation is doing. A swing always plays to
 	# the end, then turns into the run or the ready stance.
 	var lunge := 0.0
-	var falls := hero.rig.has("death") # or he stands there like a ghost
-	hero.modulate.a = 0.35 if c.dead_timer > 0.0 and not falls else 1.0
+	hero.modulate.a = 1.0 # Cinder Step hides him while he's fire
 	if c.dead_timer > 0.0:
 		hero.speed_scale = 1.0
-		hero.play("death" if falls else "idle")
+		hero.play("death")
 	elif hero.busy():
 		hero.then_anim = "run" if c.running else "idle"
 		if hero.anim == "attack":

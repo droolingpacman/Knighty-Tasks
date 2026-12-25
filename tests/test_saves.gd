@@ -83,6 +83,10 @@ func test_retired_keys_are_not_kept() -> void:
 		var d := _newer_save()
 		d[key] = 1
 		assert_false(PlayerState.from_dict(d).to_dict().has(key), key)
+	for key in PlayerState.RETIRED_SETTINGS:
+		var d := _newer_save()
+		d["settings"] = {key: true, "future_switch": true}
+		assert_eq(PlayerState.from_dict(d).unknown["settings"], {"future_switch": true}, key)
 
 
 func test_a_plain_save_keeps_nothing_extra() -> void:
@@ -177,6 +181,8 @@ func test_saves_from_older_builds_load_whole() -> void:
 		if old["save"].has("kills"): # from before the waves: a full run counts as a lap done
 			assert_eq(s.lap_done, old["save"]["kills"] >= PlayerState.OLD_RUN, file)
 			old["save"].erase("kills")
+		for key in PlayerState.RETIRED_SETTINGS:
+			old["save"]["settings"].erase(key)
 		_assert_kept(old["save"], JSON.parse_string(JSON.stringify(s.to_dict())), file)
 		var j := Journal.from_dict(old["journal"])
 		assert_false(j.damaged, file)

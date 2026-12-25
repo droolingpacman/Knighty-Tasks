@@ -17,18 +17,15 @@ extends RefCounted
 ##   grips               weapon cell -> [x, y, angle], for the particles
 ##   stab_grips, sparks  the same by weapon rank for pointed weapons, and the points particles come off
 
-const PATH := "res://assets/sprites/%s/rig.json"
-const DEFAULT := "hero"
+const FOLDER := "res://assets/sprites/player/"
 const EMPTY_HANDS := "empty_hands" ## His stance without a weapon.
-const NEW := "player" ## The redrawn character, until he takes over (Cheats > New knight).
 
-static var _loaded := {}
+static var _only: HeroRig
 
-var name := ""
-var frame := 64
-var cols := 9
-var rows := 3
-var anchor := 28
+var frame := 0
+var cols := 0
+var rows := 0
+var anchor := 0
 var face := Rect2()
 var slots := []
 var as_drawn := {}
@@ -40,16 +37,15 @@ var stab_grips := {}
 var sparks := {}
 
 
-static func named(rig_name: String) -> HeroRig:
-	if not _loaded.has(rig_name):
-		var rig := HeroRig.new()
-		rig._read(rig_name, JSON.parse_string(FileAccess.get_file_as_string(PATH % rig_name)))
-		_loaded[rig_name] = rig
-	return _loaded[rig_name]
+## The knight's rig, read once.
+static func his() -> HeroRig:
+	if _only == null:
+		_only = HeroRig.new()
+		_only._read(JSON.parse_string(FileAccess.get_file_as_string(FOLDER + "rig.json")))
+	return _only
 
 
-func _read(rig_name: String, d: Dictionary) -> void:
-	name = rig_name
+func _read(d: Dictionary) -> void:
 	frame = int(d["frame"])
 	cols = int(d["cols"])
 	rows = int(d["rows"])
@@ -112,11 +108,11 @@ func shown(anim: String, index: int) -> Dictionary:
 
 
 func sheet(part: String) -> String:
-	return "res://assets/sprites/%s/%s.png" % [name, part]
+	return FOLDER + part + ".png"
 
 
 func palette(part: String) -> String:
-	return "res://assets/sprites/%s/%s.json" % [name, part]
+	return FOLDER + part + ".json"
 
 
 func has_sheet(slot: String, piece: String) -> bool:

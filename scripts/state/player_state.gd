@@ -6,6 +6,7 @@ extends RefCounted
 const VERSION := 1
 ## Top-level save keys this build reads only to convert them (renamed or removed): never kept in `unknown`.
 const RETIRED_KEYS: Array = ["kills"] # 0 to OLD_RUN toward the auto-boss, before waves
+const RETIRED_SETTINGS: Array = ["dev_hero"] # the redrawn knight, while the old one was the default
 const OLD_RUN := 10
 
 var gold := 0.0
@@ -44,7 +45,7 @@ var lap_done := false ## A whole lap of the stage is done since the last fight w
 
 var appearance := HeroLook.default_look()
 var settings := {"update_channel": "stable", "update_check": true, "auto_equip": true, "auto_boss": false, "auto_skills": true, "remind_evening": true, "remind_hour": 20, "remind_loot": true,
-	"music_vol": 60, "sfx_vol": 80, "dev_mode": false, "dev_cats": false, "dev_slots": false, "dev_hero": false}
+	"music_vol": 60, "sfx_vol": 80, "dev_mode": false, "dev_cats": false, "dev_slots": false}
 var last_seen := 0 ## Unix time of the last save.
 var rested_until := 0 ## Unix time the Fireside's rest wears off (Fireside).
 var cat_day := "" ## Day key of the last cat met, by the road or at the camp ("" = never): one a day (CatCameo).
@@ -272,6 +273,11 @@ static func _find_unknown(d: Dictionary, s: PlayerState) -> Dictionary:
 	var out := _dict_diff(d, known)
 	for key in RETIRED_KEYS:
 		out.erase(key)
+	if out.get("settings") is Dictionary:
+		for key in RETIRED_SETTINGS:
+			out["settings"].erase(key)
+		if out["settings"].is_empty():
+			out.erase("settings")
 	out.erase("skill_slots")
 	out.erase("outfits_seen")
 	# Slots holding a skill this build doesn't know, or past its slot count; broken entries are dropped.

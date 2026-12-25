@@ -5,6 +5,8 @@ extends HBoxContainer
 ## Equipped weapon and armor grades show on the preview too.
 
 const PREVIEW_SCALE := 4
+const PREVIEW := Vector2(296, 300) ## Wide enough for the longest weapon as he stands and runs...
+const PREVIEW_LEFT := 8 ## ...from this column of his frame on.
 const POSES := ["idle", "run", "attack"]
 
 var _hero := HeroSprite.new()
@@ -23,15 +25,15 @@ func _ready() -> void:
 	add_theme_constant_override("separation", 24)
 
 	var left := VBoxContainer.new()
-	left.custom_minimum_size = Vector2(270, 0)
+	left.custom_minimum_size = Vector2(PREVIEW.x, 0)
 	add_child(left)
 	var stage := Panel.new()
-	stage.custom_minimum_size = Vector2(270, 300)
+	stage.custom_minimum_size = PREVIEW
 	stage.add_theme_stylebox_override("panel", UITheme.box(Color("101216"), UITheme.BORDER, 1, 6, 0))
 	stage.clip_contents = true
 	left.add_child(stage)
 	_hero.scale = Vector2(PREVIEW_SCALE, PREVIEW_SCALE)
-	_hero.position = Vector2(135 - (HeroLook.rig().anchor + 2) * PREVIEW_SCALE, 300 - HeroLook.rig().frame * PREVIEW_SCALE - 4)
+	_hero.position = Vector2(-PREVIEW_LEFT * PREVIEW_SCALE, PREVIEW.y - HeroLook.rig().frame * PREVIEW_SCALE - 4)
 	stage.add_child(_hero)
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 6)
