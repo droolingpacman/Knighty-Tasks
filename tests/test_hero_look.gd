@@ -352,3 +352,15 @@ func test_he_reacts_unless_he_is_in_a_blow() -> void:
 	hero.play("death")
 	assert_false(hero.busy(), "he lies there until something else happens")
 	hero.free()
+
+
+func test_a_new_weapon_mid_pose_keeps_him_in_its_frames() -> void:
+	var hero := HeroSprite.new()
+	hero.apply_look(HeroLook.default_look(), 0, 0)
+	hero.raise(1.0)
+	for i in 20:
+		hero._process(0.02)
+	hero.apply_look(HeroLook.default_look(), 3, 0) # a pitchfork, in both hands: a shorter raise
+	assert_eq(hero._shown(), "raise/two_hands")
+	assert_true(hero._frame < hero.rig.frames(hero._shown()), "a frame it has")
+	hero.free()

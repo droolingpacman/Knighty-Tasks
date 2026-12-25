@@ -71,6 +71,7 @@ func apply_look(look: Dictionary, weapon_rank: int, armor_grade: int) -> void:
 	_weapon.texture = weapon_sheet(weapon_rank)
 	_thrusts = rig.stab_grips.has(str(weapon_rank))
 	_stance = HeroRig.EMPTY_HANDS if _empty else rig.stance(weapon_rank)
+	_frame = mini(_frame, rig.frames(_shown()) - 1) # The new stance may do this in fewer.
 	_motes.set_weapon(weapon_rank)
 	_apply_frame()
 
