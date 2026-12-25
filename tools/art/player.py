@@ -36,7 +36,12 @@ SLOTS = ["cape", "legs", "boots", "body", "arms", "gloves", "scarf", "face", "ha
 SLOT_OF = {"arm_far": "arms", "arm_near": "arms", "glove_far": "hand", "glove_near": "gloves", "leg_far": "legs", "leg_near": "legs",
 	"boot_far": "boots", "boot_near": "boots", "torso": "body"}
 SHOULDER = (28.0, 38.2), (5.6, 4.6)  # Where a shoulder plate lies on the standing body: its middle, and how far it reaches.
+RISES = 16  # How far behind the shoulder a plate's spikes or wings may reach. Above it, nothing else is there.
 PLATE_TURN = 0.5  # How much of his arm's turn the plate on it follows.
+STRIDE = ("run", 5, "swing")  # The pose of an armor's second drawing: his arm is back and his chest shows.
+SHADOW = 0.3  # How much of him lies in shadow.
+BOOTS = AT[1] + 40  # The row his boots start at.
+BANDS = 3  # How much more a step along a limb counts than one across it, when a hidden part of the clothes is made up.
 CAPE_TONES = ((74, 12, 28), (118, 20, 34), (168, 34, 42), (208, 66, 56))  # Dark to light: deep folds, folds, cloth, and where light falls.
 ANCHOR = 33
 WEAPON_CELL = 96
@@ -63,6 +68,10 @@ class Wardrobe:
 		self.head = {q: self.head[q] for q in body.groups(self.head)[0]}
 		face, _ = split_head(self.head)
 		self.face = {q: c for q, c in face.items() if not is_ink(c)}
+		self.dark = {}  # How dark the shadow on each part is on the mannequin.
+		for p in ORDER:
+			tones = sorted(pose.shade[q] for pose in self.poses.values() for q in pose.of.get(p, ()) if pose.part[q] == p)
+			self.dark[p] = tones[int(len(tones) * SHADOW)]
 		self.turns = {cell: self._head_turn(pose) for cell, pose in self.poses.items()}
 
 		self.faces = {}  # Where his face is in each pose: nothing on his shoulders may hide it.
@@ -136,6 +145,11 @@ def darkened(c):
 	return tuple(round(k * 255) for k in colorsys.hsv_to_rgb(200 / 360, s * 0.42, min(1, v * 1.15 + 0.03)))
 
 
+def alike(a, b):
+	"""Whether a pixel is as it was: PixelLab gives back what it didn't mean to change in slightly other colors."""
+	return a is not None and max(abs(i - j) for i, j in zip(a, b)) < 14
+
+
 def is_crimson(c):
 	"""His scarf and cape as PixelLab draws them."""
 	h, s, v = hsv(c)
@@ -158,6 +172,28 @@ def outlined(shape, taken=()):
 	return out
 
 
+class Stride:
+	"""The second drawing of an armor: his whole chest and belt, in mid-stride. As he stands, his arm hides most of them."""
+
+	def __init__(self, wardrobe, name):
+		self.pose = pose = wardrobe.poses[STRIDE]
+		drawn = at_frame(name)
+		body_parts = {q: p for q, p in pose.part.items() if p == "torso" or p.startswith("leg")}
+		self.on = {q: drawn[q] for q, p in body_parts.items() if p == "torso" and q in drawn}
+		self.beyond = {}
+		top = max(y for _, y in pose.of["scarf"])
+		for q, c in drawn.items():
+			if q[1] <= top or q[1] >= BOOTS or pose.part.get(q, "ink") != "ink":
+				continue
+			if is_ink(c) and not any(by(q, d) in drawn and by(q, d) not in pose.part and not is_ink(drawn[by(q, d)]) for d in body.SIDES):
+				continue
+			if is_crimson(c) and any(pose.part.get(by(q, d)) == "cape" for d in body.AROUND):
+				continue
+			beside = body.nearest(body_parts, q)
+			if body_parts[beside] == "torso" and body.apart(beside, q) <= 7:
+				self.beyond[q] = c
+
+
 class Clothes:
 	"""One drawing of clothes, cut into the bits that lie on each part and those that stick out beyond it."""
 
@@ -169,20 +205,22 @@ class Clothes:
 		self.beyond = {p: {} for p in ORDER}
 		self.plate = {}
 		for q, c in drawn.items():
-			if q in wardrobe.head and (q[1] < AT[1] + 16 or wardrobe.plain.get(q) == c or head_material(c) in ("hair", "skin", "eyes")):
+			if q in wardrobe.head and (q[1] < AT[1] + 16 or alike(wardrobe.plain.get(q), c) or head_material(c) in ("hair", "skin", "eyes")):
 				continue
 			if q in mine:
 				self.on[mine[q]][q] = c
 				continue
-			if wardrobe.plain.get(q) == c or q in wardrobe.scarf or body.part_of(wardrobe.colored.get(q, INK)) == "cape" or is_crimson(c):
+			if alike(wardrobe.plain.get(q), c) or q in wardrobe.scarf or body.part_of(wardrobe.colored.get(q, INK)) == "cape" or is_crimson(c):
 				continue
 			if is_ink(c) and not any(by(q, d) in drawn and by(q, d) not in mine and not is_ink(drawn[by(q, d)]) for d in body.SIDES):
 				continue  # His own outline, which every pose has already.
 			beside = body.nearest(mine, q)
-			if mine[beside].startswith("glove") and body.apart(beside, q) > 2:  # A skirt or a sleeve behind his fist, not the glove.
-				beside = body.nearest([p for p in mine if not mine[p].startswith("glove")], q)
+			if mine[beside].startswith(("glove", "boot")) and (body.apart(beside, q) > 2 or q[1] < BOOTS):  # A skirt or a sleeve, not the glove or the boot.
+				beside = body.nearest([p for p in mine if not mine[p].startswith(("glove", "boot"))], q)
 			self.beyond[mine[beside]][q] = c
 		self._cut_plate(drawn)
+		self.stride = Stride(wardrobe, name + "_stride") if os.path.exists(os.path.join(RAW, name + "_stride.png")) else None
+		self.best = {}
 		self.filler = {p: self._cloth_of(p) for p in ORDER}
 
 	def _cloth_of(self, part):
@@ -198,8 +236,11 @@ class Clothes:
 	def _cut_plate(self, drawn):
 		"""The shoulder plate: what lies around his near shoulder, as one solid thing in front of his hair."""
 		(cx, cy), (rx, ry) = SHOULDER
-		near = {q for q, c in drawn.items() if ((q[0] - cx) / rx) ** 2 + ((q[1] - cy) / ry) ** 2 <= 1
-			and self.w.mine.get(q, "arm_near") == "arm_near" and q not in self.w.head and q not in self.w.scarf}
+		head, plain = self.w.head, self.w.plain
+		bald = sum(q in head and head_material(c) == "hair" for q, c in drawn.items()) < len(head) / 4  # Some are drawn without his hair, which hides less.
+		his = lambda q, c: q in head and (alike(plain[q], c) or is_skin(c) or not bald and head_material(c))
+		near = {q for q, c in drawn.items() if (((q[0] - cx) / rx) ** 2 + ((q[1] - cy) / ry) ** 2 <= 1 or q[1] <= cy and cx - RISES <= q[0] <= cx + rx)
+			and self.w.mine.get(q, "arm_near") == "arm_near" and not his(q, c) and not (is_crimson(c) and (q in self.w.scarf or alike(plain.get(q), c)))}
 		near = {q for q in near if not is_ink(drawn[q]) or any(by(q, d) in near and not is_ink(drawn[by(q, d)]) for d in body.SIDES)}
 		blob = body.groups(near)
 		self.plate = {q: drawn[q] for q in blob[0]} if blob else {}
@@ -210,16 +251,46 @@ class Clothes:
 		if any(not is_ink(c) for c in bare.values()):  # The plate moves by itself, so the arm mustn't show it a second time.
 			self.on["arm_near"] = bare
 
-	def color(self, part, at):
-		cloth = self.on[part]
+	def source(self, cell, part):
+		"""Which drawing a part is cut from in a pose: (its pose, what's on the part, what sticks out). The one that shows more of him over the
+		whole animation, so that nothing on his chest jumps from one frame to the next."""
+		still = self.w.still, self.on[part], self.beyond[part]
+		if self.stride is None or part != "torso":
+			return still
+		if cell[0] not in self.best:
+			stride = self.stride.pose, self.stride.on
+			seen = [0, 0]
+			for pose in [pose for c, pose in self.w.poses.items() if c[0] == cell[0]]:
+				for i, (drawn, on) in enumerate([(self.w.still, self.on["torso"]), stride]):
+					for q in pose.of.get("torso", ()):
+						at = body.back(pose, drawn, "torso", q)
+						seen[i] += (round(at[0]), round(at[1])) in on
+			self.best[cell[0]] = seen[0] < seen[1] * 0.8
+		return (self.stride.pose, self.stride.on, self.stride.beyond) if self.best[cell[0]] else still
+
+	def shaded(self, part, c, k):
+		"""A made-up pixel of cloth or plate gets the light the pose has there (`k`), in the tones the drawing has."""
+		if k > self.w.dark[part]:
+			return c
+		h, _, v = hsv(c)
+		tones = [t for t in set(self.on[part].values()) if not is_ink(t) and 0.5 * v < hsv(t)[2] < 0.88 * v and (hsv(t)[1] < 0.2 or abs(hsv(t)[0] - h) < 25)]
+		return max(tones, key=lambda t: (hsv(t)[2], t)) if tones else tuple(round(t * 0.74) for t in c)
+
+	def color(self, part, at, k=1.0, source=None):
+		pose, cloth, _ = source or (self.w.still, self.on[part], None)
 		q = (round(at[0]), round(at[1]))
 		if q in cloth:
 			return cloth[q]
 		if part == "arm_far" and self.on["arm_near"]:  # Little of it shows as he stands: the rest is like the near one.
 			(x, y), (x0, y0) = (self.w.still.bones[p][0] for p in ("arm_near", part))
 			part, at = "arm_near", (at[0] + x - x0, at[1] + y - y0)
-		filler = self.filler[part]
-		return filler[min(filler, key=lambda p: (body.apart(p, at), p))]
+		filler = self.filler[part] if pose is self.w.still else {q: c for q, c in cloth.items() if not is_ink(c)}
+		turn = pose.bones[part][2]
+		along, over = (math.cos(turn), math.sin(turn)), (-math.sin(turn), math.cos(turn))
+		def off(p):  # The same height on the limb first, so a belt or a plate goes on round him.
+			x, y = p[0] - at[0], p[1] - at[1]
+			return abs(x * along[0] + y * along[1]) * BANDS + abs(x * over[0] + y * over[1]), p
+		return self.shaded(part, filler[min(filler, key=off)], k)
 
 	def slots(self, cell):
 		"""{slot: {pixel: color}} for a pose."""
@@ -229,21 +300,23 @@ class Clothes:
 		rank = {p: i for i, p in enumerate(ORDER)}
 		for q, p in pose.part.items():
 			if p in SLOT_OF and self.on[p]:
-				out[slot_of[p]][q] = self.color(p, body.back(pose, self.w.still, p, q))
+				source = self.source(cell, p)
+				out[slot_of[p]][q] = self.color(p, body.back(pose, source[0], p, q), pose.shade[q], source)
 			elif p == "ink":  # A line between two parts goes with the nearer one.
 				beside = [pose.part[by(q, d)] for d in body.AROUND if pose.part.get(by(q, d)) in rank]
 				if beside:
 					out[slot_of[max(beside, key=rank.get)]][q] = INK
 		for i, p in enumerate(ORDER):
-			if p not in pose.bones or not self.beyond[p]:
+			drawn, _, beyond = self.source(cell, p)
+			if p not in pose.bones or not beyond:
 				continue
 			grown = {}
 			xs, ys = zip(*pose.of[p])
 			for x in range(min(xs) - 9, max(xs) + 10):
 				for y in range(min(ys) - 9, max(ys) + 10):
-					at = body.back(pose, self.w.still, p, (x, y))
-					c = self.beyond[p].get((round(at[0]), round(at[1])))
-					if c and self._free(pose, (x, y), i, rank):
+					at = body.back(pose, drawn, p, (x, y))
+					c = beyond.get((round(at[0]), round(at[1])))
+					if c and not (p.startswith("boot") and y > max(ys)) and self._free(pose, (x, y), i, rank):
 						grown[(x, y)] = c
 			near = {(x + i, y + j) for x, y in pose.of[p] for i in range(-2, 3) for j in range(-2, 3)}
 			grown = {q: grown[q] for blob in body.groups(k for k, c in grown.items() if not is_ink(c)) if len(blob) > 2 and blob & near
@@ -256,6 +329,14 @@ class Clothes:
 			turn, dx, dy = round(turn / 15) * 15, round(joint[0] - joint0[0]), round(joint[1] - joint0[1])
 			spun = {(x + dx, y + dy): c for (x, y), c in spin(self.plate, turn, joint0).items()}
 			out["shoulder"] = {q: c for q, c in outlined(spun).items() if pose.part.get(q) not in ("glove_near", "glove_far") and q not in self.w.faces[cell]}
+		ground = max(y for _, y in pose.part)
+		for slot in out:
+			lines = {q for q, c in out[slot].items() if is_ink(c)}
+			for q in lines:  # A line cut down to one dot is a speck.
+				beside = [out[slot].get(by(q, d)) for d in body.SIDES]
+				if all(beside) and not any(by(q, d) in lines for d in body.AROUND):
+					out[slot][q] = beside[0]
+			out[slot] = {q: c for q, c in out[slot].items() if q[1] <= ground}
 		return out
 
 	@staticmethod
