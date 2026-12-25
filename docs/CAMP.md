@@ -32,7 +32,7 @@ A quiet place away from the fight: a clearing in the forest by Vesper's shop, wh
 | `scripts/ui/camp_screen.gd` (`CampScreen`) | The page: the door, Last Light's button, the owl's tap area, arriving |
 | `scripts/ui/camp_scene.gd` (`CampScene`) | The picture: its layers from back to front, where each piece stands, the hour's colors, the walk, Vesper passing, sparks and snowfall |
 | `scripts/ui/shop_door.gd` (`ShopDoor`) | The door as a button: its tap area, gold edge and red dot |
-| `scripts/ui/seated_hero.gd` (`SeatedHero`) | [The knight sitting](KNIGHT.md#sitting-by-the-fire) |
+| `scripts/ui/seated_hero.gd` (`SeatedHero`) | [The knight sitting](KNIGHT.md#who-he-is-on-screen) |
 | `scripts/ui/camp_light.gdshader` | The hour's color and the fire's glow on every piece |
 | `tools/art/camp.py` | Makes everything in `assets/sprites/camp/`, plain and under snow, from PixelLab's drawings. The shop's board, open door and doorway, and the weapons, it draws itself |
 

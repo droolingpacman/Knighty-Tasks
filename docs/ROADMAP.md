@@ -35,9 +35,9 @@ wider menus" for the opened Fold.
   tab is checked on the added devices.
 
 ### The knight's new look: check on the phone
-The weapons, thrust and particles are settled ([Weapons](WEAPONS.md)). Left to judge by eye on the phone:
+[The redrawn knight](KNIGHT.md) is the only one now, and the weapons, thrust and particles are settled ([Weapons](WEAPONS.md)). Left to judge by eye on the phone:
 - Does any armor, cape or outfit still flicker or leave a stray pixel?
-- The [scarf and cape of each armor](KNIGHT.md#the-armors) on the redrawn knight (Look › Cape › Armor's own): does each fit its armor?
+- The [scarf and cape of each armor](KNIGHT.md#the-armors) (Look › Cape › Armor's own): does each fit its armor?
 - Are the new skill, resource, stat, bottom tab and top bar menu icons clear at their size?
 - **Done when** the user has checked these, and fixes are in.
 
@@ -67,7 +67,7 @@ Settled: no mana (cooldowns and stacks set the rhythm); second phases for Trial 
    - Trial monsters: do 3 seconds of entrance get old on a retry (a tap skips it)? Can you read the twist's line and tell what to do? Is "fury" clear from the red glow? Do the frames suit their monsters?
    - Which twists are fun and which only annoy (`Promotion.TWISTS`)? The roar's sound.
 5. **Skill screens:** what a held skill is waiting for, clearer callouts, and item 10's loadouts. Ask the user what else to change on the Skills page and the slots.
-6. **PixelLab effects,** better after [the player character is redrawn](#1-the-player-character-redrawn-and-built-to-grow). The icons are done. Redraw the effect sheets (now `tools/art/skill_fx.py`) with PixelLab:
+6. **PixelLab effects,** now that [the player character is redrawn](#1-the-player-character-built-to-grow). The icons are done. Redraw the effect sheets (now `tools/art/skill_fx.py`) with PixelLab:
    animations of single images in `images.json`, which `pixellab.py` can already make, turned into the same square
    frames so `BattleView` still reads them. Compare one effect side by side with the current one before doing them all, and
    let the user pick.
@@ -161,9 +161,9 @@ Both are in ([time of day](DESIGN.md#4-learning-which-tasks-to-suggest), [Last L
 - **Maybe:** a look back over the answers (mood by week, what goes with a good day), and an evening reminder for Last Light alone once the chest is earned.
 - **Done when** the user has checked these, and fixes are in.
 
-### 1. The player character: redrawn, and built to grow
-In, as a preview behind Settings › Cheats › **New knight**: [the redrawn knight](KNIGHT.md#the-redrawn-knight), with an armor for every grade, his coat, 4 hair styles, 8 outfits, capes and all the
-weapons, eleven animations, one- and two-handed stances, and the system that lets a piece or an animation be added without touching the rest. The usual knight stays the default until the user approves him.
+### 1. The player character: built to grow
+In: [the redrawn knight](KNIGHT.md#who-he-is-on-screen), with an armor for every grade, his coat, 4 hair styles, 8 outfits, capes and all the
+weapons, eleven animations, one- and two-handed stances, and the system that lets a piece or an animation be added without touching the rest. The one he replaced is in [an archive](../tools/art/archive/old_knight/README.md), out of the game.
 
 **The user decides:**
 - **[His new name](#rename-the-main-character-and-maybe-the-game).** His look is chosen: the wanderer's face and scarf with the ember look's armor (`candidates/player/`).
@@ -171,15 +171,14 @@ weapons, eleven animations, one- and two-handed stances, and the system that let
 
 **Still to do:**
 - Stances of their own for more kinds of weapon (a heavy two-handed overhead for big axes and hammers), being thrown back, and landing.
-- Once he's approved: make him the default, retire the old art and its scripts (`hero/`, `armor.py`, `heads.py`, `sit.py`), and draw the pictures in the docs and the app icon again.
 - New slots the system has room for: off-hand, something on his back, dyes for each part, mixing pieces of different armors on the Look page, body types.
 
 Best settled before the PixelLab skill effects, more outfits and armor looks for each star: all of them are drawn to fit his poses.
-- **Done when** he's the default and holds up beside the bosses in captures of every animation, and the docs describe only him.
+- **Done when** he has his name and holds up beside the bosses in captures of every animation.
 
 ### The tenth gear grade: check on the phone
 In: [Wyrmforged](ART_DIRECTION.md#the-grades), past Primordial. It arrives about day 385, and the year before it is unchanged. Settings › Cheats › Unlock all gear shows it at once.
-- **Check:** whether the dragon's skull reads as one on his shoulder at real size, on both knights, whether its near-black body stands out in the darkest lands, and whether the Dragonbreath is too big beside his face.
+- **Check:** whether the dragon's skull reads as one on his shoulder at real size, whether its near-black body stands out in the darkest lands, and whether the Dragonbreath is too big beside his face.
 - **Done when** the user is happy with it.
 
 ### 2. Lands, enemies and bosses: check on the phone
@@ -340,9 +339,9 @@ The check-in is a talk at [the camp](CAMP.md), which is to become the player's o
 - The slim Begin Trial button is 56 px tall (about 32 dp), under the 48 dp touch target; check on the phone
   whether it's easy enough to hit.
 - A look of its own for each star of a grade for armor, rings and amulets too, as weapons have. Armor is the big job: 30 more
-  edits of his 16 poses ([recipe](KNIGHT.md#a-new-armor-or-a-new-look-for-one)), each checked for flicker.
+  drawings ([recipe](KNIGHT.md#drawing-an-armor)), about 10 generations each.
 - Vesper and Alistair could also have outfits that are earned or picked rather than dated; what's owned and picked would be new save data.
-- More outfits for the knight: seasonal ones and new milestones ([recipe](KNIGHT.md#a-new-outfit)).
+- More outfits for the knight: seasonal ones and new milestones ([recipe](KNIGHT.md#adding-to-him)).
 - Late laps last about 82 s on average, but 50 to 60 s where waves are small (6 to 9 enemies) and 90 to 110 s where they're big. If the short ones feel hurried on the phone, give small
   late waves more health and as much more pay (`Balance.WAVE_HP`, `WAVE_PAY`).
 - With Challenge open at any time, the year sim's player beats early bosses as soon as its power allows and
@@ -358,7 +357,6 @@ The check-in is a talk at [the camp](CAMP.md), which is to become the player's o
 ## Bugs
 - The Promotion page's estimate of a Trial (`promotion_panel.gd`) uses average damage, crits included. With a late ring and little Crit, one rare crit is worth
   hundreds of blows, so it can promise a win that luck then denies. Judge by damage without crits, or show a range.
-- **The Look page cuts off long weapons** on the redrawn knight (Riftspear, Crozier, Dragonbreath): his picture's frame is narrower than the weapon held out in front of him. Show him smaller or further left there.
 
 Rare, found in review:
 - **A rollback cut short** between throwing the bad pack away and putting `prev.pck` back runs the APK's version instead. Finish the
@@ -366,10 +364,10 @@ Rare, found in review:
 
 ## Recently done
 In short, newest first. How each works is in the other docs, and the whole story in git.
-- **A scarf and cape for every armor:** on the redrawn knight, from a patched sackcloth to a dragon's wing.
+- **The redrawn knight takes over:** he's the only knight, with every armor, outfit, cape and weapon, long weapons held in both hands, and parts that can grow. The old one is archived outside the game.
+- **A scarf and cape for every armor:** from a patched sackcloth to a dragon's wing.
 - **A tenth gear grade, Wyrmforged:** dragon scale, bone and lime fire, for the weeks after the first year. It was the test of `/new-grade`, which is corrected from it.
-- **Nine armors with shapes of their own:** on the redrawn knight, grander by grade, with new icons for everyone, and `/new-grade`, a tried recipe for adding the next grade.
-- **A redrawn knight, as a preview:** behind Settings › Cheats › New knight, with every armor, outfit, cape and weapon, long weapons held in both hands, and parts that can grow.
+- **Nine armors with shapes of their own:** grander by grade, with new icons for everyone, and `/new-grade`, a tried recipe for adding the next grade.
 - **Boss fights:** health in layers, a timer bar, specials to break with a skill, and a throw when they land. Trial monsters have names, entrances and a second phase.
 - **Skills that carry him:** Breakthrough and Cinder Step charge through the line, Lunge crosses the empty road, and Frenzy makes him run faster.
 - **Level flow:** ten waves to a lap, with a progress bar and a chest at the end, and monsters who stand and wait.

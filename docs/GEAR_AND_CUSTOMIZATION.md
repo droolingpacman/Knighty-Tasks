@@ -56,7 +56,7 @@ The grade name doubles as the item's material (Moonsteel Katana). The last four 
 new gear to chase, and the first weeks after it still have some.
 
 Every weapon rank is a **different kind of weapon** with its own name and look, and every grade has its own armor. Both
-show on the knight, so upgrading is visible. The icons match what [the redrawn knight](KNIGHT.md#the-redrawn-knight) wears; the usual one wears simpler armor in the same colors. Rings and amulets have a look per grade. How they look
+show on the knight, so upgrading is visible. The icons match what he wears. Rings and amulets have a look per grade. How they look
 is in [Weapons](WEAPONS.md) and [The knight](KNIGHT.md#the-armors). A grade is added with [`/new-grade`](WORKFLOW.md#chat-shortcuts).
 
 ### Getting gear: the Shop
@@ -183,7 +183,7 @@ Bosses and [Trial monsters](SKILLS_AND_PROMOTIONS.md#3-promotions-self--promotio
 
 ## 5. Character customization
 
-Hair, armor, cape and outfit combine freely, and each can change color ([how he's built](KNIGHT.md#layers)). Picked on
+Hair, armor, cape and outfit combine freely, and each can change color ([how he's built](KNIGHT.md#the-rig)). Picked on
 Self › Look.
 
 | Option | Choices |
@@ -194,7 +194,7 @@ Self › Look.
 | Skin tone | 5 tones |
 | Eye color | Steel, Amber, Cyan, Crimson, Violet |
 | Coat color | Black, Ash grey, Midnight blue, Blood red, Forest, Bone white (offered while he wears his own coat) |
-| Cape | Crimson, Ash, Royal blue, Gold, None (no cape), Armor's own (the default in a new game). "Armor's own" shows the [scarf and cape each armor comes with](KNIGHT.md#the-armors); on the usual knight only Moonsteel, Abyssal and Primordial have one, and the others show Crimson then |
+| Cape | Crimson, Ash, Royal blue, Gold, None (no cape), Armor's own (the default in a new game). "Armor's own" shows the [scarf and cape each armor comes with](KNIGHT.md#the-armors); his own coat has none and shows Crimson |
 | Show shoulder armor | On / Off (on his own coat; its color follows your Armor grade; off, it takes the coat's color) |
 
 ### Outfits (earned by logging, never bought)

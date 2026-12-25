@@ -38,8 +38,7 @@ A new weapon takes its colors from its grade's row. The glow, which colors the s
 Both attacks take five frames at 20 a second, and the blow lands on the third, so timing and damage never depend on the weapon.
 - **Slash** (most weapons): two frames of wind-up, then a wide arc in the grade's glow.
 - **Thrust** (Pitchfork, Rapier, Partisan, Trident, Lance, Riftspear, Dragonbreath): for weapons made to stab. He draws the weapon back level,
-  lunges, and a dart of light in the grade's glow replaces the arc. It's put together from his ready and lunge
-  poses, so every armor, cape and outfit has it already. A weapon with a chopping blade slashes, even on a pole
+  lunges, and a dart of light in the grade's glow replaces the arc. A weapon with a chopping blade slashes, even on a pole
   (the Halberd, the Naginata).
 
 ## Four star particles
@@ -57,10 +56,11 @@ of them in the later grades and while he attacks. The numbers are `WeaponMotes.K
 | File | What it holds |
 |---|---|
 | `tools/art/weapon_shapes.py` | Every outline as flat colored parts, in rank order. **This is the master** |
-| `tools/art/weapons.py` | Turns outlines into the held sheets, thrusts (`THRUSTS`, `THRUST`), and the sketches PixelLab shades |
+| `tools/art/weapons.py` | Draws an outline at any size and angle, names the weapons he thrusts with (`THRUSTS`), and makes the sketches PixelLab shades |
+| `tools/art/player.py` | Makes the held sheets, and says which are held in both hands (`STANCES`) or slid through his fist (`SLIDE`) |
 | `tools/art/pixellab/weapons/` | `sketch*.png` (from the outlines) and `shaded*.png` (PixelLab's shading: the icons). `SHEETS` says which rank is where |
 | `tools/art/gear_icons.py` | Cuts the icons from `shaded*.png` |
-| `assets/sprites/hero/held/` | A sheet per rank (9×3 frames of 96×96; the thrust is in the first row's last five), and in `hero/rig.json`: where the weapon is in each frame, and where particles start |
+| `assets/sprites/player/held/` | A sheet per rank: the weapon once at each angle he holds one at. `player/rig.json` says where it goes in each frame, and where particles start |
 | `assets/sprites/camp/weapons.png`, `weapons_snow.png` | Each standing in the ground at [the camp](CAMP.md#how-it-looks), made by `camp.py` from the same outlines |
 | `scripts/systems/gear_db.gd` | Names (`NAMES`), and the icon of any item (`GearDB.icon`) |
 | `scripts/battle/hero_sprite.gd`, `weapon_motes.gd` | Show the held weapon and its attack; draw the particles |
@@ -77,18 +77,16 @@ A rank is grade × 4 + star − 1, from 0. Saves hold the rank, so a new look or
    - `bar`, `mirrored`, `curve`, `disc` and `star` save typing. A part in the color `HOLE` cuts through.
    - A head or a creature needs its parts apart to read: the Dragonbreath was a blob until its jaws were open 4 pixels to each side of the flame.
    - Details under 2 pixels wide are lost. Two or three colors and one accent are enough.
-3. **Pointed?** Add its rank to `THRUSTS` (and its name to the list in `test_pointed_weapons_thrust`), with how far it slides back through his hands: 9 for a bare pole, 1 to 3 when
-   the grip is short.
-   A long shaft? Add it to `STANCES` in `player.py` too, and [the redrawn knight](KNIGHT.md#the-redrawn-knight) holds it in both hands. A sword whose guard lies under his fist is slid forward
+3. **Pointed?** Add its rank to `THRUSTS` (and its name to the list in `test_pointed_weapons_thrust`).
+   A long shaft? Add it to `STANCES` in `player.py` too, and he holds it in both hands. A sword whose guard lies under his fist is slid forward
    in `SLIDE` there.
 4. **Build and look** (free, repeat until it's right):
    ```
-   python3 tools/art/weapons.py --sketch && python3 tools/art/weapons.py
-   python3 tools/art/knight_preview.py --weapons out.png
-   python3 tools/art/player.py && python3 tools/art/player_preview.py --gear out2.png
+   python3 tools/art/weapons.py --sketch && python3 tools/art/player.py
+   python3 tools/art/player_preview.py --weapons out.png
    ```
-   The first picture has the solid outlines and a blow, the second the redrawn knight holding them.
-   The icons in the picture are still the old ones until step 5. Check the outline, the grip, his face and the size.
+   The picture has the solid outline of each, him holding it and a blow.
+   The icons in it are still the old ones until step 5. Check the outline, the grip, his face and the size.
    Show the user the shapes before paying for the shading.
 5. **Shade the icons** with PixelLab, a few seeds at a time ([how](ART_DIRECTION.md#trying-seeds)):
    ```

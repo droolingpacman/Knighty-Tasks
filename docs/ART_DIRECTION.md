@@ -62,7 +62,7 @@ Gear, skills, crests and glows all use the grade's color (`Balance.GRADE_COLORS`
 ## Technical specs (so the art drops straight into Godot)
 | Asset | Size | Notes |
 |---|---|---|
-| Hero sprite | 64×64 px frame | Facing right, about 38 px tall (chibi), feet on row 59. Animations: idle (4), run (8), attack (5: two wind-up frames, the slash, the follow-through held for two) |
+| Hero sprite | 64×64 px frame | Facing right, 41 px tall, feet on row 59. [His animations](KNIGHT.md#who-he-is-on-screen) are listed in `rig.json` |
 | Regular enemies | 64×64 | About the hero's height (beasts are wider), facing left. Walk, attack and death, 9 frames each, the first being the standing pose ([Enemies](#enemies)) |
 | Bosses | 128×128 | About twice the hero's height, drawn at the same pixel size as he is, with a special attack as well |
 | Treasure chest | 64×72 | The chest ending each lap, about the knight's height, at a slight three-quarter angle with its front and lock turned toward the knight coming from the left: closed, then open in a burst of light that fades to a glow (4 frames) |
@@ -156,15 +156,12 @@ lantern in `nav_icons.py`, needs [a new base](DESIGN.md#updates).
 |---|---|
 | `pixel.py` | Shared drawing tools: canvas, lines, polygons, dithering, auto-outline |
 | `pixellab.py` | Draws and animates the characters in `characters.json`, the props in `props.json` and the images in `images.json`, with PixelLab (only those not drawn yet; `--tries` and `--pick` to choose a seed; `--redo-anims` redraws a character's animations) |
-| `characters.py` | Sheets from PixelLab's frames: [the enemies](#enemies) and their measures, and the shared tools that index the knight's layers and stack them. `--gif` makes [the hero sample](screenshots/hero-sample.gif) |
-| `weapons.py` | The held [weapons](WEAPONS.md#files) from the outlines in `weapon_shapes.py`, and the sketches their icons are shaded from |
-| `armor.py` | [The knight's](KNIGHT.md#layers) body, armors, capes, own head, gloves and slash arc |
-| `knight_preview.py` | A check, not art: the knight in every armor (GIF), every frame side by side to spot flicker (`--strip`), and a board of all the weapons (`--weapons`)
+| `characters.py` | Sheets from PixelLab's frames: [the enemies](#enemies) and their measures, and the shared tool that indexes the knight's sheets |
+| `weapons.py` | Draws the [weapons](WEAPONS.md#files) from the outlines in `weapon_shapes.py`, for `player.py` and `camp.py`, and the sketches their icons are shaded from (`--sketch`) |
 | `check.py` | A check, not art: that all the art is what its scripts make |
-| `mannequin.py`, `player.py` | [The redrawn knight](KNIGHT.md#the-redrawn-knight): the first reads the color-coded frames, the second makes his sheets and `rig.json` |
+| `mannequin.py`, `player.py` | [The knight](KNIGHT.md#who-he-is-on-screen): the first reads the color-coded frames, the second makes his sheets, the weapons in his hands and `rig.json` |
 | `capes.py` | The scarf and cape each armor comes with, for `player.py` |
-| `player_preview.py` | A check, not art: the redrawn knight's frames, pieces and mixes, and him beside the enemies |
-| `heads.py` | His other hair styles, and the outfits' headgear and mantles |
+| `player_preview.py` | A check, not art: the knight's frames, pieces, mixes and weapons, and him beside the enemies |
 | `world.py` | Parallax layers (sky, far, mid, fog, ground) for the Ashen Keep: dusk sky + moon, far castle ruins, mid arches & dead trees, cobbled road. Also the shared helpers and `--preview` |
 | `biomes.py` | The other biomes, same five layers each (table below) |
 | `cats.py` | The two roadside cats (32×24, facing left, 14 poses: sit, blink, meow, groom, sleep, startle, run, jump, stretch). Poses are drawn once as character maps; the tortoiseshell Maine Coon gets mottled patches, ear tufts and a plume tail, the tuxedo white paws, chest and chin and a stub tail |
@@ -179,7 +176,6 @@ lantern in `nav_icons.py`, needs [a new base](DESIGN.md#updates).
 | `app_icon.py` | [The app icon](#the-app-icon) in all its forms, the start-up screen's lantern and the reminders' small white one |
 | `owl.py` | [Alistair](ALISTAIR.md) sitting and flying, and its perch, plain and under snow |
 | `camp.py` | [The camp](CAMP.md) in layers, plain and under snow: woods, clearing, shop front with its board and doorway, Vesper passing in it, tent, fire, the knight's weapons standing in the ground, holiday pieces, skies, and the Hollow Cathedral and the Sunken Library from outside |
-| `sit.py` | [The knight sitting](KNIGHT.md#sitting-by-the-fire) in each armor, his coat and each cape |
 | `crests.py` | The 18 rank crests (32×32), centered and with hard edges |
 | `fx.py` | In white, tinted in game: the burst ring of a level up and the aura that loops under the knight while a buff lasts (in the buff's grade color); a white star spark for blows that don't kill; and, in full color, the death burst (a flash, spark streaks, red bits that arc and fall) |
 | `skill_fx.py` | One effect sheet per skill (48×48 frames, 64×64 for Rend, the rolling Ember Wave, Heartfire's burst, Void Rend, Abyssal Pact and the hanging Black Sun, 96×96 for Cleave, the two charges on their way, Cinder Step's burst and Black Sun's fall, 128×128 for Battle Cry, 136×136 for Whirlwind, 112×112 for the draw before Moonlit Flurry, 80×80 for a Frenzy swing and 24×24 for the dagger, Full Moon's moon and Heartfire's ember, 32×32 for Void Heart), wilder with each grade ([the slow build-up](DESIGN.md#1-the-vision-in-one-paragraph)), in full color on the skill's grade color: a plain steel arc two enemies long, a thrust, a ground smash with dust, a dagger turning in flight, green gusts and rising motes, steel arcs whirling round him, Vigil's ring with its two sentry lights, a blunt burst for the shoulder, sound waves, an armor-tearing X, a parry spark and counter, a bow of air pushed ahead of his shoulder with speed lines and dust, one long draw of moonlight and the slim crescent cuts that follow it, fury streaks and wide violet swings, a small moon waxing and the ring of light when it's full, a moon pouring into a pool, a low bank of flames rolling along the road, a blood sigil, a small flare of cinders, a streak of fire with a ragged tail and the low fan of flames it ends in, a hot line driven home with the ember it leaves and its burst, a line of light that parts into a narrow black tear and slams shut, a pact sigil with tendrils, a black sun in a thin crimson rim that swells as it falls, and one small beat of a dark heart; and the 8×8 status markers over enemies (blood drop, flame, star, cracked shield) |
@@ -220,7 +216,7 @@ frames are needed). The dead lie on the road, which carries them off as they fad
 
 ### Trial monsters
 Each [promotion Trial](SKILLS_AND_PROMOTIONS.md#3-promotions-self--promotion) has a monster of its own, suited to the land it opens in. They grow up the ranks, from 1.4 times
-the knight's height to about 4 (he is 38 art pixels tall, a land's boss about 90). Every one has a special attack.
+the knight's height to about 4 (he is 41 art pixels tall, a land's boss about 90). Every one has a special attack.
 
 ![The seventeen Trial monsters](screenshots/trial-monsters.png)
 
