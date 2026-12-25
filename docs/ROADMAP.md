@@ -55,19 +55,16 @@ Settled: no mana (cooldowns and stacks set the rhythm); second phases for Trial 
 2. **Shadow, maybe a later skill** (the user likes it): a passive. His own shadow stands behind him and repeats each big hit about a second later for part of its damage. Settle its numbers,
    its name, its grade and its look with the user before building it.
 3. **AUTO saves for a burst** as in [Skills](SKILLS_AND_PROMOTIONS.md#1-skills). Look at it again now that enemies stand in [long lines](#level-flow-ten-waves-to-a-stage): most of a line falls in a blow or two, so there the big hits are mostly wasted and he may as well save them for the boss.
-4. **Boss fights.** In: [health in layers, a timer bar, specials to break and the throw](GEAR_AND_CUSTOMIZATION.md#boss-fights). The health ramp is in too. Next is what Trial monsters get of their own (below).
+4. **Boss fights** are in: [layers, a timer bar, specials to break, the throw and health that climbs](GEAR_AND_CUSTOMIZATION.md#boss-fights), and for Trial monsters
+   [names, frames, entrances and a second phase](SKILLS_AND_PROMOTIONS.md#3-promotions-self--promotion). Settings › Cheats fights any Trial monster.
    **Check on the phone:**
    - Is 1.2 seconds enough to see the wind-up and tap a skill, and does the ring show when the blow falls (`Combat.SPECIAL_WINDUP`)? Rend, Heartfire and Void Rend are raised first, so they need an early tap.
    - Is breaking a special worth it (`STAGGER_TIME`, `STAGGER_VULN`)? Riposte breaks every one by itself: too strong?
    - Is being thrown back a blow you feel, or a nuisance (`Balance.BOSS_THROW`)?
    - Do late bosses last long enough, and do you lose to the clock as well as to blows? In the year sim, late fights are lost to blows only; softer blows with more health would change that (`Balance.BOSS_HP`, `BOSS_ATK`).
    - Are the layers' colors and the thin timer clear? The three new sounds: the growl, the break and the throw.
-   - **A second phase** for Trial monsters only. Settle with the user what changes in it.
-   - **A health bar for each Trial monster**, its frame styled after the monster, in place of the plain frame all bosses share (`BossBar`).
-   - **A name of its own for each Trial monster**, shown as part of its health bar. Today they go by what they are, such as Griffon or Ash Dragon (`Promotion.MONSTERS`).
-     Offer the user names to pick from.
-   - **A short entrance for each Trial monster:** the fight stops for a moment while the camera moves to it and zooms in or out to suit its size, and it plays
-     an entrance animation of its own. Today they only walk, stomp, loom, swoop or rise in (`BattleView.ENTRANCES`) while the fight goes on. The Trial's timer waits for it.
+   - Trial monsters: do 3 seconds of entrance get old on a retry (a tap skips it)? Can you read the twist's line and tell what to do? Is "fury" clear from the red glow? Do the frames suit their monsters?
+   - Which twists are fun and which only annoy (`Promotion.TWISTS`)? The roar's sound.
 5. **Skill screens:** what a held skill is waiting for, clearer callouts, and item 10's loadouts. Ask the user what else to change on the Skills page and the slots.
 6. **PixelLab effects.** The icons are done. Redraw the effect sheets (now `tools/art/skill_fx.py`) with PixelLab:
    animations of single images in `images.json`, which `pixellab.py` can already make, turned into the same square

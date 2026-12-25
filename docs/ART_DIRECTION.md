@@ -167,6 +167,7 @@ lantern in `nav_icons.py`, needs [a new base](DESIGN.md#updates).
 | `nav_icons.py` | Menu icons. From PixelLab (32×32, shown at 2×): the five bottom tabs (open book with a check, a helmeted knight with a flame in his chest, sword over shield, lightning bolt in a violet rune circle, a tent with a fire before it), the top bar menu's Past pages (a closed book, a gem on its clasp) and Settings (a steel cog with gold rivets), and Vesper's lantern, which opens her Favors over the battle (its iron recolored to match [hers](VESPER.md#how-she-looks)), and Last Light's scroll with a flame on it. Drawn in code (16×16, shown at 3×): the top bar's menu bars, the AUTO button's small cog (it turns at 2×, too small for the Settings one), the red alert dot, the expand/collapse chevrons, the daily chest, open and shining, and the symbols the body font lacks (quill for edit, red X for remove, check mark, crossed swords for power and bosses, fleur-de-lis for trials). From PixelLab (24×24, shown at 2×): the Hero growth stats (sword, heart, green cross, bullseye, starburst, winged dagger; training adds a cyan up-arrow) and the hero level attributes (war hammer for Might, blue kite shield for Fortitude, coin pouch for Fortune) |
 | `bold_font.py` | The bold body font: DotGothic16 with its dots joined and strokes thickened (needs `fontTools`) |
 | `skill_icons.py` | 26 skill icons (32×32): PixelLab's drawing of each skill, cut out and set in a dark tile framed in the skill's grade color. Bold and simple, so the cooldown number reads on top |
+| `boss_bars.py` | The frame round each Trial monster's health bar, drawn in code (168×30, shown at 3×): two rails in the monster's hide and an ornament at either end, such as the badger's claws, the griffon's wings, Winterback's tusk under spikes of ice or the World-Eater's horns round a black sun. The bar shows through a hole of 120×6 |
 | `chest.py` | The treasure chest's sheet, from PixelLab's closed and open chest: sinks the closed chest into the road so its front corner rests on the knight's line and its nearer base on the cobbles, with a shadow under it, lines the open chest up with it by the base's lowest corner so the body doesn't move as the lid opens, and adds the light pouring out of it as it opens. Also draws, in code, the small chest at the end of the lap's progress bar (15×12, closed and open, shown at 2×) |
 | `shop.py` | The Shop (below): [Vesper's](VESPER.md) sheet and one for each of her outfits, the shelves behind her, dimmed and tiling sideways, and the counter's edge |
 | `app_icon.py` | [The app icon](#the-app-icon) in all its forms, the start-up screen's lantern and the reminders' small white one |
@@ -217,25 +218,25 @@ the knight's height to about 4 (he is 38 art pixels tall, a land's boss about 90
 
 ![The seventeen Trial monsters](screenshots/trial-monsters.png)
 
-| Trial for | Monster | Comes in | Attack, special |
-|---|---|---|---|
-| Squire | Dire Badger | walks | a bite, a roar and a drop onto all fours |
-| Man-at-Arms | Dire Bear | stomps | a swipe, a rearing slam |
-| Sergeant | Ogre, a chain on his wrist | stomps | a swing of his club, an overhead smash |
-| Knight | Burrow Wyrm | rises out of the road | a bite, a slam of its whole head |
-| Knight-Errant | Griffon | swoops in | its beak, both talons |
-| Banneret | Basilisk | walks | a bite, venom |
-| Templar | Elder Treant | stomps | a swipe, both fists down |
-| Warden | Hydra | stomps | one head's bite, all of them |
-| Paladin | Frozen Mammoth, a skull for a face | stomps | its tusks, a rearing slam that throws up ice |
-| Champion | Chimera, lion and goat | stomps | a swipe, fire |
-| Warlord | Bone Dragon, green fire in its ribs | rises out of the road | a bite, ghost fire |
-| Lord Commander | Storm Cyclops | stomps | a swing of his hammer, an overhead one in lightning |
-| Ashen Knight | Ash Dragon | swoops in | a bite, fire |
-| Grave Knight | Leviathan in its pool | rises | a bite, a burst of water |
-| Abyssal Knight | Fallen Seraph, black wings and a gold mask | swoops in | a thrust of its burning sword, an overhead blow |
-| Voidbound | Void Titan, a star in its chest | looms | a punch, both fists down in a burst of light |
-| Legend | World-Eater, a black sun in its jaws | looms | a claw, a flare of the sun |
+| Trial for | Monster | Called | Comes in | Attack, special |
+|---|---|---|---|---|
+| Squire | Dire Badger | Old Gnasher | walks | a bite, a roar and a drop onto all fours |
+| Man-at-Arms | Dire Bear | Mother Thornhide | stomps | a swipe, a rearing slam |
+| Sergeant | Ogre, a chain on his wrist | Grubb the Toll-Keeper | stomps | a swing of his club, an overhead smash |
+| Knight | Burrow Wyrm | Undermaw | rises out of the road | a bite, a slam of its whole head |
+| Knight-Errant | Griffon | Skarnwing | swoops in | its beak, both talons |
+| Banneret | Basilisk | Stonegaze | walks | a bite, venom |
+| Templar | Elder Treant | Grandfather Rot | stomps | a swipe, both fists down |
+| Warden | Hydra | The Quarrel | stomps | one head's bite, all of them |
+| Paladin | Frozen Mammoth, a skull for a face | Winterback | stomps | its tusks, a rearing slam that throws up ice |
+| Champion | Chimera, lion and goat | Threefold | stomps | a swipe, fire |
+| Warlord | Bone Dragon, green fire in its ribs | Cairnwing | rises out of the road | a bite, ghost fire |
+| Lord Commander | Storm Cyclops | Thunderlid | stomps | a swing of his hammer, an overhead one in lightning |
+| Ashen Knight | Ash Dragon | Cindermaw | swoops in | a bite, fire |
+| Grave Knight | Leviathan in its pool | The Drowned King | rises | a bite, a burst of water |
+| Abyssal Knight | Fallen Seraph, black wings and a gold mask | Ashen Grace | swoops in | a thrust of its burning sword, an overhead blow |
+| Voidbound | Void Titan, a star in its chest | Hollowheart | looms | a punch, both fists down in a burst of light |
+| Legend | World-Eater, a black sun in its jaws | The End of Roads | looms | a claw, a flare of the sun |
 
 The recipe is the enemies', with these differences:
 - They're in the folder `trials` of `images.json`, and in `TRIALS` in `characters.py`.
@@ -245,6 +246,8 @@ The recipe is the enemies', with these differences:
 - Don't tell PixelLab what to leave out ("no blood" brought blood), and say only what the body does; "dirt flying" comes out as red blobs.
 - Breath goes "down onto the ground close in front of its feet": sent forward, it's cut off at the picture's edge.
 - One wrong detail (a second eye) is best fixed as an edit of the picture, `edit_of`, as the Storm Cyclops was.
+- **Its name** is what frightened villagers would call it (Undermaw, Grandfather Rot). Its kind follows where the name alone doesn't say it (Skarnwing, the Griffon).
+- Its bar's frame is in `boss_bars.py`: a palette from the monster, a grain for the rails and one ornament that is clearly its own.
 - Give it its rank, name and entrance in `Promotion.MONSTERS`. The entrances are in `EnemySprite.enter` and `BattleView.ENTRANCES`: `walk`, `stomp` (the road shakes under its feet), `loom` (a black shape that gains its colors
   as it nears), `rise` (up out of the road) and `swoop` (down from the sky, with an `_enter` animation of it flying).
 - Watch it with `/capture`, option `trial=N`, in its land (`stage=N`).
@@ -318,7 +321,7 @@ beeps: the effects should sound forged, not 8-bit.
 |---|---|
 | `synth.py` | The tiny synthesizer: oscillators, envelopes, filters, echo, reverb, WAV/OGG output |
 | `sfx.py` helpers | `string` (plucked lute, Karplus-Strong), `bell`, `ring` (metal), `knock` (wood/leather), `horn`, `drum` |
-| `sfx.py` | 64 effects → `assets/audio/sfx/*.wav`: hits, crits, kills, one per skill (`skill_<id>`: swishes and chops, a thrust, a smash, a gust, a roar, tearing steel, a parry clang, a charge into a crash, moonlit chimes, a fire roar, a streak of fire and its burst, heartbeats, a void tear and its slam, a dark choir and a sinking drone), boss horn, a boss's growl as it winds up, its special breaking and the knight being thrown, Trial call, promotion fanfare, level up, task check, chest, summons, upgrades, unlock, a cat's mew and startled trill, the owl's hoot and wings, and the camp's fire (a loop)… |
+| `sfx.py` | 65 effects → `assets/audio/sfx/*.wav`: hits, crits, kills, one per skill (`skill_<id>`: swishes and chops, a thrust, a smash, a gust, a roar, tearing steel, a parry clang, a charge into a crash, moonlit chimes, a fire roar, a streak of fire and its burst, heartbeats, a void tear and its slam, a dark choir and a sinking drone), boss horn, a boss's growl as it winds up, its special breaking and the knight being thrown, a Trial monster's roar, Trial call, promotion fanfare, level up, task check, chest, summons, upgrades, unlock, a cat's mew and startled trill, the owl's hoot and wings, and the camp's fire (a loop)… |
 | `music.py` | Three seamless loops → `assets/audio/music/*.ogg`: **march** (everyday battle, D minor, 96 BPM, 80 s), **boss** (bosses and Trials, D Phrygian, 126 BPM, 30 s) and **camp** (a quiet lute, no drums, 60 BPM, 80 s) |
 
 ```

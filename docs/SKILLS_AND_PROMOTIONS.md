@@ -211,6 +211,27 @@ try again when you're stronger. The Promotion page shows a forecast ("Looks winn
 "Not yet") from your current damage and toughness, and a recommended hero level: the level a typical player
 has when winning that rank in the year sim (`Promotion.RECOMMENDED_LEVEL`). It's a hint, never a gate.
 
+**The entrance** takes 3 seconds: the fight stops, the camera goes to the monster and moves in on the smaller ones, it roars and its name comes up. The timer and the cooldowns wait for it, and a tap on the battle skips it
+(`Combat.INTRO_TIME`, `BattleView._sync_camera`).
+
+**The second phase** starts at half health, which no blow takes it past: it roars, throws the knight back and turns furious. From then on every second blow is its special instead of every third,
+with the same wind-up and the same damage over time, so there's more to break. From Templar on, each monster also has a twist of its own, written under its bar while it's furious (`Promotion.TWISTS`). Breaking a special
+takes the twist away for 6 seconds, along with what it has built up.
+
+| Monster | Its twist |
+|---|---|
+| Grandfather Rot | It heals 1% of its health a second |
+| The Quarrel | A special that lands heals 5% of its health |
+| Winterback, the Frozen Mammoth | It takes 30% less damage |
+| Threefold, the Chimera | Its special strikes twice more, each at 30%, and the last throws him |
+| Cairnwing, the Bone Dragon | It falls once, and rises with 15% of its health |
+| Thunderlid, the Storm Cyclops | Each special that lands makes its blows 12% harder |
+| Cindermaw, the Ash Dragon | A special that lands burns him for half its damage over 4 seconds |
+| The Drowned King | His healing is halved |
+| Ashen Grace, the Fallen Seraph | A special that lands wards it against 5% of its health in damage |
+| Hollowheart, the Void Titan | A special that lands adds 1.5 seconds to every running cooldown |
+| The End of Roads | A special that lands takes 3 seconds off the timer |
+
 Every rank multiplies ATK and HP **for good**:
 
 | Rank | Stage needed | ATK & HP | Total | Unlocks |
@@ -294,32 +315,32 @@ one Fortitude, every favor claimed, the Shop's free pull taken on each banner in
 
 | Rank | Day | Rank | Day |
 |---|---|---|---|
-| Squire, Man-at-Arms | 1 | Warden | 42–77 (65) |
-| Sergeant | 1–3 | Paladin | 74–110 (89) |
-| Knight | 2–8 (5) | Champion | 100–146 (117) |
-| Knight-Errant | 10–17 (14) | Warlord | 129–167 (156) |
-| Banneret | 12–28 (24) | Lord Commander | 152–204 (184) |
-| Templar | 26–50 (39) | Ashen Knight | 214–283 (259) |
-| | | Grave Knight | 290–332 (317) |
+| Squire, Man-at-Arms | 1 | Warden | 41–82 (66) |
+| Sergeant | 1–2 | Paladin | 68–103 (86) |
+| Knight | 3–8 (5) | Champion | 86–149 (120) |
+| Knight-Errant | 8–17 (13) | Warlord | 121–174 (154) |
+| Banneret | 16–31 (22) | Lord Commander | 163–231 (190) |
+| Templar | 26–55 (37) | Ashen Knight | 223–289 (261) |
+| | | Grave Knight | 294–335 (316) |
 
 Much of the spread comes from summon luck: ten seeds can put Champion a week or more off, so compare twenty before tuning for a few days. The 18 skills added power, which the enemy curve took back
 (`ENEMY_HP_RATE_EARLY` 0.30 → 0.305, `ENEMY_HP_RATE_LATE` 0.068 → 0.069): over seeds 1–8 the medians stay
 within a few days of before, except Warlord, about 2 weeks later. The Shop's free pull moves the medians over seeds 1–8 by about a week or less,
 except Warlord, 12 days sooner. Last Light moves them over seeds 1–6 by about a week or less up to Lord Commander (Warlord two weeks later)
 and brings the ranks after it 2–4 weeks sooner; the option `no_fireside` runs the year without it.
-The boss fights (specials to break, and [health that climbs](GEAR_AND_CUSTOMIZATION.md#boss-fights)) move the averages by 12 days or less: Champion and Warlord about 10 later, Ashen Knight and Grave Knight about 11 sooner. The sim also
+The boss fights (specials to break, and [health that climbs](GEAR_AND_CUSTOMIZATION.md#boss-fights) and the Trial monsters' second phases) move the averages by 13 days or less: Champion 13 and Warlord 7 later, Ashen Knight 9 and Grave Knight 13 sooner. The sim also
 reports how long won fights last (about 12 seconds early, 14 to 17 from stage 50 on) and whether the others are lost to the clock or to blows.
 
-The hero level reaches 29–36 on day 1, 59–68 in week 1, 95–110 on day 30, 137–155 on day 90, 191–210 on
-day 180 and 249–263 on day 365. Tasks and the daily chest give 55% of the EXP.
+The hero level reaches 29–35 on day 1, 59–66 in week 1, 95–110 on day 30, 138–159 on day 90, 187–205 on
+day 180 and 248–262 on day 365. Tasks and the daily chest give 55% of the EXP.
 
 The weapon reaches a new gear grade along the way too (days in
 [GEAR_AND_CUSTOMIZATION.md](GEAR_AND_CUSTOMIZATION.md#grades-and-tiers)).
 
 Voidbound and Legend are past the first year on purpose: a long tail for dedicated players.
-The sim still shows dry spells with no new rank for 8 weeks or more: Lord Commander to Ashen Knight on 17 of
-20 seeds (up to 15 weeks, with little but Emberhold or the Sunken Library in between), and Ashen Knight to
-Grave Knight on 10 of them (up to 14 weeks). Roadmap item 8's breather is meant to fix them.
+The sim still shows dry spells with no new rank for 8 weeks or more: Lord Commander to Ashen Knight on 13 of
+20 seeds (up to 16 weeks, with little but Emberhold or the Sunken Library in between), and Ashen Knight to
+Grave Knight on 9 of them (up to 13 weeks). Roadmap item 8's breather is meant to fix them.
 
 Run it yourself (takes about a minute):
 ```
