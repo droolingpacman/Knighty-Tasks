@@ -69,7 +69,7 @@ func show_progress(state: PlayerState, c: Combat) -> void:
 
 	var text := "Challenge"
 	if c.boss_active:
-		text = "BOSS  %.0fs" % c.boss_timer
+		text = "BOSS"
 	elif not c.can_challenge() and not c.trial_active:
 		text = "Coming…" # tapped: it comes once the road fades out
 	if boss_button.text != text:

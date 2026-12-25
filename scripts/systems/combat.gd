@@ -26,7 +26,7 @@ extends RefCounted
 ##
 ## Events: swing, hit, kill, wave_cleared, chest_spawned, chest_opened, run_reset, stage_clear, hero_hit, hero_died, hero_revived,
 ## boss_spawned, boss_failed, skill, dash, heal, status, buff_end, trial_spawned,
-## promoted, trial_failed, level_up.
+## promoted, trial_failed, level_up, break (a special broken), thrown (he's thrown back).
 
 const RUN_SPEED := 120.0 ## How fast he runs, in art px a second: half a screen. No stage, rank or gear changes it, only skills (run_speed, rush).
 const BOSS_WALK := 33.0 ## Bosses and the Trial monster stride in slowly while the hero charges to meet them.
@@ -37,12 +37,17 @@ const SWING_WINDUP := 0.1 ## Seconds from the start of a swing to its hit.
 const WINDUP_SHARE := 0.3 ## Fast attacks shorten the wind-up to this share of the time between swings.
 const ENEMY_ATTACK_INTERVAL := 1.3
 const ENEMY_FIRST_STRIKE := 0.5 ## Seconds from reaching the knight to an ordinary enemy's first blow.
-const BOSS_ATTACK_INTERVAL := 1.0
+const BOSS_ATTACK_INTERVAL := 1.0 ## A boss's or Trial monster's blows are this far apart on average: a little closer, with a longer gap before the special.
 const SPAR_SECONDS := 15.0 ## A sparring fight lasts about this long without skills...
 const SPAR_BLOW := 0.02 ## ...a blow takes this share of the knight's HP...
 const SPAR_HIT := 0.1 ## ...and no hit of his takes more than this share of the monster's, so it lasts long enough to see.
 const SPECIAL_EVERY := 3 ## Every so many blows a boss's or Trial monster's is its special attack.
 const SPECIAL_MULT := 1.4 ## It hits this much harder; the others a little softer, so the average is the boss's attack.
+const SPECIAL_WINDUP := 1.2 ## Seconds it winds up a special, for all to see. A big hit, a stun or a parry breaks it...
+const SPECIAL_GAP := 1.4 ## ...and the seconds from the blow before it.
+const STAGGER_TIME := 1.5 ## A broken special leaves it staggering this long, neither walking nor striking...
+const STAGGER_VULN := 0.3 ## ...and taking this much more damage.
+const THROW_TIME := 0.15 ## Seconds he's in the air when a special that lands throws him back.
 const RESPAWN_TIME := 2.0
 const HEAL_BELOW := 0.6 ## Healing skills cast below this HP fraction.
 const SKILL_RANGE := 150.0 ## Skills reach enemies this close: well inside the screen (its edge is ~178).
@@ -100,6 +105,7 @@ var wave := {} ## A wave on the road (SkillDB "rolls"): {"id", "level", "mult", 
 var tear := {} ## A tear in the air (SkillDB "collapse"): {"id", "mult", "enemy", "x": where it hangs, "at": the distance run then, "time": seconds until it closes}, or empty.
 var sun := {} ## A sun over the road (SkillDB "pulls"): {"id", "level", "mult", "time": seconds until it falls, "held": ids of the enemies it holds}, or empty.
 var rush := {} ## A charge under way (SkillDB "rush"): {"id", "mult", "ground": how much further it goes, "stopped": he has met one still standing, "ahead": how far past him its blow has gone since, "hit": ids of those it has hit}, or empty.
+var thrown := 0.0 ## Seconds he's still in the air, thrown back by a special.
 var follow_up := 0.0 ## How much harder his next swing hits after a parry (Riposte), as a fraction.
 var lap_over := false ## The lap's chest is open and the fade hasn't come yet (state.waves is back at 0 already).
 var runs := 0 ## Fades so far: one after each lap and each fight.
@@ -220,6 +226,7 @@ func step(dt: float, state: PlayerState, rng: RandomNumberGenerator) -> Array[Di
 	for sk in skills:
 		sk["cd"] -= dt # cooldowns run even while walking between fights
 	_attack_cd -= dt
+	thrown = maxf(thrown - dt, 0.0)
 	_spawn(state, rng, events)
 	_move(dt)
 
@@ -305,6 +312,7 @@ func _spawn_boss(state: PlayerState, events: Array[Dictionary]) -> void:
 	var boss := _make_enemy(Biomes.for_stage(st)["boss"], Balance.enemy_hp(st) * Balance.BOSS_HP_MULT,
 		Balance.enemy_atk(st) * Balance.BOSS_ATK_MULT, Balance.enemy_gold(st) * Balance.BOSS_GOLD_MULT, true)
 	boss["exp"] = Balance.kill_exp(st) * Balance.BOSS_EXP_MULT
+	boss.merge({"layers": Balance.boss_layers(st), "throw": Balance.boss_throw(st)}, true)
 	enemies.append(boss)
 	_fresh = false
 	boss_active = true
@@ -323,6 +331,8 @@ func _spawn_trial(state: PlayerState, events: Array[Dictionary]) -> void:
 	var monster := _make_enemy(Promotion.monster(rank), t["hp"], t["atk"], 0.0, false)
 	monster["trial"] = true
 	monster["rank"] = rank
+	monster["layers"] = Balance.boss_layers(Promotion.required_stage(rank))
+	monster["throw"] = Balance.boss_throw(Promotion.required_stage(rank))
 	monster["spar"] = _spar_rank > 0
 	monster["attack_cd"] = BOSS_ATTACK_INTERVAL
 	enemies.append(monster)
@@ -339,7 +349,7 @@ func _make_enemy(kind: String, hp: float, atk: float, gold: float, boss: bool) -
 		"id": _next_id, "kind": kind, "x": SPAWN_X, "hp": hp, "max_hp": hp,
 		"atk": atk, "gold": gold, "exp": 0.0, "boss": boss, "trial": false, "chest": false, "blows": 0,
 		"attack_cd": BOSS_ATTACK_INTERVAL if boss else ENEMY_FIRST_STRIKE,
-		"dots": [], "stun": 0.0, "vuln": 0.0, "vuln_time": 0.0, 
+		"dots": [], "stun": 0.0, "vuln": 0.0, "vuln_time": 0.0, "stagger": 0.0, "layers": 1, "throw": 0.0,
 	}
 	_next_id += 1
 	return e
@@ -382,6 +392,7 @@ func _drop_blows() -> void:
 	tear = {}
 	sun = {}
 	rush = {}
+	thrown = 0.0
 	follow_up = 0.0
 
 
@@ -410,7 +421,7 @@ func _move(dt: float) -> void:
 		running = true
 		return # _tick_rush moves him
 	# Once the lap or the fight is over the knight stands and waits for the fade.
-	running = not (_run_over and enemies.is_empty()) and not _still() and (enemies.is_empty()
+	running = not (_run_over and enemies.is_empty()) and not _still() and thrown <= 0.0 and (enemies.is_empty()
 		or enemies[0]["x"] > ATTACK_RANGE or _runs_through(enemies[0]))
 	var scroll := run_speed() * dt if running else 0.0
 	distance += scroll
@@ -586,16 +597,14 @@ func _hero_attacks(dt: float, state: PlayerState, rng: RandomNumberGenerator,
 
 ## Deals `dmg` (raised by armor break) and returns the HP it took (no overkill),
 ## before armor break, for bleed or burn to work from. `dot` names
-## a bleed or burn tick.
+## a bleed or burn tick, `by` the skill whose hit it is, which may break a special being wound up.
 func _damage(enemy: Dictionary, dmg: float, crit: bool, skill: bool, state: PlayerState,
-		events: Array[Dictionary], dot := "") -> float:
+		events: Array[Dictionary], dot := "", by := "") -> float:
 	if enemy["chest"]:
 		_open_chest(enemy, state, events)
 		return 0.0
 	var hp_before: float = enemy["hp"]
-	var raised := dmg
-	if enemy.get("vuln_time", 0.0) > 0.0:
-		raised *= 1.0 + enemy["vuln"]
+	var raised := dmg * _exposed(enemy)
 	enemy["hp"] -= minf(raised, enemy["max_hp"] * SPAR_HIT) if enemy.get("spar", false) else raised
 	var ev := {"type": "hit", "enemy": enemy["id"], "dmg": raised, "crit": crit, "skill": skill}
 	if dot != "":
@@ -611,7 +620,14 @@ func _damage(enemy: Dictionary, dmg: float, crit: bool, skill: bool, state: Play
 		if enemy.has("ember"):
 			_burst_ember(enemy, true, state, events)
 		_kill(enemy, state, events)
+	elif by != "" and SkillDB.breaks(by) and winding(enemy):
+		_break(enemy, events)
 	return minf(raised, maxf(hp_before, 0.0)) / (raised / dmg) if raised > 0.0 else 0.0
+
+
+## How much harder hits on it land: armor break and a stagger.
+static func _exposed(e: Dictionary) -> float:
+	return (1.0 + (e["vuln"] if e["vuln_time"] > 0.0 else 0.0)) * (1.0 + (STAGGER_VULN if e["stagger"] > 0.0 else 0.0))
 
 
 ## How far `steps` of reach go, in art px: 1 is sword reach, each more another enemy's space.
@@ -654,7 +670,7 @@ func _toughest(sight: Array[Dictionary]) -> Dictionary:
 ## Buffs go before the rest, so that what's cast with them gets them (Abyssal Pact first of all, as its price feeds Bloodrite), then Heartfire, so that its ember does. With the AUTO switch off
 ## (settings "auto_skills") only taps cast. Nothing casts while he raises a slow blow, and a tap waits for it.
 func _cast_skills(state: PlayerState, rng: RandomNumberGenerator, events: Array[Dictionary]) -> void:
-	if not raised.is_empty() or rushing():
+	if not raised.is_empty() or rushing() or thrown > 0.0:
 		return
 	var asked := _cast_requested
 	_cast_requested = ""
@@ -766,7 +782,7 @@ func _try_cast(sk: Dictionary, forced: bool, state: PlayerState, rng: RandomNumb
 			p *= _begin_cast(sk, events)
 			if info.get("dash", false):
 				_dash_to(target, events)
-			_strike(info, eff, p, target, state, rng, events)
+			_strike(sk["id"], info, eff, p, target, state, rng, events)
 		"aoe":
 			if sight.size() < 2 and not big and not forced and not charges:
 				return false
@@ -791,7 +807,7 @@ func _try_cast(sk: Dictionary, forced: bool, state: PlayerState, rng: RandomNumb
 						continue
 					var hit := _roll_hit(p * SkillDB.ramp(sk["id"], i) * stats["skill_dmg"], rng)
 					var at := events.size()
-					var dealt := _damage(e, hit[0], hit[1], true, state, events)
+					var dealt := _damage(e, hit[0], hit[1], true, state, events, "", sk["id"])
 					events[at]["round"] = i # for the view to spread the rounds out
 					_apply_effect(eff, e, dealt, events)
 		"heal":
@@ -1108,7 +1124,7 @@ func _land_raised(dt: float, state: PlayerState, rng: RandomNumberGenerator, eve
 		var p: float = SkillDB.power(sk["id"], sk["level"]) / 100.0 * blow["mult"]
 		if SkillDB.effect(sk["id"]).get("kind", "") == "collapse":
 			tear = {"id": sk["id"], "mult": p, "enemy": target["id"], "x": target["x"], "at": distance, "time": SkillDB.effect(sk["id"])["time"]}
-		_strike(info, SkillDB.effect(sk["id"]), p, target, state, rng, events)
+		_strike(sk["id"], info, SkillDB.effect(sk["id"]), p, target, state, rng, events)
 		return
 
 
@@ -1144,7 +1160,7 @@ func _tick_cuts(dt: float, state: PlayerState, rng: RandomNumberGenerator, event
 			cuts = {}
 		var hit := _roll_hit(mult, rng)
 		var at := events.size()
-		_damage(e, hit[0], hit[1], true, state, events)
+		_damage(e, hit[0], hit[1], true, state, events, "", id)
 		events[at].merge({"cut": n, "last": last, "id": id})
 
 
@@ -1161,7 +1177,7 @@ func _tick_wave(dt: float, state: PlayerState, rng: RandomNumberGenerator, event
 		w["hit"].append(e["id"])
 		var hit := _roll_hit(SkillDB.power(id, w["level"]) / 100.0 * w["mult"] * stats["skill_dmg"], rng)
 		var at := events.size()
-		var dealt := _damage(e, hit[0], hit[1], true, state, events)
+		var dealt := _damage(e, hit[0], hit[1], true, state, events, "", id)
 		events[at].merge({"wave": w["hit"].size(), "id": id})
 		_apply_effect(SkillDB.effect(id), e, dealt, events)
 	if w["x"] >= reach_px(SkillDB.reach(id)):
@@ -1198,7 +1214,7 @@ func _tick_tear(dt: float, state: PlayerState, rng: RandomNumberGenerator, event
 	var low: bool = target["hp"] < target["max_hp"] * eff["below"] / 100.0
 	var hit := _roll_hit(t["mult"] * eff["mult"] * (eff["low"] if low else 1.0) * stats["skill_dmg"], rng)
 	var at := events.size()
-	_damage(target, hit[0], hit[1], true, state, events)
+	_damage(target, hit[0], hit[1], true, state, events, "", t["id"])
 	events[at].merge({"collapse": true, "low": low})
 
 
@@ -1238,7 +1254,7 @@ func _tick_sun(dt: float, state: PlayerState, rng: RandomNumberGenerator, events
 		if enemies.has(caught[i]): # a bursting ember may have felled it
 			var hit := _roll_hit(mult, rng)
 			var at := events.size()
-			_damage(caught[i], hit[0], hit[1], true, state, events)
+			_damage(caught[i], hit[0], hit[1], true, state, events, "", id)
 			events[at]["bunched"] = i # for the view to spread the numbers out
 
 
@@ -1253,9 +1269,9 @@ func _burst_ember(e: Dictionary, early: bool, state: PlayerState, events: Array[
 		near = enemies.filter(func(o): return o != e and not o["chest"] and absf(o["x"] - e["x"]) <= SPACING + REACH_SLACK)
 	for o in near:
 		if enemies.has(o) and dmg > 0.0:
-			# Armor break raised what the ember took in already.
+			# Armor break and staggers raised what the ember took in already.
 			var at := events.size()
-			_damage(o, dmg / (1.0 + (o["vuln"] if not early and o["vuln_time"] > 0.0 else 0.0)), false, true, state, events)
+			_damage(o, dmg / (1.0 if early else _exposed(o)), false, true, state, events)
 			events[at]["burst"] = true
 
 
@@ -1355,7 +1371,7 @@ func _end_rush(state: PlayerState, rng: RandomNumberGenerator, events: Array[Dic
 
 
 ## A strike's hits on `target`.
-func _strike(info: Dictionary, eff: Dictionary, p: float, target: Dictionary,
+func _strike(id: String, info: Dictionary, eff: Dictionary, p: float, target: Dictionary,
 		state: PlayerState, rng: RandomNumberGenerator, events: Array[Dictionary]) -> void:
 	var e := target
 	for i in info["hits"]:
@@ -1365,7 +1381,7 @@ func _strike(info: Dictionary, eff: Dictionary, p: float, target: Dictionary,
 		if eff.get("kind") == "opener" and _out_of_sword_reach(e):
 			mult *= 1.0 + eff["pct"] / 100.0
 		var hit := _roll_hit(mult, rng)
-		var d := _damage(e, hit[0], hit[1], true, state, events)
+		var d := _damage(e, hit[0], hit[1], true, state, events, "", id)
 		_apply_effect(eff, e, d, events)
 
 
@@ -1408,7 +1424,7 @@ func _apply_effect(eff: Dictionary, e: Dictionary, dealt: float, events: Array[D
 
 ## An enemy loses the blow it was winding up, if any, and starts on the next from the beginning.
 func _interrupt(e: Dictionary) -> void:
-	if until_blow(e) <= BLOW_SOON:
+	if until_blow(e) <= BLOW_SOON or winding(e):
 		e["blows"] += 1
 	e["attack_cd"] = maxf(e["attack_cd"], _blow_interval(e))
 
@@ -1442,6 +1458,7 @@ func _tick_statuses(dt: float, state: PlayerState, events: Array[Dictionary]) ->
 			continue
 		e["stun"] = maxf(e["stun"] - dt, 0.0)
 		e["vuln_time"] = maxf(e["vuln_time"] - dt, 0.0)
+		e["stagger"] = maxf(e["stagger"] - dt, 0.0)
 		for d in e["dots"].duplicate():
 			var step := minf(dt, d["time"])
 			d["time"] -= step
@@ -1573,8 +1590,41 @@ func until_blow(e: Dictionary) -> float:
 	return e["attack_cd"]
 
 
+## True while it winds up its special, for all to see.
+func winding(e: Dictionary) -> bool:
+	return is_special(e) and until_blow(e) <= SPECIAL_WINDUP
+
+
+## Its special is broken: it loses it if it hasn't landed yet, and staggers.
+func _break(e: Dictionary, events: Array[Dictionary]) -> void:
+	if winding(e):
+		e["blows"] += 1
+		e["attack_cd"] = _blow_interval(e)
+	e["stun"] = maxf(e["stun"], STAGGER_TIME)
+	e["stagger"] = STAGGER_TIME
+	events.append({"type": "break", "enemy": e["id"]})
+
+
+## A special he took on his feet throws him back down the road, and the swing under way is lost.
+func _throw_back(e: Dictionary, events: Array[Dictionary]) -> void:
+	var ground: float = e["throw"]
+	if ground <= 0.0:
+		return
+	distance -= ground
+	for o in enemies:
+		o["x"] += ground
+	if not wave.is_empty():
+		wave["x"] += ground
+	swing = {}
+	thrown = THROW_TIME
+	events.append({"type": "thrown", "enemy": e["id"], "ground": ground})
+
+
+## Seconds from an enemy's last blow to its next.
 static func _blow_interval(e: Dictionary) -> float:
-	return BOSS_ATTACK_INTERVAL if (e["boss"] or e["trial"]) else ENEMY_ATTACK_INTERVAL
+	if not e["boss"] and not e["trial"]:
+		return ENEMY_ATTACK_INTERVAL
+	return SPECIAL_GAP if is_special(e) else (SPECIAL_EVERY * BOSS_ATTACK_INTERVAL - SPECIAL_GAP) / (SPECIAL_EVERY - 1)
 
 
 func _enemy_attacks(dt: float, enemy: Dictionary, state: PlayerState, events: Array[Dictionary],
@@ -1584,13 +1634,13 @@ func _enemy_attacks(dt: float, enemy: Dictionary, state: PlayerState, events: Ar
 	enemy["attack_cd"] -= dt
 	if enemy["attack_cd"] > 0.0:
 		return
-	enemy["attack_cd"] += _blow_interval(enemy)
 	var special := is_special(enemy)
 	var parry := _parry(enemy)
 	var dmg: float = enemy["atk"] * _blow_mult(enemy) * _guard()
 	if not parry.is_empty():
 		dmg *= 1.0 - SkillDB.info(parry["id"])["blocks"] / 100.0
 	enemy["blows"] += 1
+	enemy["attack_cd"] += _blow_interval(enemy)
 	hero_hp -= dmg
 	events.append({"type": "hero_hit", "enemy": enemy["id"], "dmg": dmg, "special": special,
 		"parried": not parry.is_empty()})
@@ -1598,6 +1648,10 @@ func _enemy_attacks(dt: float, enemy: Dictionary, state: PlayerState, events: Ar
 		_guard_passives()
 		if not parry.is_empty():
 			_counter(parry, enemy, state, events, rng if rng else _passive_rng)
+			if special and enemies.has(enemy):
+				_break(enemy, events)
+		elif special:
+			_throw_back(enemy, events)
 	if hero_hp <= 0.0:
 		hero_hp = 0.0
 		dead_timer = RESPAWN_TIME

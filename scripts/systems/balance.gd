@@ -209,6 +209,10 @@ const WAVE_PAY_OVER := [50, 100]
 const BOSS_TIME := 30.0 ## Seconds to beat a boss.
 const BOSS_HP_MULT := 6.0
 const BOSS_ATK_MULT := 2.0
+const BOSS_LAYERS := [2, 10] ## A boss's health bar is this many layers deep, rising over the first BOSS_LAYERS_OVER stages.
+const BOSS_LAYERS_OVER := [0, 240]
+const BOSS_THROW := [12.0, 64.0] ## How far a boss's special throws him back, in art px: a push at first, about two steps later.
+const BOSS_THROW_OVER := [10, 110]
 const BOSS_GOLD_MULT := 4.7 ## Keeps a boss worth what it was before enemy gold went up for the slower spawns.
 const OFFLINE_CAP_HOURS := 8.0
 
@@ -258,6 +262,14 @@ static func wave_hp(stage: int) -> float:
 
 static func wave_atk(stage: int) -> float:
 	return enemy_atk(stage) * _rising(WAVE_ATK, WAVE_ATK_OVER, stage)
+
+
+static func boss_layers(stage: int) -> int:
+	return roundi(_rising(BOSS_LAYERS, BOSS_LAYERS_OVER, stage))
+
+
+static func boss_throw(stage: int) -> float:
+	return roundf(_rising(BOSS_THROW, BOSS_THROW_OVER, stage))
 
 
 static func wave_pay(stage: int) -> float:

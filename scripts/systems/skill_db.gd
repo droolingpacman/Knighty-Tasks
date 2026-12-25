@@ -210,6 +210,11 @@ static func big_hit(id: String) -> bool:
 	return deals(id) and SKILLS[id]["cooldown"] >= BIG_COOLDOWN and not charges(id)
 
 
+## True for a skill that breaks the special attack a boss or Trial monster is winding up: the big hits, a stun and a parry.
+static func breaks(id: String) -> bool:
+	return big_hit(id) or effect(id).get("kind", "") == "stun" or SKILLS[id].get("trigger", "") == "parry"
+
+
 ## True for the skills that carry him forward (Lunge, Breakthrough, Cinder Step). They see the whole screen, and go off
 ## the moment they're ready, on whatever is ahead.
 static func charges(id: String) -> bool:
@@ -401,6 +406,11 @@ static func cast_rule(id: String) -> String:
 		"aoe": return "Casts when 2 or more enemies are in its reach, or a boss."
 		"heal": return "Casts when HP is under 60%."
 		_: return "Casts on a boss, a Trial monster or an enemy one blow won't kill."
+
+
+## What it does to a boss's special attack, for the details pop-up, or "".
+static func break_text(id: String) -> String:
+	return "Breaks a boss's special attack while it winds up, and leaves it staggering." if breaks(id) else ""
 
 
 ## The skill's numbers at `level`, in a line for the details pop-up.

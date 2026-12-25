@@ -280,7 +280,7 @@ func _refresh_detail() -> void:
 	_detail_numbers.text = SkillDB.numbers(_selected, lvl)
 	_detail_effect.text = SkillDB.effect_text(_selected)
 	_detail_effect.visible = _detail_effect.text != ""
-	_detail_rule.text = SkillDB.cast_rule(_selected) + (
+	_detail_rule.text = _rule(_selected) + (
 		" Tap it in your skill slots to cast it now." if SkillDB.casts(_selected) else "")
 	var cd: float = info["cooldown"] * (1.0 - Stats.compute(s)["cdr"])
 	var cd_text := ("Cooldown %.1fs" % cd) if cd > 0.0 else "No cooldown"
@@ -313,7 +313,11 @@ func _refresh_detail() -> void:
 
 
 ## "Reach: 3 steps  ·  " for a skill that hits enemies, "" for the rest.
-static func _reach_note(id: String) -> String:
+static func _rule(id: String) -> String:
+	return (SkillDB.cast_rule(id) + " " + SkillDB.break_text(id)).strip_edges()
+
+
+func _reach_note(id: String) -> String:
 	return "Reach: %s  ·  " % SkillDB.reach_text(id) if SkillDB.hits(id) else ""
 
 
@@ -324,7 +328,7 @@ func _refresh_unowned(info: Dictionary) -> void:
 	_detail_numbers.text = SkillDB.numbers(_selected, 1)
 	_detail_effect.text = SkillDB.effect_text(_selected)
 	_detail_effect.visible = _detail_effect.text != ""
-	_detail_rule.text = SkillDB.cast_rule(_selected)
+	_detail_rule.text = _rule(_selected)
 	var cd: float = info["cooldown"] * (1.0 - Stats.compute(Game.state)["cdr"])
 	_detail_stats.text = _reach_note(_selected) + (("Cooldown %.1fs" % cd) if cd > 0.0 else "No cooldown")
 	_dialog.set_bar(0, 0, "")

@@ -10,6 +10,8 @@ extends Sprite2D
 const PIXEL := 3 ## Screen pixels per art pixel (BattleView.PIXEL_SCALE).
 const WALK_FPS := 10.0
 const WINDUP := 0.35 ## Seconds from the start of a blow to its strike frame.
+const RAISE := 0.35 ## Seconds in which it raises itself for a special; it holds that, trembling...
+const TREMBLE := 0.5 ## ...in the last moments, until the blow falls.
 const FOLLOW := 0.3 ## Seconds from the strike frame back to standing.
 const FALL := 0.45 ## Seconds to fall when killed...
 const LIE := 0.35 ## ...to lie there...
@@ -100,6 +102,8 @@ func pose(delta: float, time: float, moving: bool, until_blow: float, special: b
 	if moving:
 		_since_blow = INF
 		_show("enter" if _above > 2.0 and has_anim("enter") else "walk", 1 + int(time * WALK_FPS) % last) # the first frame is the standing one
+	elif special and until_blow <= Combat.SPECIAL_WINDUP: # a long wind-up, for all to see
+		_show(next, mini(int((Combat.SPECIAL_WINDUP - until_blow) / RAISE * _strike(next)), _strike(next) - 1))
 	elif until_blow < WINDUP:
 		_show(next, int((1.0 - until_blow / WINDUP) * _strike(next)))
 	elif _since_blow < FOLLOW:

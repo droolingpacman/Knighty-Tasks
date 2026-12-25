@@ -31,11 +31,14 @@ const CHEST_COINS := 6
 const ENEMY_LUNGE := 7.0 ## Art pixels an enemy lunges at the knight with each blow.
 const ENEMY_LUNGE_IN := 0.07 ## Seconds to lunge in...
 const ENEMY_LUNGE_OUT := 0.2 ## ...and to step back.
+const BREAK_STOP := 0.08 ## Seconds the battle freezes as a special is broken.
 const SPECIAL_SHAKE := 0.45 ## Screen-shake trauma of a boss's special attack.
 ## How a Trial monster comes in (EnemySprite.enter): the trauma of each of its footfalls.
 const ENTRANCES := {"walk": 0.0, "stomp": 0.3, "loom": 0.42, "swoop": 0.0, "rise": 0.35}
 const FOOTFALLS := 2.5 ## Footfalls a second: two in each round of its walk.
 const NUMBER_ROWS := 80 ## Numbers and markers over a huge monster show no more art pixels up than this: by the blows, clear of the bars at the top.
+const RING := [44.0, 9.0] ## Art px across half the ring that closes on a boss as it winds up its special, from first to last.
+const WIND_GLOW := Color(1.5, 0.75, 0.6) ## A boss glows like this by the end of it.
 const HERO_RECOIL := 3.0 ## Art pixels the knight is knocked back by a blow.
 const FX_TEX := {
 	"burst": preload("res://assets/sprites/fx/burst.png"),
@@ -44,7 +47,7 @@ const FX_TEX := {
 	"spark": preload("res://assets/sprites/fx/spark.png"),
 }
 const HIT_SPARK := Color(1.0, 0.95, 0.8, 0.9)
-const BUTTON_Y := 100.0 ## The loot tally and trial timer, under the stage bar.
+const BUTTON_Y := 100.0 ## The loot tally and a boss's bar, under the stage bar.
 const FX_FRAME := 48
 const FX_SECONDS := 0.35
 const HEAL_COLOR := Color("6fe07a")
@@ -118,6 +121,8 @@ const BOSS_HIT_STOP := 0.1 ## Hit-stop when a cast skill fells a boss or a Trial
 const STOP_SCALE := 0.05 ## Game speed during a hit-stop.
 const SHAKE_PX := 18.0 ## Screen pixels the world moves at full trauma.
 const SHAKE_DECAY := 1.6 ## Trauma lost a second.
+const FLIGHT := 0.2 ## Seconds he's in the air, thrown back by a boss's special...
+const HOP := 9.0 ## ...and how high, in art px, by a full throw.
 const DASH_TIME := 0.1 ## Seconds a dash takes him to his target.
 const DASH_CATCH_UP := 0.45 ## Seconds the view then takes to bring him back to his place on the screen.
 const THROW_TIME := 0.14 ## Seconds a thrown weapon flies.
@@ -149,7 +154,7 @@ var _layers := {} ## Its textures by layer name.
 var _sky_tops := {} ## Sky texture → the color of its top row, which fills a taller view above it.
 var _old_layers := {} ## The biome fading out.
 var _fade := 1.0 ## 0 → 1 while cross-fading.
-var _trial_label: Label
+var _boss_bar := BossBar.new()
 var _loot: LootPanel
 var favor_button: FavorButton ## Opens Vesper's Favors, at the bottom left.
 var buffs := HBoxContainer.new() ## Lasting buffs as icons at the top right, under the stage bar. Another buff joins as a child.
@@ -186,6 +191,7 @@ var _pose := Vector2.ONE ## Squash and stretch of the knight (a cast pose).
 var _heal_sum := 0.0 ## Quiet heals waiting to float as one number.
 var _name_time := -10.0 ## When the last skill name floated up...
 var _name_slot := 0 ## ...and how many lines up it went, so names cast together stack.
+var _hop := 0.0 ## Art pixels he's off the road, thrown back.
 var _recoil := 0.0 ## Art pixels the knight is knocked back just now (tweened back to 0).
 var _opened: Array[Node2D] = [] ## Opened chests, left on the road until the run resets.
 var _fallen: Array[EnemySprite] = [] ## Killed enemies still falling or lying on the road.
@@ -252,9 +258,7 @@ func _ready() -> void:
 	_auto = AutoButton.new()
 	add_child(_auto)
 
-	_trial_label = UITheme.outlined_label("", 24, UITheme.GOLD)
-	_trial_label.position = Vector2(20, BUTTON_Y + 6)
-	add_child(_trial_label)
+	add_child(_boss_bar)
 
 
 	_aura = Sprite2D.new()
@@ -328,7 +332,7 @@ func _process(delta: float) -> void:
 	# The pose scales the knight about his feet.
 	hero.scale = Vector2(PIXEL_SCALE, PIXEL_SCALE) * _pose * Vector2(_turn, 1.0)
 	hero.position = Vector2(_hero_x() + snappedf(lunge + _dash + _ram - _recoil, 1.0) * PIXEL_SCALE
-		- HERO_ANCHOR * hero.scale.x, _ground_y() - (FEET_ROW + 1) * hero.scale.y + 2 * PIXEL_SCALE)
+		- HERO_ANCHOR * hero.scale.x, _ground_y() - (FEET_ROW + 1) * hero.scale.y + (2 - roundf(_hop)) * PIXEL_SCALE)
 	_sync_feel(delta)
 
 	if c.runs != _run: # a new run (or another stage): clear the road of opened chests
@@ -360,7 +364,7 @@ func _process(delta: float) -> void:
 	buffs.size = buffs.get_combined_minimum_size()
 	buffs.position = Vector2(size.x - buffs.size.x - 8.0, BUTTON_Y - 4.0)
 	_sync_biome(delta)
-	_trial_label.text = "TRIAL  %.0fs" % c.trial_timer if c.trial_active else ""
+	_sync_boss_bar(delta)
 	_curtain.color.a = c.fade_alpha()
 	queue_redraw()
 	_overlay.queue_redraw()
@@ -389,6 +393,9 @@ func _sync_enemies(delta := 0.0) -> void:
 			_enter(sprite, Promotion.MONSTERS[e["rank"]][2], x, moving)
 		sprite.pose(delta, _time + id * 0.37, moving, Game.combat.until_blow(e), Combat.is_special(e))
 		var lunge: float = sprite.get_meta("lunge", 0.0) + sprite.get_meta("kb", 0.0)
+		_sync_windup(e, sprite)
+		if sprite.get_meta("winding", false) and Game.combat.until_blow(e) < EnemySprite.TREMBLE:
+			lunge += int(_time * 20.0) % 2
 		sprite.stand_at(_hero_x() + (x - lunge) * PIXEL_SCALE, _ground_y())
 	for id in _enemy_sprites.keys():
 		if not alive.has(id):
@@ -399,6 +406,19 @@ func _sync_enemies(delta := 0.0) -> void:
 		if body.modulate.a <= 0.0:
 			_fallen.erase(body)
 			body.queue_free()
+
+
+## A boss glows as it winds up its special, and growls as it starts.
+func _sync_windup(e: Dictionary, sprite: EnemySprite) -> void:
+	var on := Game.combat.winding(e)
+	if on:
+		var k := 1.0 - Game.combat.until_blow(e) / Combat.SPECIAL_WINDUP
+		sprite.self_modulate = Color.WHITE.lerp(WIND_GLOW, k * (0.75 + 0.25 * sin(_time * 24.0)))
+		if not sprite.get_meta("winding", false):
+			Sound.play_battle("boss_windup")
+	elif sprite.get_meta("winding", false):
+		sprite.self_modulate = Color.WHITE
+	sprite.set_meta("winding", on)
 
 
 ## The lap's treasure chest: it stands on the road, turned toward the knight, and the road brings it in.
@@ -629,6 +649,52 @@ func _cast_pose(id: String, color: Color) -> void:
 
 ## A dash over `ground` art px: the battle has already moved him, so the view stays behind, he darts
 ## across the screen to his target, and then the view catches up with him.
+## A special throws him back: he flies off with the view going after him, so he dips toward the edge for a moment.
+func _throw_hero(ground: float) -> void:
+	if _dash_tween:
+		_dash_tween.kill()
+	_lag -= ground
+	_dash = ground
+	_dash_tween = create_tween().set_parallel()
+	_dash_tween.tween_property(self, "_dash", 0.0, FLIGHT).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_dash_tween.tween_property(self, "_lag", 0.0, DASH_CATCH_UP).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+	var high := HOP * minf(ground / Balance.BOSS_THROW[1], 1.0)
+	_dash_tween.tween_method(func(k: float): _hop = sin(k * PI) * high, 0.0, 1.0, FLIGHT)
+	_dash_tween.chain().tween_callback(func(): _play_fx("spark", Vector2(_hero_x(), _ground_y()), Color(0.75, 0.68, 0.6, 0.9)))
+
+
+## The bar of the boss or Trial monster he's fighting.
+func _sync_boss_bar(delta: float) -> void:
+	var c := Game.combat
+	var foe := {}
+	for e in c.enemies:
+		if e["boss"] or e["trial"]:
+			foe = e
+	_boss_bar.visible = not foe.is_empty()
+	if foe.is_empty():
+		return
+	_boss_bar.position = Vector2(roundf((size.x - BossBar.BAR.x) / 2.0), BUTTON_Y)
+	if foe["trial"]:
+		_boss_bar.show_fight(foe, Promotion.monster_name(foe["rank"]), c.trial_timer, Promotion.TRIAL_TIME, delta)
+	else:
+		_boss_bar.show_fight(foe, String(foe["kind"]).capitalize(), c.boss_timer, Balance.BOSS_TIME, delta)
+
+
+## A boss's special on its way: a ring closes on the boss, and the blow falls as it shuts.
+func _draw_windup(e: Dictionary, sprite: Node2D) -> void:
+	var k := 1.0 - Game.combat.until_blow(e) / Combat.SPECIAL_WINDUP
+	var radius := lerpf(RING[0], RING[1], k)
+	var color := UITheme.GOLD.lerp(Color("ff4a30"), k)
+	color.a = minf(k * 6.0, 1.0)
+	var middle := _enemy_body(sprite)
+	var dots := int(TAU * radius)
+	for i in dots:
+		if k < 0.6 and i % 3 == 2: # broken at first, whole as it closes
+			continue
+		var at := Vector2.from_angle(TAU * i / dots) * radius
+		_overlay.draw_rect(Rect2((middle + at.round() * PIXEL_SCALE).snapped(Vector2.ONE * PIXEL_SCALE), Vector2.ONE * PIXEL_SCALE * (2 if k > 0.75 else 1)), color)
+
+
 func _dash_forward(ground: float) -> void:
 	hero.thrust(DASH_TIME)
 	if ground <= 0.0:
@@ -980,6 +1046,18 @@ func _on_events(events: Array) -> void:
 					hero.flash(Color("ff3030"), 0.6)
 					create_tween().tween_method(func(v): hero.flash(Color("ff3030"), v), 0.6, 0.0, 0.25)
 				_float_text("-" + Stats.short(e["dmg"]), Vector2(_hero_x(), _ground_y() - 150), Color("ff6060"), 24)
+			"thrown":
+				Sound.play_battle("boss_throw")
+				_throw_hero(e["ground"])
+			"break":
+				var broken: EnemySprite = _enemy_sprites.get(e["enemy"])
+				Sound.play_battle("boss_break")
+				_add_trauma(0.4)
+				_hit_stop(BREAK_STOP)
+				if broken:
+					_play_fx("burst", _enemy_body(broken), Color(1.0, 0.85, 0.45))
+					_knock_back(broken, -RAM_JOLT)
+					_float_text("Broken!", _enemy_head(broken) - Vector2(16, 44), UITheme.GOLD, 32) # over the numbers
 			"chest_opened":
 				_open_chest(e)
 			"hero_died":
@@ -1338,10 +1416,9 @@ func _draw_overlay() -> void:
 		var sprite: Node2D = _enemy_sprites.get(e["id"])
 		if sprite == null:
 			continue
-		if e["trial"]:
-			_bar(Rect2(size.x * 0.25, BUTTON_Y + 42, size.x * 0.5, 14), e["hp"] / e["max_hp"], UITheme.GOLD)
-		elif e["boss"]:
-			_bar(Rect2(size.x * 0.25, BUTTON_Y + 42, size.x * 0.5, 14), e["hp"] / e["max_hp"], Color("c0392b"))
+		if e["trial"] or e["boss"]: # BossBar shows its health
+			if c.winding(e):
+				_draw_windup(e, sprite)
 		elif e["hp"] < e["max_hp"]:
 			var head := _enemy_head(sprite)
 			_bar(Rect2(head.x - 30, head.y - 16, 60, 7), e["hp"] / e["max_hp"], Color("c0392b"))

@@ -532,7 +532,7 @@ func test_battle_cry_makes_them_lose_their_blow() -> void:
 	far["attack_cd"] = 0.2
 	var events := _cast(c)
 	assert_false(Combat.is_special(boss), "the special it was winding up is lost")
-	assert_near(boss["attack_cd"], Combat.BOSS_ATTACK_INTERVAL, 0.001, "(it starts over)")
+	assert_near(boss["attack_cd"], Combat._blow_interval(boss), 0.001, "(it starts over)")
 	assert_near(far["attack_cd"], 0.2, 0.001, "(out of reach)")
 	assert_eq(boss["stun"], 0.0, "(no stun)")
 	assert_eq(events.filter(func(e): return e.get("status", "") == "flinch").size(), 1)
@@ -1082,9 +1082,10 @@ func test_riposte_is_saved_for_a_boss_special() -> void:
 	var events: Array[Dictionary] = []
 	for i in 60 * 30:
 		c.skills[0]["cd"] -= 1.0 / 60.0
+		c._tick_statuses(1.0 / 60.0, PlayerState.new(), events)
 		c._enemy_attacks(1.0 / 60.0, boss, PlayerState.new(), events)
 	var blows := events.filter(func(ev): return ev["type"] == "hero_hit")
-	assert_true(blows.size() >= 29)
+	assert_true(blows.size() >= 19)
 	for b in blows:
 		assert_eq(b["parried"], b["special"])
 
