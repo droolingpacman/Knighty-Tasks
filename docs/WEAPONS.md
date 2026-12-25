@@ -58,7 +58,7 @@ of them in the later grades and while he attacks. The numbers are `WeaponMotes.K
 | `tools/art/weapons.py` | Turns outlines into the held sheets, thrusts (`THRUSTS`, `THRUST`), and the sketches PixelLab shades |
 | `tools/art/pixellab/weapons/` | `sketch*.png` (from the outlines) and `shaded*.png` (PixelLab's shading: the icons). `SHEETS` says which rank is where |
 | `tools/art/gear_icons.py` | Cuts the icons from `shaded*.png` |
-| `assets/sprites/hero/held/` | A sheet per rank (9×3 frames of 96×96; the thrust is in the first row's last five), and `moves.json`: where the weapon is in each frame, and where particles start |
+| `assets/sprites/hero/held/` | A sheet per rank (9×3 frames of 96×96; the thrust is in the first row's last five), and in `hero/rig.json`: where the weapon is in each frame, and where particles start |
 | `assets/sprites/camp/weapons.png`, `weapons_snow.png` | Each standing in the ground at [the camp](CAMP.md#how-it-looks), made by `camp.py` from the same outlines |
 | `scripts/systems/gear_db.gd` | Names (`NAMES`), and the icon of any item (`GearDB.icon`) |
 | `scripts/battle/hero_sprite.gd`, `weapon_motes.gd` | Show the held weapon and its attack; draw the particles |

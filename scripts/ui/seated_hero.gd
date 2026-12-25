@@ -4,7 +4,6 @@ extends Node2D
 ## (tools/art/sit.py) under the first frame of his usual head and headgear, which rise and fall as he breathes.
 
 const HEAD := Vector2(-1, -2) ## From the head's place in its own sheet to where it is as he sits (sit.py).
-const SHEET := "res://assets/sprites/hero/sit/%s.png"
 const LAYERS := ["cape", "body", "head", "gear"]
 const DRAWN := ["cape", "body"] ## Layers with a sheet for sitting; the others are his usual ones...
 const BREATH := 3.2 ## Seconds.
@@ -30,7 +29,7 @@ static func sheets(look: Dictionary, armor_grade: int) -> Dictionary:
 	var out := {}
 	for layer: String in LAYERS:
 		var sheet: String = usual[layer]
-		var seated := sheet != "" and (layer in DRAWN or ResourceLoader.exists(SHEET % sheet)) # ...but a mantle's front
+		var seated := sheet != "" and (layer in DRAWN or HeroLook.rig().has_sheet("sit", sheet)) # ...but a mantle's front
 		out[layer] = ("sit/" if seated else "") + sheet
 	return out
 
@@ -44,9 +43,9 @@ func apply_look(look: Dictionary, weapon_rank: int, armor_grade: int) -> void:
 		if not sprite.visible:
 			continue
 		var seated: bool = worn[layer].begins_with("sit/")
-		sprite.texture = load(HeroLook.LAYER % worn[layer])
-		sprite.hframes = 1 if seated else HeroSprite.COLS
-		sprite.vframes = 1 if seated else 3
+		sprite.texture = load(HeroLook.rig().sheet(worn[layer]))
+		sprite.hframes = 1 if seated else HeroLook.rig().cols
+		sprite.vframes = 1 if seated else HeroLook.rig().rows
 		sprite.position = Vector2.ZERO if seated else HEAD
 		sprite.material.set_shader_parameter("palette", HeroLook.palette_texture(worn[layer], to))
 

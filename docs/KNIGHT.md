@@ -17,7 +17,7 @@ else is a layer over that.
 
 ## Layers
 He is a stack of sheets with the same frames, so any armor goes with any cape, hair, outfit and weapon. Bottom to top
-(`HeroLook.LAYERS`, `HeroSprite`):
+(the slots of `rig.json`, `HeroSprite`):
 
 | Layer | Holds | Made by |
 |---|---|---|

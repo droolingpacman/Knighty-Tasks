@@ -65,7 +65,7 @@ func test_he_can_sit_in_everything_he_wears() -> void:
 			for layer in worn:
 				if worn[layer] == "":
 					continue
-				assert_true(ResourceLoader.exists(HeroLook.LAYER % worn[layer]), "%s, armor %d: %s" % [outfit, grade, worn[layer]])
+				assert_true(ResourceLoader.exists(HeroLook.rig().sheet(worn[layer])), "%s, armor %d: %s" % [outfit, grade, worn[layer]])
 				if layer in SeatedHero.DRAWN:
 					assert_true(worn[layer].begins_with("sit/"))
 

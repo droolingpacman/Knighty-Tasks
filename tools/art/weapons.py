@@ -14,7 +14,7 @@ The first half takes the sword PixelLab animated the hero with off his frames, f
 assets/sprites/hero/held/weapon_<rank>.png  9x3 frames of 96x96 in full color, each reaching 16 pixels past the
                                             hero's 64x64 frame on every side, so long weapons fit. The first
                                             row's last five cells are the thrust, for the weapons in THRUSTS.
-assets/sprites/hero/held/moves.json         Where the weapon is in each cell, the thrust's frames, and the points
+assets/sprites/hero/rig.json                Every animation's cells, where the weapon is in each, and the points
                                             particles come off the four star weapons (HeroSprite, WeaponMotes).
 """
 
@@ -296,14 +296,27 @@ def write_held(out, frames, columns, rank):
 	sheet.save(os.path.join(out, "weapon_%d.png" % rank))
 
 
-def write_moves(path, grips, columns):
-	"""What HeroSprite needs to know about the sheets."""
+def write_rig(path, grips, columns):
+	"""What the game needs to know about his sheets (scripts/battle/hero_rig.gd says what each part means)."""
 	def cells(some):
 		return {str(r * columns + c): [round(v, 3) for v in at] for (r, c), at in sorted(some.items())}
+	def row(r, count):
+		return [r * columns + c for c in range(count)]
+	thrust = {"cells": [b[0] * columns + b[1] for b, _, _, _ in THRUST], "fps": 20.0, "loop": False, "hit": 2,
+		"move": [m for _, m, _, _ in THRUST], "arc": [0] * len(THRUST)}  # The first cell has no slash in it.
 	info = {
+		"frame": 64, "cols": columns, "rows": 3, "anchor": 28, "face": [26, 24, 19, 19],
+		"slots": ["cape", "body", "head", "gear", "arc", "weapon", "hand"],
+		"weapon": {"cell": CELL, "cols": columns, "rows": 3},
+		"anims": {
+			"idle": {"cells": row(0, 4), "fps": 6.0, "loop": True},
+			"run": {"cells": row(1, 8), "fps": 12.0, "loop": True},
+			"attack": {"cells": row(2, 5), "fps": 20.0, "loop": False, "hit": 2},
+			"thrust": thrust,  # With a sword, which keeps the pose's own grip.
+			"stab": {**thrust, "held": [THRUST_COLUMN + n for n in range(len(THRUST))]},  # With a pointed weapon.
+		},
 		"grips": cells(grips),
-		"thrust": {"column": THRUST_COLUMN, "body": [b[0] * columns + b[1] for b, _, _, _ in THRUST],
-			"move": [m for _, m, _, _ in THRUST], "grips": {str(r): cells(thrust_grips(r, grips)) for r in THRUSTS}},
+		"stab_grips": {str(r): cells(thrust_grips(r, grips)) for r in THRUSTS},
 		"sparks": {str(r): spark_points(r) for r in range(3, RANKS, 4)},
 	}
 	json.dump(info, open(path, "w"), indent=None, separators=(", ", ": "))
@@ -324,7 +337,7 @@ def main():
 	with ProcessPoolExecutor() as pool:
 		frames = holds()
 		list(pool.map(partial(write_held, out, frames, characters.HERO["cols"]), range(RANKS)))
-	write_moves(os.path.join(out, "moves.json"), gripped(frames), characters.HERO["cols"])
+	write_rig(os.path.join(os.path.dirname(out), "rig.json"), gripped(frames), characters.HERO["cols"])
 	print("wrote", RANKS, "held weapon sheets to", out)
 
 

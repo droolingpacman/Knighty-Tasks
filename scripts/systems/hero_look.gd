@@ -2,16 +2,11 @@ class_name HeroLook
 extends RefCounted
 ## Appearance options for the hero, and how they become a color palette.
 ##
-## The hero is a stack of layers (cape, body, head, headgear, slash arc), drawn by tools/art/armor.py and
-## heads.py. Each sheet is "indexed": a pixel stores a palette slot number instead of a color, and the .json
+## The hero is a stack of layers, one for each slot of his rig (HeroRig), drawn by tools/art/. Each sheet is "indexed": a pixel stores a palette slot number instead of a color, and the .json
 ## beside it says what color and material each slot is (hair, skin, eyes, coat, scarf, collar, armor, blade,
 ## or none to keep its color). A shader looks up the real color, so recoloring is just building a new palette.
 
-const LAYER := "res://assets/sprites/hero/%s.png"
-const LAYER_PALETTE := "res://assets/sprites/hero/%s.json"
 const PALETTE_SIZE := 64
-## Bottom to top. The weapon goes just under "hand", the gloves that grip it (HeroSprite).
-const LAYERS := ["cape", "body", "head", "gear", "arc", "hand"]
 
 ## What look["worn"] can hold besides "armor_<grade>".
 const WORN_MATCH := "" ## Whatever armor is equipped.
@@ -159,39 +154,53 @@ static func _names(list: Array) -> Array:
 	return list.map(func(entry): return entry[0])
 
 
+static var rig_name := HeroRig.DEFAULT ## The art he's drawn with. Everything that shows him follows it.
 static var _palettes := {}
+
+
+static func rig() -> HeroRig:
+	return HeroRig.named(rig_name)
 
 
 ## {"slots": [[color, material], ...], "refs": {material: color}} of a layer's sheet, such as "body/coat".
 static func palette_info(sheet: String) -> Dictionary:
-	if not _palettes.has(sheet):
-		_palettes[sheet] = JSON.parse_string(FileAccess.get_file_as_string(LAYER_PALETTE % sheet))
-	return _palettes[sheet]
+	var path := rig().palette(sheet)
+	if not _palettes.has(path):
+		_palettes[path] = JSON.parse_string(FileAccess.get_file_as_string(path))
+	return _palettes[path]
 
 
-## The sheet each of LAYERS shows for a look, or "" for none. An outfit goes over the hair or replaces it, and
-## its mantle takes the cape's place, whatever cape is picked.
-static func sheets(look: Dictionary, armor_grade: int) -> Dictionary:
+## What a look and an armor put on him, as pieces, first to last. A piece fills every slot that has a sheet of its name
+## (assets/sprites/<rig>/<slot>/<piece>), over whatever an earlier one put there: so a new piece, or a new slot for an old
+## one, needs only its sheets. [piece] or [piece, the only slots it may fill].
+static func worn_pieces(look: Dictionary, armor_grade: int) -> Array:
 	var worn := worn_grade(look, armor_grade)
-	var cape := "cape/plain"
-	if look.get("cape_own", false):
-		if worn in OWN_CAPES:
-			cape = "cape/armor_%d" % worn
-	elif int(look["scarf"]) == CAPE_NONE:
-		cape = ""
 	var clothes := "coat" if worn < 0 else "armor_%d" % worn
-	var outfit := Outfits.find(str(look.get("outfit", "")))
-	var hair := clampi(int(look.get("hair_style", 0)), 0, HAIR_STYLES.size() - 1)
-	if outfit.has("mantle"):
-		cape = "cape/" + outfit["id"]
-	return {
-		"cape": cape,
-		"body": "body/" + clothes,
-		"head": "head/" + (outfit["id"] if outfit.get("hides_hair", false) else HAIR_STYLES[hair][1]),
-		"gear": "gear/" + outfit["id"] if outfit.get("over", false) else "",
-		"arc": "arc",
-		"hand": "hand/" + clothes,
-	}
+	var own_cape: bool = look.get("cape_own", false)
+	var out := [["base"]]
+	if own_cape or int(look["scarf"]) != CAPE_NONE:
+		out.append(["plain", ["cape"]])
+	out.append([HAIR_STYLES[clampi(int(look.get("hair_style", 0)), 0, HAIR_STYLES.size() - 1)][1]])
+	out.append([clothes, rig().slots if own_cape else rig().slots.filter(func(slot): return slot != "cape")])
+	var outfit := str(look.get("outfit", ""))
+	if not Outfits.find(outfit).is_empty():
+		out.append([outfit])
+	return out
+
+
+## The sheet each of the rig's slots shows for a look, or "" for none.
+static func sheets(look: Dictionary, armor_grade: int) -> Dictionary:
+	var on := rig()
+	var out := {}
+	for slot: String in on.slots:
+		if slot != "weapon":
+			out[slot] = ""
+	out["arc"] = "arc"
+	for piece in worn_pieces(look, armor_grade):
+		for slot: String in out:
+			if (piece.size() == 1 or slot in piece[1]) and on.has_sheet(slot, piece[0]):
+				out[slot] = "%s/%s" % [slot, piece[0]]
+	return out
 
 
 ## The color each recolorable material should take for a look and the equipped gear grades (-1 = none).

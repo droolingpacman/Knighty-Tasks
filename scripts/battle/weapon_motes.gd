@@ -1,7 +1,7 @@
 class_name WeaponMotes
 extends Node2D
 ## The particles a four star weapon gives off, a kind for each grade: rust flakes, embers, stars... They come off
-## points along the weapon's outline (HeroSprite.moves), wherever he holds it, and more of them while he attacks.
+## points along the weapon's outline (HeroRig.sparks), wherever he holds it, and more of them while he attacks.
 ## Drawn as whole pixels of his, so they match the art.
 
 const ATTACK_RATE := 3.0 ## Times as many while he attacks.
@@ -31,6 +31,7 @@ const KINDS := [
 		"pull": Vector2.ZERO, "big": 0.45, "sway": 1.5}, # Primordial: newborn stars
 ]
 
+var rig: HeroRig
 var _kind := {} ## One of KINDS, or empty for a weapon without particles.
 var _points := [] ## [along, across] the weapon
 var _grips := {} ## weapon sheet frame -> [x, y, angle]
@@ -48,21 +49,21 @@ static func has_motes(rank: int) -> bool:
 
 
 func set_weapon(rank: int) -> void:
-	var moves := HeroSprite.moves()
 	var kind: Dictionary = KINDS[Balance.grade_of(rank)] if has_motes(rank) else {}
 	if kind != _kind:
 		_motes.clear()
 		queue_redraw()
 	_kind = kind
-	_points = moves["sparks"].get(str(rank), [])
-	_grips = moves["grips"]
-	_thrust_grips = moves["thrust"]["grips"].get(str(rank), {})
+	_points = rig.sparks.get(str(rank), [])
+	_grips = rig.grips
+	_thrust_grips = rig.stab_grips.get(str(rank), {})
 
 
-## Tells it which frame of the weapon's sheet shows, and how far he has moved.
-func follow(frame: int, move: float, anim: String) -> void:
-	_grip = _thrust_grips.get(str(frame), _grips.get(str(frame), []))
-	_move = move
+## Tells it what HeroRig.shown says of his frame now, and what he's doing.
+func follow(now: Dictionary, anim: String) -> void:
+	var grip: Array = _thrust_grips.get(str(now["held"]), _grips.get(str(now["held"]), []))
+	_grip = [grip[0] + now["at"].x, grip[1] + now["at"].y, grip[2]] if now["at"] != Vector2.ZERO and not grip.is_empty() else grip
+	_move = now["move"]
 	_anim = anim
 
 

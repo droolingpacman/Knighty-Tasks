@@ -24,8 +24,8 @@ func _all_sheets() -> Array:
 func test_every_sheet_fits_and_its_materials_have_a_target() -> void:
 	var to := HeroLook.targets(HeroLook.default_look(), 0, 0)
 	for sheet in _all_sheets():
-		var texture: Texture2D = load(HeroLook.LAYER % sheet)
-		assert_eq(texture.get_size(), Vector2(HeroSprite.COLS, 3) * HeroSprite.FRAME, sheet)
+		var texture: Texture2D = load(HeroLook.rig().sheet(sheet))
+		assert_eq(texture.get_size(), Vector2(HeroLook.rig().cols, HeroLook.rig().rows) * HeroLook.rig().frame, sheet)
 		var info := HeroLook.palette_info(sheet)
 		assert_true(info["slots"].size() <= HeroLook.PALETTE_SIZE - 1, "%s fits the palette texture" % sheet)
 		for mat in info["refs"]:
@@ -90,7 +90,7 @@ func test_hair_style_shows_and_a_broken_one_is_harmless() -> void:
 		HeroLook.pick(look, "hair_style", i)
 		assert_eq(HeroLook.sheets(look, 2)["head"], "head/" + HeroLook.HAIR_STYLES[i][1])
 	look["hair_style"] = 99
-	assert_true(ResourceLoader.exists(HeroLook.LAYER % HeroLook.sheets(look, 2)["head"]))
+	assert_true(ResourceLoader.exists(HeroLook.rig().sheet(HeroLook.sheets(look, 2)["head"])))
 
 
 func test_every_outfit_shows_over_any_armor() -> void:
@@ -130,13 +130,15 @@ func test_palette_texture_keeps_fixed_colors() -> void:
 
 
 func test_every_weapon_has_a_sheet_that_fits_the_hero() -> void:
+	var hero := HeroSprite.new()
 	var seen := {}
 	for rank in Balance.RANKS:
-		var sheet := HeroSprite.weapon_sheet(rank)
-		assert_eq(sheet.get_size(), Vector2(HeroSprite.COLS, 3) * (HeroSprite.FRAME + 2 * HeroSprite.WEAPON_MARGIN), "rank %d" % rank)
+		var sheet := hero.weapon_sheet(rank)
+		assert_eq(sheet.get_size(), Vector2(hero.rig.weapon["cols"], hero.rig.weapon["rows"]) * hero.rig.weapon["cell"], "rank %d" % rank)
 		seen[sheet.resource_path] = true
 	assert_eq(seen.size(), Balance.RANKS)
-	assert_eq(HeroSprite.weapon_sheet(-1), HeroSprite.weapon_sheet(0))
+	assert_eq(hero.weapon_sheet(-1), hero.weapon_sheet(0))
+	hero.free()
 
 
 func test_worn_armor_follows_the_pick() -> void:
@@ -173,26 +175,22 @@ func test_worn_armor_is_saved_and_old_saves_match_equipped() -> void:
 
 
 func test_pointed_weapons_thrust() -> void:
+	var rig := HeroLook.rig()
 	var names := []
 	for rank in Balance.RANKS:
-		if HeroSprite.thrusts(rank):
+		if rig.stab_grips.has(str(rank)):
 			names.append(GearDB.NAMES["weapon"][rank])
 	assert_eq(names, ["Pitchfork", "Rapier", "Partisan", "Trident", "Lance", "Riftspear"])
-	var thrust: Dictionary = HeroSprite.moves()["thrust"]
-	assert_eq(thrust["body"].size(), HeroSprite.ANIMS["attack"]["frames"], "it takes as long as the slash")
-	assert_eq(thrust["move"].size(), HeroSprite.ANIMS["attack"]["frames"])
 	var hero := HeroSprite.new()
 	for rank: int in [27, 26]:
 		hero.apply_look(HeroLook.default_look(), rank, -1)
 		hero.play("attack", true)
-		for f in HeroSprite.ANIMS["attack"]["frames"]:
-			hero._frame = f
-			hero._apply_frame()
-			var cell := HeroSprite.FRAME + 2 * HeroSprite.WEAPON_MARGIN
-			var at := Vector2i(hero._weapon.frame_coords) * cell
-			var held := HeroSprite.weapon_sheet(rank).get_image().get_region(Rect2i(at, Vector2i(cell, cell)))
+		assert_eq(hero._shown(), "stab" if rank == 27 else "attack")
+		for f in rig.frames(hero._shown()):
+			hero._show(f)
+			var cell := int(rig.weapon["cell"])
+			var held := hero.weapon_sheet(rank).get_image().get_region(Rect2i(Vector2i(hero._weapon.frame_coords) * cell, Vector2i(cell, cell)))
 			assert_true(held.get_used_rect().has_area(), "rank %d holds its weapon in frame %d" % [rank, f])
-			assert_eq(hero._weapon.frame_coords.y, 0 if rank == 27 else 2)
 	hero.free()
 
 
