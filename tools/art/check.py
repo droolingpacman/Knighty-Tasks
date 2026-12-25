@@ -1,6 +1,6 @@
 """Checks that the art in the game, the app's icons included, is what its scripts make, so that anything can be drawn again.
 
-    python3 tools/art/check.py      (no network, no cost, about 15 seconds)
+    python3 tools/art/check.py      (no network, no cost, about 30 seconds)
 
 Rebuilds everything in a copy of the project, and also the pictures PixelLab's edits start from, then lists what
 differs. A difference means art was edited by hand, or a script was changed without running build_all.sh.
@@ -15,7 +15,7 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
-STARTS = (("armor.py", "--poses"), ("heads.py", "--standing"), ("weapons.py", "--sketch"))
+STARTS = (("mannequin.py", "--master"), ("armor.py", "--poses"), ("heads.py", "--standing"), ("weapons.py", "--sketch"))
 
 
 def same(a, b):

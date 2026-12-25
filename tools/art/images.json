@@ -3125,5 +3125,201 @@
     8
    ]
   }
+ },
+ "player": {
+  "size": [
+   48,
+   48
+  ],
+  "options": {
+   "no_background": true,
+   "view": "side",
+   "direction": "east",
+   "outline": "single color black outline",
+   "detail": "medium detail"
+  },
+  "direction": "east",
+  "style": "Gritty dark fantasy pixel art game hero, full body, side view facing right, chibi proportions with a big head and a sturdy body, standing ready on flat ground, both gloved fists held in front at the waist, empty hands, no weapon, muted colors, thick dark outline, strong light and shadow, bold readable shapes, crisp pixels, no text, no shadow. ",
+  "subject": "a bald mannequin in a suit of bright color patches with a pale pink cape",
+  "images": {
+   "concept": {
+    "description": "A young swordsman with spiky dark navy blue hair and steel-blue eyes, a tattered crimson cape behind him, a long charcoal leather coat with crimson trim, broad iron shoulder plate, wide belt, heavy boots.",
+    "seed": 1
+   },
+   "base": {
+    "edit_of": "player/concept",
+    "style": "%s",
+    "description": "Take off all armor, cape and scarf: simple tight plain light grey long-sleeved tunic, plain grey trousers, plain boots, plain gloves, bare neck. Keep his head, hair, face, pose, fists, size and place exactly the same.",
+    "seed": 12
+   },
+   "bald": {
+    "edit_of": "player/colored",
+    "style": "%s",
+    "description": "Make him completely bald: a smooth round plain grey head with the same face and ear, no hair. Add a long plain pale pink cape hanging from his shoulders down behind his back to his calves. Keep the green shirt, yellow arm, red fist, cyan arm, magenta fist, blue leg, purple leg, orange boot and lime boot exactly the same, same pose, same place.",
+    "seed": 21
+   },
+   "mannequin": {
+    "description": "Made by mannequin.py --master, from base and bald.",
+    "seed": 0
+   },
+   "sitting": {
+    "edit_of": "player/mannequin",
+    "style": "%s",
+    "description": "The mannequin now sits on the ground, leaning back a little, his far leg stretched out forward to the right and his near knee up, the red fist resting on his raised knee, the pink cape spread on the ground behind him. Same bald grey head, same colors on every part of him: green shirt, yellow arm, red fist, cyan arm, magenta fist, blue leg, purple leg, orange boot, lime boot.",
+    "seed": 2
+   }
+  },
+  "anims": {
+   "idle": [
+    "mannequin",
+    "The mannequin stands ready and breathes slowly, chest rising and falling a little, knees soft, the pink cape swaying gently behind him, in a calm loop. No weapon, no motion lines, no trails, no glow, no effects of any kind. He stays in place on the canvas and keeps facing right.",
+    8
+   ],
+   "run": [
+    "mannequin",
+    "The mannequin runs forward to the right on the spot in a fast steady looping run, legs striding wide, leaning forward, the red fist held low in front of him, the cyan arm pumping, the pink cape streaming out behind him to the left. No weapon, no motion lines, no trails, no glow, no effects of any kind. He stays in place on the canvas and keeps facing right.",
+    8
+   ],
+   "slash": [
+    "mannequin",
+    "The mannequin raises the red fist on the yellow arm high behind his head, then swings the yellow arm down and forward to the right in a wide powerful blow, stepping into it, the pink cape swinging, then settles back into his stance. No weapon, no motion lines, no trails, no glow, no effects of any kind. He stays in place on the canvas and keeps facing right.",
+    8
+   ],
+   "thrust": [
+    "mannequin",
+    "The mannequin pulls the red fist on the yellow arm back to his hip, then lunges with a long step to the right and stabs the yellow arm with the red fist straight forward at chest height, the cyan arm stays back, then he settles back into his stance. No weapon, no motion lines, no trails, no glow, no effects of any kind. He stays in place on the canvas and keeps facing right.",
+    8
+   ],
+   "hit": [
+    "mannequin",
+    "The mannequin jolts backward to the left as if shoved in the chest, head thrown back, knees bending, the pink cape flapping forward, then straightens back into his stance. No weapon, no motion lines, no trails, no glow, no effects of any kind. He stays in place on the canvas and keeps facing right.",
+    8
+   ],
+   "death": [
+    "mannequin",
+    "The mannequin goes limp, staggers back, drops to his knees and falls flat on the ground on his back and lies still on his pink cape. No weapon, no motion lines, no trails, no glow, no effects of any kind. He stays in place on the canvas and keeps facing right.",
+    8
+   ],
+   "cast": [
+    "mannequin",
+    "The mannequin plants his feet and thrusts the cyan arm with the open magenta hand straight up to the sky, chest out, the pink cape billowing, holds it there, then lowers it back into his stance. No weapon, no motion lines, no trails, no glow, no effects of any kind. He stays in place on the canvas and keeps facing right.",
+    8
+   ],
+   "charge": [
+    "mannequin",
+    "The mannequin lowers his head and drives forward to the right with the yellow shoulder first, body leaning far forward, legs pushing in long strides, the red fist held back low, the pink cape streaming out behind him to the left. No weapon, no motion lines, no trails, no glow, no effects of any kind. He stays in place on the canvas and keeps facing right.",
+    8
+   ]
+  }
+ },
+ "player/clothes": {
+  "edit_of": "player/base",
+  "style": "Dress him in %s. No cape. Keep his head, hair, face, pose, fists, size and place exactly the same.",
+  "images": {
+   "coat": {
+    "description": "a long charcoal leather coat with crimson trim open at the front, a riveted dark iron shoulder plate, brown leather bracers and gloves, a wide belt, dark trousers, heavy brown boots",
+    "seed": 31
+   },
+   "armor_0": {
+    "description": "a worn patched brown leather jerkin, a brown leather shoulder pad on his near shoulder, rough brown trousers with patches, a rope belt, scuffed leather gloves and brown boots",
+    "seed": 1
+   },
+   "armor_1": {
+    "description": "a dark charcoal grey knee-length greatcoat with iron buttons, a big riveted iron shoulder plate on his near shoulder, iron bracers, a wide belt, grey iron-capped boots",
+    "seed": 2
+   },
+   "armor_2": {
+    "description": "a steel brigandine: polished steel breast plate over dark blue cloth, a big rounded steel shoulder plate, steel bracers, dark gloves, a wide leather belt with a buckle, blue cloth skirt to mid thigh, steel greaves and boots",
+    "seed": 32
+   },
+   "armor_3": {
+    "description": "a deep violet tunic with pale lavender steel plates and silver trim, a big rounded lavender shoulder plate on his near shoulder, lavender bracers and greaves, violet skirt to mid thigh",
+    "seed": 1
+   },
+   "armor_4": {
+    "description": "heavy ash grey steel plate armor with a thin glowing orange edge on every plate, a big round grey shoulder plate on his near shoulder, grey gauntlets, grey plate greaves and boots",
+    "seed": 1
+   },
+   "armor_5": {
+    "description": "jagged black armor with glowing crimson red cracks, a spiked black shoulder plate on his near shoulder, ragged black cloth skirt, black gauntlets and black clawed boots",
+    "seed": 2
+   },
+   "armor_6": {
+    "description": "ivory white plate armor with gold trim, a tall golden shoulder plate on his near shoulder, white cloth skirt with a gold edge, white and gold gauntlets, white greaves and boots",
+    "seed": 3
+   },
+   "armor_7": {
+    "description": "sleek plain black steel plate armor with a thin teal edge, a big black shoulder plate edged in teal on his near shoulder, black gauntlets, black greaves and boots",
+    "seed": 1
+   },
+   "armor_8": {
+    "description": "dark magenta carapace plate armor with hot pink edges, a big ridged magenta shoulder plate edged in hot pink on his near shoulder, magenta gauntlets, magenta greaves and boots",
+    "seed": 1
+   }
+  }
+ },
+ "player/heads": {
+  "edit_of": "player/base",
+  "style": "%s Same face, same size, same pose, same clothes, same place.",
+  "images": {
+   "swept": {
+    "description": "Change his hair to smooth dark blue hair swept back, sleek, longer at the neck.",
+    "seed": 2
+   },
+   "long": {
+    "description": "Change his hair to long dark blue hair tied in a low ponytail that hangs down his back, with a small tie.",
+    "seed": 2
+   },
+   "cropped": {
+    "description": "Change his hair to very short cropped dark blue hair, close to the head.",
+    "seed": 2
+   },
+   "wayfarer": {
+    "description": "He wears a brown leather hood up over his head, covering his hair. Face visible.",
+    "seed": 2
+   },
+   "squire_helm": {
+    "description": "He wears a simple iron nasal helmet, round polished grey steel with a nose guard, covering all of his hair, no hair showing anywhere. Eyes and mouth visible.",
+    "seed": 5
+   },
+   "ashen_hood": {
+    "description": "He wears an ash grey cloth hood up over his head with a glowing orange trim, covering his hair. Face visible.",
+    "seed": 2
+   },
+   "bone_mask": {
+    "description": "He wears an ivory skull mask over the upper half of his face, with dark eye sockets. Same hair.",
+    "seed": 2
+   },
+   "grave_crown": {
+    "description": "He wears a tarnished gold crown with a green gem on top of his hair. Same hair.",
+    "seed": 1
+   },
+   "void_shroud": {
+    "description": "He wears a dark violet hood up over his head with a glowing purple trim, covering his hair, face in shadow.",
+    "seed": 2
+   },
+   "legend_helm": {
+    "description": "He wears a golden knight great helm with a tall white plume, covering his whole head.",
+    "seed": 2
+   }
+  }
+ },
+ "player/mantles": {
+  "edit_of": "player/base",
+  "style": "Lay %s over his shoulders, neck and upper chest like a short collar. Only that is added: same clothes below it, no cape hanging down. Keep his head, hair, face, pose, fists, size and place exactly the same.",
+  "images": {
+   "crimson_mantle": {
+    "description": "a heavy dark crimson mantle with a thick golden trim along its edge and a gold clasp",
+    "seed": 1
+   },
+   "void_shroud": {
+    "description": "a tattered dark violet mantle with a glowing purple trim along its edge",
+    "seed": 1
+   },
+   "legend_helm": {
+    "description": "a white fur mantle with a golden trim along its edge",
+    "seed": 1
+   }
+  }
  }
 }

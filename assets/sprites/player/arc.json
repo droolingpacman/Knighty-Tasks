@@ -1,0 +1,19 @@
+{
+ "slots": [
+  [
+   "#4f9fe0",
+   "blade"
+  ],
+  [
+   "#a0d2f5",
+   "blade"
+  ],
+  [
+   "#ebf8ff",
+   "blade"
+  ]
+ ],
+ "refs": {
+  "blade": "#4f9fe0"
+ }
+}

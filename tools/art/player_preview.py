@@ -1,0 +1,171 @@
+"""Pictures of the player character put together as the game does it, to check by eye. Not art: nothing reads them.
+
+    python3 tools/art/player_preview.py --anims out.png PIECE[+PIECE...] [weapon rank] [--zoom N]
+                                          every frame of every animation, a row each, with the weapon in hand
+    python3 tools/art/player_preview.py --pieces out.png     every piece of clothes, hair and headgear, standing
+    python3 tools/art/player_preview.py --mixed out.png      random mixes of pieces from different sets, slot by slot
+    python3 tools/art/player_preview.py --beside out.png PIECE[+PIECE...] [weapon rank]     him among the enemies and bosses
+    python3 tools/art/player_preview.py --gif out.gif PIECE[+PIECE...] [weapon rank]        his animations one after another
+
+A look is its pieces in order, a later one over an earlier: armor_2+long+plain. "base", "spiky" and "plain" are there already,
+and "bare" takes off the cape.
+"""
+
+import json
+import os
+import random
+import sys
+
+from PIL import Image, ImageDraw
+
+import characters
+import player
+
+BACK = (88, 84, 98)
+RIG = json.load(open(os.path.join(player.OUT, "rig.json")))
+F, HELD = RIG["frame"], RIG["weapon"]["cell"]
+BIG = 128  # What a frame shows: his, and what reaches past it.
+MARGIN = (BIG - F) // 2
+_sheets = {}
+
+
+def sheet(part):
+	if part not in _sheets:
+		_sheets[part] = characters.in_color("../player/" + part, {"blade": (240, 160, 64)})
+	return _sheets[part]
+
+
+def pieces(slot):
+	folder = os.path.join(player.OUT, slot)
+	return sorted(f[:-4] for f in os.listdir(folder) if f.endswith(".png")) if os.path.isdir(folder) else []
+
+
+def dressed(look):
+	"""{slot: sheet} for a look, as HeroLook.sheets."""
+	out = {"arc": "arc"}
+	for piece in ["base", "spiky", "plain"] + look.split("+"):
+		if piece == "bare":
+			out.pop("cape", None)
+		for slot in RIG["slots"]:
+			if piece in pieces(slot) and slot != "weapon" and (slot != "cape" or piece == "plain" or not piece.startswith("armor")):
+				out[slot] = "%s/%s" % (slot, piece)
+	return out
+
+
+def frame(on, anim, n, rank=-1):
+	"""One frame of an animation."""
+	a = RIG["anims"][anim]
+	im = Image.new("RGBA", (BIG, BIG))
+	move = a.get("move", [0] * 99)[n]
+	for slot in RIG["slots"]:
+		if slot == "weapon" and rank >= 0:
+			held = Image.open(os.path.join(player.OUT, "held", "weapon_%d.png" % rank)).convert("RGBA")
+			c, cols = a["held"][n], RIG["weapon"]["cols"]
+			cell = held.crop((c % cols * HELD, c // cols * HELD, (c % cols + 1) * HELD, (c // cols + 1) * HELD))
+			moved = Image.new("RGBA", (BIG, BIG))
+			moved.paste(cell, ((BIG - HELD) // 2 + a["at"][n][0] + move, (BIG - HELD) // 2 + a["at"][n][1]))
+			im.alpha_composite(moved)
+		elif slot in on:
+			c, whole = a.get("arc", a["cells"])[n] if slot == "arc" else a["cells"][n], sheet(on[slot])
+			f = whole.width // RIG["cols"]
+			cell = whole.crop((c % RIG["cols"] * f, c // RIG["cols"] * f, (c % RIG["cols"] + 1) * f, (c // RIG["cols"] + 1) * f))
+			moved = Image.new("RGBA", (BIG, BIG))
+			moved.paste(cell, ((BIG - f) // 2 + move, (BIG - f) // 2))
+			im.alpha_composite(moved)
+	return im
+
+
+def paste(page, im, at, zoom):
+	im = im.resize((im.width * zoom, im.height * zoom), Image.NEAREST)
+	page.paste(im, at, im)
+
+
+def anims(path, look, rank, zoom):
+	names = [n for n in RIG["anims"] if n != "thrust"]
+	box = (18, 16, 122, 98)
+	w, h = (box[2] - box[0]) * zoom, (box[3] - box[1]) * zoom
+	page = Image.new("RGB", (8 * w, len(names) * h), BACK)
+	draw = ImageDraw.Draw(page)
+	on = dressed(look)
+	for y, name in enumerate(names):
+		for x in range(len(RIG["anims"][name]["cells"])):
+			paste(page, frame(on, name, x, rank).crop(box), (x * w, y * h), zoom)
+		draw.text((4, y * h + 4), name, fill="white")
+	page.save(path)
+
+
+def gallery(path, looks, zoom=4, wide=8, rank=-1):
+	page = Image.new("RGB", (wide * 60 * zoom, -(-len(looks) // wide) * 62 * zoom), BACK)
+	draw = ImageDraw.Draw(page)
+	for i, (label, on) in enumerate(looks):
+		x, y = i % wide * 60 * zoom, i // wide * 62 * zoom
+		paste(page, frame(on, "idle", 0, rank).crop((30, 32, 90, 94)), (x, y), zoom)
+		draw.text((x + 4, y + 4), label, fill="white")
+	page.save(path)
+
+
+def all_pieces():
+	return sorted({p for slot in RIG["slots"] if slot not in ("weapon", "arc") for p in pieces(slot)} - {"base", "plain"})
+
+
+def mixed(path, count=32):
+	rng = random.Random(7)
+	looks = []
+	for i in range(count):
+		on = dressed("base")
+		for slot in RIG["slots"]:
+			if slot not in ("weapon", "arc", "face") and pieces(slot):
+				on[slot] = "%s/%s" % (slot, rng.choice(pieces(slot)))
+		looks.append(("", on))
+	gallery(path, looks)
+
+
+def beside(path, look, rank):
+	info = json.load(open(os.path.join(characters.ROOT, "assets", "sprites", "enemies", "enemies.json")))
+	row = [frame(dressed(look), "idle", 0, rank), frame(dressed(look), "attack", 2, rank)]
+	for name in ("bandit", "goblin", "skeleton_raider", "drowned_knight", "bandit_captain", "fallen_castellan"):
+		im = Image.open(os.path.join(characters.ROOT, "assets", "sprites", "enemies", name + ".png")).convert("RGBA")
+		row.append(im.crop((0, 0, im.width // info[name]["cols"], im.height // len(info[name]["rows"]))))
+	row = [im.crop(im.getbbox()) for im in row]
+	high = max(im.height for im in row) + 8
+	page = Image.new("RGB", (sum(im.width + 6 for im in row) * 4, high * 4), BACK)
+	x = 3
+	for im in row:
+		paste(page, im, (x * 4, (high - 4 - im.height) * 4), 4)
+		x += im.width + 6
+	page.save(path)
+
+
+def gif(path, look, rank):
+	on = dressed(look)
+	frames, times = [], []
+	for name, loops in (("idle", 2), ("run", 3), ("attack", 2), ("stab", 2), ("cast", 1), ("raise", 1), ("ram", 1), ("hit", 2), ("death", 1)):
+		a = RIG["anims"][name]
+		for _ in range(loops):
+			for n in range(len(a["cells"])):
+				page = Image.new("RGB", (100 * 5, 84 * 5), BACK)
+				paste(page, frame(on, name, n, rank).crop((22, 14, 122, 98)), (0, 0), 5)
+				frames.append(page)
+				times.append(round(1000 / a["fps"]) + (500 if name in ("death", "raise") and n == len(a["cells"]) - 1 else 0))
+	frames[0].save(path, save_all=True, append_images=frames[1:], duration=times, loop=0)
+
+
+def main():
+	mode, path = sys.argv[1], sys.argv[2]
+	zoom = int(sys.argv[sys.argv.index("--zoom") + 1]) if "--zoom" in sys.argv else 3
+	rest = [a for i, a in enumerate(sys.argv[3:], 3) if a != "--zoom" and sys.argv[i - 1] != "--zoom"]
+	look, rank = (rest + ["base"])[0], int(rest[1]) if len(rest) > 1 else 0
+	if mode == "--anims":
+		anims(path, look, rank, zoom)
+	elif mode == "--pieces":
+		gallery(path, [(p, dressed(p)) for p in all_pieces()])
+	elif mode == "--mixed":
+		mixed(path)
+	elif mode == "--beside":
+		beside(path, look, rank)
+	elif mode == "--gif":
+		gif(path, look, rank)
+
+
+if __name__ == "__main__":
+	main()
