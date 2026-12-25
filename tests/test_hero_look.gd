@@ -16,8 +16,8 @@ func _all_sheets() -> Array:
 	for grade in Balance.GRADES.size():
 		out.append("body/armor_%d" % grade)
 		out.append("hand/armor_%d" % grade)
-	for grade in HeroLook.OWN_CAPES:
-		out.append("cape/armor_%d" % grade)
+		if HeroLook.rig().has_sheet("cape", "armor_%d" % grade):
+			out.append("cape/armor_%d" % grade)
 	return out
 
 
@@ -69,9 +69,29 @@ func test_armors_own_cape() -> void:
 	assert_true(int(look["scarf"]) < HeroLook.SCARVES.size(), "older builds can still read it")
 	assert_eq(HeroLook.sheets(look, 3)["cape"], "cape/armor_3")
 	assert_eq(HeroLook.sheets(look, 1)["cape"], "cape/plain", "no cape of its own: Crimson")
+	assert_eq(HeroLook.targets(look, 0, 1)["collar"], HeroLook.SCARVES[0][1])
 	HeroLook.pick(look, "scarf", 1)
 	assert_eq(HeroLook.picked(look, "scarf"), 1)
 	assert_eq(HeroLook.sheets(look, 3)["cape"], "cape/plain")
+
+
+func test_every_armor_comes_with_its_own() -> void:
+	assert_eq(HeroLook.OWN_COLLARS.size(), Balance.GRADES.size(), "a collar for every grade")
+	var look := HeroLook.default_look()
+	HeroLook.pick(look, "scarf", 5)
+	HeroLook.rig_name = HeroRig.NEW
+	var collars := {}
+	for armor in Balance.GRADES.size():
+		var worn := HeroLook.sheets(look, armor)
+		assert_eq(worn["scarf"], "scarf/armor_%d" % armor)
+		assert_true(worn["cape"] in ["", "cape/armor_%d" % armor], "%d: its own cape, or none" % armor)
+		collars[HeroLook.targets(look, 0, armor)["collar"]] = true
+		for layer: String in SeatedHero.sheets(look, armor).values():
+			assert_true(layer == "" or ResourceLoader.exists(HeroLook.rig().sheet(layer)), layer)
+	assert_eq(collars.size(), Balance.GRADES.size(), "no two alike")
+	assert_eq(HeroLook.sheets(look, 1)["cape"], "", "Iron comes with a scarf alone")
+	assert_eq(HeroLook.sheets(look, -1)["cape"], "cape/plain", "his coat comes with none: Crimson")
+	HeroLook.rig_name = HeroRig.DEFAULT
 
 
 func test_own_cape_is_saved_and_old_saves_keep_their_color() -> void:
@@ -265,8 +285,8 @@ func test_new_rig_has_a_piece_of_its_own_for_everything() -> void:
 		assert_true(rig.slots.any(func(slot): return rig.has_sheet(slot, outfit["id"])), outfit["id"])
 		assert_eq(rig.has_sheet("hair", outfit["id"]), outfit.get("hides_hair", false), "%s and hair" % outfit["id"])
 		assert_eq(rig.has_sheet("cape", outfit["id"]), outfit.has("mantle"), "%s and the cape" % outfit["id"])
-	for grade in HeroLook.OWN_CAPES:
-		assert_true(rig.has_sheet("cape", "armor_%d" % grade), "own cape %d" % grade)
+	for armor in Balance.GRADES.size():
+		assert_true(rig.has_sheet("scarf", "armor_%d" % armor), "own scarf %d" % armor)
 	HeroLook.rig_name = HeroRig.DEFAULT
 
 

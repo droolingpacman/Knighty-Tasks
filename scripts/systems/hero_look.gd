@@ -54,11 +54,12 @@ const SCARVES := [
 	["None", "", ""], # No cape at all.
 ]
 const CAPE_NONE := 4
-## One more choice, saved as look["cape_own"]: the cape an armor was drawn with, for the grades that have one.
+## One more choice, saved as look["cape_own"]: the scarf and cape the armor comes with. On the redrawn knight
+## every armor has some (tools/art/capes.py), on the usual one only three.
 ## A key of its own, since builds from before it would crash on a sixth scarf.
 const CAPE_OWN := "Armor's own"
-const OWN_CAPES := [3, 5, 8]
-const OWN_CAPE_COLLARS := {3: "#4e1d80", 5: "#1c1d24", 8: "#7c1252"}
+## What matches it on him, by armor grade: capes.collar() of the same script.
+const OWN_COLLARS := ["#a28c42", "#38564a", "#2a4cba", "#4e1d80", "#686265", "#1c1d24", "#e4ddcc", "#14686c", "#7c1252", "#386c2a"]
 
 ## Weapon glow per gear grade, which colors the slash arc: [blade core, blade glow, glint]. Grade -1 = no weapon equipped.
 const BLADE_BY_GRADE := [
@@ -118,7 +119,7 @@ static func pick(look: Dictionary, key: String, index: int) -> void:
 	if key == "scarf":
 		look["cape_own"] = index >= SCARVES.size()
 		if look["cape_own"]:
-			index = 0 # An armor with no cape of its own shows Crimson.
+			index = 0 # Clothes that come with none show Crimson.
 	look[key] = index
 
 
@@ -183,9 +184,9 @@ static func palette_info(sheet: String) -> Dictionary:
 static func worn_pieces(look: Dictionary, armor_grade: int) -> Array:
 	var worn := worn_grade(look, armor_grade)
 	var clothes := "coat" if worn < 0 else "armor_%d" % worn
-	var own_cape: bool = look.get("cape_own", false)
+	var own_cape := _wears_own(look, worn)
 	var out := [["base"]]
-	if own_cape or int(look["scarf"]) != CAPE_NONE:
+	if not own_cape and int(look["scarf"]) != CAPE_NONE: # An armor's own may be a scarf alone.
 		out.append(["plain", ["cape"]])
 	out.append([HAIR_STYLES[clampi(int(look.get("hair_style", 0)), 0, HAIR_STYLES.size() - 1)][1]])
 	out.append([clothes, rig().slots if own_cape else rig().slots.filter(func(slot): return not slot in ["cape", "scarf"])])
@@ -193,6 +194,12 @@ static func worn_pieces(look: Dictionary, armor_grade: int) -> Array:
 	if not Outfits.find(outfit).is_empty():
 		out.append([outfit])
 	return out
+
+
+## Whether he shows the scarf or cape that the armor of a grade comes with.
+static func _wears_own(look: Dictionary, worn: int) -> bool:
+	var armor := "armor_%d" % worn
+	return look.get("cape_own", false) and (rig().has_sheet("cape", armor) or rig().has_sheet("scarf", armor))
 
 
 ## The sheet each of the rig's slots shows for a look, or "" for none.
@@ -217,8 +224,8 @@ static func targets(look: Dictionary, weapon_grade: int, armor_grade: int) -> Di
 	var scarf: String = SCARVES[look["scarf"]][1]
 	var worn := worn_grade(look, armor_grade)
 	var collar := scarf if scarf != "" else coat
-	if look.get("cape_own", false) and worn in OWN_CAPES:
-		collar = OWN_CAPE_COLLARS[worn]
+	if _wears_own(look, worn):
+		collar = OWN_COLLARS[worn]
 	collar = Outfits.find(str(look.get("outfit", ""))).get("mantle", collar)
 	var out := {
 		"hair": HAIR_COLORS[look["hair_color"]][1],
