@@ -158,6 +158,8 @@ lantern in `nav_icons.py`, needs [a new base](DESIGN.md#updates).
 | `armor.py` | [The knight's](KNIGHT.md#layers) body, armors, capes, own head, gloves and slash arc |
 | `knight_preview.py` | A check, not art: the knight in every armor (GIF), every frame side by side to spot flicker (`--strip`), and a board of all the weapons (`--weapons`)
 | `check.py` | A check, not art: that all the art is what its scripts make |
+| `mannequin.py`, `player.py` | [The redrawn knight](KNIGHT.md#the-redrawn-knight): the first reads the color-coded frames, the second makes his sheets and `rig.json` |
+| `player_preview.py` | A check, not art: the redrawn knight's frames, pieces and mixes, and him beside the enemies |
 | `heads.py` | His other hair styles, and the outfits' headgear and mantles |
 | `world.py` | Parallax layers (sky, far, mid, fog, ground) for the Ashen Keep: dusk sky + moon, far castle ruins, mid arches & dead trees, cobbled road. Also the shared helpers and `--preview` |
 | `biomes.py` | The other biomes, same five layers each (table below) |

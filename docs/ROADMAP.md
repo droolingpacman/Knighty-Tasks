@@ -161,32 +161,21 @@ Both are in ([time of day](DESIGN.md#4-learning-which-tasks-to-suggest), [Last L
 - **Done when** the user has checked these, and fixes are in.
 
 ### 1. The player character: redrawn, and built to grow
-His art and animations have fallen behind the enemies and bosses. He needs a complete pass, designed in parts from the first sketch: armor, weapons, hair and
-outfits already swap, and the new system has to carry all of that and leave room for much more. How he works today is in [The knight](KNIGHT.md).
+In, as a preview behind Settings › Cheats › **New knight**: [the redrawn knight](KNIGHT.md#the-redrawn-knight), with the 9 armors, his coat, 4 hair styles, 8 outfits, capes and all the
+weapons, eleven animations, and the system that lets a piece or an animation be added without touching the rest. The usual knight stays the default until the user approves him.
 
-**Where he falls behind today:** he's 38 pixels tall with 3 animations (idle 4 frames, run 8, attack 5), and every skill borrows from those 16 poses. Enemies have a walk, an attack and a death of
-their own, and bosses a special too. He has no hit or death animation: he flashes.
+**The user decides:**
+- **His look.** He was grown from the first of three looks drawn (long coat, wanderer, ember: `candidates/player/`). Another one means a new plain body and new animations, but the scripts stay.
+  It goes with [his new name](#rename-the-main-character-and-maybe-the-game), so decide the two together.
+- **Check on the phone:** his size beside the enemies, whether the hit reaction comes too often when he's surrounded, how long he lies there when he falls, and each armor against its icon.
 
-**What holds growth back today:** every armor and mantle is an edit of all 16 poses, so one new pose means drawing each of them again, and an armor is a single piece (no helm, gloves or boots by themselves).
-PixelLab also draws parts a little differently from frame to frame, which costs a round of fixes for each armor.
+**Still to do:**
+- Swings of their own for kinds of weapon (a heavy overhead for axes and hammers), being thrown back, and landing.
+- Once he's approved: make him the default, retire the old art and its scripts (`hero/`, `armor.py`, `heads.py`, `sit.py`), and draw the pictures in the docs and the app icon again.
+- New slots the system has room for: off-hand, something on his back, dyes for each part, mixing pieces of different armors on the Look page, body types.
 
-**Settle with the user first:**
-- His look: how far it moves from today's, his size and proportions beside the enemies, and his theme. That goes with [his new name](#rename-the-main-character-and-maybe-the-game), so decide the two together.
-- The animations he needs: idle, run, hit and death at least, then swings for each kind of weapon, a thrust, a slow raised blow, a charge, a cast, being thrown back, and sitting at the camp.
-- The parts that can be swapped, now and later: hair, face, headgear, body, shoulders, gloves, boots, cape, weapon, and things not here yet (off-hand, back, dyes for each part, auras, body types).
-
-**Build the system before the wardrobe:**
-- One list of slots and their drawing order, that sheets, code, the Look page and saves all read, so a new slot is an entry and not a change everywhere.
-- Fixed points in every frame (head, both hands, shoulders, back, waist), so a part drawn once follows him through every animation, old and new. Heads and weapons work much like this already.
-- Parts that hide or replace others say so in their own data, as hoods and mantles do now. A missing part falls back to a plain one instead of breaking.
-- Palettes by material stay, so everything can be recolored.
-- A check that every part has every frame, stays on its points and doesn't flicker, and a page of test combinations to look at.
-- Try two ways on one animation, one armor and one hair style, and let the user pick from captures beside an enemy: whole poses edited by PixelLab as now, or parts laid on the fixed points.
-
-**Then** bring over the 9 armors, 4 hair styles, 8 outfits, capes and all the weapons. Saves hold hair, colors and outfits by number or id, so nothing the player owns or has picked may be lost (`/save-change`).
-
-Best done before the PixelLab skill effects, more outfits and armor looks for each star: all of them are drawn to fit his poses, and would have to be done again.
-- **Done when** he holds up beside the bosses in captures of every animation, all that swaps today still does, a new piece goes in by a written recipe without touching the rest, and the docs describe it.
+Best settled before the PixelLab skill effects, more outfits and armor looks for each star: all of them are drawn to fit his poses.
+- **Done when** he's the default and holds up beside the bosses in captures of every animation, and the docs describe only him.
 
 ### 2. Lands, enemies and bosses: check on the phone
 In: fourteen lands, each with two regular enemies and a boss of its own ([Enemies](ART_DIRECTION.md#enemies), [Biomes](ART_DIRECTION.md#biomes)).
@@ -198,7 +187,7 @@ Settings › Cheats opens every stage, so any land can be visited.
 ### 3. A monster for each promotion trial: check on the phone
 In: all [seventeen](ART_DIRECTION.md#trial-monsters), in place of the recolored knight. Settings › Cheats fights any of them at any rank.
 - **Check:** the sizes, whether the shaking road under the heavy ones is too much (`BattleView.ENTRANCES`), and whether their specials read as one.
-- **Thunderlid's face needs work:** he should have one eye, but the brow and sockets of two ordinary eyes still show below it, with flat grey lids laid over them. His picture is an edit that covered
+- **Thunderlid's face needs work** (it waits for the monthly PixelLab generations to refill): he should have one eye, but the brow and sockets of two ordinary eyes still show below it, with flat grey lids laid over them. His picture is an edit that covered
   the small eyes (`trials/storm_cyclops` in `images.json`). Redraw the face with smooth skin and one brow over the one eye, and no sockets beside the nose. Then make his four animations again from it, and let the user pick from a few tries.
 - **Maybe:** land bosses have the same feet drawn from above, but only 2 to 5 rows of it. If one seems to float, give it a `depth` too.
 - **Done when** the user is happy with them.

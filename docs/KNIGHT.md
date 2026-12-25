@@ -6,6 +6,20 @@ How he looks and is put together: his body, armor, capes, hair and outfits, and 
 
 ![The knight in each grade's armor, with the one star weapon and both icons](screenshots/armor.png)
 
+He exists in two versions while [the redrawn one](#the-redrawn-knight) is being judged: Settings › Cheats › **New knight** switches between them.
+Unless it says otherwise, this page describes the one the game shows by default.
+
+## The rig
+What the game knows about his art is data: `rig.json` beside his sheets, read by `HeroRig`, which lists every field. `assets/sprites/hero/` is the usual
+knight and `assets/sprites/player/` the redrawn one, each with its own slots, frames and animations, and `HeroLook.rig_name` says which is on.
+Everything that shows him follows it: battle, portrait, Look page and camp.
+- **A slot is a folder of sheets.** `slots` gives their order, bottom to top.
+- **A piece fills every slot that has a sheet of its name** (`<slot>/<piece>.png`), over what an earlier piece put there: the plain body, plain cape, hair,
+  clothes, then the outfit (`HeroLook.worn_pieces`). So a piece covers as little or as much of him as it was drawn for, and what it leaves out falls back to the
+  plain one. No code lists which piece goes where.
+- **An animation is a list of cells**, with where his weapon is in each. An optional one (`hit`, `death`, `cast`, `raise`, `ram`, `sit`) is used if it's
+  there; without it he makes do with a frame of another.
+
 ## Who he is on screen
 A small swordsman in the anime style: big head, spiky hair over his face, a long coat and a red cape. He faces right, stands about
 38 pixels tall in a 64×64 frame, feet on row 59, with an ink outline (`#0b0c10`).
@@ -35,6 +49,42 @@ He is a stack of sheets with the same frames, so any armor goes with any cape, h
 slot's color and its material: hair, skin, eyes, coat, scarf (the cape), collar, armor, blade, or none, which keeps its color.
 The game moves all shades of a material together (`HeroLook.shift`), so the shading survives. A sheet has room for 63 colors.
 
+## The redrawn knight
+Bigger in the body and bolder than the usual one, with the enemies' hard outline and contrast, and made so that clothes and movement never have to be drawn
+together. It rests on one idea: **PixelLab animates a bald mannequin whose every part has its own color**, so the scripts know which pixel of each frame is
+which part, and how that part is turned. A piece of clothing is then *one* drawing of him standing, and is laid on every pose.
+
+![His whole wardrobe, a piece at a time](screenshots/new-knight.png)
+
+| Picture in `tools/art/pixellab/player/` | What |
+|---|---|
+| `base.png` | His plain body, standing (48×48). Every piece is an edit of it |
+| `mannequin.png` | The same body in its colors, bald, with a pale pink cape (`mannequin.py --master`). Every animation starts from it |
+| `<animation>/NN.png`, `sitting.png` | The mannequin moving, and sitting |
+| `clothes/`, `heads/`, `mantles/` | The pieces, one drawing each |
+
+**His slots:** cape, legs, boots, body, arms, gloves, face, hair, gear, shoulder, collar, arc, weapon, hand. An armor fills seven of them,
+and each could come from another armor.
+
+**His animations:** idle, run, attack, thrust, stab (a thrust with a dart of light, for pointed weapons), raise, ram, hit, death, cast and sit, all in `ANIMS` in `mannequin.py`.
+
+His weapons are the same drawings as [the usual knight's](WEAPONS.md), once at each angle he uses. The rig says where his hand is, so a weapon needs nothing for a new animation.
+
+### Adding to him
+Each drawing costs 1 generation. Its words go in `images.json`: try seeds with `--tries`, keep one with `--pick`.
+- **Clothes:** `player/clothes`. Name the piece in `CLOTHES` in `player.py`. Good ones have an outline all round, a big plain shoulder plate on the near side, and trim in thin lines.
+- **Hair, hood or helm:** `player/heads`, then `HAIR_STYLES` or `HOODS`. A mask or crown goes in `OVER_HAIR`. Ask for a helm with "no hair showing", or his hair sticks out of it.
+- **Mantle:** `player/mantles`, then `MANTLES`, and its cape's colors in `CAPES`. A cape in new colors needs only the line in `CAPES`.
+- **Animation:** `anims` of `player`. Call his limbs by color ("the red fist on the yellow arm"), or PixelLab moves the wrong one. Then list its good frames in `ANIMS`
+  with the weapon's angle in each. Every piece follows by itself.
+- **Slot:** add it to `SLOTS` and write its sheets.
+
+Then `python3 tools/art/player.py` (or with the names of the pieces to build), and look at them with `player_preview.py`: `--anims` for every frame in a look, `--pieces` for the
+whole wardrobe, `--mixed` for random mixes and `--beside` for him among the enemies.
+
+**How a piece is laid on a pose:** each pixel of a limb is turned back to where it is on the standing body, and takes the color drawn there. Where a pose shows more of a limb than the
+drawing does, it's filled with the plain cloth nearby, never a line or a bright trim; the far arm borrows from the near one. The shoulder plate and headgear are moved and turned whole.
+
 ## The armors
 One per grade, seen from the side on him and from the front on the icon. The two are separate drawings and must match in color,
 material and the shoulder plate.
@@ -58,6 +108,8 @@ Fabric and metal look used, colors stay muted, and one detail glows at most. Hoo
 it; a mantle replaces his cape. The armor always stays.
 
 ## Drawing more of him
+This is the usual knight; the redrawn one has [a recipe of his own](#adding-to-him).
+
 **The master is his PixelLab frames** in `tools/art/pixellab/hero/`. Two pictures are made from them, and every edit starts from one:
 
 | Picture | Made by | Used for |

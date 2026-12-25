@@ -97,7 +97,7 @@ Sessions also use general helpers on their own for research, art drawn in parall
 - For testing on the phone, **Settings › Developer › Developer mode** shows a **Cheats** menu (`Cheats` in
   `scripts/systems/cheats.gd`): **Unlock all gear**, **Unlock all skills**, **Unlock all regions and stages** (every stage up to the
   last named area, 32-10; skipped stages pay no first-clear reward and rank trials open), **Fight ...** (the monster of any
-  promotion Trial, picked with the arrows, in a fight that promotes nobody; it is sized to the knight, so better gear does not make it easier), **Outfits** (Vesper and Alistair dressed for any holiday, until the game closes), **All skill slots** (a switch: all six at any rank, back to the rank's own when off), **Cat every stage** (a cat by the road), and **Reset to a fresh install** (after a confirm: deletes the save and the journal and
+  promotion Trial, picked with the arrows, in a fight that promotes nobody; it is sized to the knight, so better gear does not make it easier), **Outfits** (Vesper and Alistair dressed for any holiday, until the game closes), **All skill slots** (a switch: all six at any rank, back to the rank's own when off), **Cat every stage** (a cat by the road), **New knight** (a switch: [the redrawn knight](KNIGHT.md#the-redrawn-knight) everywhere, for comparing), and **Reset to a fresh install** (after a confirm: deletes the save and the journal and
   restarts at the first run, with an empty Ledger; keeps the update channel, developer mode and the
   downloaded update pack). Cheats change the save for real.
 
