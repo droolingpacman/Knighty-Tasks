@@ -1303,7 +1303,7 @@ func _burst_ember(e: Dictionary, early: bool, state: PlayerState, events: Array[
 	if early:
 		near = enemies.filter(func(o): return o != e and not o["chest"] and absf(o["x"] - e["x"]) <= SPACING + REACH_SLACK)
 	for o in near:
-		if enemies.has(o) and dmg > 0.0:
+		if enemies.has(o) and dmg > 0.0 and o["hp"] > 0.0: # not one that is falling and set this off
 			# Armor break and staggers raised what the ember took in already.
 			var at := events.size()
 			_damage(o, dmg / (1.0 if early else _exposed(o)), false, true, state, events)

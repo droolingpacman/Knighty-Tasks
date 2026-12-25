@@ -40,6 +40,8 @@ func _init() -> void:
 ## Stacks the slots of a rig, under the weapon's particles.
 func _set_rig(rig_name: String) -> void:
 	rig = HeroRig.named(rig_name)
+	_held = 0.0 # Its poses may be ones this rig lacks.
+	_posed = ""
 	for sprite: Sprite2D in get_children().filter(func(n): return n is Sprite2D):
 		remove_child(sprite)
 		sprite.free()
@@ -103,7 +105,7 @@ func hide_weapon() -> void:
 
 
 func play(new_anim: String, restart := false) -> void:
-	if _held > 0.0 or (new_anim == anim and not restart):
+	if _held > 0.0 or (new_anim == anim and _posed == "" and not restart):
 		return
 	anim = new_anim
 	_posed = ""

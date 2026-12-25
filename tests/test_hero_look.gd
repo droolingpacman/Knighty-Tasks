@@ -357,6 +357,22 @@ func test_a_piece_without_a_sheet_falls_back_to_the_plain_one() -> void:
 	HeroLook.rig_name = HeroRig.DEFAULT
 
 
+func test_a_held_pose_ends_when_he_moves_on_or_changes_his_art() -> void:
+	HeroLook.follow({"dev_hero": true})
+	var hero := HeroSprite.new()
+	hero.ram(0.2)
+	assert_eq(hero._shown(), "ram")
+	hero._process(0.3)
+	hero.play("run")
+	assert_eq(hero._shown(), "run", "he runs on after a charge")
+	hero.raise(1.0)
+	HeroLook.follow({})
+	hero.apply_look(HeroLook.default_look(), 0, -1)
+	assert_true(hero.rig.has(hero._shown()), "no pose the other art lacks")
+	assert_eq(hero.anim, "idle")
+	hero.free()
+
+
 func test_switching_the_art_dresses_him_again() -> void:
 	var hero := HeroSprite.new()
 	var look := HeroLook.default_look()

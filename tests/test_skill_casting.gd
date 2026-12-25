@@ -693,6 +693,21 @@ func test_an_ember_bursts_on_the_neighbours_when_its_enemy_falls() -> void:
 	assert_eq(far["hp"], 1e6)
 
 
+func test_two_embers_that_set_each_other_off_pay_once_each() -> void:
+	var c := _combat("heartfire")
+	var state := PlayerState.new()
+	var e := _enemy(c, 3000.0, Combat.ATTACK_RANGE)
+	var beside := _enemy(c, 100.0, Combat.ATTACK_RANGE + Combat.SPACING)
+	for o in [e, beside]:
+		c._apply_effect(SkillDB.effect("heartfire"), o, 0.0, [])
+	var waves := state.waves
+	var events: Array[Dictionary] = []
+	c._damage(e, 9999.0, false, false, state, events)
+	assert_true(c.enemies.is_empty())
+	assert_eq(events.filter(func(ev): return ev["type"] == "kill").size(), 2)
+	assert_eq(state.waves, waves + 1)
+
+
 func test_heartfire_goes_in_just_before_a_big_hit() -> void:
 	var c := _combat("rend")
 	c.skills.append({"id": "heartfire", "level": 1, "cd": 0.0})
