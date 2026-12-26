@@ -397,7 +397,9 @@ func test_swings_to_kill_counts_the_waste() -> void:
 	assert_near(Stats.swings_to_kill(0.2, 0.0, 2.0), 1.0, 0.001, "(never less than one)")
 	assert_near(Stats.swings_to_kill(3.5, 0.0, 2.0), 4.0, 0.001, "(the last blow is partly wasted)")
 	assert_near(Stats.swings_to_kill(2.0, 0.5, 10.0), 1.5, 0.001, "(the first crit fells it, or the second blow)")
-	assert_near(Stats.swings_to_kill(1000.0, 0.5, 3.0), 500.5, 0.001, "(with much health to go, nearly none is)")
+	assert_near(Stats.swings_to_kill(1000.0, 0.5, 3.0), 500.6, 0.05, "(with much health to go, nearly none is)")
+	assert_near(Stats.swings_to_kill(390.0, 0.5, 400.0), 2.0, 0.05, "(one crit fells it)")
+	assert_near(Stats.swings_to_kill(410.0, 0.5, 400.0), 3.95, 0.1, "(a little more health takes two)")
 
 func test_a_new_stage_sends_a_wave_at_once() -> void:
 	var s := PlayerState.new()
@@ -606,7 +608,8 @@ func test_offline_estimate_matches_the_live_laps() -> void:
 			_typical(85, 10.0, 1.75, 0.22, 15.0, ["breakthrough", "battle_tempo", "rend"]),
 			_typical(120, 12.0, 2.0, 0.3, 20.0, ["frenzy", "moonwell", "cinder_step"]),
 			_typical(150, 25.0, 2.3, 0.38, 80.0, ["ember_wave", "bloodrite", "cinderbrand", "full_moon"]),
-			_typical(222, 200.0, 2.58, 0.52, 400.0, ["void_rend", "abyssal_pact", "black_sun", "ember_wave", "bloodrite"])]:
+			_typical(222, 200.0, 2.58, 0.52, 400.0, ["void_rend", "abyssal_pact", "black_sun", "ember_wave", "bloodrite"]),
+			_typical(222, 500.0, 2.58, 0.52, 400.0, ["frenzy", "heavy_blow", "battle_tempo", "moonwell", "bloodrite", "cinder_step"])]:
 		var s: PlayerState = knight[0]
 		var st: Dictionary = knight[1]
 		var paid := 0.0

@@ -101,7 +101,9 @@ var boss_timer := 0.0
 var dead_timer := 0.0 ## > 0 while the hero is down.
 var trial_active := false ## Promotion trial duel in progress.
 var trial_timer := 0.0
-var skills: Array[Dictionary] = [] ## [{"id", "level", "cd"}] equipped skills and their cooldowns.
+var skills: Array[Dictionary] = [] ## [{"id", "level", "cd"}] the skills that fight now and their cooldowns: the Farming set, or the Bosses set in a boss fight or Trial.
+var resting: Array[Dictionary] = [] ## The other set's skills that aren't in this one. Their cooldowns run on.
+var boss_set := false ## True while the Bosses set fights: from the black before the fight to the black after it.
 var buffs: Array[Dictionary] = [] ## [{"id", "stat", "value", "time"}] active buffs.
 var stacks := {} ## Skill id -> stacks its passive has built (SkillDB "stacks").
 var swings_landed := 0 ## Swings landed so far, for "every Nth swing" passives.
@@ -150,18 +152,36 @@ func set_stats(new_stats: Dictionary) -> void:
 	_sync_skills()
 
 
-## Rebuilds the skill list from stats["skills"], keeping cooldowns of skills that stay equipped.
+## Rebuilds both skill lists from the stats, keeping the cooldowns of skills that stay equipped in either set.
 func _sync_skills() -> void:
 	var old := {}
-	for sk in skills:
+	for sk in skills + resting:
 		old[sk["id"]] = sk["cd"]
+	var farming: Array = stats.get("skills", [])
+	var bosses: Array = stats.get("boss_skills", farming)
 	skills.clear()
-	for sk in stats.get("skills", []):
-		var cd: float = old.get(sk["id"], _cooldown(sk["id"]) * 0.5) # new skills come half charged
-		skills.append({"id": sk["id"], "level": sk["level"], "cd": cd})
+	resting.clear()
+	for sk in bosses if boss_set else farming:
+		skills.append(_charged(sk, old))
+	for sk in farming if boss_set else bosses:
+		if not skills.any(func(o): return o["id"] == sk["id"]):
+			resting.append(_charged(sk, old))
 	for id in stacks.keys():
 		if not skills.any(func(sk): return sk["id"] == id):
 			stacks.erase(id)
+
+
+## An equipped skill with the cooldown it had, or half charged if it's new.
+func _charged(sk: Dictionary, old: Dictionary) -> Dictionary:
+	return {"id": sk["id"], "level": sk["level"], "cd": old.get(sk["id"], _cooldown(sk["id"]) * 0.5)}
+
+
+## Changes to the Bosses set or back. Cooldowns carry over, so a change never makes a skill ready sooner; the stacks of
+## passives that leave are lost.
+func _use_set(boss: bool) -> void:
+	if boss != boss_set:
+		boss_set = boss
+		_sync_skills()
 
 
 func _cooldown(id: String) -> float:
@@ -243,7 +263,7 @@ func step(dt: float, state: PlayerState, rng: RandomNumberGenerator) -> Array[Di
 	if dead_timer > 0.0:
 		return events # its fire was his end
 	_tick_held(dt)
-	for sk in skills:
+	for sk in skills + resting:
 		sk["cd"] -= dt # cooldowns run even while walking between fights
 	_attack_cd -= dt
 	thrown = maxf(thrown - dt, 0.0)
@@ -338,6 +358,7 @@ func _spawn_boss(state: PlayerState, events: Array[Dictionary]) -> void:
 	boss_active = true
 	boss_timer = Balance.BOSS_TIME
 	_boss_requested = false
+	_use_set(true)
 	events.append({"type": "boss_spawned", "enemy": boss["id"]})
 
 
@@ -346,7 +367,7 @@ func _spawn_trial(state: PlayerState, events: Array[Dictionary]) -> void:
 	var t := Promotion.trial_enemy(rank)
 	if _spar_rank > 0:
 		# Without crits: with late rings one is worth hundreds of blows, and the monster would outlast a knight who had none.
-		var steady := stats.merged({"crit_dmg": 1.0}, true)
+		var steady := Stats.against_boss(stats).merged({"crit_dmg": 1.0}, true)
 		t = {"hp": Stats.estimated_dps(steady) * SPAR_SECONDS, "atk": stats["hp"] * SPAR_BLOW}
 	var monster := _make_enemy(Promotion.monster(rank), t["hp"], t["atk"], 0.0, false)
 	monster["trial"] = true
@@ -361,6 +382,7 @@ func _spawn_trial(state: PlayerState, events: Array[Dictionary]) -> void:
 	trial_timer = Promotion.TRIAL_TIME
 	_trial_requested = false
 	hero_hp = stats["hp"] # start the duel fresh
+	_use_set(true)
 	events.append({"type": "trial_spawned", "enemy": monster["id"], "rank": rank})
 	intro = INTRO_TIME
 	running = false
@@ -402,6 +424,7 @@ func _reset_run(events: Array[Dictionary]) -> void:
 	_run_over = false
 	_fresh = true
 	hero_hp = stats["hp"]
+	_use_set(false) # a boss or Trial that comes now takes its own at once
 	runs += 1
 	events.append({"type": "run_reset"})
 
@@ -1851,19 +1874,22 @@ func _fail_trial(events: Array[Dictionary], reason: String) -> void:
 
 # --- Estimates (offline earnings, pacing) --------------------------------------
 
-const STEP_ON := 0.1 ## Seconds lost on the way from one enemy of a line to the next, however weak they are.
+const STEP_ON := 0.15 ## Seconds he loses on the way to each enemy he swings at, however weak they are.
+const SKILLS_COUNT := 0.7 ## Share of his skills' damage that counts against a line: the rest falls on enemies already nearly dead, or waits for its moment.
 
 
-## Seconds per wave on `stage`: the run up to it and the fight through the line. Fitted to live fights with the year sim's
-## knights: his damage sets the pace against tough enemies and his swings against weak ones, and between the two both do.
+## Seconds per wave on `stage`: the run up to it and the fight through the line, which his swings and his skills share. Fitted to
+## live laps of the year sim's knights with all kinds of skills. A swing that goes through to the next enemy saves him part of the
+## step there, and what a skill fells costs him no swing at all.
 ## He gets ready for the next swing after the last while he runs up to the next wave.
 static func seconds_per_wave(hero_stats: Dictionary, stage: int) -> float:
 	var size := Balance.wave_size(stage)
 	var hp := Balance.wave_hp(stage) / size
-	var by_damage := hp / maxf(Stats.estimated_dps(hero_stats, hp, size), 0.001)
-	var interval: float = 1.0 / hero_stats["atk_speed"]
-	var each := pow(pow(by_damage, 3.0) + pow(interval + STEP_ON, 3.0), 1.0 / 3.0)
-	return size * each - interval + (SPAWN_X - ATTACK_RANGE) / (RUN_SPEED * (1.0 + Stats.run_bonus(hero_stats)))
+	var parts := Stats.damage_parts(hero_stats, hp, size)
+	var by_swings: float = 1.0 / (hp / maxf(parts["swings"], 0.001) + STEP_ON / (1.0 + parts["cleave"]))
+	var by_skills: float = parts["skills"] * SKILLS_COUNT / hp
+	return size / (by_swings + by_skills) - 1.0 / hero_stats["atk_speed"] \
+		+ (SPAWN_X - ATTACK_RANGE) / (RUN_SPEED * (1.0 + Stats.run_bonus(hero_stats)))
 
 
 ## Seconds a lap takes beyond its waves: the run to the chest, a moment there and the fade.

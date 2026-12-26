@@ -27,8 +27,8 @@ const RANKS := [
 	["Legend", 280, ""],
 ]
 ## Hero level a typical player has when winning each rank (from the year sim, rounded down;
-## the last three are extrapolated). Shown on the Promotion page as a hint, never a gate.
-const RECOMMENDED_LEVEL := [1, 20, 21, 30, 50, 70, 90, 100, 120, 140, 150, 175, 190, 210, 235, 245, 260, 275]
+## the last is extrapolated). Shown on the Promotion page as a hint, never a gate.
+const RECOMMENDED_LEVEL := [1, 24, 25, 40, 60, 75, 90, 110, 130, 145, 165, 185, 200, 220, 235, 250, 265, 285]
 ## Rank that unlocks each skill slot (slot 1 is free).
 const SLOT_RANKS := [0, 1, 3, 5, 7, 11]
 const OFFLINE_RANKS := [8, 10] ## Each adds 2 hours of offline earnings.
@@ -111,6 +111,7 @@ static func is_max(rank: int) -> bool:
 ## early ranks cover less; late ones a little more.
 const COVER_EARLY := 0.30
 const COVER_LATE := 0.38
+const LEAST_JUMP := 2.0 ## Every promotion at least doubles his ATK and HP.
 const COVER_CURVE := 2.0 ## >1 keeps cover low through mid-game and rises late.
 
 
@@ -123,7 +124,7 @@ static func rank_multiplier(rank: int) -> float:
 	if rank <= 0:
 		return 1.0
 	var grown := Balance.enemy_hp_log(required_stage(rank)) - Balance.enemy_hp_log(required_stage(rank - 1))
-	return exp(cover(rank) * grown)
+	return maxf(exp(cover(rank) * grown), LEAST_JUMP)
 
 
 ## Total ATK/HP multiplier from all ranks up to `rank`.
@@ -145,6 +146,26 @@ static func required_stage(rank: int) -> int:
 ## True when the next rank's stage requirement is met.
 static func can_attempt(state: PlayerState) -> bool:
 	return not is_max(state.rank) and state.best_stage >= required_stage(state.rank + 1)
+
+
+## How the Trial for `rank` would go with the Bosses set: {"win": seconds to beat the monster, "slow": the same with few crits,
+## "last": seconds he'd stand (INF: for good), "verdict": YES, MAYBE or NO}. Crits are worth hundreds of blows late in the year, so a win that needs
+## a lucky one is only a MAYBE.
+static func forecast(state: PlayerState, rank: int) -> Dictionary:
+	var st := Stats.against_boss(Stats.compute(state))
+	var monster := trial_enemy(rank)
+	var hits: float = st["atk_speed"] * TRIAL_TIME
+	var unlucky := st.merged({"crit_rate": maxf(st["crit_rate"] - UNLUCKY * sqrt(st["crit_rate"] * (1.0 - st["crit_rate"]) / hits), 0.0)}, true)
+	var win: float = monster["hp"] / maxf(st["dps"], 0.001)
+	var slow: float = monster["hp"] / maxf(Stats.estimated_dps(unlucky), 0.001)
+	var last := Stats.lasts(st, monster["atk"], 1000.0)
+	var limit := minf(TRIAL_TIME, last)
+	var verdict := YES if slow < limit * 0.85 else (MAYBE if win < limit * 1.2 else NO)
+	return {"win": win, "slow": slow, "last": last if last < 1000.0 else INF, "verdict": verdict}
+
+
+enum {NO, MAYBE, YES}
+const UNLUCKY := 1.3 ## How far below the average a run of few crits is, in standard deviations: about one fight in ten.
 
 
 static func skill_slots(rank: int) -> int:

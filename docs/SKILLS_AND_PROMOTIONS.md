@@ -156,9 +156,18 @@ their blow on one weak enemy. There Frenzy, the charges and whatever makes swing
 (the `/skill-table` skill) to print the table.
 
 **Slots:** 1 to start, then more with promotions (Squire, Sergeant, Knight-Errant, Templar, Warlord: 6 max).
-The Skills page shows them as six cards in two rows: each equipped skill's icon, name, level and cooldown
-(after cooldown reduction; "passive" for passives), or the rank that opens a locked slot. Tapping a skill
-opens its pop-up: its numbers at its level (`SkillDB.numbers`), its second effect (`SkillDB.effect_text`), its reach,
+
+**Two sets fill them:** Farming for the laps, and Bosses for boss fights, Trials and sparring. The fight changes sets on its own: to Bosses as the boss
+or Trial monster comes, and back while the screen is black after it (`Combat._use_set`). Cooldowns of both sets run all the time and carry over, so
+a change never makes a skill ready sooner. The stacks of a passive that leaves are lost. Offline earnings go by Farming; Combat Power, Damage/s and the Trial forecast by Bosses. A new skill
+fills an empty slot of both.
+
+**Equip best** picks for the set on show (`SkillBook.best_set`): it starts from the highest grades, then swaps one skill at a time while that makes
+the set worth more. For Farming that's the Gold and EXP a second on his stage, for Bosses the damage he deals before the stage's boss fells him or its time is up (`Stats.lasts`), so a skill
+that keeps him standing, such as Riposte, earns its slot when he needs it. From the middle of the year on, Farming's pick earns about half as much again as the highest grades would, and Bosses' beats bosses a few stages further on.
+
+The Skills page has a tab for each set above its slots, and the slots, the E on a tile, Equip and Equip best are all about the set on show. The home pane shows the set that fights now. Tapping a skill
+opens its pop-up, which says which sets it's in: its numbers at its level (`SkillDB.numbers`), its second effect (`SkillDB.effect_text`), its reach,
 when it casts (`SkillDB.cast_rule`), its cooldown and owned effect, copies toward the next level and the
 next level's numbers, with Equip, Level up or Fuse. A skill not owned yet opens the same pop-up at Lv 1,
 with where to get it and no buttons.
@@ -208,8 +217,15 @@ Reach a rank's stage, then tap **Begin Trial** on the Self tab's Promotion page 
 when one is open). The menu closes, the rank's own [monster](ART_DIRECTION.md#trial-monsters) comes, bigger with every rank, and you have **45 seconds** to beat
 it. It has twice the health of [that stage's boss](GEAR_AND_CUSTOMIZATION.md#boss-fights) and hits 1.25× as hard. Losing costs nothing;
 try again when you're stronger. The Promotion page shows a forecast ("Looks winnable", "Close fight",
-"Not yet") from your current damage and toughness, and a recommended hero level: the level a typical player
+"Not yet") from your damage and toughness with the Bosses set (`Promotion.forecast`). Late in the year a crit is worth hundreds of blows, so a win that takes lucky crits is only a "Close fight". It also shows a recommended hero level: the level a typical player
 has when winning that rank in the year sim (`Promotion.RECOMMENDED_LEVEL`). It's a hint, never a gate.
+
+**What's holding you back:** a line on the same page names one thing to do (`Advice.next`), the first of these that's true:
+1. A Trial you should win is waiting.
+2. A set of skills has an empty slot, or Equip best would make it a good deal stronger.
+3. An upgrade is behind what players usually have at your rank in the year sim (`Advice.TYPICAL`): weapon, armor, ring, Power or Vitality training, or Techniques. It names the one furthest behind and
+   what pays for it.
+4. Otherwise, to farm on.
 
 **The entrance** takes 3 seconds: the fight stops, the camera goes to the monster and moves in on the smaller ones, it roars and its name comes up. The timer and the cooldowns wait for it, and a tap on the battle skips it
 (`Combat.INTRO_TIME`, `BattleView._sync_camera`).
@@ -236,23 +252,23 @@ Every rank multiplies ATK and HP **for good**:
 
 | Rank | Stage needed | ATK & HP | Total | Unlocks |
 |---|---|---|---|---|
-| Squire | 2-1 | ×2.3 | ×2 | 2nd skill slot |
-| Man-at-Arms | 3-1 | ×2.0 | ×4 | Techniques row 1 |
-| Sergeant | 4-3 | ×2.1 | ×9 | 3rd skill slot |
-| Knight | 5-7 | ×2.0 | ×19 | Techniques row 2 |
-| Knight-Errant | 7-3 | ×2.0 | ×37 | 4th skill slot |
-| Banneret | 9-1 | ×1.9 | ×71 | Techniques row 3 |
-| Templar | 10-9 | ×1.8 | ×125 | 5th skill slot |
-| Warden | 12-7 | ×1.7 | ×209 | Offline time +2h |
-| Paladin | 14-5 | ×1.6 | ×336 | Techniques row 4 |
-| Champion | 16-3 | ×1.6 | ×530 | Offline time +2h |
-| Warlord | 18-1 | ×1.6 | ×827 | 6th skill slot |
-| Lord Commander | 19-9 | ×1.6 | ×1.3K | |
-| Ashen Knight | 21-7 | ×1.6 | ×2.0K | |
-| Grave Knight | 23-5 | ×1.6 | ×3.1K | |
-| Abyssal Knight | 25-3 | ×1.6 | ×4.9K | |
-| Voidbound | 27-1 | ×1.6 | ×7.7K | |
-| Legend | 29-1 | ×1.7 | ×13K | |
+| Squire | 2-1 | ×2.6 | ×2 | 2nd skill slot |
+| Man-at-Arms | 3-1 | ×2.2 | ×5 | Techniques row 1 |
+| Sergeant | 4-3 | ×2.2 | ×12 | 3rd skill slot |
+| Knight | 5-7 | ×2.1 | ×25 | Techniques row 2 |
+| Knight-Errant | 7-3 | ×2.0 | ×52 | 4th skill slot |
+| Banneret | 9-1 | ×2.0 | ×105 | Techniques row 3 |
+| Templar | 10-9 | ×2.0 | ×210 | 5th skill slot |
+| Warden | 12-7 | ×2.0 | ×420 | Offline time +2h |
+| Paladin | 14-5 | ×2.0 | ×841 | Techniques row 4 |
+| Champion | 16-3 | ×2.0 | ×1.7K | Offline time +2h |
+| Warlord | 18-1 | ×2.0 | ×3.4K | 6th skill slot |
+| Lord Commander | 19-9 | ×2.0 | ×6.7K | |
+| Ashen Knight | 21-7 | ×2.0 | ×13K | |
+| Grave Knight | 23-5 | ×2.0 | ×27K | |
+| Abyssal Knight | 25-3 | ×2.0 | ×54K | |
+| Voidbound | 27-1 | ×2.0 | ×108K | |
+| Legend | 29-1 | ×2.1 | ×221K | |
 
 ## 4. Hero level and Vesper's Favors
 
@@ -261,9 +277,9 @@ directly; it mostly marks progress and, later, opens content (Adventure is plann
 
 **EXP.** A kill's worth of EXP is `kill_exp(stage)` = 2 × 1.09^stage, growing like enemy gold. A whole wave gives 2 to 3 of them
 (`Balance.wave_pay`), shared among its enemies, and a boss 4.7.
-Offline time pays EXP the same way it pays Gold. A paid task gives 2,500 / 7,500 / 20,000 kills' worth at
-the deepest stage reached (Small / Medium / Big), the daily chest 5,000, and each favor 500. On a typical
-day tasks and the daily chest give over half of the EXP.
+Offline time pays EXP the same way it pays Gold. A paid task gives 6,000 / 18,000 / 48,000 kills' worth at
+the deepest stage reached (Small / Medium / Big), the daily chest 12,000, and each favor 500. On a typical
+day tasks and the daily chest give about 60% of the EXP.
 
 **Levels.** Going from level L to L+1 costs `kill_exp(L) × (10 + 5L²)`: kills at the stage matching the
 level, more of them each level. Because EXP follows the stage you're on, the level keeps pace with the stage
@@ -287,7 +303,7 @@ because more of either made the first ranks come days early in the year sim. The
 events, so none can be missed and an older save claims what it has already done. The save holds only the step's number (still under its old key,
 `errand`), so steps are never moved or removed, only added at the end. How Vesper guides the player through them is in
 [DESIGN](DESIGN.md#the-tutorial).
-In the year sim the chain ends on days 23–33, with Banneret.
+In the year sim the chain ends on days 17–31, with Banneret.
 
 ## 5. The 1-year pace
 
@@ -302,45 +318,51 @@ Sources: [Slayer Legend Wiki](https://slayerlegend.wiki/), [Promotions](https://
 
 ### The pacing model
 - **Enemy toughness grows fast early, then slower.** Each stage multiplies enemy HP by a rate that starts at
-  ~35% and settles to ~7% (`Balance.enemy_hp_log`). Early stages fly by; late ones are a grind.
-- **Promotions are a sawtooth.** Each rank's multiplier cancels part of the toughness gained since the last
-  rank: 30% of it early, rising to 38% for the last ranks. A promotion feels like a big jump; the rest has to
+  ~40% and settles to ~10% (`Balance.enemy_hp_log`). Early stages fly by; late ones are a grind.
+- **A breather** from Lord Commander to Grave Knight: there each stage adds only ~8% (`Balance.BREATHER`), so no late rank becomes a wall.
+- **Promotions are a sawtooth.** Every promotion at least doubles ATK and HP (`Promotion.LEAST_JUMP`), a little more early on. That cancels 30% of the toughness gained since the last
+  rank early on and about 40% later. A promotion feels like a big jump, good for the next several stages; the rest has to
   come from gear, skills, training and techniques, and that is the grind between trials.
-- **Enemy damage grows slower than HP** (exponent 0.78), so late trials are lost to the clock, not one-shots.
+- **Late fights are a race against the clock.** Enemy damage grows slower than HP (exponent 0.74), and boss blows soften on top, so from stage 100 on most lost fights run out of time.
+  HP still decides early bosses and many Trials.
 
 ### Simulated year
 `tests/sim_year.gd` plays a year with a simple, sensible strategy: 90 minutes of active play a day,
 offline the rest, a typical task log (work on weekdays, chores and care daily), points split two Might to
-one Fortitude, every favor claimed, the Shop's free pull taken on each banner in turn, and Last Light every evening. Days each rank was reached, over 20 seeds (and the average):
+one Fortitude, every favor claimed, the Shop's free pull taken on each banner in turn, and Last Light every evening. Scrolls are split between skills and Techniques, saving up when a Technique costs more than there is, and both sets of skills are filled with Equip best. Days each rank was reached, over 20 seeds (and the median):
 
 | Rank | Day | Rank | Day |
 |---|---|---|---|
-| Squire, Man-at-Arms | 1 | Warden | 41–82 (66) |
-| Sergeant | 1–2 | Paladin | 68–103 (86) |
-| Knight | 3–8 (5) | Champion | 86–149 (120) |
-| Knight-Errant | 8–17 (13) | Warlord | 121–174 (154) |
-| Banneret | 16–31 (22) | Lord Commander | 163–231 (190) |
-| Templar | 26–55 (37) | Ashen Knight | 223–289 (261) |
-| | | Grave Knight | 294–335 (316) |
+| Squire, Man-at-Arms | 1 | Champion | 96–140 (120) |
+| Sergeant | 1–3 (2) | Warlord | 154–187 (168) |
+| Knight | 3–8 (6) | Lord Commander | 174–227 (193) |
+| Knight-Errant | 9–18 (13) | Ashen Knight | 208–271 (239) |
+| Banneret | 17–31 (24) | Grave Knight | 269–307 (291) |
+| Templar | 26–49 (36) | Abyssal Knight | 325–361 (339) |
+| Warden | 46–82 (64) | Voidbound | 355–393 (370) |
+| Paladin | 76–101 (92) | | |
 
-Much of the spread comes from summon luck: ten seeds can put Champion a week or more off, so compare twenty before tuning for a few days. The 18 skills added power, which the enemy curve took back
-(`ENEMY_HP_RATE_EARLY` 0.30 → 0.305, `ENEMY_HP_RATE_LATE` 0.068 → 0.069): over seeds 1–8 the medians stay
-within a few days of before, except Warlord, about 2 weeks later. The Shop's free pull moves the medians over seeds 1–8 by about a week or less,
-except Warlord, 12 days sooner. Last Light moves them over seeds 1–6 by about a week or less up to Lord Commander (Warlord two weeks later)
-and brings the ranks after it 2–4 weeks sooner; the option `no_fireside` runs the year without it.
-The boss fights (specials to break, and [health that climbs](GEAR_AND_CUSTOMIZATION.md#boss-fights) and the Trial monsters' second phases) move the averages by 13 days or less: Champion 13 and Warlord 7 later, Ashen Knight 9 and Grave Knight 13 sooner. The sim also
-reports how long won fights last (about 12 seconds early, 14 to 17 from stage 50 on) and whether the others are lost to the clock or to blows.
+Much of the spread comes from summon luck, so compare twenty seeds before tuning for a few days. The option `no_fireside` runs the year without Last Light, and `quick` leaves out the live laps.
+The sim also reports how long won fights last (about 10 seconds early, 20 to 25 from stage 50 on) and whether the others are lost to the clock or to blows: up to stage 50 most bosses are lost to blows, from stage 100 on 19 in 20 to the clock.
 
-The hero level reaches 29–35 on day 1, 59–66 in week 1, 95–110 on day 30, 138–159 on day 90, 187–205 on
-day 180 and 248–262 on day 365. Tasks and the daily chest give 55% of the EXP.
+The deepest stage reached, over the same seeds (and the median):
+
+| Day | Stage | Day | Stage |
+|---|---|---|---|
+| 1 | 3-10 to 5-4 (4-4) | 60 | 11-10 to 13-10 (12-8) |
+| 3 | 5-3 to 6-4 (5-6) | 90 | 13-10 to 16-4 (14-8) |
+| 7 | 5-9 to 7-3 (6-8) | 180 | 18-4 to 21-2 (19-8) |
+| 14 | 7-4 to 8-10 (8-4) | 240 | 20-8 to 23-5 (22-8) |
+| 30 | 9-3 to 12-3 (10-8) | 365 | 26-4 to 28-4 (27-2) |
+
+The hero level reaches 30–34 on day 1, 62–72 in week 1, 98–116 on day 30, 142–159 on day 90, 187–203 on
+day 180 and 256–271 on day 365. Tasks and the daily chest give 56–65% of the EXP.
 
 The weapon reaches a new gear grade along the way too (days in
 [GEAR_AND_CUSTOMIZATION.md](GEAR_AND_CUSTOMIZATION.md#grades-and-tiers)).
 
 Voidbound and Legend are past the first year on purpose: a long tail for dedicated players.
-The sim still shows dry spells with no new rank for 8 weeks or more: Lord Commander to Ashen Knight on 13 of
-20 seeds (up to 16 weeks, with little but Emberhold or the Sunken Library in between), and Ashen Knight to
-Grave Knight on 9 of them (up to 13 weeks). Roadmap item 8's breather is meant to fix them.
+From Champion on, a new rank usually takes 4 to 8 weeks. The longest wait is Grave Knight to Abyssal Knight, with a median of 50 days; the worst any of the 20 seeds had was 80 days, for Ashen Knight.
 
 Run it yourself (takes about a minute):
 ```
@@ -357,8 +379,9 @@ the gaps between them, so visible upgrades never dry up.
 |---|---|
 | Faster/slower overall | `Balance.ENEMY_HP_RATE_LATE` (late growth per stage) |
 | Longer laps, tougher or richer waves | `Balance.WAVE_HP`, `WAVE_ATK`, `WAVE_PAY`; sizes in `WAVE_SIZES`, `WAVE_ROUND` |
-| Easier start | `Balance.ENEMY_HP_RATE_EARLY`, `FALLOFF` |
-| Bigger promotion jumps | `Promotion.COVER_EARLY/LATE` |
+| Easier or quicker start | `Balance.ENEMY_HP_RATE_EARLY`, `FALLOFF`: (early − late) × falloff is what the early stages add in all, so keep that and only the start changes |
+| Bigger promotion jumps | `Promotion.LEAST_JUMP`, `COVER_EARLY/LATE` |
+| An easier stretch in the late year | `Balance.BREATHER`, `BREATHER_EASE` |
 | Easier or longer boss fights and trials | `Balance.BOSS_HP`, `BOSS_ATK`, `BOSS_OVER`: blows move the ranks far more than health does |
 | Easier trials alone | `Promotion.TRIAL_HP_MULT`, `TRIAL_ATK_MULT`, `TRIAL_TIME` |
 | More skill copies | `SkillBook.SUMMON_COST`, `SkillDB.level_cost()`, `SkillBook.FUSE_COST` |
@@ -366,4 +389,34 @@ the gaps between them, so visible upgrades never dry up.
 | Faster/slower hero levels | `Balance.KILLS_PER_LEVEL_BASE`, `KILLS_PER_LEVEL_SQ` |
 | More or less EXP from tasks | `Balance.TASK_EXP_KILLS`, `CHEST_EXP_KILLS` |
 | Stronger level points | `Balance.ATTRIBUTE_PCT` |
+| What counts as behind for a rank | `Advice.TYPICAL`, from the "typical at promotion" lines of the year sim |
 | Favor goals, rewards and Vesper's words | `VesperFavors.STEPS` |
+
+### What the knobs do, measured
+Each result is from 20 seeds of the year sim, as a starting point for the next change.
+
+- **The start** is `ENEMY_HP_RATE_EARLY` with `ENEMY_HP_RATE_FALLOFF`. The slower pair is the one in use:
+
+  | | 0.302 with 41 (quicker) | 0.35 with 33.8 (in use) |
+  |---|---|---|
+  | Stage on days 1, 7, 14, 30 | 5-3, 6-10, 8-9, 10-10 | 4-4, 6-8, 8-4, 10-8 |
+  | Sergeant, Knight, Knight-Errant, Banneret | days 1, 4, 11, 22 | days 2, 6, 13, 24 |
+  | Paladin, Champion, Warlord | days 87, 117, 160 | days 92, 120, 168 |
+  | Lord Commander to Voidbound | days 192, 240, 290, 337, 371 | days 193, 239, 291, 339, 370 |
+
+  With the slower pair enemies have 1.8 times the health at stage 20, twice at 32 to 46, 1.7 times at 80 and 1.4 times at 116. The rank multipliers
+  follow the curve by themselves and make up for most of it later.
+- **The falloff is touchy late in the year:** 33.3 instead of 33.8 brought Ashen Knight and Grave Knight 11 to 15 days sooner. Move it in steps of 0.5 or less.
+- **EXP from tasks barely moves the ranks,** because a level adds little power. 2.4 times as much took tasks and the daily chest from 40% to 60% of
+  the EXP and the hero level about 5 higher at each promotion, and no rank's median moved by more than 10 days.
+
+### After changing the pace
+These come from the sim, so bring them along in the same push:
+1. The tables and figures in [Simulated year](#simulated-year), and the table above if the start changed.
+2. `Promotion.RECOMMENDED_LEVEL`: the median hero level at each promotion, rounded, each higher than the last (a test holds that).
+3. `Advice.TYPICAL`, from the "typical at promotion" lines.
+4. The multipliers in [the table of ranks](#3-promotions-self--promotion), from `Promotion`.
+5. The days of the [gear grades](GEAR_AND_CUSTOMIZATION.md#grades-and-tiers) and of the [lands](ART_DIRECTION.md#biomes).
+
+A save keeps its stage and rank whatever changes, but the enemies on that stage take the new health at once. Going from the last curve (0.305 with 45, late rate 0.069) to this one, knights
+saved through the year farmed 17 to 55% less Gold an hour on their stage, and the deepest boss they could beat was up to 7 stages back.

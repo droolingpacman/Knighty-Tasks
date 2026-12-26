@@ -69,15 +69,15 @@ where in the year the player meets them.
 A Small task pays 2 Hearts / 6 Ingots / 2 Scrolls / 2 Crystals / 2 Stars (`Journal.BASE_REWARD`).
 
 Every paid task also gives **EXP** toward the hero level, whatever its category: Small, Medium and Big are
-worth 2,500, 7,500 and 20,000 kills' EXP at the deepest stage reached (`Balance.TASK_EXP_KILLS`), so tasks
-keep their weight all year and give about 60% of a typical day's EXP.
+worth 6,000, 18,000 and 48,000 kills' EXP at the deepest stage reached (`Balance.TASK_EXP_KILLS`), so tasks
+keep their weight all year and give, with the daily chest, about 60% of a typical day's EXP.
 
 **Balance guards** (so it stays fun and honest):
 - Each task counts for rewards **once per day**. Unchecking and re-checking doesn't pay twice.
 - Logging **today or yesterday** pays ("forgot last night"). Older days can be filled in for the journal
   but don't pay.
 - **Streak bonus:** +2% per consecutive day, capped at +50%.
-- **Daily goal chest** at 5 tasks: 8 Stars, 15 Ingots, 20 minutes' worth of Gold and 5,000 kills' worth of
+- **Daily goal chest** at 5 tasks: 8 Stars, 15 Ingots, 20 minutes' worth of Gold and 12,000 kills' worth of
   EXP.
 - The journal is saved in its own file, apart from the game save (the developer cheat *Reset to a fresh
   install* deletes both). **Back up** (in Past pages) saves the whole journal, evenings included, to a file wherever the
@@ -131,8 +131,8 @@ The code and the saves call it `Fireside`, its first name. Questions and answers
 - **GDScript**: Godot's Python-like scripting language. All game and app logic is written in it.
 - **Portrait layout**: as in the genre (Slayer Legend, for one), the battle fills the top of the
   screen and the menus with a slim tab bar the bottom (Ledger / Self / Gear / Skills / [Camp](CAMP.md)). With
-  no tab open the bottom is the **home pane**, a little under half the screen: the six skill slots
-  to tap and cast (tasks live in the Ledger tab). The AUTO switch (off: skills cast only
+  no tab open the bottom is the **home pane**, a little under half the screen: the six slots of
+  the [set of skills](SKILLS_AND_PROMOTIONS.md#1-skills) that fights now, to tap and cast (tasks live in the Ledger tab). The AUTO switch (off: skills cast only
   when tapped) sits in the battle's bottom right corner, over any menu. Opening a tab slides the menu up a little past
   half; tapping its button again closes it back to the home pane, where the game starts. The top bar, as in
   most idle games, has the hero's portrait with their level at the left (tap it for Self › Level), the rank's
@@ -216,7 +216,7 @@ journal     tasks   id -> name, category, tier, pinned, hidden, archived, create
             times   day -> task id -> minutes since midnight when it was checked off that day
             firesides  day -> question id -> answer 1 to 5, and the note
 game save   gold, currencies, growth, training, items, equipped, summons, free_pull_day, skills,
-            skill_slots, techniques, rank, hero_level, exp, attributes, errand, stage, best_stage,
+            skill_slots (the Farming set), boss_slots (the Bosses set), techniques, rank, hero_level, exp, attributes, errand, stage, best_stage,
             waves (cleared in the lap under way), lap_done (its chest opened since the last boss), appearance, settings, outfits_seen, last_seen, rested_until, cat_day (the last cat met), vesper (what the shopkeeper said and has told),
             alistair (the same for the owl)
 ```

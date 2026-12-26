@@ -1,6 +1,9 @@
 class_name SkillBook
 extends RefCounted
 ## Skill rules: summon with Scrolls, level up with duplicate copies, equip into slots.
+##
+## There are two sets of slots, Farming and Bosses, and the fight picks its own (Combat). Functions that take `boss`
+## mean the Bosses set when it's true.
 
 const SUMMON_COST := 2 ## Scrolls per skill pull.
 
@@ -10,6 +13,11 @@ static func open_slots(state: PlayerState) -> int:
 	if state.settings.get("dev_slots", false):
 		return state.skill_slots.size()
 	return Promotion.skill_slots(state.rank)
+
+
+## The slots of a set, in order ("" for an empty one).
+static func slots(state: PlayerState, boss := false) -> Array:
+	return state.boss_slots if boss else state.skill_slots
 
 
 ## Pulls `count` skills. Uses the same grade odds, summon levels and pity as gear.
@@ -34,15 +42,16 @@ static func draw(state: PlayerState, count: int, rng: RandomNumberGenerator) -> 
 	return results
 
 
-## Adds one copy. The first copy unlocks the skill at level 1 (and fills an empty slot).
+## Adds one copy. The first copy unlocks the skill at level 1 (and fills an empty slot of each set).
 static func add_skill(state: PlayerState, id: String) -> bool:
 	if state.skills.has(id):
 		state.skills[id]["count"] += 1
 		return false
 	state.skills[id] = {"count": 0, "level": 1}
-	var free := state.skill_slots.find("") if SkillDB.slotted(id) else -1
-	if free >= 0 and free < SkillBook.open_slots(state):
-		state.skill_slots[free] = id
+	for boss in [false, true]:
+		var free := slots(state, boss).find("") if SkillDB.slotted(id) else -1
+		if free >= 0 and free < SkillBook.open_slots(state):
+			slots(state, boss)[free] = id
 	return true
 
 
@@ -69,39 +78,78 @@ static func level_all(state: PlayerState) -> int:
 	return n
 
 
-## Puts `id` in slot `slot` (moving it if it's already in another slot).
-static func equip(state: PlayerState, slot: int, id: String) -> bool:
+## Puts `id` in slot `slot` of a set (moving it if it's already in another slot of it).
+static func equip(state: PlayerState, slot: int, id: String, boss := false) -> bool:
 	if not state.skills.has(id) or not SkillDB.slotted(id) or slot >= SkillBook.open_slots(state):
 		return false
-	var old := state.skill_slots.find(id)
+	var at := slots(state, boss)
+	var old := at.find(id)
 	if old >= 0:
-		state.skill_slots[old] = state.skill_slots[slot]
-	state.skill_slots[slot] = id
+		at[old] = at[slot]
+	at[slot] = id
 	return true
 
 
-static func unequip(state: PlayerState, slot: int) -> void:
-	state.skill_slots[slot] = ""
+static func unequip(state: PlayerState, slot: int, boss := false) -> void:
+	slots(state, boss)[slot] = ""
 
 
-## The skills that actually fire: equipped in an unlocked slot.
-static func active(state: PlayerState) -> Array:
+## The skills of a set that actually fire: equipped in an unlocked slot.
+static func active(state: PlayerState, boss := false) -> Array:
 	var out := []
 	for i in SkillBook.open_slots(state):
-		if state.skill_slots[i] != "":
-			out.append(state.skill_slots[i])
+		if slots(state, boss)[i] != "":
+			out.append(slots(state, boss)[i])
 	return out
 
 
-## Fills unlocked slots with the best owned skills (highest grade, then level).
-static func equip_best(state: PlayerState) -> void:
+## Fills the unlocked slots of a set with what suits it best (see best_set).
+static func equip_best(state: PlayerState, boss := false) -> void:
+	var best := best_set(state, boss)
+	for i in state.skill_slots.size():
+		slots(state, boss)[i] = best[i] if i < best.size() else ""
+
+
+const WORTH_A_SWAP := 1.001 ## A skill takes another's place only for more than this, so equals stay where they are.
+
+
+## The owned skills that suit a set best, as many as there are open slots. It starts from the highest grades (then
+## levels), and swaps one skill at a time while that makes the set worth more (set_worth).
+static func best_set(state: PlayerState, boss := false) -> Array:
 	var owned := state.skills.keys().filter(func(id): return SkillDB.slotted(id))
 	owned.sort_custom(func(a, b):
 		var ga: int = SkillDB.SKILLS[a]["grade"]
 		var gb: int = SkillDB.SKILLS[b]["grade"]
 		return ga > gb or (ga == gb and state.skills[a]["level"] > state.skills[b]["level"]))
-	for i in state.skill_slots.size():
-		state.skill_slots[i] = owned[i] if i < owned.size() and i < SkillBook.open_slots(state) else ""
+	var best := owned.slice(0, SkillBook.open_slots(state))
+	if best.size() == owned.size():
+		return best # room for all of them
+	var stats := Stats.compute(state)
+	var worth := set_worth(state, stats, best, boss)
+	var better := true
+	while better:
+		better = false
+		for i in best.size():
+			for id in owned:
+				if best.has(id):
+					continue
+				var other := best.duplicate()
+				other[i] = id
+				var w := set_worth(state, stats, other, boss)
+				if w > worth * WORTH_A_SWAP:
+					best = other
+					worth = w
+					better = true
+	return best
+
+
+## What the skills `ids` are worth to a set, on the stage he's on: for Farming the Gold and EXP a second, for Bosses the damage he'd
+## deal before the stage's boss fells him or its time is up. `stats` are his stats (Stats.compute), whatever he has equipped.
+static func set_worth(state: PlayerState, stats: Dictionary, ids: Array, boss := false) -> float:
+	var with := stats.merged({"skills": Stats.with_levels(state, ids)}, true)
+	if not boss:
+		return Combat.farm_rate(with, state.stage)
+	return Stats.estimated_dps(with) * Stats.lasts(with, Balance.boss_atk(state.stage), Balance.BOSS_TIME)
 
 
 ## --- Fusion -----------------------------------------------------------------

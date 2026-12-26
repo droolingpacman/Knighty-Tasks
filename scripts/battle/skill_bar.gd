@@ -9,6 +9,9 @@ extends Control
 ## skipping the rules that hold it for a tough enemy; a tap that can't cast plays the deny sound.
 ## Passives show their icon (and Riposte its cooldown) but don't take taps. While `choosing`, a
 ## tap picks a slot instead (the Skills page, to replace a skill).
+##
+## It shows the set that fights now, Farming or Bosses, or the one in `boss` once `follows` is off (the Skills page,
+## which edits either). Skills of the set at rest show their cooldowns but can't be cast.
 
 signal empty_slot_pressed ## An open slot with no skill was tapped.
 signal slot_chosen(index: int) ## `choosing`: an open slot was tapped.
@@ -29,6 +32,8 @@ const NAME_H := 32.0 ## The name under a large slot.
 
 var large := false
 var choosing := false
+var follows := true
+var boss := false ## Shows the Bosses set.
 var icon := SLOT_MAX ## Tile size, fitted to the width.
 var _ids: Array[String] = [] ## The skill in each slot ("" for an empty or locked one).
 var _open := 0 ## How many slots the rank has opened.
@@ -67,12 +72,15 @@ static func _block(tile: float, rows: int, gap: float) -> float:
 
 func _process(delta: float) -> void:
 	_open = SkillBook.open_slots(Game.state)
+	if follows:
+		boss = Game.combat.boss_set
 	var fighting := {}
-	for sk in Game.combat.skills:
+	for sk in Game.combat.skills + Game.combat.resting:
 		fighting[sk["id"]] = true
+	var slots := SkillBook.slots(Game.state, boss)
 	var ids: Array[String] = []
 	for i in SLOT_COUNT:
-		var id := str(Game.state.skill_slots[i]) if i < Game.state.skill_slots.size() else ""
+		var id := str(slots[i]) if i < slots.size() else ""
 		ids.append(id if i < _open and fighting.has(id) else "")
 	if large:
 		icon = LARGE_TILE_WIDE if large_columns(size.x) == SLOT_COUNT else LARGE_TILE
@@ -149,7 +157,7 @@ func tap_skill(id: String) -> bool:
 
 
 func _skill(id: String) -> Dictionary:
-	for sk in Game.combat.skills:
+	for sk in Game.combat.skills + Game.combat.resting:
 		if sk["id"] == id:
 			return sk
 	return {}
