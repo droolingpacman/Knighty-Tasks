@@ -53,11 +53,13 @@ func test_time_away_counts_only_the_rested_part() -> void:
 	var s := PlayerState.new()
 	s.rested_until = int(NOW) + 3600
 	var st := Stats.compute(s)
-	var paid := Offline.collect(s, 4 * 3600.0, NOW + 4 * 3600.0)
+	Offline.gather(s, 4 * 3600.0, NOW + 4 * 3600.0)
+	var paid := Offline.collect(s)
 	assert_eq(paid["gold"], Combat.offline_gold(st, 0, 4.1 * 3600.0))
 	assert_eq(paid["exp"], Combat.offline_exp(st, 0, 4.1 * 3600.0))
 	assert_eq(paid["seconds"], 4 * 3600.0)
-	var late := Offline.collect(s, 3600.0, NOW + 9 * 3600.0)
+	Offline.gather(s, 3600.0, NOW + 9 * 3600.0)
+	var late := Offline.collect(s)
 	assert_eq(late["gold"], Combat.offline_gold(st, 0, 3600.0), "worn off before leaving")
 
 

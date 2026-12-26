@@ -26,6 +26,7 @@ const REOPEN_GUARD_MS := 300
 var _row: HBoxContainer
 var _crest: TextureButton
 var _stars: CurrencyChip
+var gold: CurrencyChip
 var _crest_rank := -1
 var _exp_bar: ProgressBar
 var _exp_label: Label
@@ -63,6 +64,8 @@ func _ready() -> void:
 		chips.add_child(chip)
 		if key == "stars":
 			_stars = chip
+		elif key == "gold":
+			gold = chip
 	middle.add_child(_build_exp())
 
 	var menu_button := UITheme.flat_icon_button("menu", "Menu", BUTTON, _open_menu)
@@ -86,6 +89,11 @@ func _ready() -> void:
 
 func stars_chip() -> Control:
 	return _stars
+
+
+## The end of the EXP bar's fill, on the screen: where EXP flies to.
+func exp_spot() -> Vector2:
+	return _exp_bar.global_position + _exp_bar.size * Vector2(_exp_bar.value, 0.5)
 
 
 ## The thin EXP bar toward the next level, with the percentage at its end.

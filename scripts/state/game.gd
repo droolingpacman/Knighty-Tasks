@@ -5,7 +5,6 @@ extends Node
 signal changed ## Currencies, upgrades or gear changed: refresh UI.
 signal look_changed ## Appearance or equipped gear look changed: rebuild hero palette.
 signal combat_events(events: Array) ## Fired every frame with Combat events.
-signal offline_reward(gold: float, exp: float, seconds: float) ## Earnings paid for time away: show them.
 signal journal_changed ## A task was added, edited or logged.
 signal favor_claimed(reward: Dictionary) ## One of Vesper's Favors paid out: {"stars", "scrolls"}.
 signal toast(text: String, color: Color) ## Short message shown over the battle.
@@ -13,7 +12,7 @@ signal toast(text: String, color: Color) ## Short message shown over the battle.
 const SAVE_PATH := "user://save.json"
 const JOURNAL_PATH := "user://journal.json" ## Real-life history: kept apart from game progress.
 const AUTOSAVE_SECONDS := 20.0
-const MAX_STEP := 0.25 ## Longest frame the battle plays; a longer gap is paid as offline time.
+const MAX_STEP := 0.25 ## Longest frame the battle plays; a longer gap earns as offline time.
 
 var state := PlayerState.new_game()
 var journal: Journal
@@ -23,7 +22,6 @@ var rng := RandomNumberGenerator.new()
 var update_plan := {} ## The last update check (Updates.plan), shared with Settings.
 
 var _autosave_timer := 0.0
-var _pending_offline := {}
 var _load_notes: Array[String] = [] ## What went wrong loading the saves, told once the screens are up.
 var _offline := Offline.new()
 var _rested := false ## Whether the fight's stats count the Fireside's rest.
@@ -65,11 +63,6 @@ func _process(delta: float) -> void:
 	if _autosave_timer >= AUTOSAVE_SECONDS:
 		_autosave_timer = 0.0
 		save_game()
-	if not _pending_offline.is_empty() and is_inside_tree():
-		offline_reward.emit(_pending_offline["gold"], _pending_offline["exp"], _pending_offline["seconds"])
-		if _pending_offline["from_level"] < state.hero_level:
-			announce_level(_pending_offline["from_level"], state.hero_level)
-		_pending_offline = {}
 
 
 func _notification(what: int) -> void:
@@ -81,17 +74,26 @@ func _notification(what: int) -> void:
 		Notifier.cancel_all() # Back in the app: no "pack is full" while playing.
 
 
-## Pays for time the game didn't run while it stayed open: Android freezes a game in the background
-## without closing it, and coming back resumes it where it was. (A game the phone closed instead is
-## paid at the next start, in load_game.)
+## Puts aside what the knight earned while the game didn't run but stayed open: Android freezes a game in the
+## background without closing it, and coming back resumes it where it was. (For a game the phone closed
+## instead, load_game does it at the next start.)
 func _catch_up() -> void:
 	var now := Time.get_unix_time_from_system()
-	var paid := Offline.collect(state, _offline.gap(now), now)
+	if Offline.gather(state, _offline.gap(now), now):
+		changed.emit()
+		save_game()
+
+
+## Pays what was earned while away, and saves at once so it can't be paid twice. Returns it (Offline.collect).
+func collect_spoils() -> Dictionary:
+	var paid := Offline.collect(state)
 	if paid.is_empty():
-		return
-	_pending_offline = paid
-	stats_changed()
+		return paid
 	save_game()
+	stats_changed()
+	if paid["from_level"] < state.hero_level:
+		announce_level(paid["from_level"], state.hero_level)
+	return paid
 
 
 ## Hands the phone the next week of reminders (see Reminders).
@@ -145,7 +147,7 @@ func load_game() -> void:
 	if state.last_seen > 0:
 		var now := Time.get_unix_time_from_system()
 		Fireside.settle(state, now)
-		_pending_offline = Offline.collect(state, now - state.last_seen, now)
+		Offline.gather(state, now - state.last_seen, now)
 
 
 ## Keeps a file that loaded whole as the backup, and a copy of a damaged one; says so in a toast later.
@@ -333,7 +335,6 @@ func reset_to_fresh_install() -> void:
 	Sound.apply_volumes() # the volumes go back to their defaults with the settings
 	journal = fresh["journal"]
 	combat = Combat.new(current_stats())
-	_pending_offline = {} # no "Welcome back" gold from the old save
 	_autosave_timer = 0.0
 	save_game()
 	save_journal()

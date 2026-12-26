@@ -199,8 +199,13 @@ func _backup() -> String:
 	return JSON.stringify(Journal.new().to_dict())
 
 
-func test_welcome_back_closes() -> void:
-	_setup()
-	_main._show_offline_reward(100.0, 50.0, 3600.0)
-	_closes(_main._offline_dialog, "Welcome back")
+## What he earned while away waits in the sack over the battle: nothing opens by itself, so there's nothing to close.
+func test_coming_back_opens_nothing() -> void:
+	var s := _setup()
+	Offline.gather(s, 7200.0)
+	_game.changed.emit()
+	_game._process(0.0)
+	assert_eq(_open(), 0)
+	assert_true(_main._battle.spoils.visible)
+	assert_false(_main.go_back(), "only the battle is left")
 	_teardown()

@@ -1117,6 +1117,7 @@ func test_the_floating_icons_keep_their_corners() -> void:
 	var s := _setup()
 	s.errand = 0
 	s.rested_until = int(Time.get_unix_time_from_system()) + 3600
+	Offline.gather(s, 3600.0)
 	var journal: Journal = _game.journal
 	_game.journal = Journal.new()
 	_game.journal.add_fireside(DayKey.today(), {"mood": 4}, "")
@@ -1130,14 +1131,76 @@ func test_the_floating_icons_keep_their_corners() -> void:
 		var lantern := view.favor_button.get_rect()
 		var auto := view._auto.get_rect()
 		var buffs := view.buffs.get_rect()
-		assert_true(view.favor_button.visible and view.buffs.get_child(0).visible)
+		assert_true(view.favor_button.visible and view.buffs.get_child(0).visible and view.spoils.visible)
 		assert_true(lantern.position.x < 20.0 and lantern.end.y > at.y - 20.0, "bottom left")
 		assert_true(auto.end.x > at.x - 20.0 and auto.end.y > at.y - 20.0, "bottom right")
 		assert_true(buffs.end.x > at.x - 20.0 and buffs.position.y >= view._stage_bar.get_rect().end.y, "under the stage bar")
 		assert_true(buffs.position.x > at.x * 0.75, "beside a boss's HP bar")
 		assert_false(buffs.intersects(auto) or lantern.intersects(auto))
+		var sack := view.spoils.get_rect()
+		assert_true(sack.end.x > at.x - 20.0 and sack.position.y >= buffs.end.y and not sack.intersects(auto), "the sack under the buffs")
 		assert_true(lantern.end.x < view._hero_x() - 24.0 * BattleView.PIXEL_SCALE * 0.5, "not on the knight")
 	_game.journal = journal
+	_teardown()
+
+
+## The sack shows only while something waits, says when it's full, and one tap pays it all, once.
+func test_the_sack_pays_with_one_tap() -> void:
+	var s := _setup()
+	var sack: SpoilsButton = _panel("res://scripts/battle/spoils_button.gd")
+	var told := []
+	sack.collected.connect(func(paid, _from): told.append(paid))
+	assert_false(sack.visible)
+	Offline.gather(s, 3600.0)
+	_game.changed.emit()
+	assert_true(sack.visible)
+	assert_false(sack._full.visible)
+	Offline.gather(s, 99 * 3600.0)
+	_game.changed.emit()
+	assert_true(sack._full.visible)
+	var gold := s.gold
+	var waiting: float = s.spoils["gold"]
+	sack.pressed.emit()
+	sack.pressed.emit()
+	assert_eq(s.gold, gold + waiting)
+	assert_eq(told.size(), 1)
+	assert_eq(told[0]["gold"], waiting)
+	assert_false(sack.visible)
+	_teardown()
+
+
+## The Gold counter leaves out what's still flying to it.
+func test_the_gold_counter_waits_for_the_coins() -> void:
+	var s := _setup()
+	s.gold = 500.0
+	var chip: CurrencyChip = CurrencyChip.new("gold")
+	Engine.get_main_loop().root.add_child(chip)
+	_nodes.append(chip)
+	chip.held = 200.0
+	assert_eq(chip.amount.text, Stats.short(300.0))
+	chip.held = 0.0
+	assert_eq(chip.amount.text, Stats.short(500.0))
+	_teardown()
+
+
+## On a phone a fight's countdown reaches toward the corner: a boss's leaves the sack its place there, a Trial's sends it lower.
+func test_the_sack_keeps_clear_of_a_countdown() -> void:
+	var s := _setup()
+	Offline.gather(s, 3600.0)
+	var trial: bool = _game.combat.trial_active
+	var view := BattleView.new()
+	Engine.get_main_loop().root.add_child(view)
+	_nodes.append(view)
+	view.size = Vector2(720, 700)
+	for kind in ["", "griffon"]:
+		_game.combat.trial_active = kind != ""
+		view._process(0.0)
+		view._boss_bar._place(kind)
+		view._boss_bar._clock.text = "60s"
+		view._boss_bar.position = Vector2(180, BattleView.BUTTON_Y)
+		var clock := Rect2(view._boss_bar.position + view._boss_bar._clock.position, view._boss_bar._clock.get_combined_minimum_size())
+		assert_false(view.spoils.get_rect().intersects(clock), "Trial" if kind != "" else "boss")
+	_game.combat.trial_active = trial
 	_teardown()
 
 

@@ -78,6 +78,16 @@ func test_loot_reminder_at_offline_cap() -> void:
 	assert_eq(loot[0]["at"] - NOW, int(Promotion.offline_hours(0) * 3600))
 
 
+## What already waits in the sack brings the reminder sooner, and a full one brings none: he saw it as he left.
+func test_loot_reminder_counts_what_waits() -> void:
+	var s := PlayerState.new_game()
+	s.settings["remind_evening"] = false
+	Offline.gather(s, 3 * 3600.0)
+	assert_eq(Reminders.plan(s, _journal(), NOW, _local(9), TODAY)[0]["at"] - NOW, int((Promotion.offline_hours(0) - 3.0) * 3600))
+	Offline.gather(s, 99 * 3600.0)
+	assert_eq(Reminders.plan(s, _journal(), NOW, _local(9), TODAY).size(), 0)
+
+
 func test_reminders_can_be_turned_off() -> void:
 	var s := PlayerState.new_game()
 	s.settings["remind_evening"] = false

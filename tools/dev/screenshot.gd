@@ -79,7 +79,8 @@ extends SceneTree
 ##   favor=N       Vesper's Favors at step N (favor_ready: its goal is met, so it can be claimed)
 ##   burst=N       N shots, 6 frames apart (out_00.png, out_01.png, ...)
 ##   every=K       frames between burst shots (default 6); screenshots.sh capture sets it
-##   away=N        N two-hour freezes in the background, from frame 30, 10 frames apart (Welcome back)
+##   away=N        N two-hour freezes in the background, from frame 30, 10 frames apart: the sack of what he earned
+##   collect=N     tap that sack at frame N
 ##   device=NAME   render on a screen from ScreenFit.DEVICES (phone, fold8u_cover, fold8u_open) at half its
 ##                 pixels and half its density, which lays out the same canvas (screenshots.sh makes room)
 ##   unfold=N      at frame N switch to fold8u_open (after device=fold8u_cover): the re-fit on a live resize
@@ -423,6 +424,8 @@ func _process(_d) -> bool:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("away=") and frames >= 30 and frames < 30 + 10 * int(a.substr(5)) and frames % 10 == 0:
 			root.get_node("Game")._offline._last_frame -= 7200.0 # as if Android froze the game
+		if a.begins_with("collect=") and frames == int(a.substr(8)):
+			root.find_children("*", "SpoilsButton", true, false)[0].pressed.emit()
 	if frames == 4 and OS.get_cmdline_user_args().has("map"):
 		load("res://scripts/ui/region_map.gd").open(root.find_children("*", "BattleView", true, false)[0])
 	if frames == 4 and OS.get_cmdline_user_args().has("quiet"):

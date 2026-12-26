@@ -110,7 +110,7 @@ func _on_seated() -> void:
 	if not _asked or scene.walking() or (scene.owl_wanted and not scene.owl.is_sitting()):
 		return
 	_asked = false
-	if is_visible_in_tree() and get_viewport().get_embedded_subwindows().is_empty(): # not over "Welcome back"
+	if is_visible_in_tree() and get_viewport().get_embedded_subwindows().is_empty(): # not over a pop-up
 		_hold_last_light()
 
 

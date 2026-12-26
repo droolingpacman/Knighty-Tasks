@@ -10,6 +10,10 @@ const ICONS := {"gold": "coin", "stars": "star", "ingots": "ingot", "scrolls": "
 
 var key := "gold"
 var amount: Label
+var held := 0.0: ## Already paid but still flying here (SpoilsFlight), so not shown yet.
+	set(value):
+		held = maxf(value, 0.0)
+		refresh()
 var _icon: TextureRect
 
 
@@ -40,7 +44,7 @@ static func icon_of(currency: String) -> Texture2D:
 
 func refresh() -> void:
 	var s := Game.state
-	amount.text = Stats.short(s.gold if key == "gold" else float(s.currencies[key]))
+	amount.text = Stats.short(maxf((s.gold if key == "gold" else float(s.currencies[key])) - held, 0.0))
 	# Digits differ in width, and 4 is the widest. Room for all 4s keeps what stands beside it still while Gold counts up.
 	var widest := amount.text
 	for digit in "012356789":

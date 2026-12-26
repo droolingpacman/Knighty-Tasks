@@ -27,8 +27,7 @@ var _curtain := ColorRect.new() ## The dark the camp and its shop fade in from.
 var _lift: Tween
 var _page := HOME ## The page last on show.
 var _slide: Tween
-var _offline_dialog: AcceptDialog ## The Welcome back screen while it's open.
-var _offline_shown: Array[float] = [0.0, 0.0, 0.0] ## Gold, EXP and seconds it shows.
+var _flight := SpoilsFlight.new() ## What the sack over the battle held, on its way to the top bar.
 var _strip: PanelContainer
 var _strip_stage: Label
 
@@ -100,6 +99,8 @@ func _ready() -> void:
 		nav.open(CAMP) # he arrives (_on_page)
 		_camp.ask_when_seated())
 
+	add_child(_flight)
+	_battle.spoils.collected.connect(_flight.play.bind(top))
 	_curtain.color = Color.BLACK
 	_curtain.modulate.a = 0.0
 	_curtain.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -108,7 +109,6 @@ func _ready() -> void:
 
 	get_viewport().size_changed.connect(_fit_menus)
 	_fit_menus()
-	Game.offline_reward.connect(_show_offline_reward)
 	# In the top bar, the hero's portrait opens Self › Level and the rank crest Self › Promotion.
 	top.portrait_pressed.connect(func():
 		nav.open(1)
@@ -256,6 +256,7 @@ func toggle_expanded() -> void:
 func _share_space() -> void:
 	var camp := _in_camp()
 	_battle.visible = not _expanded and not camp
+	_flight.visible = _battle.visible
 	_strip.visible = _expanded and not camp
 	_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL if _expanded or camp else Control.SIZE_FILL
 	get_tree().call_group("page_headers", "show_expanded", _expanded)
@@ -283,44 +284,3 @@ func _padded(tab_name: String, content: Control) -> Control:
 	m.add_child(content)
 	scroll.add_child(m)
 	return scroll
-
-
-## The Welcome back screen. Earnings paid while it's still open (away again before tapping Collect)
-## are added to the one on screen rather than stacking a second.
-func _show_offline_reward(gold: float, exp_gain: float, seconds: float) -> void:
-	if is_instance_valid(_offline_dialog):
-		_offline_dialog.hide() # or it still counts as the open exclusive pop-up when the new one shows
-		_offline_dialog.queue_free()
-	else:
-		_offline_shown = [0.0, 0.0, 0.0]
-	_offline_shown = [_offline_shown[0] + gold, _offline_shown[1] + exp_gain, _offline_shown[2] + seconds]
-	var d := AcceptDialog.new()
-	_offline_dialog = d
-	var h := int(_offline_shown[2]) / 3600
-	var m := (int(_offline_shown[2]) % 3600) / 60
-	d.ok_button_text = "Collect"
-	var box := UITheme.frame_dialog(d, "Welcome back",
-		"While you were away, your knight fought on for %dh %dm." % [h, m])
-	var slab := PanelContainer.new()
-	slab.add_theme_stylebox_override("panel", UITheme.row(18, UITheme.GOLD, 0.07))
-	box.add_child(slab)
-	var loot := HBoxContainer.new()
-	loot.alignment = BoxContainer.ALIGNMENT_CENTER
-	loot.add_theme_constant_override("separation", 48)
-	slab.add_child(loot)
-	for entry in [["coin", "+%s Gold" % Stats.short(_offline_shown[0]), UITheme.GOLD],
-			["exp", "+%s EXP" % Stats.short(_offline_shown[1]), UITheme.EXP]]:
-		var part := HBoxContainer.new()
-		part.add_theme_constant_override("separation", 10)
-		var icon := TextureRect.new()
-		icon.texture = load("res://assets/sprites/icons/%s.png" % entry[0])
-		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		icon.custom_minimum_size = Vector2(36, 36)
-		part.add_child(icon)
-		part.add_child(UITheme.label(entry[1], 28, entry[2]))
-		loot.add_child(part)
-	d.confirmed.connect(d.queue_free)
-	d.canceled.connect(d.queue_free)
-	add_child(d)
-	d.popup_centered()

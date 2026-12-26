@@ -50,6 +50,7 @@ var appearance := HeroLook.default_look()
 var settings := {"update_channel": "stable", "update_check": true, "auto_equip": true, "auto_boss": false, "auto_skills": true, "remind_evening": true, "remind_hour": 20, "remind_loot": true,
 	"music_vol": 60, "sfx_vol": 80, "dev_mode": false, "dev_cats": false, "dev_slots": false}
 var last_seen := 0 ## Unix time of the last save.
+var spoils := {"gold": 0.0, "exp": 0.0, "seconds": 0.0} ## Earned while away and not collected yet, and the time it took (Offline).
 var rested_until := 0 ## Unix time the Fireside's rest wears off (Fireside).
 var cat_day := "" ## Day key of the last cat met, by the road or at the camp ("" = never): one a day (CatCameo).
 var outfits_seen: Array = [] ## Outfit ids already announced as unlocked.
@@ -110,6 +111,7 @@ func to_dict() -> Dictionary:
 		"settings": settings,
 		"outfits_seen": outfits_seen,
 		"last_seen": last_seen,
+		"spoils": spoils,
 		"rested_until": rested_until,
 		"cat_day": cat_day,
 		"vesper": vesper,
@@ -201,6 +203,8 @@ static func from_dict(saved_state: Dictionary, backup := {}) -> PlayerState:
 	if not Updates.CHANNELS.has(s.settings["update_channel"]):
 		s.settings["update_channel"] = "stable"
 	s.last_seen = int(d.get("last_seen", 0))
+	for key in s.spoils:
+		s.spoils[key] = maxf(float(d.get("spoils", {}).get(key, 0.0)), 0.0)
 	s.rested_until = int(d.get("rested_until", 0))
 	var met := str(d.get("cat_day", ""))
 	s.cat_day = met if DayKey.is_valid(met) else ""

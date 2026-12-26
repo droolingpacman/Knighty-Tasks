@@ -8,7 +8,8 @@ extends RefCounted
 ##   so it keeps coming even if the app isn't opened. Today's says how far you
 ##   are from the daily chest or which streak is at risk, and that Last Light is
 ##   waiting while it's still to do; it's skipped once the chest is earned.
-## - Loot full: when offline earnings hit their cap, come back and collect.
+## - Loot full: when offline earnings hit their cap, come back and collect. Not when they
+##   were already waiting at the cap as the player left.
 ##
 ## The plan is rebuilt every time the app goes to the background.
 
@@ -52,10 +53,11 @@ static func plan(state: PlayerState, journal: Journal, now_unix: int, now_local:
 					body += " Last Light is waiting, too."
 			out.append({"id": EVENING_ID + k, "title": "Knightly Tasks", "body": body, "at": at})
 	if s.get("remind_loot", true):
-		var hours := Promotion.offline_hours(state.rank)
-		out.append({"id": LOOT_ID, "title": "Your pack is full",
-			"body": "%d hours of loot are waiting. Come back to collect it." % roundi(hours),
-			"at": now_unix + int(hours * 3600.0)})
+		var room := int(Offline.room(state))
+		if room >= MIN_LEAD:
+			out.append({"id": LOOT_ID, "title": "Your pack is full",
+				"body": "%d hours of loot are waiting. Come back to collect it." % roundi(Promotion.offline_hours(state.rank)),
+				"at": now_unix + room})
 	return out
 
 

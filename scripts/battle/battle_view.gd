@@ -166,6 +166,7 @@ var _boss_bar := BossBar.new()
 var _loot: LootPanel
 var favor_button: FavorButton ## Opens Vesper's Favors, at the bottom left.
 var buffs := HBoxContainer.new() ## Lasting buffs as icons at the top right, under the stage bar. Another buff joins as a child.
+var spoils := SpoilsButton.new() ## The sack of what he earned while away, in the top right corner or under the buffs.
 var owl := OwlEscort.new() ## Alistair, flying along while Last Light waits.
 var _auto: AutoButton ## The AUTO switch at the bottom right.
 var _aura: Sprite2D ## Loops under the hero while a buff skill is active.
@@ -266,6 +267,7 @@ func _ready() -> void:
 	buffs.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	buffs.add_child(FiresideButton.new()) # the rest Last Light brought
 	add_child(buffs)
+	add_child(spoils)
 	owl.say = _float_text
 	_world.add_child(owl)
 	_world.move_child(owl, 0) # behind the fighters
@@ -450,6 +452,8 @@ func _process(delta: float) -> void:
 	favor_button.position = Vector2(8, size.y - favor_button.size.y - 8.0)
 	buffs.size = buffs.get_combined_minimum_size()
 	buffs.position = Vector2(size.x - buffs.size.x - 8.0, BUTTON_Y - 4.0)
+	var corner_taken := buffs.size.x > 0.0 or c.trial_active # a boss's countdown leaves room for one icon, a Trial's for none
+	spoils.position = Vector2(size.x - SpoilsButton.SIDE.x - 8.0, BUTTON_Y - 4.0 + (SpoilsButton.SIDE.y if corner_taken else 0.0))
 	_sync_biome(delta)
 	_sync_boss_bar(delta)
 	_curtain.color.a = c.fade_alpha()
