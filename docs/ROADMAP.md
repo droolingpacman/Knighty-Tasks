@@ -269,7 +269,7 @@ Gold and EXP per wave are in [Level flow](#level-flow-ten-waves-to-a-stage).
 In: [two sets of skills, a smarter Equip best and what's holding you back](SKILLS_AND_PROMOTIONS.md#1-skills), and [a year in a new shape](SKILLS_AND_PROMOTIONS.md#5-the-1-year-pace).
 - **Check:** whether the change to the Bosses set is noticed and felt, whether the two tabs above the slots are clear, whether Equip best takes a noticeable moment, and whether the hint on Self › Promotion names the right thing.
 - **Check the balance:** whether late bosses feel like a race against the clock, and whether enemies on the stage the player's save is at now are still fun to farm, since most stages past the first
-  few chapters are tougher than before (twice the health at stage 30, 5 times at 120; higher rank multipliers make up for most of it).
+  few chapters are tougher than before (twice the health at stage 30, 5 times at 120; higher rank multipliers make up for most of it). An older save [farms up to about half as much](SKILLS_AND_PROMOTIONS.md#after-changing-the-pace) until he catches up.
 - **Check the start:** whether the first two weeks still go too fast, and whether week 3 is tense or only frustrating: on day 21 the knight fell in 3 of 4 live runs of the year sim, 1 of 4 with the quicker start.
   [What the knobs do](SKILLS_AND_PROMOTIONS.md#what-the-knobs-do-measured) has the numbers for going further or back.
 - **Done when** the user has checked these, and fixes are in.

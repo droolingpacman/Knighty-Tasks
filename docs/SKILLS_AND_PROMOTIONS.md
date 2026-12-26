@@ -418,4 +418,5 @@ These come from the sim, so bring them along in the same push:
 4. The multipliers in [the table of ranks](#3-promotions-self--promotion), from `Promotion`.
 5. The days of the [gear grades](GEAR_AND_CUSTOMIZATION.md#grades-and-tiers) and of the [lands](ART_DIRECTION.md#biomes).
 
-A save keeps its stage and rank whatever changes, but the enemies on that stage take the new health at once.
+A save keeps its stage and rank whatever changes, but the enemies on that stage take the new health at once. Going from the last curve (0.305 with 45, late rate 0.069) to this one, knights
+saved through the year farmed 17 to 55% less Gold an hour on their stage, and the deepest boss they could beat was up to 7 stages back.
