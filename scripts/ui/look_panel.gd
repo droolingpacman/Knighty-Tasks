@@ -7,6 +7,7 @@ extends HBoxContainer
 const PREVIEW_SCALE := 4
 const PREVIEW := Vector2(296, 300) ## Wide enough for the longest weapon as he stands and runs...
 const PREVIEW_LEFT := 8 ## ...from this column of his frame on.
+const PREVIEW_CARRIED := -5 ## The same with a heavy weapon, which sticks out behind his shoulder.
 const PREVIEW_LOW := 7 ## Pixels of his under his frame, for the head of a hammer as it lands.
 const POSES := ["idle", "run", "attack"]
 
@@ -34,7 +35,7 @@ func _ready() -> void:
 	stage.clip_contents = true
 	left.add_child(stage)
 	_hero.scale = Vector2(PREVIEW_SCALE, PREVIEW_SCALE)
-	_hero.position = Vector2(-PREVIEW_LEFT * PREVIEW_SCALE, PREVIEW.y - HeroLook.rig().frame * PREVIEW_SCALE - PREVIEW_LOW * PREVIEW_SCALE)
+	_hero.position.y = PREVIEW.y - (HeroLook.rig().frame + PREVIEW_LOW) * PREVIEW_SCALE
 	stage.add_child(_hero)
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 6)
@@ -196,6 +197,7 @@ func refresh() -> void:
 		_outfit_next.text = "Next: %s, %s (%d/%d)" % [next["name"], Outfits.requirement(next),
 			mini(Outfits.progress(Game.journal, next), next["goal"]), next["goal"]]
 	_hero.apply_look(look, s.equipped["weapon"], _grade(s.equipped["armor"]))
+	_hero.position.x = -(PREVIEW_CARRIED if _hero.is_heavy() else PREVIEW_LEFT) * PREVIEW_SCALE
 	_hero.play(POSES[_pose], false)
 
 

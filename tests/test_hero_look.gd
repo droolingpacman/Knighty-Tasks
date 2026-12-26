@@ -418,3 +418,24 @@ func test_only_big_axes_and_hammers_are_heavy() -> void:
 			heavy.append(GearDB.NAMES["weapon"][rank])
 	assert_eq(heavy, ["Warhammer", "Crescent Axe", "Greataxe", "Thornmaul", "Starhammer", "Genesis Axe"])
 	hero.free()
+
+
+func test_a_heavy_weapon_rests_behind_his_head() -> void:
+	var hero := HeroSprite.new()
+	var rig := hero.rig
+	var sorted_slots := rig.slots.duplicate()
+	var sorted_carried := rig.carried_slots.duplicate()
+	sorted_slots.sort()
+	sorted_carried.sort()
+	assert_eq(sorted_carried, sorted_slots, "the same slots in another order")
+	hero.apply_look(HeroLook.default_look(), 18, 4)
+	for anim in ["idle", "run"]:
+		hero.play(anim, true)
+		assert_true(hero._weapon.get_index() < hero._layers["face"].get_index(), "%s: behind his face" % anim)
+		assert_true(hero._weapon.get_index() > hero._layers["shoulder"].get_index(), "%s: on his shoulder" % anim)
+	hero.swing(0.1)
+	assert_true(hero._weapon.get_index() > hero._layers["hair"].get_index(), "in front of him as he strikes")
+	hero.play("idle", true)
+	hero.apply_look(HeroLook.default_look(), 4, 4)
+	assert_true(hero._weapon.get_index() > hero._layers["hair"].get_index(), "and with a sword")
+	hero.free()

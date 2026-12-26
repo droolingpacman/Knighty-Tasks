@@ -7,10 +7,12 @@ extends RefCounted
 ##   frame, cols, rows   a sheet's cells: their size, and how many
 ##   anchor, face        his body's center column, and the square of the first cell the portrait shows
 ##   slots               bottom to top; "weapon" is the one in his hand
+##   carried_slots       the same for an animation whose weapon is "carried" over his shoulder
 ##   as_drawn            {a choice in his look: [the material it colors, the pick that leaves it in the colors it's drawn in]}
 ##   weapon              {cell, cols, rows} of a weapon's sheet
 ##   anims               name -> {cells, fps, loop, hit: the frame a blow lands on, stay: whether its last frame holds,
 ##                       move: pixels he's moved in each frame, arc: cells the slash shows instead, held: weapon cells,
+##                       carried: whether his weapon lies over his shoulder, behind his head,
 ##                       at: where the weapon's cell goes in each frame}
 ##                       "idle/two_hands" is the one for a stance; what a stance has none of is done as usual
 ##   stances             weapon rank -> his stance with it; without one he holds it in one hand
@@ -30,6 +32,7 @@ var rows := 0
 var anchor := 0
 var face := Rect2()
 var slots := []
+var carried_slots := []
 var as_drawn := {}
 var weapon := {}
 var anims := {}
@@ -55,6 +58,7 @@ func _read(d: Dictionary) -> void:
 	anchor = int(d["anchor"])
 	face = Rect2(d["face"][0], d["face"][1], d["face"][2], d["face"][3])
 	slots = d["slots"]
+	carried_slots = d.get("carried_slots", slots)
 	as_drawn = d.get("as_drawn", {})
 	weapon = d["weapon"]
 	anims = d["anims"]
@@ -83,6 +87,11 @@ func stance(rank: int) -> String:
 func in_stance(anim: String, how: String) -> String:
 	var own := "%s/%s" % [anim, how]
 	return own if anims.has(own) else anim
+
+
+## What lies on what in an animation, bottom to top.
+func order(anim: String) -> Array:
+	return carried_slots if anims[anim].get("carried", false) else slots
 
 
 ## The animation of one blow of a combo: they take turns, however many have come before. What has none is always the same.

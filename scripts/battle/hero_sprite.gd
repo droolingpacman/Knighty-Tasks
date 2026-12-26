@@ -29,6 +29,7 @@ var _empty := false ## Nothing in his hands (hide_weapon()).
 var _stance := "" ## How he holds his weapon (HeroRig.stance).
 var _posed := "" ## The animation of a held pose ("raise", "ram"), or "".
 var _motes := WeaponMotes.new()
+var _order := [] ## The slots bottom to top, as they lie now (HeroRig.order).
 
 
 func _init() -> void:
@@ -39,6 +40,7 @@ func _init() -> void:
 			_layers[slot] = _add(SHADER, rig.cols, rig.rows)
 			_past[slot] = Vector2.ZERO
 	add_child(_motes)
+	_order = rig.slots
 	apply_look(HeroLook.default_look(), 0, -1)
 
 
@@ -241,10 +243,21 @@ func _show(frame: int) -> void:
 
 
 func _apply_frame() -> void:
-	var now := rig.shown(_shown(), _frame)
+	var shown := _shown()
+	var now := rig.shown(shown, _frame)
+	_stack(rig.order(shown))
 	for slot: String in _layers:
 		_layers[slot].frame = now["arc"] if slot == "arc" else now["cell"]
 		_layers[slot].position = Vector2(now["move"], 0.0) - _past[slot]
 	_weapon.frame = now["held"]
 	_weapon.position = Vector2(now["move"] - rig.margin(), -rig.margin()) + now["at"]
 	_motes.follow(now, anim)
+
+
+## Puts his layers in this order: a weapon over his shoulder lies behind his head.
+func _stack(order: Array) -> void:
+	if order == _order:
+		return
+	_order = order
+	for i in order.size():
+		move_child(_weapon if order[i] == "weapon" else _layers[order[i]], i)
