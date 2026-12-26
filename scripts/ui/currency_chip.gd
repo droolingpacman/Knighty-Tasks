@@ -41,3 +41,6 @@ static func icon_of(currency: String) -> Texture2D:
 func refresh() -> void:
 	var s := Game.state
 	amount.text = Stats.short(s.gold if key == "gold" else float(s.currencies[key]))
+	# A 1 is narrower than the other digits. Room for a wide one keeps what stands beside it still while Gold counts up.
+	amount.custom_minimum_size.x = amount.get_theme_font("font").get_string_size(amount.text.replace("1", "0"),
+		HORIZONTAL_ALIGNMENT_LEFT, -1, amount.get_theme_font_size("font_size")).x

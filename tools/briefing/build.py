@@ -29,7 +29,6 @@ import tempfile
 from pathlib import Path
 
 from fontTools import subset
-from fontTools.pens.boundsPen import BoundsPen
 from fontTools.ttLib import TTFont
 from PIL import Image
 
@@ -39,32 +38,14 @@ FONT = ROOT / "assets/fonts/dotgothic16_bold.ttf"
 VESPER = "assets/sprites/shop/vesper.png"
 FRAME = 96
 FACES = {"idle": (0, 0), "closed": (11, 0), "happy": (7, 1)}  ## Column and row in Vesper's sheet.
-SIDE = 38  ## Room on each side of a letter, in font units (a pixel is 62.5).
-SPACE = 300
 
 
 def font():
-	"""The game's font with each letter as wide as it's drawn. In the game every letter takes the same width, which
-	leaves gaps around narrow ones (i, l, full stops) that look like stray spaces in a long text."""
-	options = subset.Options(layout_features=[])
+	"""The game's font, cut down to the characters a briefing can have."""
 	f = TTFont(FONT)
-	cut = subset.Subsetter(options)
+	cut = subset.Subsetter(subset.Options(layout_features=[]))
 	cut.populate(unicodes=list(range(0x20, 0x7F)))
 	cut.subset(f)
-	glyphs = f.getGlyphSet()
-	bounds = {}
-	for name in f.getGlyphOrder():
-		pen = BoundsPen(glyphs)
-		glyphs[name].draw(pen)
-		bounds[name] = pen.bounds
-	for name, box in bounds.items():
-		if box is None:
-			f["hmtx"][name] = (SPACE, 0)
-			continue
-		glyph = f["glyf"][name]
-		glyph.coordinates.translate((SIDE - box[0], 0))
-		glyph.recalcBounds(f["glyf"])
-		f["hmtx"][name] = (round(box[2] - box[0] + 2 * SIDE), SIDE)
 	f.flavor = "woff2"
 	out = io.BytesIO()
 	f.save(out)

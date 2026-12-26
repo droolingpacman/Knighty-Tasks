@@ -1,4 +1,4 @@
-"""Makes the bold body font: DotGothic16 with its dots joined and its strokes thickened.
+"""Makes the bold body font: DotGothic16 with its dots joined and its strokes thickened, and every letter as wide as it's drawn.
 
 Run from the project root (needs fontTools: pip install fonttools):
     python3 tools/art/bold_font.py [--preview out.png]
@@ -12,6 +12,9 @@ widened to the right by WIDEN units (about 0.6 of a pixel), and the result is tr
 back into rectangles. Doing it here rather than with the engine's embolden keeps the
 emoji and symbol fallback fonts untouched (the engine would thicken those too, and
 color emoji vanish when thickened).
+
+The original gives every letter the same slot, so narrow ones (i, l, full stops) stood in gaps that looked like stray
+spaces. Here a letter takes the width it's drawn at and SIDE on each side.
 """
 
 import sys
@@ -27,6 +30,8 @@ SRC = ROOT / "assets" / "fonts" / "dotgothic16.ttf"
 OUT = ROOT / "assets" / "fonts" / "dotgothic16_bold.ttf"
 GAP = 12     ## Font units between DotGothic16's dots; filled in both directions.
 WIDEN = 36   ## Extra stroke width to the right, in font units (a pixel is 62.5).
+SIDE = 38    ## Room on each side of a glyph, in font units.
+SPACE = 340  ## Width of a space.
 FAMILY = "DotGothic16 Knightly Bold"
 
 
@@ -98,6 +103,31 @@ def bold_glyph(glyf, name):
     return pen.glyph()
 
 
+def space_out(font):
+    """Gives every glyph the width it's drawn at plus SIDE on each side, in place of the original's equal slots."""
+    glyf, hmtx = font["glyf"], font["hmtx"]
+    for name in font.getGlyphOrder():
+        g = glyf[name]
+        if g.numberOfContours == 0:
+            if hmtx[name][0] > 0:
+                hmtx[name] = (SPACE, 0)
+            continue
+        g.recalcBounds(glyf)
+        width, shift = g.xMax - g.xMin, SIDE - g.xMin
+        if g.isComposite():
+            for part in g.components:
+                part.x += shift
+        else:
+            g.coordinates.translate((shift, 0))
+        g.recalcBounds(glyf)
+        hmtx[name] = (width + 2 * SIDE, SIDE)
+    # Its ligatures (fi, ffi) were drawn to fill whole slots, and its kerning is for them.
+    for table in ("GSUB", "GPOS"):
+        if table in font:
+            del font[table]
+    font["hhea"].advanceWidthMax = max(adv for adv, _ in hmtx.metrics.values())
+
+
 def main():
     font = TTFont(SRC)
     glyf, hmtx = font["glyf"], font["hmtx"]
@@ -106,10 +136,7 @@ def main():
         if g.isComposite() or g.numberOfContours <= 0:
             continue
         glyf[name] = bold_glyph(glyf, name)
-    for name in font.getGlyphOrder():
-        adv, lsb = hmtx[name]
-        if adv > 0:
-            hmtx[name] = (adv + WIDEN, lsb)
+    space_out(font)
     names = font["name"]
     for rec in names.names:
         if rec.nameID in (1, 4, 16):

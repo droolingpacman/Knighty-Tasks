@@ -137,10 +137,7 @@ static func font(kind := "body") -> Font:
 		# The body font is DotGothic16 thickened for phones (tools/art/bold_font.py).
 		var f: FontFile = load("res://assets/fonts/dotgothic16_bold.ttf")
 		f.fallbacks = [ThemeDB.fallback_font] # symbols and emoji (⚔ ✦ 🔒 …)
-		var v := FontVariation.new()
-		v.base_font = f
-		v.spacing_space = -4 # DotGothic16's spaces are wide (it's a CJK font)
-		_fonts[kind] = v
+		_fonts[kind] = f
 	return _fonts[kind]
 
 
