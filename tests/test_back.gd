@@ -202,10 +202,13 @@ func _backup() -> String:
 ## What he earned while away waits in the sack over the battle: nothing opens by itself, so there's nothing to close.
 func test_coming_back_opens_nothing() -> void:
 	var s := _setup()
+	var combat: Combat = _game.combat
+	_game.combat = Combat.new(Stats.compute(s)) # its own: a frame sends enemies out, and later tests share the other
 	Offline.gather(s, 7200.0)
 	_game.changed.emit()
 	_game._process(0.0)
 	assert_eq(_open(), 0)
 	assert_true(_main._battle.spoils.visible)
 	assert_false(_main.go_back(), "only the battle is left")
+	_game.combat = combat
 	_teardown()
