@@ -80,9 +80,6 @@ func _ready() -> void:
 	footer.alignment = BoxContainer.ALIGNMENT_CENTER
 	footer.add_theme_constant_override("separation", 16)
 	add_child(footer)
-	var ingots := CurrencyChip.new("ingots", 26) # what Enhance costs
-	ingots.custom_minimum_size = Vector2(130, 0)
-	footer.add_child(ingots)
 	var merge_all := UITheme.button("Merge All", 22)
 	merge_all.custom_minimum_size = Vector2(220, 60)
 	merge_all.pressed.connect(_merge_all)

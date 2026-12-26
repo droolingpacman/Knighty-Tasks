@@ -1,15 +1,16 @@
 class_name TopBar
 extends PanelContainer
 ## The strip above the battle, laid out as in most idle games: the hero's portrait with their
-## level and rank crest at the left, Gold and Stars with a thin EXP bar under them, and a menu button
-## at the right that holds Past pages and Settings. The other resources show on the pages that spend
+## level and rank crest at the left, the COUNTERS with a thin EXP bar under them, and a menu button
+## at the right that holds Past pages and Settings. Hearts and Crystals show beside the training that spends
 ## them (CurrencyChip), and Combat Power on the Self tab.
 
 signal portrait_pressed
 signal crest_pressed
 
 const BUTTON := Vector2(76, 76) ## About 43dp drawn; the bar's padding brings the touch area to 48dp.
-const COUNTERS := ["gold", "stars"]
+const COUNTERS := ["gold", "stars", "ingots", "scrolls"]
+const GAP := [8.0, 32.0] ## Least and most between two counters: four with long amounts just fit on a phone.
 const CREST := Vector2(64, 76) ## The crest is 32x32 art at 2x, in a taller touch area.
 const EXP_BAR := 10.0 ## Height of the EXP bar.
 ## The menu's entries: [id, icon, text].
@@ -25,8 +26,8 @@ var _menu_was_open := false
 const REOPEN_GUARD_MS := 300
 var _row: HBoxContainer
 var _crest: TextureButton
-var _stars: CurrencyChip
-var gold: CurrencyChip
+var _chips := HBoxContainer.new()
+var _strip := Control.new() ## What the counters have room in. Not a container, so they never push the bar wider than the screen.
 var _crest_rank := -1
 var _exp_bar: ProgressBar
 var _exp_label: Label
@@ -56,16 +57,15 @@ func _ready() -> void:
 	middle.alignment = BoxContainer.ALIGNMENT_CENTER
 	middle.add_theme_constant_override("separation", 2)
 	_row.add_child(middle)
-	var chips := HBoxContainer.new()
-	chips.add_theme_constant_override("separation", 32)
-	middle.add_child(chips)
+	middle.add_child(_strip)
+	_strip.add_child(_chips)
 	for key in COUNTERS:
 		var chip := CurrencyChip.new(key, 26)
-		chips.add_child(chip)
-		if key == "stars":
-			_stars = chip
-		elif key == "gold":
-			gold = chip
+		chip.name = key
+		_chips.add_child(chip)
+	_strip.resized.connect(_space_out)
+	_chips.minimum_size_changed.connect(_space_out)
+	_space_out()
 	middle.add_child(_build_exp())
 
 	var menu_button := UITheme.flat_icon_button("menu", "Menu", BUTTON, _open_menu)
@@ -87,8 +87,19 @@ func _ready() -> void:
 	_show_crest()
 
 
-func stars_chip() -> Control:
-	return _stars
+func counter(key: String) -> CurrencyChip:
+	return _chips.get_child(COUNTERS.find(key))
+
+
+## The counters share out the room their amounts leave.
+func _space_out() -> void:
+	var taken := 0.0
+	for chip in _chips.get_children():
+		taken += chip.get_combined_minimum_size().x
+	var gap := int(clampf((_strip.size.x - taken) / (COUNTERS.size() - 1), GAP[0], GAP[1]))
+	if gap != _chips.get_theme_constant("separation"):
+		_chips.add_theme_constant_override("separation", gap)
+	_strip.custom_minimum_size.y = _chips.get_combined_minimum_size().y
 
 
 ## The end of the EXP bar's fill, on the screen: where EXP flies to.

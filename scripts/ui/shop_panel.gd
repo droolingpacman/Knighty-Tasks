@@ -119,13 +119,8 @@ func _make_card(banner: String) -> Control:
 	text.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	text.add_theme_constant_override("separation", 2)
 	top.add_child(text)
-	var head := HBoxContainer.new()
-	text.add_child(head)
 	var title := UITheme.label("", 24)
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	head.add_child(title)
-	if Shop.currency(banner) != "stars": # Stars are always in the top bar
-		head.add_child(CurrencyChip.new(Shop.currency(banner)))
+	text.add_child(title)
 	var bar := ProgressBar.new()
 	bar.custom_minimum_size = Vector2(0, 14)
 	bar.show_percentage = false

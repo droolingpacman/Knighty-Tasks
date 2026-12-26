@@ -167,12 +167,11 @@ func _on_claimed(reward: Dictionary) -> void:
 	if VesperFavors.is_finished(Game.state):
 		_say(VesperFavors.LAST_WORDS)
 	var from := _battle.favor_button.get_global_rect().get_center()
-	var bag: Control = _nav.find_child("Skills", true, false) # Scrolls are spent there
 	var n := 0
-	for flight in [["stars", _top.stars_chip()], ["scrolls", bag]]:
-		if reward.get(flight[0], 0) > 0:
-			for i in mini(reward[flight[0]], 3):
-				_fly(CurrencyChip.icon_of(flight[0]), from, flight[1], n * 0.08)
+	for currency in ["stars", "scrolls"]:
+		if reward.get(currency, 0) > 0:
+			for i in mini(reward[currency], 3):
+				_fly(CurrencyChip.icon_of(currency), from, _top.counter(currency), n * 0.08)
 				n += 1
 	_fly(CurrencyChip.icon_of("exp"), from, _top.portrait, n * 0.08)
 

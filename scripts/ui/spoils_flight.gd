@@ -25,10 +25,10 @@ func _init() -> void:
 
 func play(paid: Dictionary, from: Vector2, top: TopBar) -> void:
 	Sound.play("chest")
-	top.gold.held += paid["gold"]
+	top.counter("gold").held += paid["gold"]
 	for k in COINS:
-		_send(LootPanel.COIN, from, k * STAGGER, func(): return top.gold.global_position + Vector2.ONE * CurrencyChip.ICON / 2.0,
-			func(): top.gold.held -= paid["gold"] / COINS)
+		_send(LootPanel.COIN, from, k * STAGGER, func(): return top.counter("gold").global_position + Vector2.ONE * CurrencyChip.ICON / 2.0,
+			func(): top.counter("gold").held -= paid["gold"] / COINS)
 	for k in ORBS:
 		_send(LootPanel.ORB, from, (k + 0.5) * STAGGER, top.exp_spot, Callable())
 	_tell(paid, top.get_global_rect().end.y + TEXT_Y)

@@ -1,7 +1,7 @@
 class_name CurrencyChip
 extends HBoxContainer
-## A resource's icon with how much the player holds: Gold and Stars in the top bar, the others on
-## the pages that spend them. Keeps itself up to date.
+## A resource's icon with how much the player holds: four in the top bar (TopBar.COUNTERS), Hearts and Crystals
+## beside the training that spends them. Keeps itself up to date.
 
 const ICON := 32
 ## currency key -> icon; "gold" is PlayerState.gold, the rest live in PlayerState.currencies.

@@ -1221,13 +1221,34 @@ func test_auto_button_follows_and_sets_the_setting() -> void:
 
 func test_the_pages_show_what_they_spend() -> void:
 	_setup()
-	var expected := {"top_bar": ["gold", "stars"], "gear_panel": ["ingots"], "growth_panel": ["crystals", "hearts"],
-		"techniques_panel": ["scrolls"], "shop_panel": ["scrolls"]}
+	var expected := {"top_bar": ["gold", "ingots", "scrolls", "stars"], "growth_panel": ["crystals", "hearts"], # each in one place
+		"gear_panel": [], "techniques_panel": [], "shop_panel": []}
 	for page in expected:
 		var p := _panel("res://scripts/ui/%s.gd" % page)
 		var keys: Array = p.find_children("*", "CurrencyChip", true, false).map(func(c): return c.key)
 		keys.sort()
 		assert_eq(keys, expected[page], page)
+	_teardown()
+
+
+## All four counters fit beside the portrait, crest and menu on a phone, however much there is, and never widen the bar.
+func test_the_counters_fit_the_top_bar() -> void:
+	var s := _setup()
+	var bar: TopBar = _panel("res://scripts/ui/top_bar.gd")
+	bar.theme = UITheme.build()
+	for amounts in [[5.0, 40], [44.4e3, 44400], [44.4e15, 444400]]:
+		s.gold = amounts[0]
+		for key in ["stars", "ingots", "scrolls"]:
+			s.currencies[key] = amounts[1]
+		_game.changed.emit()
+		for width in [720.0, 1500.0]:
+			bar.custom_minimum_size.x = width
+			_settle(bar) # as wide as it has to be
+			bar._space_out()
+			var need: float = bar._chips.get_combined_minimum_size().x
+			assert_eq(bar.size.x, width, "the bar stays as wide as the screen")
+			assert_true(need <= bar._strip.size.x, "%s: %d px of counters, room for %d" % [amounts, need, bar._strip.size.x])
+			assert_true(bar._chips.get_theme_constant("separation") >= TopBar.GAP[0])
 	_teardown()
 
 
