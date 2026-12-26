@@ -55,6 +55,9 @@ Her menu is where she has room to talk: a short story about each favor (up to fi
 `scripts/systems/vesper_tales.gd`. A story is about her, the shop or the road, never what to tap; that's the hint's job. It holds
 up on the tenth reading, since a favor can take days, and stands on its own: the line she asked with is gone by then.
 
+Outside the game she tells the project's briefings, pages for people who ask about it. How she speaks there is in the `/briefing` skill
+(`.claude/skills/briefing/SKILL.md`).
+
 In the Shop she greets the player and answers a tap (`scripts/systems/vesper.gd`):
 1. **Big news**, each told once: a new rank, land or first of a grade, a boss that fell after 3 or more losses, and
    marks in the day streak, tasks logged and hero level.

@@ -364,6 +364,7 @@ Rare, found in review:
 
 ## Recently done
 In short, newest first. How each works is in the other docs, and the whole story in git.
+- **Briefings:** `/briefing` makes a page about the project in the game's look, told by Vesper, to send to someone. The first tells how the game was built.
 - **New blows and heavy weapons:** three blows that take turns for each kind of weapon, and big axes and hammers carried over his shoulder, with blows and a shake of their own.
 - **The redrawn knight takes over:** he's the only knight, with every armor, outfit, cape and weapon, long weapons held in both hands, and parts that can grow. The old one is archived outside the game.
 - **A scarf and cape for every armor:** from a patched sackcloth to a dragon's wing.
