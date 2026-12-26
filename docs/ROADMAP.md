@@ -352,8 +352,6 @@ The check-in is a talk at [the camp](CAMP.md), which is to become the player's o
   drawings ([recipe](KNIGHT.md#drawing-an-armor)), about 10 generations each.
 - Vesper and Alistair could also have outfits that are earned or picked rather than dated; what's owned and picked would be new save data.
 - More outfits for the knight: seasonal ones and new milestones ([recipe](KNIGHT.md#adding-to-him)).
-- Tasks and the daily chest give about 40% of the EXP in the year sim, now that laps are counted at their real speed. If tasks should be more than half again, raise `Balance.TASK_EXP_KILLS` and
-  `CHEST_EXP_KILLS`, and check the year sim after.
 - Late laps last about 50 s on average, but 30 to 40 s where waves are small (6 to 9 enemies) and up to 70 s where they're big. If the short ones feel hurried on the phone, give small
   late waves more health and as much more pay (`Balance.WAVE_HP`, `WAVE_PAY`).
 - With Challenge open at any time, the year sim's player beats early bosses as soon as its power allows and
@@ -373,6 +371,7 @@ Rare, found in review:
 
 ## Recently done
 In short, newest first. How each works is in the other docs, and the whole story in git.
+- **Real tasks are the main source of EXP again:** 2.4 times as much from each, and from the daily chest, about 60% of a day's.
 - **Time away pays what playing does:** late in the year it paid about a third too little, because the estimate missed whole lines falling to one skill, and what Frenzy does.
 - **A balance pass on the whole year:** every promotion at least doubles him, an easier stretch from Lord Commander to Grave Knight, late bosses are lost to the clock and not to blows, and Wyrmforged comes about day 350.
 - **Two sets of skills:** Farming and Bosses, which change by themselves, an Equip best that knows the difference, and a hint on what's holding him back.

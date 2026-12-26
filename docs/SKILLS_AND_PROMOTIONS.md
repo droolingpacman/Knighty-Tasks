@@ -277,9 +277,9 @@ directly; it mostly marks progress and, later, opens content (Adventure is plann
 
 **EXP.** A kill's worth of EXP is `kill_exp(stage)` = 2 × 1.09^stage, growing like enemy gold. A whole wave gives 2 to 3 of them
 (`Balance.wave_pay`), shared among its enemies, and a boss 4.7.
-Offline time pays EXP the same way it pays Gold. A paid task gives 2,500 / 7,500 / 20,000 kills' worth at
-the deepest stage reached (Small / Medium / Big), the daily chest 5,000, and each favor 500. On a typical
-day tasks and the daily chest give about 40% of the EXP.
+Offline time pays EXP the same way it pays Gold. A paid task gives 6,000 / 18,000 / 48,000 kills' worth at
+the deepest stage reached (Small / Medium / Big), the daily chest 12,000, and each favor 500. On a typical
+day tasks and the daily chest give about 60% of the EXP.
 
 **Levels.** Going from level L to L+1 costs `kill_exp(L) × (10 + 5L²)`: kills at the stage matching the
 level, more of them each level. Because EXP follows the stage you're on, the level keeps pace with the stage
@@ -333,26 +333,26 @@ one Fortitude, every favor claimed, the Shop's free pull taken on each banner in
 
 | Rank | Day | Rank | Day |
 |---|---|---|---|
-| Squire, Man-at-Arms | 1 | Champion | 93–147 (115) |
-| Sergeant | 1–2 | Warlord | 129–186 (160) |
-| Knight | 2–6 (4) | Lord Commander | 162–214 (182) |
-| Knight-Errant | 6–13 (12) | Ashen Knight | 184–270 (231) |
-| Banneret | 15–27 (22) | Grave Knight | 235–303 (282) |
-| Templar | 28–45 (38) | Abyssal Knight | 319–358 (338) |
-| Warden | 45–78 (61) | Voidbound | 361–387 (370) |
-| Paladin | 75–126 (84) | | |
+| Squire, Man-at-Arms | 1 | Champion | 94–140 (117) |
+| Sergeant | 1–2 | Warlord | 139–231 (160) |
+| Knight | 3–6 (4) | Lord Commander | 173–242 (192) |
+| Knight-Errant | 8–17 (11) | Ashen Knight | 219–277 (240) |
+| Banneret | 12–26 (22) | Grave Knight | 269–315 (290) |
+| Templar | 24–42 (34) | Abyssal Knight | 325–346 (337) |
+| Warden | 43–75 (62) | Voidbound | from 359 (371) |
+| Paladin | 71–107 (87) | | |
 
 Much of the spread comes from summon luck, so compare twenty seeds before tuning for a few days. The option `no_fireside` runs the year without Last Light, and `quick` leaves out the live laps.
 The sim also reports how long won fights last (about 10 seconds early, 20 to 25 from stage 50 on) and whether the others are lost to the clock or to blows: up to stage 50 most bosses are lost to blows, from stage 100 on 19 in 20 to the clock.
 
-The hero level reaches 30–35 on day 1, 61–70 in week 1, 96–107 on day 30, 135–153 on day 90, 177–206 on
-day 180 and 253–266 on day 365. Tasks and the daily chest give about 40% of the EXP.
+The hero level reaches 31–35 on day 1, 66–73 in week 1, 102–116 on day 30, 142–162 on day 90, 188–206 on
+day 180 and 261–271 on day 365. Tasks and the daily chest give 56–63% of the EXP.
 
 The weapon reaches a new gear grade along the way too (days in
 [GEAR_AND_CUSTOMIZATION.md](GEAR_AND_CUSTOMIZATION.md#grades-and-tiers)).
 
 Voidbound and Legend are past the first year on purpose: a long tail for dedicated players.
-From Champion on, a new rank usually takes 4 to 9 weeks. The longest waits are the three from Lord Commander to Abyssal Knight, each with a median of 52 to 56 days; the worst of the 20 seeds waited 123 days for Abyssal Knight.
+From Champion on, a new rank usually takes 4 to 8 weeks. The longest wait is Grave Knight to Abyssal Knight, with a median of 51 days; the worst any of the 20 seeds had was 92 days, for Warlord.
 
 Run it yourself (takes about a minute):
 ```

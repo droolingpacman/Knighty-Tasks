@@ -256,8 +256,8 @@ The recipe is the enemies', with these differences:
 
 ### Biomes
 The knight crosses a new land every few chapters (`scripts/systems/biomes.gd`). In the year sim the lands
-arrive around days 1, 1, 7, 18, 35, 61, 85, 117, 148,
-161, 194, 246, 280 and 338: quick changes early, slower ones later. On arrival the
+arrive around days 1, 1, 7, 18, 32, 62, 87, 120, 153,
+166, 202, 259, 291 and 338: quick changes early, slower ones later. On arrival the
 background cross-fades and a gold banner names it. Each land also has drifting particles (leaves, sparks, ash, fireflies,
 will-o'-wisps, snow, blowing sand, rain, embers, dust in the light, void sparks) and a light that falls on the chest and cats by the road,
 both set in `biomes.gd`. Each chapter of a land is a named area, and each stage a zone in it ("Rotwood
