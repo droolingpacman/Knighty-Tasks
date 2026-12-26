@@ -209,7 +209,7 @@ func refresh() -> void:
 		r["level"].text = "Lv %d" % s.growth[stat]
 		var b: Button = r["buy"]
 		if Growth.is_maxed(s, stat):
-			r["preview"].text = Stats.text(stat, st[stat]) + "  (max)"
+			r["preview"].text = Stats.text(stat, st[stat]) + " (max)"
 			b.text = "MAX"
 			b.disabled = true
 			continue

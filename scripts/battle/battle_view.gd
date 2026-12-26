@@ -127,7 +127,7 @@ const CLOSE_UP := 0.6 ## Share of the height over the road a monster should fill
 const ZOOMS := [3, 5] ## ...at one of these zooms, in thirds: whole screen pixels to an art pixel.
 const FURY_GLOW := Color(1.3, 0.78, 0.7)
 const ALIGHT := Color("ff8030")
-const TWIST_WORDS := {"heads": "A head grows back", "storm": "The storm grows", "burn": "Alight!", "ward": "Warded", "drain": "Skills slowed", "devour": "Time eaten",
+const TWIST_WORDS := {"heads": "A head grows back", "storm": "The storm grows", "burn": "On fire!", "ward": "Shielded", "drain": "Skills slowed", "devour": "Time lost",
 	"rise": "It rises again!"}
 const FLIGHT := 0.2 ## Seconds he's in the air, thrown back by a boss's special...
 const HOP := 9.0 ## ...and how high, in art px, by a full throw.

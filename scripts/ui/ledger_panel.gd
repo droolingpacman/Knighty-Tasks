@@ -238,9 +238,7 @@ func _task_row(id: String) -> Control:
 	var streak := j.streak(id, _today)
 	if streak >= 2:
 		sub_parts.append("🔥 %d days" % streak)
-	if t["pinned"]:
-		sub_parts.append("📌")
-	text.add_child(UITheme.label("  ".join(sub_parts), 22, UITheme.DIM.darkened(0.15)))
+	text.add_child(UITheme.label(" · ".join(sub_parts) + (" 📌" if t["pinned"] else ""), 22, UITheme.DIM.darkened(0.15)))
 
 	var reward := j.reward_for(id, _today)
 	var amount: int = reward.values()[0]

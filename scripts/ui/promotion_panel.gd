@@ -151,7 +151,7 @@ func refresh() -> void:
 		var next := s.rank + 1
 		var need := Promotion.required_stage(next)
 		var unlock: String = Promotion.RANKS[next][2]
-		_next_title.text = "Next: %s  (×%s ATK & HP%s)" % [
+		_next_title.text = "Next: %s (×%s ATK & HP%s)" % [
 			Promotion.name_of(next), _mult_text(Promotion.rank_multiplier(next)),
 			(", " + unlock) if unlock != "" else ""]
 		var reached := s.best_stage >= need
@@ -164,7 +164,7 @@ func refresh() -> void:
 		if c.trial_active:
 			_trial_button.text = "Trial underway"
 		elif _requested:
-			_trial_button.text = "It's coming…"
+			_trial_button.text = "Starting…"
 		else:
 			_trial_button.text = "Begin Trial"
 		_trial_button.disabled = c.trial_active or _requested or c.boss_active or not Promotion.can_attempt(s)
@@ -198,11 +198,11 @@ func _refresh_advice(next: int, reached: bool) -> void:
 ## Rough duel forecast from current stats, so the player knows if it's worth a try.
 func _estimate_text(next: int) -> String:
 	var f := Promotion.forecast(Game.state, next)
-	var verdict: String = ["Not yet: get stronger", "Close fight", "Looks winnable"][f["verdict"]]
+	var verdict: String = ["Not yet: get stronger", "A close fight", "Looks winnable"][f["verdict"]]
 	var needs := _secs(f["win"])
 	if _secs(f["slow"]) != needs:
 		needs += " to " + _secs(f["slow"])
-	return "%s · you need %s, you'd last %s" % [verdict, needs, _secs(f["last"])]
+	return "%s. Winning takes %s, and you'd last %s." % [verdict, needs, _secs(f["last"])]
 
 
 static func _secs(t: float) -> String:

@@ -16,12 +16,12 @@ const TYPICAL := {
 	"techniques": [0, 0, 0, 7, 14, 23, 35, 46, 64, 78, 89, 106, 114, 126, 139, 148, 154, 163],
 }
 const WAYS := {
-	"weapon": "Your weapon is behind. Summon at the Shop, merge and enhance.",
-	"armor": "Your armor is behind. Summon at the Shop, merge and enhance.",
-	"ring": "Your ring is behind. Summon Accessories at the Shop, merge and enhance.",
-	"power": "Power training is behind. Health tasks pay its Crystals.",
-	"vitality": "Vitality training is behind. Care tasks pay its Hearts.",
-	"techniques": "Your Techniques are behind. Work tasks pay their Scrolls.",
+	"weapon": "Your weapon is behind. Summon more at the Shop, then merge and enhance.",
+	"armor": "Your armor is behind. Summon more at the Shop, then merge and enhance.",
+	"ring": "Your ring is behind. Summon Accessories at the Shop, then merge and enhance.",
+	"power": "Power training is behind. Health tasks earn the Crystals for it.",
+	"vitality": "Vitality training is behind. Care tasks earn the Hearts for it.",
+	"techniques": "Your Techniques are behind. Work tasks earn the Scrolls for them.",
 }
 
 
@@ -46,7 +46,7 @@ static func next(state: PlayerState) -> Dictionary:
 			least = at
 	if worst != "":
 		return {"kind": worst, "text": WAYS[worst]}
-	return {"kind": "farm", "text": "Nothing is behind. Farm on, log your tasks, and it will come."}
+	return {"kind": "farm", "text": "Nothing is behind. Keep fighting and logging tasks to get stronger."}
 
 
 ## How far he is with an upgrade, in the units of TYPICAL.

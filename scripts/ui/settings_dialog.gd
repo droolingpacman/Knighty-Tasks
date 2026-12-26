@@ -60,7 +60,7 @@ func _setup() -> void:
 	_hour.item_selected.connect(func(i): _store("remind_hour", Reminders.HOURS[i]))
 	hour_row.add_child(_hour)
 	box.add_child(hour_row)
-	box.add_child(_toggle("\"Your pack is full\" (offline loot capped)", "remind_loot"))
+	box.add_child(_toggle("Tell me when offline loot is full", "remind_loot"))
 
 	_note = UITheme.label("", 18, UITheme.DIM)
 	_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -257,7 +257,7 @@ func _refresh() -> void:
 	if _cheats != null:
 		_cheats.visible = bool(s.get("dev_mode", false))
 	if not Notifier.available():
-		_note.text = "Reminders arrive as phone notifications in the Android app. They skip tonight once the daily chest is earned."
+		_note.text = "Reminders are phone notifications from the Android app. The evening one is skipped once the daily chest is earned."
 		_allow.visible = false
 	elif not Notifier.has_permission():
 		_note.text = "Notifications are off for Knightly Tasks. Allow them to get reminders."

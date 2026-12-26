@@ -74,7 +74,7 @@ static func tonight_text(journal: Journal, today: String) -> String:
 		"s" if left == 1 else ""]
 
 
-## "Keep your 12-day Walked the dogs streak going." for the longest streak that
+## "Keep your 12-day streak going: Walked the dogs." for the longest streak that
 ## ends yesterday (3 days or more), or "".
 static func _streak_at_risk(journal: Journal, today: String) -> String:
 	var yesterday := DayKey.shift(today, -1)
@@ -87,7 +87,7 @@ static func _streak_at_risk(journal: Journal, today: String) -> String:
 		if n > best_n:
 			best_n = n
 			best = journal.tasks[id]["name"]
-	return "Keep your %d-day %s streak going." % [best_n, best] if best != "" else ""
+	return "Keep your %d-day streak going: %s." % [best_n, best] if best != "" else ""
 
 
 static func _day_number(day: String) -> int:

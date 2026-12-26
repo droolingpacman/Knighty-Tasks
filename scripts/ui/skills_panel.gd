@@ -303,7 +303,7 @@ func _refresh_detail() -> void:
 	var at := SkillBook.slots(s, _boss).find(_selected)
 	var equipped := at >= 0 and at < open
 	_dialog.set_head(_icon_of(_selected), info["name"], SkillDB.grade_color(_selected),
-		"%s  ·  Lv %d%s" % [Balance.GRADES[info["grade"]], lvl, _where(_selected)])
+		"%s · Lv %d%s" % [Balance.GRADES[info["grade"]], lvl, _where(_selected)])
 	_detail_numbers.text = SkillDB.numbers(_selected, lvl)
 	_detail_effect.text = SkillDB.effect_text(_selected)
 	_detail_effect.visible = _detail_effect.text != ""
@@ -311,7 +311,7 @@ func _refresh_detail() -> void:
 		" Tap it in your skill slots to cast it now." if SkillDB.casts(_selected) else "")
 	var cd: float = info["cooldown"] * (1.0 - Stats.compute(s)["cdr"])
 	var cd_text := ("Cooldown %.1fs" % cd) if cd > 0.0 else "No cooldown"
-	_detail_stats.text = "%s%s  ·  Owned: +%s%% ATK" % [_reach_note(_selected), cd_text, _num(SkillDB.owned_atk_pct(_selected, lvl))]
+	_detail_stats.text = "%s%s · Owned: +%s%% ATK" % [_reach_note(_selected), cd_text, _num(SkillDB.owned_atk_pct(_selected, lvl))]
 
 	var maxed := lvl >= SkillDB.MAX_LEVEL
 	var can_fuse_up: bool = maxed and info["grade"] < SkillDB.MAX_GRADE
@@ -339,28 +339,28 @@ func _refresh_detail() -> void:
 	_fuse.disabled = not SkillBook.can_fuse(s, _selected)
 
 
-## "  ·  In Farming and Bosses": the sets that have the skill equipped, or "".
+## " · In Farming and Bosses": the sets that have the skill equipped, or "".
 static func _where(id: String) -> String:
 	var sets: Array[String] = []
 	for boss in [false, true]:
 		if SkillBook.active(Game.state, boss).has(id):
 			sets.append("Bosses" if boss else "Farming")
-	return "  ·  In " + " and ".join(sets) if not sets.is_empty() else ""
+	return " · In " + " and ".join(sets) if not sets.is_empty() else ""
 
 
-## "Reach: 3 steps  ·  " for a skill that hits enemies, "" for the rest.
+## "Reach: 3 steps · " for a skill that hits enemies, "" for the rest.
 static func _rule(id: String) -> String:
 	return (SkillDB.cast_rule(id) + " " + SkillDB.break_text(id)).strip_edges()
 
 
 func _reach_note(id: String) -> String:
-	return "Reach: %s  ·  " % SkillDB.reach_text(id) if SkillDB.hits(id) else ""
+	return "Reach: %s · " % SkillDB.reach_text(id) if SkillDB.hits(id) else ""
 
 
 ## The pop-up of a skill not owned yet: what it does at Lv 1 and where to get it, no actions.
 func _refresh_unowned(info: Dictionary) -> void:
 	_dialog.set_head(_icon_of(_selected), info["name"], SkillDB.grade_color(_selected),
-		"%s  ·  Not owned yet" % Balance.GRADES[info["grade"]])
+		"%s · Not owned yet" % Balance.GRADES[info["grade"]])
 	_detail_numbers.text = SkillDB.numbers(_selected, 1)
 	_detail_effect.text = SkillDB.effect_text(_selected)
 	_detail_effect.visible = _detail_effect.text != ""

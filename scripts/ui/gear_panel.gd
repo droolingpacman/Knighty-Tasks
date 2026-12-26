@@ -201,7 +201,7 @@ func _refresh_dialog() -> void:
 	var grade := "%s %s" % [GearDB.grade_name(_rank), GearDB.stars(_rank)]
 	if it == null:
 		_dialog.set_head(_icon_of(_slot, _rank), GearDB.item_name(_slot, _rank), GearDB.grade_color(_rank),
-			grade + "  ·  Not found yet")
+			grade + " · Not found yet")
 		_dialog.icon.modulate = Color(0, 0, 0, 0.7)
 		_d_effect.text = "Equipped: +%s%% %s" % [_pct(Balance.item_effect(_rank, 0)), _stat_label()]
 		_d_owned.text = "Summon it in the Shop, or merge copies of the tier below."
@@ -218,8 +218,8 @@ func _refresh_dialog() -> void:
 	var max_lvl := Balance.item_max_level(_rank, aw)
 	var equipped: bool = s.equipped[_slot] == _rank
 	_dialog.set_head(_icon_of(_slot, _rank), GearDB.item_name(_slot, _rank), GearDB.grade_color(_rank),
-		"%s%s  ·  Lv %d/%d%s" % [grade, ("  ✦%d" % aw) if aw > 0 else "", lvl, max_lvl,
-		"  ·  Equipped" if equipped else ""])
+		"%s%s · Lv %d/%d%s" % [grade, (" ✦%d" % aw) if aw > 0 else "", lvl, max_lvl,
+		" · Equipped" if equipped else ""])
 	var effect := Armory.effect_of(s, _slot, _rank)
 	_d_effect.text = "Equipped: +%s%% %s" % [_pct(effect), _stat_label()]
 	_d_owned.text = "Owned: +%s%% %s (always on)" % [_pct(effect * Balance.OWNED_EFFECT_RATIO), _stat_label()]
@@ -240,7 +240,7 @@ func _refresh_dialog() -> void:
 	if lvl >= max_lvl:
 		_enhance.text = "Max level"
 	else:
-		_enhance.text = "Enhance %d of %s" % [Balance.enhance_cost(_rank, lvl),
+		_enhance.text = "Enhance %d/%s" % [Balance.enhance_cost(_rank, lvl),
 			Stats.short(s.currencies["ingots"])]
 	_enhance.disabled = not Armory.can_enhance(s, _slot, _rank)
 	_merge.disabled = not Armory.can_merge(s, _slot, _rank)

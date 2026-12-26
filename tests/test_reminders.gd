@@ -65,7 +65,7 @@ func test_streak_at_risk_named() -> void:
 	var dogs := j.find_by_name("Let the dogs out")
 	for back in range(1, 6):
 		j.set_done(dogs, DayKey.shift(TODAY, -back), true, TODAY)
-	assert_eq(Reminders.tonight_text(j, TODAY), "Keep your 5-day Let the dogs out streak going.")
+	assert_eq(Reminders.tonight_text(j, TODAY), "Keep your 5-day streak going: Let the dogs out.")
 	j.set_done(dogs, TODAY, true, TODAY)
 	assert_false(Reminders.tonight_text(j, TODAY).contains("streak"), "done today: not at risk")
 

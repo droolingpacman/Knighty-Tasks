@@ -87,7 +87,7 @@ func refresh() -> void:
 	var spent := 0
 	for id in s.techniques:
 		spent += s.techniques[id]
-	_summary.text = "%d points spent. Techniques are permanent and paid with Scrolls." % spent
+	_summary.text = "%d points spent. Techniques are permanent and cost Scrolls." % spent
 	for row in Techniques.ROWS.size():
 		var need_rank: int = Techniques.ROWS[row][0]
 		var need_pts: int = Techniques.ROWS[row][1]

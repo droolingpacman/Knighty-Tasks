@@ -68,7 +68,7 @@ func test_stat_text() -> void:
 	assert_eq(Stats.text("atk_speed", 1.0), "1.00/s")
 	assert_eq(Stats.text("gold_find", 4.67), "+367%")
 	assert_eq(Stats.change_text("atk", 2140.0, 2990.0), "2.14K → 2.99K")
-	assert_eq(Stats.change_text("atk_speed", 1.0, 1.005), "1.00/s  +0.5%", "tiny steps show the gain")
+	assert_eq(Stats.change_text("atk_speed", 1.0, 1.005), "1.00/s (+0.5%)", "tiny steps show the gain")
 
 
 func test_growth_preview_leaves_the_state_alone() -> void:

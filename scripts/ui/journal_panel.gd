@@ -167,7 +167,7 @@ func _refresh_day() -> void:
 	var wd := LedgerPanel._weekday_name(DayKey.weekday(d))
 	var label := "%s, %s %d" % [wd, LedgerPanel._month_name(d.substr(5, 2).to_int()), d.substr(8, 2).to_int()]
 	_day_title.text = "%s · %d task%s%s" % [label, ids.size(), "" if ids.size() == 1 else "s",
-		"  ·  chest ✓" if j.chests.has(d) else ""]
+		" · chest ✓" if j.chests.has(d) else ""]
 	_fireside.visible = j.firesides.has(d)
 	_clear(_day_list)
 	if ids.is_empty():
@@ -262,7 +262,7 @@ func _pick_file() -> void:
 
 
 func _restore_copied() -> void:
-	confirm_restore(DisplayServer.clipboard_get(), "Clipboard doesn't hold a Ledger backup.")
+	confirm_restore(DisplayServer.clipboard_get(), "The clipboard doesn't hold a Ledger backup.")
 
 
 ## Says what's in a backup and asks before it replaces everything; `wrong` is said if it isn't one.

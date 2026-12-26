@@ -50,7 +50,7 @@ func _setup(prefill_name: String) -> void:
 
 	box.add_child(UITheme.label("Size (decides how much)", 20, UITheme.DIM))
 	for i in Journal.TIERS.size():
-		_tier.add_item("%s  (×%d)" % [Journal.TIERS[i], Journal.TIER_MULT[i]])
+		_tier.add_item("%s (×%d)" % [Journal.TIERS[i], Journal.TIER_MULT[i]])
 	_tier.custom_minimum_size = Vector2(0, 60)
 	_tier.item_selected.connect(func(_i): _update_reward())
 	box.add_child(_tier)

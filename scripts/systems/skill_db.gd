@@ -376,32 +376,32 @@ static func level_cost(level: int) -> int:
 ## When the skill casts, in a line for the details pop-up.
 static func cast_rule(id: String) -> String:
 	if charges(id):
-		return "Casts the moment it's ready, at whatever is ahead, and carries him over the empty road to it."
+		return "Casts as soon as it's ready, at the next enemy ahead, and carries him across the empty road to it."
 	if SKILLS[id].get("timing", "") == "blow":
 		return "Casts on a tough enemy just before it strikes, saved for a boss's special attack."
 	if SKILLS[id].get("timing", "") == "price":
-		return "Casts on a boss, a Trial monster or an enemy one blow won't kill, never under %d%% HP. Waits up to %ds for a big hit that's nearly there, and goes before other buffs." % [Combat.PRICE_ABOVE * 100.0, Combat.PRICE_WAIT]
+		return "Casts on a boss, a Trial monster or an enemy one blow won't kill, never under %d%% HP. Waits up to %ds for a big hit that's almost ready, and goes before other buffs." % [Combat.PRICE_ABOVE * 100.0, Combat.PRICE_WAIT]
 	if effect(id).get("kind", "") == "collapse":
-		return "Casts on a boss, a Trial monster or an enemy one blow won't kill. Waits up to %ds for a buff to ATK or crit chance, a full moon or an armor break that's nearly there." % Combat.BUFF_WAIT
+		return "Casts on a boss, a Trial monster or an enemy one blow won't kill. Waits up to %ds for a buff to ATK or crit chance, a full moon or an armor break that's almost ready." % Combat.BUFF_WAIT
 	if SKILLS[id].get("timing", "") == "buff" and SKILLS[id]["kind"] == "aoe":
-		return "Casts when 2 or more enemies are in its reach. On a boss or Trial monster it waits up to %ds for a buff to ATK or crit chance, or a full moon, that's nearly there." % Combat.BUFF_WAIT
+		return "Casts when 2 or more enemies are in its reach. On a boss or Trial monster it waits up to %ds for a buff to ATK or crit chance, or a full moon, that's almost ready." % Combat.BUFF_WAIT
 	if SKILLS[id].get("timing", "") == "lead":
-		return "Casts on a boss, a Trial monster or an enemy one blow won't kill. Waits up to %ds for a buff or another big hit that's nearly there, and goes in just before it." % Combat.LEAD_WAIT
+		return "Casts on a boss, a Trial monster or an enemy one blow won't kill. Waits up to %ds for a buff or another big hit that's almost ready, and goes in just before it." % Combat.LEAD_WAIT
 	if SKILLS[id].get("timing", "") == "wound":
-		return "Casts on a boss, a Trial monster or an enemy one blow won't kill. Waits until he's under %d%% HP, %ds at most." % [Combat.WOUND_BELOW * 100.0, Combat.WOUND_WAIT]
+		return "Casts on a boss, a Trial monster or an enemy one blow won't kill. Waits until he's under %d%% HP, but no longer than %ds." % [Combat.WOUND_BELOW * 100.0, Combat.WOUND_WAIT]
 	if SKILLS[id].get("timing", "") == "buff":
-		return "Casts on a boss, a Trial monster or an enemy one blow won't kill. Waits up to %ds for a buff to ATK or crit chance, or a full moon, that's nearly there." % Combat.BUFF_WAIT
+		return "Casts on a boss, a Trial monster or an enemy one blow won't kill. Waits up to %ds for a buff to ATK or crit chance, or a full moon, that's almost ready." % Combat.BUFF_WAIT
 	if SKILLS[id].get("timing", "") == "charge":
-		return "Casts in a fight once most of its charge would be used, as after the big hits. Waits %ds at most." % Combat.CHARGE_WAIT
+		return "Casts in a fight when little of it would be wasted, such as after big hits. Waits no longer than %ds." % Combat.CHARGE_WAIT
 	if SKILLS[id].get("trigger", "") == "moon":
-		return "Never cast: always at work while equipped. Big hits have a cooldown of %ds or more; without one equipped, any damage skill counts." % BIG_COOLDOWN
+		return "Passive: always active while equipped. A big hit is a damage skill with a cooldown of %ds or more. With none equipped, any damage skill counts." % BIG_COOLDOWN
 	if SKILLS[id].get("trigger", "") == "parry":
-		return "Never cast: always at work while equipped. Saved for the special attack of a boss or Trial monster."
+		return "Passive: always active while equipped. Against a boss or Trial monster it's saved for the special attack."
 	if SKILLS[id].get("aim", "") == "nearest":
-		return "Casts on an enemy still out of sword reach, or one that one blow won't kill."
+		return "Casts on an enemy still out of sword reach, or one that a single blow won't kill."
 	match SKILLS[id]["kind"]:
-		"passive": return "Never cast: always at work while equipped."
-		"innate": return "Never cast, never equipped: works while owned."
+		"passive": return "Passive: always active while equipped."
+		"innate": return "Always active once you own it. It doesn't need a slot."
 		"strike": return "Casts on a boss, a Trial monster or an enemy one blow won't kill."
 		"aoe": return "Casts when 2 or more enemies are in its reach, or a boss."
 		"heal": return "Casts when HP is under 60%."
@@ -419,18 +419,18 @@ static func numbers(id: String, level: int) -> String:
 	var p := _pct(power(id, level))
 	match s["kind"]:
 		"strike" when effect(id).get("kind", "") == "collapse":
-			return "%s ATK on the toughest enemy, then %s as the tear closes" % [p, _pct(power(id, level) * effect(id)["mult"])]
+			return "%s ATK on the toughest enemy, then %s after %ds" % [p, _pct(power(id, level) * effect(id)["mult"]), effect(id)["time"]]
 		"strike" when s.has("beat"):
 			return "%s ATK × %d hits, shared among the enemies in reach" % [p, s["hits"]]
 		"strike":
 			return "%s ATK × %d %s on the %s enemy" % [p, s["hits"], "hit" if s["hits"] == 1 else "hits",
 				s.get("aim", "toughest")]
 		"aoe" when s.has("pulls"):
-			return "Drags every enemy on screen together and holds them for %ds, then falls on them for %s ATK" % [s["pulls"], p]
+			return "Pulls every enemy on screen together, holds them for %ds, then hits them all for %s ATK" % [s["pulls"], p]
 		"aoe" when s.get("rolls", false):
 			return "A wave down the road: %s ATK on every enemy it reaches" % p
 		"aoe" when s.has("rush"):
-			return "Charges %s: %s ATK on each enemy. He stops at the first one still standing, but the blow carries on" % [
+			return "Charges %s: %s ATK on each enemy. He stops at the first one that survives, but the hit still reaches the rest" % [
 				"through the whole line" if reach(id) >= LINE_REACH else "into the next %d enemies" % reach(id), p]
 		"aoe": return "%s ATK%s on every enemy %s" % [p, " × %d hits" % s["hits"] if s.get("hits", 1) > 1 else "", "on screen" if reach(id) >= SCREEN_REACH else "in reach"]
 		"heal": return "Heals %s of max HP" % p
@@ -439,7 +439,7 @@ static func numbers(id: String, level: int) -> String:
 		"buff" when s.has("wounded"):
 			return "+%s %s for %ds, up to +%s the lower his HP" % [p, STAT_NAMES[s["stat"]], s["duration"], _pct(buff_power(id, level, 0.0))]
 		"buff": return "+%s %s for %ds" % [p, STAT_NAMES[s["stat"]], s["duration"]]
-		"support": return "−%s of each other skill's full cooldown" % p
+		"support": return "Takes %s of the full cooldown off every other skill" % p
 		"innate": return "+%s skill damage" % p
 		"passive":
 			match s["trigger"]:
@@ -449,8 +449,8 @@ static func numbers(id: String, level: int) -> String:
 					return "%s ATK every %s swing" % [p, _ordinal(s["every"])]
 				"parry": return "Parries a blow: takes %s less damage and strikes back for %s ATK" % [_pct(s["blocks"]), p]
 				"heat": return "Every %ds of fighting: +%s ATK, up to %d times" % [s["every"], p, s["max"]]
-				"moon": return "Every %d skills cast, his next big hit deals +%s damage" % [s["every"], p]
-				"guard": return "Each blow taken: %s less damage, up to %d times" % [p, s["max"]]
+				"moon": return "After every %d skills cast, his next big hit deals +%s damage" % [s["every"], p]
+				"guard": return "Takes %s less damage for each blow taken, up to %d times" % [p, s["max"]]
 	return ""
 
 
@@ -462,14 +462,14 @@ static func effect_text(id: String) -> String:
 		"burn": return "Burn: %s of each hit again over %ds" % [_pct(e["pct"]), e["time"]]
 		"knockback": return "Knockback: pushes the enemy back and delays its next blow"
 		"ramp": return "Gathering speed: each hit is %s harder than the last" % _pct(e["pct"])
-		"recover": return "Recovery: heals the same again over %ds" % e["time"]
+		"recover": return "Recovery: heals the same amount again over %ds" % e["time"]
 		"armor_break": return "Armor break: the enemy takes +%s damage for %ds" % [_pct(e["pct"]), e["time"]]
 		"finisher": return "Finisher: the last hit is ×%s, on the toughest enemy" % _num(e["mult"])
-		"collapse": return "Execute: the tear closes for ×%s damage on an enemy under %s HP" % [_num(e["low"]), _pct(e["below"])]
+		"collapse": return "Execute: the second hit does ×%s damage to an enemy under %s HP" % [_num(e["low"]), _pct(e["below"])]
 		"hunger": return "Hunger: +%s damage for each enemy beyond the first. A boss counts as %d, and is hit but not held" % [_pct(e["pct"]), e["boss"]]
 		"stun":
-			return "Stun: the enemy loses its blow and stops for %ss" % _num(e["time"])
-		"flinch": return "Flinch: enemies in reach lose the blow they were about to land"
+			return "Stun: interrupts the enemy's blow and stops it for %ss" % _num(e["time"])
+		"flinch": return "Flinch: interrupts the blows of enemies in reach"
 		"follow_up": return "Opening: his next swing hits %s harder" % _pct(e["pct"])
 		"tempo": return "Tempo: every %s swing adds +%s attack speed, up to %d times, until the fighting stops" % [
 			_ordinal(SKILLS[id]["every"]), _pct(e["pct"]), e["max"]]
@@ -478,7 +478,7 @@ static func effect_text(id: String) -> String:
 		"white_hot": return "White-hot: at full heat, his swings burn for %s of the hit over %ds" % [_pct(e["pct"]), e["time"]]
 		"ember": return "Ember: takes in %s of all damage to the enemy for %ds, then bursts. If the enemy falls first, it burns those beside it" % [_pct(e["pct"]), e["time"]]
 		"opener": return "First strike: +%s damage on an enemy still out of sword reach" % _pct(e["pct"])
-		"stacks": return "Momentum: each one adds +%s ATK, up to %d times, until the fighting stops" % [_pct(e["pct"]), e["max"]]
+		"stacks": return "Momentum: each hit adds +%s ATK, up to %d times, until the fighting stops" % [_pct(e["pct"]), e["max"]]
 		"breach": return "Breach: each enemy it fells takes %ss off its cooldown, up to %ss" % [_num(e["cut"]), _num(e["most"])]
 		"cinders": return "Cinders: a burst where he stops, for %s of the hit and %s more for each enemy hit" % [_pct(e["pct"]), _pct(e["each"])]
 		"hp_cost": return "Price: costs %s of his current HP" % _pct(e["pct"])

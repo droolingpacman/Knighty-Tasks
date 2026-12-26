@@ -51,7 +51,7 @@ func _ready() -> void:
 	random.pressed.connect(_randomize)
 	buttons.add_child(random)
 
-	left.add_child(UITheme.label("Outfit (from logging)", 17, UITheme.DIM))
+	left.add_child(UITheme.label("Outfit (from tasks)", 17, UITheme.DIM))
 	var orow := HBoxContainer.new()
 	orow.add_theme_constant_override("separation", 6)
 	left.add_child(orow)

@@ -195,7 +195,7 @@ func log_task(id: String, day: String, done: bool) -> void:
 	if not reward.is_empty():
 		var exp_gain := grant_exp(HeroLevel.task_exp(state, journal.tasks[id]["tier"]))
 		grant(reward)
-		toast.emit("%s  %s  +%s EXP" % [journal.task_name(id), reward_text(reward), Stats.short(exp_gain)], UITheme.GOLD)
+		toast.emit("%s: %s, +%s EXP" % [journal.task_name(id), reward_text(reward), Stats.short(exp_gain)], UITheme.GOLD)
 	check_outfits()
 	journal_changed.emit()
 
@@ -236,7 +236,7 @@ func claim_chest() -> void:
 	state.gold += gold
 	var exp_gain := grant_exp(HeroLevel.chest_exp(state))
 	grant(reward)
-	toast.emit("Daily chest!  %s  +%s Gold  +%s EXP" % [reward_text(reward), Stats.short(gold), Stats.short(exp_gain)],
+	toast.emit("Daily chest! %s, +%s Gold, +%s EXP" % [reward_text(reward), Stats.short(gold), Stats.short(exp_gain)],
 		UITheme.CYAN)
 	journal_changed.emit()
 
@@ -281,7 +281,7 @@ func claim_favor() -> void:
 	var exp_gain := grant_exp(reward["exp"])
 	reward.erase("exp")
 	Sound.play("unlock")
-	toast.emit("Favor done!  %s  +%s EXP" % [reward_text(reward), Stats.short(exp_gain)], UITheme.GOLD)
+	toast.emit("Favor done! %s, +%s EXP" % [reward_text(reward), Stats.short(exp_gain)], UITheme.GOLD)
 	favor_claimed.emit(reward)
 	changed.emit() # saved by the autosave or on leaving the app, like other battle progress
 
@@ -297,7 +297,7 @@ static func reward_text(reward: Dictionary) -> String:
 	var parts := []
 	for key in reward:
 		parts.append("+%d %s" % [reward[key], Journal.CURRENCY_NAMES.get(key, key)])
-	return "  ".join(parts)
+	return ", ".join(parts)
 
 
 ## Replaces the journal with a backup (JSON text). Returns false if it isn't a valid backup.

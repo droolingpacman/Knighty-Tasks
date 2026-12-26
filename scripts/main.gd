@@ -264,7 +264,7 @@ func _share_space() -> void:
 
 func _refresh_strip() -> void:
 	if _strip.visible:
-		_strip_stage.text = "Stage %s  ·  the fight goes on" % Balance.stage_name(Game.state.stage)
+		_strip_stage.text = "Stage %s · the fight goes on" % Balance.stage_name(Game.state.stage)
 
 
 ## Wraps a tab's content in a margin so it doesn't touch the screen edges, and in a

@@ -56,13 +56,13 @@ func _setup() -> void:
 	box.add_child(stages)
 	box.add_child(note)
 	box.add_child(_sparring())
-	var fair := UITheme.label("Just to see it: it's always about as strong as you, whatever your gear. For its real strength, take the Trial.", 20, UITheme.DIM)
+	var fair := UITheme.label("A practice fight: the monster is always about as strong as you. For its real strength, take the Trial.", 20, UITheme.DIM)
 	fair.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	fair.custom_minimum_size = Vector2(520, 0)
 	box.add_child(fair)
 
 	box.add_child(_wardrobe())
-	var dressed := UITheme.label("Vesper and Alistair dress for the holidays by the date. This shows any of it now, until the game closes. Alistair is out after 5 PM.", 20, UITheme.DIM)
+	var dressed := UITheme.label("Vesper and Alistair dress for the holidays by the date. Pick an outfit to see it now, until the game closes. Alistair is out after 5 PM.", 20, UITheme.DIM)
 	dressed.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	dressed.custom_minimum_size = Vector2(520, 0)
 	box.add_child(dressed)

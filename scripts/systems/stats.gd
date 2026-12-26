@@ -313,12 +313,12 @@ static func percent(p: float) -> String:
 
 
 ## "before → after" for an upgrade preview. When the two read the same once rounded
-## (a small step on a big number), it's "before  +gain%" instead.
+## (a small step on a big number), it's "before (+gain%)" instead.
 static func change_text(stat: String, before: float, after: float) -> String:
 	var a := text(stat, before)
 	var b := text(stat, after)
 	if a == b and before > 0.0:
-		return "%s  +%s%%" % [a, String.num((after / before - 1.0) * 100.0, 2)]
+		return "%s (+%s%%)" % [a, String.num((after / before - 1.0) * 100.0, 2)]
 	return "%s → %s" % [a, b]
 
 

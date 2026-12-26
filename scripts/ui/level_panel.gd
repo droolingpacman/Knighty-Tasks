@@ -86,7 +86,7 @@ func _make_row(id: String) -> Control:
 	row.add_child(text)
 	var top := HBoxContainer.new()
 	text.add_child(top)
-	var title := UITheme.label("%s  %s" % [HeroLevel.ATTRIBUTES[id][0], HeroLevel.per_point_text(id)], 24)
+	var title := UITheme.label("%s: %s" % [HeroLevel.ATTRIBUTES[id][0], HeroLevel.per_point_text(id)], 24)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title.clip_text = true
 	top.add_child(title)

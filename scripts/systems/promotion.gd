@@ -9,7 +9,7 @@ extends RefCounted
 const RANKS := [
 	["Recruit", 0, ""],
 	["Squire", 10, "2nd skill slot"],
-	["Man-at-Arms", 20, "Techniques (row 1)"],
+	["Man-at-Arms", 20, "Techniques row 1"],
 	["Sergeant", 32, "3rd skill slot"],
 	["Knight", 46, "Techniques row 2"],
 	["Knight-Errant", 62, "4th skill slot"],
@@ -59,17 +59,17 @@ const MONSTERS := [
 ## What a furious Trial monster adds to the fight, by kind: from Templar on, each something of its own. Combat.twist says
 ## when it's on; `text` stands under its bar. A broken special takes it away for a while (Combat.TWIST_LIFTED).
 const TWISTS := {
-	"elder_treant": {"kind": "regrow", "pct": 1.0, "text": "The rot mends it: break its special"}, # of its health, a second
-	"hydra": {"kind": "heads", "pct": 5.0, "text": "A special that lands regrows a head"}, # of its health
-	"frozen_mammoth": {"kind": "hide", "pct": 30.0, "text": "A hide of ice: break its special"}, # less damage taken
+	"elder_treant": {"kind": "regrow", "pct": 1.0, "text": "The rot heals it: break its special to stop it"}, # of its health, a second
+	"hydra": {"kind": "heads", "pct": 5.0, "text": "If its special lands, a head grows back"}, # of its health
+	"frozen_mammoth": {"kind": "hide", "pct": 30.0, "text": "Ice protects it: break its special to crack it"}, # less damage taken
 	"chimera": {"kind": "triple", "pct": 30.0, "text": "Its special strikes three times"}, # of the first strike, for the other two
 	"bone_dragon": {"kind": "rise", "pct": 15.0, "text": "Its bones may rise again"}, # of its health
-	"storm_cyclops": {"kind": "storm", "pct": 12.0, "text": "Each special that lands feeds the storm"}, # harder blows
-	"ash_dragon": {"kind": "burn", "pct": 50.0, "secs": 4.0, "text": "A special that lands sets you alight"}, # of the special's damage
+	"storm_cyclops": {"kind": "storm", "pct": 12.0, "text": "Each special that lands makes it hit harder"}, # harder blows
+	"ash_dragon": {"kind": "burn", "pct": 50.0, "secs": 4.0, "text": "If its special lands, it sets you on fire"}, # of the special's damage
 	"leviathan": {"kind": "tide", "pct": 50.0, "text": "The tide halves your healing: break its special"},
-	"fallen_seraph": {"kind": "ward", "pct": 5.0, "text": "A special that lands wards it in light"}, # of its health
-	"void_titan": {"kind": "drain", "secs": 1.5, "text": "A special that lands slows your skills"},
-	"world_eater": {"kind": "devour", "secs": 3.0, "text": "A special that lands eats your time"},
+	"fallen_seraph": {"kind": "ward", "pct": 5.0, "text": "If its special lands, it gains a shield"}, # of its health
+	"void_titan": {"kind": "drain", "secs": 1.5, "text": "If its special lands, your skills slow down"},
+	"world_eater": {"kind": "devour", "secs": 3.0, "text": "If its special lands, you lose time"},
 }
 
 const TRIAL_TIME := 45.0

@@ -20,7 +20,7 @@ const STEPS := [
 	["growth", "hp", 5, 1, 1,
 		"Now some HP. I'd like you to come back. It's better for business."],
 	["tasks", "", 1, 1, 1,
-		"Write down something you do. Check it off when it's done. That pays for this."],
+		"Write down something you do. When it's done, check it off. That pays you, too."],
 	["stage", "", 4, 1, 1,
 		"The road goes on. Challenge the boss when you feel ready. Or nearly ready."],
 	["gear_pulls", "", 10, 1, 1,
@@ -32,7 +32,7 @@ const STEPS := [
 	["stage", "", 10, 1, 1,
 		"Further down the road, please. There's a smell I'd like identified."],
 	["rank", "", 1, 3, 2,
-		"The Trial for Squire. One opponent. He's been practicing."],
+		"The Trial for Squire. It's one fight, with a badger. A large badger."],
 	["skill_pulls", "", 5, 1, 1,
 		"A Squire has room for a second skill. I sell those too, for Scrolls."],
 	["skills", "", 2, 1, 1,
@@ -48,7 +48,7 @@ const STEPS := [
 	["level", "", 15, 1, 1,
 		"Level 15, when you get there. The road isn't going anywhere."],
 	["rank", "", 2, 3, 2,
-		"Another Trial. Man-at-Arms, this time. Same room, larger opponent."],
+		"Another Trial. Man-at-Arms, this time. It's a bear. She has cubs to feed."],
 	["techniques", "", 1, 1, 1,
 		"Techniques. Small lessons, paid in Scrolls. You never forget them. I've tried."],
 	["growth", "crit_rate", 10, 1, 1,
@@ -62,9 +62,9 @@ const STEPS := [
 	["tasks", "", 20, 1, 1,
 		"Twenty tasks in the ledger. I've sharpened a pencil for it."],
 	["rank", "", 3, 3, 2,
-		"The Sergeant's Trial. Speak up in there. They like that."],
+		"The Trial for Sergeant. An ogre named Grubb. He'll want a toll. Don't pay it."],
 	["skills", "", 3, 1, 1,
-		"Room for a third skill now. Fill it. Empty hooks look sad."],
+		"Room for a third skill now. Fill it. Empty slots look sad."],
 	["level", "", 40, 1, 1,
 		"Level 40. I'll have the kettle on. Take the long way, if you like."],
 	["enhance", "", 5, 1, 1,
@@ -72,7 +72,7 @@ const STEPS := [
 	["rank", "", 4, 3, 2,
 		"The Trial for Knight. I've been calling you that for weeks."],
 	["techniques", "", 10, 1, 1,
-		"Ten Techniques, in all. A shelf's worth. I counted the shelf."],
+		"Ten Techniques, in all. That's about a shelf's worth."],
 	["skill_pulls", "", 30, 1, 1,
 		"Thirty skills off my bottom shelf. It's starting to lean."],
 	["tasks", "", 50, 1, 1,
@@ -152,14 +152,14 @@ static func text(step: Array) -> String:
 	return ""
 
 
-## "+5 Stars  +2 Scrolls"
+## "+5 Stars, +2 Scrolls"
 static func reward_text(step: Array) -> String:
 	var parts := []
 	if step[3] > 0:
 		parts.append("+%d Stars" % step[3])
 	if step[4] > 0:
 		parts.append("+%d Scrolls" % step[4])
-	return "  ".join(parts)
+	return ", ".join(parts)
 
 
 static func _amount(step: Array, state: PlayerState, journal: Journal) -> int:
