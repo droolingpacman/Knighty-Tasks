@@ -8,12 +8,12 @@ const SETS := {true: "Bosses", false: "Farming"} ## The Bosses set first: it's t
 ## What the year sim's knights usually have as they win each rank, from Recruit on (its "typical" line, the middle one of its seeds): the
 ## ranks of the weapon, armor and ring, levels of Power and Vitality training, and points in Techniques.
 const TYPICAL := {
-	"weapon": [0, 4, 5, 6, 8, 12, 13, 18, 18, 19, 21, 21, 22, 24, 26, 29, 32, 35],
-	"armor": [0, 8, 9, 9, 10, 12, 12, 16, 18, 18, 21, 22, 23, 24, 26, 29, 32, 35],
-	"ring": [0, 2, 2, 2, 7, 9, 9, 13, 16, 18, 19, 21, 22, 24, 26, 29, 29, 31],
-	"power": [0, 1, 1, 1, 6, 14, 22, 27, 32, 36, 39, 42, 45, 48, 52, 56, 57, 60],
-	"vitality": [0, 1, 1, 1, 3, 9, 15, 20, 24, 28, 32, 34, 37, 40, 44, 48, 49, 52],
-	"techniques": [0, 0, 0, 3, 12, 21, 33, 42, 53, 65, 74, 83, 92, 105, 120, 139, 146, 160],
+	"weapon": [0, 5, 6, 7, 8, 12, 13, 17, 18, 21, 22, 24, 26, 26, 30, 33, 37, 39],
+	"armor": [0, 6, 7, 8, 8, 13, 14, 17, 18, 21, 22, 25, 26, 26, 29, 34, 37, 39],
+	"ring": [0, 5, 5, 5, 8, 9, 12, 16, 17, 20, 21, 24, 25, 26, 29, 32, 36, 39],
+	"power": [0, 1, 1, 1, 6, 14, 20, 27, 34, 39, 43, 47, 49, 52, 55, 58, 59, 61],
+	"vitality": [0, 1, 1, 1, 3, 9, 14, 21, 27, 32, 36, 39, 42, 44, 47, 50, 51, 53],
+	"techniques": [0, 0, 0, 3, 12, 21, 31, 43, 61, 75, 88, 102, 111, 124, 137, 148, 155, 165],
 }
 const WAYS := {
 	"weapon": "Your weapon is behind. Summon at the Shop, merge and enhance.",

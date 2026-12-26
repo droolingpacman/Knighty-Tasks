@@ -42,18 +42,18 @@ Ten grades, each with four tiers (★1 → ★4), for **40 ranks per slot**:
 | Rusted | grey | Shortsword, Hatchet, Spiked Club, Pitchfork | day 1 |
 | Iron | green | Arming Sword, Mace, War Axe, Halberd | day 1 |
 | Steel | blue | Longsword, Rapier, Warhammer, Partisan | days 1–10 |
-| Moonsteel | purple | Katana, Naginata, Crescent Axe, Ringblade | days 1–13 |
+| Moonsteel | purple | Katana, Naginata, Crescent Axe, Ringblade | days 5–13 |
 | Ashen | orange | Runeblade, Censer, Greataxe, Flamberge | days 21–33 |
-| Abyssal | crimson | Voidglass Edge, Trident, Thornmaul, Twinfang | about day 70 |
-| Hallowed | pale gold | Greatsword, Morningstar, Crozier, Lance | days 101–159 |
-| Eclipsed | teal | Reaver, Kris, Orbstaff, Harvester | days 233–265 |
-| Primordial | magenta | Worldcleaver, Starhammer, Riftspear, Genesis Axe | about day 315 |
-| Wyrmforged | acid lime | Fang, Jawbone, Wingblade, Dragonbreath | about day 385, after the year |
+| Abyssal | crimson | Voidglass Edge, Trident, Thornmaul, Twinfang | days 49–81 |
+| Hallowed | pale gold | Greatsword, Morningstar, Crozier, Lance | days 117–159 |
+| Eclipsed | teal | Reaver, Kris, Orbstaff, Harvester | about day 255 |
+| Primordial | magenta | Worldcleaver, Starhammer, Riftspear, Genesis Axe | about day 320 |
+| Wyrmforged | acid lime | Fang, Jawbone, Wingblade, Dragonbreath | about day 350 |
 
-\* From `tests/sim_year.gd`: a simulated year of steady task logging, seeds 1–4, counting drops and merges.
+\* From `tests/sim_year.gd`: a simulated year of steady task logging, 20 seeds, counting drops and merges.
 
 The grade name doubles as the item's material (Moonsteel Katana). The last four grades exist so the year never runs out of
-new gear to chase, and the first weeks after it still have some.
+new gear to chase.
 
 Every weapon rank is a **different kind of weapon** with its own name and look, and every grade has its own armor. Both
 show on the knight, so upgrading is visible. The icons match what he wears. Rings and amulets have a look per grade. How they look
@@ -172,8 +172,8 @@ Bosses and [Trial monsters](SKILLS_AND_PROMOTIONS.md#3-promotions-self--promotio
   Each layer has its own color, and the next one shows under it as it empties. There are 2 layers at first and 10 late in the year
   (`Balance.BOSS_LAYERS`). They only show the health; the total is the same.
   A Trial monster's bar has [a frame of its own](ART_DIRECTION.md#trial-monsters).
-- **Health and blows:** a boss has 6 times the enemy health of its stage up to stage 90, climbing to 100 times by stage 240, while its blows soften from 2 times to 1.1 (`Balance.BOSS_HP`,
-  `BOSS_ATK`). So early bosses are over quickly, and late ones are a longer test of damage.
+- **Health and blows:** a boss has 6 times the enemy health of its stage up to stage 90, climbing to 100 times by stage 240, while its blows soften from 1.8 times to just under 1 (`Balance.BOSS_HP`,
+  `BOSS_ATK`). So early bosses are over quickly, and late ones are a race against the clock.
 - **The special** is every third blow (a Trial monster's second of every three): 1.4 times as hard, where the others are 0.8, so the damage evens out. The boss winds it up for 1.2 seconds
   (`Combat.SPECIAL_WINDUP`): it rears up and glows while a ring closes on it, and the blow falls as the ring shuts.
 - **Breaking it:** a big hit, a stun or a parry in that time ([which skills](SKILLS_AND_PROMOTIONS.md#1-skills)) takes the special away. The boss staggers for 1.5 seconds: it doesn't strike, and takes 30% more damage.

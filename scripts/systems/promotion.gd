@@ -27,8 +27,8 @@ const RANKS := [
 	["Legend", 280, ""],
 ]
 ## Hero level a typical player has when winning each rank (from the year sim, rounded down;
-## the last three are extrapolated). Shown on the Promotion page as a hint, never a gate.
-const RECOMMENDED_LEVEL := [1, 20, 21, 30, 50, 70, 90, 100, 120, 140, 150, 175, 190, 210, 235, 245, 260, 275]
+## the last is extrapolated). Shown on the Promotion page as a hint, never a gate.
+const RECOMMENDED_LEVEL := [1, 20, 21, 24, 50, 70, 85, 105, 125, 140, 155, 180, 190, 210, 230, 245, 260, 275]
 ## Rank that unlocks each skill slot (slot 1 is free).
 const SLOT_RANKS := [0, 1, 3, 5, 7, 11]
 const OFFLINE_RANKS := [8, 10] ## Each adds 2 hours of offline earnings.
@@ -111,6 +111,7 @@ static func is_max(rank: int) -> bool:
 ## early ranks cover less; late ones a little more.
 const COVER_EARLY := 0.30
 const COVER_LATE := 0.38
+const LEAST_JUMP := 2.0 ## Every promotion at least doubles his ATK and HP.
 const COVER_CURVE := 2.0 ## >1 keeps cover low through mid-game and rises late.
 
 
@@ -123,7 +124,7 @@ static func rank_multiplier(rank: int) -> float:
 	if rank <= 0:
 		return 1.0
 	var grown := Balance.enemy_hp_log(required_stage(rank)) - Balance.enemy_hp_log(required_stage(rank - 1))
-	return exp(cover(rank) * grown)
+	return maxf(exp(cover(rank) * grown), LEAST_JUMP)
 
 
 ## Total ATK/HP multiplier from all ranks up to `rank`.

@@ -61,7 +61,7 @@ const SUMMON_COST := 1 ## Stars per pull.
 const PITY_PULLS := 100 ## A banner guarantees its pity grade (or better) after this many pulls without one.
 ## Total pulls on a banner needed to reach summon level 1, 2, ... 11. At ~6-7 pulls a day
 ## (a typical task log) a banner gains a level every month or two through the first year.
-const SUMMON_LEVEL_PULLS := [0, 50, 150, 300, 500, 760, 1060, 1420, 1820, 2250, 2720]
+const SUMMON_LEVEL_PULLS := [0, 50, 150, 300, 500, 760, 1060, 1420, 1820, 2250, 2490]
 ## Grade odds (%) per summon level: Rusted .. Wyrmforged. Late grades unlock level by level.
 const GRADE_ODDS := [
 	[80.0, 17.0, 2.7, 0.27, 0.03, 0.0, 0.0, 0.0, 0.0, 0.0],
@@ -211,7 +211,7 @@ const BOSS_TIME := 30.0 ## Seconds to beat a boss.
 ## A boss's health and blows against enemy_hp and enemy_atk, going over BOSS_OVER's stages: early bosses are over quickly,
 ## late ones are a long test of damage against the clock, with blows soft enough to last that long.
 const BOSS_HP := [6.0, 100.0]
-const BOSS_ATK := [2.0, 1.1]
+const BOSS_ATK := [1.8, 0.95]
 const BOSS_OVER := [90, 240]
 const BOSS_LAYERS := [2, 10] ## A boss's health bar is this many layers deep, rising over the first BOSS_LAYERS_OVER stages.
 const BOSS_LAYERS_OVER := [0, 240]
@@ -224,10 +224,12 @@ const OFFLINE_CAP_HOURS := 8.0
 ## Enemy HP grows fast per stage early on and settles to a slower rate later, so
 ## early power spikes don't run away and late-game upgrades still move you forward.
 ## ln(growth per stage) = LATE + (EARLY - LATE) * e^(-stage / FALLOFF)
-const ENEMY_HP_RATE_EARLY := 0.305
-const ENEMY_HP_RATE_LATE := 0.069
-const ENEMY_HP_RATE_FALLOFF := 45.0
-const ENEMY_ATK_EXPONENT := 0.78 ## Enemy ATK grows like HP^this.
+const ENEMY_HP_RATE_EARLY := 0.302
+const ENEMY_HP_RATE_LATE := 0.0945
+const ENEMY_HP_RATE_FALLOFF := 41.0
+const BREATHER := [188, 224] ## An easier stretch from Lord Commander to Grave Knight, between these stages...
+const BREATHER_EASE := 0.015 ## ...where each stage adds this much less.
+const ENEMY_ATK_EXPONENT := 0.74 ## Enemy ATK grows like HP^this.
 const ENEMY_GOLD_GROWTH := 1.09
 
 
@@ -235,7 +237,8 @@ const ENEMY_GOLD_GROWTH := 1.09
 static func enemy_hp_log(stage: int) -> float:
 	var d := ENEMY_HP_RATE_EARLY - ENEMY_HP_RATE_LATE
 	var falloff := float(ENEMY_HP_RATE_FALLOFF) # float math even if the constant is typed as an int
-	return ENEMY_HP_RATE_LATE * stage + d * falloff * (1.0 - exp(-float(stage) / falloff))
+	var eased := BREATHER_EASE * (clampi(stage, BREATHER[0], BREATHER[1]) - BREATHER[0])
+	return ENEMY_HP_RATE_LATE * stage + d * falloff * (1.0 - exp(-float(stage) / falloff)) - eased
 
 
 static func enemy_hp(stage: int) -> float:
@@ -243,7 +246,7 @@ static func enemy_hp(stage: int) -> float:
 
 
 static func enemy_atk(stage: int) -> float:
-	return 3.0 * exp(enemy_hp_log(stage) * ENEMY_ATK_EXPONENT)
+	return 3.4 * exp(enemy_hp_log(stage) * ENEMY_ATK_EXPONENT)
 
 
 static func enemy_gold(stage: int) -> float:

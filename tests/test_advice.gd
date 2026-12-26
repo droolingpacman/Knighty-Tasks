@@ -16,9 +16,10 @@ func _state() -> PlayerState:
 
 func test_a_win_that_needs_a_lucky_crit_is_not_promised() -> void:
 	var s := _state()
-	s.growth["atk"] = 30000
-	s.growth["hp"] = 1000000
+	s.growth["hp"] = 10000000
 	s.growth["crit_dmg"] = 20000000 # a crit is worth thousands of blows
+	while Promotion.forecast(s, 12)["win"] > 30.0: # on average he'd win with time to spare
+		s.growth["atk"] += 1 + s.growth["atk"] / 10
 	assert_eq(Promotion.forecast(s, 12)["verdict"], Promotion.MAYBE)
 	s.growth["crit_rate"] = 450
 	assert_eq(Promotion.forecast(s, 12)["verdict"], Promotion.YES, "(with crits all the time it's a sure thing)")

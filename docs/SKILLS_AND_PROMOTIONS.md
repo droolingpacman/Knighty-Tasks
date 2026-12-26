@@ -255,20 +255,20 @@ Every rank multiplies ATK and HP **for good**:
 | Squire | 2-1 | ×2.3 | ×2 | 2nd skill slot |
 | Man-at-Arms | 3-1 | ×2.0 | ×4 | Techniques row 1 |
 | Sergeant | 4-3 | ×2.1 | ×9 | 3rd skill slot |
-| Knight | 5-7 | ×2.0 | ×19 | Techniques row 2 |
-| Knight-Errant | 7-3 | ×2.0 | ×37 | 4th skill slot |
-| Banneret | 9-1 | ×1.9 | ×71 | Techniques row 3 |
-| Templar | 10-9 | ×1.8 | ×125 | 5th skill slot |
-| Warden | 12-7 | ×1.7 | ×209 | Offline time +2h |
-| Paladin | 14-5 | ×1.6 | ×336 | Techniques row 4 |
-| Champion | 16-3 | ×1.6 | ×530 | Offline time +2h |
-| Warlord | 18-1 | ×1.6 | ×827 | 6th skill slot |
-| Lord Commander | 19-9 | ×1.6 | ×1.3K | |
-| Ashen Knight | 21-7 | ×1.6 | ×2.0K | |
-| Grave Knight | 23-5 | ×1.6 | ×3.1K | |
-| Abyssal Knight | 25-3 | ×1.6 | ×4.9K | |
-| Voidbound | 27-1 | ×1.6 | ×7.7K | |
-| Legend | 29-1 | ×1.7 | ×13K | |
+| Knight | 5-7 | ×2.1 | ×20 | Techniques row 2 |
+| Knight-Errant | 7-3 | ×2.1 | ×43 | 4th skill slot |
+| Banneret | 9-1 | ×2.1 | ×89 | Techniques row 3 |
+| Templar | 10-9 | ×2.0 | ×179 | 5th skill slot |
+| Warden | 12-7 | ×2.0 | ×359 | Offline time +2h |
+| Paladin | 14-5 | ×2.0 | ×719 | Techniques row 4 |
+| Champion | 16-3 | ×2.0 | ×1.4K | Offline time +2h |
+| Warlord | 18-1 | ×2.0 | ×2.9K | 6th skill slot |
+| Lord Commander | 19-9 | ×2.0 | ×5.8K | |
+| Ashen Knight | 21-7 | ×2.0 | ×12K | |
+| Grave Knight | 23-5 | ×2.0 | ×23K | |
+| Abyssal Knight | 25-3 | ×2.0 | ×46K | |
+| Voidbound | 27-1 | ×2.0 | ×92K | |
+| Legend | 29-1 | ×2.1 | ×189K | |
 
 ## 4. Hero level and Vesper's Favors
 
@@ -318,45 +318,41 @@ Sources: [Slayer Legend Wiki](https://slayerlegend.wiki/), [Promotions](https://
 
 ### The pacing model
 - **Enemy toughness grows fast early, then slower.** Each stage multiplies enemy HP by a rate that starts at
-  ~35% and settles to ~7% (`Balance.enemy_hp_log`). Early stages fly by; late ones are a grind.
-- **Promotions are a sawtooth.** Each rank's multiplier cancels part of the toughness gained since the last
-  rank: 30% of it early, rising to 38% for the last ranks. A promotion feels like a big jump; the rest has to
+  ~35% and settles to ~10% (`Balance.enemy_hp_log`). Early stages fly by; late ones are a grind.
+- **A breather** from Lord Commander to Grave Knight: there each stage adds only ~8% (`Balance.BREATHER`), so no late rank becomes a wall.
+- **Promotions are a sawtooth.** Every promotion at least doubles ATK and HP (`Promotion.LEAST_JUMP`), a little more early on. That cancels 30% of the toughness gained since the last
+  rank early on and about 40% later. A promotion feels like a big jump, good for the next several stages; the rest has to
   come from gear, skills, training and techniques, and that is the grind between trials.
-- **Enemy damage grows slower than HP** (exponent 0.78), so late trials are lost to the clock, not one-shots.
+- **Late fights are a race against the clock.** Enemy damage grows slower than HP (exponent 0.74), and boss blows soften on top, so from stage 100 on most lost fights run out of time.
+  HP still decides early bosses and many Trials.
 
 ### Simulated year
 `tests/sim_year.gd` plays a year with a simple, sensible strategy: 90 minutes of active play a day,
 offline the rest, a typical task log (work on weekdays, chores and care daily), points split two Might to
-one Fortitude, every favor claimed, the Shop's free pull taken on each banner in turn, and Last Light every evening. Days each rank was reached, over 20 seeds (and the average):
+one Fortitude, every favor claimed, the Shop's free pull taken on each banner in turn, and Last Light every evening. Scrolls are split between skills and Techniques, saving up when a Technique costs more than there is, and both sets of skills are filled with Equip best. Days each rank was reached, over 20 seeds (and the median):
 
 | Rank | Day | Rank | Day |
 |---|---|---|---|
-| Squire, Man-at-Arms | 1 | Warden | 41–82 (66) |
-| Sergeant | 1–2 | Paladin | 68–103 (86) |
-| Knight | 3–8 (5) | Champion | 86–149 (120) |
-| Knight-Errant | 8–17 (13) | Warlord | 121–174 (154) |
-| Banneret | 16–31 (22) | Lord Commander | 163–231 (190) |
-| Templar | 26–55 (37) | Ashen Knight | 223–289 (261) |
-| | | Grave Knight | 294–335 (316) |
+| Squire, Man-at-Arms | 1 | Champion | 96–132 (114) |
+| Sergeant | 1–2 | Warlord | 133–177 (156) |
+| Knight | 2–6 (4) | Lord Commander | 163–215 (182) |
+| Knight-Errant | 6–13 (12) | Ashen Knight | 193–254 (229) |
+| Banneret | 14–27 (21) | Grave Knight | 264–320 (284) |
+| Templar | 28–43 (34) | Abyssal Knight | 325–356 (340) |
+| Warden | 49–71 (58) | Voidbound | from 363 (373) |
+| Paladin | 78–102 (85) | | |
 
-Much of the spread comes from summon luck: ten seeds can put Champion a week or more off, so compare twenty before tuning for a few days. The 18 skills added power, which the enemy curve took back
-(`ENEMY_HP_RATE_EARLY` 0.30 → 0.305, `ENEMY_HP_RATE_LATE` 0.068 → 0.069): over seeds 1–8 the medians stay
-within a few days of before, except Warlord, about 2 weeks later. The Shop's free pull moves the medians over seeds 1–8 by about a week or less,
-except Warlord, 12 days sooner. Last Light moves them over seeds 1–6 by about a week or less up to Lord Commander (Warlord two weeks later)
-and brings the ranks after it 2–4 weeks sooner; the option `no_fireside` runs the year without it.
-The boss fights (specials to break, and [health that climbs](GEAR_AND_CUSTOMIZATION.md#boss-fights) and the Trial monsters' second phases) move the averages by 13 days or less: Champion 13 and Warlord 7 later, Ashen Knight 9 and Grave Knight 13 sooner. The sim also
-reports how long won fights last (about 12 seconds early, 14 to 17 from stage 50 on) and whether the others are lost to the clock or to blows.
+Much of the spread comes from summon luck, so compare twenty seeds before tuning for a few days. The option `no_fireside` runs the year without Last Light, and `quick` leaves out the live laps.
+The sim also reports how long won fights last (about 10 seconds early, 20 to 25 from stage 50 on) and whether the others are lost to the clock or to blows: up to stage 50 most bosses are lost to blows, from stage 100 on 19 in 20 to the clock.
 
-The hero level reaches 29–35 on day 1, 59–66 in week 1, 95–110 on day 30, 138–159 on day 90, 187–205 on
-day 180 and 248–262 on day 365. Tasks and the daily chest give 55% of the EXP.
+The hero level reaches 31–37 on day 1, 61–71 in week 1, 97–108 on day 30, 140–152 on day 90, 188–200 on
+day 180 and 250–262 on day 365. Tasks and the daily chest give 50–56% of the EXP.
 
 The weapon reaches a new gear grade along the way too (days in
 [GEAR_AND_CUSTOMIZATION.md](GEAR_AND_CUSTOMIZATION.md#grades-and-tiers)).
 
 Voidbound and Legend are past the first year on purpose: a long tail for dedicated players.
-The sim still shows dry spells with no new rank for 8 weeks or more: Lord Commander to Ashen Knight on 13 of
-20 seeds (up to 16 weeks, with little but Emberhold or the Sunken Library in between), and Ashen Knight to
-Grave Knight on 9 of them (up to 13 weeks). Roadmap item 8's breather is meant to fix them.
+From Champion on, a new rank usually takes 4 to 9 weeks. The longest waits are Ashen Knight to Grave Knight (a median of 60 days, 96 at worst) and Grave Knight to Abyssal Knight (54 and 76).
 
 Run it yourself (takes about a minute):
 ```
@@ -374,7 +370,8 @@ the gaps between them, so visible upgrades never dry up.
 | Faster/slower overall | `Balance.ENEMY_HP_RATE_LATE` (late growth per stage) |
 | Longer laps, tougher or richer waves | `Balance.WAVE_HP`, `WAVE_ATK`, `WAVE_PAY`; sizes in `WAVE_SIZES`, `WAVE_ROUND` |
 | Easier start | `Balance.ENEMY_HP_RATE_EARLY`, `FALLOFF` |
-| Bigger promotion jumps | `Promotion.COVER_EARLY/LATE` |
+| Bigger promotion jumps | `Promotion.LEAST_JUMP`, `COVER_EARLY/LATE` |
+| An easier stretch in the late year | `Balance.BREATHER`, `BREATHER_EASE` |
 | Easier or longer boss fights and trials | `Balance.BOSS_HP`, `BOSS_ATK`, `BOSS_OVER`: blows move the ranks far more than health does |
 | Easier trials alone | `Promotion.TRIAL_HP_MULT`, `TRIAL_ATK_MULT`, `TRIAL_TIME` |
 | More skill copies | `SkillBook.SUMMON_COST`, `SkillDB.level_cost()`, `SkillBook.FUSE_COST` |
