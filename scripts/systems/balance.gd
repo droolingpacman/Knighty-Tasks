@@ -224,9 +224,9 @@ const OFFLINE_CAP_HOURS := 8.0
 ## Enemy HP grows fast per stage early on and settles to a slower rate later, so
 ## early power spikes don't run away and late-game upgrades still move you forward.
 ## ln(growth per stage) = LATE + (EARLY - LATE) * e^(-stage / FALLOFF)
-const ENEMY_HP_RATE_EARLY := 0.302
+const ENEMY_HP_RATE_EARLY := 0.35
 const ENEMY_HP_RATE_LATE := 0.0945
-const ENEMY_HP_RATE_FALLOFF := 41.0
+const ENEMY_HP_RATE_FALLOFF := 33.8
 const BREATHER := [188, 224] ## An easier stretch from Lord Commander to Grave Knight, between these stages...
 const BREATHER_EASE := 0.015 ## ...where each stage adds this much less.
 const ENEMY_ATK_EXPONENT := 0.74 ## Enemy ATK grows like HP^this.
