@@ -167,7 +167,7 @@ weapons, three [blows](WEAPONS.md#how-he-attacks) that take turns for each kind 
 
 **The user decides:**
 - **[His new name](#rename-the-main-character-and-maybe-the-game).** His look is chosen: the wanderer's face and scarf with the ember look's armor (`candidates/player/`).
-- **Check on the phone:** his size beside the enemies, spears in two hands, whether the three blows of each kind read apart at full speed and the heavy ones hit hard enough without shaking too much, whether a heavy weapon sits well on his shoulder with every armor, whether his arms swing the right amount and the shoulder plate sits right on them, the stroll into camp, whether the hit reaction comes too often when he's surrounded, how long he lies there when he falls, and [the armors](KNIGHT.md#the-armors): does each read at a glance, and are the tall shoulders (Moonsteel, Hallowed, Primordial, Wyrmforged) too much?
+- **Check on the phone:** his size beside the enemies, spears in two hands, whether the three blows of each kind read apart at full speed and the heavy ones hit hard enough without shaking too much, whether a heavy weapon sits well on his shoulder with every armor, whether he slides along in the crouch of a heavy smash after a kill, whether his arms swing the right amount and the shoulder plate sits right on them, the stroll into camp, whether the hit reaction comes too often when he's surrounded, how long he lies there when he falls, and [the armors](KNIGHT.md#the-armors): does each read at a glance, and are the tall shoulders (Moonsteel, Hallowed, Primordial, Wyrmforged) too much?
 
 **Still to do:**
 - Being thrown back, and landing.
@@ -364,6 +364,7 @@ Rare, found in review:
 
 ## Recently done
 In short, newest first. How each works is in the other docs, and the whole story in git.
+- **New blows and heavy weapons:** three blows that take turns for each kind of weapon, and big axes and hammers carried over his shoulder, with blows and a shake of their own.
 - **The redrawn knight takes over:** he's the only knight, with every armor, outfit, cape and weapon, long weapons held in both hands, and parts that can grow. The old one is archived outside the game.
 - **A scarf and cape for every armor:** from a patched sackcloth to a dragon's wing.
 - **A tenth gear grade, Wyrmforged:** dragon scale, bone and lime fire, for the weeks after the first year. It was the test of `/new-grade`, which is corrected from it.

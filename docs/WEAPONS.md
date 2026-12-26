@@ -48,7 +48,7 @@ Every weapon has three blows that take turns (`COMBOS` in `mannequin.py`, `HeroR
   (the Halberd, the Naginata).
 - **Heavy weapons show their weight:** he carries them over his shoulder in both hands, behind his head, stays down a moment after a smash, and lifts the weapon back up
   after each blow. The arc is bigger, and each hit shakes the screen a little (`HEAVY_SHAKE`). Small axes and maces stay in one hand.
-- **A skill that lifts his weapon** always brings it down with the first blow, and the combo goes on from there.
+- **A slow blow he raises his weapon for** always comes down as the first of the three, and the combo goes on from there.
 
 ## Four star particles
 They come off points on the weapon's own outline and follow it. They are whole pixels of his, never over his face, more
