@@ -35,7 +35,7 @@ JOINTS = {"arm_near": ("torso", "glove_near"), "arm_far": ("torso", "glove_far")
 	"boot_near": ("leg_near", None), "boot_far": ("leg_far", None), "torso": ("head", None)}
 
 
-REST = (20, (-6, 3), 10)  # A heavy weapon between blows: low in both hands, its head by the ground in front of him.
+CARRY = (-140, (-8, 4), -7, True)  # A heavy weapon between blows: over his shoulder, both hands near the end of the shaft ("carried").
 
 
 def drawn(name, frames, *angles, arms=None):
@@ -46,11 +46,11 @@ def drawn(name, frames, *angles, arms=None):
 
 def both(name, frames, *holds):
 	"""The same with both hands on the shaft (hold): each of `holds` is (the weapon's angle, how far his front hand is moved, how far
-	behind it his other hand grips)."""
+	behind it his other hand grips, and True if his front fist is before his body)."""
 	out = []
 	for i, n in enumerate(frames):
-		angle, move, behind = holds[min(i, len(holds) - 1)]
-		out.append(((name, n, (move, angle, behind)), angle))
+		angle, move, *grip = holds[min(i, len(holds) - 1)]
+		out.append(((name, n, (move, angle, *grip)), angle))
 	return out
 
 
@@ -88,16 +88,16 @@ ANIMS = {
 	"raise/two_hands": {"cells": both("slash", (2,), (-62, (-4, 2), 11)) + both("slash", (2,), (-76, (-5, 0), 11)), "fps": 12.0, "loop": False},
 	"ram/two_hands": {"cells": both("charge", (2, 3, 4), (-20, (-1, 0), 11)), "fps": 14.0, "loop": False},
 	"hit/two_hands": {"cells": both("hit", (3, 4, 5), (-44, (-1, 1), 11), (-38, (-1, 1), 11), (-32, (-3, 1), 11)), "fps": 14.0, "loop": False},
-	"idle/heavy": {"cells": both("idle", range(1, 9), REST), "fps": 5.0, "loop": True},
-	"run/heavy": {"cells": both("run", range(1, 8), (16, *REST[1:])), "fps": 10.0, "loop": True},
-	"attack/heavy": {"cells": drawn("smash", (1, 2, 5, 6, 7, 7, 8), -118, -140, 20, 28, 28, 28, 16), "fps": 20.0, "loop": False, "hit": 2},
-	"attack_rise/heavy": {"cells": drawn("heave", (1, 2, 5, 6, 7, 8), 28, 12, -38, -70, -80, -64, arms="fist"), "fps": 20.0, "loop": False, "hit": 2},
-	"attack_sweep/heavy": {"cells": drawn("side_swing", (2, 3, 6, 7, 8, 8), 178, 178, 0, 8, 8, -10), "fps": 20.0, "loop": False, "hit": 2},
+	"idle/heavy": {"cells": both("idle", range(1, 9), CARRY), "fps": 5.0, "loop": True, "carried": True},
+	"run/heavy": {"cells": both("run", range(1, 8), CARRY), "fps": 10.0, "loop": True, "carried": True},
+	"attack/heavy": {"cells": drawn("smash", (1, 2, 5, 6, 7, 7, 8, 1), -118, -140, 20, 28, 28, 28, 6, -118), "fps": 20.0, "loop": False, "hit": 2},
+	"attack_rise/heavy": {"cells": drawn("heave", (1, 2, 5, 6, 7, 8), 28, 12, -38, -70, -80, -118, arms="fist"), "fps": 20.0, "loop": False, "hit": 2},
+	"attack_sweep/heavy": {"cells": drawn("side_swing", (2, 3, 6, 7, 8), 178, 178, 0, 8, -10) + drawn("smash", (1,), -118), "fps": 20.0, "loop": False, "hit": 2},
 	"raise/heavy": {"cells": drawn("smash", (1, 2), -118, -140), "fps": 12.0, "loop": False},
 	"thrust/heavy": {"cells": both("thrust", (1, 2, 4, 5, 7), (-10, (0, 4), 10), (-4, (0, 4), 10), (0, (-2, 2), 11), (0, (-2, 2), 11),
 		(-12, (-3, 2), 11)), "fps": 20.0, "loop": False, "hit": 2},
-	"ram/heavy": {"cells": both("charge", (2, 3, 4), (8, *REST[1:])), "fps": 14.0, "loop": False},
-	"hit/heavy": {"cells": both("hit", (3, 4, 5), REST), "fps": 14.0, "loop": False},
+	"ram/heavy": {"cells": both("charge", (2, 3, 4), CARRY), "fps": 14.0, "loop": False, "carried": True},
+	"hit/heavy": {"cells": both("hit", (3, 4, 5), CARRY), "fps": 14.0, "loop": False, "carried": True},
 	"idle/empty_hands": {"cells": drawn("walk", (3,), -58, arms="swing"), "fps": 1.0, "loop": True},
 	"run/empty_hands": {"cells": drawn("walk", range(2, 9), -58, arms="swing"), "fps": 13.0, "loop": True},  # The camp plays it slower.
 }
@@ -202,7 +202,7 @@ def without_far(colors):
 	return {q: c for q, c in colors.items() if q not in far and (q not in rim(colors, far) or any(by(q, d) in solid for d in SIDES))}, far
 
 
-def hold(colors, move, angle, behind):
+def hold(colors, move, angle, behind, before=False):
 	"""Both his hands on a shaft: the front fist moved a little, and the near one `behind` pixels further down the shaft."""
 	out, far = without_far(colors)
 	arm, fist = limb(colors, "arm_far"), limb(colors, "glove_far")
@@ -210,6 +210,8 @@ def hold(colors, move, angle, behind):
 	to = middle(front)
 	reach = {q: colors[nearest(arm, q)] for q in stroke([(min(x for x, _ in far) + 1, middle(arm)[1]), to], [2.2, 2.0])} if arm else {}
 	lay(out, {**reach, **front}, lambda q: q not in out or q in far)
+	if before:
+		lay(out, front, lambda q: True)
 	a = math.radians(angle)
 	return with_near(out, reaching(near_arm(colors)[1], (to[0] - behind * math.cos(a), to[1] - behind * math.sin(a))))
 
@@ -410,6 +412,11 @@ class Pose:
 		return joint, tip, math.atan2(tip[1] - joint[1], tip[0] - joint[0]), math.dist(joint, tip)
 
 
+def carries(cell):
+	"""Whether he has a weapon over his shoulder in a cell (CARRY)."""
+	return isinstance(cell[2], tuple) and cell[2][1:] == (CARRY[0], *CARRY[2:])
+
+
 def standing():
 	return Pose(picture("mannequin"))
 
@@ -420,6 +427,11 @@ def poses():
 	out = {}
 	for cell in CELLS:
 		out[cell] = Pose(picture_of(cell))
+		if carries(cell):  # Folded on his chest, his arm is too short to measure: from its top to his fist.
+			arm, hand = out[cell].of["arm_near"], middle(out[cell].of["glove_near"])
+			top = min(y for _, y in arm)
+			joint = middle(q for q in arm if q[1] < top + 5)
+			out[cell].bones["arm_near"] = joint, hand, math.atan2(hand[1] - joint[1], hand[0] - joint[0]), math.dist(joint, hand)
 		out[cell].uncover(still)
 	return out
 

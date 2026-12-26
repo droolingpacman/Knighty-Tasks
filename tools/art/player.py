@@ -33,11 +33,15 @@ COLS = 8
 ROWS = -(-len(CELLS) // COLS)
 # Bottom to top. "shoulder" is the plate over his near arm, "hand" his far glove, closed over the weapon's grip.
 SLOTS = ["cape", "legs", "boots", "body", "arms", "gloves", "scarf", "face", "hair", "gear", "shoulder", "arc", "weapon", "hand"]
+# With a weapon over his shoulder: on the plate, and behind his scarf and head.
+CARRIED = ["cape", "legs", "boots", "body", "arms", "gloves", "shoulder", "weapon", "hand", "scarf", "face", "hair", "gear", "arc"]
+CARRY_BACK = 11  # How far a carried weapon is slid back through his hands, so that its head clears his shoulder.
 SLOT_OF = {"arm_far": "arms", "arm_near": "arms", "glove_far": "hand", "glove_near": "gloves", "leg_far": "legs", "leg_near": "legs",
 	"boot_far": "boots", "boot_near": "boots", "torso": "body"}
 SHOULDER = (28.0, 38.2), (5.6, 4.6)  # Where a shoulder plate lies on the standing body: its middle, and how far it reaches.
 RISES = 16  # How far behind the shoulder a plate's spikes or wings may reach. Above it, nothing else is there.
 PLATE_TURN = 0.5  # How much of his arm's turn the plate on it follows.
+PLATE_CARRIED = -60  # And with a weapon over that shoulder: tipped back, so that its wing or horn shows below the shaft.
 STRIDE = ("run", 5, "swing")  # The pose of an armor's second drawing: his arm is back and his chest shows.
 SHADOW = 0.3  # How much of him lies in shadow.
 BOOTS = AT[1] + 40  # The row his boots start at.
@@ -321,7 +325,7 @@ class Clothes:
 		if self.plate and "arm_near" in pose.of:  # It sits on his shoulder, and goes and turns with that arm.
 			raised = reaches_up(pose)
 			joint0, joint = top_of(self.w.still.of["arm_near"]), top_of(pose.of["arm_near"], raised)
-			turn = 0 if raised else math.degrees(pose.bones["arm_near"][2] - self.w.still.bones["arm_near"][2]) * PLATE_TURN
+			turn = 0 if raised else PLATE_CARRIED if body.carries(cell) else math.degrees(pose.bones["arm_near"][2] - self.w.still.bones["arm_near"][2]) * PLATE_TURN
 			turn, dx, dy = round(turn / 15) * 15, round(joint[0] - joint0[0]), round(joint[1] - joint0[1])
 			spun = {(x + dx, y + dy): c for (x, y), c in spin(self.plate, turn, joint0).items()}
 			out["shoulder"] = {q: c for q, c in outlined(spun).items() if pose.part.get(q) not in ("glove_near", "glove_far") and q not in self.w.faces[cell]}
@@ -519,14 +523,15 @@ def write_rig(w):
 	half, margin = WEAPON_CELL // 2, (WEAPON_CELL - FRAME) // 2
 	anims = {}
 	for name, anim in body.ANIMS.items():
-		hands = [at[shows] for shows, _ in anim["cells"]]
+		back = CARRY_BACK if anim.get("carried") else 0
+		hands = [(at[shows][0] + round(back * math.cos(math.radians(turn))), at[shows][1] + round(back * math.sin(math.radians(turn)))) for shows, turn in anim["cells"]]
 		anims[name] = {**anim, "cells": [CELLS.index(shows) for shows, _ in anim["cells"]], "held": [turns.index(turn) for _, turn in anim["cells"]],
 			"at": [[x + margin - half, y + margin - half] for x, y in hands]}
 	for name in [n for n in anims if n.split("/")[0] == "thrust"]:  # With a pointed weapon the light is a dart; any other thrusts without.
 		anims[name.replace("thrust", "stab")] = {**anims[name]}
 		anims[name]["arc"] = [0] * len(anims[name]["cells"])
 	info = {
-		"frame": FRAME, "cols": COLS, "rows": ROWS, "anchor": ANCHOR, "face": [27, 21, 18, 18], "slots": SLOTS,
+		"frame": FRAME, "cols": COLS, "rows": ROWS, "anchor": ANCHOR, "face": [27, 21, 18, 18], "slots": SLOTS, "carried_slots": CARRIED,
 		"as_drawn": {"hair_color": ["hair", 0]},
 		"weapon": {"cell": WEAPON_CELL, "cols": 6, "rows": -(-len(turns) // 6)},
 		"anims": anims,

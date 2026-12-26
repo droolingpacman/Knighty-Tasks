@@ -78,7 +78,7 @@ def frame(on, anim, n, rank=-1):
 	a = RIG["anims"][as_held(anim, rank)]
 	im = Image.new("RGBA", (BIG, BIG))
 	move = a.get("move", [0] * 99)[n]
-	for slot in RIG["slots"]:
+	for slot in RIG["carried_slots" if a.get("carried") else "slots"]:
 		if slot == "weapon" and rank >= 0:
 			held = Image.open(os.path.join(player.OUT, "held", "weapon_%d.png" % rank)).convert("RGBA")
 			c, cols = a["held"][n], RIG["weapon"]["cols"]
@@ -142,6 +142,11 @@ def listed(script, after, end="]"):
 	return re.findall(r'"([^"]+)"', text[text.index(after) + len(after):].split(end)[0])
 
 
+def left_of(rank):
+	"""Where a picture of him standing starts: further back with a weapon over his shoulder."""
+	return 28 if RIG["anims"][as_held("idle", rank)].get("carried") else 40
+
+
 def weapon_board(path):
 	grades, names = listed("balance.gd", "const GRADES := ["), listed("gear_db.gd", '\t"weapon": [\n')
 	glows = listed("hero_look.gd", "const BLADE_BY_GRADE := [", "\n]")[1::3]
@@ -155,7 +160,7 @@ def weapon_board(path):
 		solid.putalpha(im.getchannel("A"))
 		paste(page, im, (x + 6, y + 6), 2)
 		paste(page, solid, (x + 6, y + 76), 2)
-		paste(page, frame(on, "idle", 0, rank).crop((40, 34, 108, 96)), (x + 74, y - 6), 3)
+		paste(page, frame(on, "idle", 0, rank).crop((left_of(rank), 34, left_of(rank) + 68, 96)), (x + 74, y - 6), 3)
 		blow = "stab" if str(rank) in RIG["stab_grips"] else "attack"
 		paste(page, frame(on, blow, RIG["anims"][as_held(blow, rank)]["hit"], rank).crop((24, 22, 128, 100)), (x + 280, y + 24), 2)
 		draw.text((x + 8, y + 182), "%s %s, %d star" % (grades[grade], name, rank % 4 + 1), fill="white")
@@ -171,7 +176,7 @@ def gear(path, zoom=3):
 		for star in range(4):
 			x, rank = 40 * zoom + star * w, g * 4 + star
 			paste(page, icon("weapon", rank), (x, g * h + 16 * zoom), zoom)
-			paste(page, frame(on, "idle", 0, rank).crop((40, 32, 110, 96)), (x + 28 * zoom, g * h), zoom)
+			paste(page, frame(on, "idle", 0, rank).crop((left_of(rank), 32, left_of(rank) + 70, 96)), (x + 28 * zoom, g * h), zoom)
 	page.save(path)
 
 
