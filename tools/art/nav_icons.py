@@ -11,6 +11,7 @@ Writes to assets/sprites/icons/nav/:
     shop.png      a stall with a striped awning (Shop tab)
     journal.png   a closed book, a gem on its clasp  (top bar menu: Past pages)
     settings.png  an iron cog                  (top bar menu: Settings)
+    spoils.png    a sack of coins with an EXP orb on top (over the battle: earned while away)
     auto.png      a small plain cog            (the AUTO button, where it turns)
     menu.png      three steel bars             (top bar: the menu button)
     stat_*.png    growth rows: atk (sword), hp (heart), regen (green cross),
@@ -248,7 +249,7 @@ STATS = ("stat_atk", "stat_hp", "stat_regen", "stat_crit_rate", "stat_crit_dmg",
          "stat_fortitude", "stat_fortune")
 TABS = ("ledger", "self", "gear", "skills", "camp")
 ICONS = {**{name: partial(tab, name) for name in TABS}, "chest_ready": chest_ready,
-         **{name: partial(drawn, name, "nav") for name in ("journal", "settings", "fireside")}, "favors": lantern, "auto": auto, "menu": menu, "alert": alert, "expand": expand,
+         **{name: partial(drawn, name, "nav") for name in ("journal", "settings", "fireside", "spoils")}, "favors": lantern, "auto": auto, "menu": menu, "alert": alert, "expand": expand,
          "collapse": collapse, "edit": edit, "remove": remove, "check": check, "power": power, "trial": trial,
          **{name: partial(drawn, name) for name in STATS},
          "stat_power": partial(trained, "stat_atk"), "stat_vitality": partial(trained, "stat_hp")}

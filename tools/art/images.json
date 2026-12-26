@@ -595,6 +595,10 @@
 				"description": "one old cream parchment scroll hanging open, brown wooden rods with gold ends at the top and the bottom, one big bright golden orange flame painted in the middle of the parchment",
 				"seed": 941
 			},
+			"spoils": {
+				"description": "one bulging worn brown leather sack, its mouth open and heaped with shiny gold coins, a rope tied round its neck, one round glowing violet orb resting on top of the coins",
+				"seed": 976
+			},
 			"journal": {
 				"description": "one thick closed old leather-bound journal, dark brown cover with gold corners and a metal clasp, a red ribbon bookmark",
 				"seed": 964
