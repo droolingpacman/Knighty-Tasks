@@ -1874,19 +1874,22 @@ func _fail_trial(events: Array[Dictionary], reason: String) -> void:
 
 # --- Estimates (offline earnings, pacing) --------------------------------------
 
-const STEP_ON := 0.1 ## Seconds lost on the way from one enemy of a line to the next, however weak they are.
+const STEP_ON := 0.15 ## Seconds he loses on the way to each enemy he swings at, however weak they are.
+const SKILLS_COUNT := 0.7 ## Share of his skills' damage that counts against a line: the rest falls on enemies already nearly dead, or waits for its moment.
 
 
-## Seconds per wave on `stage`: the run up to it and the fight through the line. Fitted to live fights with the year sim's
-## knights: his damage sets the pace against tough enemies and his swings against weak ones, and between the two both do.
+## Seconds per wave on `stage`: the run up to it and the fight through the line, which his swings and his skills share. Fitted to
+## live laps of the year sim's knights with all kinds of skills. A swing that goes through to the next enemy saves him part of the
+## step there, and what a skill fells costs him no swing at all.
 ## He gets ready for the next swing after the last while he runs up to the next wave.
 static func seconds_per_wave(hero_stats: Dictionary, stage: int) -> float:
 	var size := Balance.wave_size(stage)
 	var hp := Balance.wave_hp(stage) / size
-	var by_damage := hp / maxf(Stats.estimated_dps(hero_stats, hp, size), 0.001)
-	var interval: float = 1.0 / hero_stats["atk_speed"]
-	var each := pow(pow(by_damage, 3.0) + pow(interval + STEP_ON, 3.0), 1.0 / 3.0)
-	return size * each - interval + (SPAWN_X - ATTACK_RANGE) / (RUN_SPEED * (1.0 + Stats.run_bonus(hero_stats)))
+	var parts := Stats.damage_parts(hero_stats, hp, size)
+	var by_swings: float = 1.0 / (hp / maxf(parts["swings"], 0.001) + STEP_ON / (1.0 + parts["cleave"]))
+	var by_skills: float = parts["skills"] * SKILLS_COUNT / hp
+	return size / (by_swings + by_skills) - 1.0 / hero_stats["atk_speed"] \
+		+ (SPAWN_X - ATTACK_RANGE) / (RUN_SPEED * (1.0 + Stats.run_bonus(hero_stats)))
 
 
 ## Seconds a lap takes beyond its waves: the run to the chest, a moment there and the fade.

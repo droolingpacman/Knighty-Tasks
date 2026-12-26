@@ -96,6 +96,12 @@ const LINE_PARRIES := 0.4 ## Share of the time a parry finds a blow to turn agai
 ## With `foe_hp` it's against a line of `crowd` enemies with that much health each: a blow does no more than the
 ## enemy has left, and an area skill hits all of those it reaches.
 static func estimated_dps(s: Dictionary, foe_hp := INF, crowd := 1) -> float:
+	var parts := damage_parts(s, foe_hp, crowd)
+	return parts["swings"] + parts["skills"]
+
+
+## The same in its parts: {"swings", "skills": damage a second from each, "cleave": the share of each swing that also hits the next enemy}.
+static func damage_parts(s: Dictionary, foe_hp := INF, crowd := 1) -> Dictionary:
 	var hit := avg_hit(s)
 	var atk_buff := 0.0
 	var speed_buff := 0.0
@@ -104,6 +110,7 @@ static func estimated_dps(s: Dictionary, foe_hp := INF, crowd := 1) -> float:
 	var landed := [] ## The damage skills' casts: [id, damage of each of its hits against a plain one's, hits, casts a second].
 	var vuln := 0.0 ## Average extra damage taken from armor break and embers.
 	var swing_bonus := 0.0 ## How much harder plain swings hit (Battle Tempo), as a fraction.
+	var frenzy := [0.0, 0.0, 0.0] ## Its share of the time, how much harder his swings hit in it and how much faster they come, as fractions.
 	var cleave := 0.0 ## Share of each swing that also hits the next enemy of a line (Frenzy), on average.
 	var swing_proc := 0.0 ## Extra hits (in % ATK) every-Nth-swing passives add to each swing.
 	var moon := {} ## The equipped Full Moon, or {}.
@@ -121,7 +128,7 @@ static func estimated_dps(s: Dictionary, foe_hp := INF, crowd := 1) -> float:
 			var pp := SkillDB.power(sk["id"], sk["level"]) / 100.0
 			match info["trigger"]:
 				"swing_n" when SkillDB.effect(sk["id"]).get("kind", "") == "tempo":
-					swing_bonus += pp * SkillDB.TEMPO_SHARE
+					swing_bonus += pp * (SkillDB.TEMPO_SHARE if foe_hp == INF else 1.0) # he goes from line to line at full tempo
 					speed_buff += SkillDB.tempo_speed(sk["id"])
 				"moon": moon = sk
 				"heat":
@@ -154,8 +161,9 @@ static func estimated_dps(s: Dictionary, foe_hp := INF, crowd := 1) -> float:
 			"hunger": extra += (eff["boss"] - 1.0) * eff["pct"] / 100.0 # one boss: the estimate is for a single target
 			"opener": extra += eff["pct"] / 100.0 * OPENER_SHARE
 			"cinders": extra += eff["pct"] / 100.0 * (1.0 + eff["each"] / 100.0) if foe_hp == INF else 0.0 # a line has mostly fallen by then
+			"armor_break" when foe_hp < INF: skill_dps += foe_hp * (1.0 - 1.0 / (1.0 + eff["pct"] / 100.0)) / cd # one enemy of the line falls sooner
 			"armor_break": vuln += eff["pct"] / 100.0 * minf(eff["time"] / cd, 1.0)
-			"ember": vuln += SkillDB.ember_share(sk["id"], cd)
+			"ember": vuln += SkillDB.ember_share(sk["id"], cd) if foe_hp == INF else 0.0 # it falls before the ember bursts
 		casts += 1.0 / cd
 		match info["kind"]:
 			"strike", "aoe":
@@ -169,9 +177,12 @@ static func estimated_dps(s: Dictionary, foe_hp := INF, crowd := 1) -> float:
 					"crit_rate": crit_buff += p * uptime
 					"swing": # harder and faster at the same time
 						var faster: float = info["speed"] / 100.0
-						speed_buff += faster * uptime
-						cleave += eff["pct"] / 100.0 * uptime if crowd > 1 else 0.0
-						swing_bonus += p * uptime * (1.0 + faster) / (1.0 + faster * uptime)
+						if foe_hp < INF:
+							frenzy = [uptime, p, faster]
+							cleave += eff["pct"] / 100.0 * uptime if crowd > 1 else 0.0
+						else:
+							speed_buff += faster * uptime
+							swing_bonus += p * uptime * (1.0 + faster) / (1.0 + faster * uptime)
 	var crit_rate := minf(s["crit_rate"] + crit_buff, 1.0)
 	var buffed_hit: float = s["atk"] * (1.0 + atk_buff) * (1.0 + crit_rate * (s["crit_dmg"] - 1.0))
 	var buff_ratio := buffed_hit / hit if hit > 0.0 else 1.0 # skills hit harder while buffs are up too
@@ -193,9 +204,15 @@ static func estimated_dps(s: Dictionary, foe_hp := INF, crowd := 1) -> float:
 	swing_dps *= 1.0 + swing_bonus
 	if foe_hp < INF:
 		var plain: float = s["atk"] * (1.0 + atk_buff) * (1.0 + swing_bonus + swing_proc * s["skill_dmg"])
-		swing_dps = s["atk_speed"] * (1.0 + speed_buff) * foe_hp / swings_to_kill(foe_hp / maxf(plain, 0.001), crit_rate, s["crit_dmg"]) * (1.0 + cleave)
+		var falls: float = (1.0 - frenzy[0]) * (1.0 + speed_buff) / swings_to_kill(foe_hp / maxf(plain, 0.001), crit_rate, s["crit_dmg"])
+		if frenzy[0] > 0.0: # in it he fells some at a blow that take him two outside it: an average blow would hide that
+			plain += s["atk"] * (1.0 + atk_buff) * frenzy[1]
+			falls += frenzy[0] * (1.0 + speed_buff + frenzy[2]) / swings_to_kill(foe_hp / maxf(plain, 0.001), crit_rate, s["crit_dmg"]) \
+				* (1.0 + cleave / frenzy[0])
+		swing_dps = s["atk_speed"] * falls * foe_hp
 		proc_dps = 0.0
-	return (swing_dps + proc_dps + skill_dps * buff_ratio) * (1.0 + vuln)
+	return {"swings": (swing_dps + proc_dps) * (1.0 + vuln), "skills": skill_dps * buff_ratio * (1.0 + vuln),
+		"cleave": cleave}
 
 
 ## About how many seconds he stands against a boss or Trial monster whose blows average `atk`, up to `limit`: his HP against
@@ -236,15 +253,22 @@ static func run_bonus(s: Dictionary) -> float:
 
 
 ## Swings it takes on average to fell an enemy with `hp` times a plain hit's health, whose last blow and crits are partly wasted.
+## Late in the year a crit is worth hundreds of plain hits, so an enemy with a little more health than one takes two.
 static func swings_to_kill(hp: float, crit_rate: float, crit_dmg: float) -> float:
-	const STEPS := 60 # past this many plain hits the waste is small
-	var average := 1.0 + crit_rate * (crit_dmg - 1.0)
-	if hp > STEPS:
-		return hp / average + 0.5
-	var needed := [0.0] # by plain hits left
-	for i in range(1, ceili(hp) + 1):
-		var after_crit := hp - ceili(hp) + i - crit_dmg # `hp` is what the last step stands for
-		needed.append(1.0 + (1.0 - crit_rate) * needed[i - 1] + crit_rate * needed[maxi(ceili(after_crit), 0)])
+	const STEPS := 60 # its health is counted in this many steps at most...
+	const MANY := 6 # ...unless it takes this many crits: then what's wasted is about half a blow, a crit's share weighing more
+	if hp > STEPS and hp > MANY * crit_dmg:
+		var average := 1.0 + crit_rate * (crit_dmg - 1.0)
+		return hp / average + (1.0 + crit_rate * (crit_dmg * crit_dmg - 1.0)) / (2.0 * average * average)
+	var step := maxf(hp / STEPS, 1.0)
+	var plain := 1.0 / step # ...so a plain hit takes one off, or has this chance to
+	var crit := crit_dmg / step
+	var left := hp / step
+	var needed := [0.0] # by steps left
+	for i in range(1, ceili(left) + 1):
+		var after_crit := left - ceili(left) + i - crit # `left` is what the last step stands for
+		needed.append((1.0 + (1.0 - crit_rate) * plain * needed[i - 1] + crit_rate * needed[maxi(ceili(after_crit - 0.0001), 0)])
+			/ (1.0 - (1.0 - crit_rate) * (1.0 - plain)))
 	return maxf(needed[-1], 1.0)
 
 
@@ -253,7 +277,9 @@ static func swings_to_kill(hp: float, crit_rate: float, crit_dmg: float) -> floa
 static func _dealt_to_line(id: String, share: float, hits: float, plain: float, crit_rate: float, crit_dmg: float,
 		foe_hp: float, crowd: int) -> float:
 	var info := SkillDB.info(id)
-	var in_reach := mini(crowd, SkillDB.reach(id) if info.has("rush") else mini(SkillDB.reach(id), SkillDB.SCREEN_REACH - 1)) # four of a line are on screen
+	var reach := SkillDB.reach(id) if info.has("rush") else mini(SkillDB.reach(id), SkillDB.SCREEN_REACH - 1) # four of a line are on screen
+	# It's cast anywhere from the first of the line to the last: the average it finds within its reach.
+	var in_reach := float(crowd + 1) / 2.0 if reach >= crowd else reach * (crowd - (reach - 1) / 2.0) / crowd
 	var whole := plain * share * hits
 	if info["kind"] == "aoe":
 		if crowd < 2 and not info.has("rush"):
@@ -261,7 +287,7 @@ static func _dealt_to_line(id: String, share: float, hits: float, plain: float, 
 		if info.has("pulls"):
 			whole *= 1.0 + (in_reach - 1) * SkillDB.effect(id)["pct"] / 100.0
 		return in_reach * ((1.0 - crit_rate) * minf(whole, foe_hp) + crit_rate * minf(whole * crit_dmg, foe_hp))
-	var most := foe_hp * (in_reach if info.has("beat") else 1) # a draw's cuts go round
+	var most: float = foe_hp * (in_reach if info.has("beat") else 1.0) # a draw's cuts go round
 	return (1.0 - crit_rate) * minf(whole, most) + crit_rate * minf(whole * crit_dmg, most)
 
 
