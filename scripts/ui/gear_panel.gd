@@ -240,8 +240,8 @@ func _refresh_dialog() -> void:
 	if lvl >= max_lvl:
 		_enhance.text = "Max level"
 	else:
-		_enhance.text = "Enhance %d/%s" % [Balance.enhance_cost(_rank, lvl),
-			Stats.short(s.currencies["ingots"])]
+		_enhance.text = "Enhance %s/%d" % [Stats.short(s.currencies["ingots"]),
+			Balance.enhance_cost(_rank, lvl)]
 	_enhance.disabled = not Armory.can_enhance(s, _slot, _rank)
 	_merge.disabled = not Armory.can_merge(s, _slot, _rank)
 	_merge.visible = not last

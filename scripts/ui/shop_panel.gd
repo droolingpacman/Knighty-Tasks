@@ -445,7 +445,8 @@ func refresh() -> void:
 		card["icon"].texture = _banner_icon(banner)
 		card["title"].text = "%s · Lv %d" % [banner_name(banner), lvl]
 		var bar: ProgressBar = card["bar"]
-		var pity := "%s+ within %d pulls" % [Balance.GRADES[Shop.pity_grade(banner, lvl)], Balance.PITY_PULLS - info["pity"]]
+		var left: int = Balance.PITY_PULLS - info["pity"]
+		var pity := "%s+ %s" % [Balance.GRADES[Shop.pity_grade(banner, lvl)], "within %d pulls" % left if left > 1 else "next pull"]
 		if lvl >= Balance.SUMMON_LEVEL_PULLS.size():
 			bar.max_value = 1
 			bar.value = 1

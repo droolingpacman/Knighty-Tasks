@@ -394,7 +394,7 @@ static func cast_rule(id: String) -> String:
 	if SKILLS[id].get("timing", "") == "charge":
 		return "Casts in a fight when little of it would be wasted, such as after big hits. Waits no longer than %ds." % Combat.CHARGE_WAIT
 	if SKILLS[id].get("trigger", "") == "moon":
-		return "Passive: always active while equipped. A big hit is a damage skill with a cooldown of %ds or more. With none equipped, any damage skill counts." % BIG_COOLDOWN
+		return "Passive: always active while equipped. A big hit is a damage skill with a cooldown of %ds or more, except charges. With none equipped, any damage skill counts." % BIG_COOLDOWN
 	if SKILLS[id].get("trigger", "") == "parry":
 		return "Passive: always active while equipped. Against a boss or Trial monster it's saved for the special attack."
 	if SKILLS[id].get("aim", "") == "nearest":
@@ -478,7 +478,7 @@ static func effect_text(id: String) -> String:
 		"white_hot": return "White-hot: at full heat, his swings burn for %s of the hit over %ds" % [_pct(e["pct"]), e["time"]]
 		"ember": return "Ember: takes in %s of all damage to the enemy for %ds, then bursts. If the enemy falls first, it burns those beside it" % [_pct(e["pct"]), e["time"]]
 		"opener": return "First strike: +%s damage on an enemy still out of sword reach" % _pct(e["pct"])
-		"stacks": return "Momentum: each hit adds +%s ATK, up to %d times, until the fighting stops" % [_pct(e["pct"]), e["max"]]
+		"stacks": return "Momentum: each of these hits adds +%s ATK, up to %d times, until the fighting stops" % [_pct(e["pct"]), e["max"]]
 		"breach": return "Breach: each enemy it fells takes %ss off its cooldown, up to %ss" % [_num(e["cut"]), _num(e["most"])]
 		"cinders": return "Cinders: a burst where he stops, for %s of the hit and %s more for each enemy hit" % [_pct(e["pct"]), _pct(e["each"])]
 		"hp_cost": return "Price: costs %s of his current HP" % _pct(e["pct"])

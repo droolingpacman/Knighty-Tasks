@@ -110,7 +110,7 @@ outline; a blackletter display font was tried for them and was too hard to read 
 - Say what a thing is or does in words that make sense the first time, without the rest of the game in mind: "Winning takes 40s, and you'd last 25s.", not
   "you need 40s, you'd last 25s".
 - One space between words, and " · " between facts in a line. Never two spaces to set things apart.
-- Numbers that change all the time and have something beside them keep room for the widest digits (`CurrencyChip`), since a 1 is narrower.
+- Numbers that change all the time and have something beside them keep room for the widest digits (`CurrencyChip`), since a 1 is narrow and a 4 is wide.
 
 ## Readability on a phone
 The game is laid out on a 720 px wide canvas, which is about 1.75 px per dp on a

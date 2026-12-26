@@ -59,7 +59,7 @@ extends SceneTree
 ##   editor        open the task editor
 ##   trial         start a promotion trial
 ##   trial=N       spar with the monster of rank N's trial (1 to 17), whatever the rank
-##   trialwait     the Promotion page's trial button waiting for its monster ("It's coming…"; it stays waiting)
+##   trialwait     the Promotion page's trial button waiting for its monster ("Starting…"; it stays waiting)
 ##   stage=N       jump to stage index N (picks the biome)
 ##   best=N        deepest stage reached (default: the stage= value)
 ##   map           open the region map

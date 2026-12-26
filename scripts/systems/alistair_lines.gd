@@ -175,7 +175,7 @@ const LINES := {
 	"energy_low": ["Then don't get up. I'll come to you. I've already come to you. Good.", "You gave it all away today, I think. I hope someone noticed. I did.",
 		"Oh, you're all burned down to the glowing part. That part's still warm, though.", "Then we'll be slow. I'm good at slow. I once watched a snail go home.",
 		"We can just be quiet for a bit. I'm good at that.", "I'll do the talking bits. You just tap.", "That's all right. Nobody here needs anything from you.",
-		"Even the moon goes thin sometimes. Nobody minds.", "Then I'm glad you're sitting down. I'd sit too, if owls did.", "You came all the way here, though. That's quite something, on empty."],
+		"Even the moon goes thin sometimes. Nobody minds.", "Then I'm glad you're sitting down. I'll sit here, too.", "You came all the way here, though. That's quite something, on empty."],
 	"energy_mid": ["Steady. Like a good branch.", "That's enough to get home on. I always check that, too.", "Steady's nice. You could walk a long way on steady.",
 		"Just enough and none wasted. That's how geese do it.", "A middling flame. Those last the longest, I think.", "Good. You're about as full as the moon is, then.",
 		"That sounds comfortable. Like a boot that knows you.", "Steady. I wish my landings were."],
