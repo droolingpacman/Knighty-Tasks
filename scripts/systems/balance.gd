@@ -172,9 +172,9 @@ const BOSS_EXP_MULT := 4.7
 const KILLS_PER_LEVEL_BASE := 10.0
 const KILLS_PER_LEVEL_SQ := 5.0
 ## EXP for a paid task (Small, Medium, Big), in kills' worth at the deepest stage reached.
-## Tasks are meant to give about 60-65% of a typical day's EXP (checked with the year sim).
-const TASK_EXP_KILLS := [2500.0, 7500.0, 20000.0]
-const CHEST_EXP_KILLS := 5000.0 ## The daily goal chest's EXP, in the same units.
+## With the daily chest, tasks are meant to give about 60% of a typical day's EXP (checked with the year sim).
+const TASK_EXP_KILLS := [6000.0, 18000.0, 48000.0]
+const CHEST_EXP_KILLS := 12000.0 ## The daily goal chest's EXP, in the same units.
 ## What one level point adds, in % (Might: ATK, Fortitude: HP, Fortune: Gold and EXP).
 const ATTRIBUTE_PCT := {"might": 1.0, "fortitude": 1.0, "fortune": 1.0}
 

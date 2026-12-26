@@ -28,7 +28,7 @@ const RANKS := [
 ]
 ## Hero level a typical player has when winning each rank (from the year sim, rounded down;
 ## the last is extrapolated). Shown on the Promotion page as a hint, never a gate.
-const RECOMMENDED_LEVEL := [1, 20, 21, 24, 50, 70, 85, 105, 125, 140, 155, 180, 190, 210, 230, 245, 260, 275]
+const RECOMMENDED_LEVEL := [1, 24, 25, 26, 55, 75, 90, 110, 130, 145, 165, 185, 200, 220, 235, 250, 265, 285]
 ## Rank that unlocks each skill slot (slot 1 is free).
 const SLOT_RANKS := [0, 1, 3, 5, 7, 11]
 const OFFLINE_RANKS := [8, 10] ## Each adds 2 hours of offline earnings.
