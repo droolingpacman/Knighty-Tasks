@@ -167,7 +167,7 @@ weapons, three [blows](WEAPONS.md#how-he-attacks) that take turns for each kind 
 
 **The user decides:**
 - **[His new name](#rename-the-main-character-and-maybe-the-game).** His look is chosen: the wanderer's face and scarf with the ember look's armor (`candidates/player/`).
-- **Check on the phone:** his size beside the enemies, spears in two hands, whether the three blows of each kind read apart at full speed and the heavy ones hit hard enough without shaking too much, whether his arms swing the right amount and the shoulder plate sits right on them, the stroll into camp, whether the hit reaction comes too often when he's surrounded, how long he lies there when he falls, and [the armors](KNIGHT.md#the-armors): does each read at a glance, and are the tall shoulders (Moonsteel, Hallowed, Primordial, Wyrmforged) too much?
+- **Check on the phone:** his size beside the enemies, spears in two hands, whether the three blows of each kind read apart at full speed and the heavy ones hit hard enough without shaking too much, whether a heavy weapon sits well on his shoulder with every armor, whether his arms swing the right amount and the shoulder plate sits right on them, the stroll into camp, whether the hit reaction comes too often when he's surrounded, how long he lies there when he falls, and [the armors](KNIGHT.md#the-armors): does each read at a glance, and are the tall shoulders (Moonsteel, Hallowed, Primordial, Wyrmforged) too much?
 
 **Still to do:**
 - Being thrown back, and landing.

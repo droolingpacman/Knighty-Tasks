@@ -21,7 +21,7 @@ Everything that shows him follows it: battle, portrait, Look page and camp.
 
 ## Who he is on screen
 A stern young swordsman with messy navy hair, bold steel plates, a crimson scarf over his chin and a ragged cape. He stands 41 pixels tall, among the enemies' 39 to 42, with
-their hard outline and contrast. He faces right in a 64×64 frame, feet on row 59. He moves calmly: short steps, small swings, and arms that rise with his breath and swing as he jogs. His weapon is held out in front of him in his far hand, or in both, angled up and clear of his face.
+their hard outline and contrast. He faces right in a 64×64 frame, feet on row 59. He moves calmly: short steps, small swings, and arms that rise with his breath and swing as he jogs. His weapon is held out in front of him in his far hand, or in both, angled up and clear of his face; a big axe or hammer rests on his shoulder.
 
 He's made so that clothes and movement never have to be drawn together. It rests on one idea: **PixelLab animates a bald mannequin whose every part has its own color**, so the scripts know which pixel of each frame is
 which part, and how that part is turned. A piece of clothing is then *one* drawing of him standing, and is laid on every pose.
@@ -44,7 +44,8 @@ stab_low. All are in `ANIMS` in `mannequin.py`, and `COMBOS` there says which bl
 
 **His stances** (`STANCES` in `player.py`): one hand (most weapons), two hands (spears and everything else on a long shaft), heavy (big axes and hammers) and empty hands. For two hands on a shaft nothing is drawn:
 `hold` in `mannequin.py` lays his near arm anew on the mannequin, from the shoulder to a fist on the shaft, and every armor follows it.
-Only the three heavy blows are drawn with both fists together.
+Only the three heavy blows are drawn with both fists together. Between them a heavy weapon lies over his shoulder (`CARRY`): such an animation is `carried`, which stacks the weapon
+on the shoulder plate and behind his scarf and head (`CARRIED` in `player.py`), slides it back through his hands and tips the plate back, so that its wing or horn still shows.
 
 [His weapons](WEAPONS.md) are drawn once at each angle he uses. The rig says where his hand is, so a weapon needs nothing for a new animation.
 His fist closes on the handle, below the guard: a sword whose guard would lie under it is slid forward in `SLIDE` in `player.py`.

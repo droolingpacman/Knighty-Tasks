@@ -46,8 +46,8 @@ Every weapon has three blows that take turns (`COMBOS` in `mannequin.py`, `HeroR
 - **They only look different.** Each lands on its third frame, 20 frames a second, so timing and damage never depend on the weapon or the blow.
 - **A swing leaves an arc of light** in the grade's glow, along the way the blade went. A thrust leaves a dart. A weapon with a chopping blade swings, even on a pole
   (the Halberd, the Naginata).
-- **Heavy weapons show their weight:** he rests the head by the ground in front of him, stays down a moment after a blow, the arc is bigger, and each hit shakes the
-  screen a little (`HEAVY_SHAKE`). Small axes and maces stay in one hand.
+- **Heavy weapons show their weight:** he carries them over his shoulder in both hands, behind his head, stays down a moment after a smash, and lifts the weapon back up
+  after each blow. The arc is bigger, and each hit shakes the screen a little (`HEAVY_SHAKE`). Small axes and maces stay in one hand.
 - **A skill that lifts his weapon** always brings it down with the first blow, and the combo goes on from there.
 
 ## Four star particles
