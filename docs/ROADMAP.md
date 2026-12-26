@@ -62,7 +62,7 @@ Settled: no mana (cooldowns and stacks set the rhythm); second phases for Trial 
    - Is 1.2 seconds enough to see the wind-up and tap a skill, and does the ring show when the blow falls (`Combat.SPECIAL_WINDUP`)? Rend, Heartfire and Void Rend are raised first, so they need an early tap.
    - Is breaking a special worth it (`STAGGER_TIME`, `STAGGER_VULN`)? Riposte breaks every one by itself: too strong?
    - Is being thrown back a blow you feel, or a nuisance (`Balance.BOSS_THROW`)?
-   - Do late bosses last long enough, and do you lose to the clock as well as to blows? In the year sim, late fights are lost to blows only; softer blows with more health would change that (`Balance.BOSS_HP`, `BOSS_ATK`).
+   - Do late bosses last long enough, and do you lose to the clock as well as to blows? In the year sim it's nearly always the clock from stage 100 on (`Balance.BOSS_HP`, `BOSS_ATK`).
    - Are the layers' colors and the thin timer clear? The three new sounds: the growl, the break and the throw.
    - Trial monsters: do 3 seconds of entrance get old on a retry (a tap skips it)? Can you read the twist's line and tell what to do? Is "fury" clear from the red glow? Do the frames suit their monsters?
    - Which twists are fun and which only annoy (`Promotion.TWISTS`)? The roar's sound.
@@ -269,12 +269,14 @@ Gold and EXP per wave are in [Level flow](#level-flow-ten-waves-to-a-stage).
 In: [two sets of skills, a smarter Equip best and what's holding you back](SKILLS_AND_PROMOTIONS.md#1-skills), and [a year in a new shape](SKILLS_AND_PROMOTIONS.md#5-the-1-year-pace).
 - **Check:** whether the change to the Bosses set is noticed and felt, whether the two tabs above the slots are clear, whether Equip best takes a noticeable moment, and whether the hint on Self › Promotion names the right thing.
 - **Check the balance:** whether late bosses feel like a race against the clock, and whether enemies on the stage the player's save is at now are still fun to farm, since most stages past the first
-  few chapters are tougher than before.
+  few chapters are tougher than before (twice the health at stage 30, 5 times at 120; higher rank multipliers make up for most of it).
+- **Check the start:** whether the first two weeks still go too fast, and whether week 3 is tense or only frustrating: on day 21 the knight fell in 3 of 4 live runs of the year sim, 1 of 4 with the quicker start.
+  [What the knobs do](SKILLS_AND_PROMOTIONS.md#what-the-knobs-do-measured) has the numbers for going further or back.
 - **Done when** the user has checked these, and fixes are in.
 
 ### 11. Orders (the class ladder)
 The genre's first big goal: a second permanent ATK/HP multiplier on top of promotions.
-- Opens at Templar (days 35–50), starting the mid game. An Orders banner paid with **Stars** (shared with
+- Opens at Templar (days 26–49), starting the mid game. An Orders banner paid with **Stars** (shared with
   gear summons, so the player chooses), with summon levels and pity like the other banners.
 - About 12–15 Order ranks with original names. Merge 5 → 1 of the next rank, enhance with Ingots. The
   equipped Order multiplies ATK and HP; owned ones add a little, like gear.

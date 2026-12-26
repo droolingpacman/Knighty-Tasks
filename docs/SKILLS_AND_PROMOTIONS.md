@@ -303,7 +303,7 @@ because more of either made the first ranks come days early in the year sim. The
 events, so none can be missed and an older save claims what it has already done. The save holds only the step's number (still under its old key,
 `errand`), so steps are never moved or removed, only added at the end. How Vesper guides the player through them is in
 [DESIGN](DESIGN.md#the-tutorial).
-In the year sim the chain ends on days 23–33, with Banneret.
+In the year sim the chain ends on days 17–31, with Banneret.
 
 ## 5. The 1-year pace
 
@@ -345,6 +345,16 @@ one Fortitude, every favor claimed, the Shop's free pull taken on each banner in
 Much of the spread comes from summon luck, so compare twenty seeds before tuning for a few days. The option `no_fireside` runs the year without Last Light, and `quick` leaves out the live laps.
 The sim also reports how long won fights last (about 10 seconds early, 20 to 25 from stage 50 on) and whether the others are lost to the clock or to blows: up to stage 50 most bosses are lost to blows, from stage 100 on 19 in 20 to the clock.
 
+The deepest stage reached, over the same seeds (and the median):
+
+| Day | Stage | Day | Stage |
+|---|---|---|---|
+| 1 | 3-10 to 5-4 (4-4) | 60 | 11-10 to 13-10 (12-8) |
+| 3 | 5-3 to 6-4 (5-6) | 90 | 13-10 to 16-4 (14-8) |
+| 7 | 5-9 to 7-3 (6-8) | 180 | 18-4 to 21-2 (19-8) |
+| 14 | 7-4 to 8-10 (8-4) | 240 | 20-8 to 23-5 (22-8) |
+| 30 | 9-3 to 12-3 (10-8) | 365 | 26-4 to 28-4 (27-2) |
+
 The hero level reaches 30–34 on day 1, 62–72 in week 1, 98–116 on day 30, 142–159 on day 90, 187–203 on
 day 180 and 256–271 on day 365. Tasks and the daily chest give 56–65% of the EXP.
 
@@ -381,3 +391,31 @@ the gaps between them, so visible upgrades never dry up.
 | Stronger level points | `Balance.ATTRIBUTE_PCT` |
 | What counts as behind for a rank | `Advice.TYPICAL`, from the "typical at promotion" lines of the year sim |
 | Favor goals, rewards and Vesper's words | `VesperFavors.STEPS` |
+
+### What the knobs do, measured
+Each result is from 20 seeds of the year sim, as a starting point for the next change.
+
+- **The start** is `ENEMY_HP_RATE_EARLY` with `ENEMY_HP_RATE_FALLOFF`. The slower pair is the one in use:
+
+  | | 0.302 with 41 (quicker) | 0.35 with 33.8 (in use) |
+  |---|---|---|
+  | Stage on days 1, 7, 14, 30 | 5-3, 6-10, 8-9, 10-10 | 4-4, 6-8, 8-4, 10-8 |
+  | Sergeant, Knight, Knight-Errant, Banneret | days 1, 4, 11, 22 | days 2, 6, 13, 24 |
+  | Paladin, Champion, Warlord | days 87, 117, 160 | days 92, 120, 168 |
+  | Lord Commander to Voidbound | days 192, 240, 290, 337, 371 | days 193, 239, 291, 339, 370 |
+
+  With the slower pair enemies have 1.8 times the health at stage 20, twice at 32 to 46, 1.7 times at 80 and 1.4 times at 116. The rank multipliers
+  follow the curve by themselves and make up for most of it later.
+- **The falloff is touchy late in the year:** 33.3 instead of 33.8 brought Ashen Knight and Grave Knight 11 to 15 days sooner. Move it in steps of 0.5 or less.
+- **EXP from tasks barely moves the ranks,** because a level adds little power. 2.4 times as much took tasks and the daily chest from 40% to 60% of
+  the EXP and the hero level about 5 higher at each promotion, and no rank's median moved by more than 10 days.
+
+### After changing the pace
+These come from the sim, so bring them along in the same push:
+1. The tables and figures in [Simulated year](#simulated-year), and the table above if the start changed.
+2. `Promotion.RECOMMENDED_LEVEL`: the median hero level at each promotion, rounded, each higher than the last (a test holds that).
+3. `Advice.TYPICAL`, from the "typical at promotion" lines.
+4. The multipliers in [the table of ranks](#3-promotions-self--promotion), from `Promotion`.
+5. The days of the [gear grades](GEAR_AND_CUSTOMIZATION.md#grades-and-tiers) and of the [lands](ART_DIRECTION.md#biomes).
+
+A save keeps its stage and rank whatever changes, but the enemies on that stage take the new health at once.

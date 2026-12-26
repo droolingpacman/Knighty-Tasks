@@ -43,9 +43,9 @@ Ten grades, each with four tiers (★1 → ★4), for **40 ranks per slot**:
 | Iron | green | Arming Sword, Mace, War Axe, Halberd | day 1 |
 | Steel | blue | Longsword, Rapier, Warhammer, Partisan | days 1–10 |
 | Moonsteel | purple | Katana, Naginata, Crescent Axe, Ringblade | days 5–13 |
-| Ashen | orange | Runeblade, Censer, Greataxe, Flamberge | days 21–33 |
+| Ashen | orange | Runeblade, Censer, Greataxe, Flamberge | days 11–33 |
 | Abyssal | crimson | Voidglass Edge, Trident, Thornmaul, Twinfang | about day 75 |
-| Hallowed | pale gold | Greatsword, Morningstar, Crozier, Lance | about day 150 |
+| Hallowed | pale gold | Greatsword, Morningstar, Crozier, Lance | about day 155 |
 | Eclipsed | teal | Reaver, Kris, Orbstaff, Harvester | about day 255 |
 | Primordial | magenta | Worldcleaver, Starhammer, Riftspear, Genesis Axe | about day 315 |
 | Wyrmforged | acid lime | Fang, Jawbone, Wingblade, Dragonbreath | about day 350 |
