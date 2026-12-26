@@ -101,7 +101,9 @@ var boss_timer := 0.0
 var dead_timer := 0.0 ## > 0 while the hero is down.
 var trial_active := false ## Promotion trial duel in progress.
 var trial_timer := 0.0
-var skills: Array[Dictionary] = [] ## [{"id", "level", "cd"}] equipped skills and their cooldowns.
+var skills: Array[Dictionary] = [] ## [{"id", "level", "cd"}] the skills that fight now and their cooldowns: the Farming set, or the Bosses set in a boss fight or Trial.
+var resting: Array[Dictionary] = [] ## The other set's skills that aren't in this one. Their cooldowns run on.
+var boss_set := false ## True while the Bosses set fights: from the black before the fight to the black after it.
 var buffs: Array[Dictionary] = [] ## [{"id", "stat", "value", "time"}] active buffs.
 var stacks := {} ## Skill id -> stacks its passive has built (SkillDB "stacks").
 var swings_landed := 0 ## Swings landed so far, for "every Nth swing" passives.
@@ -150,18 +152,36 @@ func set_stats(new_stats: Dictionary) -> void:
 	_sync_skills()
 
 
-## Rebuilds the skill list from stats["skills"], keeping cooldowns of skills that stay equipped.
+## Rebuilds both skill lists from the stats, keeping the cooldowns of skills that stay equipped in either set.
 func _sync_skills() -> void:
 	var old := {}
-	for sk in skills:
+	for sk in skills + resting:
 		old[sk["id"]] = sk["cd"]
+	var farming: Array = stats.get("skills", [])
+	var bosses: Array = stats.get("boss_skills", farming)
 	skills.clear()
-	for sk in stats.get("skills", []):
-		var cd: float = old.get(sk["id"], _cooldown(sk["id"]) * 0.5) # new skills come half charged
-		skills.append({"id": sk["id"], "level": sk["level"], "cd": cd})
+	resting.clear()
+	for sk in bosses if boss_set else farming:
+		skills.append(_charged(sk, old))
+	for sk in farming if boss_set else bosses:
+		if not skills.any(func(o): return o["id"] == sk["id"]):
+			resting.append(_charged(sk, old))
 	for id in stacks.keys():
 		if not skills.any(func(sk): return sk["id"] == id):
 			stacks.erase(id)
+
+
+## An equipped skill with the cooldown it had, or half charged if it's new.
+func _charged(sk: Dictionary, old: Dictionary) -> Dictionary:
+	return {"id": sk["id"], "level": sk["level"], "cd": old.get(sk["id"], _cooldown(sk["id"]) * 0.5)}
+
+
+## Changes to the Bosses set or back. Cooldowns carry over, so a change never makes a skill ready sooner; the stacks of
+## passives that leave are lost.
+func _use_set(boss: bool) -> void:
+	if boss != boss_set:
+		boss_set = boss
+		_sync_skills()
 
 
 func _cooldown(id: String) -> float:
@@ -243,7 +263,7 @@ func step(dt: float, state: PlayerState, rng: RandomNumberGenerator) -> Array[Di
 	if dead_timer > 0.0:
 		return events # its fire was his end
 	_tick_held(dt)
-	for sk in skills:
+	for sk in skills + resting:
 		sk["cd"] -= dt # cooldowns run even while walking between fights
 	_attack_cd -= dt
 	thrown = maxf(thrown - dt, 0.0)
@@ -338,6 +358,7 @@ func _spawn_boss(state: PlayerState, events: Array[Dictionary]) -> void:
 	boss_active = true
 	boss_timer = Balance.BOSS_TIME
 	_boss_requested = false
+	_use_set(true)
 	events.append({"type": "boss_spawned", "enemy": boss["id"]})
 
 
@@ -346,7 +367,7 @@ func _spawn_trial(state: PlayerState, events: Array[Dictionary]) -> void:
 	var t := Promotion.trial_enemy(rank)
 	if _spar_rank > 0:
 		# Without crits: with late rings one is worth hundreds of blows, and the monster would outlast a knight who had none.
-		var steady := stats.merged({"crit_dmg": 1.0}, true)
+		var steady := Stats.against_boss(stats).merged({"crit_dmg": 1.0}, true)
 		t = {"hp": Stats.estimated_dps(steady) * SPAR_SECONDS, "atk": stats["hp"] * SPAR_BLOW}
 	var monster := _make_enemy(Promotion.monster(rank), t["hp"], t["atk"], 0.0, false)
 	monster["trial"] = true
@@ -361,6 +382,7 @@ func _spawn_trial(state: PlayerState, events: Array[Dictionary]) -> void:
 	trial_timer = Promotion.TRIAL_TIME
 	_trial_requested = false
 	hero_hp = stats["hp"] # start the duel fresh
+	_use_set(true)
 	events.append({"type": "trial_spawned", "enemy": monster["id"], "rank": rank})
 	intro = INTRO_TIME
 	running = false
@@ -402,6 +424,7 @@ func _reset_run(events: Array[Dictionary]) -> void:
 	_run_over = false
 	_fresh = true
 	hero_hp = stats["hp"]
+	_use_set(false) # a boss or Trial that comes now takes its own at once
 	runs += 1
 	events.append({"type": "run_reset"})
 

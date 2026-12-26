@@ -156,9 +156,18 @@ their blow on one weak enemy. There Frenzy, the charges and whatever makes swing
 (the `/skill-table` skill) to print the table.
 
 **Slots:** 1 to start, then more with promotions (Squire, Sergeant, Knight-Errant, Templar, Warlord: 6 max).
-The Skills page shows them as six cards in two rows: each equipped skill's icon, name, level and cooldown
-(after cooldown reduction; "passive" for passives), or the rank that opens a locked slot. Tapping a skill
-opens its pop-up: its numbers at its level (`SkillDB.numbers`), its second effect (`SkillDB.effect_text`), its reach,
+
+**Two sets fill them:** Farming for the laps, and Bosses for boss fights, Trials and sparring. The fight changes sets on its own: to Bosses as the boss
+or Trial monster comes, and back while the screen is black after it (`Combat._use_set`). Cooldowns of both sets run all the time and carry over, so
+a change never makes a skill ready sooner. The stacks of a passive that leaves are lost. Offline earnings go by Farming; Combat Power, Damage/s and the Trial forecast by Bosses. A new skill
+fills an empty slot of both.
+
+**Equip best** picks for the set on show (`SkillBook.best_set`): it starts from the highest grades, then swaps one skill at a time while that makes
+the set worth more. For Farming that's the Gold and EXP a second on his stage, for Bosses the damage he deals before the stage's boss fells him or its time is up (`Stats.lasts`), so a skill
+that keeps him standing, such as Riposte, earns its slot when he needs it. From the middle of the year on, Farming's pick earns about half as much again as the highest grades would, and Bosses' beats bosses a few stages further on.
+
+The Skills page has a tab for each set above its slots, and the slots, the E on a tile, Equip and Equip best are all about the set on show. The home pane shows the set that fights now. Tapping a skill
+opens its pop-up, which says which sets it's in: its numbers at its level (`SkillDB.numbers`), its second effect (`SkillDB.effect_text`), its reach,
 when it casts (`SkillDB.cast_rule`), its cooldown and owned effect, copies toward the next level and the
 next level's numbers, with Equip, Level up or Fuse. A skill not owned yet opens the same pop-up at Lv 1,
 with where to get it and no buttons.

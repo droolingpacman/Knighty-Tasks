@@ -42,7 +42,8 @@ static func compute(state: PlayerState, bonus := 1.0) -> Dictionary:
 	s["skill_dmg"] = 1.0 + (Techniques.total(state, "skill_pct") + innate_pct(state)) / 100.0
 	s["cdr"] = minf(Techniques.total(state, "cdr") / 100.0, 0.5) ## Fraction cooldowns are shortened by.
 	s["skills"] = loadout(state)
-	s["dps"] = estimated_dps(s)
+	s["boss_skills"] = loadout(state, true)
+	s["dps"] = estimated_dps(against_boss(s)) # one enemy to fight for long: a boss
 	s["power"] = combat_power(s)
 	return s
 
@@ -64,9 +65,19 @@ static func innate_pct(state: PlayerState) -> float:
 	return t
 
 
-## Equipped skills as [{"id", "level"}], in slot order.
-static func loadout(state: PlayerState) -> Array:
-	return SkillBook.active(state).map(func(id): return {"id": id, "level": state.skills[id]["level"]})
+## The equipped skills of a set (Farming, or Bosses) as [{"id", "level"}], in slot order.
+static func loadout(state: PlayerState, boss := false) -> Array:
+	return with_levels(state, SkillBook.active(state, boss))
+
+
+## Skill ids as [{"id", "level"}].
+static func with_levels(state: PlayerState, ids: Array) -> Array:
+	return ids.map(func(id): return {"id": id, "level": state.skills[id]["level"]})
+
+
+## `s` with the Bosses set as its skills, for estimates of a boss fight or a Trial.
+static func against_boss(s: Dictionary) -> Dictionary:
+	return s.merged({"skills": s["boss_skills"]}, true)
 
 
 ## Average damage per normal hit, counting crits.
@@ -185,6 +196,33 @@ static func estimated_dps(s: Dictionary, foe_hp := INF, crowd := 1) -> float:
 		swing_dps = s["atk_speed"] * (1.0 + speed_buff) * foe_hp / swings_to_kill(foe_hp / maxf(plain, 0.001), crit_rate, s["crit_dmg"]) * (1.0 + cleave)
 		proc_dps = 0.0
 	return (swing_dps + proc_dps + skill_dps * buff_ratio) * (1.0 + vuln)
+
+
+## About how many seconds he stands against a boss or Trial monster whose blows average `atk`, up to `limit`: his HP against
+## its blows, with what his skills (s["skills"]) turn aside and heal.
+static func lasts(s: Dictionary, atk: float, limit: float) -> float:
+	const VIGIL_SHARE := 0.8 # of its full guard, while it fills
+	var hp: float = s["hp"]
+	var taken := 1.0 # share of its blows that gets through
+	var slowed := 1.0 # how much longer a round of its blows takes, as it staggers
+	var heals: float = s["regen"]
+	for sk in s["skills"]:
+		var info := SkillDB.info(sk["id"])
+		var p := SkillDB.power(sk["id"], sk["level"]) / 100.0
+		var cd: float = maxf(info["cooldown"] * (1.0 - s["cdr"]), 0.1)
+		var eff := SkillDB.effect(sk["id"])
+		match info.get("trigger", info["kind"]):
+			"guard": taken *= 1.0 - minf(p * info["max"], 0.9) * VIGIL_SHARE
+			"parry": # it turns the special of each round aside, and the monster staggers
+				taken *= 1.0 - Combat.SPECIAL_MULT * info["blocks"] / 100.0 / Combat.SPECIAL_EVERY
+				slowed += Combat.STAGGER_TIME / (Combat.SPECIAL_EVERY * Combat.BOSS_ATTACK_INTERVAL)
+			"heal": heals += hp * p * (2.0 if eff.get("kind", "") == "recover" else 1.0) / cd
+		match eff.get("kind", ""):
+			"stun": slowed += eff["time"] / cd
+			"crit_heal": heals += hp * eff["pct"] / 100.0 * s["atk_speed"] * minf(s["crit_rate"] + p, 1.0) * minf(info["duration"] / cd, 1.0)
+			"hp_cost": hp *= 1.0 - eff["pct"] / 100.0
+	var lost := atk * taken / (slowed * Combat.BOSS_ATTACK_INTERVAL) - heals
+	return limit if lost * limit <= hp else hp / lost
 
 
 ## How much faster he runs on average with his skills (Frenzy), as a fraction.

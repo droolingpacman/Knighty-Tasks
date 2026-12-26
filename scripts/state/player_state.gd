@@ -8,6 +8,7 @@ const VERSION := 1
 const RETIRED_KEYS: Array = ["kills"] # 0 to OLD_RUN toward the auto-boss, before waves
 const RETIRED_SETTINGS: Array = ["dev_hero"] # the redrawn knight, while the old one was the default
 const OLD_RUN := 10
+const SLOT_KEYS: Array = ["skill_slots", "boss_slots"] ## The two sets of equipped skills.
 
 var gold := 0.0
 var currencies := {"stars": 0, "ingots": 0, "crystals": 0, "hearts": 0, "scrolls": 0}
@@ -28,7 +29,9 @@ var free_pull_day := "" ## Day key of the last free pull taken in the Shop ("" =
 ## skill id -> {"count": spare copies, "level": 1..}. Present = owned.
 var skills := {}
 ## Equipped skills, one per slot ("" = empty). Only the first SkillBook.open_slots() are usable.
+## These are the Farming set; the Bosses set takes their place in a boss fight or a Trial.
 var skill_slots: Array = ["", "", "", "", "", ""]
+var boss_slots: Array = ["", "", "", "", "", ""]
 ## technique id -> level
 var techniques := {}
 var rank := 0 ## Promotion rank (0 = Recruit).
@@ -92,6 +95,7 @@ func to_dict() -> Dictionary:
 		"free_pull_day": free_pull_day,
 		"skills": skills,
 		"skill_slots": skill_slots,
+		"boss_slots": boss_slots,
 		"techniques": techniques,
 		"rank": rank,
 		"hero_level": hero_level,
@@ -127,7 +131,7 @@ func to_dict() -> Dictionary:
 			d["items"][id]["awaken"] = over_limit["awaken"][id]
 	for key in unknown:
 		var kept = unknown[key]
-		if key == "skill_slots":
+		if key in SLOT_KEYS:
 			for i in kept.size():
 				if i >= d[key].size():
 					d[key].append(kept[i])
@@ -170,10 +174,8 @@ static func from_dict(saved_state: Dictionary, backup := {}) -> PlayerState:
 		if SkillDB.SKILLS.has(id):
 			var sk: Dictionary = d["skills"][id]
 			s.skills[id] = {"count": int(sk.get("count", 0)), "level": int(sk.get("level", 1))}
-	var slots: Array = d.get("skill_slots", [])
-	for i in mini(slots.size(), s.skill_slots.size()):
-		var id := str(slots[i])
-		s.skill_slots[i] = id if s.skills.has(id) and SkillDB.slotted(id) else "" # owned ones only; innate skills take no slot
+	_load_slots(s, s.skill_slots, d.get("skill_slots", []))
+	_load_slots(s, s.boss_slots, d.get("boss_slots", s.skill_slots)) # a save from before there were two sets fights bosses as it did
 	for id in d.get("techniques", {}):
 		if Techniques.LIST.has(id):
 			s.techniques[id] = int(d["techniques"][id])
@@ -220,6 +222,13 @@ static func from_dict(saved_state: Dictionary, backup := {}) -> PlayerState:
 			s.over_limit.get_or_add("awaken", {})[id] = saved_awaken
 	s.unknown = _find_unknown(d, s)
 	return s
+
+
+## Fills `slots` from the saved ones: owned skills only, and innate skills take no slot.
+static func _load_slots(s: PlayerState, slots: Array, saved: Array) -> void:
+	for i in mini(saved.size(), slots.size()):
+		var id := str(saved[i])
+		slots[i] = id if s.skills.has(id) and SkillDB.slotted(id) else ""
 
 
 ## An equipped item this build doesn't have, or that isn't owned: wears the best owned one instead.
@@ -278,11 +287,13 @@ static func _find_unknown(d: Dictionary, s: PlayerState) -> Dictionary:
 			out["settings"].erase(key)
 		if out["settings"].is_empty():
 			out.erase("settings")
-	out.erase("skill_slots")
 	out.erase("outfits_seen")
 	# Slots holding a skill this build doesn't know, or past its slot count; broken entries are dropped.
-	var slots = d.get("skill_slots", [])
-	if slots is Array:
+	for key in SLOT_KEYS:
+		out.erase(key)
+		var slots = d.get(key, [])
+		if not slots is Array:
+			continue
 		var kept := []
 		for i in slots.size():
 			var id = slots[i]
@@ -290,7 +301,7 @@ static func _find_unknown(d: Dictionary, s: PlayerState) -> Dictionary:
 				and (i >= s.skill_slots.size() or not SkillDB.SKILLS.has(id))
 			kept.append(id if keep else "")
 		if kept.any(func(id): return id != ""):
-			out["skill_slots"] = kept
+			out[key] = kept
 	var seen = d.get("outfits_seen", [])
 	if seen is Array:
 		var lost: Array = seen.filter(func(id): return not known["outfits_seen"].has(str(id)))

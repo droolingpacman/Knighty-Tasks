@@ -11,7 +11,8 @@ extends SceneTree
 ##   tasks         a few sample tasks in the Ledger (a new game has none)
 ##   history       the sample tasks with five weeks of logged tasks, five done today
 ##   skilled       rank 4, skills summoned/levelled/equipped, techniques bought
-##   skills=A,B,.. own exactly these skills and equip them in order (raises the rank for the slots)
+##   skills=A,B,.. own exactly these skills and equip them in order, in both sets (raises the rank for the slots)
+##   bosses        the Skills page shows the Bosses set
 ##   tap=ID[@N]    tap that skill's icon at frame N (default 120; it casts if it can), in the row on screen:
 ##                 the home pane's slots, or the Skills page's
 ##   manual        the AUTO switch off: skills cast only when tapped
@@ -113,6 +114,9 @@ func _process(_d) -> bool:
 		for i in 6:
 			Armory.enhance(g.state, "weapon", g.state.equipped["weapon"])
 		g.gear_changed()
+	if frames == 30 and OS.get_cmdline_user_args().has("bosses"):
+		for p in root.find_children("*", "SkillsPanel", true, false):
+			p.show_set(true)
 	if frames == 2 and OS.get_cmdline_user_args().has("wealthy"):
 		var g = root.get_node("Game")
 		g.state.gold += 48800
@@ -149,6 +153,7 @@ func _process(_d) -> bool:
 		SkillBook.summon(g.state, 160, g.rng)
 		SkillBook.level_all(g.state)
 		SkillBook.equip_best(g.state)
+		SkillBook.equip_best(g.state, true)
 		for i in 12:
 			for id in ["sharpen", "iron_hide", "plunder", "keen_eye", "focus"]:
 				Techniques.buy(g.state, id)
@@ -189,9 +194,11 @@ func _process(_d) -> bool:
 			g.state.skills.clear()
 			for i in g.state.skill_slots.size():
 				g.state.skill_slots[i] = ""
+				g.state.boss_slots[i] = ""
 			var slot := 0
 			for id in ids:
 				SkillBook.add_skill(g.state, id)
+				SkillBook.equip(g.state, slot, id, true)
 				if SkillBook.equip(g.state, slot, id):
 					slot += 1
 			g.stats_changed()

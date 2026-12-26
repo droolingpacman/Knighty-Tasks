@@ -55,6 +55,30 @@ func test_skills_panel_equips_and_levels() -> void:
 	_teardown()
 
 
+func test_the_skills_page_edits_the_set_on_show() -> void:
+	var s := _setup()
+	SkillBook.add_skill(s, "rend")
+	s.skill_slots = ["lunge", "", "", "", "", ""]
+	s.boss_slots = ["lunge", "", "", "", "", ""]
+	var p: SkillsPanel = _panel("res://scripts/ui/skills_panel.gd")
+	_buttons(p, "Bosses")[0].pressed.emit()
+	assert_true(p._sets[1].button_pressed and not p._sets[0].button_pressed)
+	p._select("rend")
+	p._equip.pressed.emit()
+	assert_eq(s.boss_slots[1], "rend")
+	assert_eq(s.skill_slots[1], "", "(Farming is left alone)")
+	p._select("rend")
+	assert_true(p._dialog.subtitle.text.ends_with("In Bosses"), p._dialog.subtitle.text)
+	p._slots._process(0.0)
+	assert_eq(p._slots._ids[1], "rend", "its slots show the Bosses set")
+	p._dialog.hide()
+	_buttons(p, "Farming")[0].pressed.emit()
+	assert_eq(p._grid_tiles["rend"].badge.text, "")
+	p._slots._process(0.0)
+	assert_eq(p._slots._ids[1], "")
+	_teardown()
+
+
 func test_a_skill_not_owned_opens_its_own_pop_up() -> void:
 	var s := _setup()
 	SkillBook.add_skill(s, "lunge")
@@ -555,6 +579,7 @@ func test_tapping_a_skill_icon_casts_it() -> void:
 	_nodes.append(bar)
 	bar.size = Vector2(680, 112)
 	var c: Combat = _game.combat
+	c._use_set(false) # another test may have left a boss fight
 	var saved_skills := c.skills
 	var state: PlayerState = _game.state
 	state.skill_slots = ["rend", "heavy_blow", "", "", "", ""]

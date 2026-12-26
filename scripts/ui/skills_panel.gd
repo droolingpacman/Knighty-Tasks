@@ -1,7 +1,7 @@
 class_name SkillsPanel
 extends VBoxContainer
-## Skills › Skills: the equipped slots (a live SkillBar: a tap casts) and the whole collection. Skills
-## auto-cast in battle from the equipped slots.
+## Skills › Skills: the two sets of slots, Farming and Bosses, picked with the tabs above them (a live SkillBar: a tap
+## casts), and the whole collection. Skills auto-cast in battle from the set that fights.
 ##
 ## Tap a skill in the collection to open its details in a pop-up.
 ## "Equip" puts it in a free slot, or closes the pop-up and asks you to tap the
@@ -12,6 +12,8 @@ const TILE := Vector2(96, 96) ## The 32 px icons at 3x; each brings its own grad
 
 var _selected := ""
 var _choosing_slot := false
+var _boss := false ## The set on show is Bosses; everything on the page is about that one.
+var _sets: Array[Button] = [] ## The Farming and Bosses tabs.
 var _slots: SkillBar
 var _grid_tiles := {} ## id -> CollectionTile
 var _dialog: DetailDialog
@@ -33,7 +35,20 @@ var _news := "" ## Last fusion result, shown in the hint until the next action.
 func _ready() -> void:
 	add_theme_constant_override("separation", 14)
 
+	var sets := HBoxContainer.new()
+	sets.alignment = BoxContainer.ALIGNMENT_CENTER
+	sets.add_theme_constant_override("separation", 12)
+	add_child(sets)
+	for title in ["Farming", "Bosses"]:
+		var b := UITheme.button(title, 22)
+		b.toggle_mode = true
+		b.custom_minimum_size = Vector2(190, 56)
+		b.pressed.connect(show_set.bind(title == "Bosses"))
+		sets.add_child(b)
+		_sets.append(b)
+
 	_slots = SkillBar.new()
+	_slots.follows = false
 	_slots.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_slots.slot_chosen.connect(_on_slot)
 	_slots.empty_slot_pressed.connect(func():
@@ -109,6 +124,15 @@ func guide_target(_what: String) -> Control:
 	return _best
 
 
+## Shows the Farming set or the Bosses set.
+func show_set(boss: bool) -> void:
+	_boss = boss
+	_choosing_slot = false
+	_selected = ""
+	_news = ""
+	refresh()
+
+
 static func _icon_of(id: String) -> Texture2D:
 	return load("res://assets/sprites/icons/skills/%s.png" % id)
 
@@ -144,7 +168,7 @@ func _on_dialog_visibility() -> void:
 func _on_slot(i: int) -> void:
 	if not _choosing_slot or _selected == "" or i >= SkillBook.open_slots(Game.state):
 		return
-	SkillBook.equip(Game.state, i, _selected)
+	SkillBook.equip(Game.state, i, _selected, _boss)
 	_choosing_slot = false
 	_selected = ""
 	Game.stats_changed()
@@ -152,15 +176,15 @@ func _on_slot(i: int) -> void:
 
 func _on_equip() -> void:
 	var s := Game.state
-	var at := s.skill_slots.find(_selected)
+	var at := SkillBook.slots(s, _boss).find(_selected)
 	if at >= 0 and at < SkillBook.open_slots(s):
-		SkillBook.unequip(s, at)
+		SkillBook.unequip(s, at, _boss)
 		_dialog.hide()
 		Game.stats_changed()
 		return
-	var free := s.skill_slots.find("")
+	var free := SkillBook.slots(s, _boss).find("")
 	if free >= 0 and free < SkillBook.open_slots(s):
-		SkillBook.equip(s, free, _selected)
+		SkillBook.equip(s, free, _selected, _boss)
 		_dialog.hide()
 		Game.stats_changed()
 	else:
@@ -218,7 +242,7 @@ static func _result_text(results: Array) -> String:
 
 
 func _on_equip_best() -> void:
-	SkillBook.equip_best(Game.state)
+	SkillBook.equip_best(Game.state, _boss)
 	_choosing_slot = false
 	_selected = ""
 	Game.stats_changed()
@@ -230,6 +254,9 @@ func refresh() -> void:
 	var s := Game.state
 	_fuse_all.visible = SkillBook.can_fuse_any(s)
 	_slots.choosing = _choosing_slot
+	_slots.boss = _boss
+	for i in _sets.size():
+		_sets[i].set_pressed_no_signal(_boss == (i == 1))
 	var open := SkillBook.open_slots(s)
 	for id in _grid_tiles:
 		var t: CollectionTile = _grid_tiles[id]
@@ -249,7 +276,7 @@ func refresh() -> void:
 				t.corner.text = "Lv %d" % sk["level"]
 				var need := SkillDB.level_cost(sk["level"])
 				t.set_bar(float(sk["count"]) / need, "%d/%d" % [sk["count"], need])
-			t.badge.text = "E" if s.skill_slots.find(id) in range(open) else ""
+			t.badge.text = "E" if SkillBook.slots(s, _boss).find(id) in range(open) else ""
 			t.dot.visible = SkillBook.can_level(s, id) or SkillBook.can_fuse(s, id)
 		else:
 			t.set_frame(Color("101216"), UITheme.BORDER, 0)
@@ -273,10 +300,10 @@ func _refresh_detail() -> void:
 	var sk: Dictionary = s.skills[_selected]
 	var lvl: int = sk["level"]
 	var open := SkillBook.open_slots(s)
-	var at := s.skill_slots.find(_selected)
+	var at := SkillBook.slots(s, _boss).find(_selected)
 	var equipped := at >= 0 and at < open
 	_dialog.set_head(_icon_of(_selected), info["name"], SkillDB.grade_color(_selected),
-		"%s  ·  Lv %d%s" % [Balance.GRADES[info["grade"]], lvl, "  ·  Equipped" if equipped else ""])
+		"%s  ·  Lv %d%s" % [Balance.GRADES[info["grade"]], lvl, _where(_selected)])
 	_detail_numbers.text = SkillDB.numbers(_selected, lvl)
 	_detail_effect.text = SkillDB.effect_text(_selected)
 	_detail_effect.visible = _detail_effect.text != ""
@@ -310,6 +337,15 @@ func _refresh_detail() -> void:
 	_fuse.visible = can_fuse_up
 	_fuse.text = ("Fuse %d → %s" % [SkillBook.FUSE_COST, Balance.GRADES[info["grade"] + 1]]) if can_fuse_up else "Fuse"
 	_fuse.disabled = not SkillBook.can_fuse(s, _selected)
+
+
+## "  ·  In Farming and Bosses": the sets that have the skill equipped, or "".
+static func _where(id: String) -> String:
+	var sets: Array[String] = []
+	for boss in [false, true]:
+		if SkillBook.active(Game.state, boss).has(id):
+			sets.append("Bosses" if boss else "Farming")
+	return "  ·  In " + " and ".join(sets) if not sets.is_empty() else ""
 
 
 ## "Reach: 3 steps  ·  " for a skill that hits enemies, "" for the rest.

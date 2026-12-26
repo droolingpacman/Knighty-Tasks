@@ -49,10 +49,12 @@ func _of(events: Array, type: String) -> Array:
 
 func test_the_fight_waits_for_the_entrance() -> void:
 	_state = PlayerState.new()
-	var c := Combat.new(Stats.compute(_state))
-	c.skills = [{"id": "lunge", "level": 1, "cd": 5.0}]
+	var st := Stats.compute(_state)
+	st["boss_skills"] = [{"id": "lunge", "level": 1}]
+	var c := Combat.new(st)
 	c._spar_rank = 5
 	c._spawn_trial(_state, [])
+	c.skills[0]["cd"] = 5.0
 	var events := _run(c, Combat.INTRO_WALK + 0.1)
 	assert_true(events.is_empty() and not c.running)
 	assert_near(c.enemies[0]["x"], Combat.INTRO_X, 0.01, "(it has come in)")

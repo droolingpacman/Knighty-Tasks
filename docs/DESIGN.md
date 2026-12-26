@@ -131,8 +131,8 @@ The code and the saves call it `Fireside`, its first name. Questions and answers
 - **GDScript**: Godot's Python-like scripting language. All game and app logic is written in it.
 - **Portrait layout**: as in the genre (Slayer Legend, for one), the battle fills the top of the
   screen and the menus with a slim tab bar the bottom (Ledger / Self / Gear / Skills / [Camp](CAMP.md)). With
-  no tab open the bottom is the **home pane**, a little under half the screen: the six skill slots
-  to tap and cast (tasks live in the Ledger tab). The AUTO switch (off: skills cast only
+  no tab open the bottom is the **home pane**, a little under half the screen: the six slots of
+  the [set of skills](SKILLS_AND_PROMOTIONS.md#1-skills) that fights now, to tap and cast (tasks live in the Ledger tab). The AUTO switch (off: skills cast only
   when tapped) sits in the battle's bottom right corner, over any menu. Opening a tab slides the menu up a little past
   half; tapping its button again closes it back to the home pane, where the game starts. The top bar, as in
   most idle games, has the hero's portrait with their level at the left (tap it for Self › Level), the rank's
@@ -216,7 +216,7 @@ journal     tasks   id -> name, category, tier, pinned, hidden, archived, create
             times   day -> task id -> minutes since midnight when it was checked off that day
             firesides  day -> question id -> answer 1 to 5, and the note
 game save   gold, currencies, growth, training, items, equipped, summons, free_pull_day, skills,
-            skill_slots, techniques, rank, hero_level, exp, attributes, errand, stage, best_stage,
+            skill_slots (the Farming set), boss_slots (the Bosses set), techniques, rank, hero_level, exp, attributes, errand, stage, best_stage,
             waves (cleared in the lap under way), lap_done (its chest opened since the last boss), appearance, settings, outfits_seen, last_seen, rested_until, cat_day (the last cat met), vesper (what the shopkeeper said and has told),
             alistair (the same for the owl)
 ```

@@ -46,14 +46,14 @@ static func gear_ready(state: PlayerState) -> bool:
 	return false
 
 
-## A skill can level up or fuse, or an open slot is empty while a skill sits unused.
+## A skill can level up or fuse, or an open slot of either set is empty while a skill sits unused.
 static func skills_ready(state: PlayerState) -> bool:
 	for id in state.skills:
 		if SkillBook.can_level(state, id) or SkillBook.can_fuse(state, id):
 			return true
-	var active := SkillBook.active(state)
+	var active := mini(SkillBook.active(state).size(), SkillBook.active(state, true).size())
 	var slottable := state.skills.keys().filter(func(id): return SkillDB.slotted(id)).size() # Void Heart needs no slot
-	return active.size() < SkillBook.open_slots(state) and active.size() < slottable
+	return active < SkillBook.open_slots(state) and active < slottable
 
 
 static func techniques_ready(state: PlayerState) -> bool:
