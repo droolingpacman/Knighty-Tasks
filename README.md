@@ -83,7 +83,7 @@ After that the game updates itself from **Settings › Updates** (in the top bar
 - [Art & sound direction](docs/ART_DIRECTION.md): style, palette, grades, lands, how art and sound are made
   ([hear the effects](docs/audio/sfx-demo.ogg))
 - [The knight](docs/KNIGHT.md): his layers, armor, capes, hair and outfits, and how to draw more
-- [Weapons](docs/WEAPONS.md): all 40, the slash and the thrust, particles, and how to make more
+- [Weapons](docs/WEAPONS.md): all 40, how he fights with each kind, particles, and how to make more
 - [Menus](docs/MENUS.md): the UI kit, pages, fonts and sizes for a phone
 
 ## Project layout

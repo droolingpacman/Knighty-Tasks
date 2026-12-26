@@ -163,14 +163,14 @@ Both are in ([time of day](DESIGN.md#4-learning-which-tasks-to-suggest), [Last L
 
 ### 1. The player character: built to grow
 In: [the redrawn knight](KNIGHT.md#who-he-is-on-screen), with an armor for every grade, his coat, 4 hair styles, 8 outfits, capes and all the
-weapons, eleven animations, one- and two-handed stances, and the system that lets a piece or an animation be added without touching the rest. The one he replaced is in [an archive](../tools/art/archive/old_knight/README.md), out of the game.
+weapons, three [blows](WEAPONS.md#how-he-attacks) that take turns for each kind of weapon, one-handed, two-handed and heavy stances, and the system that lets a piece or an animation be added without touching the rest. The one he replaced is in [an archive](../tools/art/archive/old_knight/README.md), out of the game.
 
 **The user decides:**
 - **[His new name](#rename-the-main-character-and-maybe-the-game).** His look is chosen: the wanderer's face and scarf with the ember look's armor (`candidates/player/`).
-- **Check on the phone:** his size beside the enemies, spears in two hands, whether his arms swing the right amount and the shoulder plate sits right on them, the stroll into camp, whether the hit reaction comes too often when he's surrounded, how long he lies there when he falls, and [the armors](KNIGHT.md#the-armors): does each read at a glance, and are the tall shoulders (Moonsteel, Hallowed, Primordial, Wyrmforged) too much?
+- **Check on the phone:** his size beside the enemies, spears in two hands, whether the three blows of each kind read apart at full speed and the heavy ones hit hard enough without shaking too much, whether his arms swing the right amount and the shoulder plate sits right on them, the stroll into camp, whether the hit reaction comes too often when he's surrounded, how long he lies there when he falls, and [the armors](KNIGHT.md#the-armors): does each read at a glance, and are the tall shoulders (Moonsteel, Hallowed, Primordial, Wyrmforged) too much?
 
 **Still to do:**
-- Stances of their own for more kinds of weapon (a heavy two-handed overhead for big axes and hammers), being thrown back, and landing.
+- Being thrown back, and landing.
 - New slots the system has room for: off-hand, something on his back, dyes for each part, mixing pieces of different armors on the Look page, body types.
 
 Best settled before the PixelLab skill effects, more outfits and armor looks for each star: all of them are drawn to fit his poses.

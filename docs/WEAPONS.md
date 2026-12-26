@@ -35,11 +35,20 @@ A new weapon takes its colors from its grade's row. The glow, which colors the s
 | Wyrmforged | Dragon bone and scale, ivory with lime fire along the edge | ivory `#f0e8cc`, scale `#425c3a`, `#b4ff28` | dark hide `#564e38` | Fang | Jawbone | Wingblade | Dragonbreath |
 
 ## How he attacks
-Both attacks take five frames at 20 a second, and the blow lands on the third, so timing and damage never depend on the weapon.
-- **Slash** (most weapons): two frames of wind-up, then a wide arc in the grade's glow.
-- **Thrust** (Pitchfork, Rapier, Partisan, Trident, Lance, Riftspear, Dragonbreath): for weapons made to stab. He draws the weapon back level,
-  lunges, and a dart of light in the grade's glow replaces the arc. A weapon with a chopping blade slashes, even on a pole
+Every weapon has three blows that take turns (`COMBOS` in `mannequin.py`, `HeroRig.blow`), each following from where the last one ended:
+
+| Weapon | First | Second | Third |
+|---|---|---|---|
+| In one hand, or both on a long shaft | A chop from above | A cut rising from the ground | A level sweep, turning his whole body |
+| Pointed (Pitchfork, Rapier, Partisan, Trident, Lance, Riftspear, Dragonbreath) | A straight thrust | One from the shoulder, down into them | A long, low lunge |
+| Heavy (Warhammer, Crescent Axe, Greataxe, Thornmaul, Starhammer, Genesis Axe) | A smash from overhead that ends in a crouch | A heave from the ground up, onto his toes | A wide swing round from behind his back |
+
+- **They only look different.** Each lands on its third frame, 20 frames a second, so timing and damage never depend on the weapon or the blow.
+- **A swing leaves an arc of light** in the grade's glow, along the way the blade went. A thrust leaves a dart. A weapon with a chopping blade swings, even on a pole
   (the Halberd, the Naginata).
+- **Heavy weapons show their weight:** he rests the head by the ground in front of him, stays down a moment after a blow, the arc is bigger, and each hit shakes the
+  screen a little (`HEAVY_SHAKE`). Small axes and maces stay in one hand.
+- **A skill that lifts his weapon** always brings it down with the first blow, and the combo goes on from there.
 
 ## Four star particles
 They come off points on the weapon's own outline and follow it. They are whole pixels of his, never over his face, more
@@ -78,7 +87,8 @@ A rank is grade × 4 + star − 1, from 0. Saves hold the rank, so a new look or
    - A head or a creature needs its parts apart to read: the Dragonbreath was a blob until its jaws were open 4 pixels to each side of the flame.
    - Details under 2 pixels wide are lost. Two or three colors and one accent are enough.
 3. **Pointed?** Add its rank to `THRUSTS` (and its name to the list in `test_pointed_weapons_thrust`).
-   A long shaft? Add it to `STANCES` in `player.py` too, and he holds it in both hands. A sword whose guard lies under his fist is slid forward
+   A long shaft, or a big axe or hammer? Add it to `two_hands` or `heavy` in `STANCES` in `player.py` too (a heavy one also to the list in
+   `test_only_big_axes_and_hammers_are_heavy`), and he holds it in both hands. A sword whose guard lies under his fist is slid forward
    in `SLIDE` there.
 4. **Build and look** (free, repeat until it's right):
    ```

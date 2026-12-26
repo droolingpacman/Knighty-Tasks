@@ -4,7 +4,7 @@ How he looks and is put together: his body, armor, capes, hair and outfits, and 
 [Weapons](WEAPONS.md). What the player can pick, and how outfits are earned, is in
 [Customization](GEAR_AND_CUSTOMIZATION.md#5-character-customization).
 
-![Idle, run, attack, stab, cast, raise, ram, hit and death](screenshots/knight.gif)
+![Idle, run, his blows with a sword, a naginata, a greataxe and a partisan, cast, raise, ram, hit and death](screenshots/knight.gif)
 
 The knight he replaced, with his art, scripts and recipes, is kept in [`tools/art/archive/old_knight/`](../tools/art/archive/old_knight/README.md). Nothing in the game uses it.
 
@@ -39,10 +39,12 @@ which part, and how that part is turned. A piece of clothing is then *one* drawi
 and each could come from another armor. The scarf takes the cape's color, and stays on without a cape.
 Every armor also comes with [a scarf and cape of its own](#the-armors), worn when the Look page's Cape says "Armor's own".
 
-**His animations:** idle, run, attack, thrust, stab (a thrust with a dart of light, for pointed weapons), raise, ram, hit, death, cast and sit, all in `ANIMS` in `mannequin.py`.
+**His animations:** idle, run, raise, ram, hit, death, cast, sit, and [his blows](WEAPONS.md#how-he-attacks): attack, attack_rise, attack_sweep, thrust (with any weapon, for skills), stab, stab_high and
+stab_low. All are in `ANIMS` in `mannequin.py`, and `COMBOS` there says which blows take turns.
 
-**His stances:** one hand (most weapons), two hands (`STANCES` in `player.py`: spears and everything else on a long shaft) and empty hands. For two hands nothing is drawn:
+**His stances** (`STANCES` in `player.py`): one hand (most weapons), two hands (spears and everything else on a long shaft), heavy (big axes and hammers) and empty hands. For two hands on a shaft nothing is drawn:
 `hold` in `mannequin.py` lays his near arm anew on the mannequin, from the shoulder to a fist on the shaft, and every armor follows it.
+Only the three heavy blows are drawn with both fists together.
 
 [His weapons](WEAPONS.md) are drawn once at each angle he uses. The rig says where his hand is, so a weapon needs nothing for a new animation.
 His fist closes on the handle, below the guard: a sword whose guard would lie under it is slid forward in `SLIDE` in `player.py`.
@@ -61,8 +63,10 @@ Each drawing costs 1 generation. Its words go in `images.json`: try seeds with `
 - **Outfit:** its headgear, mantle or both under one name, then a line in `Outfits.LIST`: `hides_hair`, `over` (it has a `gear/` sheet) and `mantle`
   (his collar's color). `tests/test_hero_look.gd` checks that each shows.
 - **Animation:** `anims` of `player`. Call his limbs by color ("the red fist on the yellow arm"), or PixelLab moves the wrong one. Never mention a weapon, or it
-  draws one: say the magenta fist is empty. Ask for small, calm movements. Then list its good frames in `ANIMS`
-  with the weapon's angle in each. Every piece follows by itself.
+  draws one: say the magenta fist is empty. Ask for small, calm movements, or for a blow a firm and clear one. Then list its good frames in `ANIMS`
+  with the weapon's angle in each. Every piece follows by itself. If lines of speed or scraps of cape are left on him, name it in `UNTIDY`.
+- **Blow:** an animation as above, whose `hit` is its third frame. Put it in `COMBOS`, and give the frame it lands on and the next one their light in `SWEEPS` or `DARTS` in `player.py`.
+  A stance without its own version shows the usual one.
 - **Stance:** give the weapons' ranks a name in `STANCES`, and list its animations in `ANIMS` as `idle/<name>` and so on, with `drawn` for frames as they are or
   `both` for two hands on the shaft: the weapon's angle, how far the front hand is moved, and how far behind it the other one grips.
 - **Slot:** add it to `SLOTS` and write its sheets.
