@@ -101,9 +101,16 @@ they're held (`UITheme.hold_repeat`).
 
 ## Font
 **DotGothic16** (`assets/fonts`, SIL Open Font License) for all text, in a bold cut made by
-`tools/art/bold_font.py` (the original's one-pixel dotted strokes look thin and grainy on a phone). Its
+`tools/art/bold_font.py` (the original's one-pixel dotted strokes look thin and grainy on a phone). The original gives every letter the same width, which
+left holes around narrow ones ("sk i l l s"), so the bold cut gives each the width it's drawn at. Its
 slightly Japanese pixel shapes suit the VRMMO mood. Headings are the same font, larger, in gold with an ink
 outline; a blackletter display font was tried for them and was too hard to read on a phone.
+
+## Words
+- Say what a thing is or does in words that make sense the first time, without the rest of the game in mind: "Winning takes 40s, and you'd last 25s.", not
+  "you need 40s, you'd last 25s".
+- One space between words, and " · " between facts in a line. Never two spaces to set things apart.
+- Numbers that change all the time and have something beside them keep room for the widest digits (`CurrencyChip`), since a 1 is narrower.
 
 ## Readability on a phone
 The game is laid out on a 720 px wide canvas, which is about 1.75 px per dp on a

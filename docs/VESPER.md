@@ -18,7 +18,7 @@ quite say so.
 - The lantern was her grandmother's.
 - She owns one dress, "nine times". So an outfit goes over it or trims it; she isn't one for a new wardrobe.
 - Candles and lace are her two extravagances. She takes her tea black.
-- The skulls are company, and she speaks of them as staff. The small one is a cat.
+- The skulls are company, and she speaks of them as staff. The small one is a cat, and a she.
 - She keeps a ledger of everything, which is where the Ledger tab gets its name.
 - She asks the knight small favors and pays for them. On the road her voice comes by the lantern's light, and she doesn't
   explain how. She gives her name there, the first time she speaks,
@@ -37,13 +37,15 @@ Calm, dry, short, a little fond. The joke is in what she leaves out.
 | Notice small things: "You track in less mud than most." | Act cute, flirt or tease about looks |
 | Treat odd things as ordinary: "That skull isn't for sale. He's management." | Explain the joke |
 | Welcome the player back: "I kept your place by the candles." | Cause guilt about tasks not done, time away or late nights |
-| Let rest count: "It's the other hinge." | Give health advice, or hint at a Health task |
+| Let rest count: "It's the other half of it." | Give health advice, or hint at a Health task |
 
 **Rules for new lines** (`scripts/systems/vesper_lines.gd`, by topic):
 - A line fits three rows of her bubble. `tests/test_vesper.gd` checks every one.
 - Task names can be anything, sad ones too, so a line with `{task}` must suit any name.
 - Health tasks, and names that sound like health, are never quoted (`Vesper.quotable`).
 - She knows only what the game already saves on the phone.
+- Dry isn't cryptic. A line makes sense to someone who hears it once and knows only the screen they're on: say who "it" is, and finish the thought.
+- What she says about a Trial is about its monster (`Promotion.MONSTERS`), out on the road.
 - Give a topic several lines, and read them aloud: if it could be anyone's line, it isn't hers.
 
 ## When she speaks

@@ -27,10 +27,10 @@ Short, plain, open. Where Vesper leaves the kind thing out, Alistair says it, th
 | It does | It never |
 |---|---|
 | Say what it feels: "The evening looked a bit empty without you in it." | Be dry, sly or knowing; that's Vesper's |
-| Wonder: "What are doors like, on the inside?" | Give advice, a lesson or a silver lining |
+| Wonder: "What's it like, having a door?" | Give advice, a lesson or a silver lining |
 | Stay with a bad day: "You don't have to say why." | Cheer someone up who didn't ask, or make light of it |
 | Be glad with a good one | Praise the tasks done, or count what wasn't |
-| Make itself small: "I can be a small owl about it." | Cause guilt about a missed evening, a short answer or an empty note |
+| Make itself small: "Is it a good time? I can wait very quietly if it isn't." | Cause guilt about a missed evening, a short answer or an empty note |
 
 **Rules for new lines** (`scripts/systems/alistair_lines.gd`, by topic):
 - A line fits three rows beside its face. `tests/test_alistair.gd` checks every one, that no two are alike, and for words of advice.
@@ -38,6 +38,7 @@ Short, plain, open. Where Vesper leaves the kind thing out, Alistair says it, th
 - A question must still be one that its five answers answer. The question's own name is shown beside Alistair's.
 - It knows only what the game already saves on the phone, and never repeats an answer or a note back.
 - Time with others is asked last, so its lines may say so.
+- It may be odd, but never puzzling: a line makes sense to someone who hears it once.
 - Read it aloud beside one of Vesper's. If she could say it, it isn't Alistair's.
 
 ## When it comes

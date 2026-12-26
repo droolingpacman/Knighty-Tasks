@@ -373,6 +373,7 @@ Rare, found in review:
 
 ## Recently done
 In short, newest first. How each works is in the other docs, and the whole story in git.
+- **A pass over all the text:** letters stand evenly now, without the holes round i, l and full stops, and lines in the menus, Vesper's and Alistair's that didn't make sense were rewritten.
 - **Briefings:** `/briefing` makes a page about the project in the game's look, told by Vesper, to send to someone. The first tells how the game was built.
 - **A slower start:** the first ranks come 1 to 2 days later, those from Paladin to Warlord 3 to 8, and from Lord Commander on the year is as it was.
 - **Real tasks are the main source of EXP again:** 2.4 times as much from each, and from the daily chest, about 60% of a day's.
