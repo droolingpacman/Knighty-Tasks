@@ -66,7 +66,7 @@ Settled: no mana (cooldowns and stacks set the rhythm); second phases for Trial 
    - Are the layers' colors and the thin timer clear? The three new sounds: the growl, the break and the throw.
    - Trial monsters: do 3 seconds of entrance get old on a retry (a tap skips it)? Can you read the twist's line and tell what to do? Is "fury" clear from the red glow? Do the frames suit their monsters?
    - Which twists are fun and which only annoy (`Promotion.TWISTS`)? The roar's sound.
-5. **Skill screens:** what a held skill is waiting for, clearer callouts, and item 10's loadouts. Ask the user what else to change on the Skills page and the slots.
+5. **Skill screens:** what a held skill is waiting for, clearer callouts, and the loadouts (item 10). Ask the user what else to change on the Skills page and the slots.
 6. **PixelLab effects,** now that [the player character is redrawn](#1-the-player-character-built-to-grow). The icons are done. Redraw the effect sheets (now `tools/art/skill_fx.py`) with PixelLab:
    animations of single images in `images.json`, which `pixellab.py` can already make, turned into the same square
    frames so `BattleView` still reads them. Compare one effect side by side with the current one before doing them all, and
@@ -177,7 +177,7 @@ Best settled before the PixelLab skill effects, more outfits and armor looks for
 - **Done when** he has his name and holds up beside the bosses in captures of every animation.
 
 ### The tenth gear grade: check on the phone
-In: [Wyrmforged](ART_DIRECTION.md#the-grades), past Primordial. It arrives about day 385, and the year before it is unchanged. Settings › Cheats › Unlock all gear shows it at once.
+In: [Wyrmforged](ART_DIRECTION.md#the-grades), past Primordial. It arrives about day 350. Settings › Cheats › Unlock all gear shows it at once.
 - **Check:** whether the dragon's skull reads as one on his shoulder at real size, whether its near-black body stands out in the darkest lands, and whether the Dragonbreath is too big beside his face.
 - **Done when** the user is happy with it.
 
@@ -237,12 +237,22 @@ ranks on the days in the year sim: new multipliers mean re-tuning the enemy curv
   steps up every 10 stages, so pushing deeper pays even when you farm lower.
 - **Done when** both are in with tests and the year sim still paces to ~1 year.
 
-### 8. Stage road: a breather
-The waves themselves are in [Level flow](#level-flow-ten-waves-to-a-stage).
-- **A breather in the curve**: a flatter stretch of enemy growth in the middle of the year, so progress there
-  feels earned rather than gated. Place it with the year sim. The dry spells to fix are listed in
-  [SKILLS_AND_PROMOTIONS](SKILLS_AND_PROMOTIONS.md#simulated-year).
-- **Done when** the year sim shows shorter dry spells and keeps the ranks on their days.
+### 8. Six more ranks, and the stages to hold them
+Agreed with the user. The artwork waits for more PixelLab generations; the design, the unlocks and the curve don't.
+- **Settle with the user first:** the six names, what each rank unlocks, and where they go. After Legend is the simplest: every rank already won stays as it is. Squeezed in between the late
+  ranks, they'd bring a promotion every 2 to 4 weeks, but would move the ranks saves already hold.
+- **Unlocks for the late ranks:** nothing opens after Warlord today, so Lord Commander to Legend need something too, not only the new six. The systems under [Later](#later) are made for this.
+- **For each rank:**
+  - its crest ([recipe](ART_DIRECTION.md#rank-crests)),
+  - its Trial monster with its name, entrance, attacks, death and bar frame ([recipe](ART_DIRECTION.md#trial-monsters)), and a twist of its own (`Promotion.TWISTS`),
+  - its entry in `Promotion.RANKS`, a recommended level, and what players usually have by then (`Advice.TYPICAL`), all from the year sim run on past the year,
+  - lines for Vesper and Alistair where they speak of ranks.
+- **More stages:** at the 18 stages a rank takes now, six ranks need 108 more, from chapter 29 to 39. Stages have no end in the code, but the last land, the Abyssal Spire, starts at chapter 26 and would hold
+  them all. So also:
+  - three or four new lands after it, 3 or 4 chapters each, with two enemies, a boss, named areas and lines ([recipe](ART_DIRECTION.md#biomes)),
+  - boss health and blows, which stop changing at stage 240, and a second breather if the sim shows a long wait,
+  - gear past Wyrmforged, which by then is a tier like any other (`/new-grade`), and Techniques and training that don't run out.
+- **Done when** the six ranks and their stages are in with art, unlocks, tests and docs, no rank won in an older save changes, and the year sim run on to the last rank has no wait longer than today's.
 
 ### 9. Stage rewards: per-kill materials, gear drops
 Gold and EXP per wave are in [Level flow](#level-flow-ten-waves-to-a-stage).
@@ -255,12 +265,12 @@ Gold and EXP per wave are in [Level flow](#level-flow-ten-waves-to-a-stage).
 - **Done when** materials roll per kill, drops land in the bag with a toast, tests cover both, and the year
   sim still paces.
 
-### 10. Skill loadouts and the "what's holding you back" hint
-- Two saved skill loadouts, Farming (where the charges, Frenzy and Battle Tempo earn their slots) and Bosses (Void Rend, Moonlit Flurry, Black Sun). Equip best goes by grade alone; it could pick for each loadout. Boss fights and promotion trials switch to Bosses on their
-  own.
-- The Promotion page names what's holding you back, in this order: a trial waiting, then the loadout, then
-  the upgrade furthest behind (gear, training, Techniques), then farming.
-- **Done when** both are in with tests and a screenshot of the hint.
+### 10. Skill loadouts and the balance pass: check on the phone
+In: [two sets of skills, a smarter Equip best and what's holding you back](SKILLS_AND_PROMOTIONS.md#1-skills), and [a year in a new shape](SKILLS_AND_PROMOTIONS.md#5-the-1-year-pace).
+- **Check:** whether the change to the Bosses set is noticed and felt, whether the two tabs above the slots are clear, whether Equip best takes a noticeable moment, and whether the hint on Self › Promotion names the right thing.
+- **Check the balance:** whether late bosses feel like a race against the clock, and whether enemies on the stage the player's save is at now are still fun to farm, since most stages past the first
+  few chapters are tougher than before.
+- **Done when** the user has checked these, and fixes are in.
 
 ### 11. Orders (the class ladder)
 The genre's first big goal: a second permanent ATK/HP multiplier on top of promotions.
@@ -342,7 +352,7 @@ The check-in is a talk at [the camp](CAMP.md), which is to become the player's o
   drawings ([recipe](KNIGHT.md#drawing-an-armor)), about 10 generations each.
 - Vesper and Alistair could also have outfits that are earned or picked rather than dated; what's owned and picked would be new save data.
 - More outfits for the knight: seasonal ones and new milestones ([recipe](KNIGHT.md#adding-to-him)).
-- Late laps last about 82 s on average, but 50 to 60 s where waves are small (6 to 9 enemies) and 90 to 110 s where they're big. If the short ones feel hurried on the phone, give small
+- Late laps last about 50 s on average, but 30 to 40 s where waves are small (6 to 9 enemies) and up to 70 s where they're big. If the short ones feel hurried on the phone, give small
   late waves more health and as much more pay (`Balance.WAVE_HP`, `WAVE_PAY`).
 - With Challenge open at any time, the year sim's player beats early bosses as soon as its power allows and
   reaches stages whose regular enemies it can't yet clear well: the knight falls a few times in weeks 1–2
@@ -355,8 +365,8 @@ The check-in is a talk at [the camp](CAMP.md), which is to become the player's o
 - Traveling on the region map jumps to the new stage at once; it could use the laps' fade.
 
 ## Bugs
-- The Promotion page's estimate of a Trial (`promotion_panel.gd`) uses average damage, crits included. With a late ring and little Crit, one rare crit is worth
-  hundreds of blows, so it can promise a win that luck then denies. Judge by damage without crits, or show a range.
+- **Late laps go faster than estimated:** from about day 120 the live lap takes 40–70 s where `Combat.seconds_per_lap` says 60–90 (the year sim prints both), so time away pays about a third less than playing.
+  The estimate undervalues Frenzy and the charges in long waves. Fixing it raises income, so check the year sim after.
 
 Rare, found in review:
 - **A rollback cut short** between throwing the bad pack away and putting `prev.pck` back runs the APK's version instead. Finish the
@@ -364,10 +374,12 @@ Rare, found in review:
 
 ## Recently done
 In short, newest first. How each works is in the other docs, and the whole story in git.
+- **A balance pass on the whole year:** every promotion at least doubles him, an easier stretch from Lord Commander to Grave Knight, late bosses are lost to the clock and not to blows, and Wyrmforged comes about day 350.
+- **Two sets of skills:** Farming and Bosses, which change by themselves, an Equip best that knows the difference, and a hint on what's holding him back.
 - **New blows and heavy weapons:** three blows that take turns for each kind of weapon, and big axes and hammers carried over his shoulder, with blows and a shake of their own.
 - **The redrawn knight takes over:** he's the only knight, with every armor, outfit, cape and weapon, long weapons held in both hands, and parts that can grow. The old one is archived outside the game.
 - **A scarf and cape for every armor:** from a patched sackcloth to a dragon's wing.
-- **A tenth gear grade, Wyrmforged:** dragon scale, bone and lime fire, for the weeks after the first year. It was the test of `/new-grade`, which is corrected from it.
+- **A tenth gear grade, Wyrmforged:** dragon scale, bone and lime fire. It was the test of `/new-grade`, which is corrected from it.
 - **Nine armors with shapes of their own:** grander by grade, with new icons for everyone, and `/new-grade`, a tried recipe for adding the next grade.
 - **Boss fights:** health in layers, a timer bar, specials to break with a skill, and a throw when they land. Trial monsters have names, entrances and a second phase.
 - **Skills that carry him:** Breakthrough and Cinder Step charge through the line, Lunge crosses the empty road, and Frenzy makes him run faster.
