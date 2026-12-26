@@ -35,6 +35,8 @@ JOINTS = {"arm_near": ("torso", "glove_near"), "arm_far": ("torso", "glove_far")
 	"boot_near": ("leg_near", None), "boot_far": ("leg_far", None), "torso": ("head", None)}
 
 
+REST = (20, (-6, 3), 10)  # A heavy weapon between blows: low in both hands, its head by the ground in front of him.
+
 
 def drawn(name, frames, *angles, arms=None):
 	"""Cells as PixelLab drew them, or with his arms' "swing" toned down (SWING). A cell is (what shows, the weapon's angle in degrees: 0 forward, -90 up), and what shows is
@@ -59,6 +61,10 @@ ANIMS = {
 	"run": {"cells": drawn("run", range(1, 8), -50, arms="swing"), "fps": 10.0, "loop": True},
 	"attack": {"cells": drawn("slash", (3, 4, 7, 8, 8), -80, -118, 8, 16, -16), "fps": 20.0, "loop": False, "hit": 2},
 	"thrust": {"cells": drawn("thrust", (1, 2, 4, 5, 7), -14, -6, 0, 0, -14), "fps": 20.0, "loop": False, "hit": 2},
+	"attack_rise": {"cells": drawn("rise", (2, 3, 6, 7, 8), 40, 70, -38, -50, -58), "fps": 20.0, "loop": False, "hit": 2},
+	"attack_sweep": {"cells": drawn("sweep", (1, 2, 5, 6, 7), -150, -160, 0, 8, -14), "fps": 20.0, "loop": False, "hit": 2},
+	"stab_high": {"cells": drawn("stab_high", (1, 2, 4, 5, 7), 0, 12, 20, 20, -4), "fps": 20.0, "loop": False, "hit": 2},
+	"stab_low": {"cells": drawn("stab_low", (1, 2, 3, 4, 7), -6, 0, 0, 0, -14), "fps": 20.0, "loop": False, "hit": 2},
 	"raise": {"cells": drawn("slash", (2, 3, 4), -70, -80, -100), "fps": 16.0, "loop": False},
 	"ram": {"cells": drawn("charge", (2, 3, 4), -32), "fps": 14.0, "loop": False},
 	"hit": {"cells": drawn("hit", (3, 4, 5), -70, -64, -58), "fps": 14.0, "loop": False},
@@ -71,12 +77,32 @@ ANIMS = {
 		(-14, (-2, 0), 11)), "fps": 20.0, "loop": False, "hit": 2},
 	"thrust/two_hands": {"cells": both("thrust", (1, 2, 4, 5, 7), (-10, (0, 4), 10), (-4, (0, 4), 10), (0, (-2, 2), 11), (0, (-2, 2), 11),
 		(-12, (-3, 2), 11)), "fps": 20.0, "loop": False, "hit": 2},
+	"attack_rise/two_hands": {"cells": both("rise", (2, 3, 6, 7, 8), (28, (-3, -1), 11), (40, (-3, -1), 11), (-38, (4, 10), 11), (-50, (3, 9), 11),
+		(-44, (2, 7), 11)), "fps": 20.0, "loop": False, "hit": 2},
+	"attack_sweep/two_hands": {"cells": both("sweep", (1, 2, 5, 6, 7), (170, (1, 2), -9), (178, (4, 4), -9), (0, (-4, 4), 11), (8, (-4, 4), 11),
+		(-14, (-2, 2), 11)), "fps": 20.0, "loop": False, "hit": 2},
+	"stab_high/two_hands": {"cells": both("stab_high", (1, 2, 4, 5, 7), (0, (2, 6), 10), (12, (1, 6), 10), (20, (-1, 1), 11), (20, (-1, 1), 11),
+		(-4, (-2, 1), 11)), "fps": 20.0, "loop": False, "hit": 2},
+	"stab_low/two_hands": {"cells": both("stab_low", (1, 2, 3, 4, 7), (-6, (0, 3), 10), (0, (0, 3), 10), (0, (-3, 3), 11), (0, (-3, 3), 11),
+		(-14, (-4, 3), 11)), "fps": 20.0, "loop": False, "hit": 2},
 	"raise/two_hands": {"cells": both("slash", (2,), (-62, (-4, 2), 11)) + both("slash", (2,), (-76, (-5, 0), 11)), "fps": 12.0, "loop": False},
 	"ram/two_hands": {"cells": both("charge", (2, 3, 4), (-20, (-1, 0), 11)), "fps": 14.0, "loop": False},
 	"hit/two_hands": {"cells": both("hit", (3, 4, 5), (-44, (-1, 1), 11), (-38, (-1, 1), 11), (-32, (-3, 1), 11)), "fps": 14.0, "loop": False},
+	"idle/heavy": {"cells": both("idle", range(1, 9), REST), "fps": 5.0, "loop": True},
+	"run/heavy": {"cells": both("run", range(1, 8), (16, *REST[1:])), "fps": 10.0, "loop": True},
+	"attack/heavy": {"cells": drawn("smash", (1, 2, 5, 6, 7, 7, 8), -118, -140, 20, 28, 28, 28, 16), "fps": 20.0, "loop": False, "hit": 2},
+	"attack_rise/heavy": {"cells": drawn("heave", (1, 2, 5, 6, 7, 8), 28, 12, -38, -70, -80, -64, arms="fist"), "fps": 20.0, "loop": False, "hit": 2},
+	"attack_sweep/heavy": {"cells": drawn("side_swing", (2, 3, 6, 7, 8, 8), 178, 178, 0, 8, 8, -10), "fps": 20.0, "loop": False, "hit": 2},
+	"raise/heavy": {"cells": drawn("smash", (1, 2), -118, -140), "fps": 12.0, "loop": False},
+	"thrust/heavy": {"cells": both("thrust", (1, 2, 4, 5, 7), (-10, (0, 4), 10), (-4, (0, 4), 10), (0, (-2, 2), 11), (0, (-2, 2), 11),
+		(-12, (-3, 2), 11)), "fps": 20.0, "loop": False, "hit": 2},
+	"ram/heavy": {"cells": both("charge", (2, 3, 4), (8, *REST[1:])), "fps": 14.0, "loop": False},
+	"hit/heavy": {"cells": both("hit", (3, 4, 5), REST), "fps": 14.0, "loop": False},
 	"idle/empty_hands": {"cells": drawn("walk", (3,), -58, arms="swing"), "fps": 1.0, "loop": True},
 	"run/empty_hands": {"cells": drawn("walk", range(2, 9), -58, arms="swing"), "fps": 13.0, "loop": True},  # The camp plays it slower.
 }
+# Blows that take turns: the next swing or stab shows the next of these, each as the stance has it.
+COMBOS = {"attack": ("attack", "attack_rise", "attack_sweep"), "stab": ("stab", "stab_high", "stab_low")}
 CELLS = list(dict.fromkeys(shows for anim in ANIMS.values() for shows, _ in anim["cells"]))
 
 SIDES = ((1, 0), (-1, 0), (0, 1), (0, -1))
@@ -96,6 +122,9 @@ def pixels(im, at=(0, 0)):
 LOWER = {("run", 2): 1, ("run", 3): 2, ("run", 4): 2}  # Pixels a frame is moved down: he jogs, he doesn't hop.
 
 
+UNTIDY = ("rise", "sweep", "stab_high", "smash", "side_swing", "heave")  # PixelLab left lines of speed and scraps of cape in these.
+
+
 def picture_of(cell):
 	"""The colors of a cell. Frame 0 is a picture by itself."""
 	name, n, arms = cell
@@ -107,6 +136,17 @@ def picture_of(cell):
 				colors[q] = (118, 216, 24) if part_of(c) == "boot_near" else (112, 30, 214)
 			elif q[1] >= 50 and part_of(c) in ("torso", "arm_far"):
 				colors[q] = (32, 120, 240)
+	if name in UNTIDY:
+		x, y = middle(limb(colors, "torso"))
+		loose = {q for blob in groups(limb(colors, "cape"))[1:] for q in blob if len(blob) < 6 or name != "side_swing" and q[0] > x or q[1] < y - 12}
+		colors = {q: c for q, c in colors.items() if q not in loose}
+		colors = {q: c for q, c in colors.items() if not is_ink(c) or any(by(q, d) in colors and not is_ink(colors[by(q, d)]) for d in AROUND)}
+		# His near arm is shaded orange in places, as his boot is.
+		colors.update({q: NEAR for blob in groups(limb(colors, "boot_near"))[1:] for q in blob if q[1] < y + 8})
+	if arms == "fist":  # His far fist came out mostly black.
+		hand = middle(limb(colors, "glove_far"))
+		lay(colors, {q: (240, 38, 190) for q in stroke([hand, hand], [2.3, 2.3])}, lambda q: part_of(colors.get(q, INK)) not in ("glove_near", "arm_near", "head"))
+		return colors
 	return swing(colors, name) if arms == "swing" else hold(colors, *arms) if arms else colors
 
 
@@ -140,8 +180,8 @@ def with_near(colors, arm):
 	for q in near | {q for q in rim(colors, near) if all(by(q, d) in colors for d in SIDES)}:
 		behind = cape and q[0] < min((x for x, y in arm if y == q[1]), default=0)
 		out[q] = colors[nearest(cape, q)] if behind else CHEST if q[1] < hip else low[nearest(low, q)]
-	covered = limb(colors, "head", "scarf")
-	lay(out, arm, lambda q: q not in covered)
+	head, scarf = limb(colors, "head"), limb(colors, "scarf")
+	lay(out, arm, lambda q: q not in head and (q not in scarf or arm.get(q) == FIST))
 	return out
 
 

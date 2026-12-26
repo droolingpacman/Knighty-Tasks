@@ -8,10 +8,10 @@
     python3 tools/art/player_preview.py --weapons out.png    every weapon: icon, solid outline, held and landing a blow, with names.
                                           Can each be told by its outline alone?
     python3 tools/art/player_preview.py --poses out.png PIECE[+PIECE...] [weapon rank]      one look big, in the poses that go wrong
-                                          first, on a light ground: empty hands, then both hands on a shaft
+                                          first, on a light ground: empty hands, both hands on a shaft, and the turns, crouches and raised arms of his blows
     python3 tools/art/player_preview.py --mixed out.png      random mixes of pieces from different sets, slot by slot
     python3 tools/art/player_preview.py --beside out.png PIECE[+PIECE...] [weapon rank]     him among the enemies and bosses
-    python3 tools/art/player_preview.py --gif out.gif PIECE[+PIECE...] [weapon rank]        his animations one after another
+    python3 tools/art/player_preview.py --gif out.gif PIECE[+PIECE...] [weapon rank ...]    his animations one after another, and his blows with each weapon named
     python3 tools/art/player_preview.py --fit armor_4        him in mid-stride in an armor, as pixellab/player/clothes/armor_4_fit.png:
                                           what PixelLab draws again as armor_4_stride. Build the armor without its stride first.
 
@@ -118,12 +118,14 @@ def anims(path, look, rank, zoom):
 # Animation, frame, and whether he holds the weapon.
 POSES = [("idle", 0, 0), ("idle", 4, 0), ("run", 0, 0), ("run", 2, 0), ("run", 3, 0), ("run", 4, 0), ("run", 5, 0),
 	("run/empty_hands", 1, 0), ("run/empty_hands", 3, 0), ("run/empty_hands", 5, 0), ("idle", 0, 1), ("run", 2, 1), ("attack", 1, 1), ("attack", 2, 1),
-	("attack", 0, 0), ("attack", 2, 0), ("stab", 2, 0), ("ram", 1, 0), ("hit", 0, 0), ("cast", 2, 0), ("death", 1, 0)]
+	("attack", 0, 0), ("attack", 2, 0), ("stab", 2, 0), ("ram", 1, 0), ("hit", 0, 0), ("cast", 2, 0), ("death", 1, 0),
+	("attack_rise", 2, 0), ("attack_sweep", 1, 0), ("attack/heavy", 1, 0), ("attack/heavy", 2, 0), ("attack_rise/heavy", 1, 0), ("attack_rise/heavy", 3, 0),
+	("attack_sweep/heavy", 1, 0)]
 
 
 def poses(path, look, rank, zoom=7):
 	w, h = 44 * zoom, 46 * zoom
-	page = Image.new("RGB", (7 * w, 3 * h), (150, 120, 170))
+	page = Image.new("RGB", (7 * w, -(-len(POSES) // 7) * h), (150, 120, 170))
 	on = dressed(look)
 	for i, (anim, n, holds) in enumerate(POSES):
 		paste(page, frame(on, anim, n, rank if holds else -1).crop((40, 48, 84, 94)), (i % 7 * w, i // 7 * h), zoom)
@@ -153,9 +155,9 @@ def weapon_board(path):
 		solid.putalpha(im.getchannel("A"))
 		paste(page, im, (x + 6, y + 6), 2)
 		paste(page, solid, (x + 6, y + 76), 2)
-		paste(page, frame(on, "idle", 0, rank).crop((40, 32, 108, 94)), (x + 74, y), 3)
+		paste(page, frame(on, "idle", 0, rank).crop((40, 34, 108, 96)), (x + 74, y - 6), 3)
 		blow = "stab" if str(rank) in RIG["stab_grips"] else "attack"
-		paste(page, frame(on, blow, RIG["anims"][as_held(blow, rank)]["hit"], rank).crop((24, 22, 128, 94)), (x + 280, y + 24), 2)
+		paste(page, frame(on, blow, RIG["anims"][as_held(blow, rank)]["hit"], rank).crop((24, 22, 128, 100)), (x + 280, y + 24), 2)
 		draw.text((x + 8, y + 182), "%s %s, %d star" % (grades[grade], name, rank % 4 + 1), fill="white")
 	page.save(path)
 
@@ -215,15 +217,19 @@ def beside(path, look, rank):
 	page.save(path)
 
 
-def gif(path, look, rank):
+def gif(path, look, ranks):
 	on = dressed(look)
 	frames, times = [], []
-	for name, loops in (("idle", 2), ("run", 3), ("attack", 2), ("stab", 2), ("cast", 1), ("raise", 1), ("ram", 1), ("hit", 2), ("death", 1)):
+	rank = ranks[0]
+	blows = lambda r: [(name, 1, r) for name in ("idle", *RIG["combos"]["stab" if str(r) in RIG["stab_grips"] else "attack"])]
+	shown = [(n, k, rank) for n, k in (("idle", 1), ("run", 3))] + blows(rank) + [b for r in ranks[1:] for b in blows(r)] \
+		+ [(n, k, rank) for n, k in (("cast", 1), ("raise", 1), ("ram", 1), ("hit", 2), ("death", 1))]
+	for name, loops, rank in shown:
 		a = RIG["anims"][as_held(name, rank)]
 		for _ in range(loops):
 			for n in range(len(a["cells"])):
-				page = Image.new("RGB", (100 * 5, 84 * 5), BACK)
-				paste(page, frame(on, name, n, rank).crop((22, 14, 122, 98)), (0, 0), 5)
+				page = Image.new("RGB", (112 * 4, 98 * 4), BACK)
+				paste(page, frame(on, name, n, rank).crop((14, 0, 126, 98)), (0, 0), 4)
 				frames.append(page)
 				times.append(round(1000 / a["fps"]) + (500 if name in ("death", "raise") and n == len(a["cells"]) - 1 else 0))
 	frames[0].save(path, save_all=True, append_images=frames[1:], duration=times, loop=0)
@@ -255,7 +261,7 @@ def main():
 	elif mode == "--beside":
 		beside(path, look, rank)
 	elif mode == "--gif":
-		gif(path, look, rank)
+		gif(path, look, [int(r) for r in rest[1:]] or [rank])
 	elif mode == "--fit":
 		fit(path)
 

@@ -90,14 +90,15 @@ class Wardrobe:
 		cx, cy = body.middle(mine)
 		hx, hy = body.middle(here)
 		eyes = {q for q, p in pose.part.items() if p == "ink"}
-		for turn in (0, -15, -30, -45, -60, -75, -90, 15, 30):
+		raised = reaches_up(pose)  # Then his arms hide some of his head, and he looks up at what he lifts.
+		for turn in (0, -15, -30) if raised else (0, -15, -30, -45, -60, -75, -90, 15, 30):
 			spun = spin(skull, turn, (cx, cy))
 			for dx in range(round(hx - cx) - 2, round(hx - cx) + 3):
 				for dy in range(round(hy - cy) - 2, round(hy - cy) + 3):
 					miss = 0.0
 					for (x, y), k in spun.items():
 						q = (x + dx, y + dy)
-						miss += abs(here[q] - k) if q in here else (0.9 if k > 0 else 0.0) if q in eyes else 1.0
+						miss += abs(here[q] - k) if q in here else 0.2 if raised and not before_head(pose, q) else (0.9 if k > 0 else 0.0) if q in eyes else 1.0
 					miss += abs(turn) * 0.02
 					if best is None or miss < best[0]:
 						best = (miss, turn, dx, dy)
@@ -318,8 +319,9 @@ class Clothes:
 			taken = {q for q, k in pose.part.items() if k in rank or k == "head"}
 			out[slot_of[p]].update(outlined(grown, taken))
 		if self.plate and "arm_near" in pose.of:  # It sits on his shoulder, and goes and turns with that arm.
-			joint0, joint = top_of(self.w.still.of["arm_near"]), top_of(pose.of["arm_near"])
-			turn = math.degrees(pose.bones["arm_near"][2] - self.w.still.bones["arm_near"][2]) * PLATE_TURN
+			raised = reaches_up(pose)
+			joint0, joint = top_of(self.w.still.of["arm_near"]), top_of(pose.of["arm_near"], raised)
+			turn = 0 if raised else math.degrees(pose.bones["arm_near"][2] - self.w.still.bones["arm_near"][2]) * PLATE_TURN
 			turn, dx, dy = round(turn / 15) * 15, round(joint[0] - joint0[0]), round(joint[1] - joint0[1])
 			spun = {(x + dx, y + dy): c for (x, y), c in spin(self.plate, turn, joint0).items()}
 			out["shoulder"] = {q: c for q, c in outlined(spun).items() if pose.part.get(q) not in ("glove_near", "glove_far") and q not in self.w.faces[cell]}
@@ -345,8 +347,16 @@ class Clothes:
 		return p in rank and rank[p] < i and ORDER[i] in ("torso", "arm_near")
 
 
-def top_of(arm):
-	"""The top of an arm: the middle of its upper rows."""
+def reaches_up(pose):
+	"""Whether his near fist is above his shoulder."""
+	return "glove_near" in pose.of and body.middle(pose.of["glove_near"])[1] < min(y for _, y in pose.of["arm_near"]) + 5
+
+
+def top_of(arm, raised=False):
+	"""The end of an arm at his shoulder: the middle of its upper rows, or of its lower ones if it's raised."""
+	if raised:
+		low = max(y for _, y in arm)
+		return body.middle(q for q in arm if q[1] > low - 7)
 	top = min(y for _, y in arm)
 	return body.middle(q for q in arm if q[1] < top + 5)
 
@@ -487,7 +497,7 @@ def angles():
 SLIDE = {4: 2, 8: 2, 12: 1, 16: 3, 19: 3, 20: 2, 24: 2, 29: 2, 32: 1, 36: 2}
 # How he stands with a weapon, by rank: a stance has animations of its own in mannequin.ANIMS ("idle/two_hands"). The rest are
 # held in one hand. With nothing in his hands the game asks for "empty_hands".
-STANCES = {"two_hands": (3, 7, 11, 13, 21, 23, 26, 27, 30, 31, 34, 38, 39)}
+STANCES = {"two_hands": (3, 7, 11, 13, 21, 23, 26, 27, 30, 31, 34, 38, 39), "heavy": (10, 14, 18, 22, 33, 35)}
 
 
 def write_weapon(rank):
@@ -520,6 +530,7 @@ def write_rig(w):
 		"as_drawn": {"hair_color": ["hair", 0]},
 		"weapon": {"cell": WEAPON_CELL, "cols": 6, "rows": -(-len(turns) // 6)},
 		"anims": anims,
+		"combos": body.COMBOS,
 		"grips": {str(i): [half - margin, half - margin, round(math.radians(t), 3)] for i, t in enumerate(turns)},
 		"stances": {str(r): stance for stance, ranks in STANCES.items() for r in ranks},
 		"stab_grips": {str(r): {} for r in weapons.THRUSTS},
@@ -531,31 +542,45 @@ def write_rig(w):
 ARC_PAST = 32  # How far the light of a blow reaches past his frame.
 
 
+# The light a swing leaves, by the frame it lands in and the one after: where it began and where the blade is now (degrees round his far
+# shoulder: 0 forward, 90 down), how strong it is, how far out it reaches, how wide it gets, and how flat (a level sweep is seen from the side).
+SWEEPS = {("slash", 7): (-105, 10, 1.0, 36, 9, 1), ("slash", 8): (-105, 10, 0.45, 36, 9, 1),
+	("rise", 6): (80, -45, 1.0, 36, 9, 1), ("rise", 7): (80, -45, 0.45, 36, 9, 1),
+	("sweep", 5): (170, 2, 1.0, 38, 12, 0.34), ("sweep", 6): (170, 2, 0.45, 38, 12, 0.34),
+	("smash", 5): (-125, 32, 1.0, 42, 13, 1), ("smash", 6): (-125, 32, 0.45, 42, 13, 1),
+	("heave", 5): (85, -48, 1.0, 42, 13, 1), ("heave", 6): (60, -72, 0.45, 42, 13, 1),
+	("side_swing", 6): (190, 2, 1.0, 44, 16, 0.36), ("side_swing", 7): (190, 2, 0.45, 44, 16, 0.36)}
+# A stab's dart of light: how strong it is, and which way it points.
+DARTS = {("thrust", 4): (1.0, -2), ("thrust", 5): (0.55, -2), ("stab_high", 4): (1.0, 20), ("stab_high", 5): (0.55, 20),
+	("stab_low", 3): (1.0, -2), ("stab_low", 4): (0.55, -2)}
+
+
 def write_arc(w):
-	"""The slash's sweep of light, from behind his head down in front of him, and the thrust's dart."""
+	"""The light of his blows: a swing's crescent, and a stab's dart."""
 	glow, pale, core = (79, 159, 224), (160, 210, 245), (235, 248, 255)
 	cells = {}
-	for cell, strength in [(c, k) for c in CELLS for n, k in ((7, 1.0), (8, 0.45)) if c[:2] == ("slash", n)]:
-		pose = w.poses[cell]
-		cx, cy = pose.bones["arm_far"][0]
+	for cell, (start, end, strength, far, most, flat) in [(c, SWEEPS[c[:2]]) for c in CELLS if c[:2] in SWEEPS]:
+		cx, cy = w.poses[cell].bones["arm_far"][0]
 		on = {}
 		for x in range(-ARC_PAST, FRAME + ARC_PAST):
 			for y in range(-ARC_PAST, FRAME + ARC_PAST):
-				r, a = math.dist((x, y), (cx, cy)), math.degrees(math.atan2(y - cy, x - cx))
-				k = (a + 105) / 115  # 0 where the swing began, 1 at the blade.
-				if not 0 <= k <= 1 or strength < 1 and k < 0.45:
+				r, a = math.dist((x, (y - cy) / flat), (cx, 0)), math.degrees(math.atan2((y - cy) / flat, x - cx))
+				k = ((a - start) * (1 if end > start else -1)) % 360 / abs(end - start)  # 0 where the swing began, 1 at the blade.
+				if k > 1 or strength < 1 and k < 0.45:
 					continue
-				wide = 9 * strength * k ** 0.8 * min(1, (1 - k) * 9 + 0.35)
-				off = 36 - r
+				wide = most * strength * k ** 0.8 * min(1, (1 - k) * 9 + 0.35)
+				off = far - r
 				if 0 <= off <= wide:
 					on[(x, y)] = (core if off < wide * 0.3 else pale if off < wide * 0.6 else glow, "blade")
 		cells[cell] = on
 	hands = grips(w)
-	for cell, strength in [(c, k) for c in CELLS for n, k in ((4, 1.0), (5, 0.55)) if c[:2] == ("thrust", n)]:  # The dart: a long point of light around the weapon.
+	for cell, (strength, turn) in [(c, DARTS[c[:2]]) for c in CELLS if c[:2] in DARTS]:  # A long point of light around the weapon.
 		on = {}
+		ca, sa = math.cos(math.radians(turn)), math.sin(math.radians(turn))
 		for x in range(FRAME // 2, FRAME + ARC_PAST):
-			for y in range(FRAME):
-				k, s = (x - hands[cell][0] + 6) / 44, abs(y - hands[cell][1] + (x - hands[cell][0]) * 0.035)
+			for y in range(FRAME + ARC_PAST):
+				px, py = x - hands[cell][0], y - hands[cell][1]
+				k, s = (px * ca + py * sa + 6) / 44, abs(py * ca - px * sa)
 				if not 0 <= k <= 1:
 					continue
 				half = 5.5 * strength * min((k / 0.58) ** 1.3, ((1 - k) / 0.42) ** 0.8)

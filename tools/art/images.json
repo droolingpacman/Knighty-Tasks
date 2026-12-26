@@ -3079,6 +3079,41 @@
     "mannequin",
     "The mannequin leans forward and pushes to the right with the yellow shoulder first in short quick steps, body low, the magenta fist held close in front of him, the pink cape lifting behind him. The movement is small and calm. No weapon, no motion lines, no trails, no glow, no effects of any kind. He stays in place on the canvas, keeps his size and keeps facing right.",
     8
+   ],
+   "rise": [
+    "mannequin",
+    "The mannequin bends his knees and lowers the magenta fist on the cyan arm down to beside his front knee, then swings the magenta fist up in front of him in one firm upward stroke until it is higher than his forehead, straightening his knees as it rises, then he is back in his stance. The red fist stays at his hip, feet planted. The movement is firm and clear. No weapon, no motion lines, no trails, no glow, no effects of any kind. He stays in place on the canvas, keeps his size and keeps facing right.",
+    8
+   ],
+   "sweep": [
+    "mannequin",
+    "The mannequin turns his shoulders and draws the magenta fist on the cyan arm back across his green chest to the yellow shoulder, then sweeps the magenta fist out level to the right at chest height until the cyan arm is straight, his shoulders turning with it, then he is back in his stance. The red fist stays at his hip, feet planted. The movement is firm and clear. No weapon, no motion lines, no trails, no glow, no effects of any kind. He stays in place on the canvas, keeps his size and keeps facing right.",
+    8
+   ],
+   "stab_high": [
+    "mannequin",
+    "The mannequin lifts the magenta fist on the cyan arm up beside his cheek with the elbow bent, leaning back a little, then pushes it forward and down to the right until the cyan arm is straight, leaning forward over his front knee, then he is back in his stance. The red fist stays at his hip. The movement is firm and clear. No weapon, no motion lines, no trails, no glow, no effects of any kind. He stays in place on the canvas, keeps his size and keeps facing right.",
+    8
+   ],
+   "stab_low": [
+    "mannequin",
+    "The mannequin sinks into a deep crouch with both knees bent and draws the magenta fist on the cyan arm back to his hip, then lunges low with a long step of the front foot and pushes the magenta fist straight out to the right at waist height until the cyan arm is straight, staying low, then he is back in his stance. The red fist stays at his hip. The movement is firm and clear. No weapon, no motion lines, no trails, no glow, no effects of any kind. He stays in place on the canvas, keeps his size and keeps facing right.",
+    8
+   ],
+   "smash": [
+    "mannequin",
+    "The mannequin puts the red fist and the magenta fist together, lifts both fists high above his head with both arms and leans back, then slams both fists down together in front of him to knee height, bending his knees and his back deeply, stays low for a moment, then he is back in his stance. The yellow arm and the cyan arm move together, feet planted. The movement is firm and clear. No weapon, no motion lines, no trails, no glow, no effects of any kind. He stays in place on the canvas, keeps his size and keeps facing right.",
+    8
+   ],
+   "side_swing": [
+    "mannequin",
+    "The mannequin puts the red fist and the magenta fist together and draws both fists back to the left beside his back hip, twisting his shoulders, then swings both fists around in front of him to the right at waist height until both arms are straight, stepping forward with the front foot, then he is back in his stance. The yellow arm and the cyan arm move together. The movement is firm and clear. No weapon, no motion lines, no trails, no glow, no effects of any kind. He stays in place on the canvas, keeps his size and keeps facing right.",
+    8
+   ],
+   "heave": [
+    "mannequin",
+    "The mannequin crouches deeply and lowers the red fist and the magenta fist together to the ground beside his back foot, then heaves both fists up in front of him in one big upward stroke until they are higher than his head, stretching his whole body and rising onto his toes, then he is back in his stance. The yellow arm and the cyan arm move together. The movement is firm and clear. No weapon, no motion lines, no trails, no glow, no effects of any kind. He stays in place on the canvas, keeps his size and keeps facing right.",
+    8
    ]
   }
  },
