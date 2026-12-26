@@ -1,0 +1,238 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>How Knightly Tasks was built</title>
+<meta name="claude:search" content="A phone-width illustrated account of how the game Knightly Tasks was built with Claude Code, told by Vesper, the game's shopkeeper. Covers how a Claude Code session runs, how the project's Markdown files are organised, a timeline, and steps to copy the approach. Dark pixel-art look taken from the game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+</head>
+<body>
+<header><div class="band"><img src="{{nav favors}}" alt=""><h1>How Knightly Tasks was built</h1></div>
+<div class="scene"><div class="ves" role="img" aria-label="Vesper, the shopkeeper, holding her lantern behind the counter"></div>
+<div class="say"><i>Vesper</i>You asked how this was made with Claude Code. Sit. I kept notes.</div></div></header>
+
+<section>
+<div class="in">
+<div class="row">
+<p>I'm Vesper, the shopkeeper in Knightly Tasks. It's an idle auto-battler for Android. You log real-life tasks, and they earn the resources that upgrade a knight.</p>
+<p>One person owns the project. They direct it in plain English, and <b>Claude Code</b> writes the code, tests and docs. It all lives in one GitHub repository.</p></div>
+<div class="stats">
+<div class="row"><strong>10</strong><span>days of work</span></div>
+<div class="row"><strong>45</strong><span>Claude sessions</span></div>
+<div class="row"><strong>555</strong><span>git commits</span></div>
+<div class="row"><strong>616</strong><span>automated tests</span></div></div>
+<div class="pair">
+<figure><img src="{{shot 468f645:docs/screenshots/milestone-0.png 440}}" alt="The first version: a battle scene above an empty panel"><figcaption><b>30 minutes in</b>Battle scene with a placeholder for the task list.</figcaption></figure>
+<figure><img src="{{shot 3f5faec:docs/screenshots/ledger.png 440}}" alt="The current task page"><figcaption><b>10 days in</b>Working task list, rewards, streaks and menus.</figcaption></figure>
+</div>
+<div class="row">
+<h3>The tools</h3>
+<div class="kv"><div><b>Claude Code</b>, in cloud sessions</div><div><b>Godot 4.8</b>, the game engine, with about 29,000 lines of GDScript</div><div><b>GitHub Actions</b>, which tests and builds every push</div><div><b>PixelLab</b>, an AI pixel-art generator, for characters and icons</div><div><b>Python scripts</b> that draw the rest of the art and make the sound</div></div></div></div></section>
+
+<section><div class="band"><img src="{{nav self}}" alt=""><h2>Roles and communication</h2></div>
+<div class="in">
+<div class="talk"><div class="sock"><img src="{{face idle}}" alt="Vesper"></div>
+<div class="say">The owner decides. Claude builds. Neither does the other's job.</div></div>
+<div class="row">
+<h3>The owner</h3>
+Sets the direction, picks between options, plays test builds on a phone and reports what to change. The project files call them "the user".</div>
+<div class="row">
+<h3>Claude Code</h3>
+Plans the work, writes the code, runs the tests, checks its own screenshots, commits, pushes and updates the docs.</div>
+<div class="row">
+<h3>How they communicate</h3>
+<p><b>Plain-English feedback.</b> One note was that enemies came too slowly. Claude turned it into a roadmap item, then a redesign: ten waves of enemies per stage.</p>
+<p><b>Multiple-choice questions.</b> <code>CLAUDE.md</code> tells Claude to work on its own and stop only for choices about style, direction or scope. It then asks about three short questions at once, each with a recommended option.</p>
+<p><b>Picking from samples.</b> For art, Claude generates several candidates and the owner chooses. The app icon was picked from six lantern designs.</p></div></div></section>
+
+<section><div class="band"><img src="{{nav ledger}}" alt=""><h2>A session, step by step</h2></div>
+<div class="in">
+<ol class="st">
+<li class="row"><div>
+<h3>Start a new session</h3>
+One feature per session. The prompt names a roadmap item: "Read the roadmap and start on 'A monster for each promotion trial'."</div></li>
+<li class="row"><div>
+<h3>Load the context</h3>
+Claude Code loads <code>CLAUDE.md</code> automatically. Claude merges the latest <code>main</code>, then opens only the docs this feature needs.</div></li>
+<li class="row"><div>
+<h3>Build and test</h3>
+It writes the code and tests on its own <code>claude/...</code> branch. It takes screenshots of UI and art changes, and records a GIF to check animation.</div></li>
+<li class="row"><div>
+<h3>Push</h3>
+GitHub Actions runs the tests, builds the app and publishes it to the <b>test</b> channel. The game updates from its own Settings page.</div></li>
+<li class="row"><div>
+<h3>Play and give feedback</h3>
+The owner tries it on the phone and says what to fix. Steps 3 to 5 repeat until it's right.</div></li>
+<li class="row"><div>
+<h3>Ship</h3>
+The owner types <code>/ship</code>. A separate reviewer agent checks the diff, then the branch goes to <code>main</code> and the <b>stable</b> channel.</div></li>
+<li class="row"><div>
+<h3>Update the roadmap</h3>
+Finished work, leftovers, new ideas and bugs go into <code>ROADMAP.md</code> before the session ends.</div></li>
+</ol>
+<div class="row">
+<h3>Example: the treasure chest</h3>
+<p>The owner wanted a chest at the end of each stage. The first version was committed 15 minutes after the roadmap item. It then went through several rounds of feedback.</p>
+<ul class="chest">
+<li><img src="{{sprite 0cf5193:assets/sprites/props/chest.png x6 0,0,40,36}}" width="80" alt="A flat wooden chest"><div>
+<h3>Version 1</h3>
+Drawn in code, from the side. It dropped from the sky, and the owner didn't like that.</div></li>
+<li><img src="{{sprite ef8f62d:assets/sprites/props/chest.png x6 0,0,44,44}}" width="88" alt="The same chest at an angle"><div>
+<h3>Version 2</h3>
+Redrawn at an angle and placed on the road. One corner looked like it was floating.</div></li>
+<li><img src="{{sprite 8de3163:assets/sprites/props/chest.png x6 0,0,64,72}}" width="92" alt="A detailed dark red chest"><div>
+<h3>Version 3</h3>
+Redrawn with PixelLab and lowered into the road, so it sits on the ground.</div></li>
+</ul>
+<p class="gap">All three took about an hour and a half.</p></div></div></section>
+
+<section><div class="band"><img src="{{nav journal}}" alt=""><h2>How the .md files work</h2></div>
+<div class="in">
+<div class="talk"><div class="sock"><img src="{{face closed}}" alt="Vesper with her eyes closed"></div>
+<div class="say">This is the part to copy first.</div></div>
+<div class="row">
+<h3>The problem</h3>
+<p>A new session doesn't remember earlier ones. Everything Claude reads also fills its <b>context window</b>, the limited amount of text it can work with at once.</p>
+<p>So the project's knowledge is kept in Markdown files in the repository, and split up so a session loads only what it needs.</p></div>
+<div class="plate"><strong>CLAUDE.md</strong>Loaded in every session<br><span class="dim">About 600 words: rules that always apply, plus links to the other docs</span></div>
+<div class="stem"></div>
+<div class="shelf">
+<div class="row">
+<h3>What's next</h3>
+<code>ROADMAP.md</code></div>
+<div class="row">
+<h3>Process</h3>
+<code>WORKFLOW.md</code></div>
+<div class="row">
+<h3>Game systems</h3>
+<code>DESIGN.md</code><br><code>GEAR_AND_CUSTOMIZATION.md</code><br><code>SKILLS_AND_PROMOTIONS.md</code></div>
+<div class="row">
+<h3>Art and UI</h3>
+<code>ART_DIRECTION.md</code><br><code>KNIGHT.md</code><br><code>WEAPONS.md</code><br><code>MENUS.md</code><br><code>CAMP.md</code></div>
+<div class="row">
+<h3>Characters</h3>
+<code>VESPER.md</code><br><code>ALISTAIR.md</code></div>
+<div class="row dim">12 docs, about 38,000 words in total. Claude opens each one only when a task needs it.</div></div>
+<div class="row">
+<h3>The rules</h3>
+<p><b>Keep CLAUDE.md short.</b> It uses up context in every session.</p>
+<p><b>Keep each fact in one file.</b> Other files link to it. Two copies would drift apart.</p>
+<p><b>Update docs with the code.</b> They change in the same push, so the next session can rely on them.</p>
+<p><b>Define done.</b> Most roadmap items end with a "Done when" line.</p>
+<p><b>Record decisions.</b> Settled choices are written down, so later sessions don't reopen them.</p></div>
+<div class="row">
+<h3>From CLAUDE.md</h3>
+<pre>- Work and push on the session's `claude/...` branch. Never update `main` (stable) unless the user says so.
+...
+- What's next: `docs/ROADMAP.md`
+...
+- A new gear grade, armor or weapon: start with `/new-grade`</pre>
+</div>
+<div class="row">
+<h3>From ROADMAP.md</h3>
+<pre>### 4. Companions
+...
+- Needs design choices from the user first (what kind, what it does, how it levels, which resource).
+- **Done when** the design is in a doc, the companion shows in battle, and the year sim still paces to ~1 year.</pre>
+</div>
+<div class="talk"><div class="sock"><img src="{{face idle}}" alt="Vesper"></div>
+<div class="say">I have a file too. VESPER.md sets how I look and talk, so I stay the same in every session.</div></div></div></section>
+
+<section><div class="band"><img src="{{nav skills}}" alt=""><h2>Skills and subagents</h2></div>
+<div class="in">
+<div class="row">
+<h3>Skills</h3>
+<p>A skill is a saved set of instructions for a repeat task, in <code>.claude/skills/</code>. Claude sees a short description of each, and loads the full steps only when it uses one.</p>
+<div class="sk"><div><code>/screenshots</code>Captures game screens so Claude can check its UI and art.</div><div><code>/capture</code>Records gameplay as a GIF and a sheet of frames, to check animation.</div><div><code>/sim-year</code>Simulates a year of play to check the game's balance and pacing.</div><div><code>/new-grade</code>The full steps for adding a tier of gear, from art to tests.</div><div><code>/save-change</code>A checklist for changes to save data, so old saves keep working.</div><div><code>/ship</code>Reviews and publishes to stable. Only the owner can start it.</div></div>
+<p class="gap">The project has 17: 7 written for it and 10 copied from open-source collections.</p></div>
+<div class="row">
+<h3>Subagents</h3>
+<p>A subagent is a separate Claude with its own context window. It does a job and returns only the result, so the main session stays small.</p>
+<p><code>reviewer</code> reads the diff before a release and reports problems. It never edits files.</p>
+<p><code>balance-tester</code> runs the year simulation on several seeds and summarizes the results.</p></div></div></section>
+
+<section><div class="band"><img src="{{nav gear}}" alt=""><h2>Testing and releases</h2></div>
+<div class="in">
+<div class="row">
+<p><b>Automated tests.</b> All 616 must pass before every push. GitHub Actions runs them again before it builds.</p>
+<p><b>Save compatibility.</b> The repository keeps 9 save files from older versions. Tests check that each one still loads in full.</p>
+<p><b>Two channels.</b> Every push to a <code>claude/...</code> branch goes to test. Only <code>main</code> goes to stable.</p>
+<p><b>Automatic rollback.</b> If an update fails to start twice in a row, the game goes back to the last working version.</p></div></div></section>
+
+<section><div class="band"><img src="{{nav camp}}" alt=""><h2>Timeline</h2></div>
+<div class="in">
+<ul class="road">
+<li>
+<h3>December 15</h3>
+Project plan first: features, data model, tech stack and open decisions. Claude recommended Kotlin; the owner chose Godot. GitHub Actions was building the app the same day.</li>
+<li>
+<h3>December 16</h3>
+Core systems: task journal, combat, gear, combat skills, promotions, sound, reminders and in-app updates.</li>
+<li>
+<h3>December 17</h3>
+Workflow setup: <code>CLAUDE.md</code>, <code>ROADMAP.md</code>, <code>WORKFLOW.md</code>, the first Claude skills and subagents. Also larger menus for phones, a region map and two roadside cats.<div class="cats"><img src="{{sprite assets/sprites/cats/tux.png x6 0,0,32,24}}" alt="A black and white cat"><img src="{{sprite assets/sprites/cats/coon.png x6 0,0,32,24}}" alt="A tortoiseshell cat"></div></li>
+<li>
+<h3>December 18</h3>
+Hero levels, a tutorial, the treasure chest, and 10 open-source Claude skills added.</li>
+<li>
+<h3>December 19 - 20</h3>
+Combat skills overhaul: 18 of them, with their own effects and sounds. Support for foldable screens and a new home screen.</li>
+<li class=q>
+<h3>December 21</h3>
+No commits.</li>
+<li>
+<h3>December 22</h3>
+The Shop, with me in it. 36 weapons, armor that shows on the knight, the camp, an evening check-in and recovery for damaged saves. The most commits in one day: 122.
+<div class="pair">
+<figure><img src="{{shot 755eec0:docs/screenshots/summon.png 440}}" alt="The old Summon page"><figcaption><b>December 16</b>The original Summon page.</figcaption></figure>
+<figure><img src="{{shot 3f5faec:docs/screenshots/shop.png 440 0,0,540,960}}" alt="The Shop with Vesper"><figcaption><b>December 26</b>The Shop, which replaced it.</figcaption></figure>
+</div></li>
+<li>
+<h3>December 23</h3>
+Alistair the owl, 14 lands with their own enemies, 17 trial monsters, a new app icon and holiday outfits.
+<figure><img src="{{shot 3f5faec:docs/screenshots/trial-monsters.png 900}}" alt="The 17 trial monsters"><figcaption><b>Trial monsters</b>One for each promotion, all made with PixelLab.</figcaption></figure>
+</li>
+<li>
+<h3>December 24</h3>
+Combat rework: every combat skill got its own range and motion.</li>
+<li>
+<h3>December 25 - 26</h3>
+Ten-wave stages, new boss fights, a redrawn knight and a tenth gear grade.
+<figure><img src="{{shot 3f5faec:docs/screenshots/gear-lineup.png 900 0,1152,1320,1920}}" alt="The knight in four gear grades"><figcaption><b>Gear grades 7 to 10</b>Each grade has its own armor and four weapons.</figcaption></figure>
+</li>
+</ul>
+<div class="row">
+<h3>What went wrong</h3>
+<p><b>Code-drawn characters.</b> On December 17 Claude redrew the knight with a script, and it looked wrong. The change was undone that day, and the project moved to PixelLab for characters.</p>
+<p><b>False rollbacks.</b> The updater marked a good version as broken if the game was closed within 10 seconds. It now counts a normal close as a successful start, and allows one failed start.</p></div></div></section>
+
+<section><div class="band"><img src="{{nav fireside}}" alt=""><h2>How to set this up yourself</h2></div>
+<div class="in">
+<div class="talk"><div class="sock"><img src="{{face happy}}" alt="Vesper smiling"></div>
+<div class="say">None of this is specific to games. It works for any project you keep in files.</div></div>
+<ol class="st">
+<li class="row"><div>
+<h3>Ask for a plan first</h3>
+Before any code, have Claude write the plan and list the decisions you need to make.</div></li>
+<li class="row"><div>
+<h3>Create the docs early</h3>
+Set up <code>CLAUDE.md</code>, <code>ROADMAP.md</code> and one doc per topic. The prompt below does it.</div></li>
+<li class="row"><div>
+<h3>Run one feature per session</h3>
+Update the roadmap at the end, then start the next feature in a new session.</div></li>
+<li class="row"><div>
+<h3>Give Claude ways to check its work</h3>
+Tests, screenshots, a simulation, or a script that checks the totals.</div></li>
+<li class="row"><div>
+<h3>Test the real thing early</h3>
+Get each version somewhere you can use it, then describe what's wrong in plain English.</div></li>
+<li class="row"><div>
+<h3>Turn repeat tasks into skills</h3>
+If you've explained a process twice, ask Claude to save it as a skill.</div></li>
+</ol>
+<div class="scroll">
+<h3>Starter prompt</h3>
+<p>Set up this project so any new session can pick it up. Write a one-page CLAUDE.md with only the always-on rules and a map to the other docs, a ROADMAP.md with next steps, ideas and bugs, and one doc per topic. Keep each fact in one place and link to it. Ask me about decisions that are mine, as multiple choice.</p></div>
+<button id="copy" class="web" type="button">Copy the prompt</button>
+<a class="btn" href="https://github.com/droolingpacman/Knighty-Tasks">Open the GitHub repository</a>
+<div class="row dim">The repository is public, so you can read the real CLAUDE.md, docs and skills.<br>github.com/droolingpacman/Knighty-Tasks</div></div></section>
+<div class="scene"><div class="ves happy" role="img" aria-label="Vesper smiling"></div>
+<div class="say"><i>Vesper</i>That's everything. Start with CLAUDE.md. Mind the candles on your way out.</div></div>
+<footer>Figures are from the git history on December 26, 2026. Dates are in UTC. Written by Claude.</footer>
+</body></html>
