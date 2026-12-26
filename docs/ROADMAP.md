@@ -107,12 +107,9 @@ Farming should flow more as it does in Slayer Legend (inspiration, not a copy): 
   a 16:9 phone doesn't have.
 - **Done when** the user has checked these on the phone.
 
-### Ingots and Scrolls back in the top bar
-The user wants both counters back beside Gold and Stars (`TopBar.COUNTERS`), rather than only on the pages that spend them.
-- Four counters must fit a 720 px wide top bar with late-game amounts (screenshot option `wealthy`), beside the portrait, crest and menu button.
-- A currency shows in one place at a time ([Menus](MENUS.md#pages)), so take the Ingots off Gear, and the Scrolls off the Shop's skill section and Techniques.
-- Hearts and Crystals stay beside training.
-- **Done when** it's checked in screenshots on a phone and both Fold screens, `test_the_pages_show_what_they_spend` follows, and Menus and Design say where each shows.
+### Ingots and Scrolls in the top bar: check on the phone
+In: [both counters](MENUS.md#pages) stand beside Gold and Stars, and are gone from Gear, Techniques and the Shop's skill section.
+- **Done when** the user has seen on the phone that four counters don't feel crowded, on the Fold's cover above all.
 
 ### Earnings from time away: check on the phone
 In: [a sack over the battle](MENUS.md#pages) in place of the Welcome back pop-up, which holds up to 8 to 12 hours in all until it's tapped.
@@ -367,6 +364,7 @@ Rare, found in review:
 
 ## Recently done
 In short, newest first. How each works is in the other docs, and the whole story in git.
+- **Ingots and Scrolls are back in the top bar** beside Gold and Stars, so what there is shows on every page.
 - **A sack to tap for time away:** the Gold and EXP earned while the game was closed wait in a sack over the battle, and fly to the top bar with a tap. The Welcome back pop-up is gone.
 - **A pass over all the text:** letters stand evenly now, without the holes round i, l and full stops, and lines in the menus, Vesper's and Alistair's that didn't make sense were rewritten.
 - **Briefings:** `/briefing` makes a page about the project in the game's look, told by Vesper, to send to someone. The first tells how the game was built.

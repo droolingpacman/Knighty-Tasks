@@ -61,8 +61,10 @@ Pages leave room. Structure is drawn with space and tone rather than frames:
   this": the tutorial's next tap. Her lantern has no plate, so when a favor can be claimed it lights the air round it instead, at the same pace (`FavorButton.halo`).
   Nothing else uses it.
 
-- A currency shows in one place at a time: Gold and Stars are always in the top bar, so a page never repeats them. It
-  shows only the other currencies it spends (`CurrencyChip`).
+- A currency shows in one place at a time: Gold, Stars, Ingots and Scrolls are always in the top bar, so a page never repeats them. Hearts and
+  Crystals show beside the training that spends them (`CurrencyChip`).
+- The top bar's four counters just fit a phone at 26 px with amounts like "44.4K". The gaps between them give way first, from 32 px down to 8 (`TopBar.GAP`), so a fifth
+  counter wouldn't fit.
 
 ## The back button
 Android's back button and edge swipe go back one step, whatever is on top first (`go_back` in `main.gd`):

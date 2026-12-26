@@ -136,9 +136,9 @@ The code and the saves call it `Fireside`, its first name. Questions and answers
   when tapped) sits in the battle's bottom right corner, over any menu. Opening a tab slides the menu up a little past
   half; tapping its button again closes it back to the home pane, where the game starts. The top bar, as in
   most idle games, has the hero's portrait with their level at the left (tap it for Self › Level), the rank's
-  crest (tap it for Self › Promotion), Gold and Stars with a thin EXP bar under them, and a menu button at the
-  right holding Past pages and Settings. The other currencies show where they're spent (`CurrencyChip`): Ingots
-  on Gear, Hearts and Crystals beside training, Scrolls in the Shop's skill section and on Techniques. Combat
+  crest (tap it for Self › Promotion), Gold, Stars, Ingots and Scrolls with a thin EXP bar under them, and a menu button at the
+  right holding Past pages and Settings. The other two currencies, Hearts and Crystals, show
+  beside the training that spends them (`CurrencyChip`). Combat
   Power heads Self › Growth. Android's [back button](MENUS.md#the-back-button) goes back one step from anywhere, and every new screen takes part in it.
 - **Storage**: JSON save files in the app's private storage (`user://`). A few thousand log entries a year is
   tiny, so no database is needed, and it's easy to back up and export.
@@ -154,7 +154,7 @@ The code and the saves call it `Fireside`, its first name. Questions and answers
   when the goal moves forward and, after the first three favors, after 20 seconds.
 - **Her menu** (`FavorsDialog`, behind the `FavorButton` at the bottom left of the battle) shows the current
   favor, her story about it, its progress and pay, a hint on where to go, and Claim, with her thanks, once it's done. Closing it brings the light back. Claimed
-  rewards fly to the Stars counter, the Skills tab and the portrait.
+  rewards fly to the Stars and Scrolls counters and the portrait.
 
 A step's words are in `VesperFavors.STEPS` and `VesperTales`, and where it's done in `VesperFavors.way`. A page takes part through a `guide_target` function that
 returns the thing to tap. A new step needs only those, and the tests walk the whole way to each one.
