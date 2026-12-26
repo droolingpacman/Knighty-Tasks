@@ -1,6 +1,7 @@
 extends SceneTree
 ## Balance check, not a test: simulates a year of a typical player, day by day.
-## Run: godot --headless --script res://tests/sim_year.gd -- [seed] [days] [no_fireside]
+## Run: godot --headless --script res://tests/sim_year.gd -- [seed] [days] [no_fireside] [quick]
+## (quick leaves out the live laps, for tuning)
 ##
 ## The model player:
 ## - plays ACTIVE_MINUTES a day (more on day 1); the rest of the day is two
@@ -38,6 +39,8 @@ var exp_from := {"tasks": 0.0, "kills": 0.0, "favors": 0.0} ## EXP by source, fo
 var journal := Journal.new() ## Only counts logged tasks and chests, for Vesper's Favors.
 var favors_done_day := 0
 var level_day := {} ## report day -> hero level
+var sets_for := 0 ## What the sets of skills were last chosen for.
+var typical := {} ## Advice.TYPICAL's upgrades -> what he had as he won each rank.
 var rank_level := {} ## rank name -> hero level when it was won (for Promotion.RECOMMENDED_LEVEL)
 ## The typical task log's tiers (0 Small, 1 Medium, 2 Big), matching the currencies in _task_income.
 const WEEKDAY_TIERS := [0, 0, 0, 0, 0, 0, 1, 1, 2]
@@ -71,7 +74,8 @@ func _initialize() -> void:
 		level_day[day] = s.hero_level
 		if day in REPORT_DAYS:
 			_report(day)
-			_live_fights(day)
+			if not args.has("quick"):
+				_live_fights(day)
 	print("ranks reached on day: ", promoted_day)
 	print("weapon grades on day: ", grade_day)
 	print("lands reached on day: ", land_day)
@@ -82,6 +86,7 @@ func _initialize() -> void:
 			print("%s fights, stages %d+: %d won in %.0fs on average, lost %d to time and %d to blows" % [kind, band, f[0], f[1] / maxi(f[0], 1), f[2], f[3]])
 	print("hero level on day: ", level_day)
 	print("hero level at promotion: ", rank_level)
+	print("typical at promotion: ", typical)
 	print("Vesper's Favors finished on day: ", favors_done_day)
 	var total: float = exp_from["tasks"] + exp_from["kills"] + exp_from["favors"]
 	print("EXP from tasks: %.0f%%" % (100.0 * exp_from["tasks"] / maxf(total, 1.0)))
@@ -185,6 +190,8 @@ func _trial(day: int) -> void:
 				_note_fight("trial", at, "won", i * 0.1)
 				promoted_day[Promotion.name_of(s.rank)] = day
 				rank_level[Promotion.name_of(s.rank)] = s.hero_level
+				for what in Advice.TYPICAL:
+					typical.get_or_add(what, []).append(Advice.amount(s, what))
 				last_trial_fail_power = 0.0
 				return
 			if e["type"] == "trial_failed":
@@ -257,15 +264,16 @@ func _spend() -> void:
 	while progress:
 		progress = false
 		var tech := _cheapest_technique()
-		if tech != "" and spent_tech <= spent_skill and Techniques.can_buy(s, tech):
-			spent_tech += Techniques.cost(s, tech)
-			progress = Techniques.buy(s, tech)
+		if tech != "" and spent_tech <= spent_skill:
+			if Techniques.can_buy(s, tech): # or he saves up for it
+				spent_tech += Techniques.cost(s, tech)
+				progress = Techniques.buy(s, tech)
 		elif s.currencies["scrolls"] >= SkillBook.SUMMON_COST:
 			spent_skill += SkillBook.SUMMON_COST
 			progress = not SkillBook.summon(s, 1, rng).is_empty()
 	SkillBook.level_all(s)
 	SkillBook.fuse_all(s, rng)
-	SkillBook.equip_best(s)
+	_equip_sets()
 	# Hero level points: two in Might for each in Fortitude.
 	while HeroLevel.points_free(s) > 0:
 		HeroLevel.spend(s, "fortitude" if s.attributes["might"] >= 2 * (s.attributes["fortitude"] + 1) else "might")
@@ -274,6 +282,15 @@ func _spend() -> void:
 		pass
 	while Growth.train(s, "power"):
 		pass
+
+
+## Equip best for both sets, when his skills have changed and once a day (it's slow to work out every minute).
+func _equip_sets() -> void:
+	var now := hash([day_now, s.skills, SkillBook.open_slots(s)])
+	if now != sets_for:
+		sets_for = now
+		SkillBook.equip_best(s)
+		SkillBook.equip_best(s, true)
 
 
 func _cheapest_technique() -> String:

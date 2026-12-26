@@ -9,6 +9,8 @@ var _mult_label: Label
 var _next_title: Label
 var _next_info: Label
 var _estimate: Label
+var _advice: Label
+var _advised_for := 0 ## What the advice was last worked out for.
 var _trial_button: Button
 var _ladder: VBoxContainer
 var _ladder_rows: Array[Dictionary] = []
@@ -39,6 +41,9 @@ func _ready() -> void:
 	_next_info = UITheme.label("", 19, UITheme.DIM)
 	_next_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(_next_info)
+	_advice = UITheme.label("", 19, UITheme.GOLD)
+	_advice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(_advice)
 	var bottom := HBoxContainer.new()
 	bottom.add_theme_constant_override("separation", 10)
 	box.add_child(bottom)
@@ -141,6 +146,7 @@ func refresh() -> void:
 		_next_info.text = "You are a Legend. Every rank's bonus is yours for good."
 		_estimate.text = ""
 		_trial_button.visible = false
+		_advice.visible = false
 	else:
 		var next := s.rank + 1
 		var need := Promotion.required_stage(next)
@@ -153,7 +159,7 @@ func refresh() -> void:
 			"✔" if reached else "✘", Balance.stage_name(need), Balance.stage_name(s.best_stage), Promotion.monster_name(next) + ("," if Promotion.monster_card(next)[1] != "" else ""), int(Promotion.TRIAL_TIME)]
 		# A hint, not a gate: the level a typical player has when winning this rank.
 		_next_info.text += "\nRecommended hero level: %d (yours: %d)" % [Promotion.recommended_level(next), s.hero_level]
-		_estimate.text = _estimate_text(next) if reached else ""
+		_refresh_advice(next, reached)
 		_trial_button.visible = true
 		if c.trial_active:
 			_trial_button.text = "Trial underway"
@@ -176,17 +182,27 @@ func refresh() -> void:
 		row["name"].text = ("✔ " if r <= s.rank else "") + Promotion.name_of(r)
 
 
+## The forecast and the advice, worked out only while the page is open and something they depend on has changed: every kill
+## refreshes the page.
+func _refresh_advice(next: int, reached: bool) -> void:
+	var s := Game.state
+	var now := hash([s.rank, s.stage, s.best_stage, s.growth, s.training, s.items, s.equipped, s.skills, s.skill_slots,
+		s.boss_slots, s.techniques, s.attributes, s.settings.get("dev_slots", false)])
+	if now == _advised_for or not is_visible_in_tree():
+		return
+	_advised_for = now
+	_estimate.text = _estimate_text(next) if reached else ""
+	_advice.text = Advice.next(s)["text"]
+
+
 ## Rough duel forecast from current stats, so the player knows if it's worth a try.
 func _estimate_text(next: int) -> String:
-	var st := Stats.compute(Game.state)
-	var monster := Promotion.trial_enemy(next)
-	var win_s: float = monster["hp"] / maxf(st["dps"], 0.001)
-	var hit: float = monster["atk"]
-	var net: float = hit / Combat.BOSS_ATTACK_INTERVAL - st["regen"]
-	var last_s: float = INF if net <= 0.0 else st["hp"] / net
-	var limit := minf(Promotion.TRIAL_TIME, last_s)
-	var verdict := "Looks winnable" if win_s < limit * 0.85 else ("Close fight" if win_s < limit * 1.2 else "Not yet: get stronger")
-	return "%s · you need ~%s, you'd last %s" % [verdict, _secs(win_s), _secs(last_s)]
+	var f := Promotion.forecast(Game.state, next)
+	var verdict: String = ["Not yet: get stronger", "Close fight", "Looks winnable"][f["verdict"]]
+	var needs := _secs(f["win"])
+	if _secs(f["slow"]) != needs:
+		needs += " to " + _secs(f["slow"])
+	return "%s · you need %s, you'd last %s" % [verdict, needs, _secs(f["last"])]
 
 
 static func _secs(t: float) -> String:

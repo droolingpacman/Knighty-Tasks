@@ -217,8 +217,15 @@ Reach a rank's stage, then tap **Begin Trial** on the Self tab's Promotion page 
 when one is open). The menu closes, the rank's own [monster](ART_DIRECTION.md#trial-monsters) comes, bigger with every rank, and you have **45 seconds** to beat
 it. It has twice the health of [that stage's boss](GEAR_AND_CUSTOMIZATION.md#boss-fights) and hits 1.25× as hard. Losing costs nothing;
 try again when you're stronger. The Promotion page shows a forecast ("Looks winnable", "Close fight",
-"Not yet") from your current damage and toughness, and a recommended hero level: the level a typical player
+"Not yet") from your damage and toughness with the Bosses set (`Promotion.forecast`). Late in the year a crit is worth hundreds of blows, so a win that takes lucky crits is only a "Close fight". It also shows a recommended hero level: the level a typical player
 has when winning that rank in the year sim (`Promotion.RECOMMENDED_LEVEL`). It's a hint, never a gate.
+
+**What's holding you back:** a line on the same page names one thing to do (`Advice.next`), the first of these that's true:
+1. A Trial you should win is waiting.
+2. A set of skills has an empty slot, or Equip best would make it a good deal stronger.
+3. An upgrade is behind what players usually have at your rank in the year sim (`Advice.TYPICAL`): weapon, armor, ring, Power or Vitality training, or Techniques. It names the one furthest behind and
+   what pays for it.
+4. Otherwise, to farm on.
 
 **The entrance** takes 3 seconds: the fight stops, the camera goes to the monster and moves in on the smaller ones, it roars and its name comes up. The timer and the cooldowns wait for it, and a tap on the battle skips it
 (`Combat.INTRO_TIME`, `BattleView._sync_camera`).
@@ -375,4 +382,5 @@ the gaps between them, so visible upgrades never dry up.
 | Faster/slower hero levels | `Balance.KILLS_PER_LEVEL_BASE`, `KILLS_PER_LEVEL_SQ` |
 | More or less EXP from tasks | `Balance.TASK_EXP_KILLS`, `CHEST_EXP_KILLS` |
 | Stronger level points | `Balance.ATTRIBUTE_PCT` |
+| What counts as behind for a rank | `Advice.TYPICAL`, from the "typical at promotion" lines of the year sim |
 | Favor goals, rewards and Vesper's words | `VesperFavors.STEPS` |

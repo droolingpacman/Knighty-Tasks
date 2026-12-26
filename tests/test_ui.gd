@@ -79,6 +79,16 @@ func test_the_skills_page_edits_the_set_on_show() -> void:
 	_teardown()
 
 
+func test_the_promotion_page_says_what_is_holding_him_back() -> void:
+	var s := _setup()
+	s.boss_slots = ["", "", "", "", "", ""]
+	var p := _panel("res://scripts/ui/promotion_panel.gd")
+	p.refresh()
+	assert_eq(p._advice.text, Advice.next(s)["text"])
+	assert_true(p._advice.text.contains("empty slot"))
+	_teardown()
+
+
 func test_a_skill_not_owned_opens_its_own_pop_up() -> void:
 	var s := _setup()
 	SkillBook.add_skill(s, "lunge")

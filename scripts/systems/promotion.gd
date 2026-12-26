@@ -147,6 +147,26 @@ static func can_attempt(state: PlayerState) -> bool:
 	return not is_max(state.rank) and state.best_stage >= required_stage(state.rank + 1)
 
 
+## How the Trial for `rank` would go with the Bosses set: {"win": seconds to beat the monster, "slow": the same with few crits,
+## "last": seconds he'd stand (INF: for good), "verdict": YES, MAYBE or NO}. Crits are worth hundreds of blows late in the year, so a win that needs
+## a lucky one is only a MAYBE.
+static func forecast(state: PlayerState, rank: int) -> Dictionary:
+	var st := Stats.against_boss(Stats.compute(state))
+	var monster := trial_enemy(rank)
+	var hits: float = st["atk_speed"] * TRIAL_TIME
+	var unlucky := st.merged({"crit_rate": maxf(st["crit_rate"] - UNLUCKY * sqrt(st["crit_rate"] * (1.0 - st["crit_rate"]) / hits), 0.0)}, true)
+	var win: float = monster["hp"] / maxf(st["dps"], 0.001)
+	var slow: float = monster["hp"] / maxf(Stats.estimated_dps(unlucky), 0.001)
+	var last := Stats.lasts(st, monster["atk"], 1000.0)
+	var limit := minf(TRIAL_TIME, last)
+	var verdict := YES if slow < limit * 0.85 else (MAYBE if win < limit * 1.2 else NO)
+	return {"win": win, "slow": slow, "last": last if last < 1000.0 else INF, "verdict": verdict}
+
+
+enum {NO, MAYBE, YES}
+const UNLUCKY := 1.3 ## How far below the average a run of few crits is, in standard deviations: about one fight in ten.
+
+
 static func skill_slots(rank: int) -> int:
 	return SLOT_RANKS.filter(func(r): return rank >= r).size()
 
