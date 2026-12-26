@@ -44,10 +44,10 @@ Ten grades, each with four tiers (★1 → ★4), for **40 ranks per slot**:
 | Steel | blue | Longsword, Rapier, Warhammer, Partisan | days 1–10 |
 | Moonsteel | purple | Katana, Naginata, Crescent Axe, Ringblade | days 5–13 |
 | Ashen | orange | Runeblade, Censer, Greataxe, Flamberge | days 21–33 |
-| Abyssal | crimson | Voidglass Edge, Trident, Thornmaul, Twinfang | days 49–81 |
-| Hallowed | pale gold | Greatsword, Morningstar, Crozier, Lance | days 117–159 |
+| Abyssal | crimson | Voidglass Edge, Trident, Thornmaul, Twinfang | about day 75 |
+| Hallowed | pale gold | Greatsword, Morningstar, Crozier, Lance | about day 150 |
 | Eclipsed | teal | Reaver, Kris, Orbstaff, Harvester | about day 255 |
-| Primordial | magenta | Worldcleaver, Starhammer, Riftspear, Genesis Axe | about day 320 |
+| Primordial | magenta | Worldcleaver, Starhammer, Riftspear, Genesis Axe | about day 315 |
 | Wyrmforged | acid lime | Fang, Jawbone, Wingblade, Dragonbreath | about day 350 |
 
 \* From `tests/sim_year.gd`: a simulated year of steady task logging, 20 seeds, counting drops and merges.
@@ -162,7 +162,8 @@ year, with Grave Knight in its last quarter and the last ranks beyond it. Detail
 [SKILLS_AND_PROMOTIONS.md](SKILLS_AND_PROMOTIONS.md#5-the-1-year-pace).
 - **Offline earnings:** when you return you get the Gold and EXP you'd have earned on your current stage
   while you were away (`Offline`; whether the phone closed the game or kept it frozen in the background,
-  and only for absences over a minute), the laps' chests included (`Combat.farm_rate`) (up to 8 hours, 12 with the Warden and Champion ranks).
+  and only for absences over a minute), the laps' chests included (up to 8 hours, 12 with the Warden and Champion ranks). It's worked out rather than played (`Combat.farm_rate`), within about 15% of live laps all year with a Farming set from Equip best,
+  and the year sim prints both.
 
 ---
 

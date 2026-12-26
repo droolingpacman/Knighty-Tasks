@@ -279,7 +279,7 @@ directly; it mostly marks progress and, later, opens content (Adventure is plann
 (`Balance.wave_pay`), shared among its enemies, and a boss 4.7.
 Offline time pays EXP the same way it pays Gold. A paid task gives 2,500 / 7,500 / 20,000 kills' worth at
 the deepest stage reached (Small / Medium / Big), the daily chest 5,000, and each favor 500. On a typical
-day tasks and the daily chest give over half of the EXP.
+day tasks and the daily chest give about 40% of the EXP.
 
 **Levels.** Going from level L to L+1 costs `kill_exp(L) × (10 + 5L²)`: kills at the stage matching the
 level, more of them each level. Because EXP follows the stage you're on, the level keeps pace with the stage
@@ -333,26 +333,26 @@ one Fortitude, every favor claimed, the Shop's free pull taken on each banner in
 
 | Rank | Day | Rank | Day |
 |---|---|---|---|
-| Squire, Man-at-Arms | 1 | Champion | 96–132 (114) |
-| Sergeant | 1–2 | Warlord | 133–177 (156) |
-| Knight | 2–6 (4) | Lord Commander | 163–215 (182) |
-| Knight-Errant | 6–13 (12) | Ashen Knight | 193–254 (229) |
-| Banneret | 14–27 (21) | Grave Knight | 264–320 (284) |
-| Templar | 28–43 (34) | Abyssal Knight | 325–356 (340) |
-| Warden | 49–71 (58) | Voidbound | from 363 (373) |
-| Paladin | 78–102 (85) | | |
+| Squire, Man-at-Arms | 1 | Champion | 93–147 (115) |
+| Sergeant | 1–2 | Warlord | 129–186 (160) |
+| Knight | 2–6 (4) | Lord Commander | 162–214 (182) |
+| Knight-Errant | 6–13 (12) | Ashen Knight | 184–270 (231) |
+| Banneret | 15–27 (22) | Grave Knight | 235–303 (282) |
+| Templar | 28–45 (38) | Abyssal Knight | 319–358 (338) |
+| Warden | 45–78 (61) | Voidbound | 361–387 (370) |
+| Paladin | 75–126 (84) | | |
 
 Much of the spread comes from summon luck, so compare twenty seeds before tuning for a few days. The option `no_fireside` runs the year without Last Light, and `quick` leaves out the live laps.
 The sim also reports how long won fights last (about 10 seconds early, 20 to 25 from stage 50 on) and whether the others are lost to the clock or to blows: up to stage 50 most bosses are lost to blows, from stage 100 on 19 in 20 to the clock.
 
-The hero level reaches 31–37 on day 1, 61–71 in week 1, 97–108 on day 30, 140–152 on day 90, 188–200 on
-day 180 and 250–262 on day 365. Tasks and the daily chest give 50–56% of the EXP.
+The hero level reaches 30–35 on day 1, 61–70 in week 1, 96–107 on day 30, 135–153 on day 90, 177–206 on
+day 180 and 253–266 on day 365. Tasks and the daily chest give about 40% of the EXP.
 
 The weapon reaches a new gear grade along the way too (days in
 [GEAR_AND_CUSTOMIZATION.md](GEAR_AND_CUSTOMIZATION.md#grades-and-tiers)).
 
 Voidbound and Legend are past the first year on purpose: a long tail for dedicated players.
-From Champion on, a new rank usually takes 4 to 9 weeks. The longest waits are Ashen Knight to Grave Knight (a median of 60 days, 96 at worst) and Grave Knight to Abyssal Knight (54 and 76).
+From Champion on, a new rank usually takes 4 to 9 weeks. The longest waits are the three from Lord Commander to Abyssal Knight, each with a median of 52 to 56 days; the worst of the 20 seeds waited 123 days for Abyssal Knight.
 
 Run it yourself (takes about a minute):
 ```
