@@ -273,7 +273,7 @@ func test_he_stands_with_a_weapon_as_it_asks_for() -> void:
 		assert_true(rig.has(usual), own)
 		assert_eq(rig.anims[own]["loop"], rig.anims[usual]["loop"], "%s ends as the usual one does" % own)
 		if rig.anims[usual].has("hit"):
-			assert_eq(rig.frames(own), rig.frames(usual), "%s: as many frames" % own)
+			assert_true(rig.frames(own) >= rig.frames(usual), "%s: a swap to it mid-blow has a frame to show" % own)
 			assert_eq(rig.hit_frame(own), rig.hit_frame(usual), "%s: the blow lands on the same one" % own)
 
 	var hero := HeroSprite.new()
@@ -363,4 +363,58 @@ func test_a_new_weapon_mid_pose_keeps_him_in_its_frames() -> void:
 	hero.apply_look(HeroLook.default_look(), 3, 0) # a pitchfork, in both hands: a shorter raise
 	assert_eq(hero._shown(), "raise/two_hands")
 	assert_true(hero._frame < hero.rig.frames(hero._shown()), "a frame it has")
+	hero.free()
+
+
+func test_his_blows_take_turns() -> void:
+	var hero := HeroSprite.new()
+	for weapon: Array in [[4, "attack", ""], [13, "attack", "/two_hands"], [18, "attack", "/heavy"], [9, "stab", ""], [27, "stab", "/two_hands"]]:
+		hero.apply_look(HeroLook.default_look(), weapon[0], 0)
+		hero.bring_down() # which starts the combo over
+		var seen := [hero._shown()]
+		for i in 3:
+			hero.swing(0.1)
+			seen.append(hero._shown())
+		var combo := hero.rig.combos[weapon[1]] as Array
+		assert_eq(combo.size(), 3)
+		assert_eq(seen, [combo[0] + weapon[2], combo[1] + weapon[2], combo[2] + weapon[2], combo[0] + weapon[2]], "weapon %d" % weapon[0])
+	hero.free()
+
+
+func test_a_blow_lands_on_time_whichever_it_is() -> void:
+	var hero := HeroSprite.new()
+	for rank in Balance.RANKS:
+		hero.apply_look(HeroLook.default_look(), rank, 0)
+		for i in 3:
+			hero.swing(0.1)
+			hero._process(0.09)
+			assert_true(hero._frame < hero.rig.hit_frame(hero._shown()), "%s still winds up" % hero._shown())
+			hero._process(0.011)
+			assert_eq(hero._frame, hero.rig.hit_frame(hero._shown()), hero._shown())
+	hero.free()
+
+
+func test_skills_keep_their_own_poses_in_a_combo() -> void:
+	var hero := HeroSprite.new()
+	hero.apply_look(HeroLook.default_look(), 18, 0)
+	hero.swing(0.1)
+	hero.swing(0.1)
+	hero.raise(0.5)
+	assert_eq(hero._shown(), "raise/heavy")
+	hero.bring_down()
+	assert_eq(hero._shown(), "attack/heavy", "a raised weapon comes down from above")
+	hero.swing(0.1)
+	hero.hold(0.5)
+	assert_eq(hero._shown(), "thrust/heavy", "a spin holds it straight out")
+	hero.free()
+
+
+func test_only_big_axes_and_hammers_are_heavy() -> void:
+	var hero := HeroSprite.new()
+	var heavy := []
+	for rank in Balance.RANKS:
+		hero.apply_look(HeroLook.default_look(), rank, 0)
+		if hero.is_heavy():
+			heavy.append(GearDB.NAMES["weapon"][rank])
+	assert_eq(heavy, ["Warhammer", "Crescent Axe", "Greataxe", "Thornmaul", "Starhammer", "Genesis Axe"])
 	hero.free()

@@ -32,6 +32,7 @@ const ENEMY_LUNGE_IN := 0.07 ## Seconds to lunge in...
 const ENEMY_LUNGE_OUT := 0.2 ## ...and to step back.
 const ROAR_SHAKE := 0.6
 const BREAK_STOP := 0.08 ## Seconds the battle freezes as a special is broken.
+const HEAVY_SHAKE := 0.36 ## Screen-shake trauma of a blow with a heavy weapon. Fast ones don't add up.
 const SPECIAL_SHAKE := 0.45 ## Screen-shake trauma of a boss's special attack.
 ## How a Trial monster comes in (EnemySprite.enter): the trauma of each of its footfalls.
 const ENTRANCES := {"walk": 0.0, "stomp": 0.3, "loom": 0.42, "swoop": 0.0, "rise": 0.35}
@@ -1074,6 +1075,8 @@ func _on_events(events: Array) -> void:
 				if not skill:
 					_cast_id = ""
 					Sound.play_battle("crit" if e["crit"] else "hit")
+					if hero.is_heavy():
+						_trauma = maxf(_trauma, HEAVY_SHAKE)
 				if e.has("cut"): # one cut of a draw, as it opens
 					_cast_id = e["id"]
 					_cast_hit = e["cut"]

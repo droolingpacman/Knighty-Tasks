@@ -14,11 +14,13 @@ extends RefCounted
 ##                       at: where the weapon's cell goes in each frame}
 ##                       "idle/two_hands" is the one for a stance; what a stance has none of is done as usual
 ##   stances             weapon rank -> his stance with it; without one he holds it in one hand
+##   combos              attack or stab -> the animations its blows take turns with, in order
 ##   grips               weapon cell -> [x, y, angle], for the particles
 ##   stab_grips, sparks  the same by weapon rank for pointed weapons, and the points particles come off
 
 const FOLDER := "res://assets/sprites/player/"
 const EMPTY_HANDS := "empty_hands" ## His stance without a weapon.
+const HEAVY := "heavy" ## His stance with a big axe or hammer.
 
 static var _only: HeroRig
 
@@ -32,6 +34,7 @@ var as_drawn := {}
 var weapon := {}
 var anims := {}
 var stances := {}
+var combos := {}
 var grips := {}
 var stab_grips := {}
 var sparks := {}
@@ -56,6 +59,7 @@ func _read(d: Dictionary) -> void:
 	weapon = d["weapon"]
 	anims = d["anims"]
 	stances = d.get("stances", {})
+	combos = d.get("combos", {})
 	grips = d["grips"]
 	stab_grips = d["stab_grips"]
 	sparks = d["sparks"]
@@ -79,6 +83,12 @@ func stance(rank: int) -> String:
 func in_stance(anim: String, how: String) -> String:
 	var own := "%s/%s" % [anim, how]
 	return own if anims.has(own) else anim
+
+
+## The animation of one blow of a combo: they take turns, however many have come before. What has none is always the same.
+func blow(anim: String, count: int) -> String:
+	var combo: Array = combos.get(anim, [anim])
+	return combo[count % combo.size()]
 
 
 func frames(anim: String) -> int:

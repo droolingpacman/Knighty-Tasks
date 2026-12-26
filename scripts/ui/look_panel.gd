@@ -7,6 +7,7 @@ extends HBoxContainer
 const PREVIEW_SCALE := 4
 const PREVIEW := Vector2(296, 300) ## Wide enough for the longest weapon as he stands and runs...
 const PREVIEW_LEFT := 8 ## ...from this column of his frame on.
+const PREVIEW_LOW := 7 ## Pixels of his under his frame, for the head of a hammer as it lands.
 const POSES := ["idle", "run", "attack"]
 
 var _hero := HeroSprite.new()
@@ -33,7 +34,7 @@ func _ready() -> void:
 	stage.clip_contents = true
 	left.add_child(stage)
 	_hero.scale = Vector2(PREVIEW_SCALE, PREVIEW_SCALE)
-	_hero.position = Vector2(-PREVIEW_LEFT * PREVIEW_SCALE, PREVIEW.y - HeroLook.rig().frame * PREVIEW_SCALE - 4)
+	_hero.position = Vector2(-PREVIEW_LEFT * PREVIEW_SCALE, PREVIEW.y - HeroLook.rig().frame * PREVIEW_SCALE - PREVIEW_LOW * PREVIEW_SCALE)
 	stage.add_child(_hero)
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 6)
@@ -158,17 +159,20 @@ func _on_armor_toggled(on: bool) -> void:
 func _next_pose() -> void:
 	_pose = (_pose + 1) % POSES.size()
 	_pose_button.text = "Pose: " + POSES[_pose].capitalize()
-	_hero.play(POSES[_pose], true)
+	if POSES[_pose] == "attack":
+		_hero.swing(Combat.SWING_WINDUP)
+	else:
+		_hero.play(POSES[_pose], true)
 	_pose_timer = 0.0
 
 
 func _process(delta: float) -> void:
-	# Keep swinging in attack pose so the weapon can be admired.
+	# Keep swinging in attack pose, one blow of his combo after another, so the weapon can be admired.
 	if POSES[_pose] == "attack" and is_visible_in_tree():
 		_pose_timer += delta
 		if _pose_timer > 1.0:
 			_pose_timer = 0.0
-			_hero.play("attack", true)
+			_hero.swing(Combat.SWING_WINDUP)
 
 
 func refresh() -> void:

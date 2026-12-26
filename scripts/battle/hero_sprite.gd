@@ -22,6 +22,8 @@ var _past := {} ## Slot -> how far its sheet's cells reach past his on every sid
 var _weapon: Sprite2D
 var _held := 0.0 ## Seconds left of a pose held still (hold()): swings and steps wait for it.
 var _lunging := false ## This attack is a thrust whatever he holds (thrust()).
+var _blow := 0 ## Which blow of his combo this attack is (HeroRig.blow).
+var _next := 0 ## Which one the next swing will be.
 var _thrusts := false ## He thrusts with the weapon he holds.
 var _empty := false ## Nothing in his hands (hide_weapon()).
 var _stance := "" ## How he holds his weapon (HeroRig.stance).
@@ -95,21 +97,23 @@ func play(new_anim: String, restart := false) -> void:
 	_apply_frame()
 
 
-## Plays the attack so that the frame its blow lands on shows `windup` seconds from now.
+## Plays the next blow of his combo so that the frame it lands on shows `windup` seconds from now.
 func swing(windup: float) -> void:
 	if _held > 0.0:
 		return
-	_strike(windup, false)
+	_strike(windup, false, _next)
+	_next += 1
 
 
 ## A thrust in place of the slash, with any weapon (the Lunge skill).
 func thrust(windup: float) -> void:
 	if _held <= 0.0:
-		_strike(windup, true)
+		_strike(windup, true, 0)
 
 
-func _strike(windup: float, lunging: bool) -> void:
+func _strike(windup: float, lunging: bool, blow: int) -> void:
 	_lunging = lunging
+	_blow = blow
 	play("attack", true)
 	var shown := _shown()
 	speed_scale = rig.hit_frame(shown) / (rig.fps(shown) * maxf(windup, 0.01))
@@ -140,14 +144,15 @@ func hold(seconds: float) -> void:
 ## Raises his weapon and holds it there for `seconds`, until bring_down().
 func raise(seconds: float) -> void:
 	_held = 0.0
-	swing(1.0)
+	_strike(1.0, false, 0)
 	_freeze("raise", seconds + 0.1) # the blow, which ends it, comes a little after a slow frame
 
 
-## The raised weapon comes down: straight to the slash, as the blow lands now.
+## The raised weapon comes down: straight to the first blow of his combo, the one from above, as it lands now.
 func bring_down() -> void:
 	_held = 0.0
-	swing(SLASH_TIME)
+	_strike(SLASH_TIME, false, 0)
+	_next = 1
 	_frame = rig.hit_frame(_shown())
 	_time = _frame
 	_apply_frame()
@@ -177,8 +182,13 @@ func _freeze(pose: String, seconds: float) -> void:
 func _shown() -> String:
 	var what := _posed if _posed != "" else anim
 	if what == "attack":
-		what = "stab" if _thrusts else "thrust" if _lunging else "attack"
+		what = rig.blow("stab" if _thrusts else "thrust" if _lunging else "attack", _blow)
 	return rig.in_stance(what, _stance)
+
+
+## Whether he fights with a big axe or hammer: its blows land hard.
+func is_heavy() -> bool:
+	return _stance == HeroRig.HEAVY
 
 
 ## How far through the current animation it is, 0 to 1.
