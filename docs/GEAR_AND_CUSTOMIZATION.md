@@ -160,9 +160,9 @@ Vitality training (Hearts) is +5% HP and Regen per level.
 `tests/sim_year.gd` simulates a year of play with typical task rewards. The ranks spread over the whole
 year, with Grave Knight in its last quarter and the last ranks beyond it. Details and results are in
 [SKILLS_AND_PROMOTIONS.md](SKILLS_AND_PROMOTIONS.md#5-the-1-year-pace).
-- **Offline earnings:** when you return you get the Gold and EXP you'd have earned on your current stage
+- **Offline earnings:** when you return, a [sack over the battle](MENUS.md#pages) holds the Gold and EXP you'd have earned on your current stage
   while you were away (`Offline`; whether the phone closed the game or kept it frozen in the background,
-  and only for absences over a minute), the laps' chests included (up to 8 hours, 12 with the Warden and Champion ranks). It's worked out rather than played (`Combat.farm_rate`), within about 15% of live laps all year with a Farming set from Equip best,
+  and only for absences over a minute), the laps' chests included. Nothing is paid before the tap: it waits in the save, and another absence adds to it, up to 8 hours in all (12 with the Warden and Champion ranks). It's worked out rather than played (`Combat.farm_rate`), within about 15% of live laps all year with a Farming set from Equip best,
   and the year sim prints both.
 
 ---

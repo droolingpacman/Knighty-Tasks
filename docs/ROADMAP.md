@@ -114,16 +114,10 @@ The user wants both counters back beside Gold and Stars (`TopBar.COUNTERS`), rat
 - Hearts and Crystals stay beside training.
 - **Done when** it's checked in screenshots on a phone and both Fold screens, `test_the_pages_show_what_they_spend` follows, and Menus and Design say where each shows.
 
-### Earnings from time away: an icon to tap
-The user wants to collect the Gold and EXP earned while the game was closed by tapping an icon, in place of the Welcome back pop-up that opens on its own (`Main._show_offline_reward`).
-- **The icon** shows only while something waits to be collected. A tap pays the Gold and EXP and tells how much of each it was. Ask the user first where it goes and what it
-  looks like (it belongs with the [floating icons](MENUS.md#pages) over the battle), and how the amounts show: a small panel, or numbers flying to the counters.
-- **Nothing is paid before the tap.** Today `Offline.collect` pays at once and the pop-up only reports it. Uncollected earnings have to be kept in the save (`/save-change`), so
-  that closing the game or updating it loses nothing, and level-ups come with the tap.
-- **Another absence before the tap** adds to what waits. Settle with the user whether the cap (8 to 12 hours) then counts for everything waiting or for each absence.
-- Coming back to a game the phone froze in the background (`Game._catch_up`) works the same way. Check what waits on the pop-up today: the camp screen, and the back button's test.
-- **Done when** no pop-up opens by itself, tests cover saving, adding up and collecting once, the icon is checked in screenshots on a phone and both Fold screens, and
-  Design, Menus and Gear & customization describe it.
+### Earnings from time away: check on the phone
+In: [a sack over the battle](MENUS.md#pages) in place of the Welcome back pop-up, which holds up to 8 to 12 hours in all until it's tapped.
+- **Check on the phone:** whether the sack is noticed on coming back without a pop-up, whether it's easy to hit under Last Light's scroll, and whether the amounts stay long enough to read.
+- **Done when** the user has tried it on the phone.
 
 ### Leaner screen: what's left
 - **Fewer red dots.** With a rich save nearly every tab has one, so none stands out; maybe only the bottom
@@ -373,6 +367,7 @@ Rare, found in review:
 
 ## Recently done
 In short, newest first. How each works is in the other docs, and the whole story in git.
+- **A sack to tap for time away:** the Gold and EXP earned while the game was closed wait in a sack over the battle, and fly to the top bar with a tap. The Welcome back pop-up is gone.
 - **A pass over all the text:** letters stand evenly now, without the holes round i, l and full stops, and lines in the menus, Vesper's and Alistair's that didn't make sense were rewritten.
 - **Briefings:** `/briefing` makes a page about the project in the game's look, told by Vesper, to send to someone. The first tells how the game was built.
 - **A slower start:** the first ranks come 1 to 2 days later, those from Paladin to Warlord 3 to 8, and from Lord Commander on the year is as it was.
