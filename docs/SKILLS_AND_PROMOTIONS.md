@@ -252,23 +252,23 @@ Every rank multiplies ATK and HP **for good**:
 
 | Rank | Stage needed | ATK & HP | Total | Unlocks |
 |---|---|---|---|---|
-| Squire | 2-1 | ×2.3 | ×2 | 2nd skill slot |
-| Man-at-Arms | 3-1 | ×2.0 | ×4 | Techniques row 1 |
-| Sergeant | 4-3 | ×2.1 | ×9 | 3rd skill slot |
-| Knight | 5-7 | ×2.1 | ×20 | Techniques row 2 |
-| Knight-Errant | 7-3 | ×2.1 | ×43 | 4th skill slot |
-| Banneret | 9-1 | ×2.1 | ×89 | Techniques row 3 |
-| Templar | 10-9 | ×2.0 | ×179 | 5th skill slot |
-| Warden | 12-7 | ×2.0 | ×359 | Offline time +2h |
-| Paladin | 14-5 | ×2.0 | ×719 | Techniques row 4 |
-| Champion | 16-3 | ×2.0 | ×1.4K | Offline time +2h |
-| Warlord | 18-1 | ×2.0 | ×2.9K | 6th skill slot |
-| Lord Commander | 19-9 | ×2.0 | ×5.8K | |
-| Ashen Knight | 21-7 | ×2.0 | ×12K | |
-| Grave Knight | 23-5 | ×2.0 | ×23K | |
-| Abyssal Knight | 25-3 | ×2.0 | ×46K | |
-| Voidbound | 27-1 | ×2.0 | ×92K | |
-| Legend | 29-1 | ×2.1 | ×189K | |
+| Squire | 2-1 | ×2.6 | ×2 | 2nd skill slot |
+| Man-at-Arms | 3-1 | ×2.2 | ×5 | Techniques row 1 |
+| Sergeant | 4-3 | ×2.2 | ×12 | 3rd skill slot |
+| Knight | 5-7 | ×2.1 | ×25 | Techniques row 2 |
+| Knight-Errant | 7-3 | ×2.0 | ×52 | 4th skill slot |
+| Banneret | 9-1 | ×2.0 | ×105 | Techniques row 3 |
+| Templar | 10-9 | ×2.0 | ×210 | 5th skill slot |
+| Warden | 12-7 | ×2.0 | ×420 | Offline time +2h |
+| Paladin | 14-5 | ×2.0 | ×841 | Techniques row 4 |
+| Champion | 16-3 | ×2.0 | ×1.7K | Offline time +2h |
+| Warlord | 18-1 | ×2.0 | ×3.4K | 6th skill slot |
+| Lord Commander | 19-9 | ×2.0 | ×6.7K | |
+| Ashen Knight | 21-7 | ×2.0 | ×13K | |
+| Grave Knight | 23-5 | ×2.0 | ×27K | |
+| Abyssal Knight | 25-3 | ×2.0 | ×54K | |
+| Voidbound | 27-1 | ×2.0 | ×108K | |
+| Legend | 29-1 | ×2.1 | ×221K | |
 
 ## 4. Hero level and Vesper's Favors
 
@@ -318,7 +318,7 @@ Sources: [Slayer Legend Wiki](https://slayerlegend.wiki/), [Promotions](https://
 
 ### The pacing model
 - **Enemy toughness grows fast early, then slower.** Each stage multiplies enemy HP by a rate that starts at
-  ~35% and settles to ~10% (`Balance.enemy_hp_log`). Early stages fly by; late ones are a grind.
+  ~40% and settles to ~10% (`Balance.enemy_hp_log`). Early stages fly by; late ones are a grind.
 - **A breather** from Lord Commander to Grave Knight: there each stage adds only ~8% (`Balance.BREATHER`), so no late rank becomes a wall.
 - **Promotions are a sawtooth.** Every promotion at least doubles ATK and HP (`Promotion.LEAST_JUMP`), a little more early on. That cancels 30% of the toughness gained since the last
   rank early on and about 40% later. A promotion feels like a big jump, good for the next several stages; the rest has to
@@ -333,26 +333,26 @@ one Fortitude, every favor claimed, the Shop's free pull taken on each banner in
 
 | Rank | Day | Rank | Day |
 |---|---|---|---|
-| Squire, Man-at-Arms | 1 | Champion | 94–140 (117) |
-| Sergeant | 1–2 | Warlord | 139–231 (160) |
-| Knight | 3–6 (4) | Lord Commander | 173–242 (192) |
-| Knight-Errant | 8–17 (11) | Ashen Knight | 219–277 (240) |
-| Banneret | 12–26 (22) | Grave Knight | 269–315 (290) |
-| Templar | 24–42 (34) | Abyssal Knight | 325–346 (337) |
-| Warden | 43–75 (62) | Voidbound | from 359 (371) |
-| Paladin | 71–107 (87) | | |
+| Squire, Man-at-Arms | 1 | Champion | 96–140 (120) |
+| Sergeant | 1–3 (2) | Warlord | 154–187 (168) |
+| Knight | 3–8 (6) | Lord Commander | 174–227 (193) |
+| Knight-Errant | 9–18 (13) | Ashen Knight | 208–271 (239) |
+| Banneret | 17–31 (24) | Grave Knight | 269–307 (291) |
+| Templar | 26–49 (36) | Abyssal Knight | 325–361 (339) |
+| Warden | 46–82 (64) | Voidbound | 355–393 (370) |
+| Paladin | 76–101 (92) | | |
 
 Much of the spread comes from summon luck, so compare twenty seeds before tuning for a few days. The option `no_fireside` runs the year without Last Light, and `quick` leaves out the live laps.
 The sim also reports how long won fights last (about 10 seconds early, 20 to 25 from stage 50 on) and whether the others are lost to the clock or to blows: up to stage 50 most bosses are lost to blows, from stage 100 on 19 in 20 to the clock.
 
-The hero level reaches 31–35 on day 1, 66–73 in week 1, 102–116 on day 30, 142–162 on day 90, 188–206 on
-day 180 and 261–271 on day 365. Tasks and the daily chest give 56–63% of the EXP.
+The hero level reaches 30–34 on day 1, 62–72 in week 1, 98–116 on day 30, 142–159 on day 90, 187–203 on
+day 180 and 256–271 on day 365. Tasks and the daily chest give 56–65% of the EXP.
 
 The weapon reaches a new gear grade along the way too (days in
 [GEAR_AND_CUSTOMIZATION.md](GEAR_AND_CUSTOMIZATION.md#grades-and-tiers)).
 
 Voidbound and Legend are past the first year on purpose: a long tail for dedicated players.
-From Champion on, a new rank usually takes 4 to 8 weeks. The longest wait is Grave Knight to Abyssal Knight, with a median of 51 days; the worst any of the 20 seeds had was 92 days, for Warlord.
+From Champion on, a new rank usually takes 4 to 8 weeks. The longest wait is Grave Knight to Abyssal Knight, with a median of 50 days; the worst any of the 20 seeds had was 80 days, for Ashen Knight.
 
 Run it yourself (takes about a minute):
 ```
@@ -369,7 +369,7 @@ the gaps between them, so visible upgrades never dry up.
 |---|---|
 | Faster/slower overall | `Balance.ENEMY_HP_RATE_LATE` (late growth per stage) |
 | Longer laps, tougher or richer waves | `Balance.WAVE_HP`, `WAVE_ATK`, `WAVE_PAY`; sizes in `WAVE_SIZES`, `WAVE_ROUND` |
-| Easier start | `Balance.ENEMY_HP_RATE_EARLY`, `FALLOFF` |
+| Easier or quicker start | `Balance.ENEMY_HP_RATE_EARLY`, `FALLOFF`: (early − late) × falloff is what the early stages add in all, so keep that and only the start changes |
 | Bigger promotion jumps | `Promotion.LEAST_JUMP`, `COVER_EARLY/LATE` |
 | An easier stretch in the late year | `Balance.BREATHER`, `BREATHER_EASE` |
 | Easier or longer boss fights and trials | `Balance.BOSS_HP`, `BOSS_ATK`, `BOSS_OVER`: blows move the ranks far more than health does |

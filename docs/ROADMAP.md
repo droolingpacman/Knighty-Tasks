@@ -371,6 +371,7 @@ Rare, found in review:
 
 ## Recently done
 In short, newest first. How each works is in the other docs, and the whole story in git.
+- **A slower start:** the first ranks come a few days apart instead of rushing by, and the rest of the year is unchanged.
 - **Real tasks are the main source of EXP again:** 2.4 times as much from each, and from the daily chest, about 60% of a day's.
 - **Time away pays what playing does:** late in the year it paid about a third too little, because the estimate missed whole lines falling to one skill, and what Frenzy does.
 - **A balance pass on the whole year:** every promotion at least doubles him, an easier stretch from Lord Commander to Grave Knight, late bosses are lost to the clock and not to blows, and Wyrmforged comes about day 350.
