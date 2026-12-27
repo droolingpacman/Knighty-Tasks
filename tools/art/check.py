@@ -1,6 +1,6 @@
 """Checks that the art in the game, the app's icons included, is what its scripts make, so that anything can be drawn again.
 
-    python3 tools/art/check.py      (no network, no cost, under a minute)
+    python3 tools/art/check.py      (no network, no cost, about a minute and a half)
 
 Rebuilds everything in a copy of the project, and also the forge's pieces and the pictures PixelLab's edits start from, then lists what
 differs. A difference means art was edited by hand, or a script was changed without running build_all.sh.

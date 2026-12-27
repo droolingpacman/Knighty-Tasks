@@ -518,8 +518,11 @@ def main():
 	if "--refine" in sys.argv:
 		words = ""
 		if "--words" in sys.argv:
-			words = sys.argv[sys.argv.index("--words") + 1]
-			args.remove(words)
+			at = sys.argv.index("--words") + 1
+			words = "".join(sys.argv[at:at + 1])
+			args = [a for i, a in enumerate(sys.argv) if i not in (0, at) and not a.startswith("--")]
+		if len(args) < 2 or not all(a.isdigit() for a in args[1:]): # before anything is drawn: a stray word would cost a generation
+			sys.exit('--refine NAME SEED [SEED ...] [--words "WHAT IT IS"]: every seed is a number, and the words go in quotes')
 		refine(args[0], args[1:], words)
 		return
 	if "--tries" in sys.argv:
