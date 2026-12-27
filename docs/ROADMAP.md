@@ -107,15 +107,6 @@ Farming should flow more as it does in Slayer Legend (inspiration, not a copy): 
   a 16:9 phone doesn't have.
 - **Done when** the user has checked these on the phone.
 
-### Ingots and Scrolls in the top bar: check on the phone
-In: [both counters](MENUS.md#pages) stand beside Gold and Stars, and are gone from Gear, Techniques and the Shop's skill section.
-- **Done when** the user has seen on the phone that four counters don't feel crowded, on the Fold's cover above all.
-
-### Earnings from time away: check on the phone
-In: [a sack over the battle](MENUS.md#pages) in place of the Welcome back pop-up, which holds up to 8 to 12 hours in all until it's tapped.
-- **Check on the phone:** whether the sack is noticed on coming back without a pop-up, whether it's easy to hit under Last Light's scroll, and whether the amounts stay long enough to read.
-- **Done when** the user has tried it on the phone.
-
 ### Leaner screen: what's left
 - **Fewer red dots.** With a rich save nearly every tab has one, so none stands out; maybe only the bottom
   tabs, or only for things that can't wait.
