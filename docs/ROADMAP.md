@@ -355,7 +355,8 @@ Rare, found in review:
 
 ## Recently done
 In short, newest first. How each works is in the other docs, and the whole story in git.
-- **Alistair flies down to the camp once an evening,** and stays there: it's on its perch on every later visit, and flies along in battle only until then.
+- **Alistair flies down to the camp once an evening,** and stays there: it's on its perch on every later visit, and flies along in battle only until then. A red dot on the Camp tab shows
+  while Last Light waits.
 - **Ingots and Scrolls are back in the top bar** beside Gold and Stars, so what there is shows on every page.
 - **The sack stands in the open sky:** large, with what's in it and what to do written under it, and big amounts in its place after the tap. Alistair brings it every
   time, whatever the hour, and has something to say about it.

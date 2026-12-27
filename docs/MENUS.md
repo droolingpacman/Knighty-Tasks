@@ -102,7 +102,7 @@ a line between grades, locked items as dark silhouettes.
 
 ## Red dots and held buttons
 **Red dots** mark where something can be done: a ready chest, affordable training, unspent level points, a
-favor to claim, an open promotion trial, a gear merge or upgrade, a skill to level, fuse or slot, a Technique to buy, the Shop's free pull, or enough for an x30 summon (on Camp and over the shop's door there). They
+favor to claim, an open promotion trial, a gear merge or upgrade, a skill to level, fuse or slot, a Technique to buy, the Shop's free pull, or enough for an x30 summon (on Camp and over the shop's door there), and Last Light while it waits (on Camp). They
 sit on the bottom tabs, the sub-tabs and the tiles themselves, and come from `Alerts` (`scripts/systems/alerts.gd`).
 
 **Upgrade buttons repeat when held** (Growth rows, Techniques, Enhance, skill Level up), speeding up the longer
