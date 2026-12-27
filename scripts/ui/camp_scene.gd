@@ -263,14 +263,18 @@ func at(spot: Vector2) -> Vector2:
 
 
 ## The knight walks the last steps to the fire, and a cat may have found it first, if the day has had none (CatCameo.roll).
-func arrive() -> void:
+## `owl_here`: Alistair is on its perch already.
+func arrive(owl_here := false) -> void:
 	refresh()
 	_walk = 0.0
 	_walker.visible = true
 	_walker.speed_scale = 0.65
 	_walker.play("run", true)
 	knight.visible = false
-	owl.vanish()
+	if owl_here:
+		owl.sit()
+	else:
+		owl.vanish()
 	_owl_wait = OWL_AFTER
 	_vesper_time = -_rng.randf_range(VESPER_FIRST.x, VESPER_FIRST.y)
 	set_cat(["sit", "sleep", "groom"][_rng.randi() % 3] \

@@ -204,6 +204,61 @@ func test_the_owl_comes_at_five_and_goes_at_midnight() -> void:
 	_teardown()
 
 
+## Later visits find it on its perch, in a game opened again too; the next evening it flies down once more.
+func test_the_owl_flies_down_once_an_evening() -> void:
+	var s := _setup()
+	var day := DayKey.today()
+	Vesper.clock = {"day": day, "hour": 18}
+	_nav.open(CAMP)
+	assert_true(_camp.scene.owl.is_away(), "the first visit")
+	_camp.scene._step_owl(1.0)
+	_camp.scene._step_owl(0.1)
+	assert_false(_camp.scene.owl.is_away() or _camp.scene.owl.is_sitting(), "on its way down")
+	_nav.open(HOME)
+	Vesper.clock["hour"] = 21
+	_nav.open(CAMP)
+	assert_true(_camp.scene.owl.is_sitting(), "it was seen coming")
+	_camp.ask_when_seated()
+	_camp.scene.skip()
+	assert_true(_camp.talk.is_talking(), "Last Light begins with it there")
+	_nav.open(HOME)
+	assert_eq(PlayerState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict()))).alistair["perched"], day)
+	Vesper.clock = {"day": DayKey.shift(day, 1), "hour": 12}
+	_nav.open(CAMP)
+	assert_true(_camp.scene.owl.is_away(), "not by day")
+	_nav.open(HOME)
+	Vesper.clock["hour"] = 17
+	_nav.open(CAMP)
+	assert_true(_camp.scene.owl.is_away(), "a new evening")
+	_nav.open(HOME)
+	_teardown()
+
+
+## To the camp in the middle of a delivery: one owl, and the sack is brought once the battle is back.
+func test_a_delivery_nobody_sees_is_made_again() -> void:
+	var s := _setup()
+	var combat: Combat = _game.combat
+	_game.combat = Combat.new(Stats.compute(s))
+	Vesper.clock = {"day": DayKey.today(), "hour": 14}
+	Offline.gather(s, 7200.0)
+	_game.changed.emit()
+	var battle: Control = _main.find_children("*", "BattleView", true, false)[0]
+	battle.size = Vector2(720, 700)
+	battle._sync_spoils(0.1)
+	assert_eq(battle.courier._state, "carrying")
+	_nav.open(CAMP)
+	assert_false(battle.courier.is_out())
+	assert_true(battle.spoils.arriving and battle.spoils.disabled, "still to come")
+	_nav.open(HOME)
+	battle.size = Vector2(720, 700)
+	for i in 100:
+		battle._sync_spoils(0.1)
+	assert_false(battle.courier.is_out() or battle.spoils.disabled, "brought")
+	assert_true(battle.spoils.visible)
+	_game.combat = combat
+	_teardown()
+
+
 func test_leaving_the_camp_puts_the_talk_off() -> void:
 	_setup()
 	Fireside.draft = {}

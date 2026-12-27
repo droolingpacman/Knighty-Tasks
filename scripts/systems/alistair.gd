@@ -24,6 +24,7 @@ static func new_memory() -> Dictionary:
 	return {
 		"met": false,
 		"brought": "", # day key of the last morning it brought a night's loot
+		"perched": "", # day key of the last evening it flew down to the camp
 		"recent": [], # hashes of the lines it said, oldest first
 		"marks": {"rank": 0, "land": 0, "streak": 0, "total": 0, "evenings": 0}, # the highest it has spoken of
 	}
@@ -35,8 +36,9 @@ static func load_memory(saved: Variant) -> Dictionary:
 	if not saved is Dictionary:
 		return m
 	m["met"] = saved.get("met") is bool and saved["met"]
-	var brought = saved.get("brought")
-	m["brought"] = brought if brought is String and DayKey.is_valid(brought) else ""
+	for key in ["brought", "perched"]:
+		var day = saved.get(key)
+		m[key] = day if day is String and DayKey.is_valid(day) else ""
 	if saved.get("recent") is Array:
 		for h in saved["recent"].slice(-RECENT_MAX):
 			if h is float or h is int:
@@ -50,6 +52,19 @@ static func load_memory(saved: Variant) -> Dictionary:
 ## Whether it's at the camp: from the hour Last Light opens until midnight.
 static func is_about(hour: int) -> bool:
 	return hour >= Fireside.OPENS
+
+
+## Whether it already flew down to the camp this evening. One evening lasts until the next one opens, so past midnight it's still the last day's.
+static func has_perched(state: PlayerState, at: Dictionary) -> bool:
+	return state.alistair["perched"] == _evening(at)
+
+
+static func perch(state: PlayerState, at: Dictionary) -> void:
+	state.alistair["perched"] = _evening(at)
+
+
+static func _evening(at: Dictionary) -> String:
+	return at["day"] if is_about(at["hour"]) else DayKey.shift(at["day"], -1)
 
 
 ## "low", "mid" or "high": how it takes an answer, 1 to 5.

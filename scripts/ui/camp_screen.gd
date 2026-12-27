@@ -48,6 +48,8 @@ func _init() -> void:
 	talk.ended.connect(refresh)
 	scene.seated.connect(_on_seated)
 	scene.owl.landed.connect(_on_seated)
+	for here in [scene.owl.set_off, scene.owl.landed]:
+		here.connect(func(): Alistair.perch(Game.state, Vesper.now()))
 	resized.connect(_place)
 
 
@@ -64,11 +66,12 @@ func _place() -> void:
 	talk.top = scene.at(Vector2(0, TALK_ROW)).y
 
 
-## The player comes to the camp. Once a visit: it may bring the day's one cat.
+## The player comes to the camp. Once a visit: it may bring the day's one cat. Alistair flies down on the evening's first; after that it's there.
 func arrive() -> void:
 	_asked = false
 	talk.hush()
-	scene.arrive()
+	var at := Vesper.now()
+	scene.arrive(_owl_stays(at) and Alistair.has_perched(Game.state, at))
 	refresh()
 
 
@@ -91,11 +94,16 @@ func refresh() -> void:
 	var at := Vesper.now()
 	door.dot.visible = Alerts.shop_ready(Game.state, DayKey.today())
 	var open := Fireside.is_open(Game.journal, at["day"], at["hour"])
-	scene.owl_wanted = Alistair.is_about(at["hour"]) or open or talk.is_talking() # it won't leave in the middle, at midnight
+	scene.owl_wanted = _owl_stays(at) or talk.is_talking() # it won't leave in the middle, at midnight
 	var left := Fireside.rest_left(Game.state, Time.get_unix_time_from_system())
 	last_light.visible = (open or (left > 0.0 and not Game.journal.firesides.is_empty())) and not talk.is_talking()
 	talk.bottom = last_light.position.y - 10.0 if last_light.visible else 0.0
 	last_light.text = "Last Light" if open else "Rested: %s" % Fireside.time_text(left)
+
+
+## Whether it's Alistair's time at the camp: the evening, and on until a talk put off is finished.
+func _owl_stays(at: Dictionary) -> bool:
+	return Alistair.is_about(at["hour"]) or Fireside.is_open(Game.journal, at["day"], at["hour"])
 
 
 ## A tap anywhere that isn't a button ends the walk, and the owl's small talk.

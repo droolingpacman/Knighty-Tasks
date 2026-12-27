@@ -3,6 +3,7 @@ extends Sprite2D
 ## Alistair on the camp's perch: flying down to it, sitting there and flying off again. Its frames are tools/art/owl.py's.
 ## Positions are its feet, in the parent's art pixels. The one following the knight in battle is OwlEscort.
 
+signal set_off ## On its way down.
 signal landed
 
 const SIDE := 64
@@ -63,6 +64,7 @@ func come() -> void:
 	dress()
 	_enter("coming")
 	Sound.play("wings")
+	set_off.emit()
 
 
 ## It's on the perch at once.

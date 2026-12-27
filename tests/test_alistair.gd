@@ -123,8 +123,8 @@ func test_its_memory_is_saved() -> void:
 	var old := s.to_dict()
 	old.erase("alistair")
 	assert_eq(PlayerState.from_dict(old).alistair, Alistair.new_memory(), "a save from before it came")
-	assert_eq(Alistair.load_memory({"met": 3, "brought": "soon", "recent": ["x", 5.0], "marks": {"rank": -4, "land": "x"}}),
-		{"met": false, "brought": "", "recent": [5], "marks": {"rank": 0, "land": 0, "streak": 0, "total": 0, "evenings": 0}}, "broken")
+	assert_eq(Alistair.load_memory({"met": 3, "brought": "soon", "perched": 5, "recent": ["x", 5.0], "marks": {"rank": -4, "land": "x"}}),
+		{"met": false, "brought": "", "perched": "", "recent": [5], "marks": {"rank": 0, "land": 0, "streak": 0, "total": 0, "evenings": 0}}, "broken")
 
 
 func test_what_it_says_with_the_loot_suits_the_hour_and_the_sack() -> void:

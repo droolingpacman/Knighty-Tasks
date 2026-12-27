@@ -60,6 +60,19 @@ func bring(sack: SpoilsButton) -> void:
 	Sound.play("wings")
 
 
+## The battle went out of sight, and it may be seen at the camp next: it's done here at once. A sack it still had is brought once the battle is back.
+func call_off() -> void:
+	says.stop()
+	says.visible = false
+	if not is_out():
+		return
+	if _state == "carrying":
+		_sack.take_back()
+	_line = ""
+	_end()
+	escort.away = false
+
+
 ## `width`: the battle's. `knight`: his feet. `fighting`: a boss or a Trial came, so it lets go and leaves without a word.
 func step(delta: float, width: float, knight: Vector2, fighting: bool) -> void:
 	if fighting:

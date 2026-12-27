@@ -151,6 +151,13 @@ func carry(at: Vector2) -> void:
 	_offset = (at - rest()).round()
 
 
+## Whoever had it is gone: it's still to be brought.
+func take_back() -> void:
+	_carried = false
+	arriving = true
+	_show_parts()
+
+
 ## Its middle where it rests, in the battle.
 func rest() -> Vector2:
 	return position + Vector2(WIDE, _side()) / 2.0
