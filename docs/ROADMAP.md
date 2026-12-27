@@ -21,8 +21,6 @@ In: [the forge](ART_DIRECTION.md#the-forge) and `/forge`, which draw without Pix
 a tent and eight camp props, a grade of armor past Wyrmforged on the knight with its sword (Starfallen), a mimic, and a greater demon that breathes.
 - **Where it stands:** reviewers who weren't told which is ours put the tent and props level with the library's or above, the armor icon second to fourth of eight, and the demon first or third of six. They
   still pick out ours more often than chance, though less and less surely.
-- **The tent, next:** the user chose to go on with it, as the camp's own tent made cozier now the knight has come some way (`forge_tent.py`): flaps tied back, a lantern, a bed, a rug, his shield (no flag: the user had it taken off). If it goes in, settle
-  whether it takes the old one's place or comes at a rank; `forge_tent.py` says where it stands. Its lantern could flicker and light the ground at night.
 - **Ask the user** which samples hold up, and whether any should go in. The camp props are the readiest: they were tried in a copy of the camp, by day and by night, at 70% of their size. The
   demon would need its walk, attack, special and death; Starfallen its three other weapons, ring, amulet and pacing (`/new-grade`).
 - **To make it better:** shoulders and raised arms on creatures; icons, which come out cleaner and more regular than the library's.
@@ -313,6 +311,14 @@ The check-in is a talk at [the camp](CAMP.md), which is to become the player's o
 - Only for looks at first. Upgrades that help the knight may come later, so leave room for them.
 - Unlocked by the total of evenings checked in, and a few by reaching new lands; never by streaks, so a missed night costs nothing.
 - What's owned and picked is new save data (`/save-change`).
+
+**d. The camp grows with him.** The camp starts bare and gets cozier as the knight gets on, so the player sees how far he has come. Unlike the cosmetics it isn't picked: it just happens.
+- **The first step is drawn and the user likes it:** his own tent grown cozy (`tools/art/forge_tent.py`, `forged/cozy_tent.png`): flaps tied back, a lantern, a bed, a rug, his shield by the door. No flag on top, the user
+  had it taken off. The tent he has now stays as the one he starts with.
+- **To put it in:** a second tent in `camp.py` with its snow, the grass kept clear of its rug, and its place in `CampScene`; `forge_tent.py` has the numbers from trying it in a copy of the game. Its lantern could flicker and light the ground.
+- **To settle with the user:** what brings each step (ranks, lands or evenings checked in; ranks suggested), how many steps there are, and how a new one is shown the first time.
+- **Ideas for other steps:** the fire (a ring of stones, then a pot over it), the seat (a log, then a bench), a rack for his weapons, a rug and lanterns outside, a banner with his crest, a bed for the cats, a better perch for Alistair, Vesper's shop
+  doing better too. Each one the same thing made better, never swapped for another, so it stays his camp.
 
 - **Done when** the check-in happens in the camp with its new character, the camp follows the current land and has its cats, cosmetics can be unlocked
   and placed, all of it is checked in screenshots and captures on both Fold screens, and the docs describe it.
