@@ -100,7 +100,7 @@ Every layer needs the new frames, so first see whether his 16 poses will do: the
 only the weapon drawn anew. Really new poses go in `characters.json` as an animation, then into `HERO` in `characters.py` and the pose grid, which
 means drawing every armor and mantle again.
 
-Finish with [the usual checks](../../../../docs/ART_DIRECTION.md#before-it-goes-in). Look at the Look page (`sub=3 worn=armor_4`) and a capture of a run and a swing.
+Finish with [the usual checks](../../../../docs/ART_DIRECTION.md#before-it-goes-in). Look at the Look page (`sub=4 worn=armor_4`) and a capture of a run and a swing.
 
 ### Sitting by the fire
 At [the camp](../../../../docs/CAMP.md) he sits leaning back with one knee up (`SeatedHero`). It's a single still body for each armor and his coat, and a cape

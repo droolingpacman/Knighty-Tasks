@@ -258,7 +258,7 @@ func _draw_skill(id: String, rect: Rect2) -> void:
 	# A running buff: a bar under the icon that drains with its time.
 	for b in c.buffs:
 		if b["id"] == id:
-			var frac: float = clampf(b["time"] / SkillDB.info(id)["duration"], 0.0, 1.0)
+			var frac: float = clampf(b["time"] / c.buff_time(id), 0.0, 1.0)
 			var bar := Rect2(rect.position.x, rect.end.y + (RING if large else 3.0) + 1, rect.size.x, BAR - 1)
 			draw_rect(bar.grow(1), UITheme.INK)
 			draw_rect(Rect2(bar.position, Vector2(bar.size.x * frac, bar.size.y)), color.lightened(0.2))

@@ -6,14 +6,16 @@ extends RefCounted
 const VERSION := 1
 ## Top-level save keys this build reads only to convert them (renamed or removed): never kept in `unknown`.
 const RETIRED_KEYS: Array = ["kills"] # 0 to OLD_RUN toward the auto-boss, before waves
+const RETIRED_TECHNIQUES: Array = ["mastery"] # Weapon Mastery, from before the paths: its Scrolls come back (_mastery_scrolls)
 const RETIRED_SETTINGS: Array = ["dev_hero"] # the redrawn knight, while the old one was the default
 const OLD_RUN := 10
-const SLOT_KEYS: Array = ["skill_slots", "boss_slots"] ## The two sets of equipped skills.
+const SLOT_KEYS: Array = ["skill_slots", "boss_slots"] ## The two sets of equipped skills...
+const FORM_KEYS: Array = ["forms", "boss_forms"] ## ...and of Forms.
 
 var gold := 0.0
 var currencies := {"stars": 0, "ingots": 0, "crystals": 0, "hearts": 0, "scrolls": 0}
 var growth := {"atk": 0, "hp": 0, "regen": 0, "crit_rate": 0, "crit_dmg": 0, "atk_speed": 0}
-var training := {"power": 0, "vitality": 0}
+var training := {"power": 0, "precision": 0, "endurance": 0, "vitality": 0, "recovery": 0, "courage": 0} ## Drill -> level (Training).
 
 ## item id -> {"count": spare copies, "level": enhance level}. Present = unlocked forever.
 var items := {}
@@ -34,6 +36,9 @@ var skill_slots: Array = ["", "", "", "", "", ""]
 var boss_slots: Array = ["", "", "", "", "", ""]
 ## technique id -> level
 var techniques := {}
+## The Forms each set fights with (Forms): Form id -> 1, one of each row.
+var forms := {}
+var boss_forms := {}
 var rank := 0 ## Promotion rank (0 = Recruit).
 var hero_level := 1
 var hero_exp := 0.0 ## EXP toward the next hero level (saved as "exp").
@@ -98,6 +103,8 @@ func to_dict() -> Dictionary:
 		"skill_slots": skill_slots,
 		"boss_slots": boss_slots,
 		"techniques": techniques,
+		"forms": forms,
+		"boss_forms": boss_forms,
 		"rank": rank,
 		"hero_level": hero_level,
 		"exp": hero_exp,
@@ -181,6 +188,11 @@ static func from_dict(saved_state: Dictionary, backup := {}) -> PlayerState:
 	for id in d.get("techniques", {}):
 		if Techniques.LIST.has(id):
 			s.techniques[id] = int(d["techniques"][id])
+	s.currencies["scrolls"] += _mastery_scrolls(d.get("techniques", {}).get("mastery", 0))
+	for key in FORM_KEYS: # after a rollback a row may hold a second one: the first in Forms.LIST counts
+		for id in Forms.LIST:
+			if d.get(key, {}).has(id):
+				s.get(key)[id] = 1
 	s.rank = clampi(int(d.get("rank", 0)), 0, Promotion.RANKS.size() - 1)
 	s.hero_level = maxi(int(d.get("hero_level", 1)), 1)
 	s.hero_exp = maxf(float(d.get("exp", 0.0)), 0.0)
@@ -264,6 +276,15 @@ func _limit_look() -> void:
 			over_limit.get_or_add("appearance", {})[key] = [saved, usual[key]]
 
 
+## What `levels` of Weapon Mastery cost. It's gone from the next save, so it pays back once.
+static func _mastery_scrolls(levels: Variant) -> int:
+	var total := 0
+	if levels is float or levels is int:
+		for i in clampi(int(levels), 0, 15):
+			total += int(ceil(50.0 * pow(1.12, i)))
+	return total
+
+
 ## `saved` without its values of the wrong type, including those inside items, skills and techniques.
 static func _without_damage(saved: Dictionary, known: Dictionary) -> Dictionary:
 	var out := SaveFile.without_damage(saved, known)
@@ -286,11 +307,12 @@ static func _find_unknown(d: Dictionary, s: PlayerState) -> Dictionary:
 	var out := _dict_diff(d, known)
 	for key in RETIRED_KEYS:
 		out.erase(key)
-	if out.get("settings") is Dictionary:
-		for key in RETIRED_SETTINGS:
-			out["settings"].erase(key)
-		if out["settings"].is_empty():
-			out.erase("settings")
+	for part in [["settings", RETIRED_SETTINGS], ["techniques", RETIRED_TECHNIQUES]]:
+		if out.get(part[0]) is Dictionary:
+			for key in part[1]:
+				out[part[0]].erase(key)
+			if out[part[0]].is_empty():
+				out.erase(part[0])
 	out.erase("outfits_seen")
 	# Slots holding a skill this build doesn't know, or past its slot count; broken entries are dropped.
 	for key in SLOT_KEYS:

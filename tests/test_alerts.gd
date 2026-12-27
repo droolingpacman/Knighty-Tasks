@@ -36,7 +36,7 @@ func test_last_light_lights_the_camp_until_it_is_done() -> void:
 
 func test_training_and_trial_light_hero() -> void:
 	var s := PlayerState.new()
-	s.currencies["crystals"] = Growth.training_cost(s, "power")
+	s.currencies["crystals"] = Training.cost(s, "power")
 	assert_true(Alerts.training_ready(s))
 	var t := PlayerState.new()
 	t.best_stage = Promotion.required_stage(t.rank + 1)

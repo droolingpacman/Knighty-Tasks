@@ -41,7 +41,7 @@ where in the year the player meets them.
 ### B. The game (the idle half)
 | Feature | Description |
 |---|---|
-| **Auto-combat** | The knight runs right and fights on their own. Enemies stand along the road in waves, breathing a little, and wait: only the knight moves, at one speed all year (`Combat.RUN_SPEED`, half a phone's screen a second), which only [skills](SKILLS_AND_PROMOTIONS.md#1-skills) raise. A wave is a line he runs into and cuts through, then the road is empty for a moment. One he can kill in a single blow is cut down without breaking stride (as long as the next swing is ready), and only tougher ones make him stop. How many stand in a line [belongs to the stage](GEAR_AND_CUSTOMIZATION.md#4-battle-loop). Bosses and the Trial monsters stride in slowly, and the knight charges to meet them, stopping only once they're in reach. Each swing winds up for about 0.1 s and the damage lands on the slash frame (`Combat`). Damage numbers show only for blows that don't kill; a kill bursts the enemy into red bits, and its coin flies to a "+gold" tally at the top left. An enemy strikes 0.5 s after the knight reaches it and then every 1.3 s (a boss or Trial monster every 1 s on average, with [a special](GEAR_AND_CUSTOMIZATION.md#boss-fights) every third blow), so one that takes two blows gets a hit in: it stands still between blows and lunges at the knight on each one, and the knight flashes red and rocks back. Enemies the knight runs through die before they can strike. |
+| **Auto-combat** | The knight runs right and fights on their own. Enemies stand along the road in waves, breathing a little, and wait: only the knight moves, at one speed all year (`Combat.RUN_SPEED`, half a phone's screen a second), which only [skills](SKILLS_AND_PROMOTIONS.md#1-skills) and the Long Stride [Form](SKILLS_AND_PROMOTIONS.md#forms) raise. A wave is a line he runs into and cuts through, then the road is empty for a moment. One he can kill in a single blow is cut down without breaking stride (as long as the next swing is ready), and only tougher ones make him stop. How many stand in a line [belongs to the stage](GEAR_AND_CUSTOMIZATION.md#4-battle-loop). Bosses and the Trial monsters stride in slowly, and the knight charges to meet them, stopping only once they're in reach. Each swing winds up for about 0.1 s and the damage lands on the slash frame (`Combat`). Damage numbers show only for blows that don't kill; a kill bursts the enemy into red bits, and its coin flies to a "+gold" tally at the top left. An enemy strikes 0.5 s after the knight reaches it and then every 1.3 s (a boss or Trial monster every 1 s on average, with [a special](GEAR_AND_CUSTOMIZATION.md#boss-fights) every third blow), so one that takes two blows gets a hit in: it stands still between blows and lunges at the knight on each one, and the knight flashes red and rocks back. Enemies the knight runs through die before they can strike. |
 | **Hero level** | Kills, offline time, logged tasks and the daily chest give EXP; each level gives a point for Might, Fortitude or Fortune (Self › Level). Kills drop a violet EXP orb beside their coin, which flies to a "+EXP" line under "+gold". The level shows on the hero's portrait in the top bar (§5). See [Skills & promotions](SKILLS_AND_PROMOTIONS.md#4-hero-level-and-vespers-favors). |
 | **Vesper's Favors** | The tutorial: a one-time chain of 34 small goals that introduces each system as it opens and ends at Banneret, paying Stars and Scrolls. Vesper asks for each one ([below](#the-tutorial)). Her lantern at the bottom left of the battle opens the current one, and glows with a red dot when it can be claimed. |
 | **Stages & bosses** | Stage 1-1 … 1-10 (boss) → 2-1 … Each stage is played in laps of ten waves that end with a large treasure chest and a short fade to a fresh lap at full HP (skill cooldowns carry over). The stage plate shows the lap's progress. Challenge cuts the lap short and the boss comes at once; boss fights have no chest. Its health comes in layers, and its [special attack](GEAR_AND_CUSTOMIZATION.md#boss-fights) can be broken while it winds up. You can't pass a boss until you're strong enough. Details in [Gear & customization](GEAR_AND_CUSTOMIZATION.md#4-battle-loop). |
@@ -59,10 +59,10 @@ where in the year the player meets them.
 
 | Category (examples) | Earns | Used for |
 |---|---|---|
-| 🐕 **Care** (pets, family, kids) | Hearts ❤️ | Vitality training (+5% HP per level) |
+| 🐕 **Care** (pets, family, kids) | Hearts ❤️ | [Training](GEAR_AND_CUSTOMIZATION.md#training-self--training): HP, healing, boss damage |
 | 🧹 **Chores** (dishes, laundry, trash) | Ingots ⛓️ | Enhancing gear |
 | 💼 **Work / Productivity** | Scrolls 📜 | Skill summons and Techniques |
-| 💪 **Health** (workout, walk, shower, water) | Crystals 💎 | Power training (+5% ATK per level) |
+| 💪 **Health** (workout, walk, shower, water) | Crystals 💎 | [Training](GEAR_AND_CUSTOMIZATION.md#training-self--training): ATK, crit damage, Gold and EXP |
 | 🎯 **Personal** (reading, hobbies, learning) | Stars ⭐ | Gear summons |
 
 **Tiers:** Small (1x), Medium (3x), Big (8x). "Took vitamins" = small, "Went to work" = big.
@@ -138,7 +138,7 @@ The code and the saves call it `Fireside`, its first name. Questions and answers
   most idle games, has the hero's portrait with their level at the left (tap it for Self › Level), the rank's
   crest (tap it for Self › Promotion), Gold, Stars, Ingots and Scrolls with a thin EXP bar under them, and a menu button at the
   right holding Past pages and Settings. The other two currencies, Hearts and Crystals, show
-  beside the training that spends them (`CurrencyChip`). Combat
+  on the Training page that spends them (`CurrencyChip`). Combat
   Power heads Self › Growth. Android's [back button](MENUS.md#the-back-button) goes back one step from anywhere, and every new screen takes part in it.
 - **Storage**: JSON save files in the app's private storage (`user://`). A few thousand log entries a year is
   tiny, so no database is needed, and it's easy to back up and export.
@@ -216,7 +216,7 @@ journal     tasks   id -> name, category, tier, pinned, hidden, archived, create
             times   day -> task id -> minutes since midnight when it was checked off that day
             firesides  day -> question id -> answer 1 to 5, and the note
 game save   gold, currencies, growth, training, items, equipped, summons, free_pull_day, skills,
-            skill_slots (the Farming set), boss_slots (the Bosses set), techniques, rank, hero_level, exp, attributes, errand, stage, best_stage,
+            skill_slots (the Farming set), boss_slots (the Bosses set), techniques, forms and boss_forms (the Form each set has picked in each row), rank, hero_level, exp, attributes, errand, stage, best_stage,
             waves (cleared in the lap under way), lap_done (its chest opened since the last boss), appearance, settings, outfits_seen, last_seen, spoils (earned while away and not collected yet: gold, exp, seconds), rested_until, cat_day (the last cat met), vesper (what the shopkeeper said and has told),
             alistair (the same for the owl, the last morning it brought the night's loot, and the last evening it flew down to the camp)
 ```

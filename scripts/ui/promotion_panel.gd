@@ -187,7 +187,7 @@ func refresh() -> void:
 func _refresh_advice(next: int, reached: bool) -> void:
 	var s := Game.state
 	var now := hash([s.rank, s.stage, s.best_stage, s.growth, s.training, s.items, s.equipped, s.skills, s.skill_slots,
-		s.boss_slots, s.techniques, s.attributes, s.settings.get("dev_slots", false)])
+		s.boss_slots, s.techniques, s.forms, s.boss_forms, s.attributes, s.settings.get("dev_slots", false)])
 	if now == _advised_for or not is_visible_in_tree():
 		return
 	_advised_for = now

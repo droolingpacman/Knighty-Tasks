@@ -1,7 +1,7 @@
 class_name GrowthPanel
 extends VBoxContainer
-## Self › Growth: Combat Power with the x1 / x10 / x100 amount, then the Gold-bought growth stats
-## and task-paid training, and all the hero's stats at the end of the list. Each row previews the
+## Self › Growth: Combat Power with the x1 / x10 / x100 amount, then the Gold-bought growth stats,
+## and all the hero's stats at the end of the list. Each row previews the
 ## real stat before and after the purchase, at the picked amount.
 
 const STAT_ORDER := ["atk", "hp", "regen", "crit_rate", "crit_dmg", "atk_speed"]
@@ -9,11 +9,9 @@ const AMOUNTS := [1, 10, 100]
 ## The stat summary: [label, Stats.compute key], laid out two per line.
 const SUMMARY := [["ATK", "atk"], ["HP", "hp"], ["Regen", "regen"], ["Speed", "atk_speed"],
 	["Crit", "crit_rate"], ["Crit DMG", "crit_dmg"], ["Gold", "gold_find"], ["Damage/s", "dps"]]
-const TRAINING_STAT := {"power": "atk", "vitality": "hp"}
 
 var _amount := 1
 var _rows := {}
-var _training_rows := {}
 var _summary := {}
 var _power: Label
 var _amount_buttons: Array[Button] = []
@@ -54,20 +52,7 @@ func _ready() -> void:
 	var stats := _row_grid()
 	list.add_child(stats)
 	for stat in STAT_ORDER:
-		stats.add_child(_make_row(stat, "stat_" + stat, _buy.bind(stat), "coin"))
-	var heading := HBoxContainer.new()
-	heading.add_theme_constant_override("separation", 20)
-	list.add_child(heading)
-	var heading_text := UITheme.title("Training", 26)
-	heading_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	heading.add_child(heading_text)
-	for key in Balance.TRAINING:
-		heading.add_child(CurrencyChip.new(Balance.TRAINING[key][0]))
-	var training := _row_grid()
-	list.add_child(training)
-	for key in Balance.TRAINING:
-		var currency: String = "crystal" if Balance.TRAINING[key][0] == "crystals" else "heart"
-		training.add_child(_make_row(key, "stat_" + key, _train.bind(key), currency, true))
+		stats.add_child(_make_row(stat))
 	list.add_child(UITheme.title("Stats", 26))
 	list.add_child(_build_summary())
 
@@ -113,7 +98,7 @@ func _build_summary() -> Control:
 
 
 ## One upgrade row: icon, name and level, a "before → after" preview, and the buy button.
-func _make_row(key: String, icon_name: String, action: Callable, currency: String, training := false) -> Control:
+func _make_row(stat: String) -> Control:
 	var panel := PanelContainer.new()
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	panel.add_theme_stylebox_override("panel", UITheme.row(12))
@@ -122,7 +107,7 @@ func _make_row(key: String, icon_name: String, action: Callable, currency: Strin
 	panel.add_child(row)
 
 	var icon := TextureRect.new()
-	icon.texture = UITheme.nav_icon(icon_name)
+	icon.texture = UITheme.nav_icon("stat_" + stat)
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 	icon.custom_minimum_size = Vector2(52, 0)
 	row.add_child(icon)
@@ -146,28 +131,19 @@ func _make_row(key: String, icon_name: String, action: Callable, currency: Strin
 	var buy := UITheme.button("", 24)
 	buy.custom_minimum_size = Vector2(168, 64)
 	buy.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	buy.icon = load("res://assets/sprites/icons/%s.png" % currency)
+	buy.icon = CurrencyChip.icon_of("gold")
 	buy.expand_icon = false
 	buy.add_theme_constant_override("icon_max_width", 32)
-	UITheme.hold_repeat(buy, action)
+	UITheme.hold_repeat(buy, _buy.bind(stat))
 	row.add_child(buy)
 
-	var entry := {"title": title, "level": level, "preview": preview, "buy": buy}
-	if training:
-		_training_rows[key] = entry
-	else:
-		_rows[key] = entry
+	_rows[stat] = {"title": title, "level": level, "preview": preview, "buy": buy}
 	return panel
 
 
-## The button Vesper's guide points at for a stat or a training.
+## The button Vesper's guide points at for a stat.
 func guide_target(what: String) -> Control:
-	return (_training_rows if _training_rows.has(what) else _rows)[what]["buy"]
-
-
-func _train(key: String) -> void:
-	if Growth.train(Game.state, key):
-		Game.stats_changed()
+	return _rows[what]["buy"]
 
 
 func _set_amount(a: int) -> void:
@@ -218,17 +194,6 @@ func refresh() -> void:
 		r["preview"].text = Stats.change_text(stat, p[0], p[1])
 		b.text = "%s +%d" % [Stats.short(info[0]), info[1]] if info[1] > 1 else Stats.short(info[0])
 		b.disabled = s.gold < Growth.cost(s, stat)
-	for key in _training_rows:
-		var tr: Dictionary = _training_rows[key]
-		var info: Array = Balance.TRAINING[key]
-		var stat: String = TRAINING_STAT[key]
-		tr["title"].text = "%s Training" % info[1]
-		tr["level"].text = "Lv %d" % s.training[key]
-		var p := Growth.preview(s, "training", key, 1, stat)
-		tr["preview"].text = "%s %s" % [info[2], Stats.change_text(stat, p[0], p[1])]
-		var c := Growth.training_cost(s, key)
-		tr["buy"].text = "%d" % c
-		tr["buy"].disabled = s.currencies[info[0]] < c
 
 
 func _notification(what: int) -> void:

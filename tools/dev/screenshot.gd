@@ -11,6 +11,12 @@ extends SceneTree
 ##   tasks         a few sample tasks in the Ledger (a new game has none)
 ##   history       the sample tasks with five weeks of logged tasks, five done today
 ##   skilled       rank 4, skills summoned/levelled/equipped, techniques bought
+##   trained=N     every drill of Training at about level N, with Crystals and Hearts to spend
+##   learned=N     every open Technique at level N (after rank=)
+##   rank=N        promoted to rank N
+##   forms=A,B,..  these Forms picked for both sets (opens their rows)
+##   path=NAME     the path the Techniques page shows: steel, ember or oak
+##   formpick=N    the pop-up of row N's Forms (0 to 3), at frame 40
 ##   skills=A,B,.. own exactly these skills and equip them in order, in both sets (raises the rank for the slots)
 ##   bosses        the Skills page shows the Bosses set
 ##   tap=ID[@N]    tap that skill's icon at frame N (default 120; it casts if it can), in the row on screen:
@@ -71,7 +77,7 @@ extends SceneTree
 ##   hair=N        hair style N (0 Spiky, 1 Swept, 2 Long tied, 3 Cropped)
 ##   cape=N        cape choice N (0 Crimson, 1 Ash, 2 Royal blue, 3 Gold, 4 None, 5 Armor's own)
 ##   worn=ID       show an armor (armor_<grade>) or his own coat (coat)
-##   sub=N         sub-page of the tab (Self: 0 Growth, 1 Level, 2 Promotion, 3 Look)
+##   sub=N         sub-page of the tab (Self: 0 Growth, 1 Training, 2 Level, 3 Promotion, 4 Look; Skills: 0 Skills, 1 Techniques)
 ##   level=N       hero level N, partway to the next, with some points spent
 ##   quiet         Vesper has already asked for the current favor: no bubble or light
 ##   guide_tap     tap Vesper's lantern over the battle at frame 60, which opens her Favors
@@ -85,6 +91,8 @@ extends SceneTree
 ##   device=NAME   render on a screen from ScreenFit.DEVICES (phone, fold8u_cover, fold8u_open) at half its
 ##                 pixels and half its density, which lays out the same canvas (screenshots.sh makes room)
 ##   unfold=N      at frame N switch to fold8u_open (after device=fold8u_cover): the re-fit on a live resize
+##   fast          draw only the last frames before the shot, which takes a fraction of the time. Run it with
+##                 GODOT_FLAGS="--fixed-fps 60": undrawn frames are very short, so only then is a frame 1/60 s of the game.
 ##   crop=battle   keep only the battle (crop=top: the top bar and the battle)
 var frames := 0
 var target := 90
@@ -104,8 +112,41 @@ func _initialize():
 	var main = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	current_scene = main # so the reset cheat can reload it
+## The options rank=, trained=, learned= and forms=.
+func _learn() -> void:
+	var g = root.get_node("Game")
+	var given := {}
+	for a in OS.get_cmdline_user_args():
+		if "=" in a:
+			given[a.get_slice("=", 0)] = a.get_slice("=", 1)
+	if given.has("rank"):
+		g.state.rank = int(given["rank"])
+	if given.has("trained"):
+		var i := 0
+		for key in Training.DRILLS:
+			g.state.training[key] = int(given["trained"]) + [0, 7, 3, 1, 5, 9][i]
+			i += 1
+		for currency in Training.GROUPS:
+			g.state.currencies[currency] += 186
+	if given.has("learned"):
+		for id in Techniques.LIST:
+			if Techniques.row_open(g.state, Techniques.LIST[id]["row"]):
+				g.state.techniques[id] = mini(int(given["learned"]), Techniques.LIST[id]["max"])
+	for id in given.get("forms", "").split(",", false):
+		g.state.rank = maxi(g.state.rank, Techniques.ROWS[Forms.LIST[id]["row"]]["rank"])
+		while not Techniques.row_open(g.state, Forms.LIST[id]["row"]):
+			for other in Techniques.LIST:
+				if Techniques.LIST[other]["row"] < Forms.LIST[id]["row"]:
+					g.state.techniques[other] = mini(Techniques.level(g.state, other) + 1, Techniques.LIST[other]["max"])
+		for boss in [false, true]:
+			Forms.pick(g.state, id, boss)
+	g.stats_changed()
+
+
 func _process(_d) -> bool:
 	frames += 1
+	if OS.get_cmdline_user_args().has("fast"):
+		RenderingServer.render_loop_enabled = frames < 3 or frames >= target - 5
 	if frames == 2 and OS.get_cmdline_user_args().has("rich"):
 		var g = root.get_node("Game")
 		g.state.currencies["stars"] += 400
@@ -160,7 +201,15 @@ func _process(_d) -> bool:
 			for id in ["sharpen", "iron_hide", "plunder", "keen_eye", "focus"]:
 				Techniques.buy(g.state, id)
 		g.stats_changed()
+	if frames == 3:
+		_learn()
 	for a in OS.get_cmdline_user_args():
+		if frames == 40 and (a.begins_with("path=") or a.begins_with("formpick=")):
+			var techniques = root.find_children("*", "TechniquesPanel", true, false)[0]
+			if a.begins_with("path="):
+				techniques.show_path(a.substr(5))
+			else:
+				techniques._picker.open(int(a.substr(9)), techniques._boss)
 		if a.begins_with("unfold=") and frames == int(a.substr(7)):
 			var d: Dictionary = ScreenFit.DEVICES["fold8u_open"]
 			ScreenFit.dpi_override = d["dpi"] * 0.5

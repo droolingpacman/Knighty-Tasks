@@ -739,10 +739,28 @@ func _beat_heart(id: String) -> void:
 
 ## Floats a cast skill's name over him, with a `note` after it; names cast together stack.
 func _float_name(id: String, note := "") -> void:
+	_float_over_him(SkillDB.info(id)["name"] + note, SkillDB.grade_color(id).lightened(0.2), 26)
+
+
+func _float_over_him(text: String, color: Color, font_size: int) -> void:
 	_name_slot = _name_slot + 1 if _time - _name_time < 0.5 else 0
 	_name_time = _time
-	_float_text(SkillDB.info(id)["name"] + note, Vector2(_hero_x() - 30, _ground_y() - 210 - _name_slot * 30),
-		SkillDB.grade_color(id).lightened(0.2), 26)
+	_float_text(text, Vector2(_hero_x() - 30, _ground_y() - 210 - _name_slot * 30), color, font_size)
+
+
+## A Form goes off: Echo says that the skill just cast will strike again, and Last Stand has him back on his feet, glowing.
+func _show_form(id: String) -> void:
+	var color := Techniques.color(id).lightened(0.25)
+	match id:
+		"echo":
+			_float_over_him(Forms.LIST[id]["name"], color, 22)
+		"last_stand":
+			Sound.play_battle("skill_battle_cry")
+			_float_over_him(Forms.LIST[id]["name"] + "!", UITheme.GOLD, 34)
+			_play_fx("burst", _hero_mid(), Color(1.0, 0.85, 0.45), false, 1.5)
+			_add_trauma(0.5)
+			_hit_stop(BREAK_STOP)
+			create_tween().tween_method(func(v): hero.flash(Color("ffd870"), v), 0.9, 0.0, 0.9)
 
 
 ## A cast: the knight flashes in the skill's grade color. Skills that don't swing (heals, buffs,
@@ -1094,6 +1112,13 @@ func _on_events(events: Array) -> void:
 				var sprite: Node2D = _enemy_sprites.get(e["enemy"])
 				var skill: bool = e.get("skill", false)
 				var dot: String = e.get("dot", "")
+				if e.has("form"): # a second strike (Echo), or what was left of a blow (Follow-Through)
+					if sprite and not _killed_by(events, i):
+						var tint := Techniques.color(e["form"])
+						_flash_enemy(sprite)
+						_play_fx("spark", _enemy_body(sprite), tint, false, 1.5)
+						_float_text(Stats.short(e["dmg"]) + ("!" if e["crit"] else ""), _enemy_head(sprite) + Vector2(24, -20), tint.lightened(0.3), 26)
+					continue
 				if dot != "":
 					if sprite and not _killed_by(events, i):
 						_dot_tick(sprite, dot, e["dmg"])
@@ -1175,6 +1200,8 @@ func _on_events(events: Array) -> void:
 					hero.flash(Color("ff3030"), 0.6)
 					create_tween().tween_method(func(v): hero.flash(Color("ff3030"), v), 0.6, 0.0, 0.25)
 				_float_text("-" + Stats.short(e["dmg"]), Vector2(_hero_x(), _ground_y() - 150), Color("ff6060"), 24)
+			"form":
+				_show_form(e["id"])
 			"thrown":
 				Sound.play_battle("boss_throw")
 				_throw_hero(e["ground"])

@@ -87,6 +87,23 @@ func test_retired_keys_are_not_kept() -> void:
 		var d := _newer_save()
 		d["settings"] = {key: true, "future_switch": true}
 		assert_eq(PlayerState.from_dict(d).unknown["settings"], {"future_switch": true}, key)
+	for id in PlayerState.RETIRED_TECHNIQUES:
+		var d := _newer_save()
+		d["techniques"] = {id: 5, "future_tech": 2}
+		assert_eq(PlayerState.from_dict(d).unknown["techniques"], {"future_tech": 2}, id)
+
+
+func test_forms_and_drills_come_back() -> void:
+	var s := PlayerState.new_game()
+	s.forms = {"follow_through": 1, "echo": 1}
+	s.boss_forms = {"kindled": 1}
+	s.training["courage"] = 12
+	var back := _reload(s)
+	assert_eq([back.forms, back.boss_forms, back.training], [s.forms, s.boss_forms, s.training])
+	var d := _newer_save()
+	d["boss_forms"] = {"future_form": 1, "echo": 1}
+	assert_eq(PlayerState.from_dict(d).boss_forms, {"echo": 1})
+	assert_true(PlayerState.from_dict(d).to_dict()["boss_forms"].has("future_form"), "a newer build's pick is kept")
 
 
 func test_a_plain_save_keeps_nothing_extra() -> void:
@@ -183,6 +200,11 @@ func test_saves_from_older_builds_load_whole() -> void:
 			old["save"].erase("kills")
 		for key in PlayerState.RETIRED_SETTINGS:
 			old["save"]["settings"].erase(key)
+		if old["save"].get("techniques", {}).has("mastery"): # one level in each of these files, paid back in Scrolls
+			assert_eq(old["save"]["techniques"]["mastery"], 1.0, file)
+			old["save"]["currencies"]["scrolls"] += 50.0
+		for id in PlayerState.RETIRED_TECHNIQUES:
+			old["save"].get("techniques", {}).erase(id)
 		_assert_kept(old["save"], JSON.parse_string(JSON.stringify(s.to_dict())), file)
 		var j := Journal.from_dict(old["journal"])
 		assert_false(j.damaged, file)

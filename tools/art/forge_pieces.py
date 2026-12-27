@@ -11,7 +11,7 @@ from forge_demon import demon
 from forge_starfallen import starfallen, stride, suit
 
 
-# --- One picture for each Technique -----------------------------------------------------------------------------------
+# --- Icons -----------------------------------------------------------------------------------------------------------
 
 def sharpen():
     """A dagger drawn over a whetstone."""

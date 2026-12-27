@@ -5,21 +5,19 @@ thoughts go under **Ideas**, problems under **Bugs**. The design behind each sys
 
 ## Next up
 
-### Techniques: fill out the page and its place in the balance
-The user wants [Techniques](SKILLS_AND_PROMOTIONS.md#2-techniques-skills--techniques) up to par with skills and gear. **Settle the direction with the user first:** what a Technique
-should be (steady percentages, or choices that change how he fights), and whether the tree gets branches. What's there now:
-- **It's thin to look at:** four rows of three cards with a name, a level and one line of text. No pictures, nothing about what a Technique does in a fight, and no sense of a
-  tree. The text wraps in narrow columns; rows as on Growth would read better.
-- **It's thin to play:** twelve plain percentages, three of which are the bigger twin of an earlier one. Nothing to choose between but the order, and nothing tied to skills, sets or bosses.
-- **Some fade to nothing.** The ATK and HP ones add to the same percentage pool as gear, so by the end of a year all the ATK ones together are worth under 1%. Those with a pool to
-  themselves hold up: with crit, speed, skill damage and Gold, the whole tree is worth about three times the damage by then.
-- **It costs Scrolls, as skill summons do.** After a year 153 of its 260 points are bought, at the sim's even split. Any new cost or worth changes that split.
-- **Check with** the year sim over 20 seeds (the ranks keep [their days](SKILLS_AND_PROMOTIONS.md#simulated-year)), and set `Advice.TYPICAL` again. Points already bought must keep
-  their worth or come back as Scrolls (`/save-change`).
-- **Done when** the user is happy with what Techniques do and how the page looks, every one is worth its Scrolls through the year, and tests, screenshots on both Fold screens and docs are in.
+### Training and Techniques: check on the phone
+In: [six drills](GEAR_AND_CUSTOMIZATION.md#training-self--training) on a page of their own, and [Techniques on three paths with Forms](SKILLS_AND_PROMOTIONS.md#2-techniques-skills--techniques),
+each with a picture of its own.
+- **Come back to 13 pictures and try again:** Precision, Vitality, Iron Hide, Sharpened Edge, Battle Rhythm, Butcher, Follow-Through, Flowing Blade, Open Wounds, Killing Blow, Long Breath, Kindled and Echo. The user picked
+  the ones in now from six ideas each (`candidates/icon_options/`) as good enough, not as final. Next time bring new ideas, drawn as a [batch](../.claude/skills/art-batch/SKILL.md), once the monthly generations have refilled. Vitality's heart looks much like the Hearts that pay for it, and Steel is mostly blades.
+- **Check on the phone:** the pictures at their size, whether the four slots and the
+  switch between Farming and Bosses explain themselves, and whether a Form is felt in a fight: Echo's second numbers, Follow-Through's carried blow, Last Stand's gold flash.
+- **Forms to watch:** for bosses the year sim picks change from row to row through the year, but for farming it nearly always takes Follow-Through, Flowing Blade, Breaker and Killing Blow. If the user
+  does too, give the Ember Forms something for a farming lap.
+- **Done when** the user is happy with both pages and no Form is the only sensible pick of its row.
 
 ### The forge: a test of our own art tool
-In: [the forge](ART_DIRECTION.md#the-forge) and `/forge`, which draw without PixelLab. Samples only, **none of it for the game** until the user says so: twelve icons (one for each Technique),
+In: [the forge](ART_DIRECTION.md#the-forge) and `/forge`, which draw without PixelLab. Samples only, **none of it for the game** until the user says so: twelve icons,
 a tent and eight camp props, a grade of armor past Wyrmforged on the knight with its sword (Starfallen), a mimic, and a greater demon that breathes.
 - **Where it stands:** reviewers who weren't told which is ours put the tent and props level with the library's or above, the armor icon second to fourth of eight, and the demon first or third of six. They
   still pick out ours more often than chance, though less and less surely.
@@ -27,17 +25,6 @@ a tent and eight camp props, a grade of armor past Wyrmforged on the knight with
   demon would need its walk, attack, special and death; Starfallen its three other weapons, ring, amulet and pacing (`/new-grade`).
 - **To make it better:** shoulders and raised arms on creatures; icons, which come out cleaner and more regular than the library's.
 - **Done when** the user has picked, and the picks are in the game or the idea is dropped.
-
-### Training on Growth: fill it out too
-Training is two rows on [Self › Growth](DESIGN.md#3-how-tasks-turn-into-game-power), and the only thing Crystals and Hearts pay for, so Health and Care tasks hang on it. **Settle the
-direction with the user first,** together with Techniques, as both have the same trouble.
-- **It fades to nothing.** Each level is +5% in the same pool as gear. For a typical knight all of Power training is worth at most 11% more ATK at Knight-Errant, 8% at Warden, and under 1% at
-  Abyssal Knight, where the next level adds 0.02%. So half a year in, a workout or a walk with the dog hardly shows in his strength. A multiplier of its own would mend that; whatever it
-  is, the year sim has to keep its days.
-- **It's thin to look at and to play:** Power and Vitality, one button each, at the bottom of a page of Gold upgrades. Ideas: a page or section of its own, more to train, milestones
-  that give something, and pictures.
-- Vitality's text says HP only, though it raises Regen too.
-- **Done when** a Crystal and a Heart are worth earning all year, the page is as full as its neighbors, and the sim, tests, screenshots and docs are in.
 
 ### Android's back button: check on the phone
 In: it goes back [one step at a time](MENUS.md#the-back-button) and leaves the app only from the battle.
@@ -127,7 +114,7 @@ Farming should flow more as it does in Slayer Legend (inspiration, not a copy): 
    - The new sounds: Breakthrough, Cinder Step and its burst.
 - **What Slayer Legend does,** measured from clips: ten waves fill the bar, a chest ends the lap, monsters never move, a wave of 10 takes about 8.7 s with skills off. He runs 1.07 screens a second on any
   stage, about 1.8 with its speed buff (10 s of every 20), 2.5 to 3 in its short charge (every 0.5 s) and 3.7 in its long one (every 5 s). He stands still 53% of the time without skills and 20% with them.
-  Its monsters' health doesn't depend on wave size; ours does on purpose. In the year sim he stands still about 73% of the time in the first weeks and 45% late.
+  Its monsters' health doesn't depend on wave size; ours does on purpose. In the year sim he stands still nearly 80% of the time in the first weeks and about a third late.
 - **Done when** the user likes the flow on the phone early, in the middle and late.
 
 ### The Shop and crests: check on the phone
@@ -267,8 +254,8 @@ Agreed with the user. The artwork waits for more PixelLab generations; the desig
 - **More stages:** at the 18 stages a rank takes now, six ranks need 108 more, from chapter 29 to 39. Stages have no end in the code, but the last land, the Abyssal Spire, starts at chapter 26 and would hold
   them all. So also:
   - three or four new lands after it, 3 or 4 chapters each, with two enemies, a boss, named areas and lines ([recipe](ART_DIRECTION.md#biomes)),
-  - boss health and blows, which stop changing at stage 240, and a second breather if the sim shows a long wait,
-  - gear past Wyrmforged, which by then is a tier like any other (`/new-grade`), and Techniques and training that don't run out.
+  - boss health and blows, which stop changing at stage 240, and an easier stretch if the sim shows a long wait,
+  - gear past Wyrmforged, which by then is a tier like any other (`/new-grade`), and Techniques that don't run out, as Training doesn't.
 - **Done when** the six ranks and their stages are in with art, unlocks, tests and docs, no rank won in an older save changes, and the year sim run on to the last rank has no wait longer than today's.
 
 ### 9. Stage rewards: per-kill materials, gear drops
@@ -285,15 +272,15 @@ Gold and EXP per wave are in [Level flow](#level-flow-ten-waves-to-a-stage).
 ### 10. Skill loadouts and the balance pass: check on the phone
 In: [two sets of skills, a smarter Equip best and what's holding you back](SKILLS_AND_PROMOTIONS.md#1-skills), and [a year in a new shape](SKILLS_AND_PROMOTIONS.md#5-the-1-year-pace).
 - **Check:** whether the change to the Bosses set is noticed and felt, whether the two tabs above the slots are clear, whether Equip best takes a noticeable moment, and whether the hint on Self › Promotion names the right thing.
-- **Check the balance:** whether late bosses feel like a race against the clock, and whether enemies on the stage the player's save is at now are still fun to farm, since most stages past the first
-  few chapters are tougher than before (twice the health at stage 30, 5 times at 120; higher rank multipliers make up for most of it). An older save [farms up to about half as much](SKILLS_AND_PROMOTIONS.md#after-changing-the-pace) until he catches up.
-- **Check the start:** whether the first two weeks still go too fast, and whether week 3 is tense or only frustrating: on day 21 the knight fell in 3 of 4 live runs of the year sim, 1 of 4 with the quicker start.
+- **Check the balance:** whether late bosses feel like a race against the clock, and whether enemies on the stage the player's save is at now are still fun to farm. Since Training and Techniques multiply, enemies have 1.3 times the health at stage 60, 4 times at 120 and 11 times
+  at 188, so a save from before may have to [travel back](SKILLS_AND_PROMOTIONS.md#after-changing-the-pace) until its drills and Techniques are learned again.
+- **Check the start:** whether the first two weeks still go too fast, and whether the first month is tense or only frustrating: in the year sim he falls to regular enemies then in about one year of three.
   [What the knobs do](SKILLS_AND_PROMOTIONS.md#what-the-knobs-do-measured) has the numbers for going further or back.
 - **Done when** the user has checked these, and fixes are in.
 
 ### 11. Orders (the class ladder)
 The genre's first big goal: a second permanent ATK/HP multiplier on top of promotions.
-- Opens at Templar (days 26–49), starting the mid game. An Orders banner paid with **Stars** (shared with
+- Opens at Templar (days 28–51), starting the mid game. An Orders banner paid with **Stars** (shared with
   gear summons, so the player chooses), with summon levels and pity like the other banners.
 - About 12–15 Order ranks with original names. Merge 5 → 1 of the next rank, enhance with Ingots. The
   equipped Order multiplies ATK and HP; owned ones add a little, like gear.
@@ -359,8 +346,8 @@ The check-in is a talk at [the camp](CAMP.md), which is to become the player's o
   and its own levelling system (not copies and merges). Shown as a single gold-framed tile under the grade
   rows. Needs design choices first: how it's unlocked, what it levels with, and what it adds.
 - More cheats as testing needs them (currencies, skip to a rank, max a skill).
-- Combat Power shows only on the Self tab's Growth page; a header above the Growth / Level / Promotion /
-  Look tabs would keep it in view on all four.
+- Combat Power shows only on the Self tab's Growth page; a header above the Growth / Training / Level /
+  Promotion / Look tabs would keep it in view on all five.
 - A drag that starts on a Ledger row's check box doesn't scroll the list (the box keeps its touch so it
   can uncheck). If it gets in the way, let the box pass touches on and find its tap in the row's handler.
 - The slim Begin Trial button is 56 px tall (about 32 dp), under the 48 dp touch target; check on the phone
@@ -369,11 +356,10 @@ The check-in is a talk at [the camp](CAMP.md), which is to become the player's o
   drawings ([recipe](KNIGHT.md#drawing-an-armor)), about 10 generations each.
 - Vesper and Alistair could also have outfits that are earned or picked rather than dated; what's owned and picked would be new save data.
 - More outfits for the knight: seasonal ones and new milestones ([recipe](KNIGHT.md#adding-to-him)).
-- Late laps last about 50 s on average, but 30 to 40 s where waves are small (6 to 9 enemies) and up to 70 s where they're big. If the short ones feel hurried on the phone, give small
+- Late laps last about 40 s on average, but 30 to 35 s where waves are small (6 to 9 enemies) and 50 to 60 s where they're big. If the short ones feel hurried on the phone, give small
   late waves more health and as much more pay (`Balance.WAVE_HP`, `WAVE_PAY`).
 - With Challenge open at any time, the year sim's player beats early bosses as soon as its power allows and
-  reaches stages whose regular enemies it can't yet clear well: the knight falls a few times in weeks 1–2
-  (lowest HP 2%), which it didn't when each boss waited for ten kills. Watch whether players hit this.
+  reaches stages whose regular enemies it can't yet clear well: in one of three years the knight fell twice around day 10 and again around day 30, which it didn't when each boss waited for ten kills. Watch whether players hit this.
 - Tapping Challenge while a lap's chest is out waits for the knight to open it and the fade (about 3 s);
   if that feels slow, the chest could be skipped (or opened at once) when a fight is asked for.
 
@@ -388,6 +374,8 @@ Rare, found in review:
 
 ## Recently done
 In short, newest first. How each works is in the other docs, and the whole story in git.
+- **Training is six drills on a page of its own,** and each level is worth as much late in the year as early. **Techniques** run on three paths (Steel, Ember, Oak), and each row opens a Form: one of
+  three ways to fight, picked for the Farming and the Bosses set apart. 30 new pictures, and tougher enemies so the ranks keep their days.
 - **Alistair flies down to the camp once an evening,** and stays there: it's on its perch on every later visit, and flies along in battle only until then. A red dot on the Camp tab shows
   while Last Light waits.
 - **Ingots and Scrolls are back in the top bar** beside Gold and Stars, so what there is shows on every page.

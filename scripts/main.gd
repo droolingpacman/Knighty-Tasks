@@ -64,7 +64,8 @@ func _ready() -> void:
 	layout.add_child(tabs)
 	tabs.add_child(_padded("Ledger", LedgerPanel.new()))
 	var hero := SubTabs.new()
-	hero.add_page("Growth", GrowthPanel.new(), "growth")
+	hero.add_page("Growth", GrowthPanel.new())
+	hero.add_page("Training", TrainingPanel.new(), "training")
 	hero.add_page("Level", LevelPanel.new(), "level")
 	hero.add_page("Promotion", PromotionPanel.new(), "promotion")
 	hero.add_page("Look", LookPanel.new())
@@ -112,10 +113,10 @@ func _ready() -> void:
 	# In the top bar, the hero's portrait opens Self › Level and the rank crest Self › Promotion.
 	top.portrait_pressed.connect(func():
 		nav.open(1)
-		hero.show_page(1))
+		hero.show_page(2))
 	top.crest_pressed.connect(func():
 		nav.open(1)
-		hero.show_page(2))
+		hero.show_page(3))
 	get_tree().quit_on_go_back = false # set here, not in project.godot, so an update pack brings it
 	get_tree().root.go_back_requested.connect(_on_back)
 	Boot.healthy = Game.state != null and Game.journal != null and Game.combat != null # last: everything above worked

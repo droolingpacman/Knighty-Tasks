@@ -43,7 +43,7 @@ The bar is `docs/screenshots/gear-lineup.png`. Look at it before anything else, 
    Then `tools/art/build_all.sh` and `godot --headless --import`.
    *Done when* no stand-in is left (no test notices one: `cmp` each `_10.png` above with its `_9.png`, and `shaded_grade_10.png` with its sketch), `player_preview.py --gear` shows the new row at the level of the ones above it, each icon matches what he wears or holds, and `check.py` says all the art matches.
 4. **See it in the game**, with `allgear weapon=<rank> armor=<rank>`: the Gear page for each slot (`2 slot=armor expanded bottom`), the shop's odds (`6 shop=weapon odds`), the camp (`4`, with the four star weapon: does it stand the right way up?),
-   the Look page (`1 sub=3`), and a capture of a fight with the one star and the four star weapon. For the fights add `crop=battle stage=60 even level=200 met favor=99`, or level-ups
+   the Look page (`1 sub=4`), and a capture of a fight with the one star and the four star weapon. For the fights add `crop=battle stage=60 even level=200 met favor=99`, or level-ups
    and Vesper's first words cover him.
 5. **Check the pace** with `/sim-year`. A year must read as it did before: with only a new last summon level, `sim_year.gd -- 1 365` prints the same, line for line, as it does on `origin/main` (in a `git worktree`, after
    `--import` there). Run a seed or two past the year (`sim_year.gd -- 1 600`, a minute and a half) to see when the new grade arrives.

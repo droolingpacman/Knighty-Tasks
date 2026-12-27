@@ -106,6 +106,8 @@ The same words with another seed give another drawing, so try a few and pick by 
 3. `python3 tools/art/pixellab.py --pick FOLDER IMAGE SEED` puts the best in place. Set its `seed` in `images.json`.
 4. Leave the good spares in `candidates/`, delete the side-by-side picture and the bad ones.
 
+**Many pictures, or many ideas for one?** Draw them as a batch: up to 64 different ones for 10 generations, or four for 1. When it fits and how: the [`art-batch` skill](../.claude/skills/art-batch/SKILL.md).
+
 **Half right?** Don't start over: make the next try an edit of it (`"edit_of": "candidates/FOLDER/IMAGE_SEED"`), naming the one thing to change and everything to keep. That try stays in `candidates/`, since the words now start from it.
 
 A seed gives nearly the same picture again, not exactly. So **the saved drawing is the record**, and it's committed; the words and seed are for
@@ -152,6 +154,8 @@ run its script:
   alone at this size, so let the gem and color do it.
 - **Skill** (`skills`, `skill_icons.py`): what the skill does as one object, not a scene and no people. The script cuts it out and frames it in the grade's color;
   a cooldown number must read on top.
+- **Drill or Technique** (`training` and `techniques`, `technique_icons.py`): the thing itself, plain and a little realistic: a dumbbell, a flail, a cleaver in a chopping block. Nothing
+  cartoony, no two objects passing through each other, and no effect that needs explaining. The row frames it in its path's color, so the picture has no frame.
 - **Resource or stat** (`resources`, `icons.py`; `stats`, 24×24, `nav_icons.py`): one plain thing in bright clear colors.
 - **Bottom tab or top bar menu** (`nav`, `nav_icons.py`): see [the menu icon look](#the-menu-icon-look).
 - **Menu symbols** at 16×16 are drawn in code (`nav_icons.py`): PixelLab needs 32×32 to stay plain, and came out busier at 24.
@@ -189,7 +193,7 @@ lantern in `nav_icons.py`, needs [a new base](DESIGN.md#updates).
 | Script | Makes |
 |---|---|
 | `pixel.py` | Shared drawing tools: canvas, lines, polygons, dithering, auto-outline |
-| `pixellab.py` | Draws and animates the characters in `characters.json`, the props in `props.json` and the images in `images.json`, with PixelLab (only those not drawn yet; `--tries` and `--pick` to choose a seed; `--redo-anims` redraws a character's animations) |
+| `pixellab.py` | Draws and animates the characters in `characters.json`, the props in `props.json` and the images in `images.json`, with PixelLab (only those not drawn yet; `--tries` and `--pick` to choose a seed; `--sheet` for [many at once](../.claude/skills/art-batch/SKILL.md); `--redo-anims` redraws a character's animations) |
 | `forge.py`, `forge_draw.py`, `forge_tools.py` | [The forge](#the-forge) (also needs numpy): how it sculpts, its pencil, and its boards and measuring |
 | `forge_pieces.py`, `forge_camp.py`, `forge_starfallen.py`, `forge_demon.py` | What it draws, into `tools/art/forged/`: icons and small things, a tent and camp props, a grade of armor and its sword, a greater demon |
 | `characters.py` | Sheets from PixelLab's frames: [the enemies](#enemies) and their measures, and the shared tool that indexes the knight's sheets |
@@ -206,6 +210,7 @@ lantern in `nav_icons.py`, needs [a new base](DESIGN.md#updates).
 | `nav_icons.py` | Menu icons. From PixelLab (32×32, shown at 2×): the five bottom tabs (open book with a check, a helmeted knight with a flame in his chest, sword over shield, lightning bolt in a violet rune circle, a tent with a fire before it), the top bar menu's Past pages (a closed book, a gem on its clasp) and Settings (a steel cog with gold rivets), and Vesper's lantern, which opens her Favors over the battle (its iron recolored to match [hers](VESPER.md#how-she-looks)), Last Light's scroll with a flame on it, and the leather sack of coins with an EXP orb on top. Drawn in code (16×16, shown at 3×): the top bar's menu bars, the AUTO button's small cog (it turns at 2×, too small for the Settings one), the red alert dot, the expand/collapse chevrons, the daily chest, open and shining, and the symbols the body font lacks (quill for edit, red X for remove, check mark, crossed swords for power and bosses, fleur-de-lis for trials). From PixelLab (24×24, shown at 2×): the Hero growth stats (sword, heart, green cross, bullseye, starburst, winged dagger; training adds a cyan up-arrow) and the hero level attributes (war hammer for Might, blue kite shield for Fortitude, coin pouch for Fortune) |
 | `bold_font.py` | The bold body font: DotGothic16 with its dots joined and strokes thickened (needs `fontTools`) |
 | `skill_icons.py` | 26 skill icons (32×32): PixelLab's drawing of each skill, cut out and set in a dark tile framed in the skill's grade color. Bold and simple, so the cooldown number reads on top |
+| `technique_icons.py` | The pictures of Training's 6 drills, the 12 Techniques and the 12 Forms (32×32), from PixelLab |
 | `boss_bars.py` | The frame round each Trial monster's health bar, drawn in code (168×30, shown at 3×): two rails in the monster's hide and an ornament at either end, such as the badger's claws, the griffon's wings, Winterback's tusk under spikes of ice or the World-Eater's horns round a black sun. The bar shows through a hole of 120×6 |
 | `chest.py` | The treasure chest's sheet, from PixelLab's closed and open chest: sinks the closed chest into the road so its front corner rests on the knight's line and its nearer base on the cobbles, with a shadow under it, lines the open chest up with it by the base's lowest corner so the body doesn't move as the lid opens, and adds the light pouring out of it as it opens. Also draws, in code, the small chest at the end of the lap's progress bar (15×12, closed and open, shown at 2×) |
 | `shop.py` | The Shop (below): [Vesper's](VESPER.md) sheet and one for each of her outfits, the shelves behind her, dimmed and tiling sideways, and the counter's edge |
@@ -292,8 +297,8 @@ The recipe is the enemies', with these differences:
 
 ### Biomes
 The knight crosses a new land every few chapters (`scripts/systems/biomes.gd`). In the year sim the lands
-arrive around days 1, 1, 10, 20, 34, 64, 92, 124, 155,
-170, 202, 250, 291 and 340: quick changes early, slower ones later. On arrival the
+arrive around days 1, 1, 11, 23, 36, 61, 87, 116, 147,
+162, 196, 267, 296 and 345: quick changes early, slower ones later. On arrival the
 background cross-fades and a gold banner names it. Each land also has drifting particles (leaves, sparks, ash, fireflies,
 will-o'-wisps, snow, blowing sand, rain, embers, dust in the light, void sparks) and a light that falls on the chest and cats by the road,
 both set in `biomes.gd`. Each chapter of a land is a named area, and each stage a zone in it ("Rotwood

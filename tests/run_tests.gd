@@ -2,6 +2,7 @@ extends SceneTree
 ## Headless test runner. From the project folder:
 ##   godot --headless --import            (first time only, builds the class cache)
 ##   godot --headless --script res://tests/run_tests.gd
+##   godot --headless --script res://tests/run_tests.gd -- ui forms      (only test_ui.gd and test_forms.gd)
 ## Exits with code 1 if any test fails, so automated builds can catch it.
 ##
 ## GDScript has no try/catch, so a crashing test would otherwise look like a
@@ -53,6 +54,9 @@ func _run_all() -> void:
 	var files := Array(DirAccess.get_files_at("res://tests")).filter(
 		func(f: String) -> bool: return f.begins_with("test_") and f.ends_with(".gd") and f != "test_case.gd"
 	)
+	var only := OS.get_cmdline_user_args()
+	if not only.is_empty():
+		files = files.filter(func(f: String) -> bool: return f.trim_prefix("test_").trim_suffix(".gd") in only)
 	files.sort()
 
 	for file in files:

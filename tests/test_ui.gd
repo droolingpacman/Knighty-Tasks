@@ -197,6 +197,47 @@ func test_techniques_panel_buys() -> void:
 	_teardown()
 
 
+func test_a_phone_shows_one_path_and_a_wide_screen_all_three() -> void:
+	_setup()
+	var p := _panel("res://scripts/ui/techniques_panel.gd")
+	p.show_path("oak")
+	var shown := func(): return p._columns.keys().filter(func(path): return p._columns[path].visible)
+	assert_eq(shown.call(), ["oak"])
+	assert_true(p._tabs.visible)
+	p._set_wide(true)
+	assert_eq(shown.call(), ["steel", "ember", "oak"])
+	assert_false(p._tabs.visible)
+	_teardown()
+
+
+func test_a_form_is_picked_in_its_pop_up_for_the_set_on_show() -> void:
+	var s := _setup()
+	s.rank = 2
+	var p := _panel("res://scripts/ui/techniques_panel.gd")
+	p.show_set(true)
+	p._slots[0]["button"].pressed.emit()
+	assert_true(p._picker.visible)
+	p._picker.find_child("kindled", true, false).pressed.emit()
+	assert_false(p._picker.visible)
+	assert_eq([Forms.picked(s, 0, true), Forms.picked(s, 0)], ["kindled", ""])
+	assert_eq(p._slots[0]["name"].text, "Kindled")
+	p._slots[1]["button"].pressed.emit()
+	assert_true(p._picker.visible, "a closed row can be read")
+	assert_eq(p._picker.find_child("echo", true, false), null, "but not picked from")
+	p._picker.hide()
+	_teardown()
+
+
+func test_training_panel_buys() -> void:
+	var s := _setup()
+	s.currencies["hearts"] = 100
+	var p := _panel("res://scripts/ui/training_panel.gd")
+	p.guide_target("courage").pressed.emit()
+	assert_eq(s.training["courage"], 1)
+	assert_eq(s.currencies["hearts"], 100 - Balance.training_cost("hearts", 0))
+	_teardown()
+
+
 func test_promotion_panel_requests_trial() -> void:
 	var s := _setup()
 	var p := _panel("res://scripts/ui/promotion_panel.gd")
@@ -290,6 +331,31 @@ func test_the_x30_pull_is_crimson_only_when_it_can_be_paid() -> void:
 		s.currencies["stars"] = stars
 		_game.stats_changed()
 		assert_eq(x30.theme_type_variation == &"AccentButton", stars > 0)
+	_teardown()
+
+
+func test_the_portrait_and_the_crest_open_their_pages() -> void:
+	_setup()
+	var main: Control = load("res://scenes/main.tscn").instantiate()
+	Engine.get_main_loop().root.add_child(main)
+	_nodes.append(main)
+	var top: TopBar = main.find_children("*", "TopBar", true, false)[0]
+	top.portrait_pressed.emit()
+	assert_true(main.find_children("*", "LevelPanel", true, false)[0].is_visible_in_tree())
+	top.crest_pressed.emit()
+	assert_true(main.find_children("*", "PromotionPanel", true, false)[0].is_visible_in_tree())
+	_teardown()
+
+
+func test_no_page_is_wider_than_a_phone() -> void:
+	_setup()
+	var main: Control = load("res://scenes/main.tscn").instantiate()
+	Engine.get_main_loop().root.add_child(main)
+	_nodes.append(main)
+	for tab in ["Self", "Gear", "Skills", "Ledger"]:
+		var page: Control = main._tabs.get_node(tab).get_child(0)
+		var need := page.get_combined_minimum_size().x
+		assert_true(need <= 720.0, "%s needs %d px of a phone's 720" % [tab, need])
 	_teardown()
 
 
@@ -1317,8 +1383,8 @@ func test_auto_button_follows_and_sets_the_setting() -> void:
 
 func test_the_pages_show_what_they_spend() -> void:
 	_setup()
-	var expected := {"top_bar": ["gold", "ingots", "scrolls", "stars"], "growth_panel": ["crystals", "hearts"], # each in one place
-		"gear_panel": [], "techniques_panel": [], "shop_panel": []}
+	var expected := {"top_bar": ["gold", "ingots", "scrolls", "stars"], "training_panel": ["crystals", "hearts"], # each in one place
+		"growth_panel": [], "gear_panel": [], "techniques_panel": [], "shop_panel": []}
 	for page in expected:
 		var p := _panel("res://scripts/ui/%s.gd" % page)
 		var keys: Array = p.find_children("*", "CurrencyChip", true, false).map(func(c): return c.key)

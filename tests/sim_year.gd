@@ -1,6 +1,7 @@
 extends SceneTree
 ## Balance check, not a test: simulates a year of a typical player, day by day.
-## Run: godot --headless --script res://tests/sim_year.gd -- [seed] [days] [no_fireside] [quick]
+## Run: godot --headless --script res://tests/sim_year.gd -- [seed] [days] [no_fireside] [skip=crystals] [quick]
+## (skip=crystals or skip=hearts: he does none of the tasks that pay them, for what those tasks are worth.)
 ## (quick leaves out the live laps, for tuning)
 ##
 ## The model player:
@@ -40,6 +41,7 @@ var journal := Journal.new() ## Only counts logged tasks and chests, for Vesper'
 var favors_done_day := 0
 var level_day := {} ## report day -> hero level
 var sets_for := 0 ## What the sets of skills were last chosen for.
+var form_days := {} ## set -> Form -> [times it was the best pick of its row]
 var typical := {} ## Advice.TYPICAL's upgrades -> what he had as he won each rank.
 var rank_level := {} ## rank name -> hero level when it was won (for Promotion.RECOMMENDED_LEVEL)
 ## The typical task log's tiers (0 Small, 1 Medium, 2 Big), matching the currencies in _task_income.
@@ -87,6 +89,7 @@ func _initialize() -> void:
 	print("hero level on day: ", level_day)
 	print("hero level at promotion: ", rank_level)
 	print("typical at promotion: ", typical)
+	print("Forms picked: ", form_days)
 	print("Vesper's Favors finished on day: ", favors_done_day)
 	var total: float = exp_from["tasks"] + exp_from["kills"] + exp_from["favors"]
 	print("EXP from tasks: %.0f%%" % (100.0 * exp_from["tasks"] / maxf(total, 1.0)))
@@ -104,7 +107,8 @@ func _task_income(day: int) -> void:
 		inc["ingots"] += 18
 		inc["stars"] += 6
 	for k in inc:
-		s.currencies[k] += int(round(inc[k] * streak))
+		if not OS.get_cmdline_user_args().has("skip=" + k):
+			s.currencies[k] += int(round(inc[k] * streak))
 	var tiers: Array = WEEKDAY_TIERS if weekday in [1, 2, 3, 4, 5] else WEEKEND_TIERS
 	for tier in tiers:
 		_gain(HeroLevel.task_exp(s, tier) * Stats.compute(s)["exp_find"], "tasks")
@@ -277,27 +281,46 @@ func _spend() -> void:
 	# Hero level points: two in Might for each in Fortitude.
 	while HeroLevel.points_free(s) > 0:
 		HeroLevel.spend(s, "fortitude" if s.attributes["might"] >= 2 * (s.attributes["fortitude"] + 1) else "might")
-	# Hearts and Crystals: training.
-	while Growth.train(s, "vitality"):
-		pass
-	while Growth.train(s, "power"):
-		pass
+	# Hearts and Crystals: the drill that's furthest behind.
+	for currency in Training.GROUPS:
+		var drills := Training.paid_with(currency)
+		while Training.train(s, drills.reduce(func(a, b): return b if s.training[b] < s.training[a] else a)):
+			pass
 
 
 ## Equip best for both sets, when his skills have changed and once a day (it's slow to work out every minute).
 func _equip_sets() -> void:
-	var now := hash([day_now, s.skills, SkillBook.open_slots(s)])
+	var now := hash([day_now, s.skills, SkillBook.open_slots(s), s.rank])
 	if now != sets_for:
 		sets_for = now
 		SkillBook.equip_best(s)
 		SkillBook.equip_best(s, true)
+		_pick_forms()
+
+
+## In each open row, the Form each set is worth most with.
+func _pick_forms() -> void:
+	for boss in [false, true]:
+		for row in Techniques.ROWS.size():
+			var best := ""
+			var most := -1.0
+			for id in Forms.ids_in_row(row):
+				if not Forms.pick(s, id, boss):
+					break
+				var worth := SkillBook.set_worth(s, Stats.compute(s), SkillBook.active(s, boss), boss)
+				if worth > most:
+					most = worth
+					best = id
+			if best != "":
+				Forms.pick(s, best, boss)
+				form_days.get_or_add("bosses" if boss else "farming", {}).get_or_add(best, [0])[0] += 1
 
 
 func _cheapest_technique() -> String:
 	var best := ""
 	var best_cost := INF
 	for id in Techniques.LIST:
-		if Techniques.row_open(s, Techniques.LIST[id][1]) and not Techniques.is_maxed(s, id):
+		if Techniques.row_open(s, Techniques.LIST[id]["row"]) and not Techniques.is_maxed(s, id):
 			var c := Techniques.cost(s, id)
 			if c < best_cost:
 				best_cost = c
@@ -356,10 +379,7 @@ func _report(day: int) -> void:
 		if SkillDB.SKILLS[id]["grade"] > best_grade:
 			best_grade = SkillDB.SKILLS[id]["grade"]
 			best_skill = "%s L%d" % [SkillDB.SKILLS[id]["name"], s.skills[id]["level"]]
-	var tech := 0
-	for id in s.techniques:
-		tech += s.techniques[id]
 	print("day %3d | stage %-6s | Lv %-4d | %-14s | weapon %-26s | skill %-18s | tech %3d | train %d/%d | power %s" % [
 		day, Balance.stage_name(s.stage), s.hero_level, Promotion.name_of(s.rank),
-		GearDB.full_name("weapon", s.equipped["weapon"]), best_skill, tech,
+		GearDB.full_name("weapon", s.equipped["weapon"]), best_skill, Techniques.total_levels(s),
 		s.training["power"], s.training["vitality"], Stats.short(st["power"])])

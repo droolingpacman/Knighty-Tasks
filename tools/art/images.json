@@ -507,6 +507,56 @@
 		}
 	}
 },
+"training": {
+	"size": [32, 32],
+	"options": {
+		"no_background": true,
+		"detail": "medium detail"
+	},
+	"style": "Pixel art game icon, one single plain object, centered, big and bold, thick dark outline, simple shapes, worn dark fantasy materials with one bright spot, no people, no text, no background. ",
+	"images": {
+		"power": {"description": "an iron dumbbell, two heavy round dark iron weights on a short grip wrapped in brown leather, diagonal", "seed": 1},
+		"precision": {"description": "a slim fencing rapier with an ornate gold basket guard, diagonal"},
+		"endurance": {"description": "a round brown leather water flask with a cork and a carrying strap, a bright cyan drop on it", "seed": 3},
+		"vitality": {"description": "a heart cut from faceted red ruby in a thin gold setting"},
+		"recovery": {"description": "a rolled white linen bandage with a sprig of bright green leaves tucked in it", "seed": 3},
+		"courage": {"description": "a round gold medal with a roaring lion head on it, hanging from a short crimson ribbon", "seed": 1}
+	}
+},
+"techniques": {
+	"size": [32, 32],
+	"options": {
+		"no_background": true,
+		"detail": "medium detail"
+	},
+	"style": "Pixel art game icon, one single plain object, centered, big and bold, thick dark outline, simple shapes, worn dark fantasy materials with one bright spot, no people, no text, no background. ",
+	"images": {
+		"sharpen": {"description": "close-up of the pointed upper half of one wide bright steel sword blade, diagonal"},
+		"keen_eye": {"description": "the head of a hawk, side view, brown feathers, one bright golden eye", "seed": 1},
+		"rhythm": {"description": "two short curved steel daggers crossed, purple grips"},
+		"butcher": {"description": "a round wooden chopping block with a cleaver stuck in its top"},
+		"focus": {"description": "a round glass orb on a small gold stand, an orange flame burning inside it", "seed": 1},
+		"quick_mind": {"description": "a gold hourglass with glowing orange sand", "seed": 1},
+		"long_breath": {"description": "a blacksmith's leather and wood hand bellows with a brass nozzle, diagonal"},
+		"arcana": {"description": "a thick closed black spellbook with gold corners, a glowing orange flame sign on its cover", "seed": 1},
+		"iron_hide": {"description": "the head of a grey rhinoceros with a big horn, side view"},
+		"plunder": {"description": "a torn brown sack with a few bright gold coins spilling out of a hole", "seed": 1},
+		"tenacity": {"description": "an old gnarled tree stump with one fresh bright green shoot growing out of it", "seed": 1},
+		"fortune": {"description": "a golden four-leaf clover", "seed": 1},
+		"follow_through": {"description": "a spiked iron ball flail on a chain with a wooden handle"},
+		"flowing_blade": {"description": "a wide curved steel scimitar with a gold guard, diagonal"},
+		"open_wounds": {"description": "a dagger with a jagged saw toothed blade and blood on its tip, diagonal"},
+		"killing_blow": {"description": "a big executioner's axe with one wide crescent steel blade with a bright shining edge and a dark wooden handle, diagonal"},
+		"kindled": {"description": "a red heart wrapped in bright orange flames"},
+		"echo": {"description": "a large old bronze temple bell hanging from a wooden beam"},
+		"slow_burn": {"description": "one big black lump of coal with glowing orange cracks, thin smoke rising", "seed": 1},
+		"chain_casting": {"description": "three thick iron chain links joined diagonally, the middle one glowing orange", "seed": 1},
+		"long_stride": {"description": "one brown leather boot with a small white wing at its heel, side view", "seed": 1},
+		"reaper": {"description": "a farm scythe with a long wooden handle and a curved steel blade with a green gleam", "seed": 1},
+		"breaker": {"description": "a steel gauntlet closed in a fist, front view, bright cracks in the air around its knuckles", "seed": 1},
+		"last_stand": {"description": "a tattered dark green war banner on a wooden pole planted in a small mound of earth", "seed": 1}
+	}
+},
 "stats": {
 	"size": [
 		24,

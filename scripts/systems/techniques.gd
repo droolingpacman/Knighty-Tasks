@@ -1,59 +1,88 @@
 class_name Techniques
 extends RefCounted
-## Techniques: a small passive tree bought with Scrolls. Rows open with
-## promotions and with points spent in the rows above.
+## Techniques: three paths of four, bought with Scrolls. Each is a multiplier of its own, so its levels are worth as much late in
+## the year as early. Row by row they open with promotions and with levels learned; a row also opens its
+## Forms (Forms), one of which he can fight with.
 
-## id -> [name, row, stat, value per level, max level, description]
+## Path -> [name, what it's about, its color]. An icon stands for each: the Technique in EMBLEMS.
+const PATHS := {
+	"steel": ["Steel", "his blade", Color("7fa8d8")],
+	"ember": ["Ember", "his skills", Color("f0a040")],
+	"oak": ["Oak", "what lasts", Color("6fcf6a")],
+}
+const EMBLEMS := {"steel": "sharpen", "ember": "focus", "oak": "tenacity"}
+
+## id -> its name, path, row, % a level gives, highest level, and what it does. Icons: assets/sprites/icons/techniques/<id>.png.
 const LIST := {
-	"sharpen": ["Sharpened Edge", 0, "atk_pct", 4.0, 25, "+%s ATK"],
-	"iron_hide": ["Iron Hide", 0, "hp_pct", 4.0, 25, "+%s HP"],
-	"plunder": ["Plunder", 0, "gold_pct", 4.0, 25, "+%s Gold found"],
-	"keen_eye": ["Keen Eye", 1, "crit_rate", 0.4, 25, "+%s crit chance"],
-	"focus": ["Focus", 1, "skill_pct", 5.0, 25, "+%s skill damage"],
-	"butcher": ["Butcher", 1, "crit_dmg_pct", 6.0, 25, "+%s crit damage"],
-	"quick_mind": ["Quickened Mind", 2, "cdr", 1.0, 20, "-%s skill cooldowns"],
-	"rhythm": ["Battle Rhythm", 2, "atk_speed_pct", 1.0, 20, "+%s attack speed"],
-	"tenacity": ["Tenacity", 2, "regen_pct", 8.0, 25, "+%s HP regen"],
-	"mastery": ["Weapon Mastery", 3, "atk_pct", 15.0, 15, "+%s ATK"],
-	"arcana": ["Ashen Arcana", 3, "skill_pct", 15.0, 15, "+%s skill damage"],
-	"fortune": ["Fortune", 3, "gold_pct", 15.0, 15, "+%s Gold found"],
+	"sharpen": {"name": "Sharpened Edge", "path": "steel", "row": 0, "pct": 1.0, "max": 25, "does": "+%s ATK"},
+	"keen_eye": {"name": "Keen Eye", "path": "steel", "row": 1, "pct": 0.4, "max": 25, "does": "+%s crit chance"},
+	"rhythm": {"name": "Battle Rhythm", "path": "steel", "row": 2, "pct": 1.0, "max": 20, "does": "+%s attack speed"},
+	"butcher": {"name": "Butcher", "path": "steel", "row": 3, "pct": 2.0, "max": 25, "does": "+%s crit damage"},
+	"focus": {"name": "Focus", "path": "ember", "row": 0, "pct": 2.0, "max": 25, "does": "+%s skill damage"},
+	"quick_mind": {"name": "Quickened Mind", "path": "ember", "row": 1, "pct": 1.0, "max": 20, "does": "-%s cooldowns"},
+	"long_breath": {"name": "Long Breath", "path": "ember", "row": 2, "pct": 1.0, "max": 25, "does": "+%s buff time"},
+	"arcana": {"name": "Ashen Arcana", "path": "ember", "row": 3, "pct": 3.0, "max": 25, "does": "+%s big hits"},
+	"iron_hide": {"name": "Iron Hide", "path": "oak", "row": 0, "pct": 1.0, "max": 25, "does": "+%s HP"},
+	"plunder": {"name": "Plunder", "path": "oak", "row": 1, "pct": 2.0, "max": 25, "does": "+%s Gold"},
+	"tenacity": {"name": "Tenacity", "path": "oak", "row": 2, "pct": 8.0, "max": 25, "does": "+%s HP regen"},
+	"fortune": {"name": "Fortune", "path": "oak", "row": 3, "pct": 2.0, "max": 25, "does": "+%s EXP"},
 }
 
-## Per row: [promotion rank needed, points spent in earlier rows needed, Scroll cost base].
-const ROWS := [[2, 0, 3.0], [4, 15, 8.0], [6, 40, 20.0], [9, 80, 50.0]]
+## Per row: the rank it needs, the levels learned that it needs, and the Scrolls its first levels cost.
+const ROWS := [{"rank": 2, "levels": 0, "cost": 3.0}, {"rank": 4, "levels": 15, "cost": 8.0}, {"rank": 6, "levels": 40, "cost": 20.0},
+	{"rank": 9, "levels": 80, "cost": 50.0}]
 const COST_GROWTH := 1.12
 
 
-static func ids_in_row(row: int) -> Array:
-	return LIST.keys().filter(func(id): return LIST[id][1] == row)
+static func icon(id: String) -> Texture2D:
+	return load("res://assets/sprites/icons/techniques/%s.png" % id)
+
+
+## Its path's color. Forms have one too.
+static func color(id: String) -> Color:
+	return PATHS[(Forms.LIST if Forms.LIST.has(id) else LIST)[id]["path"]][2]
+
+
+## A path's Techniques, from its first row on.
+static func ids_in_path(path: String) -> Array:
+	return LIST.keys().filter(func(id): return LIST[id]["path"] == path)
 
 
 static func level(state: PlayerState, id: String) -> int:
 	return state.techniques.get(id, 0)
 
 
-static func points_before_row(state: PlayerState, row: int) -> int:
-	var total := 0
-	for id in state.techniques:
-		if LIST[id][1] < row:
-			total += state.techniques[id]
-	return total
+## Levels learned in one path.
+static func path_levels(state: PlayerState, path: String) -> int:
+	return ids_in_path(path).reduce(func(sum, id): return sum + level(state, id), 0)
 
 
+static func total_levels(state: PlayerState) -> int:
+	return state.techniques.values().reduce(func(a, b): return a + b, 0)
+
+
+## Levels count whatever their row: some Techniques stood in an earlier one in older saves, which keep what they had open.
 static func row_open(state: PlayerState, row: int) -> bool:
-	return state.rank >= ROWS[row][0] and points_before_row(state, row) >= ROWS[row][1]
+	return state.rank >= ROWS[row]["rank"] and total_levels(state) >= ROWS[row]["levels"]
+
+
+## What a closed row waits for, the rank first: "Opens at Paladin", "Opens at 80 levels (62)".
+static func row_needs(state: PlayerState, row: int) -> String:
+	if state.rank < ROWS[row]["rank"]:
+		return "Opens at %s" % Promotion.name_of(ROWS[row]["rank"])
+	return "Opens at %d levels (%d)" % [ROWS[row]["levels"], total_levels(state)]
 
 
 static func cost(state: PlayerState, id: String) -> int:
-	return int(ceil(ROWS[LIST[id][1]][2] * pow(COST_GROWTH, level(state, id))))
+	return int(ceil(ROWS[LIST[id]["row"]]["cost"] * pow(COST_GROWTH, level(state, id))))
 
 
 static func is_maxed(state: PlayerState, id: String) -> bool:
-	return level(state, id) >= LIST[id][4]
+	return level(state, id) >= LIST[id]["max"]
 
 
 static func can_buy(state: PlayerState, id: String) -> bool:
-	return row_open(state, LIST[id][1]) and not is_maxed(state, id) \
+	return row_open(state, LIST[id]["row"]) and not is_maxed(state, id) \
 		and state.currencies["scrolls"] >= cost(state, id)
 
 
@@ -65,16 +94,16 @@ static func buy(state: PlayerState, id: String) -> bool:
 	return true
 
 
-## Sum of every technique's bonus to `stat`.
-static func total(state: PlayerState, stat: String) -> float:
-	var t := 0.0
-	for id in state.techniques:
-		if LIST[id][2] == stat:
-			t += LIST[id][3] * state.techniques[id]
-	return t
+## What a Technique gives now, as a fraction: 0.2 for +20%.
+static func bonus(state: PlayerState, id: String) -> float:
+	return LIST[id]["pct"] * level(state, id) / 100.0
 
 
 static func effect_text(id: String, lvl: int) -> String:
-	var v: float = LIST[id][3] * lvl
-	var s := ("%.1f%%" % v) if v < 10.0 and fmod(v, 1.0) != 0.0 else ("%d%%" % roundi(v))
-	return LIST[id][5] % s
+	return LIST[id]["does"] % amount_text(id, lvl)
+
+
+## The number alone: "5.6%".
+static func amount_text(id: String, lvl: int) -> String:
+	var v: float = LIST[id]["pct"] * lvl
+	return "%s%%" % String.num(v, 1).trim_suffix(".0")

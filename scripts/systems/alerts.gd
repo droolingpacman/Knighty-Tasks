@@ -11,7 +11,7 @@ const SUMMON_PULL := 30 ## A dot on the Shop once the big pull is affordable.
 static func all(state: PlayerState, journal: Journal, today: String, hour := 12) -> Dictionary:
 	var a := {
 		"chest": journal.can_claim_chest(today),
-		"growth": training_ready(state),
+		"training": training_ready(state),
 		"level": HeroLevel.points_free(state) > 0,
 		"promotion": Promotion.can_attempt(state),
 		"gear": gear_ready(state),
@@ -20,18 +20,15 @@ static func all(state: PlayerState, journal: Journal, today: String, hour := 12)
 		"shop": shop_ready(state, today),
 	}
 	a["ledger"] = a["chest"]
-	a["self"] = a["growth"] or a["level"] or a["promotion"]
+	a["self"] = a["training"] or a["level"] or a["promotion"]
 	a["camp"] = a["shop"] or Fireside.is_open(journal, today, hour)
 	a["skills_tab"] = a["skills"] or a["techniques"]
 	return a
 
 
-## Task rewards are enough for a Power or Vitality training level.
+## Task rewards are enough for a level of a drill.
 static func training_ready(state: PlayerState) -> bool:
-	for key in Balance.TRAINING:
-		if state.currencies[Balance.TRAINING[key][0]] >= Growth.training_cost(state, key):
-			return true
-	return false
+	return Training.DRILLS.keys().any(func(key): return Training.can_train(state, key))
 
 
 ## Something can be merged, or an owned item beats the one equipped in its slot.
@@ -57,11 +54,10 @@ static func skills_ready(state: PlayerState) -> bool:
 	return active < SkillBook.open_slots(state) and active < slottable
 
 
+## A Technique can be learned, or an open row has a Form for neither or only one of the sets.
 static func techniques_ready(state: PlayerState) -> bool:
-	for id in Techniques.LIST:
-		if Techniques.can_buy(state, id):
-			return true
-	return false
+	return Techniques.LIST.keys().any(func(id): return Techniques.can_buy(state, id)) \
+		or Forms.to_pick(state) or Forms.to_pick(state, true)
 
 
 ## Something to pull in the Shop: today's free one, or enough for the big one.
