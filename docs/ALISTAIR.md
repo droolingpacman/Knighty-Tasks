@@ -48,7 +48,8 @@ From 5 PM until midnight, the hours of Last Light, and whenever there's loot to 
   Afterwards it stays, and a tap brings small talk. It leaves at midnight, though never in the middle of a talk, and one put off keeps it about until 5 AM or until
   it's finished.
 - **Over the battle** it flies along behind the knight while Last Light waits. It calls out once as it joins him, and a tap on it goes to the camp, where the talk
-  starts by itself. Once the evening is done it flies on ahead.
+  starts by itself. Once it has flown down to the camp it stays there for the evening, whether or not Last Light was done, and is only seen over the battle bringing
+  loot. So it's never in both places.
 - **With the loot:** at any hour it brings the sack of what the knight earned while away ([the sack](MENUS.md#pages)), every time there's one. It comes in low and wobbly under a
   sack nearly as big as itself, lets go, says something and flies home. The sack can be tapped as soon as it's let go. It has picked everything up off the road behind him, and finds it far
   heavier than a mouse.

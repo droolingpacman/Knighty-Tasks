@@ -111,7 +111,7 @@ The Camp tab opens a clearing by Vesper's shop where the knight sits by his fire
 how to add to it: [The camp](CAMP.md).
 
 ### Last Light
-From 5 PM until midnight [Alistair](ALISTAIR.md), an owl, flies along with the knight in battle. A tap on it leads to the camp, where it asks about the day once the
+From 5 PM until midnight [Alistair](ALISTAIR.md), an owl, flies along with the knight in battle until the first visit to the camp. A tap on it leads to the camp, where it asks about the day once the
 knight has sat down (at the camp, a tap on it or the Last Light button does): six questions with one tap each (mood, energy,
 sleep, stress, getting things done, time with others) and an optional note. "Later", or leaving the camp, keeps what's been filled in
 until the game closes. One begun before midnight and put off can still be finished until 5 AM (`Fireside.MORNING`), as that evening's. Finishing it, once a day:
