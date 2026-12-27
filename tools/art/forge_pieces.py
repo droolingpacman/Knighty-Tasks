@@ -217,14 +217,15 @@ def barrel():
 
 def gravestone():
     """A leaning grave, mossed over."""
-    p = Piece((40, 44), fit=40, yaw=-22, pitch=14, ground=True, kind="props")
+    p = Piece((40, 44), fit=40, yaw=-22, pitch=14, ground=True, kind="props", stains=0.35)
     slab = plate([(-9, 14), (-9, -6), (-7.6, -11), (-4, -14), (0, -15), (4, -14), (7.6, -11), (9, -6), (9, 14)], 6, bevel=0.8)
     chip = ball(4).at(9.4, -10, 1)
-    p.add((slab - chip).turn(z=-5), "stone", tone=0.14)
-    cross = box(2.2, 12, 30) | box(8, 2.2, 30).at(0, -2, 0)
-    p.paint((cross.at(0, -4, 0) & box(40, 40, 20).at(0, 0, 10)).turn(z=-5), "stone", tone=-0.5)
-    for crack in ([(9, 3), (5.4, 5), (5.6, 8), (2, 10)],):
-        p.paint(tube(crack, 0.55, 0.3).size(1, 1, 30).turn(z=-5), "stone", tone=-0.5)
+    p.add((slab - chip).turn(z=-5), "stone", tone=0.32)
+    face = lambda shape: (shape & box(40, 40, 20).at(0, 0, 10)).turn(z=-5)
+    p.engrave((-0.6, -9.4, 3), ("...###...",) * 3 + ("#########",) * 3 + ("...###...",) * 6)  # By the pixel: its edges stay straight though the stone leans.
+    for y, w in ((5.2, 9), (8.2, 6)):  # What's left of a name.
+        p.carve(face(box(w, 1.05, 30).at(0, y, 0)))
+    p.carve(face(tube([(9.4, -3), (6.6, -1.6), (6.4, 0.6)], 0.5, 0.4).size(1, 1, 30)))
     p.add(box(23, 4.4, 11, 1).at(0, 14, 0), "stone", tone=0.08)
     p.overgrow(0.52, 1)
     for x, z, lean in ((-12, 4, -2.4), (-10.6, 5, 0.6), (11, 5, 2.6), (9.6, 6, -0.4), (12.4, 4, 1)):
@@ -235,13 +236,14 @@ def gravestone():
 def cauldron():
     """A cauldron bubbling over a small fire."""
     p = Piece((48, 48), fit=46, pitch=16, ground=True, kind="props")
-    p.vessel([(10.6, -7.4), (9.8, -4.8), (12.4, -1), (12.6, 3), (10, 8), (5, 10.4), (0.1, 10.8)], (0, 0, 0), "dark_iron", "emerald", ("emerald", "emerald", "emerald", "emerald"), tone=0.08, wall=1.4)
+    p.vessel([(10.6, -7.4), (9.8, -4.8), (12.4, -1), (12.6, 3), (10, 8), (5, 10.4), (0.1, 10.8)], (0, 0, 0), "dark_iron", "emerald", ("bubble",) * 5, tone=0.08, wall=1.4)
     for a in (-52, 52, 180):
         s, c = math.sin(math.radians(a)), math.cos(math.radians(a))
         p.add(rod((7.4 * s, 7.4, 7.4 * c), (9.4 * s, 15, 9.4 * c), 1.6, 1.1), "dark_iron")
     p.add(ring(2.6, 0.8).turn(y=70).at(-12.6, -1.4, 3) | ring(2.6, 0.8).turn(y=-70).at(12.6, -1.4, 3), "dark_iron", tone=0.16)
     for a, b in (((-10, 16.4, 3), (6, 14.6, -3)), ((10, 16.4, 3), (-6, 14.8, -3)), ((0, 16.6, 8), (0, 14.4, -5))):
         p.add(rod(a, b, 1.7), "wood", tone=-0.06)
+    p.lamp((0, -4, 0), 13, "emerald", 0.8, tone=-4)  # The brew shines on its rim.
     p.fire((0, 16.4, 4), 15, 9.6, 6, glow=0.75)
     return p
 

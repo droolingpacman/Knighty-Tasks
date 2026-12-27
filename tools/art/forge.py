@@ -516,11 +516,11 @@ def fibers(size=1.6, deep=0.5, dark=0.0, seed=0, long=7.0, along="y"):
 
 def masonry(w, h, vary=0.1, seed=0):
     """A wall of cut stones about `w` by `h`, in courses. The joints are drawn on the finished picture, between one stone and the next, so
-    they're always one clean line; at least 5 pixels to a stone. A side wall is seen from its end, so its stones are longer."""
+    they're always one clean line; at least 5 pixels to a stone. A side wall is too narrow for more than its courses."""
     def skin(p):
         row = np.floor(p[:, 1] / h + 50)
         k = np.stack([row, row * 0, row * 0 + seed], 1).astype(np.int64)
-        column = np.floor((p[:, 0] + 0.42 * p[:, 2]) / (w * (0.85 + 0.3 * _hash(k, 5))) + 50 + (row % 2) * 0.5 + 0.3 * _hash(k, 6))
+        column = np.floor(p[:, 0] / (w * (0.85 + 0.3 * _hash(k, 5))) + 50 + (row % 2) * 0.5 + 0.3 * _hash(k, 6))
         which = row * 1000 + column
         ids = np.stack([which, which * 0, which * 0 + seed], 1).astype(np.int64)
         return np.zeros(len(p)), np.zeros(len(p), bool), (_hash(ids, 9) - 0.5) * 2 * vary, which
@@ -602,16 +602,17 @@ class Piece:
     them, where a sculpture shades off smoothly. sinew: how strongly strokes along the muscles break up the
     borders between its tones (0.1 to 0.25), which would otherwise be the smooth rings of a rendered ball. nicks: use leaves its marks on what's
     worn; off for what moves, where they'd jump about, and for a part drawn on its own for something bigger. fall: how much darker the lower right of the whole piece is than its upper
-    left, so that it's lit as one thing and not part by part; its deepest shades are shared too. 0 for neither."""
+    left, so that it's lit as one thing and not part by part; its deepest shades are shared too. 0 for neither. stains: how much its
+    materials' worn patches show; low for a face with something carved in it, which they'd muddle."""
 
     def __init__(self, size=32, fit=None, pitch=0, yaw=0, ground=False, kind="icons", spot=None, haze=0.0, outline=True,
-            flesh=0.0, facets=0.0, sinew=0.0, nicks=True, fall=0.26):
+            flesh=0.0, facets=0.0, sinew=0.0, nicks=True, fall=0.26, stains=1.0):
         self.w, self.h = (size, size) if isinstance(size, int) else size
         self.fit = fit or min(self.w, self.h) - 2
         self.pitch, self.yaw, self.ground, self.kind, self.spot, self.haze = pitch, yaw, ground, kind, spot, haze
         self.outline, self.flesh, self.facets, self.sinew, self.rim_light = outline, flesh, facets, sinew, None
-        self.nicks, self.fall, self.growth = nicks, fall, None
-        self.solids, self.coats, self.dots, self.lamps, self.lying, self.stamps = [], [], {}, [], {}, []
+        self.nicks, self.fall, self.stains, self.growth = nicks, fall, stains, None
+        self.solids, self.coats, self.dots, self.lamps, self.lying, self.stamps, self.letters = [], [], {}, [], {}, [], []
         self.samples = 1 if DRAFT else SAMPLES if max(self.w, self.h) <= 64 else SAMPLES - 1
 
     def add(self, shape, material, seam=True, tone=0.0, skin=None, lies=None):
@@ -626,6 +627,17 @@ class Piece:
     def paint(self, region, material, tone=0.0):
         """What of the solids so far lies inside `region` is of another material: stripes, an iris, a stain."""
         self.coats.append((region, MATERIALS[material], len(self.solids), tone))
+        return self
+
+    def carve(self, region):
+        """What of the solids so far lies inside `region` is cut into them: letters, a cross, a crack. Dark where its own edge keeps the light out, with
+        light on the lip below and right of it, which is what tells a carving from paint. Strokes 1 to 3 pixels wide."""
+        self.coats.append((region, None, len(self.solids), -0.3))
+        return self
+
+    def engrave(self, at, rows):
+        """Letters and marks cut in, too small for `carve`: `rows` of characters, `#` a pixel of the cut, their top middle at the point `at`."""
+        self.letters.append((at, rows))
         return self
 
     def fire(self, at, w, h, seed=0, count=4, glow=1.0, front=0.0):
@@ -658,7 +670,7 @@ class Piece:
 
     def vessel(self, profile, at, material, fill=None, bits=(), tone=0.0, lean=14, full=0.12, wall=0.9):
         """A pot, bowl or pan you can see into: `profile` as for `turned`, its rim first. Its mouth tips toward the viewer by `lean` degrees, as a hand
-        would draw it, or it shows as a slit. `fill`: what's in it, `full` of its height below the rim; `bits`: what floats there."""
+        would draw it, or it shows as a slit. `fill`: what's in it, `full` of its height below the rim; `bits`: what floats there, each a material, or "bubble"."""
         place = lambda shape: shape.turn(x=-lean).at(*at)
         r, y = profile[0]
         deep = (max(b for _, b in profile) - y) * full
@@ -672,6 +684,13 @@ class Piece:
             within = turned([(r - wall + 0.1, y + deep - 0.2), (r - wall + 0.1, y + deep + 1)])
             self.paint(place(ball(r, 9, r * 0.5).at(0, y + deep, -r * 0.95) & within), fill, tone=-0.42)  # Under the far rim it's darkest.
             for i, bit in enumerate(bits):
+                if bit == "bubble":  # A dark ring, light within, a glint: three sizes, or they look like eggs.
+                    spot = np.array([(r - wall) * (-0.44, 0.36, 0.06, 0.62, -0.04)[i % 5], y + deep - 0.2, (r - wall) * (-0.06, 0.12, -0.5, -0.3, 0.1)[i % 5]])
+                    a = np.radians(-lean)
+                    spot = np.array([spot[0], spot[1] * np.cos(a) - spot[2] * np.sin(a), spot[1] * np.sin(a) + spot[2] * np.cos(a)]) + at
+                    self.stamp(spot, ((".ddd.", "dgbbd", "dbbcd", ".ddd."), (".dd.", "dgcd", ".dd."), ("gd", "dd"))[(0, 1, 2, 2, 1)[i % 5]],
+                        {"d": (fill, 1), "c": (fill, 3), "b": (fill, 4), "g": (fill, 5)}, shade=False)
+                    continue
                 a, q, big = i * 2.4 + 0.6, (r - wall) * (0.3 + 0.3 * (i % 2)), (r * 0.17 + 0.35) * (1.1, 0.7, 1.35)[i % 3]
                 self.add(place(ball(big, big * 0.6, big).at(q * np.sin(a), y + deep - 0.1, q * np.cos(a))), bit, tone=0.08, seam=False)
 
@@ -838,6 +857,8 @@ class Piece:
 
     def _made_of(self, part, coat):
         """The material and tone shift of a part, or of the paint on it."""
+        if coat >= 0 and self.coats[coat][1] is None:  # Carved: the part's own material, in shade.
+            return self.solids[part][1], self.solids[part][3] + self.coats[coat][3]
         if coat >= 0:
             return self.coats[coat][1], self.coats[coat][3]
         return self.solids[part][1], self.solids[part][3]
@@ -906,7 +927,7 @@ class Piece:
                 tone[at] += m.grain * 0.34 * (_noise(q, 1.5) - 0.5)
             if m.wear:
                 lumps = _noise(own, 3.0, 3)
-                tone[at] += m.wear * (0.35 * (lumps < 0.26) - 0.5 * (lumps > 0.74))
+                tone[at] += m.wear * self.stains * (0.35 * (lumps < 0.26) - 0.5 * (lumps > 0.74))
             tone[at] += shift
         return tone, n, dug, stone
 
@@ -939,6 +960,7 @@ class Piece:
         level = self._jointed(P, C, B, level)
         if self.nicks:
             level = self._chipped(P, C, self._nicked(P, C, level))
+        level = self._carved(P, C, level)
         img = Image.new("RGBA", (w, h))
         rim = self._rimmed(P, C, level, D, N, scale)
         for y, x in np.argwhere(P >= 0):
@@ -973,6 +995,25 @@ class Piece:
             if what is None or isinstance(what, str):
                 img.putpixel((x, y), (0, 0, 0, 0) if what is None else (*(int(what[i:i + 2], 16) for i in (1, 3, 5)), 255))
         return img
+
+    def _carved(self, P, C, level):
+        """A cut's upper left wall is ink, its floor a tone or two under the face, and its lower right lip catches the light."""
+        h, w = level.shape
+        cut = np.isin(C, [i for i, c in enumerate(self.coats) if c[1] is None]) & (P >= 0)
+        for at, rows in self.letters:
+            x, y = self.pixel(*at)
+            for b, row in enumerate(rows):
+                for a, c in enumerate(row):
+                    if c == "#" and 0 <= y + b < h and 0 <= x - len(row) // 2 + a < w and P[y + b, x - len(row) // 2 + a] >= 0:
+                        cut[y + b, x - len(row) // 2 + a] = True
+        cut, out = np.pad(cut, 1), level.copy()
+        for y, x in np.argwhere(P >= 0):
+            up, left = cut[y, x + 1], cut[y + 1, x]
+            if cut[y + 1, x + 1]:
+                out[y, x] = 1 if up and left else 0
+            elif (up or left) and level[y, x] > 0:
+                out[y, x] = min(max(level[y, x] + 1, 3), len(self._made_of(P[y, x], C[y, x])[0].tones) - 1)
+        return out
 
     def _jointed(self, P, C, B, level):
         """The joints of a wall: one dark pixel wherever a stone gives way to the next, right of it or below, and light along the top of each stone."""

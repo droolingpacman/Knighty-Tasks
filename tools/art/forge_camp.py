@@ -188,6 +188,9 @@ def rack():
     return p
 
 
+FACE = ("x.x.....", ".x...xx.", "x.x..xx.", "........", ".s.s.s..", "ssssssss")
+
+
 def dummy():
     """A straw training dummy, much hit."""
     p = Piece((48, 64), fit=62, yaw=-18, pitch=10, **STANDS)
@@ -209,11 +212,9 @@ def dummy():
         p.add(ring(3, 0.8).turn(y=90).at(sx * 13, -7.4, 0), "old_red", tone=0.14)
         for d in (-1.6, 0, 1.6):
             p.add(cone(1, 4.4).turn(z=-90 * sx).at(sx * 15.4, -7.4 + d, d * 0.6), "straw", tone=0.08, seam=False)
-    p.add(ball(6.4, 7, 6).at(0, -19.4, 0.6), "sail", tone=0.12, skin=folds(2.6, "y", 0.4))
-    p.add(turned([(3, -14.6), (4, -14), (3, -13.2)]), "leather")
-    for sx in (-1, 1):
-        p.paint(box(1.9, 1.9, 20).at(sx * 2.4, -18.8, 8).turn(y=-18), "black")
-    p.paint(box(6, 0.9, 20).turn(z=5).at(0, -15.4, 8).turn(y=-18), "leather", tone=-0.36)
+    p.add(turned([(5.6, -26), (6.8, -21), (6.8, -17), (3.8, -14), (4.8, -12.4), (0.1, -12.4)]).size(1, 1, 0.94), "canvas", tone=0.2, skin=folds(3.2, "y", 0.16))
+    p.add(turned([(3.9, -14.4), (4.6, -14), (4.6, -13.2), (3.9, -12.8)]), "rope", tone=0.05)
+    p.stamp((-1.9, -20.8, 6), FACE, {"x": ("black", 1), "s": ("black", 1)}, shade=False)
     p.add(turned([(7.6, -23.4), (8.2, -22.6), (6.6, -22)]) | turned([(6.6, -22.6), (6.2, -26.4), (3.6, -29), (0.1, -29.8)]), "dark_iron", tone=0.12)
     p.add(tube([(0, -30, 5), (0, -31, 0), (0, -28, -6)], 1.0), "iron", tone=0.05)
     # an old sword cut and arrow
@@ -348,21 +349,24 @@ def sign():
     return p
 
 
+CHAIN = (".a.", ".b.", ".a.", ".b.", ".a.", ".b.", ".a.", "a..", "a.c", ".c.")
+
+
 def spit():
     """A pot of stew on a tripod over coals."""
     p = Piece((56, 64), fit=62, yaw=-10, pitch=14, **STANDS)
-    for a in (30, 150, 265):
+    for a in (55, 128, 285):
         r = math.radians(a)
         p.add(
-            rod((15 * math.sin(r), 19, 15 * math.cos(r)), (-1.4 * math.sin(r), -24, -1.4 * math.cos(r)), 1.35, 1.1),
+            rod((19 * math.sin(r), 19, 17 * math.cos(r)), (-1.4 * math.sin(r), -24, -1.4 * math.cos(r)), 1.35, 1.1),
             "old_wood",
             tone=0.02 + 0.08 * math.cos(r),
             skin=grain(a),
         )
     p.add(turned([(1.6, -21.6), (2.6, -21), (2.6, -18.6), (1.8, -18)]), "leather", tone=0.06, skin=folds(1))
-    p.add(rod((-0.6, -19, 0), (-0.6, -6, 0), 0.75), "iron", tone=0.04)
-    p.add(tube([(-8.8, 1, 0), (-6.4, -4.4, 0), (-0.6, -6.8, 0), (5.2, -4.4, 0), (7.6, 1, 0)], 0.75), "iron", tone=0.04)
-    p.vessel([(8.4, -0.4), (7.8, 1.2), (9.4, 4.8), (8.8, 9), (5.8, 11.6), (0.1, 12.2)], (-0.6, 0.2, 0), "dark_iron", "leather", ("red", "old_pale", "leaf", "canvas", "red"), tone=0.1, lean=16, wall=1.1)
+    p.add(tube([(-7.4, 0.6, 0), (-5.8, -5, 0), (0, -8, 0), (5.8, -5, 0), (7.4, 0.6, 0)], 0.7), "iron", tone=0.0)
+    p.stamp((0, -18, 1), CHAIN, {"a": ("iron", 4), "b": ("iron", 2), "c": ("iron", 3)})
+    p.vessel([(8.4, -0.4), (7.8, 1.2), (9.4, 4.8), (8.8, 9), (5.8, 11.6), (0.1, 12.2)], (0, 0.6, 0), "dark_iron", "leather", ("red", "old_pale", "leaf", "canvas", "red"), tone=0.1, lean=16, wall=1.1)
     for i in range(9):
         a = i * 2 * math.pi / 9
         p.add(rock(6.6, 4.8, 5.6, i).at(11 * math.sin(a), 19.4, 11 * math.cos(a)), "stone", tone=0.08 + 0.06 * (i % 2))
@@ -370,7 +374,7 @@ def spit():
         r = math.radians(a)
         p.add(rod((-8 * math.sin(r), 19, -8 * math.cos(r)), (8 * math.sin(r), 17.6, 8 * math.cos(r)), 1.5), "old_wood", tone=-0.16, skin=bark(a))
     p.fire((0, 19, 5), 13, 10, 4, glow=0.8)
-    p.add(rod((2, 1.6, 2), (4.6, -10, 6), 0.8), "old_pale", tone=0.1)
+    p.add(rod((3, 1.6, 2), (10, -8, 6), 0.9), "old_pale", tone=0.1)
     ground(p, 20, 16, 20.4, 10, 0.8, 5)
     return p
 
