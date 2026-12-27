@@ -340,6 +340,7 @@ they're for. Later Alistair has noticed, and explains. Build it in three steps, 
 - **The first step is drawn and the user likes it:** his own tent grown cozy (`tools/art/forge_tent.py`, `forged/cozy_tent.png`): flaps tied back, a lantern, a bed, a rug, his shield by the door. No flag on top, the user
   had it taken off. The tent he has now stays as the one he starts with.
 - **To put it in:** a second tent in `camp.py` with its snow, the grass kept clear of its rug, and its place in `CampScene`; `forge_tent.py` has the numbers from trying it in a copy of the game. Its lantern could flicker and light the ground.
+  Weakest: the tied-back flaps look a little like sacks, and at night Alistair on its perch hides the right half.
 - **To settle with the user:** what brings each step (ranks, lands or evenings checked in; ranks suggested), how many steps there are, and how a new one is shown the first time.
 - **Ideas for other steps:** the fire (a ring of stones, then a pot over it), the seat (a log, then a bench), a rack for his weapons, a rug and lanterns outside, a banner with his crest, a bed for the cats, a better perch for Alistair, Vesper's shop
   doing better too, a signpost by the path (drawn: `candidates/forged/sign_101.png`). Each one the same thing made better, never swapped for another, so it stays his camp.
@@ -406,6 +407,8 @@ Rare, found in review:
 
 ## Recently done
 In short, newest first. How each works is in the other docs, and the whole story in git.
+- **The forge, our own art tool:** it draws pixel art in the game's look from code, for free: wood, metal, carved and mossy stone, walls and arches, cloth, fire, pots, and bodies with a pencil. With it came `/forge`, a blind way to judge
+  each change, a handoff to PixelLab, and some thirty samples, none of them in the game. [How it draws, and what it taught](FORGE.md).
 - **Training is six drills on a page of its own,** and each level is worth as much late in the year as early. **Techniques** run on three paths (Steel, Ember, Oak), and each row opens a Form: one of
   three ways to fight, picked for the Farming and the Bosses set apart. 30 new pictures, and tougher enemies so the ranks keep their days.
 - **Alistair flies down to the camp once an evening,** and stays there: it's on its perch on every later visit, and flies along in battle only until then. A red dot on the Camp tab shows

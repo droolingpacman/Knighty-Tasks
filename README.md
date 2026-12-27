@@ -61,7 +61,7 @@ After that the game updates itself from **Settings › Updates** (in the top bar
   `tools/dev/screenshot.gd`), or `tools/dev/screenshots.sh capture OUT.gif FRAMES SECONDS TAB [options]`
   for a GIF of play and a sheet of its frames (Python 3 + Pillow)
 - **Regenerate the art:** `tools/art/build_all.sh` (`python3 tools/art/check.py` tells whether the art matches its
-  scripts), or one script such as `python3 tools/art/characters.py`;
+  scripts, and also needs numpy), or one script such as `python3 tools/art/characters.py`;
   most take `--preview out.png` (Python 3 + Pillow). New characters: `python3 tools/art/pixellab.py`; new
   objects, for free: `python3 tools/art/forge.py` (Python 3 + Pillow + numpy; see
   [The forge](docs/FORGE.md))

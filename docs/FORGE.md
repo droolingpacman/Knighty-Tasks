@@ -66,9 +66,12 @@ Good for any art made here. The name in brackets is what does it in the code.
 ## Is it better?
 - **The user decides,** and doesn't always agree with reviewers: show every changed piece beside the old one, and put the old one back when it's preferred.
 - **Reviewers who don't know which is new** come before that. `--pairs` puts each piece as it was last kept beside the new one, left or right by chance. What wins is kept exactly as they saw it: any later change, however
-  small, is compared again. The gravestone's cross was spoiled by one last touch that nobody had judged.
+  small, is compared again.
 - **`--check` measures** a piece against the library (dark enough, enough contrast, not too bare, no stray pixels and so on). One fault is common in the library itself, three are rare. The icons drawn in code before
   PixelLab have three to six each. Numbers closer to the library's don't mean it looks better, and it can't tell whether a thing is recognizable or handsome.
+
+**Where it stands,** out of 10 by blind reviewers: its icons about 7.5 beside the library's 6, its camp props about 7 to 7.5 beside 6 for the ones in the game, its signpost 7 to PixelLab's 7.5. They can still often tell which are
+the forge's: cleaner and more regular than the rest.
 
 **What the user has settled**
 
@@ -81,13 +84,30 @@ Good for any art made here. The name in brackets is what does it in the code.
 | The knight's tent | The same tent grown cozy (`cozy_tent`) | A flag on top; another tent in its place |
 | Bosses | | A bell for a boss; a sculpted face, which looks like a toy |
 
+## What building it taught
+**About drawing**
+- Pixels placed one by one, with no model behind them, came out flat; the old hand-drawn icons all fail `--check`. Building the thing first and letting rules light it is what closed most of the gap.
+- **The best teacher is one good picture of the same thing.** PixelLab finished the forge's signpost without moving its outline by a pixel, so the two could be laid over each other, and wood, light over the whole piece, chipped edges and
+  shared shadows all came from that one comparison. The walls came from the stone of the camp's shop. Look at a picture and write the rule down; never train on it.
+- Fix the tool, not the piece: a fault seen in one piece (cloth like a pipe, stones like rubble, flames like candles) was usually in all of them, and the new shape helped every one.
+- When touching up doesn't help, change the way it's drawn. The demon only worked once he was drawn in layers instead of sculpted, the knight's tent once it was drawn over the old one instead of made new.
+- A piece is judged at the size it's seen. What looks like texture enlarged is often noise on a phone.
+
+**About working**
+- One number (a glow, a tone) is settled fastest by drawing four to six values side by side in one picture and picking by eye.
+- Change one thing at a time. A new cloth lost the signpost its review though its boards were better, and only the reviewer's reasons told which was which.
+- After a change to `forge.py`, see which files in `forged/` changed: a stronger glow meant for one fire also altered the lantern and the tent.
+- Whoever drew a piece likes it too much. Twice the version called the best yet was the one the user sent back.
+- Reviewers find what's unclear, broken or pasted on. They're poor judges of taste, and their remarks on what already won aren't orders: following one ("the edges are ragged") spoiled the gravestone.
+- Small steps, shown often. Two or three changed pieces a round are easy to compare, and easy to take back.
+
 ## From the forge to PixelLab
 PixelLab is best at finishing a picture that's already right, so a forged piece makes a better start than words: the shape, pose and colors are settled for free, and the generation goes on the finish.
 1. Forge the piece until its shape and colors are what's wanted, and keep it (`forge.py NAME`). It must be one picture, at least 32 px each way.
 2. `python3 tools/art/pixellab.py --refine NAME SEED SEED [--words "a war bell"]`: 1 generation a seed. The tries go to `candidates/forged/`, and side by side after the forge's own in `NAME_tries.png`. It stops if too few generations are left.
 3. Show the user that picture, the forge's own included, and let them choose. Shape and place hold to the pixel; the light gets stronger, edges get splits and chips, and colors come out warmer than they went in, whatever the
-   words say. So forge a piece a shade colder and greyer if its color matters.
-4. A PixelLab pick is copied to its place in `tools/art/pixellab/<folder>/`, and its image in `images.json` gets `"edit_of": "forged/NAME"`, the seed and the words. The script that makes that kind of art then picks it up as any other.
+   words say. So forge a piece a shade colder and greyer if its color matters. In the one tried so far the user liked it as it came, warm wood and all.
+4. A PixelLab pick is copied to its place in `tools/art/pixellab/<folder>/`, and its image in `images.json` gets `"edit_of": "forged/NAME"`, the seed, the words, and `REFINE` from `pixellab.py` as its `"style"`: without that a redraw would leave the words out. The script that makes that kind of art then picks it up as any other.
 
 **Not for training:** PixelLab's [terms](https://www.pixellab.ai/termsofservice) forbid training a model on its pictures without its written leave, so nothing here learns from them.
 
