@@ -1,5 +1,5 @@
 class_name AlistairLines
-## Everything Alistair says at the camp, and as it brings the night's loot, by topic. Which topic it picks, and when, is in alistair.gd.
+## Everything Alistair says at the camp, and as it brings the loot, by topic. Which topic it picks, and when, is in alistair.gd.
 ## Who it is and how it talks: docs/ALISTAIR.md. Read it before writing for it.
 ##
 ## Words filled in: {n} and {N} a number ("seven", "Seven"; digits past twenty), {rank}. Every line must fit three rows of
@@ -283,8 +283,9 @@ const LINES := {
 		"I flew along with you tonight. Did you see me? I tried to keep up.", "You always get up again. I've seen it. I tell the sparrows about it.",
 		"What do you think about, when you're walking? I think about landing.", "The skeletons look so surprised when you come. I feel a bit sorry for them. Only a bit.",
 		"When I grow up I'd like to be brave like that. I might be grown up already. I'm not sure.", "I like you better sitting down. I mean, I like you both ways. This is just closer."],
-	# --- In the morning, over the battle, with the night's loot: two rows at most (VesperSays) ---
-	"brought": ["You left all this on the road. I picked it up.", "It's a lot heavier than a mouse. I didn't know things could be.",
+	# --- Over the battle, with the loot: two rows at most (VesperSays) ---
+	# The night's, before it goes to bed.
+	"brought_morning": ["You left all this on the road. I picked it up.", "It's a lot heavier than a mouse. I didn't know things could be.",
 		"I stayed up to give you this. Goodnight. Morning, I mean.", "Here. I only dropped it twice. Three times, now.",
 		"Is this yours? It was all along the road behind you.", "Good morning. I'm not very good at mornings. This is for you.",
 		"I counted the coins. I got to nine, and then I started again.", "The purple one hums a little. I held it very carefully.",
@@ -293,6 +294,22 @@ const LINES := {
 		"I saved this for last, before bed. It's the nicest bit of my night.", "I had to rest on every chimney. There are more than I thought.",
 		"I'd have put a ribbon on it, but I've only got the one.", "Oh, good, it landed. I'm still learning landings. Mine and other people's.",
 		"You kept going all night. I flew behind you and tidied up.", "I can't stay, my eyes are closing. One of them's already asleep."],
+	# By day, when it would be sleeping.
+	"brought_day": ["I was asleep, and then I heard coins. Here you are.", "Is it always this bright? I kept one eye shut the whole way.",
+		"I got up for this. I'll go back to bed in a minute.", "You dropped these while I was asleep. I followed the trail.",
+		"Hello. It's the middle of my night. This is yours, though.", "I flew here from memory. There was only one tree I forgot.",
+		"The sun's very loud today. Here's your loot.", "The sparrows said you'd left something on the road. They were right.",
+		"I flew with my cloak over my eyes. I only bumped into one thing.", "So this is what a day looks like. It's got a lot of corners."],
+	"brought_evening": ["Wait there. I mean, you are there. This is for you.", "I went back for what you left. It was all down the road.",
+		"I found this under a hedge. The hedge didn't want it.", "Careful, it's heavy. Well, it was heavy for me.",
+		"I thought it was a very round badger. It's your loot.", "I can see in the dark, so coins are no trouble to find.",
+		"I kept the purple one on top, because it's the prettiest.", "The sack and I took turns being the one who flies.",
+		"It jingled all the way here. The bats came out to listen.", "I'd like to say I flew straight here. I didn't. But I'm here."],
+	"brought_night": ["You're up late, too. I brought you this.", "It's very quiet out. I think everyone heard the coins.",
+		"There's nobody about but us and the moon. Here's your loot.", "This is the middle of my day. I've just had lunch. Here.",
+		"I found it all by starlight. The gold ones were easy.", "I asked the sack to be quiet, the whole way here. It wasn't.",
+		"The valley's asleep. I tiptoed, which is hard in the air.", "Can't you sleep? You don't have to say. I've brought you something.",
+		"I saw something shining on the road. It was yours."],
 	"chat_rest": ["You look more rested already. I'm keeping watch, so it counts double.", "Just sit. I'll tell you if anything happens. Nothing's going to.",
 		"This is my favorite part. When it's all been said and nobody goes.", "The fire's doing the talking now. It's better at it than me."],
 }

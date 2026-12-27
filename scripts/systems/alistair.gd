@@ -11,8 +11,10 @@ const CHAT_WORN := 0.25 ## How often its small talk is about what it has on, on 
 const CHAT := ["chat", "chat_vesper", "chat_knight", "chat_rest"]
 const HAPPY := ["rank", "land", "streak", "total", "evenings", "goal", "christmas", "bye_high"] ## Said with fluffed feathers, as are glad replies.
 const CURIOUS := ["ask_", "note"] ## Topics said with its head tilted.
-const MORNING := [5, 11] ## Between these hours it brings what the knight earned overnight, before it goes to bed...
-const BRINGS := 3 * 3600.0 ## ...if there's this many seconds' worth.
+const MORNING := [5, 11] ## Between these hours, the first sack of the day is the night's, brought before it goes to bed...
+const A_NIGHT := 3 * 3600.0 ## ...if there's this many seconds' worth.
+const WORTH_A_LINE := 1800.0 ## A sack with less than this many seconds' worth only gets a word:
+const HERE := ["Here!", "This is yours!", "Found it!", "For you!", "I've got it!", "Hoo!"]
 ## What it calls out over the battle as it joins the knight.
 const CALLS := ["Hoo?", "Hello!", "Hoo hoo.", "It's me!", "Evening!", "Wait for me!"]
 
@@ -21,7 +23,7 @@ const CALLS := ["Hoo?", "Hello!", "Hoo hoo.", "It's me!", "Evening!", "Wait for 
 static func new_memory() -> Dictionary:
 	return {
 		"met": false,
-		"brought": "", # day key of the last morning it brought the loot
+		"brought": "", # day key of the last morning it brought a night's loot
 		"recent": [], # hashes of the lines it said, oldest first
 		"marks": {"rank": 0, "land": 0, "streak": 0, "total": 0, "evenings": 0}, # the highest it has spoken of
 	}
@@ -53,12 +55,6 @@ static func is_about(hour: int) -> bool:
 ## "low", "mid" or "high": how it takes an answer, 1 to 5.
 static func mood_of(answer: int) -> String:
 	return "low" if answer <= 2 else ("mid" if answer == 3 else "high")
-
-
-## Whether it brings the loot that waits (Offline) at `at` (Vesper.now()): once a morning, a night's worth, to someone it has met.
-static func brings(state: PlayerState, at: Dictionary) -> bool:
-	return state.alistair["met"] and at["hour"] >= MORNING[0] and at["hour"] < MORNING[1] \
-		and state.alistair["brought"] != at["day"] and state.spoils["seconds"] >= BRINGS
 
 
 # --- What it says -----------------------------------------------------------------
@@ -116,10 +112,23 @@ static func goodnight(state: PlayerState, answers: Dictionary, rng: RandomNumber
 	return _say(state, "bye_high" if mood == "high" and low <= 1 else "bye", {}, rng)
 
 
-## As it brings the loot, which is then done for the day.
-static func bring(state: PlayerState, day: String, rng: RandomNumberGenerator) -> Dictionary:
-	state.alistair["brought"] = day
-	return _say(state, "brought", {}, rng)
+## As it lets go of the sack it brought (Offline): {"text", "line"}, with "line" for one of its lines and not for a word called out.
+## A sack worth a few minutes only gets a word, as does one brought into a low sky (not `roomy`), where a line would cover it.
+## With someone it hasn't met yet it's too shy to say anything.
+static func hand_over(state: PlayerState, at: Dictionary, roomy: bool, rng: RandomNumberGenerator) -> Dictionary:
+	if not state.alistair["met"]:
+		return {"text": "", "line": false}
+	if not roomy or state.spoils["seconds"] < WORTH_A_LINE:
+		return {"text": HERE[rng.randi() % HERE.size()], "line": false}
+	var topic := "brought_day" # when it would be asleep
+	if at["hour"] >= Fireside.OPENS:
+		topic = "brought_evening"
+	elif at["hour"] < MORNING[0]:
+		topic = "brought_night"
+	elif at["hour"] < MORNING[1] and state.alistair["brought"] != at["day"] and state.spoils["seconds"] >= A_NIGHT:
+		state.alistair["brought"] = at["day"]
+		topic = "brought_morning"
+	return {"text": _say(state, topic, {}, rng)["text"], "line": true}
 
 
 ## A tap once the evening's done.

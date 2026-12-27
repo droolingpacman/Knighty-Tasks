@@ -2,6 +2,7 @@ extends TestCase
 ## Alistair, the owl at the camp: its lines, what it picks and what it remembers.
 
 const TODAY := "2026-10-07" ## A Wednesday.
+const BROUGHT := ["brought_morning", "brought_day", "brought_evening", "brought_night"]
 const AT := {"day": TODAY, "hour": 21}
 
 
@@ -55,7 +56,7 @@ func test_there_are_lines_for_everything() -> void:
 			assert_true(AlistairLines.LINES["%s_%s" % [q[0], mood]].size() >= 8)
 	for land in Biomes.LIST:
 		need.append("at_" + land["id"])
-	need.append_array(Talk.HOLIDAYS.values() + ["easter", "thanksgiving", "friday_13"] + Alistair.CHAT + ["brought"])
+	need.append_array(Talk.HOLIDAYS.values() + ["easter", "thanksgiving", "friday_13"] + Alistair.CHAT + BROUGHT)
 	for topic in need:
 		assert_true(AlistairLines.LINES.has(topic), topic)
 
@@ -126,31 +127,43 @@ func test_its_memory_is_saved() -> void:
 		{"met": false, "brought": "", "recent": [5], "marks": {"rank": 0, "land": 0, "streak": 0, "total": 0, "evenings": 0}}, "broken")
 
 
-func test_it_brings_a_nights_loot_once_a_morning() -> void:
+func test_what_it_says_with_the_loot_suits_the_hour_and_the_sack() -> void:
 	var s := _friend()
-	var morning := {"day": TODAY, "hour": 7}
-	assert_false(Alistair.brings(s, morning), "nothing to bring")
-	s.spoils["seconds"] = Alistair.BRINGS
-	assert_true(Alistair.brings(s, morning))
-	for hour in [4, 11, 21]:
-		assert_false(Alistair.brings(s, {"day": TODAY, "hour": hour}), "at %d" % hour)
-	assert_false(Alistair.brings(PlayerState.new_game(), morning), "they haven't met")
-	assert_eq(Alistair.bring(s, TODAY, _rng())["topic"], "brought")
-	assert_false(Alistair.brings(s, morning), "once")
-	assert_true(Alistair.brings(s, {"day": "2026-10-08", "hour": 5}))
+	var topic := func(day, hour):
+		var said := Alistair.hand_over(s, {"day": day, "hour": hour}, true, _rng())
+		assert_true(said["line"])
+		return BROUGHT.filter(func(t): return said["text"] in AlistairLines.LINES[t])
+	s.spoils["seconds"] = Alistair.A_NIGHT
+	assert_eq(topic.call(TODAY, 4), ["brought_night"])
+	assert_eq(topic.call(TODAY, 7), ["brought_morning"])
+	assert_eq(topic.call(TODAY, 8), ["brought_day"], "the night's loot comes once")
+	assert_eq(topic.call("2026-10-08", 12), ["brought_day"])
+	assert_eq(topic.call("2026-10-08", 17), ["brought_evening"])
+	assert_eq(topic.call("2026-10-08", 23), ["brought_evening"])
+	assert_eq(topic.call("2026-10-09", 5), ["brought_morning"])
 	var back := PlayerState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
-	assert_eq(back.alistair["brought"], TODAY)
+	assert_eq(back.alistair["brought"], "2026-10-09")
+	s.spoils["seconds"] = 3600.0
+	assert_eq(topic.call("2026-10-10", 7), ["brought_day"], "an hour isn't a night")
+	assert_false(Alistair.hand_over(s, AT, false, _rng())["line"], "a line would cover the sack in a low sky")
+	s.spoils["seconds"] = 120.0
+	var said := Alistair.hand_over(s, AT, true, _rng())
+	assert_true(said["text"] in Alistair.HERE and not said["line"], "a word for a small one")
+	s = PlayerState.new_game()
+	s.spoils["seconds"] = Alistair.A_NIGHT
+	assert_eq(Alistair.hand_over(s, AT, true, _rng())["text"], "", "too shy, before they've met")
 
 
 ## Its words over the battle stand in a bubble as low as Vesper's.
-func test_what_it_says_in_the_morning_fits_two_rows() -> void:
+func test_what_it_says_with_the_loot_fits_two_rows() -> void:
 	var says := VesperSays.new("Alistair")
 	var width := VesperSays.WIDTH - 2.0 * VesperSays.PAD - 2.0
-	for line in AlistairLines.LINES["brought"]:
-		var p := TextParagraph.new()
-		p.width = width
-		p.add_string(line, UITheme.font("body"), VesperSays.TEXT_SIZE)
-		assert_true(p.get_line_count() <= VesperSays.ROWS, line)
+	for topic in BROUGHT:
+		for line in AlistairLines.LINES[topic]:
+			var p := TextParagraph.new()
+			p.width = width
+			p.add_string(line, UITheme.font("body"), VesperSays.TEXT_SIZE)
+			assert_true(p.get_line_count() <= VesperSays.ROWS, line)
 	says.free()
 
 

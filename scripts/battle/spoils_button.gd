@@ -1,7 +1,7 @@
 class_name SpoilsButton
 extends Button
 ## The sack in the open sky over the battle: the Gold and EXP the knight earned while the game wasn't running (Offline).
-## New earnings drop in from above, or Alistair brings them (OwlCourier). It shows only while some waits, and not during a
+## Alistair brings whatever is new (OwlCourier). It shows only while some waits, and not during a
 ## boss fight or a Trial. A tap pays it all. BattleView places it and moves it on (place, step).
 
 ## Paid (Offline.collect): show it, from the sack's middle, in the place it had. `roomy`: at full size.
@@ -22,7 +22,7 @@ const HOVER_TIME := 3.2 ## ...in this many seconds.
 const LIGHT := Color("e8b84a")
 
 var roomy := true ## Whether the sky has room for it at its full size.
-var arriving := false ## Something new came in, and nobody has let it drop yet.
+var arriving := false ## Something new came in, and Alistair hasn't got it yet.
 var fighting := false: set = _set_fighting
 var _sack := TextureRect.new()
 var _glow := TextureRect.new()
@@ -131,9 +131,9 @@ func step(delta: float) -> void:
 	_show_parts()
 
 
-## Lets it fall: from where it's carried, or else from above the battle's top edge.
+## Lets it fall from where it's carried.
 func drop() -> void:
-	_from = maxf(-_offset.y, 0.0) if _carried else position.y + size.y
+	_from = maxf(-_offset.y, 0.0)
 	_offset.x = 0.0
 	_carried = false
 	arriving = false

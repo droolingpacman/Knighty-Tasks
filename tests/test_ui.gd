@@ -1217,37 +1217,54 @@ func test_the_sack_waits_out_a_fight() -> void:
 	_teardown()
 
 
-## Alistair carries a night's loot in once a morning; the sack is there to tap as soon as it's let go, and nothing is lost if a boss comes.
-func test_alistair_brings_the_sack_in_the_morning() -> void:
-	for boss in [false, true]:
+## Alistair brings every sack, whatever the hour, with a menu open or not, and flying along or not; it's there to tap once let go. If a boss
+## comes in the middle, nothing is lost and it still gets home, or back to the knight.
+func test_alistair_brings_the_sack() -> void:
+	_game = Engine.get_main_loop().root.get_node("Game")
+	var journal: Journal = _game.journal
+	_game.journal = Journal.new() # Last Light still waits at 8 PM
+	for case in [[7, 700, false], [14, 700, false], [14, 440, false], [20, 700, false], [20, 440, false], [2, 700, false], [7, 700, true], [20, 700, true]]:
 		var s := _setup()
 		var combat: Combat = _game.combat
 		_game.combat = Combat.new(Stats.compute(s))
-		Vesper.clock = {"day": "2026-10-06", "hour": 7}
+		Vesper.clock = {"day": "2026-10-06", "hour": case[0]}
 		s.alistair["met"] = true
-		Offline.gather(s, 8 * 3600.0)
 		var view := BattleView.new()
 		Engine.get_main_loop().root.add_child(view)
 		_nodes.append(view)
-		view.size = Vector2(720, 700)
-		view._sync_spoils(0.1)
-		assert_true(view.courier.is_busy() and view.spoils.disabled, "on its way")
-		assert_eq(s.alistair["brought"], "2026-10-06")
-		if boss:
+		view.size = Vector2(720, case[1])
+		var knight := Vector2(view._hero_x(), view._ground_y())
+		var run := func(seconds):
+			for i in int(seconds * 20.0):
+				view.owl.step(0.05, knight, 720.0)
+				view._sync_spoils(0.05)
+				assert_false(view.owl.visible and view.courier.is_out(), "one owl at a time: %s" % [case])
+		run.call(4.0)
+		var along: bool = case[0] == 20
+		assert_eq(view.owl.visible, along)
+		Offline.gather(s, 8 * 3600.0)
+		_game.changed.emit()
+		run.call(0.2)
+		assert_true(view.courier.is_out(), str(case))
+		assert_eq(view.courier._state, "fetching" if along else "carrying")
+		if case[2]:
+			run.call(1.5)
 			_game.combat.boss_active = true
-			view._sync_spoils(0.1)
+			run.call(3.0)
+			assert_true(not view.spoils.visible and not view.courier.is_out() and view.owl.visible == along)
 			_game.combat.boss_active = false
+			run.call(0.1)
+			assert_true(view.spoils.visible and view.spoils._words.visible, "waiting after the fight")
 		else:
-			for i in 40:
-				view._sync_spoils(0.1)
-			assert_true(view.courier.says.visible, "it says a line")
-		for i in 120:
-			view._sync_spoils(0.1)
-		assert_false(view.courier.is_busy(), "off to bed")
-		assert_true(view.spoils.visible and not view.spoils.disabled and view.spoils._hint.visible)
-		Vesper.clock = {}
+			run.call(3.6)
+			assert_eq(view.courier.says.speaking(), case[1] == 700, "a line only where there's room")
+			run.call(5.0)
+		assert_true(not view.courier.is_out() and view.owl.visible == along, "home, or beside him again: %s" % [case])
+		assert_true(view.spoils.visible and not view.spoils.disabled and view.spoils._words.visible)
 		_game.combat = combat
 		_teardown()
+	Vesper.clock = {}
+	_game.journal = journal
 
 
 func test_auto_button_follows_and_sets_the_setting() -> void:

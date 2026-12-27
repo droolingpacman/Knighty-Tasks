@@ -168,7 +168,7 @@ var _loot: LootPanel
 var favor_button: FavorButton ## Opens Vesper's Favors, at the bottom left.
 var buffs := HBoxContainer.new() ## Lasting buffs as icons at the top right, under the stage bar. Another buff joins as a child.
 var spoils := SpoilsButton.new() ## The sack of what he earned while away, in the middle of the sky.
-var courier := OwlCourier.new() ## Alistair, bringing it in the morning.
+var courier := OwlCourier.new() ## Alistair, bringing it.
 var owl := OwlEscort.new() ## Alistair, flying along while Last Light waits.
 var _auto: AutoButton ## The AUTO switch at the bottom right.
 var _aura: Sprite2D ## Loops under the hero while a buff skill is active.
@@ -272,6 +272,8 @@ func _ready() -> void:
 	add_child(spoils)
 	add_child(courier)
 	owl.say = _float_text
+	courier.say = _float_text
+	courier.escort = owl
 	_world.add_child(owl)
 	_world.move_child(owl, 0) # behind the fighters
 
@@ -783,20 +785,16 @@ func _sync_boss_bar(delta: float) -> void:
 		_boss_bar.show_fight(foe, String(foe["kind"]).capitalize(), c.boss_timer, Balance.BOSS_TIME, delta)
 
 
-## What he earned while away comes in once there's a quiet stretch of road on screen to see it: from Alistair on a morning, else by itself.
+## Alistair brings what he earned while away once there's a quiet stretch of road on screen to see it.
 func _sync_spoils(delta: float) -> void:
 	var c := Game.combat
 	spoils.fighting = c.boss_active or c.trial_active or c.intro > 0.0
 	spoils.place(size.x, _ground_y() - HEADS)
 	if not is_visible_in_tree():
 		return
-	if spoils.arriving and spoils.visible and get_viewport().get_embedded_subwindows().is_empty():
-		var at := Vesper.now()
-		if spoils.roomy and not courier.is_busy() and Alistair.brings(Game.state, at):
-			courier.bring(spoils, Alistair.bring(Game.state, at["day"], Game.rng)["text"])
-		else:
-			spoils.drop()
-	courier.step(delta, size.x, spoils.fighting)
+	if spoils.arriving and spoils.visible and not courier.is_out() and get_viewport().get_embedded_subwindows().is_empty():
+		courier.bring(spoils)
+	courier.step(delta, size.x, Vector2(_hero_x(), _ground_y()), spoils.fighting)
 	spoils.step(delta)
 
 
