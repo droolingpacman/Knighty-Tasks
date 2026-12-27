@@ -3,12 +3,16 @@ and images.json, and keeps the raw frames.
 
 Usage: python3 tools/art/pixellab.py [--redo-anims] [--portraits] [name ...]
        python3 tools/art/pixellab.py --tries FOLDER IMAGE SEED [SEED ...]
+       python3 tools/art/pixellab.py --sheet FOLDER [--fours]
        python3 tools/art/pixellab.py --left      how many generations are left this month (free)
   --redo-anims  delete the named characters' animations on PixelLab and draw them again
   --portraits   draw new outfits' pictures only, to look at before animating them
   --tries       draw one image of images.json once per seed into candidates/FOLDER/, and all of them side by side in
                 candidates/FOLDER/IMAGE_tries.png. --pick FOLDER IMAGE SEED then keeps one: it's copied into place
                 and its seed must be put in images.json. An outfit's picture is named OUTFIT/IMAGE (halloween/portrait)
+  --sheet       draw many different pictures at once, those of candidates/FOLDER/words.json that have no drawing yet, and
+                lay them out in candidates/FOLDER/board.png. 10 to 15 generations for the whole sheet (64 pictures at 32 px,
+                16 at 64 px); with --fours, 1 for every four. When to use which: the art-batch skill
 
 Each character is drawn from its text description, then animated facing one way. Results go to
 tools/art/pixellab/<name>/ (frames as exported by PixelLab, plus job.json). A character whose folder
@@ -41,7 +45,7 @@ import urllib.request
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
 
-from PIL import Image
+from PIL import Image, ImageDraw
 
 API = "https://api.pixellab.ai/v2"
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -253,6 +257,99 @@ def tries(images, folder, image, seeds):
 	log("seeds", *seeds, "side by side in", path)
 
 
+def slots(size):
+	"""How many pictures one sheet holds at a size, and what the sheet costs."""
+	held = 64 if size <= 42 else 16 if size <= 85 else 4
+	return held, 10 if size <= 32 or 43 <= size <= 64 or 86 <= size <= 128 else 15
+
+
+def sheet(folder, fours):
+	"""Draws the pictures of candidates/FOLDER/words.json that aren't there yet, many to a drawing, and a board of them all."""
+	target = os.path.join(OUT, "candidates", folder)
+	words = json.load(open(os.path.join(target, "words.json")))
+	items, size = words["items"], words.get("size", 32)
+	missing = [n for n in items if not os.path.exists(os.path.join(target, n + ".png"))]
+	if os.path.exists(os.path.join(target, "job.json")): # a sheet that broke off
+		draw_sheet(target, words, missing, size)
+	elif missing and fours:
+		groups = [missing[i:i + 4] for i in range(0, len(missing), 4)]
+		with ThreadPoolExecutor(3) as pool:
+			list(pool.map(lambda group: draw_four(target, words, group, size), groups))
+	elif missing:
+		draw_sheet(target, words, missing, size)
+	board(target, list(items), size)
+	log("generations left:", call("GET", "/balance")["subscription"]["generations"])
+
+
+def draw_four(target, words, names, size):
+	"""Up to four pictures as the quarters of one image (1 generation)."""
+	corners = ("Top left", "Top right", "Bottom left", "Bottom right")
+	text = words["style"] + " %d separate objects in a 2 by 2 grid, each alone in its own square with empty space around it, all the same size. " % len(names)
+	text += ". ".join("%s: %s" % (c, words["items"][n]) for c, n in zip(corners, names))
+	drawn = decode(call("POST", "/create-image-pixen", {"description": text, "image_size": {"width": size * 2, "height": size * 2},
+		"no_background": True, "detail": "medium detail"})["image"])
+	im = Image.open(io.BytesIO(drawn)).convert("RGBA")
+	for i, name in enumerate(names):
+		x, y = i % 2 * size, i // 2 * size
+		im.crop((x, y, x + size, y + size)).save(os.path.join(target, name + ".png"))
+
+
+def draw_sheet(target, words, names, size):
+	"""One sheet of different pictures. Slots left over draw the same words again, as NAME_b, NAME_c... job.json remembers a
+	sheet that's paid for, so a run that broke off goes on with it."""
+	job_path = os.path.join(target, "job.json")
+	if os.path.exists(job_path):
+		job = json.load(open(job_path))
+	else:
+		held, cost = slots(size)
+		left = call("GET", "/balance")["subscription"]["generations"]
+		if len(names) > held or left < cost:
+			sys.exit("%d pictures to draw, but a sheet at %d px holds %d and costs %d generations; %g are left" % (len(names), size, held, cost, left))
+		filled = {n + suffix: words["items"][n] for suffix in [""] + ["_" + c for c in "bcdefghijklmnopqrstuvwxyz"] for n in names}
+		filled = dict(list(filled.items())[:held])
+		job = call("POST", "/create-1-direction-object", {"description": words["style"], "size": size, "view": "sidescroller",
+			"item_descriptions": list(filled.values())})
+		job = {"object": job["object_id"], "job": job["background_job_id"], "names": list(filled)}
+		json.dump(job, open(job_path, "w"))
+		log("drawing a sheet of", len(filled))
+	if "kept" not in job:
+		try:
+			wait(job["job"])
+		except SystemExit: # it failed, and a failed job isn't charged
+			os.remove(job_path)
+			raise
+		# a sheet waits in review: only what's kept can be downloaded, each as an object of its own, in the slots' order
+		job["kept"] = call("POST", "/objects/%s/select-frames" % job["object"], {"indices": list(range(len(job["names"])))})["created_object_ids"]
+		json.dump(job, open(job_path, "w"))
+	def save(item):
+		name, kept = item
+		files = zipfile.ZipFile(io.BytesIO(call("GET", "/objects/%s/zip" % kept, raw=True)))
+		png = next(n for n in files.namelist() if n.endswith(".png"))
+		open(os.path.join(target, name + ".png"), "wb").write(files.read(png))
+	with ThreadPoolExecutor(6) as pool:
+		list(pool.map(save, zip(job["names"], job["kept"])))
+	os.remove(job_path)
+
+
+def board(target, names, size):
+	"""Every picture of a batch with its name, six to a row, a second drawing of one beside the first."""
+	shown = sorted((f[:-4] for f in os.listdir(target) if f.endswith(".png") and f != "board.png"),
+		key=lambda n: (names.index(n if n in names else n.rsplit("_", 1)[0]), n))
+	zoom = max(1, 128 // size)
+	wide, high = max(size * zoom, 128) + 16, size * zoom + 28
+	im = Image.new("RGB", (wide * 6, high * -(-len(shown) // 6)), (24, 26, 32))
+	draw_on = ImageDraw.Draw(im)
+	for i, name in enumerate(shown):
+		x, y = i % 6 * wide + 8, i // 6 * high
+		one = Image.open(os.path.join(target, name + ".png")).convert("RGBA")
+		one = one.resize((one.width * zoom, one.height * zoom), Image.NEAREST)
+		im.paste(one, (x, y + 4), one)
+		draw_on.text((x, y + high - 18), name, fill=(220, 220, 225))
+	path = os.path.join(target, "board.png")
+	im.save(path)
+	log(len(shown), "pictures side by side in", path)
+
+
 def pick(folder, image, seed):
 	"""Puts a try in place as the image the art scripts read."""
 	flat = image.replace("/", "_")
@@ -390,6 +487,9 @@ def main():
 		return
 	if "--tries" in sys.argv:
 		tries(images, args[0], args[1], args[2:])
+		return
+	if "--sheet" in sys.argv:
+		sheet(args[0], "--fours" in sys.argv)
 		return
 	if "--pick" in sys.argv:
 		pick(*args)
