@@ -128,7 +128,7 @@ The five bottom tabs, Past pages, Settings, Vesper's Favors, Last Light and the 
   details, inside a thick dark outline that fills the frame. An idea is given a body: Skills is a bolt set in a rune circle, Self a knight with a flame in his chest.
 - **One bright spot** on darker materials says what it's for: the green check, the flame, the white bolt, the gem on the clasp.
 - **Colors** come from the [palette](#palette): crimson, tarnished gold, steel, brown leather and wood, with violet for magic.
-- **32×32, shown at 2×** (64 px; the sack at 4× over the battle). At 24×24 PixelLab's came out busy, and at 16×16 only code-drawn symbols read.
+- **32×32, shown at 2×** (64 px; the sack at 3× over the battle). At 24×24 PixelLab's came out busy, and at 16×16 only code-drawn symbols read.
 - **It must read dimmed**, as a closed tab is, and beside the others. The script stands a tab on the frame's bottom edge so all five share a
   line; a menu icon is centered.
 - **Draw six seeds and show the user the board to pick from.** When two are liked, an edit can join them: Self is `self_flame` given the

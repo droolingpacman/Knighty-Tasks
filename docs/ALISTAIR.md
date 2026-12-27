@@ -49,7 +49,7 @@ From 5 PM until midnight, the hours of Last Light, and once in the morning befor
 - **Over the battle** it flies along behind the knight while Last Light waits. It calls out once as it joins him, and a tap on it goes to the camp, where the talk
   starts by itself. Once the evening is done it flies on ahead.
 - **In the morning** it brings what the knight earned overnight: the first time the game is opened between 5 and 11 AM with at least 3 hours of
-  [loot](MENUS.md#pages) waiting, once they've met. It comes in low and wobbly under a sack as big as itself, lets go, says one line and flies home to sleep. The sack can be
+  [loot](MENUS.md#pages) waiting, once they've met. It comes in low and wobbly under a sack nearly as big as itself, lets go, says one line and flies home to sleep. The sack can be
   tapped as soon as it's let go. It has picked everything up off the road behind him, and finds it far heavier than a mouse. If a boss or a Trial starts it drops the sack and leaves.
 
 **The talk:** a hello, six questions with a reply to each, the note, and a goodnight that suits the answers. A tap finishes the line, another goes on. "Back" changes an

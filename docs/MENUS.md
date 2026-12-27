@@ -47,7 +47,7 @@ Pages leave room. Structure is drawn with space and tone rather than frames:
   to read over every land (`UITheme.floating_icon`, the `FloatingButton` type). Only the stage has a see-through plate (`UITheme.overlay`). Keep them small: the battle is
   for the fight. Anything longer goes in a pop-up behind an icon, as Vesper's Favors do (`FavorsDialog`).
 - **The sack** (`SpoilsButton`) stands in the middle of the open sky while something from his time away waits. It's the one large thing over the battle, as it's
-  there only until it's tapped: the icon at 4×, a soft warm light behind it, "4h of loot" in gold ("(full)" once it holds all it can) and "Tap to collect".
+  there only until it's tapped: the icon at 3×, a soft warm light behind it, "4h of loot" in gold ("(full)" once it holds all it can) and "Tap to collect".
   With a menu open the sky is low, so it's at 2× right under the stage plate, with one line of words and no light. A boss fight or a Trial hides it until it's over.
   - It drops in from above, bounces and clinks, and only once the battle is on screen with no pop-up over it. On a morning [Alistair brings it](ALISTAIR.md#when-it-comes).
   - One tap collects: coins and EXP orbs burst out and fly to the Gold counter, which counts up as they land, and to the EXP bar, and the amounts stand large where the sack was for
