@@ -8,8 +8,8 @@ thoughts go under **Ideas**, problems under **Bugs**. The design behind each sys
 ### Training and Techniques: check on the phone
 In: [six drills](GEAR_AND_CUSTOMIZATION.md#training-self--training) on a page of their own, and [Techniques on three paths with Forms](SKILLS_AND_PROMOTIONS.md#2-techniques-skills--techniques),
 each with a picture of its own.
-- **13 pictures to replace:** the user doesn't like Precision, Vitality, Iron Hide, Sharpened Edge, Battle Rhythm, Butcher, Follow-Through, Flowing Blade, Open Wounds, Killing Blow, Long Breath, Kindled and
-  Echo as they are. Six new ideas for each are drawn in `candidates/icon_options/`: let the user pick, copy each pick over its picture in `training/` or `techniques/`, give its words in `images.json`, and run `technique_icons.py`.
+- **Come back to 13 pictures and try again:** Precision, Vitality, Iron Hide, Sharpened Edge, Battle Rhythm, Butcher, Follow-Through, Flowing Blade, Open Wounds, Killing Blow, Long Breath, Kindled and Echo. The user picked
+  the ones in now from six ideas each (`candidates/icon_options/`) as good enough, not as final. Next time bring new ideas, drawn as a [batch](../.claude/skills/art-batch/SKILL.md), once the monthly generations have refilled. Vitality's heart looks much like the Hearts that pay for it, and Steel is mostly blades.
 - **Check on the phone:** the pictures at their size, whether the four slots and the
   switch between Farming and Bosses explain themselves, and whether a Form is felt in a fight: Echo's second numbers, Follow-Through's carried blow, Last Stand's gold flash.
 - **Forms to watch:** for bosses the year sim picks change from row to row through the year, but for farming it nearly always takes Follow-Through, Flowing Blade, Breaker and Killing Blow. If the user

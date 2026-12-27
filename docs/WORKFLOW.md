@@ -43,6 +43,7 @@ Type these in a Claude Code chat on this repository.
 | `/new-grade` | Adds a gear grade: four weapons, an armor, a ring and an amulet, their art, odds and pacing. Also the place to start for a single new armor or weapon. |
 | `/save-change` | A checklist for any change to what the game saves, so old saves and rolled-back updates keep working. |
 | `/retro` | After a feature: reviews the session and suggests changes to CLAUDE.md, the helpers, the shortcuts or the tests. |
+| `/art-batch` | Draws many small pictures at once with PixelLab, up to 64 for the price of 10, and says when that beats one at a time. |
 | `/skill-table` | Prints every skill's damage worth against its grade's budget. Use after changing a skill's numbers or adding one. |
 | `/sim-year` | Runs the year-long pacing simulation on a few seeds and reports when ranks, gear grades and lands are reached. Use it after balance changes. |
 | `/briefing` | Makes a page about the project to send to someone: a progress report or an explainer in the game's look, told by Vesper, as a PDF and a web page. Say who it's for and what it should cover. |
