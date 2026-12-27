@@ -7,7 +7,7 @@ import numpy as np
 from PIL import Image
 
 from forge import MATERIALS, OUT, ROOT, Piece, ball, box
-from forge_pieces import FRAMES, PIECES
+from forge_pieces import DRAWN, FRAMES, PIECES
 from pixel import sheet
 
 # The art each kind of piece has to stand beside: what's in the game, or its drawing where the game's is in layers.
@@ -24,7 +24,7 @@ BACK = (42, 37, 48, 255)
 def drawn(job):
     name, frame = job
     piece = PIECES[name](frame) if name in FRAMES else PIECES[name]()
-    return name, piece.kind, piece.draw()
+    return (name, DRAWN[name], piece) if name in DRAWN else (name, piece.kind, piece.draw())
 
 
 def draw_all(names):

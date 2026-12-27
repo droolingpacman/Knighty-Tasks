@@ -15,6 +15,7 @@ The pieces are in forge_pieces.py. Needs numpy as well as Pillow.
 Space is measured in anything you like (a piece is scaled to fill its frame): x to the right, y DOWN, z toward the viewer.
 """
 
+import os
 import sys
 from pathlib import Path
 
@@ -26,6 +27,7 @@ ROOT = HERE.parents[1]
 OUT = HERE / "forged"
 OUTLINE = (6, 5, 9)
 LIGHT = np.array([-0.52, -0.66, 0.54])  # Toward the light: the upper left, a little in front.
+DRAFT = "FORGE_DRAFT" in os.environ  # A rough picture in a fraction of the time, to pose something big.
 SAMPLES = 4  # Rays per pixel, each way. A pixel takes the part most of its rays hit, so edges stay hard.
 
 
@@ -48,9 +50,27 @@ MATERIALS = {
     "gold": Material("#3a1a05 #7a3d06 #b06a10 #e09c1c #f5cc3c #fbe98a #fffbe0", gloss=0.6, metal=0.4, wear=0.15),
     "old_gold": Material("#1e0f06 #452708 #75480f #a5721f #cf9c3a #efd07c", gloss=0.35, metal=0.45, wear=0.35),
     "bronze": Material("#2a0f08 #5a2410 #8c421a #bd6a2a #df9a4c #f7d49a", gloss=0.5, metal=0.5, wear=0.3),
+    "verdigris": Material("#0d1a1a #1b3430 #2f5247 #51735a #84905f #b3a566 #ddca8c", gloss=0.5, metal=0.5, wear=0.4),
+    "ghost": Material("#0a4a34 #0f7a4c #22b566 #62e68c #b6ffbc #f4fff0", glow=1.0),
+    "night": Material("#080920 #14163f #242a6c #3d489c #6f7fd0 #b4c6ff #ffffff", gloss=0.55, metal=0.5, wear=0.12),
+    "star": Material("#5a6ae0 #86a0ff #b4ccff #dcecff #ffffff #ffffff", glow=1.0),
+    "hex": Material("#3a1078 #6a22c0 #9c48f0 #c88cff #ecd0ff #ffffff", glow=1.0),
     "leather": Material("#1e0c08 #3f1a0d #62311b #86502f #a87650", wear=0.4),
     "wood": Material("#1f0e0a #44251a #68402a #8a5b36 #b07f4c", grain=0.9, along="y", wear=0.3),
+    "old_wood": Material("#1a1115 #35251f #563b2c #775640 #9a7c58", grain=0.8, along="y", wear=0.4),  # Weathered: the camp's.
+    "old_pale": Material("#33231d #5c4331 #866849 #ab8f67 #d0ba90", grain=0.7, along="y", wear=0.3),
+    "crate": Material("#1a1115 #3a271e #5f4230 #83603f #a98a5e", grain=0.25, along="y", wear=0.2),
+    "moss": Material("#141a17 #28311f #3f4b2a #68713a #96984f", wear=0.3),
+    "earth": Material("#1b1416 #30231f #48362a #625039 #80704e", wear=0.4),
     "pale_wood": Material("#3a1d10 #6f3b1e #a06a34 #c79452 #e6c280", grain=0.8, along="y", wear=0.25),
+    "hide_red": Material("#1a0810 #3d101b #6b1a22 #9c2f2a #d3643f", cuts=[0.17, 0.4, 0.6, 0.8]),
+    "demon": Material("#1b0711 #3e0f1c #701a23 #a6302a #da6536 #ffc27e", gloss=0.3, cuts=[0.17, 0.38, 0.57, 0.7, 0.83]),
+    "plum": Material("#0d0912 #1b1320 #2c1e33 #432e4a #624564 #8d6a86", cuts=[0.17, 0.38, 0.57, 0.72, 0.88]),
+    "wing_red": Material("#0d060c #1f0c16 #38121f #561c28 #7c2f33 #a9553f", cuts=[0.17, 0.38, 0.57, 0.72, 0.88]),
+    "horn": Material("#0c0a0e #1f1a1e #3a3132 #5f5148 #93806a #d3c09a", gloss=0.35, wear=0.15),
+    "fur": Material("#150c10 #2d1a1b #523324 #7d5237 #ab7c52 #d9b27c", cuts=[0.1, 0.28, 0.46, 0.6, 0.76]),
+    "tooth": Material("#6b5646 #a8967a #d8caa2 #f6ecd0 #fffdf2"),
+    "membrane": Material("#0f0509 #270a14 #451120 #67202a #8c3a36 #b8624c"),
     "bone": Material("#33231f #6b5646 #9c8568 #ccb890 #ebdfba #fffbe8", gloss=0.15, wear=0.3),
     "paper": Material("#5e3218 #a06f35 #cea155 #edd891 #fbf0c4"),
     "stone": Material("#1d1a22 #37333f #55525c #787680 #9d9ca2", wear=0.5),
@@ -58,6 +78,8 @@ MATERIALS = {
     "blood": Material("#30050b #6a0c12 #a01418 #d2241e #f2604a", gloss=0.5),
     "cloth_red": Material("#26070d #4a0f18 #701a22 #96282c #b8443c"),
     "cloth_blue": Material("#0f1530 #1c2a58 #2c4684 #4569ae #7398d2"),
+    "canvas": Material("#1d1815 #3a3029 #5d5040 #847459 #a89776 #cabb98", wear=0.02),
+    "old_red": Material("#1c0809 #360f12 #561a1c #78292a #994039 #b85f4c", wear=0.1),
     "ice": Material("#04303f #01617b #148da5 #32bdd8 #6fe9fb #c9f6fc #ffffff", gloss=0.9),
     "sapphire": Material("#0c1a44 #1b3a86 #2c64c4 #4a94ea #92c8ff #ffffff", gloss=0.9),
     "violet": Material("#1f0a38 #42186a #69309c #9450cc #bb84ec #e6c8ff #ffffff", gloss=0.8),
@@ -77,18 +99,37 @@ def _len(*parts):
     return np.sqrt(sum(p * p for p in parts))
 
 
+def _hull(a, b):
+    """The ball round two balls, each (middle, radius)."""
+    (p, r), (q, s) = a, b
+    d = np.linalg.norm(q - p)
+    if d + s <= r:
+        return a
+    if d + r <= s:
+        return b
+    big = (d + r + s) / 2
+    return p + (q - p) * (big - r) / d, big
+
+
 class Shape:
     """A solid, as its distance function: points (N, 3) -> how far each is from the surface, negative inside."""
 
-    def __init__(self, distance, own=lambda p: p):
+    def __init__(self, distance, reach, own=lambda p: p):
         self.distance = distance
-        self.own = own  # Where a point is on the shape before it was moved, so grain and wear move with it.
+        self.reach = reach  # A ball it lies in, (middle, radius): what's far from it needn't be worked out.
+        self.own = own  # Where a point is on the shape before it was moved, so grain and skins move with it.
 
-    def moved(self, back, grow=1.0):
-        return Shape(lambda p: self.distance(back(p)) * grow, lambda p: self.own(back(p)))
+    def _moved(self, back, forth, grow=1.0, most=1.0):
+        c, r = self.reach
+        return Shape(lambda p: self.distance(back(p)) * grow, (forth(c), r * most), lambda p: self.own(back(p)))
+
+    def _changed(self, distance, more=0.0, reach=None):
+        c, r = reach or self.reach
+        return Shape(distance, (c, r + more), self.own)
 
     def at(self, x=0, y=0, z=0):
-        return self.moved(lambda p: p - np.array([x, y, z], float))
+        o = np.array([x, y, z], float)
+        return self._moved(lambda p: p - o, lambda c: c + o)
 
     def turn(self, z=0, x=0, y=0):
         """Turned in degrees: `z` clockwise on the picture, `x` its top away from the viewer, `y` its right side away."""
@@ -97,36 +138,39 @@ class Shape:
         rx = np.array([[1, 0, 0], [0, np.cos(b), -np.sin(b)], [0, np.sin(b), np.cos(b)]])
         ry = np.array([[np.cos(c), 0, np.sin(c)], [0, 1, 0], [-np.sin(c), 0, np.cos(c)]])
         m = rz @ rx @ ry
-        return self.moved(lambda p: p @ m)
+        return self._moved(lambda p: p @ m, lambda q: m @ q)
 
     def size(self, x=1, y=None, z=None):
         """Stretched, evenly with one number."""
         s = np.array([x, x if y is None else y, x if z is None else z], float)
-        return self.moved(lambda p: p / s, np.abs(s).min())
+        return self._moved(lambda p: p / s, lambda c: c * s, np.abs(s).min(), np.abs(s).max())
 
     def mirror(self):
         """And the same again on the other side of x = 0."""
-        return Shape(lambda p: np.minimum(self.distance(p), self.distance(p * [-1, 1, 1])), self.own)
+        c, r = self.reach
+        return self._changed(lambda p: np.minimum(self.distance(p), self.distance(p * [-1, 1, 1])), reach=(c * [0, 1, 1], r + abs(c[0])))
 
     def round(self, r):
-        return Shape(lambda p: self.distance(p) - r, self.own)
+        return self._changed(lambda p: self.distance(p) - r, r)
 
     def shell(self, t):
         """Hollowed out to a skin `t` thick on either side."""
-        return Shape(lambda p: np.abs(self.distance(p)) - t, self.own)
+        return self._changed(lambda p: np.abs(self.distance(p)) - t, t)
 
     def bend(self, k):
         """Bent sideways as it goes up, like a horn: `k` is about 1 / the radius."""
-        return Shape(lambda p: self.distance(np.stack([p[:, 0] - k * p[:, 1] ** 2 / 2, p[:, 1], p[:, 2]], 1)) * 0.7)
+        c, r = self.reach
+        return self._changed(lambda p: self.distance(np.stack([p[:, 0] - k * p[:, 1] ** 2 / 2, p[:, 1], p[:, 2]], 1)) * 0.7,
+            abs(k) * (abs(c[1]) + r) ** 2 / 2)
 
     def __or__(self, other):
-        return Shape(lambda p: np.minimum(self.distance(p), other.distance(p)), self.own)
+        return self._changed(lambda p: np.minimum(self.distance(p), other.distance(p)), reach=_hull(self.reach, other.reach))
 
     def __and__(self, other):
-        return Shape(lambda p: np.maximum(self.distance(p), other.distance(p)), self.own)
+        return self._changed(lambda p: np.maximum(self.distance(p), other.distance(p)), reach=min(self.reach, other.reach, key=lambda b: b[1]))
 
     def __sub__(self, other):
-        return Shape(lambda p: np.maximum(self.distance(p), -other.distance(p)), self.own)
+        return self._changed(lambda p: np.maximum(self.distance(p), -other.distance(p)))
 
     def melt(self, other, k=2.0):
         """Joined with a soft seam `k` wide, like clay."""
@@ -134,11 +178,15 @@ class Shape:
             a, b = self.distance(p), other.distance(p)
             h = np.clip(0.5 + 0.5 * (b - a) / k, 0, 1)
             return b * (1 - h) + a * h - k * h * (1 - h)
-        return Shape(f, self.own)
+        return self._changed(f, k, _hull(self.reach, other.reach))
+
+
+def _solid(f, middle, radius):
+    return Shape(f, (np.array(middle, float), float(radius)))
 
 
 def ball(r, ry=None, rz=None):
-    s = Shape(lambda p: _len(p[:, 0], p[:, 1], p[:, 2]) - 1)
+    s = _solid(lambda p: _len(p[:, 0], p[:, 1], p[:, 2]) - 1, (0, 0, 0), 1)
     return s.size(r, ry or r, rz or r)
 
 
@@ -147,7 +195,7 @@ def box(w, h, d, r=0.0):
     def f(p):
         q = np.abs(p) - half
         return _len(*np.maximum(q, 0).T) + np.minimum(q.max(1), 0) - r
-    return Shape(f)
+    return _solid(f, (0, 0, 0), np.linalg.norm([w, h, d]) / 2)
 
 
 def rod(a, b, r, r2=None):
@@ -157,43 +205,92 @@ def rod(a, b, r, r2=None):
     def f(p):
         t = np.clip((p - a) @ (b - a) / ((b - a) @ (b - a)), 0, 1)
         return _len(*(p - a - t[:, None] * (b - a)).T) - (r + (r2 - r) * t)
-    return Shape(f)
+    return _solid(f, (a + b) / 2, np.linalg.norm(b - a) / 2 + max(r, r2))
 
 
-def tube(points, r, r2=None, steps=14):
-    """A rod along a smooth curve through the points, tapering from `r` to `r2`."""
+def along(points, steps=14):
+    """A smooth curve through the points."""
     q = np.array([[*a, 0][:3] for a in points], float)
     pad = np.vstack([2 * q[0] - q[1], q, 2 * q[-1] - q[-2]])
     t = np.linspace(0, 1, steps, endpoint=False)[:, None]
-    line = np.vstack([0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t ** 2 + (3 * b - a - 3 * c + d) * t ** 3)
+    return np.vstack([0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t ** 2 + (3 * b - a - 3 * c + d) * t ** 3)
         for a, b, c, d in zip(pad, pad[1:], pad[2:], pad[3:])] + [q[-1:]])
-    r2 = r if r2 is None else r2
+
+
+def tube(points, r, r2=None, steps=8):
+    """A rod along a smooth curve through the points, tapering from `r` to `r2`; or `r` is a list, the thickness at each point."""
+    line = along(points, steps)
     n = len(line) - 1
-    rods = [rod(line[i], line[i + 1], r + (r2 - r) * i / n, r + (r2 - r) * (i + 1) / n) for i in range(n)]
-    return Shape(lambda p: np.min([s.distance(p) for s in rods], 0))
+    thick = np.interp(np.linspace(0, 1, n + 1), np.linspace(0, 1, len(r)), r) if isinstance(r, (list, tuple)) \
+        else np.linspace(r, r if r2 is None else r2, n + 1)
+    a, d = line[:-1], np.diff(line, axis=0)
+    dd = (d * d).sum(1) + 1e-12
+    def f(p):
+        w = p[:, None, :] - a
+        t = np.clip((w * d).sum(2) / dd, 0, 1)
+        w -= t[..., None] * d
+        return (np.sqrt((w * w).sum(2)) - (thick[:-1] + np.diff(thick) * t)).min(1)
+    middle = (line.min(0) + line.max(0)) / 2
+    return _solid(f, middle, np.linalg.norm(line - middle, axis=1).max() + thick.max())
+
+
+def muscle(a, b, r, r2=None, flat=1.0, low=0.5, blunt=0.0):
+    """A belly of muscle from a to b, `r` thick at its thickest (`low`: how far along), and `flat` of that toward the
+    viewer. Blunt ends make it a slab. Its own y runs from a to b, for `fibers`."""
+    a, b = np.array(a, float), np.array(b, float)
+    d = b - a
+    long = np.linalg.norm(d)
+    y = d / long
+    x = np.cross(y, [0, 0, 1.0]) if abs(y[2]) < 0.9 else np.array([1.0, 0, 0])
+    x /= np.linalg.norm(x)
+    z = np.cross(x, y)
+    axes = np.stack([x, y, z], 1)
+    thick = np.array([r, r * flat])
+    def f(p):
+        q = (p - a) @ axes
+        t = q[:, 1] / long
+        u = np.where(t < low, (low - t) / low, (t - low) / (1 - low))
+        belly = np.sqrt(np.clip(1 - np.clip(u, 0, 1) ** (2 + 2 * blunt), 0.0004, 1))
+        side = _len(q[:, 0] / thick[0], q[:, 2] / thick[1])
+        inside = (side - belly) * thick.min() / np.sqrt(1 + (2 * np.clip(u, 0, 0.9) * thick.min() / long) ** 2)
+        over = np.maximum(0, np.maximum(-t, t - 1)) * long
+        return np.where(over > 0, _len(over, np.maximum(0, _len(q[:, 0], q[:, 2]))), inside)
+    return Shape(f, ((a + b) / 2, _len(long / 2, r) * 1.0 + 0.1), lambda p: (p - a) @ axes)
 
 
 def ring(big, small, flat=1.0):
-    """A ring facing the viewer; `flat` below 1 makes it a thinner band seen from the front."""
-    return Shape(lambda p: (_len(_len(p[:, 0], p[:, 1]) - big, p[:, 2] * flat) - small) * min(1, 1 / flat))
+    """A ring facing the viewer; `flat` below 1 makes it a wide hoop, above 1 a flat washer."""
+    return _solid(lambda p: (_len(_len(p[:, 0], p[:, 1]) - big, p[:, 2] * flat) - small) * min(1, 1 / flat), (0, 0, 0),
+        np.hypot(big + small, small / flat))
+
+
+def hoop(middle, axis, big, small):
+    """A ring round `axis` (a direction): a groove round a horn, the rim of a bracer."""
+    c, d = np.array(middle, float), np.array(axis, float)
+
+    def f(p):
+        q = p - c
+        h = q @ d
+        return np.hypot(np.linalg.norm(q - h[:, None] * d, axis=1) - big, h) - small
+    return Shape(f, (c, big + small))
 
 
 def _polygon(points):
     q = np.array(points, float)
     e = np.roll(q, -1, 0) - q
+    ee = (e * e).sum(1) + 1e-9
     def f(x, y):
-        best, inside = np.full(x.shape, np.inf), np.zeros(x.shape, bool)
-        for (ax, ay), (ex, ey) in zip(q, e):
-            wx, wy = x - ax, y - ay
-            t = np.clip((wx * ex + wy * ey) / (ex * ex + ey * ey + 1e-9), 0, 1)
-            best = np.minimum(best, _len(wx - ex * t, wy - ey * t))
-            if ey:
-                inside ^= ((ay > y) != (ay + ey > y)) & (wx < ex * wy / ey)
+        wx, wy = x[:, None] - q[:, 0], y[:, None] - q[:, 1]
+        t = np.clip((wx * e[:, 0] + wy * e[:, 1]) / ee, 0, 1)
+        best = _len(wx - e[:, 0] * t, wy - e[:, 1] * t).min(1)
+        up = (wy < 0) != (wy - e[:, 1] < 0)
+        with np.errstate(divide="ignore", invalid="ignore"):
+            inside = (up & (wx < e[:, 0] * wy / e[:, 1])).sum(1) % 2 == 1
         return np.where(inside, -best, best)
     return f
 
 
-def smooth(points, steps=8):
+def smooth(points, steps=6):
     """The points of an outline, rounded into a flowing closed curve."""
     q = np.array(points, float)
     t = np.linspace(0, 1, steps, endpoint=False)[:, None]
@@ -216,19 +313,27 @@ def plate(points, thick=2.0, bevel=0.0, puff=0.0):
             half = half + puff * np.sqrt(np.clip(depth / max(1e-6, puff * 2), 0, 1))
         side = np.abs(p[:, 2]) - half
         return np.where((d > 0) & (side > 0), _len(d, side), np.maximum(d, side)) * (0.55 if bevel or puff else 1)
-    return Shape(f)
+    q = np.array(points, float)
+    middle = (q.min(0) + q.max(0)) / 2
+    return _solid(f, (*middle, 0), np.hypot(np.linalg.norm(q - middle, axis=1).max(), thick / 2 + puff))
 
 
 def turned(profile):
     """A shape turned on a lathe about the upright axis, from its right-hand outline: [(radius, y), ...] top to bottom."""
     q = [(r, y) for r, y in profile]
     outline = _polygon([(0, q[0][1])] + q + [(0, q[-1][1])] + [(-1, q[-1][1]), (-1, q[0][1])])
-    return Shape(lambda p: outline(_len(p[:, 0], p[:, 2]), p[:, 1]))
+    middle = (q[0][1] + q[-1][1]) / 2
+    return _solid(lambda p: outline(_len(p[:, 0], p[:, 2]), p[:, 1]), (0, middle, 0), max(np.hypot(r, y - middle) for r, y in q))
 
 
 def cone(r, h, r2=0.0):
     """Standing on its base, its tip (or `r2` wide top) at y = -h."""
     return turned([(r2, -h), (r, 0)])
+
+
+def horn(points, r, r2=0.2):
+    """A tapering tooth, claw, spike or horn along a curve."""
+    return tube(points, r, r2, 5)
 
 
 def gem(r, h, sides=6, crown=0.35):
@@ -239,7 +344,7 @@ def gem(r, h, sides=6, crown=0.35):
         low = (around * h * (1 - crown) + p[:, 1] * r - r * h * (1 - crown)) / _len(h * (1 - crown), r)
         up = (around * h * crown - p[:, 1] * r * 0.5 - r * h * crown) / _len(h * crown, r * 0.5)
         return np.max([low, up, -p[:, 1] - h * crown], 0)
-    return Shape(f)
+    return _solid(f, (0, 0, 0), np.hypot(r * 1.5, h))
 
 
 def shard(r, h, sides=5):
@@ -248,10 +353,146 @@ def shard(r, h, sides=5):
     def f(p):
         around = np.max([p[:, 0] * np.cos(a) + p[:, 2] * np.sin(a) for a in turns], 0)
         return np.max([around - r, p[:, 1], (around * h * 0.4 - (p[:, 1] + h) * r) / _len(h * 0.4, r)], 0)
-    return Shape(f)
+    return _solid(f, (0, -h / 2, 0), np.hypot(h / 2, r * 1.5))
+
+
+# --- Skins ----------------------------------------------------------------------------------------------------------
+
+# What a part's surface is like: a function of points on it (in its own space, before it was moved) that gives how high the
+# surface stands there, whether it's a groove to be inked, and how much lighter or darker it is. Sizes are in the piece's units.
+
+def _cells(q, seed=0):
+    """Pebbles packed together: how far each point is from the nearest one's middle, from the edge to the next, and which it is."""
+    i = np.floor(q).astype(np.int64)
+    first, second, which = np.full(len(q), 9.0), np.full(len(q), 9.0), np.zeros(len(q))
+    for c in np.ndindex(3, 3, 3):
+        k = i + np.array(c) - 1
+        h = [_hash(k, seed + n) for n in range(3)]
+        d = _len(*(k + np.stack(h, 1) * 0.8 + 0.1 - q).T)
+        near = d < first
+        second = np.where(near, first, np.minimum(second, d))
+        which = np.where(near, _hash(k, seed + 7), which)
+        first = np.where(near, d, first)
+    return first, second - first, which
+
+
+def cracks(size, wide=0.1, vary=0.16, high=0.0, stretch=(1, 1, 1)):
+    """Broken into stones, scales or plates: each its own shade, with a dark line between. `high` rounds each one."""
+    def skin(p):
+        first, edge, which = _cells(p / size / np.array(stretch))
+        return -first * high * size, edge < wide, (which - 0.5) * 2 * vary
+    return skin
+
+
+def scales(size, long=1.0, around=None, vary=0.1):
+    """Rows of overlapping scales pointing down (y); `around`: wrapped round an upright body of that radius."""
+    def skin(p):
+        u = (np.arctan2(p[:, 0], p[:, 2]) * around if around else p[:, 0]) / size
+        v = p[:, 1] / size / long
+        best = np.zeros(len(p))
+        row = np.floor(v)
+        shade = np.zeros(len(p))
+        open_ = np.ones(len(p), bool)
+        edge = np.zeros(len(p), bool)
+        for back in (0, 1):  # The scale of the row above lies over this one's top.
+            r = row - 1 + back
+            mid = np.floor(u + (r % 2) * 0.5) + 0.5 - (r % 2) * 0.5
+            d = _len((u - mid) * 1.1, np.maximum(0, v - r - 0.55) * 1.15)
+            on = open_ & (d < 0.56)
+            best = np.where(on, (0.56 - d) * 0.5 + (v - r) * 0.5, best)
+            edge |= on & (d > 0.43)
+            shade = np.where(on, (_hash(np.stack([mid * 2, r, r], 1).astype(np.int64), 3) - 0.5) * 2 * vary, shade)
+            open_ &= ~on
+        return best * size * 0.6, edge | open_, shade
+    return skin
+
+
+def planks(size, axis="x", wide=0.13, vary=0.13):
+    """Boards or bands `size` wide, side by side along the axis, a dark line between."""
+    n = "xyz".index(axis)
+    def skin(p):
+        t = p[:, n] / size + 100.5
+        k = np.floor(t).astype(np.int64)
+        edge = np.minimum(t - k, 1 - (t - k)) * 2
+        return np.sqrt(np.clip(edge, 0, 0.5)) * 0.2 * size, edge < wide * 2, (_hash(np.stack([k, k, k], 1), 5) - 0.5) * 2 * vary
+    return skin
+
+
+def folds(size, along="y", deep=0.5, seed=0):
+    """Cloth hanging in folds that run along the axis."""
+    stretch = np.where([a == along for a in "xyz"], 12.0, 1.0)
+    def skin(p):
+        q = p + (_noise(p, size * 4, seed + 1)[:, None] - 0.5) * size * 2
+        h = _noise(q / stretch, size, seed) + 0.5 * _noise(q / stretch, size * 0.5, seed + 2)
+        return h * size * deep * 2, np.zeros(len(p), bool), np.zeros(len(p))
+    return skin
+
+
+def fibers(size=1.6, deep=0.5, dark=0.0, seed=0, long=7.0):
+    """Strands that run along the shape's own y: muscle, hair, bark. `dark`: how many of them are a black line."""
+    def skin(p):
+        q = p / np.array([1, long, 1])
+        h = _noise(q, size, seed) * 0.7 + _noise(q, size * 0.5, seed + 1) * 0.3
+        return h * size * deep * 2, h < 0.2 + 0.3 * dark if dark else np.zeros(len(p), bool), (h - 0.5) * 0.3
+    return skin
+
+
+def bricks(w, h, wide=0.12, vary=0.15, around=None):
+    """Courses of cut stone; `around`: round a tower of that radius."""
+    def skin(p):
+        u = (np.arctan2(p[:, 0], p[:, 2]) * around if around else p[:, 0] + p[:, 2]) / w
+        v = p[:, 1] / h + 50
+        row = np.floor(v)
+        u = u + (row % 2) * 0.5 + 50
+        k = np.floor(u)
+        line = (np.minimum(u - k, k + 1 - u) * w < wide * h) | (np.minimum(v - row, row + 1 - v) < wide)
+        return np.zeros(len(p)), line, (_hash(np.stack([k, row, row], 1).astype(np.int64), 9) - 0.5) * 2 * vary
+    return skin
+
+
+def gores(n, sag, wide=0.05, start=0.0):
+    """Cloth sewn from `n` strips round an upright pole, each sagging between its seams."""
+    def skin(p):
+        a = (np.arctan2(p[:, 0], p[:, 2]) / (2 * np.pi) + 1) * n + start
+        t = a - np.floor(a)
+        return sag * -np.sin(np.pi * t), np.minimum(t, 1 - t) < wide, np.zeros(len(p))
+    return skin
+
+
+def drape(n, deep=0.5, seed=0):
+    """Cloth hanging round an upright pole in `n` or so folds, which all run down from the top."""
+    def skin(p):
+        a = np.arctan2(p[:, 0], p[:, 2]) * n / (2 * np.pi)
+        a = a + (_noise(p, 9.0, seed + 1) - 0.5) * 0.7
+        q = np.stack([np.cos(a * 2 * np.pi / n) * n / 6, p[:, 1] / 60, np.sin(a * 2 * np.pi / n) * n / 6], 1)
+        h = _noise(q, 0.62, seed) + 0.4 * _noise(q, 0.3, seed + 2)
+        return h * deep * np.minimum(1, np.hypot(p[:, 0], p[:, 2]) / 7) * 3, np.zeros(len(p), bool), np.zeros(len(p))
+    return skin
+
+
+def wedges(n, start=0.0, far=200):
+    """Every other one of `n` slices round the upright axis, to paint stripes with."""
+    def f(p):
+        a = (np.arctan2(p[:, 0], p[:, 2]) / (2 * np.pi) + 1) * n + start
+        return np.where(np.floor(a) % 2 == 0, -1.0, 1.0)
+    return _solid(f, (0, 0, 0), far)
+
+
+def both(*skins):
+    """Several skins at once."""
+    def skin(p):
+        each = [f(p) for f in skins]
+        return sum(e[0] for e in each), np.any([e[1] for e in each], 0), sum(e[2] for e in each)
+    return skin
 
 
 # --- Drawing --------------------------------------------------------------------------------------------------------
+
+def _hash(k, seed=0):
+    """A number in 0..1 for each whole point, the same every time."""
+    h = (k[:, 0] * 374761393 + k[:, 1] * 668265263 + k[:, 2] * 1274126177 + seed * 9176) & 0x7FFFFFFF
+    return (((h ^ (h >> 13)) * 1103515245) & 0x7FFFFFFF) / 0x7FFFFFFF
+
 
 def _noise(p, scale, seed=0):
     """Smooth lumps of 0..1, the same every time."""
@@ -259,13 +500,10 @@ def _noise(p, scale, seed=0):
     i = np.floor(q).astype(np.int64)
     f = q - i
     f = f * f * (3 - 2 * f)
-    total = np.zeros(len(p))
-    for c in np.ndindex(2, 2, 2):
-        k = i + c
-        h = (k[:, 0] * 374761393 + k[:, 1] * 668265263 + k[:, 2] * 1274126177 + seed * 9176) & 0x7FFFFFFF
-        h = ((h ^ (h >> 13)) * 1103515245) & 0x7FFFFFFF
-        total += (h / 0x7FFFFFFF) * np.prod(np.where(np.array(c), f, 1 - f), 1)
-    return total
+    return sum(_hash(i + c, seed) * np.prod(np.where(np.array(c), f, 1 - f), 1) for c in np.ndindex(2, 2, 2))
+
+
+BODIES = ("demon", "hide_red", "fur")  # What `facets` and `sinew` work on: living things, not their gear.
 
 
 class Piece:
@@ -274,22 +512,41 @@ class Piece:
     size: the frame, a number or (w, h). fit: how much of it to fill (the outline comes on top). pitch, yaw: how far
     the camera looks down and from the right. ground: stands on the frame's bottom edge instead of in the middle.
     kind: the library art it belongs with, for --board and --check (LIBRARY). spot: (x, y, units per pixel) holds the
-    camera there instead of fitting the piece to its frame; one that moves needs it, or it would grow and shrink."""
+    camera there instead of fitting the piece to its frame; one that moves needs it, or it would grow and shrink.
+    haze: how much darker the far side of it is than the near side, for a big creature or building.
+    flesh: 0 to 1, for a body. Each muscle becomes a mass of its own: ink in the creases, most of it in deep shade, the
+    light in small hard patches. facets: chisels it into flat planes about that many pixels wide, as a hand would draw
+    them, where a sculpture shades off smoothly. sinew: how strongly strokes along the muscles break up the
+    borders between its tones (0.1 to 0.25), which would otherwise be the smooth rings of a rendered ball."""
 
-    def __init__(self, size=32, fit=None, pitch=0, yaw=0, ground=False, kind="icons", spot=None):
+    def __init__(self, size=32, fit=None, pitch=0, yaw=0, ground=False, kind="icons", spot=None, haze=0.0, outline=True,
+            flesh=0.0, facets=0.0, sinew=0.0):
         self.w, self.h = (size, size) if isinstance(size, int) else size
         self.fit = fit or min(self.w, self.h) - 2
-        self.pitch, self.yaw, self.ground, self.kind, self.spot = pitch, yaw, ground, kind, spot
-        self.solids, self.coats, self.dots = [], [], {}
+        self.pitch, self.yaw, self.ground, self.kind, self.spot, self.haze = pitch, yaw, ground, kind, spot, haze
+        self.outline, self.flesh, self.facets, self.sinew, self.rim_light = outline, flesh, facets, sinew, None
+        self.solids, self.coats, self.dots, self.lamps = [], [], {}, []
+        self.samples = 1 if DRAFT else SAMPLES if max(self.w, self.h) <= 64 else SAMPLES - 1
 
-    def add(self, shape, material, seam=True, tone=0.0):
-        """`seam`: a dark line where it stands before another part. `tone` makes the whole part lighter or darker."""
-        self.solids.append((shape, MATERIALS[material], seam, tone))
+    def add(self, shape, material, seam=True, tone=0.0, skin=None):
+        """`seam`: a dark line where it stands before another part. `tone` makes the whole part lighter or darker.
+        `skin`: what its surface is like (cracks, scales, planks, folds...)."""
+        self.solids.append((shape, MATERIALS[material], seam, tone, skin))
         return self
 
     def paint(self, region, material, tone=0.0):
         """What of the solids so far lies inside `region` is of another material: stripes, an iris, a stain."""
         self.coats.append((region, MATERIALS[material], len(self.solids), tone))
+        return self
+
+    def lamp(self, at, reach, material="ember", strength=1.0, tone=-3):
+        """Something there gives light: what's near and faces it takes on the material's color."""
+        self.lamps.append((np.array(at, float), reach, np.array(MATERIALS[material].tones[tone], float), strength))
+        return self
+
+    def rim(self, material, tone=-3, on=None):
+        """A thin line of colored light along the undersides, as if a fire burned below. `on`: only on these materials."""
+        self.rim_light = (np.array(MATERIALS[material].tones[tone], float), on and [MATERIALS[m] for m in on])
         return self
 
     def dot(self, x, y, what):
@@ -304,64 +561,128 @@ class Piece:
         right = np.array([np.cos(b), 0, -np.sin(b)])
         return right, np.cross(toward, right), toward
 
-    def _field(self, p):
-        return np.array([s.distance(p) for s, *_ in self.solids])
+    def _near(self, points, way=None, far=0.0, pad=0.0):
+        """Which solids can matter to these points, or to what lies on from them."""
+        c = (points.min(0) + points.max(0)) / 2
+        r = np.linalg.norm(points - c, axis=1).max() + pad
+        rel = self._middles - c
+        t = np.clip(rel @ way, 0, far) if way is not None else np.zeros(len(rel))
+        off = rel - (t[:, None] * way if way is not None else 0)
+        return np.nonzero(np.linalg.norm(off, axis=1) < self._radii + r)[0]
 
-    def _march(self, start, way, far, floor=0.004):
-        t, live = np.zeros(len(start)), np.ones(len(start), bool)
-        hit = np.zeros(len(start), bool)
+    def _field(self, p, which):
+        return np.array([self.solids[i][0].distance(p) for i in which])
+
+    def _march(self, start, way, far, floor):
+        """How far each point can go that way before it hits something."""
+        t, hit = np.zeros(len(start)), np.zeros(len(start), bool)
+        which = self._near(start, way, far)
+        if not len(which):
+            return t + far, hit
+        idx = np.arange(len(start))
         for _ in range(140):
-            idx = np.nonzero(live)[0]
+            d = self._field(start[idx] + way * t[idx, None], which).min(0)
+            hit[idx[d < floor]] = True
+            t[idx] += np.maximum(d, floor * 0.5) * 0.85
+            idx = idx[(d >= floor) & (t[idx] < far)]
             if not len(idx):
                 break
-            d = self._field(start[idx] + way * t[idx, None]).min(0)
-            hit[idx[d < floor * far]] = True
-            t[idx] += np.maximum(d, floor * far * 0.5) * 0.85
-            live[idx] = (d >= floor * far) & (t[idx] < far)
         return t, hit
 
+    def _begin(self):
+        self._middles = np.array([s[0].reach[0] for s in self.solids])
+        self._radii = np.array([s[0].reach[1] for s in self.solids])
+
     def _bounds(self):
-        """The piece's middle and size on the picture, by looking from far off and then closer."""
+        """The piece's middle and size on the picture."""
         right, down, toward = self._camera()
-        mid, reach = np.zeros(2), 64.0
-        for _ in range(3):
-            g = np.linspace(-reach, reach, 72)
-            x, y = (v.ravel() for v in np.meshgrid(g + mid[0], g + mid[1]))
-            start = x[:, None] * right + y[:, None] * down + toward * 100
-            hit = self._march(start, -toward, 200, 0.001)[1]
-            lo, hi = np.array([x[hit].min(), y[hit].min()]), np.array([x[hit].max(), y[hit].max()])
-            mid, reach = (lo + hi) / 2, max(hi - lo) / 2 * 1.08 + reach * 0.03
-        return mid, hi - lo
+        lo = np.array([(self._middles @ a - self._radii).min() for a in (right, down)])
+        hi = np.array([(self._middles @ a + self._radii).max() for a in (right, down)])
+        deep = np.abs(self._middles @ toward).max() + self._radii.max() + 1
+        for n in (40, 72):
+            step = max(hi - lo) / n
+            xs, ys = (np.arange(a - step, b + step * 2, step) for a, b in zip(lo, hi))
+            seen = np.zeros((len(ys), len(xs)), bool)
+            for j in range(0, len(ys), 12):
+                for i in range(0, len(xs), 12):
+                    x, y = np.meshgrid(xs[i:i + 12], ys[j:j + 12])
+                    start = x.ravel()[:, None] * right + y.ravel()[:, None] * down + toward * deep
+                    seen[j:j + 12, i:i + 12] = self._march(start, -toward, 2 * deep, step * 0.1)[1].reshape(x.shape)
+            rows, columns = np.nonzero(seen.any(1))[0], np.nonzero(seen.any(0))[0]
+            lo, hi = np.array([xs[columns[0]], ys[rows[0]]]), np.array([xs[columns[-1]], ys[rows[-1]]])
+        return (lo + hi) / 2, hi - lo + step
+
+    def pixel(self, x, y, z):
+        """Where a point lands on the finished picture, to lay a drawing over it (forge_draw.py)."""
+        right, down, _ = self._camera()
+        (mx, my), scale = self.placed
+        p = np.array([x, y, z], float)
+        return round((p @ right - mx) / scale + self.w / 2), round((p @ down - my) / scale + self.h / 2)
 
     def draw(self):
+        self._begin()
         right, down, toward = self._camera()
         mid, extent = self._bounds() if self.spot is None else (np.array(self.spot[:2], float), None)
         scale = max(extent) / self.fit if self.spot is None else self.spot[2]  # Units per pixel.
         if self.ground and self.spot is None:
             mid[1] += extent[1] / 2 - (self.h / 2 - 1) * scale
-        s, w, h = SAMPLES, self.w, self.h
-        gx = ((np.arange(w * s) + 0.5) / s - w / 2) * scale + mid[0]
-        gy = ((np.arange(h * s) + 0.5) / s - h / 2) * scale + mid[1]
-        x, y = (v.ravel() for v in np.meshgrid(gx, gy))
-        far = 4 * max(w, h) * scale
-        start = x[:, None] * right + y[:, None] * down + toward * far / 2
-        t, hit = self._march(start, -toward, far, 0.0004)
-        n = len(x)
-        part, coat = np.full(n, -1), np.full(n, -1)
-        tone, depth, normal = np.zeros(n), np.full(n, -1e9), np.zeros((n, 3))
-        idx = np.nonzero(hit)[0]
-        p = start[idx] - toward * t[idx, None]
-        part[idx] = self._field(p).argmin(0)
-        depth[idx] = -t[idx]
-        e = 0.18 * scale
-        normal[idx] = np.stack([self._field(p + e * a).min(0) - self._field(p - e * a).min(0) for a in np.eye(3)], 1)
-        normal[idx] /= np.linalg.norm(normal[idx], axis=1)[:, None] + 1e-9
-        for i, (region, _, covers, _) in enumerate(self.coats):
-            inside = (region.distance(p) < 0) & (part[idx] < covers)
-            coat[idx[inside]] = i
-        # Rounded so that no computer's last decimal tips a pixel into another tone.
-        tone[idx] = self._light(p, normal[idx], part[idx], coat[idx], scale).round(6)
-        return self._pixels(part, coat, tone, depth, normal, scale)
+        self.placed = (mid, scale)  # For what has to line up with the picture.
+        s, w, h = self.samples, self.w, self.h
+        deep = np.abs(self._middles @ toward).max() + self._radii.max() + 1
+        part, coat = np.full((h * s, w * s), -1), np.full((h * s, w * s), -1)
+        tone, depth, normal = np.zeros((h * s, w * s)), np.full((h * s, w * s), -1e9), np.zeros((h * s, w * s, 3))
+        groove, glow = np.zeros((h * s, w * s), bool), np.zeros((h * s, w * s, max(1, len(self.lamps))))
+        cell, strokes = np.zeros((h * s, w * s)), np.zeros((h * s, w * s))
+        tile = 10
+        for ty in range(0, h, tile):
+            for tx in range(0, w, tile):
+                at = np.s_[ty * s:min(h, ty + tile) * s, tx * s:min(w, tx + tile) * s]
+                yy, xx = np.mgrid[at]
+                x = ((xx.ravel() + 0.5) / s - w / 2) * scale + mid[0]
+                y = ((yy.ravel() + 0.5) / s - h / 2) * scale + mid[1]
+                start = x[:, None] * right + y[:, None] * down + toward * deep
+                t, hit = self._march(start, -toward, 2 * deep, 0.05 * scale)
+                if not hit.any():
+                    continue
+                on = (yy.ravel()[hit], xx.ravel()[hit])
+                p = start[hit] - toward * t[hit, None]
+                which = self._near(p, pad=0.5 * scale)
+                each = which[self._field(p, which).argmin(0)]
+                e = 0.18 * scale
+                n = np.stack([self._field(p + e * a, which).min(0) - self._field(p - e * a, which).min(0) for a in np.eye(3)], 1)
+                n /= np.linalg.norm(n, axis=1)[:, None] + 1e-9
+                paint = np.full(len(p), -1)
+                for i, (region, _, covers, _) in enumerate(self.coats):
+                    if np.linalg.norm(region.reach[0] - p, axis=1).min() < region.reach[1]:
+                        paint[(region.distance(p) < 0) & (each < covers)] = i
+                lit, n, dug = self._light(p, n, each, paint, scale)
+                # Rounded so that no computer's last decimal tips a pixel into another tone.
+                part[on], coat[on], tone[on], depth[on], normal[on], groove[on] = each, paint, lit.round(6), -t[hit], n, dug
+                if self.facets or self.sinew:
+                    own = np.concatenate([self.solids[i][0].own(p[each == i]) for i in np.unique(each)])
+                    own = own[np.argsort(np.argsort(each, kind="stable"), kind="stable")]
+                    body = np.array([any(self.solids[i][1] is MATERIALS[m] for m in BODIES) for i in range(len(self.solids))])[each]
+                    if self.facets:
+                        cell[on] = np.where(body, _cells(own / (scale * self.facets) / np.array([1, 1.7, 1]))[2], -1)
+                    if self.sinew:  # Strokes a pixel or two wide that run with the muscle, so its tones meet in a ragged comb.
+                        strokes[on] = body * (_noise(own / (scale * np.array([1.0, 9.0, 1.0])), 2.2, 7) - 0.5) * 2 * self.sinew
+                for i, (spot, reach, _, strength) in enumerate(self.lamps):
+                    way = spot - p
+                    d = np.linalg.norm(way, axis=1)
+                    glow[(*on, i)] = strength * np.clip(1 - d / reach, 0, 1) * np.clip(0.35 + (n * way).sum(1) / (d + 1e-9), 0, 1)
+        if self.facets:
+            seen = part >= 0
+            _, group = np.unique(np.stack([part[seen], coat[seen], cell[seen]], 1), axis=0, return_inverse=True)
+            group = group.ravel()
+            flat = np.bincount(group, tone[seen]) / np.bincount(group) + (_hash(np.stack([np.arange(group.max() + 1)] * 3, 1), 4) - 0.5) * 0.06
+            flat, own = flat[group], cell[seen] < 0
+            tone[seen] = np.where(own, tone[seen], 0.25 * tone[seen] + 0.75 * flat)
+        tone += strokes
+        if self.haze and (part >= 0).any():
+            seen = depth[part >= 0]
+            near, far = np.percentile(seen, [98, 2])
+            tone -= self.haze * np.clip((near - depth) / (near - far + 1e-9), 0, 1)
+        return self._pixels(part, coat, tone, depth, normal, groove, glow, scale)
 
     def _made_of(self, part, coat):
         """The material and tone shift of a part, or of the paint on it."""
@@ -369,68 +690,133 @@ class Piece:
             return self.coats[coat][1], self.coats[coat][3]
         return self.solids[part][1], self.solids[part][3]
 
-    def _light(self, p, n, part, coat, scale):
+    def _skinned(self, p, n, part, scale):
+        """The normals with each part's skin on it, what of it is groove, and its shade."""
+        n, dug, shade = n.copy(), np.zeros(len(p), bool), np.zeros(len(p))
+        for i in np.unique(part):
+            shape, _, _, _, skin = self.solids[i]
+            if skin is None:
+                continue
+            at = np.nonzero(part == i)[0]
+            high, dug[at], shade[at] = skin(shape.own(p[at]))
+            e = 0.35 * scale
+            slope = np.stack([(skin(shape.own(p[at] + e * a))[0] - high) / e for a in np.eye(3)], 1)
+            slope -= (slope * n[at]).sum(1)[:, None] * n[at]
+            n[at] -= np.clip(slope, -1.5, 1.5)
+            n[at] /= np.linalg.norm(n[at], axis=1)[:, None] + 1e-9
+        return n, dug, shade
+
+    def _light(self, p, flat, part, coat, scale):
         right, down, toward = self._camera()
-        light = LIGHT[0] * right + LIGHT[1] * down + LIGHT[2] * toward
+        # A body is lit steeply from above, so its lights sit on top of each mass and not in its middle, like a balloon's.
+        aim = LIGHT * (1 - self.flesh) + np.array([-0.5, -0.86, 0.16]) * self.flesh
+        light = aim[0] * right + aim[1] * down + aim[2] * toward
         light /= np.linalg.norm(light)
         half = light + toward
         half /= np.linalg.norm(half)
+        n, dug, shade = self._skinned(p, flat, part, scale)
         facing = n @ light
-        tone = 0.31 + 0.53 * facing
+        tone = 0.31 + 0.53 * facing + shade
         # Corners and folds are darker, and what stands in the light throws a shadow.
-        near = sum(np.clip(1 - self._field(p + n * r * scale).min(0) / (r * scale), 0, 1) for r in (1.0, 2.2)) / 2
-        shade = self._march(p + n * 0.6 * scale, light, 14 * scale, 0.002)[1] & (facing > 0)
-        tone -= 0.26 * near + np.where(shade, 0.2, 0)
+        size = max(1.0, max(self.w, self.h) / 64)
+        for r in (1.0 * size, 2.2 * size):
+            q = p + flat * r * scale
+            which = self._near(q, pad=r * scale)
+            if len(which):
+                tone -= 0.13 * np.clip(1 - self._field(q, which).min(0) / (r * scale), 0, 1)
+        shaded = self._march(p + flat * 0.6 * scale, light, 14 * size * scale, 0.05 * scale)[1] & (flat @ light > 0)
+        tone -= np.where(shaded, 0.2, 0)
+        if self.flesh:  # Wide, soft shade where masses meet, then everything pushed apart: dark bodies, small lights.
+            r = 5.5 * size * scale
+            q = p + flat * r
+            which = self._near(q, pad=r)
+            if len(which):
+                tone -= self.flesh * 0.24 * np.clip(1 - self._field(q, which).min(0) / r, 0, 1)
+            tone = 0.5 + (tone - 0.5) * (1 + 0.34 * self.flesh) - 0.09 * self.flesh
+            tone = np.where(tone < 0.36, 0.36 - (0.36 - tone) * (1 - 0.5 * self.flesh), tone)  # Its shade stays a color, not ink.
         glint = np.clip(n @ half, 0, 1)
         away = n @ (-light * 0.6 + toward * 0.2 + right * 0.3)
         for key in {*zip(part.tolist(), coat.tolist())}:
             m, shift = self._made_of(*key)
             at = (part == key[0]) & (coat == key[1])
+            own = self.solids[key[0]][0].own(p[at]) / scale
             if m.glow:  # Fire is hottest in its middle, where it faces you.
-                tone[at] = 0.1 + 0.72 * np.clip(n[at] @ toward, 0, 1) ** 2
+                tone[at] = 0.1 + 0.72 * np.clip(flat[at] @ toward, 0, 1) ** 2 + shade[at]
             if m.metal:  # Metal throws back a little light from below.
                 tone[at] += m.metal * 0.34 * np.clip(away[at], 0, 1) ** 2 + m.metal * 0.12 * np.sign(facing[at]) * np.abs(facing[at])
             if m.gloss:
                 tone[at] += m.gloss * 0.9 * glint[at] ** 26
             if m.grain:
-                q = self.solids[key[0]][0].own(p[at]) / scale * (np.array([1, 0.13, 1]) if m.along == "y" else np.array([0.13, 1, 1]))
+                q = own * (np.array([1, 0.13, 1]) if m.along == "y" else np.array([0.13, 1, 1]))
                 tone[at] += m.grain * 0.34 * (_noise(q, 1.5) - 0.5)
             if m.wear:
-                q = self.solids[key[0]][0].own(p[at]) / scale
-                lumps, pits = _noise(q, 2.1, 3), _noise(q, 0.9, 5)
+                lumps, pits = _noise(own, 2.1, 3), _noise(own, 0.9, 5)
                 tone[at] -= m.wear * (0.6 * (lumps > 0.72) + 0.8 * (pits > 0.78))
                 tone[at] += m.wear * 0.4 * (lumps < 0.24)
             tone[at] += shift
-        return tone
+        return tone, n, dug
 
-    def _pixels(self, part, coat, tone, depth, normal, scale):
-        s, w, h = SAMPLES, self.w, self.h
+    def _pixels(self, part, coat, tone, depth, normal, groove, glow, scale):
+        s, w, h = self.samples, self.w, self.h
         def blocks(a):
             return a.reshape(h, s, w, s, -1).swapaxes(1, 2).reshape(h, w, s * s, -1)
-        part, coat, tone, depth, normal = blocks(part)[..., 0], blocks(coat)[..., 0], blocks(tone)[..., 0], blocks(depth)[..., 0], blocks(normal)
+        part, coat, tone, depth, groove = (blocks(a)[..., 0] for a in (part, coat, tone, depth, groove))
+        normal, glow = blocks(normal), blocks(glow)
         P, C = np.full((h, w), -1), np.full((h, w), -1)
         T, D, N = np.zeros((h, w)), np.full((h, w), -1e9), np.zeros((h, w, 3))
+        G, L = np.zeros((h, w), bool), np.zeros((h, w, glow.shape[-1]))
         for y, x in np.argwhere((part >= 0).sum(2) * 2 >= s * s):
             keys = [k for k in zip(part[y, x].tolist(), coat[y, x].tolist()) if k[0] >= 0]
             top = max(sorted(set(keys)), key=keys.count)
             at = (part[y, x] == top[0]) & (coat[y, x] == top[1])
             P[y, x], C[y, x] = top
             T[y, x], D[y, x], N[y, x] = tone[y, x, at].mean(), np.median(depth[y, x, at]), normal[y, x, at].mean(0)
+            G[y, x], L[y, x] = groove[y, x, at].mean() > 0.42, glow[y, x, at].mean(0)
         level = np.zeros((h, w), int)
         for y, x in np.argwhere(P >= 0):
             level[y, x] = np.searchsorted(self._made_of(P[y, x], C[y, x])[0].cuts, T[y, x])
         level = self._tidy(P, C, level)
+        if self.flesh:
+            level = self._flattened(P, C, level)
         level = self._edges(P, C, level, D, N, scale)
+        level[G & (P >= 0)] = np.minimum(level[G & (P >= 0)], 0)
         img = Image.new("RGBA", (w, h))
+        rim = self._rimmed(P, C, level, D, N, scale)
         for y, x in np.argwhere(P >= 0):
+            if rim[y, x]:
+                img.putpixel((x, y), (*(int(v) for v in self.rim_light[0]), 255))
+                continue
             tones = self._made_of(P[y, x], C[y, x])[0].tones
             step = self.dots.get((x, y), 0)
-            img.putpixel((x, y), (*tones[int(np.clip(level[y, x] + (step if isinstance(step, int) else 0), 0, len(tones) - 1))], 255))
-        self._outline(img, P)
+            n = level[y, x] + (step if isinstance(step, int) else 0)
+            c = np.array(tones[int(np.clip(n, 0, len(tones) - 1))], float) if n >= 0 else (np.array(tones[0]) + OUTLINE) / 2
+            for i, (_, _, color, _) in enumerate(self.lamps):  # In three steps, so it stays pixel art.
+                mix = np.searchsorted([0.16, 0.34, 0.56], L[y, x, i]) * 0.17
+                c = 255 - (255 - c * (1 - mix * 0.35)) * (1 - color / 255 * mix)
+            img.putpixel((x, y), (*(int(v) for v in np.clip(c, 0, 255)), 255))
+        if self.outline:
+            self._outline(img, P)
         for (x, y), what in self.dots.items():
             if what is None or isinstance(what, str):
                 img.putpixel((x, y), (0, 0, 0, 0) if what is None else (*(int(what[i:i + 2], 16) for i in (1, 3, 5)), 255))
         return img
+
+    def _flattened(self, P, C, level):
+        """Big flat patches with clean edges, as if laid down by hand, where a sculpture would shade off step by step: every
+        pixel takes the tone most of the pixels round it have, and a tone that is only a thin band between two others goes."""
+        h, w = level.shape
+        key = np.pad(P * 1000 + C, 1, constant_values=-9999)
+        for _ in range(1 if self.sinew else 3):
+            old = np.pad(level, 1)
+            votes = np.zeros((level.max() + 1, h, w))
+            for j in (-1, 0, 1):
+                for i in (-1, 0, 1):
+                    a, k = old[1 + j:h + 1 + j, 1 + i:w + 1 + i], key[1 + j:h + 1 + j, 1 + i:w + 1 + i]
+                    same = k == key[1:-1, 1:-1]
+                    for n in range(len(votes)):
+                        votes[n] += same * (a == n) * (1.0 + 0.6 * (i == 0 and j == 0))
+            level = np.where(P >= 0, votes.argmax(0), level)
+        return level
 
     def _tidy(self, P, C, level):
         """No lone pixels: one unlike all its neighbors of the same part takes their tone, unless it's a glint."""
@@ -449,16 +835,24 @@ class Piece:
         out = level.copy()
         light = LIGHT / np.linalg.norm(LIGHT)
         axes = np.stack(self._camera())
+        size = max(1.0, max(w, h) / 96)
         for y, x in np.argwhere(P >= 0):
             m = self._made_of(P[y, x], C[y, x])[0]
             for j, i in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1)):
                 if not (0 <= j < h and 0 <= i < w) or P[j, i] < 0 or m.glow:
                     continue
-                behind = D[j, i] - D[y, x] > 0.9 * scale
-                if behind and P[j, i] != P[y, x] and self.solids[P[j, i]][2]:
+                gap = (D[j, i] - D[y, x]) / scale
+                if gap > 0.9 and P[j, i] != P[y, x] and self.solids[P[j, i]][2]:
+                    out[y, x] = -1 if gap > 2.5 * size or self.sinew else 0
+                    if gap > 2.5 * size:
+                        break
+                elif gap > 3.5 * size and P[j, i] == P[y, x]:
                     out[y, x] = 0
-                    break
-                if P[j, i] == P[y, x] and N[y, x] @ N[j, i] < 0.8 and abs(D[j, i] - D[y, x]) < 2 * scale:
+                elif self.flesh and P[j, i] != P[y, x] and abs(gap) <= 0.9 and N[y, x] @ N[j, i] < 0.9 and self.solids[P[j, i]][2] and self.solids[P[y, x]][2]:
+                    a, b = axes @ N[y, x], axes @ N[j, i]
+                    if (a[0] - b[0]) * (x - i) + (a[1] - b[1]) * (y - j) < 0 and (a @ light < b @ light or out[j, i] >= 0 and a @ light == b @ light):
+                        out[y, x] = -1 if N[y, x] @ N[j, i] < 0.72 or self.sinew else 0
+                elif out[y, x] == level[y, x] and P[j, i] == P[y, x] and N[y, x] @ N[j, i] < 0.8 and abs(gap) < 2:
                     a, b = axes @ N[y, x], axes @ N[j, i]
                     ridge = (a[0] - b[0]) * (x - i) + (a[1] - b[1]) * (y - j) > 0
                     if ridge and a @ light > b @ light:
@@ -466,6 +860,24 @@ class Piece:
                     elif not ridge and a @ light < b @ light:
                         out[y, x] = max(level[y, x] - 1, 0)
         return out
+
+    def _rimmed(self, P, C, level, D, N, scale):
+        """Where the rim light falls: the last pixels of a mass before what's under or right of it."""
+        h, w = P.shape
+        out = np.zeros((h, w), bool)
+        if self.rim_light is None:
+            return out
+        axes, way = np.stack(self._camera()), np.array([0.5, 0.86])
+        for y, x in np.argwhere((P >= 0) & (level >= 0)):
+            m = self._made_of(P[y, x], C[y, x])[0]
+            if m.glow or self.rim_light[1] and m not in self.rim_light[1] or (axes @ N[y, x])[:2] @ way < 0.62:
+                continue
+            for j, i in ((y + 1, x), (y, x + 1)):
+                if 0 <= j < h and 0 <= i < w and P[j, i] >= 0 and P[j, i] != P[y, x] and (D[y, x] - D[j, i]) / scale > 1.2:
+                    out[y, x] = True
+        full = np.pad(out, 1)  # Broken lines, no dots.
+        near = sum(full[1 + j:h + 1 + j, 1 + i:w + 1 + i].astype(int) for j in (-1, 0, 1) for i in (-1, 0, 1)) - out
+        return out & (near > 0)
 
     def _outline(self, img, P):
         h, w = P.shape
