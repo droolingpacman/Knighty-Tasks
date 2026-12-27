@@ -1,7 +1,7 @@
 class_name Techniques
 extends RefCounted
 ## Techniques: three paths of four, bought with Scrolls. Each is a multiplier of its own, so its levels are worth as much late in
-## the year as early. Row by row they open with promotions and with levels learned in the rows before; a row also opens its
+## the year as early. Row by row they open with promotions and with levels learned; a row also opens its
 ## Forms (Forms), one of which he can fight with.
 
 ## Path -> [name, what it's about, its color]. An icon stands for each: the Technique in EMBLEMS.
@@ -28,7 +28,7 @@ const LIST := {
 	"fortune": {"name": "Fortune", "path": "oak", "row": 3, "pct": 2.0, "max": 25, "does": "+%s EXP"},
 }
 
-## Per row: the rank it needs, the levels needed in the rows before, and the Scrolls its first levels cost.
+## Per row: the rank it needs, the levels learned that it needs, and the Scrolls its first levels cost.
 const ROWS := [{"rank": 2, "levels": 0, "cost": 3.0}, {"rank": 4, "levels": 15, "cost": 8.0}, {"rank": 6, "levels": 40, "cost": 20.0},
 	{"rank": 9, "levels": 80, "cost": 50.0}]
 const COST_GROWTH := 1.12
@@ -61,23 +61,16 @@ static func total_levels(state: PlayerState) -> int:
 	return state.techniques.values().reduce(func(a, b): return a + b, 0)
 
 
-static func levels_before_row(state: PlayerState, row: int) -> int:
-	var total := 0
-	for id in state.techniques:
-		if LIST[id]["row"] < row:
-			total += state.techniques[id]
-	return total
-
-
+## Levels count whatever their row: some Techniques stood in an earlier one in older saves, which keep what they had open.
 static func row_open(state: PlayerState, row: int) -> bool:
-	return state.rank >= ROWS[row]["rank"] and levels_before_row(state, row) >= ROWS[row]["levels"]
+	return state.rank >= ROWS[row]["rank"] and total_levels(state) >= ROWS[row]["levels"]
 
 
 ## What a closed row waits for, the rank first: "Opens at Paladin", "Opens at 80 levels (62)".
 static func row_needs(state: PlayerState, row: int) -> String:
 	if state.rank < ROWS[row]["rank"]:
 		return "Opens at %s" % Promotion.name_of(ROWS[row]["rank"])
-	return "Opens at %d levels (%d)" % [ROWS[row]["levels"], levels_before_row(state, row)]
+	return "Opens at %d levels (%d)" % [ROWS[row]["levels"], total_levels(state)]
 
 
 static func cost(state: PlayerState, id: String) -> int:

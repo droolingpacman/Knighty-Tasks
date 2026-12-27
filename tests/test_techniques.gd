@@ -73,11 +73,21 @@ func test_long_breath_and_arcana_in_a_fight() -> void:
 	assert_near(c._skill_dmg(big) / c._skill_dmg("lunge"), 1.3, 0.001)
 
 
-func test_weapon_mastery_is_gone_from_older_saves() -> void:
-	var s := PlayerState.from_dict({"techniques": {"mastery": 4, "sharpen": 6}})
+func test_older_saves_get_weapon_masterys_scrolls_back_once() -> void:
+	var s := PlayerState.from_dict({"techniques": {"mastery": 5, "sharpen": 6}, "currencies": {"scrolls": 10}})
+	assert_eq(s.currencies["scrolls"], 10 + 50 + 57 + 63 + 71 + 79, "what the game asked for them")
+	assert_eq(PlayerState.from_dict(s.to_dict()).currencies["scrolls"], s.currencies["scrolls"], "only once")
+	assert_eq(PlayerState.from_dict({"techniques": {"mastery": "x"}}).currencies["scrolls"], PlayerState.new().currencies["scrolls"])
 	assert_eq(s.techniques, {"sharpen": 6})
 	assert_eq(s.unknown, {})
 	assert_eq(Techniques.total_levels(s), 6)
+
+
+func test_older_saves_keep_their_rows_open() -> void:
+	var s := PlayerState.from_dict({"rank": 6, "techniques": {"plunder": 20, "butcher": 20, "quick_mind": 3, "tenacity": 4}})
+	for row in 3: # Plunder and Butcher stood in the first two rows
+		assert_true(Techniques.row_open(s, row), "row %d" % row)
+	assert_false(Techniques.row_open(s, 3))
 
 
 func test_effect_text() -> void:

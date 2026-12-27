@@ -6,7 +6,7 @@ extends RefCounted
 const VERSION := 1
 ## Top-level save keys this build reads only to convert them (renamed or removed): never kept in `unknown`.
 const RETIRED_KEYS: Array = ["kills"] # 0 to OLD_RUN toward the auto-boss, before waves
-const RETIRED_TECHNIQUES: Array = ["mastery"] # Weapon Mastery, from before the paths
+const RETIRED_TECHNIQUES: Array = ["mastery"] # Weapon Mastery, from before the paths: its Scrolls come back (_mastery_scrolls)
 const RETIRED_SETTINGS: Array = ["dev_hero"] # the redrawn knight, while the old one was the default
 const OLD_RUN := 10
 const SLOT_KEYS: Array = ["skill_slots", "boss_slots"] ## The two sets of equipped skills...
@@ -188,6 +188,7 @@ static func from_dict(saved_state: Dictionary, backup := {}) -> PlayerState:
 	for id in d.get("techniques", {}):
 		if Techniques.LIST.has(id):
 			s.techniques[id] = int(d["techniques"][id])
+	s.currencies["scrolls"] += _mastery_scrolls(d.get("techniques", {}).get("mastery", 0))
 	for key in FORM_KEYS: # after a rollback a row may hold a second one: the first in Forms.LIST counts
 		for id in Forms.LIST:
 			if d.get(key, {}).has(id):
@@ -273,6 +274,15 @@ func _limit_look() -> void:
 		appearance[key] = usual[key]
 		if saved >= sizes[key]:
 			over_limit.get_or_add("appearance", {})[key] = [saved, usual[key]]
+
+
+## What `levels` of Weapon Mastery cost. It's gone from the next save, so it pays back once.
+static func _mastery_scrolls(levels: Variant) -> int:
+	var total := 0
+	if levels is float or levels is int:
+		for i in clampi(int(levels), 0, 15):
+			total += int(ceil(50.0 * pow(1.12, i)))
+	return total
 
 
 ## `saved` without its values of the wrong type, including those inside items, skills and techniques.

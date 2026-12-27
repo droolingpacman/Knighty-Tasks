@@ -200,6 +200,9 @@ func test_saves_from_older_builds_load_whole() -> void:
 			old["save"].erase("kills")
 		for key in PlayerState.RETIRED_SETTINGS:
 			old["save"]["settings"].erase(key)
+		if old["save"].get("techniques", {}).has("mastery"): # one level in each of these files, paid back in Scrolls
+			assert_eq(old["save"]["techniques"]["mastery"], 1.0, file)
+			old["save"]["currencies"]["scrolls"] += 50.0
 		for id in PlayerState.RETIRED_TECHNIQUES:
 			old["save"].get("techniques", {}).erase(id)
 		_assert_kept(old["save"], JSON.parse_string(JSON.stringify(s.to_dict())), file)
