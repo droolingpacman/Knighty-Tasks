@@ -165,12 +165,14 @@ picks that very piece for the game; **none is in it yet.** A few of them:
 - Fire lights what's round it (`lamp`), or it looks pasted on. It's one body of tongues, no two alike, red at the rim and pale at the core (`fire`): separate flames look like candles.
 - Hanging cloth is a wide strip with folds down its length and a torn hem (`cloth`), never a tube. Loose stones are few, large and flat-faced (`rock`): small round ones turn to rubble.
 - Walls are cut stone with joints one pixel wide that never break, and light along the top of each stone (`masonry`). An arch is a ring of lighter wedges with a keystone (`Piece.arch`), and the wall round it stays plain, or neither reads.
-- A pot or pan tips its mouth toward the viewer so what's in it shows (`vessel`). Seen as it would really stand, it's a dark slit.
+- A pot or pan tips its mouth toward the viewer so what's in it shows (`vessel`). Seen as it would really stand, it's a dark slit. Its far rim is darker than the near one, and a handle runs unbroken from the hook to the rim, or it's taken for a lid.
+- What glows by itself (`vessel`'s `hot`) keeps its color: one light patch in the middle, and its light on the walls round it. Pale all over, it's milk.
 - Under about 8 pixels wide a thing is drawn by hand, pixel by pixel (`stamp`): a ladle, a sprig, the ends of logs. Sculpted, it's a blob.
 - What's carved (`carve`) is dark, with light on the lip below and right of it; a wide cut may show a lighter floor. It leans with the stone and its edges stay worn: set straight by the pixel, a cross looks stamped on.
-  It needs a calm, light face round it (`stains` low); on a narrow, grainy board no mark reads.
+  It needs a calm, light face round it (`stains` low); on a narrow, grainy board no mark reads, so a sign has cracks along its grain and no writing.
 - Moss is one mass over a top edge that hangs down a little (`overgrow`), not patches here and there.
-- A fire under a pot lights only its belly; in a hearth it stands forward, so the arch catches it too (`fire`'s `front`). Too strong, it looks like rust.
+- A fire under a pot lights only its belly; in a hearth it stands forward, so the arch catches it too (`fire`'s `front`). Too strong, or with a straight top edge, it looks like rust.
+- Small things hang and stand before a wall in soot, dark but with its bricks just showing: against bare stone they're lost, and before plain black the wall is a hole.
 - Lean or set down a thing that would hide another's outline: the anvil only read once its hammer stood beside it.
 - Clean patches of one tone beat soft in-between tones, though the library has far more colors than ours: blends added to match its numbers lost to the plain version in 11 icons of 12.
 - Browns and golds stay deep; cream is for the last tone only.
