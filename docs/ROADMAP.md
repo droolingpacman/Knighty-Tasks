@@ -21,10 +21,11 @@ In: [the forge](ART_DIRECTION.md#the-forge) and `/forge`, our own art tool, now 
 camp props, a grade of armor past Wyrmforged on the knight with its sword (Starfallen), a mimic, a greater demon that breathes, and the knight's own tent grown cozy. **None is in the game yet.**
 - **Ask the user** which samples should go in. The cozy tent is chosen for [the camp, later](#14-the-camp-last-light-as-a-place-of-its-own). The camp props are the readiest: they were tried in a copy of the camp, by day and by
   night, at 70% of their size. The demon would need its walk, attack, special and death; Starfallen its three other weapons, ring, amulet and pacing (`/new-grade`).
-- **Try the handoff for real:** `pixellab.py --refine` has only been run against a stand-in for PixelLab, to spare the generations. Start with one seed of a piece that's right but plain, and see whether it betters the forge's own.
+- **The handoff to PixelLab works:** the signpost went through it for 1 generation, and the user likes how it came out (`candidates/forged/sign_101.png`). It's kept for the camp, like the tent. Next for it, when there are generations: the
+  other camp props, so that they match, since its wood came out warmer than theirs.
 - **To make it better:** the shield, chest and crates still look a little speckled; the `mastery` anvil needs a clear horn and a flat top; the straw dummy is too yellow and lumpy; the lantern's glass is flat stripes and lights nothing;
   shoulders and raised arms on creatures.
-- **Done when** a piece of the forge's is in the game, and the handoff has been tried.
+- **Done when** a piece of the forge's is in the game.
 
 ### Android's back button: check on the phone
 In: it goes back [one step at a time](MENUS.md#the-back-button) and leaves the app only from the battle.
@@ -318,7 +319,7 @@ The check-in is a talk at [the camp](CAMP.md), which is to become the player's o
 - **To put it in:** a second tent in `camp.py` with its snow, the grass kept clear of its rug, and its place in `CampScene`; `forge_tent.py` has the numbers from trying it in a copy of the game. Its lantern could flicker and light the ground.
 - **To settle with the user:** what brings each step (ranks, lands or evenings checked in; ranks suggested), how many steps there are, and how a new one is shown the first time.
 - **Ideas for other steps:** the fire (a ring of stones, then a pot over it), the seat (a log, then a bench), a rack for his weapons, a rug and lanterns outside, a banner with his crest, a bed for the cats, a better perch for Alistair, Vesper's shop
-  doing better too. Each one the same thing made better, never swapped for another, so it stays his camp.
+  doing better too, a signpost by the path (drawn: `candidates/forged/sign_101.png`). Each one the same thing made better, never swapped for another, so it stays his camp.
 
 - **Done when** the check-in happens in the camp with its new character, the camp follows the current land and has its cats, cosmetics can be unlocked
   and placed, all of it is checked in screenshots and captures on both Fold screens, and the docs describe it.
