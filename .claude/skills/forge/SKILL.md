@@ -15,7 +15,7 @@ the nearest thing with a clear build (a helmet for a person), or [PixelLab](../.
    - Silhouette first: it must be known by its outline alone at 32 px. One object, tilted (`turn(z=...)`, `yaw`, `pitch`) rather than flat on, unless it's an emblem.
    - Parts under 2 units wide vanish. Hand-place small things that matter with `stamp`, and exaggerate the rest: thicker handles, bigger rivets, three teeth instead of eight.
    - Break bare areas over about 8 px with a band, a crack or a stain: `carve(tube(...).size(1, 1, 30))` cuts a line.
-   - A board or beam that lies down gets `lies="x"` (or `"z"`), so its grain runs along it. Flames come from `fire`, which lights what's near. Rags and pennants are `cloth`, loose stones `rock`, walls `masonry` and `arch`, pots and pans `vessel` (it bubbles with `"bubble"`), moss `overgrow`, carvings `carve` and `engrave`.
+   - A board or beam that lies down gets `lies="x"` (or `"z"`), so its grain runs along it. Flames come from `fire`, which lights what's near. Rags and pennants are `cloth`, loose stones `rock`, walls `masonry` and `arch`, pots and pans `vessel` (it bubbles with `"bubble"`), moss `overgrow`, carvings `carve`.
    - Neighboring parts differ in material or in brightness (`tone`), or they melt together.
    - `kind` is the library it's held against (`icons`, `props`, `creatures`); scenery and creatures stand on the `ground`; creatures face left.
    - Rope, banners and other thin things: draw them over the finished picture with the pencil, as `forge_camp.py`'s `tent` does. A piece that comes as a picture goes in `DRAWN` with its kind.
@@ -30,7 +30,7 @@ the nearest thing with a clear build (a helmet for a person), or [PixelLab](../.
    For a whole set, give the board to a fresh subagent that sees only that picture: say two artists drew it, ask who drew which and why, and for the five weakest with a fix for each. What it
    names as the difference is what to work on; a trait all the forged ones share belongs in `forge.py`, not in one piece. For one piece, set it among five to seven of the library's and ask for a ranking, which one
    was made another way (a percentage for each) and why. When a part is named twice, redraw it whole rather than touch it up. Tell the user what they said, the bad with the good.
-   Changing a piece that's kept, or `forge.py` itself: `--pairs OUT` shuffles old and new side by side. Have a fresh subagent say which of each pair is better without telling it which is new, and keep only what wins.
+   Changing a piece that's kept, or `forge.py` itself: `--pairs OUT` shuffles old and new side by side. Have a fresh subagent say which of each pair is better without telling it which is new, and keep only what wins. What won is what was seen: after any later change to it, however small, compare again.
 5. **Show the user** the board, two or three versions of anything that matters, and let them pick.
 6. **Keep it as a sample.** `python3 tools/art/forge.py NAME` writes `tools/art/forged/NAME.png` (frames in a row), and `check.py` keeps it in step. To show how it would look in the game, try it in a throwaway copy of the
    project and send the picture.
