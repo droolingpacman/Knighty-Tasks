@@ -8,7 +8,9 @@ thoughts go under **Ideas**, problems under **Bugs**. The design behind each sys
 ### Training and Techniques: check on the phone
 In: [six drills](GEAR_AND_CUSTOMIZATION.md#training-self--training) on a page of their own, and [Techniques on three paths with Forms](SKILLS_AND_PROMOTIONS.md#2-techniques-skills--techniques),
 each with a picture of its own.
-- **Check on the phone:** the new pictures at their size (the redrawn ones above all: Battle Rhythm, Echo, Kindled, Killing Blow, Follow-Through), whether the four slots and the
+- **13 pictures to replace:** the user doesn't like Precision, Vitality, Iron Hide, Sharpened Edge, Battle Rhythm, Butcher, Follow-Through, Flowing Blade, Open Wounds, Killing Blow, Long Breath, Kindled and
+  Echo as they are. Six new ideas for each are drawn in `candidates/icon_options/`: let the user pick, copy each pick over its picture in `training/` or `techniques/`, give its words in `images.json`, and run `technique_icons.py`.
+- **Check on the phone:** the pictures at their size, whether the four slots and the
   switch between Farming and Bosses explain themselves, and whether a Form is felt in a fight: Echo's second numbers, Follow-Through's carried blow, Last Stand's gold flash.
 - **Forms to watch:** for bosses the year sim picks change from row to row through the year, but for farming it nearly always takes Follow-Through, Flowing Blade, Breaker and Killing Blow. If the user
   does too, give the Ember Forms something for a farming lap.
@@ -268,7 +270,7 @@ In: [two sets of skills, a smarter Equip best and what's holding you back](SKILL
 
 ### 11. Orders (the class ladder)
 The genre's first big goal: a second permanent ATK/HP multiplier on top of promotions.
-- Opens at Templar (days 26–49), starting the mid game. An Orders banner paid with **Stars** (shared with
+- Opens at Templar (days 28–51), starting the mid game. An Orders banner paid with **Stars** (shared with
   gear summons, so the player chooses), with summon levels and pity like the other banners.
 - About 12–15 Order ranks with original names. Merge 5 → 1 of the next rank, enhance with Ingots. The
   equipped Order multiplies ATK and HP; owned ones add a little, like gear.

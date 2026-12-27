@@ -106,6 +106,11 @@ The same words with another seed give another drawing, so try a few and pick by 
 3. `python3 tools/art/pixellab.py --pick FOLDER IMAGE SEED` puts the best in place. Set its `seed` in `images.json`.
 4. Leave the good spares in `candidates/`, delete the side-by-side picture and the bad ones.
 
+**Many ideas at once?** Two cheaper ways, for choosing what to draw rather than which try of it. Pick by eye all the same: about 1 in 10 came out dark or misread.
+- **A sheet:** `/create-1-direction-object` with `size` 32, `view` "sidescroller" and up to 64 `item_descriptions` draws 64 different icons for 10 generations. They wait in review: keep them with `/objects/ID/select-frames` (free),
+  then download each new object's `/zip`. Icons came out plainer and more realistic than one at a time.
+- **Four in one:** a 64×64 image described as "4 separate objects in a 2 by 2 grid", then "Top left: ...", draws four 32×32 icons for 1 generation.
+
 **Half right?** Don't start over: make the next try an edit of it (`"edit_of": "candidates/FOLDER/IMAGE_SEED"`), naming the one thing to change and everything to keep. That try stays in `candidates/`, since the words now start from it.
 
 A seed gives nearly the same picture again, not exactly. So **the saved drawing is the record**, and it's committed; the words and seed are for
