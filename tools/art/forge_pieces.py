@@ -5,7 +5,7 @@ judge the forge by."""
 
 import math
 
-from forge import Piece, ball, box, cone, cracks, gem, plate, ring, rod, smooth, tube, turned
+from forge import Piece, ball, box, cone, gem, plate, ring, rod, smooth, tube, turned
 from forge_camp import CAMP
 from forge_demon import demon
 from forge_starfallen import starfallen, stride, suit
@@ -226,8 +226,7 @@ def gravestone():
     for crack in ([(9, 3), (5.4, 5), (5.6, 8), (2, 10)],):
         p.paint(tube(crack, 0.55, 0.3).size(1, 1, 30).turn(z=-5), "stone", tone=-0.5)
     p.add(box(23, 4.4, 11, 1).at(0, 14, 0), "stone", tone=0.08)
-    p.add(ball(4.6, 1.8, 3).at(-7, 12, 4) | ball(3.4, 1.5, 3).at(6.6, 11.8, 5), "moss", skin=cracks(1.8, 0.05, 0.16))
-    p.paint(ball(5.4, 3, 9).at(-6.6, -13, 0) | ball(1.3, 3, 9).at(-6.6, -9.4, 0) | ball(1.1, 2.2, 9).at(-3.6, -10.6, 0), "moss", tone=0.06)
+    p.overgrow(0.52, 1)
     for x, z, lean in ((-12, 4, -2.4), (-10.6, 5, 0.6), (11, 5, 2.6), (9.6, 6, -0.4), (12.4, 4, 1)):
         p.add(tube([(x, 16.4, z), (x + lean * 0.4, 12.4, z), (x + lean, 9.4, z)], 0.8, 0.3), "moss", tone=0.16, seam=False)
     return p
@@ -236,20 +235,14 @@ def gravestone():
 def cauldron():
     """A cauldron bubbling over a small fire."""
     p = Piece((48, 48), fit=46, pitch=16, ground=True, kind="props")
-    pot = turned([(9, -7), (10.4, -7.4), (10.8, -6), (9.8, -4.6), (12.4, -1), (12.6, 3), (10, 8), (5, 10.4), (0.1, 10.8)])
-    p.add(pot - turned([(8.6, -9), (8.6, -5.4)]), "dark_iron", tone=0.08)
-    brew = turned([(8.8, -6), (8.8, -5), (0.1, -5)])
-    p.add(brew, "emerald", tone=-0.16)
-    for x, z, r in ((-4, 2.6, 1.7), (2.6, 1, 2.1), (5.6, -1, 1.2)):
-        p.add(ball(r).at(x, -5.8, z), "emerald", tone=-0.08)
+    p.vessel([(10.6, -7.4), (9.8, -4.8), (12.4, -1), (12.6, 3), (10, 8), (5, 10.4), (0.1, 10.8)], (0, 0, 0), "dark_iron", "emerald", ("emerald", "emerald", "emerald", "emerald"), tone=0.08, wall=1.4)
     for a in (-52, 52, 180):
         s, c = math.sin(math.radians(a)), math.cos(math.radians(a))
         p.add(rod((7.4 * s, 7.4, 7.4 * c), (9.4 * s, 15, 9.4 * c), 1.6, 1.1), "dark_iron")
-    p.add(ring(2.6, 0.8).turn(y=70).at(-12.6, -1.4, 3) | ring(2.6, 0.8).turn(y=-70).at(12.6, -1.4, 3), "iron")
+    p.add(ring(2.6, 0.8).turn(y=70).at(-12.6, -1.4, 3) | ring(2.6, 0.8).turn(y=-70).at(12.6, -1.4, 3), "dark_iron", tone=0.16)
     for a, b in (((-10, 16.4, 3), (6, 14.6, -3)), ((10, 16.4, 3), (-6, 14.8, -3)), ((0, 16.6, 8), (0, 14.4, -5))):
         p.add(rod(a, b, 1.7), "wood", tone=-0.06)
-    p.fire((0, 16.4, 4), 15, 9.6, 6)
-    p.lamp((0, 13.6, 7), 15, "ember", 0.95)
+    p.fire((0, 16.4, 4), 15, 9.6, 6, glow=0.75)
     return p
 
 
