@@ -275,7 +275,9 @@ func _ready() -> void:
 	courier.say = _float_text
 	courier.escort = owl
 	visibility_changed.connect(func():
-		if not is_visible_in_tree():
+		if is_visible_in_tree():
+			owl.look_again()
+		else:
 			courier.call_off())
 	_world.add_child(owl)
 	_world.move_child(owl, 0) # behind the fighters

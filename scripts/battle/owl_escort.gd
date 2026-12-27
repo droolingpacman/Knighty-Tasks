@@ -1,6 +1,7 @@
 class_name OwlEscort
 extends Button
-## Alistair flying along behind the knight while Last Light waits (Fireside.is_open). A tap on it goes to the camp for that (main.gd).
+## Alistair flying along behind the knight while Last Light waits (Fireside.is_open), until it has flown down to the camp: it stays there for
+## the rest of the evening. A tap on it goes to the camp (main.gd).
 ## It's part of the battle's world, behind the fighters, and only itself takes taps.
 
 const SCALE := 3.0
@@ -46,7 +47,15 @@ func refresh() -> void:
 	_wait = 1.0
 	_bird.texture = Wardrobe.sheet(Wardrobe.ALISTAIR)
 	var at := Vesper.now()
-	_wanted = Fireside.is_open(Game.journal, at["day"], at["hour"])
+	_wanted = Fireside.is_open(Game.journal, at["day"], at["hour"]) and not Alistair.has_perched(Game.state, at)
+
+
+## The battle is back in sight. If it went elsewhere meanwhile, nobody sees it leave.
+func look_again() -> void:
+	refresh()
+	if not _wanted:
+		_here = 0.0
+		visible = false
 
 
 func is_wanted() -> bool:

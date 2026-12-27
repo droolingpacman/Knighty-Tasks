@@ -145,6 +145,44 @@ func test_the_owl_of_the_battle_waits_for_it_to_be_seen() -> void:
 	_teardown()
 
 
+## Once it flew down it's at the camp for the evening, Last Light done or not; over the battle it's only seen bringing loot, and goes home after.
+func test_the_owl_stays_at_the_camp_for_the_evening() -> void:
+	var s := _setup()
+	var combat: Combat = _game.combat
+	_game.combat = Combat.new(Stats.compute(s))
+	Vesper.clock = {"day": DayKey.today(), "hour": 18}
+	var battle: Control = _main.find_children("*", "BattleView", true, false)[0]
+	var knight := Vector2(190, 500)
+	battle.owl.refresh()
+	for i in 50:
+		battle.owl.step(0.1, knight, 720.0)
+	assert_true(battle.owl.visible, "along with him until then")
+	_nav.open(CAMP)
+	_camp.scene.skip()
+	_nav.open(HOME)
+	assert_true(Fireside.is_open(_game.journal, DayKey.today(), 18), "Last Light still waits")
+	battle.size = Vector2(720, 700)
+	for i in 50:
+		assert_false(battle.owl.visible, "not even seen leaving")
+		battle.owl.step(0.1, knight, 720.0)
+	Offline.gather(s, 7200.0)
+	_game.changed.emit()
+	battle._sync_spoils(0.1)
+	assert_eq(battle.courier._state, "carrying")
+	for i in 100:
+		battle.owl.step(0.1, knight, 720.0)
+		battle._sync_spoils(0.1)
+	assert_false(battle.owl.visible or battle.courier.is_out(), "home to the camp")
+	_nav.open(CAMP)
+	assert_true(_camp.scene.owl.is_sitting())
+	_nav.open(HOME)
+	Vesper.clock["day"] = DayKey.shift(DayKey.today(), 1)
+	battle.owl.refresh()
+	assert_true(battle.owl.is_wanted(), "with him again the next evening")
+	_game.combat = combat
+	_teardown()
+
+
 func test_the_talk_waits_for_the_owl_to_land() -> void:
 	_setup()
 	Vesper.clock = {"day": DayKey.today(), "hour": 18}

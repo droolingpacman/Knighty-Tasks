@@ -1,7 +1,7 @@
 class_name FiresideButton
 extends Button
 ## The scroll among the lasting buffs at the top right of the battle (BattleView.buffs), once Last Light is done: the time the
-## knight's rest still has to run. It opens the answers. Until it's done the owl flying with him is the way there (OwlEscort).
+## knight's rest still has to run. It opens the answers. Until it's done the way there is the owl flying with him (OwlEscort), or the camp.
 
 const SIDE := Vector2(92, 94)
 const REACH := 8.0 ## Taps count this far outside it, for a thumb-sized target.
