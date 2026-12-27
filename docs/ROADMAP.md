@@ -104,7 +104,7 @@ Farming should flow more as it does in Slayer Legend (inspiration, not a copy): 
    - The new sounds: Breakthrough, Cinder Step and its burst.
 - **What Slayer Legend does,** measured from clips: ten waves fill the bar, a chest ends the lap, monsters never move, a wave of 10 takes about 8.7 s with skills off. He runs 1.07 screens a second on any
   stage, about 1.8 with its speed buff (10 s of every 20), 2.5 to 3 in its short charge (every 0.5 s) and 3.7 in its long one (every 5 s). He stands still 53% of the time without skills and 20% with them.
-  Its monsters' health doesn't depend on wave size; ours does on purpose. In the year sim he stands still about 73% of the time in the first weeks and 45% late.
+  Its monsters' health doesn't depend on wave size; ours does on purpose. In the year sim he stands still nearly 80% of the time in the first weeks and about a third late.
 - **Done when** the user likes the flow on the phone early, in the middle and late.
 
 ### The Shop and crests: check on the phone
@@ -244,8 +244,8 @@ Agreed with the user. The artwork waits for more PixelLab generations; the desig
 - **More stages:** at the 18 stages a rank takes now, six ranks need 108 more, from chapter 29 to 39. Stages have no end in the code, but the last land, the Abyssal Spire, starts at chapter 26 and would hold
   them all. So also:
   - three or four new lands after it, 3 or 4 chapters each, with two enemies, a boss, named areas and lines ([recipe](ART_DIRECTION.md#biomes)),
-  - boss health and blows, which stop changing at stage 240, and a second breather if the sim shows a long wait,
-  - gear past Wyrmforged, which by then is a tier like any other (`/new-grade`), and Techniques and training that don't run out.
+  - boss health and blows, which stop changing at stage 240, and an easier stretch if the sim shows a long wait,
+  - gear past Wyrmforged, which by then is a tier like any other (`/new-grade`), and Techniques that don't run out, as Training doesn't.
 - **Done when** the six ranks and their stages are in with art, unlocks, tests and docs, no rank won in an older save changes, and the year sim run on to the last rank has no wait longer than today's.
 
 ### 9. Stage rewards: per-kill materials, gear drops
@@ -262,9 +262,9 @@ Gold and EXP per wave are in [Level flow](#level-flow-ten-waves-to-a-stage).
 ### 10. Skill loadouts and the balance pass: check on the phone
 In: [two sets of skills, a smarter Equip best and what's holding you back](SKILLS_AND_PROMOTIONS.md#1-skills), and [a year in a new shape](SKILLS_AND_PROMOTIONS.md#5-the-1-year-pace).
 - **Check:** whether the change to the Bosses set is noticed and felt, whether the two tabs above the slots are clear, whether Equip best takes a noticeable moment, and whether the hint on Self › Promotion names the right thing.
-- **Check the balance:** whether late bosses feel like a race against the clock, and whether enemies on the stage the player's save is at now are still fun to farm, since most stages past the first
-  few chapters are tougher than before (twice the health at stage 30, 5 times at 120; higher rank multipliers make up for most of it). An older save [farms up to about half as much](SKILLS_AND_PROMOTIONS.md#after-changing-the-pace) until he catches up.
-- **Check the start:** whether the first two weeks still go too fast, and whether week 3 is tense or only frustrating: on day 21 the knight fell in 3 of 4 live runs of the year sim, 1 of 4 with the quicker start.
+- **Check the balance:** whether late bosses feel like a race against the clock, and whether enemies on the stage the player's save is at now are still fun to farm. Since Training and Techniques multiply, enemies have 1.3 times the health at stage 60, 4 times at 120 and 11 times
+  at 188, so a save from before may have to [travel back](SKILLS_AND_PROMOTIONS.md#after-changing-the-pace) until its drills and Techniques are learned again.
+- **Check the start:** whether the first two weeks still go too fast, and whether the first month is tense or only frustrating: in the year sim he falls to regular enemies then in about one year of three.
   [What the knobs do](SKILLS_AND_PROMOTIONS.md#what-the-knobs-do-measured) has the numbers for going further or back.
 - **Done when** the user has checked these, and fixes are in.
 
@@ -346,11 +346,10 @@ The check-in is a talk at [the camp](CAMP.md), which is to become the player's o
   drawings ([recipe](KNIGHT.md#drawing-an-armor)), about 10 generations each.
 - Vesper and Alistair could also have outfits that are earned or picked rather than dated; what's owned and picked would be new save data.
 - More outfits for the knight: seasonal ones and new milestones ([recipe](KNIGHT.md#adding-to-him)).
-- Late laps last about 50 s on average, but 30 to 40 s where waves are small (6 to 9 enemies) and up to 70 s where they're big. If the short ones feel hurried on the phone, give small
+- Late laps last about 40 s on average, but 30 to 35 s where waves are small (6 to 9 enemies) and 50 to 60 s where they're big. If the short ones feel hurried on the phone, give small
   late waves more health and as much more pay (`Balance.WAVE_HP`, `WAVE_PAY`).
 - With Challenge open at any time, the year sim's player beats early bosses as soon as its power allows and
-  reaches stages whose regular enemies it can't yet clear well: the knight falls a few times in weeks 1–2
-  (lowest HP 2%), which it didn't when each boss waited for ten kills. Watch whether players hit this.
+  reaches stages whose regular enemies it can't yet clear well: in one of three years the knight fell twice around day 10 and again around day 30, which it didn't when each boss waited for ten kills. Watch whether players hit this.
 - Tapping Challenge while a lap's chest is out waits for the knight to open it and the fade (about 3 s);
   if that feels slow, the chest could be skipped (or opened at once) when a fight is asked for.
 

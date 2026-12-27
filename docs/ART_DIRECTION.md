@@ -159,7 +159,7 @@ lantern in `nav_icons.py`, needs [a new base](DESIGN.md#updates).
 | Script | Makes |
 |---|---|
 | `pixel.py` | Shared drawing tools: canvas, lines, polygons, dithering, auto-outline |
-| `pixellab.py` | Draws and animates the characters in `characters.json`, the props in `props.json` and the images in `images.json`, with PixelLab (only those not drawn yet; `--tries` and `--pick` to choose a seed; `--redo-anims` redraws a character's animations) |
+| `pixellab.py` | Draws and animates the characters in `characters.json`, the props in `props.json` and the images in `images.json`, with PixelLab (only those not drawn yet; `--tries` and `--pick` to choose a seed; `--sheet` for [many at once](../.claude/skills/art-batch/SKILL.md); `--redo-anims` redraws a character's animations) |
 | `characters.py` | Sheets from PixelLab's frames: [the enemies](#enemies) and their measures, and the shared tool that indexes the knight's sheets |
 | `weapons.py` | Draws the [weapons](WEAPONS.md#files) from the outlines in `weapon_shapes.py`, for `player.py` and `camp.py`, and the sketches their icons are shaded from (`--sketch`) |
 | `check.py` | A check, not art: that all the art is what its scripts make |

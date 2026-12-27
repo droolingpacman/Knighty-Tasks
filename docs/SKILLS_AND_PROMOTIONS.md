@@ -270,12 +270,12 @@ Every rank multiplies ATK and HP **for good**:
 
 | Rank | Stage needed | ATK & HP | Total | Unlocks |
 |---|---|---|---|---|
-| Squire | 2-1 | ×2.4 | ×2 | 2nd skill slot |
+| Squire | 2-1 | ×2.4 | ×2.4 | 2nd skill slot |
 | Man-at-Arms | 3-1 | ×2.1 | ×5 | Techniques row 1, 1st Form |
 | Sergeant | 4-3 | ×2.2 | ×11 | 3rd skill slot |
 | Knight | 5-7 | ×2.2 | ×25 | Techniques row 2, 2nd Form |
-| Knight-Errant | 7-3 | ×2.2 | ×56 | 4th skill slot |
-| Banneret | 9-1 | ×2.2 | ×126 | Techniques row 3, 3rd Form |
+| Knight-Errant | 7-3 | ×2.2 | ×57 | 4th skill slot |
+| Banneret | 9-1 | ×2.2 | ×127 | Techniques row 3, 3rd Form |
 | Templar | 10-9 | ×2.1 | ×266 | 5th skill slot |
 | Warden | 12-7 | ×2.0 | ×536 | Offline time +2h |
 | Paladin | 14-5 | ×2.0 | ×1.07K | Techniques row 4, 4th Form |
@@ -285,7 +285,7 @@ Every rank multiplies ATK and HP **for good**:
 | Ashen Knight | 21-7 | ×2.0 | ×17.2K | |
 | Grave Knight | 23-5 | ×2.0 | ×34.3K | |
 | Abyssal Knight | 25-3 | ×2.0 | ×69.2K | |
-| Voidbound | 27-1 | ×2.0 | ×141K | |
+| Voidbound | 27-1 | ×2.0 | ×142K | |
 | Legend | 29-1 | ×2.3 | ×320K | |
 
 ## 4. Hero level and Vesper's Favors
@@ -338,7 +338,7 @@ Sources: [Slayer Legend Wiki](https://slayerlegend.wiki/), [Promotions](https://
 - **Enemy toughness grows fast early, then slower.** Each stage multiplies enemy HP by a rate that starts at
   ~35% and settles to ~11% (`Balance.enemy_hp_log`). Early stages fly by; late ones are a grind.
 - **Promotions are a sawtooth.** Every promotion at least doubles ATK and HP (`Promotion.LEAST_JUMP`), a little more early on. That cancels 30% of the toughness gained since the last
-  rank early on and about 40% later. A promotion feels like a big jump, good for the next several stages; the rest has to
+  rank early on, rising to 38% at the last. A promotion feels like a big jump, good for the next several stages; the rest has to
   come from gear, skills, training and techniques, and that is the grind between trials.
 - **Late fights are a race against the clock.** Enemy damage grows slower than HP (exponent 0.72), and boss blows soften on top, so from stage 100 on most lost boss fights run out of time.
   HP still decides early bosses and many Trials.
@@ -359,7 +359,7 @@ one Fortitude, Crystals and Hearts spent on the lowest drill, the best Form of e
 | Warden | 53–82 (61) | Voidbound | 360–396 (375) |
 | Paladin | 79–101 (87) | | |
 
-Much of the spread comes from summon luck, so compare twenty seeds before tuning for a few days. The option `no_fireside` runs the year without Last Light, and `quick` leaves out the live laps.
+Much of the spread comes from summon luck, so compare twenty seeds before tuning for a few days. The option `no_fireside` runs the year without Last Light, `skip=crystals` or `skip=hearts` without Health or Care tasks, and `quick` leaves out the live laps.
 The sim also reports how long won fights last (about 10 seconds early, 20 to 25 from stage 50 on) and whether the others are lost to the clock or to blows: up to stage 50 most lost bosses are lost to blows, from stage 100 on 5 in 6 to the clock, while Trials are lost about as often to blows.
 
 The deepest stage reached, over the same seeds (and the median):
@@ -411,7 +411,7 @@ the gaps between them, so visible upgrades never dry up.
 | Favor goals, rewards and Vesper's words | `VesperFavors.STEPS` |
 
 ### What the knobs do, measured
-Each result is from 20 seeds of the year sim, as a starting point for the next change.
+Each result is from 20 seeds of the year sim where it says nothing else, as a starting point for the next change.
 
 - **The three `ENEMY_HP_RATE` numbers go together.** Median days with other curves:
 

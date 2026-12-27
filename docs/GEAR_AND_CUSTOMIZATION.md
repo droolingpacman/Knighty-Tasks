@@ -147,8 +147,8 @@ and stays there (`Balance.TRAINING_COST`), so a Big task always buys at least a 
 - **Waves:** every wave of a stage has the same number of enemies (`Balance.WAVE_SIZES`, `WAVE_ROUND`): 1 to 3 on stages 1–10, 3 or 4 to stage 30, 5 to 60,
   6 to 8 to 100, 10 to 120, 12 to 16 to 150, and from there on anywhere from 6 to 18, a few stages on each size. Health, blows, Gold and EXP belong to
   the whole wave (`Balance.wave_hp`, `wave_atk`, `wave_pay`) and are shared among its enemies. So on the same stage a small wave has tough enemies that
-  hit hard, and a big one is a crowd to cut through. A lap takes about 2 minutes early in the year, and from 50 seconds to
-  2 minutes late, longest where the waves are biggest.
+  hit hard, and a big one is a crowd to cut through. A lap takes about 2 minutes in the first weeks, and from the second month on
+  30 seconds to a minute, longest where the waves are biggest.
 - Tap **Challenge** on the stage plate to fight the stage's boss at any time. The lap under way ends in a
   quick fade and the boss comes at once, with **30 seconds** to beat it ([below](#boss-fights)).
   Until you tap, the knight keeps farming laps. With *Challenge bosses automatically* (Settings, off by
@@ -160,7 +160,7 @@ and stays there (`Balance.TRAINING_COST`), so a Big task always buys at least a 
 - **Region map** (tap the stage plate): a banner for each land, cut from its background, with locked lands
   dimmed until their first stage is reached. Tap a land for its stages and tap a stage to go there: any
   cleared stage and the next one. Moving starts the stage afresh; travel waits while a promotion Trial is on.
-- Enemy HP grows ~35% per stage early, settling to ~7% per stage late; damage grows more slowly; gold 9%.
+- Enemy HP grows ~35% per stage early, settling to ~11% per stage late; damage grows more slowly; gold 9%.
   Bosses have [many times that](#boss-fights).
 - First clear of a boss: a few Ingots. At a chapter's end, also 5 Stars and 3 Scrolls.
 - **Promotion Trials:** once you reach a rank's stage, beat its monster to be promoted (big permanent
@@ -172,7 +172,7 @@ year, with Grave Knight in its last quarter and the last ranks beyond it. Detail
 [SKILLS_AND_PROMOTIONS.md](SKILLS_AND_PROMOTIONS.md#5-the-1-year-pace).
 - **Offline earnings:** when you return, a [sack over the battle](MENUS.md#pages) holds the Gold and EXP you'd have earned on your current stage
   while you were away (`Offline`; whether the phone closed the game or kept it frozen in the background,
-  and only for absences over a minute), the laps' chests included. Nothing is paid before the tap: it waits in the save, and another absence adds to it, up to 8 hours in all (12 with the Warden and Champion ranks). It's worked out rather than played (`Combat.farm_rate`), within about 20% of live laps all year with a Farming set from Equip best,
+  and only for absences over a minute), the laps' chests included. Nothing is paid before the tap: it waits in the save, and another absence adds to it, up to 8 hours in all (12 with the Warden and Champion ranks). It's worked out rather than played (`Combat.farm_rate`), within about a quarter of live laps all year with a Farming set from Equip best,
   and the year sim prints both.
 
 ---

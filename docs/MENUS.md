@@ -34,6 +34,7 @@ any colors at run time, for tiles colored by grade. Results are cached.
 Pages leave room. Structure is drawn with space and tone rather than frames:
 - A page starts with the iron band (`PageHeader`) holding its small page tabs, or its title, and at the right
   the expand button. The tabs' plates are drawn small, but each takes taps over the band's full height.
+  A page holds five tabs at most: past four they get narrower, and a sixth would push the page off a phone's right edge (a test checks the width).
 - List rows are slate slabs set in the wall, with a lit upper edge but no border (`UITheme.row`), tinted only to mean something
   (violet for the hero level, gold for the next rank). Never put a frame inside a frame.
 - Side margins are 20 px (`UITheme.PAGE_SIDE`), rows sit 8–14 px apart, tiles in a grid 18 px or more.
@@ -148,7 +149,7 @@ typical phone. So:
   screen (`main.gd`: `HOME_SHARE` for the home pane, `MENU_SHARE` for an open tab): the road stays at the bottom of the battle and more sky shows above,
   under the stage plate. On a wide screen the six skill slots stand in one row.
   A wider battle shows more road behind the knight; enemies still walk in at the right edge.
-- On a wide screen the menus add columns rather than stretch (`ReflowGrid`): task rows and Growth rows go two across,
+- On a wide screen the menus add columns rather than stretch (`ReflowGrid`): task rows and Growth rows go two across, Training's two halves stand side by side,
   the Gear grades sit side by side and the skill collection widens. Pop-ups
   keep their phone width. The expand
   button in a page's header lets the menu take the battle's space too, leaving a one-line strip with the

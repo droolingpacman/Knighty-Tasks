@@ -53,7 +53,7 @@ After that the game updates itself from **Settings › Updates** (in the top bar
 - **Run it:** install [Godot 4.8](https://godotengine.org/download), import `project.godot`, and press F5.
   It runs in a phone-shaped window.
 - **Import assets** (after adding or changing any): `godot --headless --import`
-- **Tests:** `godot --headless --script res://tests/run_tests.gd`. New tests go in `tests/test_*.gd`,
+- **Tests:** `godot --headless --script res://tests/run_tests.gd`, or only some with their names after it (`-- ui forms`). New tests go in `tests/test_*.gd`,
   extend `TestCase`, and are found automatically.
 - **Simulate a year of play:** `godot --headless --script res://tests/sim_year.gd -- <seed> <days>`
 - **Screenshots** (needs xvfb-run): `tools/dev/screenshots.sh docs` for every doc screenshot, or
