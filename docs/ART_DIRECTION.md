@@ -127,6 +127,8 @@ game** until the user says so. A few of its samples, all of them in `tools/art/f
 - **Pencil** what's soft or alive: faces, bodies, wings, hands, fur, and icons that must be exact. `forge_draw.py`'s `Sheet` takes flat planes, each at one step of a material's tones, one
   layer to a body part. Sculpted, the same things come out as balloons and tubes, like a toy.
 
+- **Draw over what's there** to better a picture the game has (`forge_tent.py`): lay the new parts on the old picture and leave its good parts alone, pixel for pixel. Redrawing them loses more than it gains.
+
 **The rules it draws by,** good for any art made here:
 - Light from the upper left and a little in front. Undersides and folds go dark, and parts throw shadows on each other.
 - 5 to 7 hard tones to a material, no blur: shades lean cold or red, lights lean warm. White only as a small glint, and only on what's glossy.
@@ -195,7 +197,7 @@ lantern in `nav_icons.py`, needs [a new base](DESIGN.md#updates).
 | `pixel.py` | Shared drawing tools: canvas, lines, polygons, dithering, auto-outline |
 | `pixellab.py` | Draws and animates the characters in `characters.json`, the props in `props.json` and the images in `images.json`, with PixelLab (only those not drawn yet; `--tries` and `--pick` to choose a seed; `--sheet` for [many at once](../.claude/skills/art-batch/SKILL.md); `--redo-anims` redraws a character's animations) |
 | `forge.py`, `forge_draw.py`, `forge_tools.py` | [The forge](#the-forge) (also needs numpy): how it sculpts, its pencil, and its boards and measuring |
-| `forge_pieces.py`, `forge_camp.py`, `forge_starfallen.py`, `forge_demon.py` | What it draws, into `tools/art/forged/`: icons and small things, a tent and camp props, a grade of armor and its sword, a greater demon |
+| `forge_pieces.py`, `forge_camp.py`, `forge_tent.py`, `forge_starfallen.py`, `forge_demon.py` | What it draws, into `tools/art/forged/`: icons and small things, a tent and camp props, the knight's own tent grown cozy, a grade of armor and its sword, a greater demon |
 | `characters.py` | Sheets from PixelLab's frames: [the enemies](#enemies) and their measures, and the shared tool that indexes the knight's sheets |
 | `weapons.py` | Draws the [weapons](WEAPONS.md#files) from the outlines in `weapon_shapes.py`, for `player.py` and `camp.py`, and the sketches their icons are shaded from (`--sketch`) |
 | `check.py` | A check, not art: that all the art is what its scripts make |

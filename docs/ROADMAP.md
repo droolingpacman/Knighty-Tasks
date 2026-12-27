@@ -21,7 +21,9 @@ In: [the forge](ART_DIRECTION.md#the-forge) and `/forge`, which draw without Pix
 a tent and eight camp props, a grade of armor past Wyrmforged on the knight with its sword (Starfallen), a mimic, and a greater demon that breathes.
 - **Where it stands:** reviewers who weren't told which is ours put the tent and props level with the library's or above, the armor icon second to fourth of eight, and the demon first or third of six. They
   still pick out ours more often than chance, though less and less surely.
-- **Ask the user** which samples hold up, and whether any should go in. The tent and the camp props are the readiest: they were tried in a copy of the camp, by day and by night, at 70% of their size. The
+- **The tent, next:** the user chose to go on with it, as the camp's own tent made cozier now the knight has come some way (`forge_tent.py`): flaps tied back, a lantern, a bed, a rug, his shield (no flag: the user had it taken off). If it goes in, settle
+  whether it takes the old one's place or comes at a rank; `forge_tent.py` says where it stands. Its lantern could flicker and light the ground at night.
+- **Ask the user** which samples hold up, and whether any should go in. The camp props are the readiest: they were tried in a copy of the camp, by day and by night, at 70% of their size. The
   demon would need its walk, attack, special and death; Starfallen its three other weapons, ring, amulet and pacing (`/new-grade`).
 - **To make it better:** shoulders and raised arms on creatures; icons, which come out cleaner and more regular than the library's.
 - **Done when** the user has picked, and the picks are in the game or the idea is dropped.
