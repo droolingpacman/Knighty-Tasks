@@ -15,7 +15,7 @@ the nearest thing with a clear build (a helmet for a person), or [PixelLab](../.
    - Silhouette first: it must be known by its outline alone at 32 px. One object, tilted (`turn(z=...)`, `yaw`, `pitch`) rather than flat on, unless it's an emblem.
    - Parts under 2 units wide vanish. Exaggerate: thicker handles, bigger rivets, three teeth instead of eight.
    - Break bare areas over about 8 px with a band, a crack or a stain: `paint(tube(...).size(1, 1, 30), same_material, tone=-0.4)` engraves a line.
-   - A board or beam that lies down gets `lies="x"` (or `"z"`), so its grain runs along it. A fire gets a `lamp`, so it lights what's near.
+   - A board or beam that lies down gets `lies="x"` (or `"z"`), so its grain runs along it. Flames come from `fire`, with a `lamp` so they light what's near. Rags and pennants are `cloth`, loose stones `rock`.
    - Neighboring parts differ in material or in brightness (`tone`), or they melt together.
    - `kind` is the library it's held against (`icons`, `props`, `creatures`); scenery and creatures stand on the `ground`; creatures face left.
    - Rope, banners and other thin things: draw them over the finished picture with the pencil, as `forge_camp.py`'s `tent` does. A piece that comes as a picture goes in `DRAWN` with its kind.

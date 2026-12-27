@@ -162,7 +162,9 @@ picks that very piece for the game; **none is in it yet.** A few of them:
 - Edges of wood and stone chip: a few notches of ink cut in from the outline, and ends split along the grain. The outline itself stays whole.
 - All materials share their deepest shade, which holds a piece of many materials together.
 - Grain runs along a board. One that lies down has to say so (`lies="x"`), or it's grained across and turns to speckle.
-- Fire lights what's round it (`lamp`), or it looks pasted on.
+- Fire lights what's round it (`lamp`), or it looks pasted on. It's one body of tongues, no two alike, red at the rim and pale at the core (`fire`): separate flames look like candles.
+- Hanging cloth is a wide strip with folds down its length and a torn hem (`cloth`), never a tube. Loose stones are few, large and flat-faced (`rock`): small round ones turn to rubble.
+- Lean or set down a thing that would hide another's outline: the anvil only read once its hammer stood beside it.
 - Clean patches of one tone beat soft in-between tones, though the library has far more colors than ours: blends added to match its numbers lost to the plain version in 11 icons of 12.
 - Browns and golds stay deep; cream is for the last tone only.
 
