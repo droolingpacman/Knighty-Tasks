@@ -3,6 +3,7 @@ and images.json, and keeps the raw frames.
 
 Usage: python3 tools/art/pixellab.py [--redo-anims] [--portraits] [name ...]
        python3 tools/art/pixellab.py --tries FOLDER IMAGE SEED [SEED ...]
+       python3 tools/art/pixellab.py --refine NAME SEED [SEED ...] [--words "WHAT IT IS"]
        python3 tools/art/pixellab.py --sheet FOLDER [--fours]
        python3 tools/art/pixellab.py --left      how many generations are left this month (free)
   --redo-anims  delete the named characters' animations on PixelLab and draw them again
@@ -10,6 +11,8 @@ Usage: python3 tools/art/pixellab.py [--redo-anims] [--portraits] [name ...]
   --tries       draw one image of images.json once per seed into candidates/FOLDER/, and all of them side by side in
                 candidates/FOLDER/IMAGE_tries.png. --pick FOLDER IMAGE SEED then keeps one: it's copied into place
                 and its seed must be put in images.json. An outfit's picture is named OUTFIT/IMAGE (halloween/portrait)
+  --refine      finish a piece of the forge (forged/NAME.png), 1 generation a seed: its shape and colors stay, the shading and small
+                things are PixelLab's. They go to candidates/forged/, and side by side after the forge's own in NAME_tries.png
   --sheet       draw many different pictures at once, those of candidates/FOLDER/words.json that have no drawing yet, and
                 lay them out in candidates/FOLDER/board.png. 10 to 15 generations for the whole sheet (64 pictures at 32 px,
                 16 at 64 px); with --fours, 1 for every four. When to use which: the art-batch skill
@@ -211,12 +214,17 @@ def decode(img):
 	return base64.b64decode((img if isinstance(img, str) else img["base64"]).split(",")[-1])
 
 
+def start(name):
+	"""The picture an edit starts from: one of PixelLab's, or with `forged/` before its name, one the forge drew (forge.py)."""
+	return os.path.join(HERE if name.startswith("forged/") else OUT, name + ".png")
+
+
 def draw(spec, info, seed):
 	"""PNG bytes of one image of images.json: an edit of another picture, or drawn from its words."""
 	style = info.get("style", spec["style"])
 	edited = info.get("edit_of", spec.get("edit_of"))
 	if edited:
-		source = base64.b64encode(open(os.path.join(OUT, edited + ".png"), "rb").read()).decode()
+		source = base64.b64encode(open(start(edited), "rb").read()).decode()
 		r = call("POST", "/edit-image-pixen", {"image": {"type": "base64", "base64": source},
 			"description": style.replace("%s", info["description"]), "seed": seed, "no_background": True})
 		return image_of(r["background_job_id"])
@@ -246,6 +254,8 @@ def tries(images, folder, image, seeds):
 		return Image.open(path).convert("RGBA")
 	with ThreadPoolExecutor(4) as pool:
 		drawn = list(pool.map(one, seeds))
+	if folder == "forged": # what it was, to see whether it got better
+		drawn.insert(0, Image.open(start("forged/" + image)).convert("RGBA"))
 	zoom = max(1, 256 // drawn[0].width)
 	wide, high = drawn[0].width * zoom + 8, drawn[0].height * zoom + 8
 	board = Image.new("RGB", (wide * len(drawn), high), (58, 46, 60))
@@ -255,6 +265,26 @@ def tries(images, folder, image, seeds):
 	path = os.path.join(target, image + "_tries.png")
 	board.save(path)
 	log("seeds", *seeds, "side by side in", path)
+
+
+REFINE = ("Refine this %s with crisp hand-pixelled shading, richer materials, worn edges and small details. Dark fantasy pixel art, thick near-black outline, "
+	"light from the upper left. Same object, same shape, same outline, same colors, same place.")
+
+
+def refine(name, seeds, words):
+	"""Has PixelLab finish what the forge drew (1 generation a seed)."""
+	path = start("forged/" + name)
+	if not os.path.exists(path):
+		sys.exit("No %s: draw it first with forge.py %s" % (os.path.relpath(path, HERE), name))
+	size = Image.open(path).size
+	if min(size) < 32 or max(size) > 256: # one frame of a small thing, not a row of them
+		sys.exit("%s is %d by %d: only a single picture of 32 to 256 px can be refined" % (name, *size))
+	left = call("GET", "/balance")["subscription"]["generations"]
+	new = [s for s in seeds if not os.path.exists(os.path.join(OUT, "candidates", "forged", "%s_%s.png" % (name, s)))]
+	if left < len(new):
+		sys.exit("%d tries, but only %g generations are left this month" % (len(new), left))
+	info = {"edit_of": "forged/" + name, "description": words or name.replace("_", " ")}
+	tries({"forged": {"style": REFINE, "images": {name: info}}}, "forged", name, seeds)
 
 
 def slots(size):
@@ -484,6 +514,13 @@ def main():
 	images = {k: v for k, v in json.load(open(os.path.join(HERE, "images.json"))).items() if not k.startswith("_")}
 	if "--left" in sys.argv:
 		print(call("GET", "/balance")["subscription"]["generations"])
+		return
+	if "--refine" in sys.argv:
+		words = ""
+		if "--words" in sys.argv:
+			words = sys.argv[sys.argv.index("--words") + 1]
+			args.remove(words)
+		refine(args[0], args[1:], words)
 		return
 	if "--tries" in sys.argv:
 		tries(images, args[0], args[1], args[2:])
