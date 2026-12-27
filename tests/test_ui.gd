@@ -1267,6 +1267,39 @@ func test_alistair_brings_the_sack() -> void:
 	_game.journal = journal
 
 
+## A menu opened while it speaks: the sack goes up to where the words are, so they make way.
+func test_alistairs_words_make_way_for_the_sack() -> void:
+	var s := _setup()
+	var combat: Combat = _game.combat
+	_game.combat = Combat.new(Stats.compute(s))
+	Vesper.clock = {"day": "2026-10-06", "hour": 14}
+	s.alistair["met"] = true
+	Offline.gather(s, 7200.0)
+	var view := BattleView.new()
+	Engine.get_main_loop().root.add_child(view)
+	_nodes.append(view)
+	view.size = Vector2(720, 700)
+	for i in 35:
+		view._sync_spoils(0.1)
+	assert_true(view.courier.says.visible)
+	view.size = Vector2(720, 440)
+	view._sync_spoils(0.1)
+	assert_false(view.spoils.roomy or view.courier.says.visible)
+	assert_true(view.spoils.visible and not view.spoils.disabled)
+	Vesper.clock = {}
+	_game.combat = combat
+	_teardown()
+
+
+## A damaged save may keep the Gold and lose the time: it can still be collected.
+func test_a_sack_that_lost_its_time_still_shows() -> void:
+	var s := _setup()
+	s.spoils["gold"] = 500.0
+	var sack: SpoilsButton = _panel("res://scripts/battle/spoils_button.gd")
+	assert_true(sack.visible and sack.arriving)
+	_teardown()
+
+
 func test_auto_button_follows_and_sets_the_setting() -> void:
 	var s := _setup()
 	var b := AutoButton.new()

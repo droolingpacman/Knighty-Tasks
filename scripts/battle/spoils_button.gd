@@ -28,7 +28,7 @@ var _sack := TextureRect.new()
 var _glow := TextureRect.new()
 var _words := UITheme.outlined_label("", 28, UITheme.GOLD)
 var _hint := UITheme.outlined_label("Tap to collect", 24, UITheme.TEXT)
-var _seen := 0.0 ## Seconds of earnings it held when last looked at.
+var _seen := 0.0 ## The Gold it held when last looked at.
 var _carried := false
 var _offset := Vector2.ZERO ## Where the sack is, seen from its place.
 var _fall := -1.0 ## Seconds since it was let go, -1 when it rests.
@@ -60,16 +60,18 @@ func _ready() -> void:
 
 
 func refresh() -> void:
-	var seconds: float = Game.state.spoils["seconds"] if Offline.is_waiting(Game.state) else 0.0
-	if seconds > _seen:
+	var waiting := Offline.is_waiting(Game.state)
+	var seconds: float = Game.state.spoils["seconds"]
+	var gold: float = Game.state.spoils["gold"] if waiting else 0.0
+	if gold > _seen:
 		arriving = true
-	elif seconds == 0.0:
+	elif not waiting:
 		arriving = false
 		_carried = false
 		_fall = -1.0
 		_landings = 0
-	_seen = seconds
-	visible = seconds > 0.0 and not fighting
+	_seen = gold
+	visible = waiting and not fighting
 	if roomy:
 		var full := Offline.room(Game.state) < Offline.MIN_SECONDS
 		_words.text = "%s of loot%s" % [_length(seconds), " (full)" if full else ""]

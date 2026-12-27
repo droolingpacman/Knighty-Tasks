@@ -75,7 +75,8 @@ func call_off() -> void:
 
 ## `width`: the battle's. `knight`: his feet. `fighting`: a boss or a Trial came, so it lets go and leaves without a word.
 func step(delta: float, width: float, knight: Vector2, fighting: bool) -> void:
-	if fighting:
+	if fighting or _sack != null and not _sack.roomy: # with a menu open its words would cover the sack
+		_line = ""
 		says.stop()
 	says.visible = says.speaking()
 	if says.visible:
