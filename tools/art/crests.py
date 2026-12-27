@@ -16,12 +16,12 @@ from PIL import Image
 from pixel import preview
 
 HERE = Path(__file__).resolve().parent
-RAW = HERE / "pixellab" / "crests"
+RAW = HERE / "pixellab"
 SIZE = 32
 
 
-def crest(name):
-    im = Image.open(RAW / f"{name}.png").convert("RGBA")
+def centered(folder, name):
+    im = Image.open(RAW / folder / f"{name}.png").convert("RGBA")
     # Hard edges only: a pixel is there or it isn't.
     im.putalpha(im.getchannel("A").point(lambda a: 255 if a >= 128 else 0))
     drawn = im.crop(im.getbbox())
@@ -34,7 +34,7 @@ def main():
     names = json.load(open(HERE / "images.json"))["crests"]["images"]
     out = HERE.parents[1] / "assets" / "sprites" / "icons" / "crests"
     out.mkdir(parents=True, exist_ok=True)
-    images = [crest(n) for n in names]
+    images = [centered("crests", n) for n in names]
     for n, im in zip(names, images):
         im.save(out / f"{n}.png")
     print("wrote", ", ".join(names), "to", out)
