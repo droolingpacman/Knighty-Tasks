@@ -14,6 +14,7 @@ from pixel import BAYER4
 from world import GROUND_H, GROUND_TILE_W, SCENE_W, SKY_H
 
 BAYER = (np.array(BAYER4) + 0.5) / 16 - 0.5  # -0.5..0.5
+SOFT = 0.35  # How much of that breaks up the line between two tones. At 1 the dots spread and everything looks smeared.
 
 
 def ramp(text, steps=0):
@@ -35,7 +36,7 @@ class Layer:
         self.w, self.h, self.seed = w, h, seed
         self.c, self.a = np.zeros((h, w, 3)), np.zeros((h, w))
         self.y, self.x = np.mgrid[0:h, 0:w].astype(float)
-        self.bayer = np.tile(BAYER, (h // 4 + 1, w // 4 + 1))[:h, :w]
+        self.bayer = np.tile(BAYER, (h // 4 + 1, w // 4 + 1))[:h, :w] * SOFT
         self.rng = np.random.default_rng(seed)
 
     # --- Measuring
@@ -105,18 +106,37 @@ class Layer:
                 out ^= ((y0 <= y) != (y1 <= y)) & (x < x0 - cx + (y - y0) * (x1 - x0) / (y1 - y0))
         return out
 
+    def facets(self, sx, sy, seed=0, u=None, v=None):
+        """The faces of broken rock, about `sx` by `sy` pixels: for each pixel its face's own number (0 to 1), how far it is from the crack round it,
+        and how much its spot on the face looks up and to the left (-1 to 1)."""
+        nx = max(2, round(self.w / sx))
+        fx, fy = (self.x if u is None else u) * nx / self.w, (self.y if v is None else v) / sy + 4
+        ix, iy = np.floor(fx).astype(int), np.floor(fy).astype(int)
+        spots = np.random.default_rng((self.seed, seed, 31)).random((97, nx, 3))
+        first, second, own, up = np.full_like(fx, 9.0), np.full_like(fx, 9.0), np.zeros_like(fx), np.zeros_like(fx)
+        for j in (-1, 0, 1):
+            for i in (-1, 0, 1):
+                p = spots[(iy + j) % 97, (ix + i) % nx]
+                ox, oy = fx - ix - i - 0.15 - 0.7 * p[..., 0], fy - iy - j - 0.15 - 0.7 * p[..., 1]
+                d = np.hypot(ox, oy)
+                near = d < first
+                second = np.where(near, first, np.minimum(second, d))
+                first, own, up = np.where(near, d, first), np.where(near, p[..., 2], own), np.where(near, -(ox * 0.6 + oy), up)
+        return own, (second - first) * min(sx, sy), np.clip(up, -1, 1)
+
     # --- Light and air
 
     def glow(self, cx, cy, r, color, strength=0.6, squash=1.0, steps=6):
         """Light in the air round something, in soft steps: see-through color, never a net of dots."""
         d = np.hypot(self.dx(cx), (self.y - cy) / squash) / r
         t = strength * np.clip(1 - d, 0, 1) ** 1.6
-        self.paint(d < 1, color, np.clip(np.floor(t * steps / strength + 0.5 + self.bayer * 0.5), 0, steps) / steps * strength)
+        steps = max(steps, round(r / 3.5))
+        self.paint(d < 1, color, np.clip(np.floor(t * steps / strength + 0.5 + self.bayer / SOFT * 0.4), 0, steps) / steps * strength)
 
     def lit(self, cx, cy, r, color, strength=0.5, squash=1.0, steps=5):
         """The same light, but only on what's there: a wall by a fire."""
         d = np.hypot(self.dx(cx), (self.y - cy) / squash) / r
-        t = np.clip(np.floor(np.clip(1 - d, 0, 1) * steps + 0.5 + self.bayer * 0.6), 0, steps) / steps * strength
+        t = np.clip(np.floor(np.clip(1 - d, 0, 1) * steps + 0.5 + self.bayer / SOFT * 0.4), 0, steps) / steps * strength
         self.c = self.c + (np.asarray(color, float) - self.c) * np.where(self.a > 0, t, 0)[..., None]
 
     def haze(self, color, y0, y1, most=0.6, steps=6):
@@ -137,7 +157,8 @@ class Layer:
     def sky(self, tones, curve=1.2, bottom=None, dith=0.7):
         """From the top of the ramp to the row `bottom`. Its tones are many and close, so that they don't show as bands or nets."""
         t = np.clip(self.y / ((bottom or self.h) - 1), 0, 1) ** curve
-        self.tone(self.a >= 0, t * 0.9999, tones, dith)
+        at = np.linspace(0, len(tones) - 1, 28)
+        self.tone(self.a >= 0, t * 0.9999, np.stack([np.interp(at, range(len(tones)), tones[:, k]) for k in range(3)], 1), dith * 1.6)
 
     def even(self):
         """The top row all of one color: it fills the screen above the sky on a tall phone."""
@@ -159,21 +180,56 @@ class Layer:
             self.glow(cx, cy, r * 3.4, halo, strength)
         dx, dy = self.dx(cx), self.y - cy
         on = np.hypot(dx, dy) <= r - 0.4
-        v = 0.78 - 0.2 * (dx + dy) / r * 0.7 - 0.4 * np.clip(np.hypot(dx, dy) / r - 0.8, 0, 1)
+        v = 1.0 - 0.3 * np.hypot(dx + 0.45 * r, dy + 0.45 * r) / r + 0.12 * (self.noise(r * 0.4, r * 0.35, 92, 2) - 0.5) - 0.4 * np.clip(np.hypot(dx, dy) / r - 0.8, 0, 1)
         if craters:
             v = v - 0.28 * (self.noise(r * 0.5, r * 0.45, 91, 2) > 0.62) * (np.hypot(dx, dy) < r * 0.8)
         self.tone(on & (np.hypot(dx - phase * r, dy) > r * 0.96 if phase else on), v, tones, 0.3)
 
     def clouds(self, y0, y1, tones, cover=0.56, sx=60, sy=9, seed=5, under=False, alpha=1.0):
-        """Banks of cloud between two rows, light along their tops, or their bellies when the light is `under` them."""
-        n = self.noise(sx, sy, seed, 3)
-        n = n - 0.25 * np.clip((y0 + 6 - self.y) / 8, 0, 1) - 0.25 * np.clip((self.y - y1 + 6) / 8, 0, 1)
-        k = 3 if not under else -3
-        beyond = n[np.clip(np.arange(self.h) - k, 0, self.h - 1)]  # What's above a pixel, or below it.
-        v = 0.42 + (n - beyond) * 5.5 + (n - cover) * 0.8
-        on = (n > cover) & (self.y > y0 - 6) & (self.y < y1 + 6)
-        on &= np.roll(on, 1, 0) | np.roll(on, -1, 0)  # A bank one row thick is a scratch.
-        self.tone(on, v, tones, 0.5, alpha)
+        """Banks of cloud between two rows, each with a flat foot, a heaped top and thin ends, smaller toward the horizon. Light along their tops, or
+        on their bellies when it comes from `under` them. The lower `cover`, the more of them; `sx` by `sy` is a large one."""
+        g = np.random.default_rng((self.seed, seed, 12))
+        count = max(3, round((0.78 - cover) * 60))
+        spots = sorted((((i + g.uniform(0.1, 0.9)) / count, (i * 0.618 + g.uniform(0, 0.2)) % 1) for i in range(count)), key=lambda p: -p[0])
+        for i, (t, across) in enumerate(spots):
+            half, tall = sx * (0.62 - 0.34 * t) * g.uniform(0.6, 1.25), sy * (1.0 - 0.5 * t) * g.uniform(0.6, 1.2)
+            dx, dy = self.dx(across * self.w), self.y - round(y0 + (y1 - y0) * t)
+            q = np.clip(1 - (dx / half) ** 2, 0, 1)
+            heap = self._along(dx, tall * 1.7 + 2, seed + i * 3) * 0.6 + self._along(dx, tall * 0.7 + 1.5, seed + i * 3 + 1) * 0.4
+            top, foot = tall * q ** 1.3 * (0.2 + 1.1 * heap), 0.4 + tall * 0.22 * q ** 2 * self._along(dx, 11, seed + i * 3 + 2) * 2
+            on = (np.abs(dx) < half) & (dy >= -top) & (dy <= foot)
+            deep = (dy + top) / np.maximum(top + foot, 1)
+            v = 0.1 + 0.85 * deep if under else 0.95 - 0.8 * deep
+            self.tone(on, v + (heap - 0.5) * 0.35 - 0.1 * dx / half, tones, 0.3, alpha)
+
+    def billows(self, balls, tones, seed=0, light=(-0.45, -0.7), v0=0.4, fade=None, edge=0.55, soft=0.3):
+        """Smoke or a thunderhead: round heaps, [(x, y, radius, how near), ...], grown into one another as real ones are, with a crease where two meet.
+        `fade`: a ramp like `tones` for its far end, and (x, y) and (x, y) between which it turns into that."""
+        best, nx, ny = np.full_like(self.a, -1e9), np.zeros_like(self.a), np.zeros_like(self.a)
+        warp = (self.noise(5, 5, seed + 25, 2) - 0.5) * 4
+        for cx, cy, r, near in balls:
+            xs, ys = np.arange(int(cx - r) - 3, int(cx + r) + 4), np.arange(max(0, int(cy - r) - 3), min(self.h, int(cy + r) + 4))
+            if not len(ys) or len(xs) >= self.w:
+                continue
+            at = np.ix_(ys, xs % self.w)
+            X, Y = np.meshgrid(xs, ys)
+            dx, dy = X - cx + warp[at], Y - cy + np.roll(warp, 40, 1)[at]
+            d2 = dx * dx + dy * dy
+            z = np.where(d2 < r * r, np.sqrt(np.clip(r * r - d2, 0, None)) + near, -1e9)
+            win = z > best[at]
+            best[at] = np.where(win, z, best[at])
+            nx[at], ny[at] = np.where(win, dx / r, nx[at]), np.where(win, dy / r, ny[at])
+        on = best > -1e8
+        wisp = (self.noise(4.5, 3.5, seed + 26, 2) - 0.5) * soft
+        v = wisp + v0 + 0.62 - 0.72 * np.hypot(nx - edge * light[0], ny - edge * light[1])  # Round where the light falls, as a ball's is; straight bands would make slabs of them.
+        if fade is None:
+            self.tone(on, v, tones, 0.2)
+        else:
+            far, (x0, y0), (x1, y1) = fade
+            along = np.clip(((self.dx(x0)) * (x1 - x0) + (self.y - y0) * (y1 - y0)) / ((x1 - x0) ** 2 + (y1 - y0) ** 2), 0, 1)
+            step = np.floor(along * 6 + wisp * 2).clip(0, 6) / 6
+            pick = np.clip(np.floor(v * len(tones) + self.bayer * 0.2), 0, len(tones) - 1).astype(int)
+            self.paint(on, tones[pick] * (1 - step[..., None]) + far[pick] * step[..., None])
 
     # --- Land
 
@@ -214,7 +270,7 @@ class Layer:
         return grid[i % 512] * (1 - t) + grid[(i + 1) % 512] * t
 
     def cliff(self, x0, x1, tall, tones, seed=0, foot=None, columns=7, strata=9, lean=5, broken=5):
-        """A wall of rock: standing columns each turned its own way, beds running across them, a broken top and rubble at the foot."""
+        """A wall of rock: columns that end at their own height, broken into slanting faces, and a ragged top."""
         foot = self.h if foot is None else foot
         mid, half = (x0 + x1) / 2, (x1 - x0) / 2
         dx, down = self.dx(mid), self.y - (foot - tall)
@@ -226,12 +282,11 @@ class Layer:
         drop = g.random(62)[which] ** 2 * broken + np.clip(np.abs(dx) - half + lean + 3, 0, 99) * 1.1
         side = half + lean * (np.clip(down / tall, 0, 1) - 0.5) * 2 + (self.noise(1e6, 6, seed + 2)[:, :1] - 0.5) * 3
         on = (np.abs(dx) < side) & (down >= drop) & (self.y < foot)
-        face = g.uniform(-0.17, 0.17, 62)[which] - 0.16 * dx / half
-        bed = down + g.uniform(0, 5, 62)[which] + (self.noise(26, 1e6, seed + 3) - 0.5) * 5 + (self.noise(6, 1e6, seed + 4) - 0.5) * 2
-        level = np.floor(bed / strata)
-        v = 0.55 + face + (np.random.default_rng((self.seed, seed, 9)).random(80)[level.astype(int) % 80] - 0.5) * 0.2
-        v = v + 0.2 * (bed % strata < 1) - 0.2 * (bed % strata >= strata - 1) + (self.noise(5, 3, seed + 5, 2) - 0.5) * 0.3
-        v = v - 0.28 * (near < 0.55) + 0.28 * np.clip(1 - (down - drop) / 2, 0, 1) - 0.16 * down / tall
+        own, crack, up = self.facets(strata * 1.25, strata * 2.1, seed + 3, dx + bend * 2 + down * 0.16 + 160, down + 40)
+        bit, fine, _ = self.facets(strata * 0.55, strata * 0.8, seed + 5, dx + 160 - down * 0.2, down + 40)
+        face = g.uniform(-0.12, 0.12, 62)[which] - 0.2 * dx / half
+        v = 0.5 + face + (own - 0.5) * 0.4 + up * 0.16 + (bit - 0.5) * 0.14 - 0.3 * (crack < 0.9) - 0.1 * (fine < 0.5) * (bit > 0.55)
+        v = v + 0.3 * np.clip(1 - (down - drop) / 2.4, 0, 1) - 0.14 * down / tall
         self.tone(on, v, tones, 0.35)
 
     def boulder(self, cx, foot, w, h, tones, seed=0, turn=0.0):
@@ -271,6 +326,51 @@ class Layer:
                 V[at] = np.where(better, v0 - 0.38 * px - 0.16 * py + (grit[at] - 0.5) * bark * np.clip(r / 2, 0.2, 1), V[at])
         self.tone(S <= 1, V, tones, dith)
 
+    def trunk(self, path, tones, seed=0, flare=0.9, roots=5, moss=None, plates=3.4):
+        """A thick trunk down `path`, [(x, y, radius), ...] from its top to its foot: one smooth line, plates of bark that run down it with cracks
+        between them, spreading at the foot into roots that go into the ground. `moss`: tones for the patches on its lit side."""
+        g = np.random.default_rng((self.seed, seed, 78))
+        rows = np.arange(self.h, dtype=float)
+        px, py, pr = (np.array(p, float) for p in zip(*path))
+        foot, r1 = py[-1], pr[-1]
+        wide = np.ones(9) / 9
+        cx, rad = (np.convolve(np.pad(np.interp(rows, py, p), 4, mode="edge"), wide, "valid") for p in (px, pr))
+        half = rad * (1 + flare * np.exp(-np.clip(foot - rows, 0, None) / (r1 * 1.25)))
+        dx = (self.x - cx[:, None] + self.w / 2) % self.w - self.w / 2
+        half = half[:, None]
+        on = (np.abs(dx) <= half) & (self.y >= py[0]) & (self.y <= foot)
+        turn = np.arcsin(np.clip(dx / half, -1, 1))
+        lane = turn * r1 / plates + (self.noise(1e6, 17, seed + 1)[:, :1] - 0.5) * 1.3 + (self.noise(1e6, 5, seed + 2)[:, :1] - 0.5) * 0.3 + 50.3
+        col = np.floor(lane).astype(int)
+        f = lane - col
+        own = g.random((128, 3))
+        run = (self.y + own[col % 128, 0] * 30) / (8 + 9 * own[col % 128, 1])
+        seg = np.floor(run).astype(int)
+        v = 0.06 + 0.62 * np.cos(turn + 0.8) + (own[(col * 7 + seg * 13) % 128, 2] - 0.5) * 0.2
+        v = v - 0.24 * (f < 0.24) + 0.1 * ((f >= 0.24) & (f < 0.5)) - 0.16 * (run - seg < 0.13)
+        self.tone(on, v, tones, 0.2)
+        runs = []
+        for k in range(roots):
+            q = (k + 0.5) / roots * 2 - 1 + g.uniform(-0.12, 0.12)
+            runs.append([(cx[int(foot) - 1] + q * r1 * 0.9, foot - r1 * (1.6 - 0.7 * abs(q)), r1 * 0.3), (cx[int(foot) - 1] + q * r1 * 1.6, foot - r1 * 0.45, r1 * 0.3), (cx[int(foot) - 1] + q * r1 * 2.7, foot + 1.5, r1 * 0.16)])
+        self.limb(runs, tones, 0.25, seed + 3)
+        if moss is not None:
+            soft = self.noise(4.5, 7, seed + 4, 2) + 0.1 * np.clip(1 - (foot - self.y) / 26, 0, 1) - 0.13 * dx / half
+            grown = on & (soft > 0.6)
+            self.tone(grown, 0.3 + (soft - 0.6) * 2.4 - 0.25 * dx / half + 0.2 * (self.noise(1.6, 1.6, seed + 5) - 0.5), moss, 0.2)
+
+    def bracket(self, x, y, big, tones, gills, glow=None):
+        """A shelf of fungus on a trunk: a flat cap rounded off at both ends, its pale rim to the light, gills under it and its shade on the bark."""
+        if glow is not None:
+            self.glow(x, y, big * 2.6, glow, 0.22)
+        dx = self.dx(x)
+        q = np.sqrt(np.clip(1 - (dx / big) ** 2, 0, 1))
+        top, under = big * 0.62 * q, big * 0.3 * q
+        dy = self.y - y
+        self.c = np.where(((np.abs(dx - 0.6) < big * 0.8) & (dy > under) & (dy < under + 2.4) & (self.a > 0))[..., None], self.c * 0.55, self.c)
+        self.tone((q > 0) & (dy > 0) & (dy <= under), 0.7 - 0.25 * dx / big - 0.4 * (self.x % 2 < 1), gills, 0)
+        self.tone((q > 0) & (dy <= 0) & (dy >= -top), 0.3 - 0.3 * dx / big + 0.5 * np.clip(-dy / (big * 0.62), 0, 1) + 0.3 * (np.abs(dy) < 0.5), tones, 0.2)
+
     def tree(self, x, foot, tall, r, tones, seed=0, spread=0.75, forks=5, lean=0.0, roots=True, tips=None, bark=0.4, bare=0.45):
         """A tree without its leaves: a crooked trunk with roots, boughs that bend up and fork. Returns where its twigs end, for the leaves to hang on."""
         g = np.random.default_rng((self.seed, seed, 77))
@@ -290,20 +390,23 @@ class Layer:
             else:
                 ends.append((x, y))
 
-        trunk, cx = [], x
-        for i in range(6):
-            t = i / 5
-            trunk.append((cx, foot - tall * bare * t, r * (1.0 - 0.32 * t) * (1.3 if i == 0 else 1)))
-            cx += lean * tall / 12 + g.uniform(-1, 1) * r * 0.35
+        trunk, sway, turn = [], g.uniform(-1, 1) * r * 0.7, g.uniform(0, 6)
+        for i in range(10):
+            t = i / 9
+            up = tall * bare * t
+            trunk.append((x + lean * tall / 2 * t + sway * (math.sin(turn + 3 * t) - math.sin(turn)), foot - up, r * (1 - 0.3 * t + 0.55 * math.exp(-up / (r * 1.1)))))
         x1, y1, r1 = trunk[-1]
-        runs.append(trunk)
+        if r < 4:
+            runs.append(trunk)
         for side, much in ((-1, 0.62), (1, 0.72), (0, 0.85)):
             grow(x1, y1, math.pi / 2 - side * g.uniform(0.45, 0.85) * spread * 1.3 - lean * 0.6, tall * (1 - bare) * 0.42 * (1.1 if not side else 1), r1 * much, forks - 1)
-        if roots:
+        if roots and r < 4:
             for side in (-1, 1):
                 for k in (1.7, 2.7):
                     runs.append([(x + side * r * 0.4, foot - r * 1.5, r * 0.5), (x + side * r * k * 0.7, foot - r * 0.4, r * 0.36), (x + side * r * k, foot + 1, r * 0.18)])
         self.limb(runs, tones, bark, seed)
+        if r >= 4:
+            self.trunk([(a, b, r * (1 - 0.3 * i / 9)) for i, (a, b, _) in reversed(list(enumerate(trunk)))], tones, seed)
         return ends
 
     def leaves(self, clumps, tones, seed=0, leaf=2.4, ragged=0.5, low=0.25):
@@ -352,6 +455,19 @@ class Layer:
                 clumps.append((x, self.h - height[int(x) % self.w] + row * size * step * 1.6 + g.uniform(-1, 1), s, s * 0.85))
             self.leaves(clumps, tones, seed + row, 1.8, 0.4, 0.0)
 
+    def broken(self, tones, y0=0, sx=9, sy=6, seed=0, fall=0.45, seams=None):
+        """Solid rock under a road, from row y0 down: broken faces, darker the deeper. `seams`: tones for what glows in some of its cracks, dying out below."""
+        own, crack, up = self.facets(sx, sy, seed, None, self.y + 3 * (self.noise(17, 1e6, seed + 1) - 0.5))
+        deep = np.clip((self.y - y0) / (self.h - y0), 0, 1)
+        on = self.y >= y0
+        self.tone(on, 0.62 + (own - 0.5) * 0.4 + up * 0.22 - fall * deep, tones, 0.2)
+        gap = on & (crack < 0.75)
+        self.paint(gap, tones[0] * 0.7)
+        if seams is not None:
+            heat = self.noise(15, 9, seed + 2, 2) * 1.25 - 0.62 * deep - 0.12
+            self.tone(gap & (heat > 0.28), (heat - 0.2) * 1.7, seams, 0)
+            self.paint(on & (crack >= 0.75) & (crack < 1.7) & (heat > 0.42), seams[0], 0.45)
+
     def island(self, cx, y, wide, deep, tones, top, seed=0):
         """A piece of ground torn loose and hanging in the air: flat above, its rock running down to a few broken points."""
         dx, down = self.dx(cx), self.y - y
@@ -361,6 +477,19 @@ class Layer:
         v = 0.5 - 0.24 * dx / (wide / 2) + (rock - 0.5) * 0.6 - 0.3 * down / deep
         self.tone((u <= 1) & (down >= 0) & (down <= ends + 1), v, tones, 0.3)
         self.tone((u <= 1 + 1.5 / wide) & (down >= -1.5) & (down < 1 + 1.5 * self._along(dx, 2.5, seed + 4)), 0.7 - 0.25 * dx / wide - 0.2 * (down > 0), top, 0.3)
+
+    def crystal(self, x, foot, tall, wide, lean, tones):
+        """One grown out of the ground: a lit face and a dark one, an edge between them, its point cut aslant. `lean`: how far its tip stands to a side."""
+        at = lambda u, t: (x + lean * t + u * wide / 2 * (1 - 0.18 * (1 - t)), foot - tall * t)
+        point = tall - wide * 0.9
+        left = [at(-1, 0), at(-1, point / tall), at(-0.1, 1), at(0.2, point / tall - 0.06), at(0.2, 0)]
+        right = [at(0.2, 0), at(0.2, point / tall - 0.06), at(-0.1, 1), at(1, point / tall - 0.05), at(1, 0)]
+        deep = np.clip((foot - self.y) / tall, 0, 1)
+        self.tone(self.inside(right), 0.16 + 0.3 * deep, tones, 0)
+        self.tone(self.inside(left), 0.42 + 0.34 * deep, tones, 0)
+        self.line(at(0.2, 0.12), at(0.2, point / tall - 0.06), tones[-2])
+        self.line(at(-1, 0.3), at(-1, point / tall), tones[-1])
+        self.line(at(-1, point / tall), at(-0.1, 1), tones[-1])
 
     def pointed(self, cx, half, spring, foot):
         """A mask: a pointed arch `half` wide each way, whose curve starts at the row `spring`."""

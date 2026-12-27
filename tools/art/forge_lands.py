@@ -4,8 +4,10 @@ Each keeps what made it itself: its colors, where its moon hangs, and the things
 """
 
 import math
+import sys
 
 import numpy as np
+from PIL import Image
 
 from forge import Piece, ball, box, cone, plate, ring, rod, shard, tube
 from forge_scene import Layer, between, fog, piece, ramp
@@ -15,21 +17,39 @@ H = 137
 
 
 def floor(tones, seed, dark=0.5):
-    """The earth under the road: rough, darker the deeper."""
+    """The earth under the road: beds of it, each a shade darker than the one above, with an uneven line between."""
     g = Layer(GROUND_TILE_W, GROUND_H, seed)
-    v = 0.62 - dark * g.y / GROUND_H + (g.noise(7, 4, 1, 2) - 0.5) * 0.4
-    g.tone(g.a >= 0, v, tones, 0.5)
+    bed = g.y + 3.4 * (g.noise(21, 1e6, 1) - 0.5) + 1.6 * (g.noise(7, 1e6, 2) - 0.5)
+    level = np.searchsorted(np.array([9.0, 15, 20, 28]), bed)
+    v = 0.6 - dark * level / 4.5 + (g.noise(5, 2, 3) - 0.5) * 0.2 + 0.07 * np.isin(np.round(bed), (9, 15, 20, 28))
+    g.tone(g.a >= 0, v, tones, 0.2)
     return g
 
 
 def stones(g, count, tones, seed, top=7, size=(3, 7)):
-    """Stones lying in it, lit on top, each with its own shade below."""
-    r = np.random.default_rng(seed)
+    """Stones lying in it, a few large with small ones by them, lit on top, each with its own shade below."""
+    r = np.random.default_rng((seed, count))
     for i in range(count):
-        w = r.uniform(*size)
-        x, y = (i * 23.6 + r.uniform(0, 9)) % g.w, r.uniform(top + 3, g.h - 1)
+        big = i % 4 == 0
+        if big:
+            cx, cy = i / count * g.w + r.uniform(0, 12), top + 4 + (g.h - top - 7) * ((i // 4 * 0.55 + r.uniform(0, 0.4)) % 1)
+        w = r.uniform(0.75, 1.25) * size[1] if big else r.uniform(size[0], size[0] + 1.6)
+        x, y = (cx, cy) if big else (cx + r.uniform(5, 11) * r.choice((-1, 1)), min(g.h - 1, cy + r.uniform(-3, 3)))
         g.paint(g.box(x - w / 2, y, x + w / 2 + 1, y + 1), tones[0], 0.7)
-        g.boulder(x, y, w, w * 0.5, tones[1:], seed + i)
+        g.boulder(x, y, w, w * 0.55, tones[1:], seed + i)
+
+
+def threads(g, places, color, seed, long=14):
+    """Fine roots hanging down through it."""
+    r = np.random.default_rng(seed)
+    for x, y in places:
+        for k in range(int(long * r.uniform(0.6, 1.2))):
+            g.dot(x, y + k * 0.8, color, 1 - k / long * 0.7)
+            x += r.choice((-1, 0, 0, 1)) * 0.8
+            if k in (4, 8):
+                side = r.choice((-1, 1))
+                for q in range(1, 4):
+                    g.dot(x + side * q, y + k * 0.8 + q * 0.5, color, 0.6)
 
 
 def tufts(g, tones, count, seed, tall=4):
@@ -62,11 +82,11 @@ def kingswood():
     mid = Layer(seed=13)
     bark = ramp("#0f120f #191b14 #26241a #3a3322 #5a4c2e")
     leaf = ramp("#10180f #1a2615 #28381b #3b4d22 #56652b #7f8238")
-    for x, tall, wide, r, s in ((34, 88, 35, 5, 1), (150, 98, 41, 6, 2), (264, 86, 34, 5, 3)):
+    for x, tall, wide, r, s in ((36, 92, 37, 5, 1), (150, 101, 43, 6.4, 2), (264, 90, 36, 5.2, 7)):
         mid.crown(x + 3, H - tall * 0.72, wide * 0.8, 17, leaf[:3], s + 20, 12)
-        tips = mid.tree(x, H - 2, tall, r, bark, s, 0.85, 4, bare=0.42)
-        mid.leaves([(a, b, 7, 5.4) for a, b in sorted(tips, key=lambda t: -t[1]) if math.hypot((a - x) / wide, (b - H + tall * 0.8) / 27) < 1.08], leaf, s + 60)
-        mid.crown(x, H - tall * 0.8, wide, 21, leaf, s, 30)
+        tips = mid.tree(x, H - 3, tall, r, bark, s, 0.6, 3, bare=0.42)
+        mid.leaves([(a, b, 7, 5.4) for a, b in sorted(tips, key=lambda t: -t[1]) if math.hypot((a - x) / wide, (b - H + tall * 0.8) / 25) < 1.0], leaf, s + 60)
+        mid.crown(x, H - tall * 0.8, wide, 22, leaf, s, 34)
     for x in (118, 228):  # The foresters' fence.
         for k in range(4):
             mid.limb([[(x + k * 11, H, 1.5), (x + k * 11 + (-1) ** k * 0.6, H - 15, 1.2)]], bark, 0.5, k)
@@ -76,6 +96,10 @@ def kingswood():
     mid.leaves(bush, leaf[:5], 31)
     mid.hills(3 + 3 * mid.wave(20, 3), leaf[:4], 0.5)
     mid.grass(3, leaf[1:5], (4, 9), 1.6, 4)
+    for x, w in ((36, 13), (150, 16), (264, 14)):  # Grass grown over the roots.
+        for k in np.arange(-w, w, 1.7):
+            h = 0.6 + 4.5 * (abs(k) / w) ** 1.6 + mid.rng.uniform(0, 1.5)
+            mid.line((x + k, H - 1), (x + k + mid.rng.uniform(-1, 1), H - 2 - h), leaf[int(mid.rng.integers(2, 5))])
     for x in (72, 187, 193, 297):  # Toadstools.
         mid.line((x, H - 2), (x, H - 5), ramp("#b8a888")[0])
         mid.paint(mid.box(x - 2, H - 7, x + 2, H - 6) | mid.box(x - 1, H - 8, x + 1, H - 8), ramp("#8a3a28")[0])
@@ -85,7 +109,8 @@ def kingswood():
     path = 4 + 2 * g.wave(12, 5)
     g.tone(g.y < path, 0.75 - 0.1 * g.y + (g.noise(4, 2, 6) - 0.5) * 0.5, ramp("#3a2b1b #523f28 #6a5334 #826a42"))
     g.tone(g.y < 1.4 + 2.2 * g.wave(6, 7), 0.8 - 0.25 * g.y + (g.noise(2, 2, 8) - 0.5) * 0.5, ramp("#2c3a1a #43552a #5f7230 #82893c"))
-    stones(g, 9, ramp("#120c08 #2f2619 #4a3d2a #66573a #857349"), 3)
+    threads(g, ((8, 8), (27, 7), (51, 8)), ramp("#5c4a30")[0], 3)
+    stones(g, 8, ramp("#120c08 #2f2619 #4a3d2a #66573a #857349"), 3)
     return {"sky": sky.even().image(), "far": far.image(), "mid": mid.image(), "fog": fog("#c9b878", 0.2, 3), "ground": g.image()}
 
 
@@ -101,13 +126,13 @@ def road():
     far = Layer(seed=22)
     air = ramp("#b98d62")[0]
     pale = between(ramp("#584a48 #6d5b52 #87705d #a2876a #bfa27c"), air, 0.3)
-    for x0, x1, tall, s in ((60, 98, 50, 1), (118, 168, 40, 2), (232, 262, 46, 3)):
+    for x0, x1, tall, s in ((60, 98, 50, 1), (158, 176, 26, 2), (232, 262, 46, 3)):
         far.cliff(x0, x1, tall, pale, s, columns=6)
     far.haze(air, 85, 130, 0.45)
     stone = ramp("#3f3536 #534540 #6d5a4b #8b7359 #ad9068")
-    for x0, x1, tall, s in ((8, 60, 72, 4), (100, 128, 54, 5), (174, 232, 78, 6), (268, 306, 62, 7)):
-        far.cliff(x0, x1, tall, stone, s)
     far.tower(203, 11, 104, between(stone, ramp("#2a2226")[0], 0.25), top="teeth", windows=(8, 24), lamp=ramp("#ffc766")[0], seed=3)
+    for x0, x1, tall, s in ((8, 60, 72, 4), (174, 232, 78, 6), (268, 306, 62, 7)):
+        far.cliff(x0, x1, tall, stone, s)
     far.line((206, H - 121), (206, H - 105), stone[0])
     for y in range(6):  # The robbers' flag.
         far.line((207, H - 121 + y), (217 - abs(y - 3) + y % 2, H - 121 + y + 1), ramp("#a03a30" if y < 3 else "#74262a")[0])
@@ -126,37 +151,65 @@ def road():
 
     mid = Layer(seed=23)
     dark = ramp("#120e0f #1d1717 #2b2220 #40332a #5e4b39")
-    for x, tall, s in ((112, 58, 1), (243, 70, 2), (300, 56, 3)):
+    for x, tall, s in ((20, 58, 1), (243, 70, 2), (300, 56, 3)):
         mid.tree(x, H - 2, tall, 3, dark, s, 0.9, 5)
-    wagon = Piece((64, 48), fit=60, yaw=-24, pitch=9, ground=True, kind="props")
-    wagon.add(box(34, 1.6, 13).turn(z=-7), "old_wood", lies="x")
-    for z in (-6.6, 6.6):
-        for y in (-2.4, -5.4):
-            wagon.add(box(34, 2.6, 0.9).at(0, y, z).turn(z=-7), "old_wood", tone=0.08 * (y < -3), lies="x")
-    for x in (-15, -5, 5, 15):  # Its hoops, half of the canvas gone.
-        wagon.add((ring(7.4, 0.6).turn(y=90).at(x, -6, 0) - box(60, 40, 40).at(0, 14.5, 0)).turn(z=-7), "wood")
-    wagon.add(((rod((-15, -6, 0), (4, -6, 0), 7.4) - rod((-18, -6, 0), (8, -6, 0), 6.8)) & box(18, 12, 30).at(-6, -11, 0)).turn(z=-7), "canvas")
-    for x, z, a in ((-11, 8.4, 0), (13, 9.4, 18)):
-        y = 3.4
-        wagon.add((ring(5.4, 0.9).size(1, 1, 1.3) | ball(1.4)).turn(z=a).at(x, y - x * 0.12, z), "wood", tone=-0.1)
-        for k in range(4):
-            wagon.add(rod((-5, 0, 0), (5, 0, 0), 0.5).turn(z=45 * k + a).at(x, y - x * 0.12, z), "wood", tone=-0.05)
-    wagon.add(rod((17, -1, 3), (29, 7, 5), 0.9), "wood")
-    mid.put(wagon.draw(), 50, H - 1, dark, 0.4, high=0.9)
-    mid.limb([[(142, H, 2.2), (143, H - 40, 1.9), (142, H - 66, 1.7)], [(140, H - 64, 1.5), (168, H - 65, 1.2)], [(143, H - 50, 1), (155, H - 64, 0.9)]], dark, 0.6, 5)
+    mid.limb([[(182, H, 2.2), (181, H - 40, 1.9), (182, H - 66, 1.7)], [(184, H - 64, 1.5), (156, H - 65, 1.2)], [(181, H - 50, 1), (169, H - 64, 0.9)]], dark, 0.6, 5)
     iron = dark[3]  # The gibbet's cage.
-    mid.line((164, H - 64), (164, H - 56), iron)
+    mid.line((160, H - 64), (160, H - 56), iron)
     for dx in (-5, -2, 2, 5):
-        mid.line((164 + dx * 0.4, H - 56), (164 + dx, H - 51), iron)
-        mid.line((164 + dx, H - 51), (164 + dx, H - 35), iron)
-        mid.line((164 + dx, H - 35), (164 + dx * 0.4, H - 32), iron)
+        mid.line((160 + dx * 0.4, H - 56), (160 + dx, H - 51), iron)
+        mid.line((160 + dx, H - 51), (160 + dx, H - 35), iron)
+        mid.line((160 + dx, H - 35), (160 + dx * 0.4, H - 32), iron)
     for y in (51, 43, 35):
-        mid.line((159, H - y), (169, H - y), dark[4])
-    mid.put(piece("sign"), 208, H - 1, dark, 0.4, high=0.85)
-    for x, w, h in ((116, 22, 13), (128, 13, 8), (256, 26, 16), (272, 15, 9), (312, 14, 9), (4, 18, 10)):
+        mid.line((155, H - y), (165, H - y), dark[4])
+    mid.limb([[(224, H, 1.9), (223, H - 26, 1.7), (223.5, H - 46, 1.6)]], dark, 0.6, 8)  # A signpost, its boards still pointing.
+    for y, a, b, tip in ((42, -3, 15, 1), (33, -14, 4, -1), (24, -3, 13, 1)):
+        up = 1.4 if tip > 0 else -1.0
+        x0, x1 = 223 + a, 223 + b
+        nose = (x1 + 4, H - y - up + 2.5) if tip > 0 else (x0 - 4, H - y + up + 2.5)
+        board = [(x0, H - y + (up if tip > 0 else 0)), (x1, H - y - (up if tip > 0 else -up))] + ([nose] if tip > 0 else []) + [(x1, H - y + 5 - (up if tip > 0 else -up)), (x0, H - y + 5 + (up if tip > 0 else 0))] + ([nose] if tip < 0 else [])
+        mid.tone(mid.inside(board), 0.95 - 0.12 * (mid.y - H + y) + (mid.noise(7, 1.1, y) - 0.5) * 0.4, dark[1:], 0.2)
+        mid.dot(223, H - y + 2, dark[0])
+    for x, w, h in ((32, 18, 10), (128, 13, 8), (256, 26, 16), (272, 15, 9), (312, 14, 9), (4, 18, 10)):
         mid.boulder(x, H, w, h, dark[1:], x)
     mid.hills(3 + 3 * mid.wave(22, 3), dark[:4], 0.5)
-    mid.grass(3, ramp("#2b2618 #453d24 #655a34"), (4, 9), 2.2, 4)
+    dry = ramp("#2b2618 #453d24 #655a34")
+    mid.grass(3, dry, (4, 9), 2.2, 4)
+    # A wagon that never got through: seen from its side, down on the axle where a wheel came off.
+    def wheel(x, y, rad, tilt=0.0, wide=1.0):
+        dx, dy = mid.dx(x) / wide, mid.y - y
+        d, a = np.hypot(dx, dy), np.arctan2(dy, dx) + tilt
+        mid.tone((d < rad) & (d >= rad - 2), 0.5 - 0.06 * (dx + dy), ramp("#15100e #2e2219 #5a462f #86694a"), 0)
+        mid.tone((d < rad - 1.6) & (np.abs((a * 8 / (2 * math.pi)) % 1 - 0.5) > 0.5 - 0.85 / np.maximum(d, 1.4)), 0.4 - 0.04 * dx, ramp("#0b0808 #1a1310 #3a2c20"), 0)
+        mid.tone(d < 1.7, 0.8 - 0.1 * dy, dark[1:], 0)
+
+    def bed(x, y):
+        """A spot on the wagon, `x` along it and `y` up from its floor, as it leans."""
+        return 122 + x * 0.985 + y * 0.12, H - 14 + x * 0.16 - y * 0.985
+
+    canvas = ramp("#2c2322 #453932 #665747 #857259")
+    hoops = (-19, -7, 5, 17)
+    for x in hoops:  # Hoops, the canvas torn off the front half.
+        mid.limb([[(*bed(x, 6), 0.8), (*bed(x - 1, 17), 0.8), (*bed(x, 23), 0.8)]], dark[1:], 0.2, x + 30)
+    top = [bed(x, 23 - 1.8 * abs(math.sin((x + 19) / 12 * math.pi))) for x in range(-20, 10)] + [bed(12, 19), bed(8, 17), bed(11, 13), bed(5, 11), bed(7, 5)]
+    cloth = mid.inside(top + [bed(-20, 5)])
+    along = mid.dx(122) + 0.12 * (mid.y - H + 14)
+    mid.tone(cloth, 0.95 - 0.03 * (mid.y - H + 34) - 0.3 * (np.abs((along + 19) % 12) < 1.2) + 0.12 * np.cos((along + 19) / 12 * 2 * math.pi), canvas, 0.2)
+    mid.tone(mid.inside([bed(-21, 6), bed(15, 6), bed(15, 0), bed(-21, 0)]), 0.1 + 0 * mid.x, dark, 0)
+    for k, y in enumerate((6, 2.8)):  # Its side boards, one sprung loose.
+        edge = [bed(-22, y + 1.6), bed(22 - 6 * k, y + 1.6), bed(22 - 6 * k, y - 1.6), bed(-22, y - 1.6)]
+        mid.tone(mid.inside(edge), 0.72 - 0.22 * k + (mid.noise(9, 1.2, 5 + k) - 0.5) * 0.4, dark, 0.2)
+    mid.tone(mid.inside([bed(-22, 1), bed(22, 1), bed(22, -1.4), bed(-22, -1.4)]), 0.3 + 0 * mid.x, dark, 0)
+    for x in (-21, -3, 14):
+        mid.limb([[(*bed(x, -1), 0.8), (*bed(x, 8), 0.8)]], dark[1:], 0.2, x + 30)
+    mid.limb([[(*bed(21, -1), 1.1), (*bed(33, -5), 1.0), (*bed(42, -4), 0.8)]], dark[1:], 0.4, 4)  # Its shaft, in the dirt.
+    wheel(108, H - 8, 8)
+    wheel(158, H - 7, 7.4, 0.4, 0.62)
+    mid.boulder(144, H - 1, 12, 8, dark[1:], 3)  # What broke it.
+    mid.tone((mid.y > H - 3 - 1.5 * mid.wave(5, 8)) & (np.abs(mid.dx(126)) < 46), 0.6 + (mid.noise(4, 1.5, 9) - 0.5) * 0.6, dark[:4])
+    for x in (96, 99, 116, 136, 149, 163, 219, 230):  # It has grown up round what was left here.
+        for k in range(4):
+            mid.line((x + k, H), (x + k * 1.6 - 1.5, H - mid.rng.uniform(4, 9)), dry[int(mid.rng.integers(3))])
 
     g = floor(ramp("#15100d #1f1813 #2c231b #3b3025 #4d3f30"), 24)
     g.tone(g.y < 5 + 2 * g.wave(14, 5), 0.8 - 0.1 * g.y + (g.noise(4, 1.6, 6) - 0.5) * 0.5, ramp("#40342a #5a4b3a #786650 #9a8465"))
@@ -183,10 +236,10 @@ def frostpass():
     far = Layer(seed=42)
     air = ramp("#6a88a2")[0]
     rock, snow = ramp("#33465e #435a74 #587089 #7088a0"), ramp("#657d98 #8199b0 #a2b8ca #c8d9e5")
-    for x, tall, wide, s in ((58, 78, 44, 1), (128, 72, 40, 2), (205, 84, 46, 3), (284, 74, 42, 4)):
+    for x, tall, wide, s in ((50, 70, 40, 1), (108, 82, 50, 2), (222, 74, 40, 3), (240, 66, 34, 12), (318, 72, 46, 4)):
         far.peak(x, tall, wide, between(rock, air, 0.4), between(snow, air, 0.3), 0.75, seed=s * 10)
     far.haze(air, 70, 120, 0.45)
-    for x, tall, wide, s in ((20, 100, 50, 5), (95, 84, 42, 6), (160, 108, 56, 7), (240, 92, 46, 8), (300, 74, 36, 9)):
+    for x, tall, wide, s in ((26, 96, 52, 5), (72, 62, 40, 6), (150, 112, 66, 7), (186, 78, 44, 8), (262, 88, 58, 9), (296, 58, 34, 11)):
         far.peak(x, tall, wide, rock, snow, 0.62, seed=s * 10)
     far.haze(ramp("#587690")[0], 84, 128, 0.75)
     far.hills(13 + 7 * far.wave(60, 4), ramp("#4c647c #5d768e #748ea4 #90a9bc"), 0.3)
@@ -196,22 +249,21 @@ def frostpass():
 
     mid = Layer(seed=43)
     dark, cold = ramp("#080d15 #0f1822 #182632 #263844"), ramp("#5f7890 #8aa2b6 #b4c8d6 #dfeaf0")
-    dull = ramp("#33475c #465d74 #5f788e #7f98ac")
+    dull = ramp("#4a627a #6a859c #92adc0 #b8d0dc")
     for i, x in enumerate((6, 34, 108, 126, 190, 214, 268, 309)):
-        mid.spruce(x + mid.rng.uniform(-3, 3), H - 2, mid.rng.uniform(36, 62), mid.rng.uniform(19, 26), dark, dull, i, 0.42)
-    ice = Piece((34, 36), fit=32, ground=True, kind="props")
-    for x, h, a, w in ((0, 22, 3, 4.4), (-6.5, 14, -16, 3.2), (6.4, 16, 15, 3.4), (11, 8, 32, 2.4), (-11, 7, -34, 2.2)):
-        ice.add(shard(w, h).turn(z=a).at(x, -h * 0.72 + 2, 2 - abs(x) * 0.2), "ice", tone=-0.2)
+        mid.spruce(x + mid.rng.uniform(-3, 3), H - 2, mid.rng.uniform(36, 62), mid.rng.uniform(19, 26), dark, dull, i, 0.36)
     icy = ramp("#1c3a52 #2a5470 #3f7590 #5f9ab0 #8cc4d4 #c4e8f0")
-    for x, flip in ((82, False), (238, True)):
-        mid.glow(x, H - 14, 24, ramp("#78c4e0")[0], 0.3)
-        mid.put(ice.draw(), x, H - 1, icy, 0.25, flip=flip)
+    for x, k, flip in ((80, 1.0, 1), (240, 0.8, -1)):  # Ice, grown up out of the snow.
+        mid.glow(x, H - 14, 26 * k, ramp("#78c4e0")[0], 0.3)
+        for dx, tall, wide, lean in ((-8, 19, 5, -6), (8, 23, 5.5, 6), (-3, 30, 6.5, -4), (3, 37, 8, 2), (12, 15, 4, 7)):
+            mid.crystal(x + dx * k * flip, H - 2, tall * k, wide * k, lean * k * flip, icy)
     mid.hills(5 + 5 * mid.wave(34, 3), cold, 0.25, light=3)
     mid.boulder(150, H, 16, 8, dark, 5)
     mid.boulder(290, H, 20, 10, dark, 6)
     mid.tone(mid.box(143, H - 8, 156, H - 6) & (mid.a > 0), mid.noise(4, 2, 7) + 0.2, cold)
 
     g = floor(ramp("#12161d #1a2029 #252d38 #323c48 #434f5c"), 44)
+    g.broken(ramp("#10141b #1a212b #252e3a #33404e #475664"), 8, 11, 8, 5, seams=ramp("#1e3a4c #2f5a70 #4d8296"))
     drift = 6 + 4 * g.wave(20, 5)
     g.tone(g.y < drift, 0.95 - 0.1 * g.y + (g.noise(7, 2, 6) - 0.5) * 0.4, cold)
     g.paint((g.y >= drift) & (g.y < drift + 1), ramp("#0c1016")[0], 0.6)
@@ -265,7 +317,7 @@ def warrens():
             far.glow(x + 2 + i * 2.6, top - 13 - i * 4, 4.5 + i * 0.9, smoke, 0.5 - i * 0.045, steps=3)
     for x, up, r, lit in ((40, 34, 5, True), (64, 20, 6, False), (148, 50, 5, True), (176, 30, 7, True), (160, 22, 5, False), (264, 32, 5, True), (284, 18, 5, False)):
         burrow(far, x, H - up, r, between(wood, air, 0.12), fire if lit else None)
-    for x, up in ((62, 44), (188, 48), (164, 62), (252, 26)):  # Small windows.
+    for x, up in ((188, 48), (252, 26)):  # Small windows.
         far.lit(x, H - up, 9, fire, 0.35)
         far.paint(far.box(x - 1, H - up - 1, x + 1, H - up + 1), fire)
         far.line((x, H - up - 1), (x, H - up + 1), wood[1])
@@ -287,8 +339,7 @@ def warrens():
         for y in (11, 21):
             mid.limb([[(x0 - 3, H - y, 1.2), ((x0 + x1) / 2, H - y - 1, 1.1), (x1 - 1, H - y + 1, 1.2)]], dark, 0.4, y, 0.6)
 
-    for x, tall, s in ((92, 44, 1), (160, 40, 2), (312, 46, 3)):
-        mid.tree(x, H - 2, tall, 2.6, dark, s, 0.95, 5)
+    mid.tree(196, H - 2, 46, 2.6, dark, 2, 0.95, 5)
     totem = Piece((36, 60), fit=57, ground=True, kind="props")
     totem.add(rod((0, -30, 0), (0.6, 14, 0), 1.5, 1.8), "old_wood")
     totem.add(plate([(0, -20), (9, -19), (8, -8), (10, -2), (6, -4), (4, 0), (2, -5), (0, -3)], 0.8), "cloth_red", tone=0.05)
@@ -300,22 +351,25 @@ def warrens():
     for y in (-24, 2):
         totem.add(rod((-1.4, y, 1), (1.8, y + 0.6, 1), 1.9), "rope")
     totem = totem.draw()
-    palisade(8, 54)
-    palisade(196, 238)
+    palisade(4, 40)
+    palisade(244, 290)
     pale = ramp("#120d0b #2a201a #55432f #8f7a58 #cbb88c")
-    mid.put(totem, 68, H - 2, pale, 0.45)
-    mid.put(totem, 182, H - 2, pale, 0.45, flip=True)
-    mid.put(piece("tent"), 274, H - 1, dark, 0.45, 0.8)
-    mid.glow(131, H - 12, 34, ramp("#ff9a3c")[0], 0.42)
-    mid.put(piece("spit"), 131, H - 1, dark, 0.5, 0.75)
+    mid.put(totem, 58, H - 2, pale, 0.3, high=0.86)
+    blaze = ramp("#ff9a3c")[0]  # One small fire between them, a pot over it.
+    mid.glow(157, H - 8, 30, blaze, 0.42)
+    mid.limb([[(145, H, 1), (159, H - 34, 0.9)], [(169, H, 1), (155, H - 34, 0.9)]], dark, 0.4, 3)
+    mid.line((157, H - 31), (157, H - 22), dark[3])
+    mid.flame(157, H - 2, 13, 12, ramp("#a83a14 #e8701c #ffb040 #ffe898"), 4)
+    mid.tone((np.hypot(mid.dx(157) / 5.4, (mid.y - H + 19) / 4.4) < 1) & (mid.y >= H - 21), 0.55 - 0.1 * mid.dx(157) + 0.3 * (mid.y < H - 20), dark)
     mid.hills(3 + 3 * mid.wave(18, 3), dark[:4], 0.6)
-    mid.lit(131, H - 6, 30, ramp("#e8842e")[0], 0.4, 0.5)
+    mid.lit(157, H - 6, 30, ramp("#e8842e")[0], 0.32, 0.5)
     mid.grass(3, ramp("#2a2114 #453a1f #6b5a2c"), (3, 8), 2.2, 4)
 
     g = floor(ramp("#150e0a #20160e #302113 #43301c #594226"), 34)
     g.tone(g.y < 5 + 3 * g.wave(9, 5), 0.8 - 0.1 * g.y + (g.noise(5, 2, 6) - 0.5) * 0.7, ramp("#332314 #4a341f #66492b #866239"))
     for x in (5, 19, 34, 49):  # Small feet.
         g.paint(g.box(x, 2, x + 1, 2) | g.box(x + 6, 3, x + 7, 3), ramp("#1c120b")[0])
+    threads(g, ((23, 9), (56, 8)), ramp("#5a4226")[0], 5, 10)
     stones(g, 7, ramp("#100a07 #2c1f14 #48351f #685030 #8a7048"), 3)
     for x, y in ((12, 15), (45, 22)):  # Gnawed bones.
         g.line((x, y), (x + 6, y + 1), ramp("#a8986e")[0])
@@ -345,13 +399,16 @@ def blightwood():
     sky.clouds(28, 84, ramp("#16221f #20302a #2f4538 #4a6348"), 0.55, 90, 9, 8, True, 0.85)
 
     far = Layer(seed=52)
-    air = ramp("#7f9860")[0]
-    for i in range(32):
-        far.spruce(i * 10 + far.rng.uniform(-3, 3), H, far.rng.uniform(52, 82), 14, between(ramp("#3c5444 #4a6350 #5a735a"), air, 0.3), None, i)
-    far.haze(air, 72, 122, 0.6)
-    for i in range(22):
-        far.spruce(i * 14.6 + far.rng.uniform(-4, 4), H, far.rng.uniform(34, 58), 15, ramp("#1b2b26 #263a30 #34503d #4a6549"), None, 50 + i)
-    far.haze(ramp("#6a8656")[0], 104, 137, 0.55)
+    air = ramp("#7a9478")[0]
+    for i in range(20):  # Dead trunks standing in the murk, rank behind rank.
+        x = i * 16 + far.rng.uniform(-4, 4)
+        far.tree(x, H, far.rng.uniform(70, 104), far.rng.uniform(1.4, 2.2), between(ramp("#35504a #446159 #567468"), air, 0.24), i, 0.5, 3, roots=False, bark=0.1, bare=0.7)
+    far.haze(air, 66, 124, 0.6)
+    for i in range(13):
+        x = i * 24.6 + far.rng.uniform(-6, 6)
+        far.tree(x, H, far.rng.uniform(62, 92), far.rng.uniform(2.2, 3.2), ramp("#182b2b #213837 #2d4744 #3e5b54"), 50 + i, 0.6, 4, bark=0.3, bare=0.62)
+    far.haze(ramp("#54766a")[0], 92, 137, 0.62)
+    far.leaves([(x + far.rng.uniform(-4, 4), H - 5 + far.rng.uniform(-4, 3), far.rng.uniform(7, 12), far.rng.uniform(5, 8)) for x in range(0, 320, 9)], ramp("#22352f #2c443a #3a5546"), 9)
     for i in range(20):  # Fireflies.
         x, y = far.rng.uniform(0, 320), far.rng.uniform(62, H - 14)
         far.glow(x, y, 5, ramp("#d8e070")[0], 0.35, steps=3)
@@ -361,16 +418,20 @@ def blightwood():
     bark = ramp("#090d0b #121814 #1d261e #2d3a2b #44553a #62744a")
     moss = ramp("#1a2517 #28371e #3b4b27 #566632")
     glow = ramp("#c070d8")[0]
-    for x, r, s in ((34, 7, 1), (156, 9, 2), (259, 6.5, 3)):
+    for x, r, s in ((34, 7.4, 1), (156, 9.6, 2), (259, 6.8, 3)):
         g = np.random.default_rng(s)
         boughs = []
         for y, side, long in ((26, 1, 40), (46, -1, 34), (70, 1, 20)):
             boughs.append([(x, y + 8, r * 0.5), (x + side * long * 0.4, y - 2, r * 0.36), (x + side * long * 0.75, y - 5, r * 0.24), (x + side * long, y - 14, 0.7)])
             boughs.append([(x + side * long * 0.6, y - 4, r * 0.22), (x + side * long * 0.85, y + 3, 0.6)])
-        trunk = [(x + 2.5 * math.sin(k * 1.3 + s), k * 24 - 4, r * (1 + 0.05 * k)) for k in range(5)] + [(x, 118, r * 1.2), (x, H + 1, r * 1.6)]
-        roots = [[(x + side * r * 0.7, 119, r * 0.5), (x + side * r * 1.7, 130, r * 0.34), (x + side * r * 2.7, H + 1, 1.2)] for side in (-1, 1)]
-        mid.limb([trunk] + boughs + roots, bark, 0.95, s)
-        mid.tone((mid.a > 0) & (np.abs(mid.dx(x)) < r * 1.1) & (mid.noise(4, 22, s + 5, 2) - 0.022 * mid.dx(x) + 0.0008 * mid.y > 0.7), mid.noise(3, 3, 9) * 0.7 + 0.15, moss)
+        mid.limb(boughs, bark, 0.5, s)
+        sway = lambda y: x + 3.4 * math.sin(y / 34 + s * 2)
+        mid.trunk([(sway(y), y, r * (0.82 + 0.0016 * y)) for y in range(-4, 122, 12)] + [(sway(120), H - 2, r * 1.06)], bark, s, 0.95, 6, moss)
+        for k, (hx, hy) in enumerate(((-0.2, 58), (0.25, 98))[:1 + s % 2]):  # A hollow where a bough came off.
+            hx = sway(hy) + hx * r
+            q = np.hypot(mid.dx(hx) / 2.6, (mid.y - hy) / 4.4)
+            mid.tone(q < 1.45, 0.75 - 0.12 * mid.dx(hx) - 0.05 * (mid.y - hy), bark, 0.1)
+            mid.paint(q < 1, bark[0])
         for run in boughs[::2]:  # Moss hanging off the boughs.
             for k in range(9):
                 t = g.uniform(0.1, 1)
@@ -378,18 +439,12 @@ def blightwood():
                 f = t * 3 - i
                 bx, by = run[i][0] + (run[i + 1][0] - run[i][0]) * f, run[i][1] + (run[i + 1][1] - run[i][1]) * f
                 mid.line((bx, by), (bx, by + g.uniform(5, 15)), moss[int(g.integers(3))])
-        for y, side in mid.rng.permutation([(76, 1), (84, -1), (92, -1), (97, 1), (106, 1), (109, -1), (113, 1)])[:int(mid.rng.integers(2, 5))]:  # Shelves of glowing fungus.
-            fx = x + side * r * 1.05
-            big = 3 + (y * 7 + x) % 3
-            mid.glow(fx, y, 10, glow, 0.22)
-            out = mid.dx(fx) * side
-            dome = (out > -2) & (out < big) & (mid.y <= y) & (mid.y > y - (big * 0.8) * np.sqrt(np.clip(1 - (out / big) ** 2, 0, 1)) - 0.3)
-            mid.tone(dome, 0.45 + 0.22 * (y - mid.y) - 0.05 * mid.dx(fx), ramp("#33203e #54346a #7a4c90 #a474b4"), 0.2)
-            mid.paint((out > -2) & (out < big - 1) & (mid.y == y + 1), ramp("#b48cc4")[0], 0.7)
+        for k, (y, u, big) in enumerate({1: ((70, 0.9, 5), (77, 0.55, 3.6), (104, -0.75, 4.6)), 2: ((84, -0.85, 5.6), (91, -0.45, 4.2), (96, -0.95, 3), (112, 0.7, 5)), 3: ((92, 0.85, 4.8), (99, 0.5, 3.4))}[s]):
+            mid.bracket(sway(y) + u * r * 0.95, y, big, ramp("#38234a #5a3a72 #7f549a #a87cbc"), ramp("#4c3458 #8c6c96 #bc9cc0"), glow)
     for x, tall, s in ((92, 48, 1), (208, 56, 2), (302, 50, 3)):
         mid.tree(x, H - 2, tall, 2.6, bark[:5], s, 1.0, 5)
-    eerie = ramp("#120c18 #261a30 #3f2a4c #62406c #8c5c94 #bc88bc")
-    for x, size, wide in ((66, (26, 30), 1.0), (80, (16, 18), 1.1), (184, (30, 24), 1.3), (285, (24, 32), 0.95), (112, (14, 14), 1.1)):
+    eerie = ramp("#1c1226 #2c1d38 #432e50 #61426c #835a8c #a87cac")
+    for x, size, wide in ((66, (24, 27), 1.0), (80, (16, 17), 1.1), (190, (28, 21), 1.3), (286, (22, 28), 0.95)):
         mid.glow(x, H - size[1] * 0.7, size[0] * 1.1, glow, 0.36)
         mid.put(toadstool(size, wide), x, H - 2, eerie, 0.3)
     mid.hills(4 + 4 * mid.wave(20, 3), ramp("#0b100c #141c14 #20301d #34462a"), 0.6)
@@ -536,9 +591,12 @@ def keep():
         cap = (np.abs(np.abs(mid.dx(x)) - half - 2.5) < 4.4) & (np.abs(mid.y - H + spring) < 1.6)
         base = (np.abs(np.abs(mid.dx(x)) - half - 2.5) < 4.6) & (mid.y > H - 6)
         broken = (mid.dx(x) > gone[0] + 2 * mid.noise(1e6, 3, seed)[:, :1]) & (mid.dx(x) < gone[1]) & (mid.y < H - spring - 3)
-        side = np.where(mid.dx(x) < 0, mid.dx(x) + half + 2.5, mid.dx(x) - half - 2.5)
-        side = np.clip(side, -4, 4) - 1.4 * (mid.y < H - spring) * np.sign(mid.dx(x))
-        v = 0.5 - 0.07 * side + mid.bricks(5, 5, seed, mid.dx(x) + 100) + 0.12 * (cap | base)
+        dx, over = mid.dx(x), mid.y < H - spring
+        side = np.where(dx < 0, dx + half + 2.5, dx - half - 2.5)
+        far_side = np.where(dx < 0, dx - half, dx + half)  # Each half of a pointed arch turns about the other's spring.
+        out, a = np.hypot(far_side, mid.y - H + spring), np.arctan2(H - spring - mid.y, np.abs(far_side))
+        curve = 0.5 + 0.3 * np.where(dx < 0, 0.7, -0.35) + 0.05 * (out - 2 * half - 2.5) - 0.3 * ((a * 2 * half / 5) % 1 < 0.2)
+        v = np.where(over, curve, 0.52 - 0.08 * side + mid.bricks(5, 5, seed, dx + 100)) + 0.12 * (cap | base)
         mid.tone((whole | cap | base) & ~broken, v, dark, 0.3)
 
     ruin(40, 14, 38, 1, (2, 13))
@@ -561,7 +619,8 @@ def keep():
 
     g = floor(ramp("#0f0b0b #181213 #231b1a #302622 #40332d"), 74)
     cobbles(g, ramp("#0e0a0b #2a2222 #40352f #574942 #746358"), 11, 3)
-    stones(g, 7, ramp("#0b0808 #261e1d #3c312d #544640 #705f54"), 3, 13)
+    g.broken(ramp("#0f0b0b #191314 #241c1b #302623 #3d312c"), 12, 10, 7, 5)
+    stones(g, 4, ramp("#0b0808 #261e1d #3c312d #544640 #705f54"), 3, 13)
     return {"sky": sky.even().image(), "far": far.image(), "mid": mid.image(), "fog": fog("#8a5058", 0.28, 7), "ground": g.image()}
 
 
@@ -590,8 +649,9 @@ def cobbles(g, tones, deep, rows, seed=2, wet=0.0):
 
 # ---------------------------------------------------------------- The Plague Quarter
 
-def house(g, x, w, floors, wall, timber, roof, lamp, seed, tall=17, pitch=1.15, jut=2, door=False):
-    """A crooked townhouse seen from its gable: timber and plaster, each floor jutting out over the last, slates on a steep roof."""
+def house(g, x, w, floors, wall, timber, roof, lamp, seed, tall=17, pitch=1.15, jut=2, door=None, mark=""):
+    """A crooked townhouse seen from its gable: timber and plaster, each floor jutting out over the last, slates on a steep roof.
+    `door`: how far right of the middle its door is; `mark`: what the plague left on it, "boards", "cross" or "cloth"."""
     r = np.random.default_rng((g.seed, seed))
     y1, half = H, w / 2
     for k in range(floors):
@@ -602,12 +662,12 @@ def house(g, x, w, floors, wall, timber, roof, lamp, seed, tall=17, pitch=1.15, 
             g.tone(g.box(x + q - 0.5, y0, x + q + 0.5, y1), 0.55 - 0.3 * q / half + 0 * g.x, timber)
         g.tone(g.box(x - half - 0.5, y0, x + half + 0.5, y0 + 1), 0.75 - 0.3 * g.dx(x) / half - 0.3 * (g.y > y0), timber)
         side = 1 if k % 2 else -1
-        if not (door and k == 0):
+        if door is None or k:
             g.line((x - side * half, y1 - 2), (x - side * half * 0.4, y0 + 2), timber[1])
         for q in (-0.52, 0.14, 0.62) if w > 20 else (-0.4, 0.4):
-            if door and k == 0 and abs(q) < 0.4:
-                continue
             wx, wy = x + q * half * 1.05, y0 + 5
+            if door is not None and k == 0 and abs(wx + 0.5 - x - door) < 9:
+                continue
             on = r.random() < 0.38
             if on:
                 g.glow(wx + 1, wy + 3, 10, lamp, 0.4)
@@ -626,15 +686,28 @@ def house(g, x, w, floors, wall, timber, roof, lamp, seed, tall=17, pitch=1.15, 
     g.paint(g.box(x + lean * 0.5 - 1.5, y1 - high * 0.42, x + lean * 0.5 + 1.5, y1 - high * 0.42 + 4), lamp if r.random() < 0.4 else wall[0] * 0.7)
     cx = x + half * 0.55
     g.tone(g.box(cx - 2, y1 - high * 0.95, cx + 2, y1 - high * 0.36), 0.6 - 0.12 * g.dx(cx) - 0.2 * (g.y % 3 < 1), timber)
-    if door:
-        g.paint(g.box(x - 6, H - 17, x + 6, H), timber[0])
-        g.tone(g.box(x - 5, H - 16, x + 5, H), 0.5 + 0.2 * (g.dx(x) % 3 < 2) - 0.02 * g.dx(x), wall)
-        for y in (17, 2):  # Boarded shut, and marked.
-            g.line((x - 8, H - y), (x + 8, H - y - 1), wall[-1])
-            g.line((x - 8, H - y + 1), (x + 8, H - y), timber[0])
-        for a, b in (((-4, -14), (3, -4)), ((3, -14), (-4, -4))):
-            for t in (0, 1):
-                g.line((x + a[0] + t, H + a[1]), (x + b[0] + t, H + b[1]), ramp("#a82a24")[0])
+    if door is None:
+        return
+    d, red = x + door, ramp("#7c201e #a82a24")
+    g.paint(g.box(d - 5, H - 17, d + 5, H), timber[0])
+    g.tone(g.box(d - 4, H - 16, d + 4, H), 0.42 + 0.22 * (g.dx(d) % 3 < 2) - 0.03 * g.dx(d), wall)
+    g.dot(d + 3, H - 8, wall[-1])
+    g.paint(g.box(d - 6, H - 1, d + 6, H), wall[1])
+    if mark == "boards":
+        for y, t in ((13, 2), (6, -2)):
+            for q, tone in enumerate((wall[-1] * 1.35, wall[-1], timber[0])):
+                g.line((d - 7, H - y + q), (d + 7, H - y - t + q), tone)
+    if mark == "cross":  # Daubed in a hurry: strokes of uneven weight, and it ran.
+        for (a, b), wide in ((((-3, -13), (3, -5)), 2), (((3, -14), (-3, -4)), 1)):
+            for t in range(wide):
+                g.line((d + a[0] + t, H + a[1]), (d + b[0] + t, H + b[1]), red[1])
+        g.line((d - 3, H - 4), (d - 3, H - 2), red[0])
+        g.line((d + 3, H - 5), (d + 3, H - 1), red[0])
+    if mark == "cloth":  # A red rag hung from the floor above: sickness here.
+        cx, y0 = x - door * 0.75, H - tall * 2 + 9
+        rag = (np.abs(g.dx(cx)) < 3.4) & (g.y >= y0) & (g.y < y0 + 15 + 2 * np.sin(g.dx(cx) * 1.3))
+        g.tone(rag, 0.75 - 0.02 * (g.y - y0) - 0.35 * (np.abs(g.dx(cx) - 1) < 1), ramp("#3a1212 #6a1c1b #96302a"))
+        g.line((cx - 5, y0 - 1), (cx + 5, y0 - 1), timber[-1])
 
 
 def plague():
@@ -659,8 +732,8 @@ def plague():
 
     mid = Layer(seed=83)
     dwall, dtim, droof = ramp("#171a17 #23261f #32352a #454735"), ramp("#0c0e0d #161815 #25271f #3b3c2e"), ramp("#0e100f #191c19 #282b23 #40422f")
-    for x, w, n, s in ((20, 32, 3, 1), (130, 36, 3, 5), (242, 32, 3, 9)):
-        house(mid, x, w, n, dwall, dtim, droof, lamp, s, 19, 1.05, 2, True)
+    for x, w, n, s, tall, door, mark in ((20, 32, 3, 1, 18, -7, "boards"), (130, 38, 3, 5, 20, 8, "cross"), (242, 28, 2, 9, 23, 2, "cloth")):
+        house(mid, x, w, n, dwall, dtim, droof, lamp, s, tall, 1.05, 2, door, mark)
     dark = ramp("#0b0c0b #171916 #262820 #3b3c2c #59583c")
     cart = Piece((62, 36), fit=60, yaw=-14, pitch=10, ground=True, kind="props")  # The corpse cart.
     cart.add(box(34, 2, 14), "old_wood", lies="x")
@@ -723,26 +796,31 @@ def bonewaste():
 
     mid = Layer(seed=93)
     dark, pale = ramp("#1a0f0c #2c1a14 #45291c #643d28 #8a5836"), ramp("#2a1a14 #523a2a #86684a #b89a70 #dcc498")
-    spine = [(38, H + 2, 3.2), (42, H - 26, 3.4), (52, H - 47, 3.4), (70, H - 58, 3.2), (92, H - 58, 3.0), (112, H - 48, 2.6), (126, H - 32, 2.2), (134, H - 14, 1.7), (142, H + 1, 1.2)]
-    ribs, back = [], []
-    for i in range(8):  # A dead giant: the ribs bow out from an arched spine and into the sand.
-        t = 0.2 + i * 0.075
-        k = min(int(t * 8), 7)
-        f = t * 8 - k
-        x, y = spine[k][0] + (spine[k + 1][0] - spine[k][0]) * f, spine[k][1] + (spine[k + 1][1] - spine[k][1]) * f
-        long = (H + 2 - y) * (0.99 if i not in (2, 6) else 0.6)
-        ribs.append([(x, y, 2.4), (x + 7, y + long * 0.2, 2.3), (x + 9, y + long * 0.5, 2.0), (x + 5, y + long * 0.8, 1.5), (x - 1, y + long, 0.8)])
-        back.append([(x - 1, y, 1.6), (x - 8, y + long * 0.22, 1.4), (x - 10, y + long * 0.5, 1.1), (x - 8, y + long * 0.82, 0.8)])
-    mid.limb(back, dark[1:], 0.1, 5)
-    mid.limb(ribs, pale, 0.08, 6)
-    knobs = []
-    for (x0, y0, r0), (x1, y1, r1) in zip(spine, spine[1:]):
-        for f in (0.15, 0.5, 0.85):
-            x, y = x0 + (x1 - x0) * f, y0 + (y1 - y0) * f
-            nx, ny = (y1 - y0), -(x1 - x0)
-            n = math.hypot(nx, ny)
-            knobs.append([(x, y, r0 * 0.9), (x + nx / n * r0 * 1.45, y + ny / n * r0 * 1.45, 1.1)])
-    mid.limb(knobs + [spine], pale, 0.6, 7)
+    spine = [(36, H + 1, 1.2), (44, H - 14, 1.7), (52, H - 32, 2.2), (66, H - 48, 2.6), (86, H - 58, 3.0), (108, H - 58, 3.2), (126, H - 47, 3.4), (137, H - 26, 3.4), (145, H - 8, 3.2)]
+    path = np.array(spine)
+    long = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(path[:, :2], axis=0).T))])
+    along = lambda t: tuple(np.interp(t * long[-1], long, path[:, k]) for k in range(3))
+
+    def rib(t, bow, r, cut=1.0):
+        """From the spine out, down and in again, one smooth bend, thinning to its tip."""
+        x, y, _ = along(t)
+        deep, run = H + 3 - y, []
+        for i in range(12):
+            q = i / 11 * cut
+            run.append((x + bow * math.sin(q * math.pi * 0.86) * (1 + 0.25 * q), y + deep * q, r * (1 - 0.5 * q)))
+        return run
+
+    turns = (0.2, 0.3, 0.4, 0.5, 0.6, 0.7)
+    mid.limb([rib(t + 0.045, -7, 1.4) for t in turns], ramp("#2c1a14 #45291c #643d28 #7a4c31"), 0, 5)  # The far side's, then the near's, all bending one way.
+    mid.limb([rib(t, -11, 2.1) for t in turns], pale, 0, 6)
+    mid.limb([spine], pale[:4], 0, 7)
+    for i in range(27):  # Its spine, bone by bone, each with its thorn.
+        t = 0.03 + i * 0.036
+        (x, y, rad), (x1, y1, _) = along(t), along(t + 0.01)
+        n = math.hypot(x1 - x, y1 - y)
+        nx, ny = (y1 - y) / n, -(x1 - x) / n
+        mid.limb([[(x + nx * rad * 0.6, y + ny * rad * 0.6, rad * 0.75), (x + nx * rad * 2.3, y + ny * rad * 2.3, 0.6)]], pale, 0, i)
+        mid.limb([[(x, y, rad * 1.02), (x + (x1 - x) / n, y + (y1 - y) / n, rad * 1.02)]], pale, 0, i, 0.6)
     skull = Piece((58, 48), fit=56, yaw=14, pitch=4, ground=True, kind="props")  # And its skull, its jaw in the sand.
     skull.add(ball(10, 8.4, 8).at(6, 0, 0).melt(ball(10, 5, 5.6).at(-9, 5, 0), 4) - ball(3, 2.7, 6).at(1.5, -0.6, 7) - ball(1.2, 1, 5).at(-16, 3.4, 4), "bone")
     skull.paint(ball(3.3, 3, 9).at(1.5, -0.6, 5), "black")
@@ -751,16 +829,16 @@ def bonewaste():
     skull.add(rod((-16, 11.4, 2), (8, 9, 3), 2, 2.8), "bone", tone=-0.08)
     for i in range(6):
         skull.add(cone(1.1, 3.4).turn(z=180).at(-17 + i * 3, 9.6 - i * 0.2, 4.4), "tooth")
-    mid.glow(207, H - 8, 26, ramp("#f0a050")[0], 0.2)
-    mid.put(skull.draw(), 208, H + 1, ramp("#2a1a14 #4a3224 #705036 #967350 #b08e68"), 0.2)
-    for x, h, lean in ((158, 42, 5), (166, 30, -5), (172, 36, 9)):  # Spears left standing.
+    mid.glow(172, H - 8, 26, ramp("#f0a050")[0], 0.2)
+    mid.put(skull.draw(), 172, H + 1, ramp("#2a1a14 #4a3224 #705036 #967350 #b08e68"), 0.2, flip=True)
+    for x, h, lean in ((228, 42, 5), (236, 30, -5), (242, 36, 9)):  # Spears left standing.
         mid.limb([[(x, H, 0.8), (x + lean, H - h, 0.7)]], dark, 0.3, x)
         mid.paint(mid.inside([(x + lean - 2, H - h), (x + lean + 0.5, H - h - 7), (x + lean + 3, H - h)]), dark[3])
     mid.limb([[(284, H, 1.3), (286, H - 56, 1.1)], [(280, H - 53, 0.9), (303, H - 54, 0.8)]], dark, 0.4, 9)
     cloth = ramp("#2a0c0c #4c1614 #74221c #9c3626")
     rag = (mid.y > H - 53) & (mid.y < H - 22 - 9 * np.abs(np.sin(mid.dx(287) * 0.55)) - 0.35 * mid.dx(287)) & (mid.dx(287) >= 0) & (mid.dx(287) < 14)
     mid.tone(rag & (mid.noise(4, 5, 4) < 0.76), 0.6 + 0.3 * np.sin(mid.dx(287) * 0.8 + mid.y * 0.09) - 0.008 * (mid.y - H + 53), cloth)
-    mid.hills(4 + 5 * mid.wave(40, 3), ramp("#3a2218 #573524 #764a30 #94623c"), 0.35, light=4)
+    mid.hills(5 + 5 * mid.wave(40, 3), ramp("#3a2218 #573524 #764a30 #94623c"), 0.35, light=4)
     for x, y in ((150, 44), (164, 38), (172, 50)):  # What waits above.
         mid.line((x - 4, y - 1), (x - 1, y), dark[0])
         mid.line((x - 1, y), (x + 3, y - 2), dark[0])
@@ -788,16 +866,16 @@ def stormspire():
     sky = Layer(seed=101)
     sky.sky(ramp("#0a0d16 #131927 #212b3e #36455e #566983 #7f92a8 #a4b2c0", 15), 1.3, 122)
     flash, air = ramp("#f4faff")[0], ramp("#8ab4f0")[0]
-    n = sky.noise(70, 22, 3, 4)
-    low = 40 + 16 * (sky.wave(60, 4) - 0.5) * 2 + 7 * (sky.wave(17, 5) - 0.5) * 2
-    puff = sky.noise(26, 13, 6, 3)
-    v = 0.3 + (puff - puff[np.clip(np.arange(sky.h) - 3, 0, None)]) * 4 + 0.35 * np.clip((sky.y - low + 14) / 14, 0, 1)
-    sky.tone((sky.y < low), v * (sky.y > 1), ramp("#0f1420 #182031 #243048 #374662 #52658a"), 0.5)  # The thunderhead, its belly lit.
-    sky.clouds(50, 104, ramp("#2b3850 #42536e #63778f #8a9cb0"), 0.58, 90, 8, 12, False, 0.9)
-    sky.glow(112, 34, 44, air, 0.36)
-    sky.glow(236, 32, 34, air, 0.3)
-    sky.bolt([(116, 34), (108, 48), (112, 60), (102, 76), (104, 90), (99, 102), (103, 118)], flash, air, 1)
-    sky.bolt([(236, 32), (242, 44), (236, 56), (241, 68)], flash, air, 2)
+    storm = ramp("#10151f #1a2231 #273246 #3a4a63 #566a88 #7d93b2")
+    sky.clouds(50, 92, between(storm[2:], ramp("#4d6080")[0], 0.45), 0.42, 46, 7, 9)
+    sky.glow(76, 40, 46, air, 0.3)
+    sky.glow(236, 40, 44, air, 0.26)
+    for y0, y1, tones, seed in ((16, 52, storm[1:], 5), (4, 32, between(storm[1:5], storm[2], 0.4), 6), (-4, 14, between(storm[:4], storm[1], 0.5), 7)):  # The ceiling, bank over bank, darker the nearer.
+        sky.clouds(y0, y1, tones, 0.56, 96, 15, seed)
+    sky.paint(sky.y < 2, storm[0])
+    sky.lit(78, 36, 44, ramp("#a8c8f4")[0], 0.42)
+    sky.lit(236, 34, 40, ramp("#a8c8f4")[0], 0.36)
+    sky.bolt([(236, 38), (242, 48), (236, 58), (241, 70), (238, 88)], flash, air, 2)
 
     far = Layer(seed=102)
     mist = ramp("#8496ae")[0]
@@ -805,6 +883,7 @@ def stormspire():
     for x, tall, wide, s in ((50, 64, 17, 1), (100, 56, 15, 2), (158, 74, 18, 3), (222, 60, 16, 4), (272, 70, 17, 5), (4, 58, 15, 6)):
         far.peak(x, tall, wide, between(rock, mist, 0.42), seed=s * 9, steep=1.25)
     far.haze(mist, 74, 122, 0.5)
+    far.bolt([(80, 34), (73, 42), (78, 50), (74, H - 75)], flash, air, 1)  # It finds the peaks.
     for x, tall, wide, s in ((26, 98, 24, 7), (74, 74, 19, 8), (128, 86, 22, 9), (188, 112, 28, 10), (247, 80, 21, 11), (298, 94, 24, 12)):
         far.peak(x, tall, wide, rock, between(ramp("#6a7e98 #8fa1b6 #b6c4d2 #dbe4ec"), mist, 0.1), 0.2, seed=s * 9, steep=1.2)
     far.haze(mist, 92, 130, 0.6)
@@ -849,7 +928,8 @@ def stormspire():
             slant = (g.dx(m) * r.uniform(-0.12, 0.12))
             g.paint(on, ramp("#0b0e14")[0])
             g.tone(on & (np.abs(g.dx(m)) < half - 0.6) & (g.y < y0 + deep - 1 + slant), 0.75 - 0.1 * (g.y - y0) - 0.2 * g.dx(m) / half + 0.25 * (g.y == y0) - 0.12 * row + (g.noise(6, 1.2, 7) - 0.5) * 0.4, ramp("#262e3c #3a4557 #546175 #74839a #9fb0c2"))
-    stones(g, 9, ramp("#0a0d13 #252d3a #3a4454 #566274 #7c8a9c"), 3, 13, (4, 9))
+    g.broken(ramp("#0d1017 #171d27 #222b38 #303b4b #43505f"), 11, 12, 7, 6)
+    stones(g, 4, ramp("#0a0d13 #252d3a #3a4454 #566274 #7c8a9c"), 3, 13, (4, 9))
     return {"sky": sky.even().image(), "far": far.image(), "mid": mid.image(), "fog": fog("#a8b8cc", 0.4, 10), "ground": g.image()}
 
 
@@ -866,30 +946,52 @@ def emberhold():
     for x, tall, wide, s in ((70, 46, 52, 1), (262, 52, 56, 2), (4, 40, 44, 3)):
         far.peak(x, tall, wide, between(rock, air, 0.3), seed=s * 7)
     far.haze(air, 84, 128, 0.4)
-    vx, top = 170, H - 84
+    vx, top = 170, H - 92
     r = np.random.default_rng(5)
-    far.peak(vx, 112, 104, rock, seed=77, steep=0.8, foot=H)
-    far.a[(far.y < top) & (np.abs(far.dx(vx)) < 60)] = 0  # Its head is blown off.
-    for i in range(26):  # The plume, lit from below.
-        t = i / 25
-        x, y, big = vx + t * 34 + r.uniform(-5, 5) * (0.4 + t), top - 2 - i * 2, 5 + 11 * t
-        far.leaves([(x, y, big, big * 0.8)], between(ramp("#2c1414 #4a1f1b #76331f #b85a28"), ramp("#1a0c0e #261214 #371a1a #4a2420"), min(1, t * 1.5)), 40 + i, 4, 0.45, 0)
-    far.glow(vx, top, 42, lava, 0.55)
-    lip = 1.6 * (far.noise(5, 1e6, 6) - 0.5)
-    bowl = (far.dx(vx) / 25) ** 2 + ((far.y - top - 1) / 4.4) ** 2 < 1  # Its bowl: the far wall lit, the lava low in it.
-    far.tone(bowl, 0.95 - 0.5 * np.abs(far.dx(vx)) / 25 + 0.1 * (far.y - top), ramp("#3a1712 #6a2616 #a23c1c #d0601f"))
-    far.tone((far.dx(vx) / 21) ** 2 + ((far.y - top - 2.2) / 2.4) ** 2 < 1, 1.05 - 0.7 * np.abs(far.dx(vx)) / 21 + (far.noise(5, 1.5, 7) - 0.5) * 0.4, ramp("#d8561c #f08a30 #ffba50 #ffe49c"))
-    far.tone(((far.dx(vx) / 26) ** 2 + ((far.y - top - 1) / 5.6) ** 2 < 1.12) & (far.y > top + 3 + lip) & ~((far.dx(vx) / 21) ** 2 + ((far.y - top - 2.2) / 2.4) ** 2 < 1), 0.7 - 0.012 * far.dx(vx), rock)
-    for start, drift, s in ((-9, -0.5, 1), (2, 0.28, 2), (11, 0.62, 3)):  # Rivers of it.
-        x = vx + start
-        for y in range(int(top) + 4, H - 6):
-            t = (y - top) / 84
-            x += drift + r.uniform(-0.9, 0.9)
-            w = 1 + (t > 0.4) + (r.random() < 0.2)
-            for k in range(w):
-                far.dot(x + k, y, hot if t < 0.35 and k == 0 else lava if t < 0.75 else ramp("#c04c1c")[0])
-            far.dot(x - 1, y, lava, 0.35)
-            far.dot(x + w, y, lava, 0.35)
+    dx = far.dx(vx)
+    out = np.clip((np.abs(dx) - 15) / np.where(dx < 0, 128, 112), 0, 1)  # It falls away steep under the rim and long and shallow at its foot.
+    rim = 3.2 * (far.noise(5, 1e6, 6) - 0.5) + 1.6 * (far.noise(2.4, 1e6, 7) - 0.5) + np.where(dx < 0, 1.5, -1.5)
+    dip = 5 * np.clip(1 - (np.abs(dx + 4) / 9) ** 2, 0, 1)  # A breach in it, where the lava gets out.
+    high = 92 * (1 - out) ** 1.75 + (rim * np.clip(1 - out * 7, 0, 1) - dip) + 3 * (far.wave(9, 9) - 0.5) * (out > 0.02)
+    body = far.y >= H - high
+    fan = dx / np.maximum(far.y - top + 20, 5)  # Everything on it runs out from the crater: gullies, ash and fire.
+    ridge = far._along(fan * 26, 1.7, 3) * 0.6 + far._along(fan * 26 + far.y * 0.02, 0.8, 4) * 0.4
+    smoke, ash = ramp("#2a100e #4e1d15 #84321a #c4561f #f08a34"), ramp("#1a0d0f #251314 #301919 #391e1d #432421")
+    plume = []
+    for row in range(10):  # The smoke fills the whole crater, climbs, spreads and leans with the wind.
+        t = row / 9
+        wide = 10 + 26 * t
+        count = 3 + (row > 7)
+        for k in range(count):
+            q = (k + 0.5) / count * 2 - 1
+            plume.append((vx + 56 * t ** 1.5 + wide * q + r.uniform(-2, 2), top + 4 - 64 * t + r.uniform(-3, 3), (6.5 + 10 * t) * r.uniform(0.7, 1.3), r.uniform(-1, 1) + 8 * (1 - t) - 4 * q * q))
+    far.glow(vx, top, 74, lava, 0.34)
+    plume += [(vx - 8, top + 1, 6, 11), (vx + 1, top - 2, 7, 11), (vx + 9, top + 2, 6, 11), (vx - 3, top - 7, 6, 10), (vx + 7, top - 8, 7, 10)]
+    far.billows(plume, smoke, 31, light=(-0.4, 0.75), v0=0.42, fade=(ash, (vx, top + 4), (vx + 22, top - 30)))
+    far.glow(vx, top + 1, 22, hot, 0.6, 0.6)
+    far.tone(body, 0.5 - 0.22 * np.tanh(fan * 1.5) + (ridge - 0.5) * 0.75 - 0.1 * out, rock, 0.25)
+    far.tone(body & (far.y < H - high + 1.6) & (np.abs(dx) < 19), 0.95 - 0.02 * np.abs(dx), ramp("#8a3a22 #d8702c #ffc060"), 0)  # The rim, lit from inside.
+    for k, (start, bend, reach, thick) in enumerate(((-0.2, -0.24, 78, 3), (-0.24, -0.85, 46, 1.6), (-0.1, 0.22, 86, 2.2), (0.0, 0.62, 58, 1.7), (0.3, 1.0, 30, 1.2))):
+        for y in range(int(top) + 3, int(top + reach)):  # Rivers of it, down the gullies, cooling as they go.
+            t = (y - top) / reach
+            f = start + (bend - start) * min(1, t * 1.6) ** 0.8 + 0.05 * math.sin(y * 0.3 + k * 2) + 0.03 * math.sin(y * 0.77 + k)
+            x, w = vx + f * (y - top + 20), thick * (0.55 + 0.7 * t) * (1 if t < 0.85 else (1 - t) / 0.15)
+            if H - high[0, int(x) % 320] > y:
+                continue
+            for q in range(-int(w) - 2, int(w) + 3):
+                edge = abs(q) - w / 2
+                heat = 1 - 0.75 * t - 0.25 * max(0, abs(q) / max(w, 1))
+                if edge <= 0:
+                    far.dot(x + q, y, ramp("#a8381a #d8561e #f08a30 #ffc25a #fff0b4")[int(np.clip(heat * 5, 0, 4))])
+                elif edge < 1.7:
+                    far.dot(x + q, y, lava, 0.34 * (1 - t))
+    for x, y in ((150, 30), (158, 22), (163, 34), (186, 26), (180, 36), (194, 38), (146, 40)):  # Thrown up burning.
+        far.dot(x, y, hot)
+        far.dot(x, y + 1, lava, 0.7)
+    far.haze(ramp("#8c361d")[0], 66, 122, 0.55)
+    for tall, tones, s in ((25, "#2f1514 #44201c #5c2c23 #78392a", 21), (18, "#271213 #391a19 #4e251f #672f25", 23)):  # Its broken skirts, one before the other.
+        far.hills(tall + 11 * far.wave(24, s) + 3 * far.wave(6, s + 1), ramp(tones), 0.3, s, 0.3)
+        far.haze(ramp("#8c361d")[0], 100, 134, 0.3)
     for x, w, tall, t, win in ((24, 13, 66, "teeth", (12, 28, 44)), (44, 10, 50, "broken", (16, 30)), (272, 14, 78, "teeth", (12, 30, 50)), (292, 10, 56, "cone", (18, 32))):
         far.tower(x, w, tall, rock, top=t, windows=win, lamp=ramp("#ffb050")[0], seed=x)
     far.hills(17 + 10 * far.wave(44, 5), ramp("#241011 #341818 #4c2420 #6e3626"), 0.6)
@@ -900,15 +1002,6 @@ def emberhold():
     glow = ramp("#ff8a30")[0]
     for x, w, tall, win in ((48, 18, 66, (18, 36)), (216, 16, 74, (16, 40))):
         mid.tower(x, w, tall, dark, top="broken", windows=win, lamp=ramp("#ffa040")[0], seed=x)
-    for x, long, s in ((98, 62, 1), (140, 40, 2), (276, 60, 3)):  # Chains from above, a hook on one.
-        for y in range(0, long):
-            mid.dot(x, y, dark[3 if y % 4 < 2 else 1])
-            if y % 4 < 3:
-                mid.dot(x + 1, y, dark[2])
-                if y % 8 < 3:
-                    mid.dot(x - 1, y, dark[2])
-        if s != 2:
-            mid.limb([[(x, long, 0.9), (x + 1, long + 6, 1.1), (x - 3, long + 9, 1.0), (x - 5, long + 5, 0.6)]], dark, 0.2, s)
     for x, tall, s in ((124, 44, 1), (262, 52, 2)):
         mid.tree(x, H - 2, tall, 2.6, dark[:4], s, 0.95, 5)
     anvil = piece("anvil")
@@ -923,25 +1016,21 @@ def emberhold():
     for i in range(26):  # Sparks.
         mid.dot(mid.rng.uniform(0, 320), mid.rng.uniform(24, H - 10), ramp("#ffb050")[0], mid.rng.uniform(0.5, 1))
 
-    g = floor(ramp("#0b0808 #130e0e #1d1514 #2a1f1c #3a2b26"), 114)
-    cuts, seams = [0, 11, 20, 33, 42, 53, 64], ramp("#7a2410 #c84c18 #f48a30 #ffd070")
+    g = Layer(GROUND_TILE_W, GROUND_H, 114)
+    seams = ramp("#5e1c10 #a83a16 #e87a28 #ffc864")
+    g.broken(ramp("#0a0707 #171011 #251a19 #342523 #493630"), 0, 13, 9, 8, 0.5, seams)
+    slabs = Layer(GROUND_TILE_W, GROUND_H, 115)  # The road over it: great worn slabs, whole but for a crack or two.
+    cuts = [0, 14, 25, 41, 52, 64]
     for a, b in zip(cuts, cuts[1:]):
         m, half = (a + b) / 2, (b - a) / 2
-        on = (g.x >= a) & (g.x < b - 1) & (g.y < 8)
-        g.tone(on, 0.7 - 0.09 * g.y - 0.2 * g.dx(m) / half + 0.2 * (g.y == 0) + (g.noise(3, 2, 6) - 0.5) * 0.4, ramp("#191212 #2a1f1d #40302b #5a453c"))
-        g.tone((g.x == b - 1) & (g.y < 8), 0.3 + 0.08 * g.y, seams)
-    g.tone(g.y == 8, 0.4 + (g.noise(8, 1, 7) - 0.3), seams)
-    g.tone(g.y == 9, 0.05 + (g.noise(8, 1, 7) - 0.3) * 0.8, seams[:3])
-    r = np.random.default_rng(3)
-    for cx, cy in ((3, 15), (28, 19), (47, 14), (14, 29), (40, 30)):
-        x, y = cx, cy
-        for i in range(15):
-            bright = 1 - abs(i - 7) / 8
-            g.dot(x, y - 1, seams[0], 0.5 * bright)
-            g.dot(x, y + 1, seams[0], 0.5 * bright)
-            g.dot(x, y, seams[min(3, int(bright * 4))])
-            x, y = x + 1, y + r.choice((-1, 0, 0, 1))
-    stones(g, 6, ramp("#080606 #1e1615 #30241f #483731 #684f42"), 3, 11)
+        low = 7 + (a % 3 == 1)
+        on = (slabs.x >= a) & (slabs.x < b) & (slabs.y < low)
+        slabs.tone(on, 0.72 - 0.09 * slabs.y - 0.14 * slabs.dx(m) / half + 0.22 * (slabs.y == 0) + (slabs.noise(4, 2, 6) - 0.5) * 0.35 - 0.5 * (slabs.x == b - 1) - 0.3 * (slabs.y == low - 1), ramp("#120c0c #221817 #362825 #4d3a34 #67503f"))
+    on = slabs.a > 0
+    g.c[on] = slabs.c[on]
+    for x, y, n in ((41, 1, 7), (13, 2, 5)):  # Heat showing through.
+        for k in range(n):
+            g.dot(x - (k % 3 == 2), y + k, seams[min(3, k // 2 + 1)])
     return {"sky": sky.even().image(), "far": far.image(), "mid": mid.image(), "fog": fog("#c05a28", 0.24, 11), "ground": g.image()}
 
 
@@ -968,16 +1057,14 @@ def library():
     sky = Layer(seed=121)
     sky.sky(ramp("#060e12 #0a171d #10252c #183840 #245058 #347074", 14), 1.1)
     stone = ramp("#0a171c #122830 #1c3c44 #2a565c #40787a")
-    vault = np.abs((sky.x % 64) - 32) / 32
+    vault = np.abs((sky.x % 64) - 32) / 32  # Its middles at 32, 96, 160...
     rib = 40 - 34 * np.sqrt(np.clip(1 - vault ** 2, 0, 1))
     sky.tone((sky.y > rib - 3) & (sky.y < rib + 1), 0.62 - 0.2 * (sky.y - rib), stone)
     sky.tone((sky.y <= rib - 3) & (sky.y > 0), 0.3 + sky.bricks(11, 6, 3) + 0.004 * sky.y, stone[:3])
-    cx, cy = 96, 21  # The hole in the dome, the moon behind it.
-    ang = np.arctan2(sky.y - cy, sky.dx(cx))
-    d = np.hypot(sky.dx(cx) / 1.6, sky.y - cy) + 1.2 * np.sin(ang * 5 + 1) + 1.1 * np.sin(ang * 11)
+    cx, cy = 96, 21  # The moon, through the bay under it.
     sky.glow(cx, cy, 60, ramp("#6cc8b8")[0], 0.4)
-    sky.tone((d < 16.5) & (sky.y > 1), 0.8 - 0.3 * (sky.y - cy) / 16, ramp("#2c5a5e #4a8684 #74b0a4"))
-    sky.tone((d < 13.5) & (sky.y > 2), 0.55 - 0.02 * (sky.y - cy) + (sky.noise(16, 5, 4, 2) - 0.5) * 0.7, ramp("#143640 #1e4a56 #2f6670 #468488"))
+    open_ = (np.abs(sky.dx(cx)) < 31) & (sky.y > rib + 1) & (sky.y < 40)  # One bay whose glass is gone.
+    sky.tone(open_, 0.85 - 0.02 * (sky.y - 6) - 0.014 * np.abs(sky.dx(cx)) + (sky.noise(18, 4, 4, 2) - 0.5) * 0.35, ramp("#12303a #1a434e #265a64 #38767a"))
     sky.moon(98, 17, 7, ramp("#a8dcd0 #ccf0e4 #ecfff6 #ffffff"), ramp("#c8fff0")[0], 0.4)
 
     far = Layer(seed=122)
@@ -1010,39 +1097,34 @@ def library():
     lamp = ramp("#7cf0dc")[0]
     dimmed = [between(c, dark[1], 0.35) for c in inks]
 
-    def case(x, w, h, lean):
-        """A great bookcase, or one toppling: drawn upright on a layer of its own, then slid over."""
+    def case(x, w, h, gaps=0.25, fallen=False):
+        """A great bookcase, or one that fell flat on its side: whichever it is, it stands square on the floor."""
         own = Layer(seed=int(x))
-        own.tone(own.box(160 - w / 2, H - h, 160 + w / 2, H), 0.5 - 0.02 * own.dx(160) + (own.noise(2, 9, 3) - 0.5) * 0.4, dark)
+        own.tone(own.box(160 - w / 2, H - h, 160 + w / 2, H), 0.62 - 0.02 * own.dx(160) + (own.noise(2, 9, 3) - 0.5) * 0.4, dark)
         own.paint(own.box(163 - w / 2, H - h + 4, 157 + w / 2, H - 3), dark[0])
         for y in range(H - h + 16, H - 2, 13):
-            books(own, 163 - w / 2, 158 + w / 2, y - 1, 10, dimmed, y, gaps=0.25)
-            own.tone(own.box(162 - w / 2, y, 158 + w / 2, y + 1), 0.8 - 0.35 * (own.y > y), dark)
-        own.tone(own.box(158 - w / 2, H - h - 2, 162 + w / 2, H - h + 1), 0.85 - 0.2 * (own.y - H + h + 2), dark)
-        for y in range(H):
-            shift = round((H - y) / h * lean) + round(x) - 160
-            on = np.roll(own.a[y] > 0, shift)
-            mid.c[y][on], mid.a[y][on] = np.roll(own.c[y], shift, 0)[on], 1
+            books(own, 163 - w / 2, 158 + w / 2, y - 1, 10, dimmed, y, gaps=gaps)
+            own.tone(own.box(162 - w / 2, y, 158 + w / 2, y + 1), 0.85 - 0.35 * (own.y > y), dark)
+        for y0, y1, over in ((h + 3, h + 2, 3), (h + 1, h, 2), (h - 1, h - 2, 1), (3, 0, 2)):  # Its cornice, stepped, and its foot.
+            own.tone(own.box(160 - w / 2 - over, H - y0, 160 + w / 2 + over, H - y1), 0.95 - 0.1 * over + 0.12 * (own.y == H - y0) - 0.012 * own.dx(160), dark)
+        im = own.image().crop((160 - w // 2 - 3, H - h - 3, 160 + w // 2 + 4, H))
+        if fallen:
+            im = im.transpose(Image.Transpose.ROTATE_90)
+        mid.put(im, x, H)
+        if fallen:  # The light finds what is now its top.
+            mid.tone(mid.box(x - im.width / 2 + 3, H - im.height + 2, x + im.width / 2 - 1, H - im.height + 3), 0.95 - 0.3 * (mid.y - H + im.height - 2), dark)
 
-    case(38, 36, 86, 0)
-    case(208, 38, 66, 17)
-    mid.boulder(238, H, 26, 10, dark, 4)
-    page, back = ramp("#5e6458 #8c8c74 #b4ae8e #cfc8a6"), ramp("#5e2c2c")[0]
-    for x, y, a in ((82, 72, 2), (112, 50, -2), (152, 82, 0), (174, 44, 2), (276, 66, 0), (302, 86, -2)):  # Books adrift, open.
-        for side, tone in ((-1, 3), (1, 2)):
-            for k in range(1, 8):
-                up = (1, 2, 3, 3, 3, 2, 2)[k - 1] - round(side * a * k / 7)
-                for q in range(5):
-                    mid.dot(x + side * k, y - up + q, page[tone - (k < 2) - (q == 2 and 2 < k < 7)])
-                mid.dot(x + side * k, y - up + 5, back)
-        mid.line((x, y), (x, y + 5), page[0])
-    for x, h in ((128, 36), (262, 42)):  # Lamps of glowing water.
+    case(38, 36, 86)
+    case(92, 26, 60, 0.4)
+    case(302, 30, 73, 0.3)
+    case(154, 32, 72, 0.3, True)
+    for x, h in ((214, 36), (268, 42)):  # Lamps of glowing water.
         mid.glow(x, H - h, 32, lamp, 0.5)
         mid.limb([[(x, H - h + 4, 0.9), (x, H - 3, 1.1)], [(x - 5, H - 1, 1.3), (x, H - 4, 1.2), (x + 5, H - 1, 1.3)]], dark, 0.2, 1)
         mid.tone(np.hypot(mid.dx(x), mid.y - H + h) < 4.6, 0.85 - 0.09 * (mid.dx(x) + mid.y - H + h), ramp("#2a9c94 #58d4c4 #a4f8e8 #f0fffa"))
         mid.paint(mid.box(x - 2, H - h - 6, x + 2, H - h - 5) | mid.box(x - 3, H - h + 4, x + 3, H - h + 4), dark[1])
     r = np.random.default_rng(3)
-    for x in (72, 160, 178, 250):  # Heaps of ruined ones.
+    for x in (66, 118, 160, 198, 246):  # Heaps of ruined ones.
         for row in range(4):
             for q in range(4 - row):
                 bx = x + (q - (3 - row) / 2) * 8 + r.uniform(-1.5, 1.5)
@@ -1068,6 +1150,63 @@ def library():
 # ---------------------------------------------------------------- The Hollow Cathedral
 
 GLASS = [ramp(t)[0] for t in ("#b02c3c", "#3660b4", "#e0aa44", "#3a8a60", "#6a4aa8", "#4a86c8")]
+
+
+BEATS = 8  # How many pictures a flying book has.
+
+
+def flying_book(frame=0):
+    """A book on the wing, seen from a little above: its covers beat down hard and come up slowly, and it rises on every beat."""
+    turn = frame / BEATS * 2 * math.pi
+    lift = 0.95 * math.sin(turn + 0.5 * math.sin(turn))
+    im = Image.new("RGBA", (22, 22))
+    page, cover = ramp("#6e705e #a09c80 #cfc6a4 #ece4c6"), ramp("#4a2024 #7a3436")
+
+    def put(x, y, color):
+        if 0 <= x < 22 and 0 <= y < 22:
+            im.putpixel((int(x), int(y)), (*(int(c) for c in color), 255))
+
+    base = 9 + round(1.5 * math.sin(turn + 0.4))
+    for side in (-1, 1):
+        px, py = 0.0, 0.0
+        for k in range(1, 41):  # Out along the page: it bends, its edge trailing behind the beat.
+            t = k / 40
+            slope = lift * (1.15 - 0.3 * t) - 0.75 * t * math.cos(turn) * 0.8
+            px, py = px + 0.225 * math.cos(slope), py + 0.225 * math.sin(slope)
+            x, y = 10.5 + side * (px + 0.3), base - round(py)
+            face = 2.4 + 0.7 * (side < 0) - 0.9 * abs(slope) - (t < 0.12)
+            for q in range(6):
+                put(x, y + q, page[int(np.clip(face - (q in (2, 4) and 0.25 < t < 0.85), 0, 3))])
+            put(x, y + 6, cover[int(side < 0)])
+            if t > 0.94:
+                for q in range(1, 6):
+                    put(x, y + q, page[0])
+    for q in range(7):
+        put(10, base + q, page[0])
+        put(11, base + q, page[0])
+    put(10, base + 7, cover[0])
+    put(11, base + 7, cover[0])
+    return im
+
+
+def adrift(steps=96):
+    """The library's pictures with its books on the wing, for showing: each goes its own round, and comes back to where it began."""
+    from world import lands, scene  # Only here, since the game's own pictures come with it.
+
+    layers = LANDS["library"]()
+    book = [flying_book(i) for i in range(BEATS)]
+    far = [Image.fromarray(np.uint8(np.dstack([np.array(b)[..., :3] * 0.62 + np.array([44, 112, 116]) * 0.38, np.array(b)[..., 3]]))).resize((14, 14), 0) for b in book]
+    flock = ((0.0, 62, 58, 26, 9, 1, 0, True), (0.45, 128, 42, 34, 7, -1, 3, True), (0.7, 196, 60, 30, 8, 1, 5, True), (0.15, 160, 74, 40, 6, 1, 2, False), (0.6, 84, 88, 30, 5, -1, 6, False))
+    still = scene(layers, dict(lands())["library"])
+    out = []
+    for i in range(steps):
+        im = still.copy()
+        for start, x, y, wide, tall, way, beat, near in flock:
+            a = 2 * math.pi * (start + way * i / steps)
+            pic = (book if near else far)[(i + beat) % BEATS]
+            im.alpha_composite(pic, (round(x + wide * math.cos(a)) - pic.width // 2, round(y + tall * math.sin(2 * a)) - pic.height // 2))
+        out.append(im)
+    return out
 
 
 def cathedral():
@@ -1156,14 +1295,16 @@ def cathedral():
             mid.dot(x + dxc, H - y - 7, ramp("#ffe898")[0])
             mid.dot(x + dxc, H - y - 8, flame)
         mid.lit(x, H - 36, 16, flame, 0.3)
-    pew = Piece((38, 24), fit=37, yaw=-34, pitch=14, ground=True, kind="props")  # Pews, pushed about.
-    pew.add(box(26, 12, 1.6).at(0, -5, -5) | box(26, 1.6, 9).at(0, 0, 0), "old_wood", lies="x")
-    for x in (-12.6, 12.6):
-        pew.add(box(1.8, 17, 11, 0.4).at(x, -1.6, 0), "old_wood", tone=0.08)
-    pew = pew.draw()
-    wood = ramp("#0b0809 #1a1316 #2d2125 #473439 #6a5054")
-    for x, flip in ((76, False), (190, True)):
-        mid.put(pew, x, H - 1, wood, 0.25, flip=flip)
+    wood = ramp("#0b0809 #1c1518 #32262a #4e3b3f #72585a")
+    for x, broken in ((78, 0), (190, 9)):  # Pews, turned to the altar: their backs, two boards between carved ends.
+        for y0, y1, lift in ((19, 17, 0.3), (16, 11, 0.02), (9, 5, -0.06)):
+            on = mid.box(x - 15, H - y0, x + 15 - (broken if y0 == 16 else 0), H - y1)
+            mid.tone(on, 0.5 + lift - 0.05 * (mid.y - H + y0) - 0.006 * mid.dx(x) + (mid.noise(12, 1, y0 + x) - 0.5) * 0.4, wood, 0.2)
+        for side in (-1, 1):
+            ex = x + side * 16
+            mid.tone(mid.box(ex - 2, H - 20, ex + 2, H), 0.62 - 0.12 * mid.dx(ex) + 0.1 * (mid.y < H - 18), wood, 0)
+            mid.tone(np.hypot(mid.dx(ex), mid.y - H + 22) < 2.4, 0.75 - 0.12 * (mid.dx(ex) + mid.y - H + 22), wood, 0)
+            mid.tone(mid.box(ex - 3, H - 2, ex + 3, H), 0.7 - 0.1 * mid.dx(ex), wood, 0)
     for x in (118, 206, 288, 12):  # Fallen stone.
         for q, (dxr, w, h) in enumerate(((-5, 9, 5), (3, 11, 7), (9, 7, 4))):
             mid.boulder(x + dxr, H, w, h, dark, x + q)
@@ -1206,11 +1347,11 @@ def abyss():
     sky.paint(d < R - 0.6, ramp("#030206")[0])
     r = np.random.default_rng(6)
     for x, y, n in ((184, 10, 30), (252, 52, 28)):  # Rifts, light behind them.
-        run = []
-        for i in range(n):
-            run.append((x, y, 2.6 * math.sin(math.pi * (i + 0.5) / n) ** 1.4 * r.uniform(0.6, 1.1)))
-            x, y = x + r.uniform(0.6, 2.0), y + r.uniform(-0.6, 2.0)
-        mx, my = run[n // 2][0], run[n // 2][1]
+        run, x0 = [], x
+        for i in range(n * 2):  # Close enough together to be one tear.
+            run.append((x, y, 3.0 * math.sin(math.pi * (i + 0.5) / n / 2) ** 1.2 * r.uniform(0.8, 1.05)))
+            x, y = x + 0.7, y + (0.32 if x0 < 200 else 0.12) + 0.6 * math.sin(i * (0.4 if x0 < 200 else 0.27) + x0)
+        mx, my = run[n][0], run[n][1]
         sky.glow(mx, my, 34, ramp("#8c5ad8")[0], 0.5)
         for x, y, w in run:
             for k in range(-int(w) - 1, int(w) + 2):
@@ -1225,12 +1366,31 @@ def abyss():
     for x, y, w, deep, s in ((142, 50, 30, 26, 2), (300, 58, 26, 22, 4), (56, 70, 44, 38, 1), (230, 76, 52, 44, 3)):
         tones = between(rock, air, 0.3 if w < 35 else 0.05)
         far.glow(x, y + deep * 0.8, w * 0.7, cyan, 0.24)
-        for q, (dxt, tw, th, top) in enumerate(((-0.2, 0.2, 0.62, "cone"), (0.12, 0.17, 0.4, "broken"))):  # What once stood on them.
-            far.tower(x + dxt * w, max(5, tw * w), th * w, tones, foot=y + 1, top=top, windows=(7,), lamp=cyan, seed=s * 3 + q)
-        far.island(x, y, w, deep, tones, between(lip, air, 0.25 if w < 35 else 0), s)
-        far.line((x + 1, y + deep), (x + 1, y + deep + 7), cyan, 0.8)
-        for q in range(3):
-            far.island(x + (q - 1) * w * 0.4 + 3, y + deep * (0.8 + 0.3 * (q % 2)) + 5, 5, 5, tones, tones[2:], s + 9 + q)
+        lit = between(lip, air, 0.3 if w < 35 else 0.05)
+        if s == 1:  # Each carried off something else: a keep,
+            for q, (dxt, tw, th, top) in enumerate(((-0.24, 0.2, 0.62, "cone"), (0.02, 0.3, 0.3, "teeth"), (0.25, 0.17, 0.46, "broken"))):
+                far.tower(x + dxt * w, max(5, tw * w), th * w, tones, foot=y + 1, top=top, windows=(7,), lamp=cyan, seed=q)
+        if s == 2:  # a tree that died standing,
+            far.tree(x - 1, y, 27, 2, tones, 4, 0.7, 4, bare=0.5)
+        if s == 3:  # a gate to nowhere and the stairs up to it,
+            for step in range(4):
+                far.tone(far.box(x - 15 + step * 2, y - 2 - step * 2, x + 15 - step * 2, y - step * 2), 0.9 - 0.25 * (far.y - y + 2 + step * 2) - 0.012 * far.dx(x), tones)
+            gate, hole = far.pointed(x, 8.5, y - 23, y - 8), far.pointed(x, 4.6, y - 22, y - 8)
+            far.tone(gate & ~hole, 0.6 - 0.035 * far.dx(x) + far.bricks(5, 4, 2, far.dx(x) + 50), tones, 0.2)
+            far.glow(x, y - 17, 13, cyan, 0.4)
+            far.paint(hole, ramp("#2f9cb4")[0], 0.75)
+            far.paint(far.pointed(x, 2.4, y - 20, y - 9), pale, 0.55)
+            for dx, tall in ((-20, 19), (19, 10)):
+                far.tone(far.box(x + dx - 1.5, y - tall, x + dx + 1.5, y), 0.65 - 0.14 * far.dx(x + dx), tones)
+                far.tone(far.box(x + dx - 2.5, y - tall, x + dx + 2.5, y - tall + 1), 0.9 - 0.1 * far.dx(x + dx), tones)
+        if s == 4:  # and a needle of black stone with its rune still lit.
+            far.tone(far.inside([(x - 3.4, y), (x - 2.2, y - 24), (x, y - 29), (x + 2.2, y - 24), (x + 3.4, y)]), np.where(far.dx(x) < 0.5, 0.85, 0.25), tones, 0)
+            far.glow(x, y - 14, 9, cyan, 0.4)
+            for q in ((0, 0), (0, 1), (0, 2), (0, 3), (-1, 1), (1, 2)):
+                far.dot(x + q[0], y - 16 + q[1], cyan)
+        far.island(x, y, w, deep, tones, lit, s)
+        for q in range(2):
+            far.island(x + (q - 0.5) * w * 0.7, y + deep * (0.75 + 0.35 * q) + 3, 6 - q, 5, tones, tones[2:], s + 9 + q)
     for x, y, n in ((133, 52, 7), (292, 60, 8), (213, 80, 5), (40, 72, 6)):  # Chains hang from them, holding nothing.
         for i in range(n):
             top = y + i * 4
@@ -1249,16 +1409,15 @@ def abyss():
             mid.glow(x - 1, y + 1, 6, cyan, 0.3)
             for q in ((0, 0), (0, 1), (0, 2), (1, k % 3), (-1, (k + 1) % 3)):
                 mid.dot(x - 1 + q[0], y + q[1], cyan)
-    clump = Piece((32, 44), fit=43, ground=True, kind="props")
-    for x, h, a, w in ((0, 34, 4, 5), (-7, 21, -15, 3.8), (7, 24, 14, 4), (12, 12, 33, 2.8), (-12, 11, -32, 2.6)):
-        clump.add(shard(w, h).turn(z=a).at(x, -h * 0.72 + 2, 2 - abs(x) * 0.2), "ice", tone=-0.12)
-    clump = clump.draw()
-    small = clump.resize((22, 30), 0)
-    gem = ramp("#0a1626 #0f2a3c #164152 #1f5a6a #2f7c8a #58a8b4")
-    for x, im, flip in ((36, clump, False), (156, clump, True), (264, small, False), (184, small, True)):
-        mid.glow(x, H - 14, 30, cyan, 0.3)
-        mid.put(im, x, H - 1, gem, 0.2, flip=flip)
-    mid.hills(4 + 4 * mid.wave(16, 3), dark[:4], 0.65)
+    gem = ramp("#0c1c2c #123348 #1a4c60 #26697a #3b8f9c #74c4cc")
+    for x, k, flip in ((36, 1.0, 1), (156, 1.15, -1), (262, 0.72, 1), (188, 0.5, -1)):  # Crystals, broken up through the rock.
+        mid.glow(x, H - 12, 34 * k, cyan, 0.34)
+        for dx, tall, wide, lean in ((-9, 17, 5, -7), (8, 21, 5.5, 6), (-4, 29, 6.5, -4), (3, 38, 8, 2), (12, 11, 4, 6), (-13, 9, 4, -5)):
+            mid.crystal(x + dx * k * flip, H + 1, tall * k, max(3, wide * k), lean * k * flip, gem)
+        for dx, w, h in ((-13, 13, 7), (12, 14, 8), (0, 17, 6), (-5, 9, 5)):
+            mid.boulder(x + dx * k * flip, H, w * k, h * k, dark, int(x + dx))
+        mid.lit(x, H - 4, 20 * k, cyan, 0.3, 0.4)
+    mid.hills(3 + 4 * mid.wave(16, 3), dark[:4], 0.65)
 
     g = floor(ramp("#07050b #0e0a15 #171120 #22192f #322544"), 144)
     for x in range(0, 64, 16):  # Obsidian slabs, a rune in every second.
@@ -1283,3 +1442,9 @@ def abyss():
 
 
 LANDS = {f.__name__: f for f in (kingswood, warrens, road, blightwood, mire, frostpass, keep, plague, bonewaste, stormspire, emberhold, library, cathedral, abyss)}
+
+
+if __name__ == "__main__":  # python3 tools/art/forge_lands.py OUT.gif      the library with its books flying, large
+    shots = [im.convert("RGB").resize((im.width * 4, im.height * 4), 0) for im in adrift()]
+    shots = [im.quantize(255, dither=Image.Dither.NONE) for im in shots]
+    shots[0].save(sys.argv[1], save_all=True, append_images=shots[1:], duration=80, loop=0)

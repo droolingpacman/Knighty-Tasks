@@ -9,7 +9,7 @@ from forge import Piece, ball, box, cone, fibers, folds, gem, horn, plate, ring,
 from forge_camp import CAMP
 from forge_demon import demon
 from forge_land import coast
-from forge_lands import LANDS
+from forge_lands import BEATS, LANDS, flying_book
 from forge_scene import whole
 from forge_starfallen import starfallen, stride, suit
 from forge_tent import cozy_tent
@@ -386,13 +386,13 @@ def mimic(frame=0):
     return p
 
 
-FRAMES = {"mimic": 8}  # The creatures that move, and in how many frames.
+FRAMES = {"mimic": 8, "flying_book": BEATS}  # Those that move, and in how many frames.
 
 TECHNIQUES = (sharpen, iron_hide, plunder, keen_eye, focus, butcher, quick_mind, rhythm, tenacity, mastery, arcana, fortune)
 
 ARMORS = (antlered, rimeguard)
 SKILLS = (chain_hook, frost_nova, thunder_maul)
 
-PIECES = {f.__name__: f for f in (*TECHNIQUES, *ARMORS, *SKILLS, barrel, gravestone, gravestone_pale, cauldron, mimic, *CAMP, cozy_tent, coast, starfallen, suit, stride, demon)}
+PIECES = {f.__name__: f for f in (*TECHNIQUES, *ARMORS, *SKILLS, barrel, gravestone, gravestone_pale, cauldron, mimic, *CAMP, cozy_tent, coast, starfallen, suit, stride, demon, flying_book)}
 PIECES |= {f"land_{land}": lambda paint=paint: whole(paint()) for land, paint in LANDS.items()}
-DRAWN = {**{f"land_{land}": "lands" for land in LANDS}, "coast": "lands", "tent": "props", "cozy_tent": "props", "starfallen": "icons", "suit": "creatures", "stride": "creatures", "demon": "creatures"}  # Those that come as a finished picture, and their kind.
+DRAWN = {**{f"land_{land}": "lands" for land in LANDS}, "coast": "lands", "tent": "props", "cozy_tent": "props", "starfallen": "icons", "suit": "creatures", "stride": "creatures", "demon": "creatures", "flying_book": "props"}  # Those that come as a finished picture, and their kind.
