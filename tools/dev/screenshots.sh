@@ -63,12 +63,14 @@ case "${1:-docs}" in
     shot $D/journal.png 40 0 quiet rich history journal $DAY
     shot $D/gear.png 300 2 quiet rich skilled $DAY
     shot $D/skills.png 300 3 quiet rich skilled $DAY
+    shot $D/techniques.png 300 3 quiet rich skilled rank=6 learned=12 forms=follow_through,echo,breaker sub=1 $DAY
+    shot $D/training.png 300 1 quiet rich skilled trained=34 sub=1 $DAY
     shot $D/shop.png 300 6 quiet rich skilled device=phone_20x9 clock=2026-10-06T21
     shot $D/camp.png 300 4 quiet rich skilled armor=9 clock=2026-10-06T21 campcat=sleep
     shot $D/settings.png 40 0 quiet rich tasks settings $DAY
-    shot $D/level.png 300 1 quiet rich skilled level=34 favor=11 sub=1 $DAY
-    shot $D/promotion.png 300 1 quiet rich skilled level=56 sub=2 $DAY
-    shot $D/outfits.png 300 1 quiet rich history outfit=ashen_hood sub=3 $DAY
+    shot $D/level.png 300 1 quiet rich skilled level=34 favor=11 sub=2 $DAY
+    shot $D/promotion.png 300 1 quiet rich skilled level=56 sub=3 $DAY
+    shot $D/outfits.png 300 1 quiet rich history outfit=ashen_hood sub=4 $DAY
     shot $D/trial.png 130 5 quiet rich skilled stage=206 trial=13 $DAY
     shot $D/region_map.png 40 0 quiet tasks stage=62 best=75 map $DAY
     shot $D/battle.png 60 0 quiet crop=battle $DAY
