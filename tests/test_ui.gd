@@ -334,6 +334,18 @@ func test_the_x30_pull_is_crimson_only_when_it_can_be_paid() -> void:
 	_teardown()
 
 
+func test_no_page_is_wider_than_a_phone() -> void:
+	_setup()
+	var main: Control = load("res://scenes/main.tscn").instantiate()
+	Engine.get_main_loop().root.add_child(main)
+	_nodes.append(main)
+	for tab in ["Self", "Gear", "Skills", "Ledger"]:
+		var page: Control = main._tabs.get_node(tab).get_child(0)
+		var need := page.get_combined_minimum_size().x
+		assert_true(need <= 720.0, "%s needs %d px of a phone's 720" % [tab, need])
+	_teardown()
+
+
 func test_shop_fits_without_scrolling() -> void:
 	_setup()
 	for height in [1080.0, 1400.0]: # the page on a 16:9 phone and on the Fold's cover

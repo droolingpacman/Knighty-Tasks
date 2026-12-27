@@ -6,6 +6,8 @@ extends PanelContainer
 
 const HEIGHT := 76.0
 const TAB_WIDTH := 116.0 ## The least; a longer label widens its tab.
+const ROOMY_TABS := 4 ## More tabs than this and they shrink to...
+const CROWDED_WIDTH := 92.0 ## ...this least width, or five wouldn't fit a phone beside the button.
 const PLATE_TOP := 9.0
 const PLATE_BOTTOM := 18.0 ## Clear of the band's rivets.
 
@@ -88,6 +90,10 @@ func add_tab(text: String) -> Button:
 	paint.call()
 	_row.add_child(b)
 	_row.move_child(b, _tail())
+	var tabs := _row.get_children().filter(func(c): return c is Button and c != _expand)
+	if tabs.size() > ROOMY_TABS:
+		for tab in tabs:
+			tab.custom_minimum_size.x = CROWDED_WIDTH
 	return b
 
 
