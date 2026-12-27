@@ -16,18 +16,19 @@ from forge_tent import cozy_tent
 
 def sharpen():
     """A dagger drawn over a whetstone."""
-    p = Piece(yaw=-20, pitch=30)
-    p.add(box(25, 5, 13, 0.8).at(0, 8, 0), "wood")
-    p.add(box(21, 5, 9, 0.6).at(0, 5, 0), "stone", tone=-0.05)
-    blade = plate([(-2.9, 1), (2.9, 1), (2.7, -15), (0, -21), (-2.7, -15)], 2.6, bevel=2.7)
+    p = Piece(yaw=-18, pitch=26)
+    p.add(box(28, 4.6, 14, 0.8).at(0, 11.4, 0), "wood", tone=0.04, lies="x")
+    p.add(box(24, 7, 10, 1).at(0, 6.4, 0), "stone", tone=0.06)
+    p.paint(box(9, 1.2, 40).turn(z=-9).at(2, 3.6, 0), "stone", tone=0.24)
+    blade = plate([(-3.7, 1), (3.7, 1), (3.5, -17), (0, -24), (-3.5, -17)], 3, bevel=3.4)
     def held(shape):
-        return shape.turn(z=52).at(-5, -3, 6)
+        return shape.turn(z=56).at(-7, -3.4, 8)
     p.add(held(blade), "steel", tone=0.12)
-    p.add(held(rod((-4.6, 1.8), (4.6, 1.8), 1.3)), "gold")
-    p.add(held(rod((0, 3), (0, 8.4), 1.7)), "leather", tone=0.08)
-    p.add(held(ball(2.2).at(0, 10)), "gold")
-    star = plate([(0, -4), (0.9, -0.9), (4, 0), (0.9, 0.9), (0, 4), (-0.9, 0.9), (-4, 0), (-0.9, -0.9)], 1)
-    p.add(star.at(-3, -12.5, 6), "ember", seam=False)
+    p.add(held(rod((-5.6, 1.8), (5.6, 1.8), 1.6)), "gold")
+    p.add(held(rod((0, 3), (0, 7.6), 2)), "leather", tone=0.08)
+    p.add(held(ball(2.5).at(0, 9.4)), "gold")
+    star = plate([(0, -4.4), (1.1, -1.1), (4.4, 0), (1.1, 1.1), (0, 4.4), (-1.1, 1.1), (-4.4, 0), (-1.1, -1.1)], 1)
+    p.add(star.at(5.4, -5.6, 14), "ember", seam=False)  # Where the edge meets the stone.
     return p
 
 
@@ -52,7 +53,7 @@ def iron_hide():
 def plunder():
     """A small chest, too full to shut."""
     p = Piece(yaw=-28, pitch=20)
-    p.add(box(20, 10, 13, 0.6).at(0, 5, 0), "wood")
+    p.add(box(20, 10, 13, 0.6).at(0, 5, 0), "wood", lies="x")
     for x in (-8.4, 8.4):
         p.add(box(2.6, 10.8, 13.8, 0.3).at(x, 5, 0), "old_gold")
     p.add(box(20.6, 1.8, 13.6, 0.3).at(0, 0.6, 0), "old_gold")
@@ -130,12 +131,16 @@ def quick_mind():
 
 def rhythm():
     """A war bell, mid swing, its clapper out to one side."""
-    p = Piece(pitch=-8)
-    swing = dict(z=-16)
-    p.add(ball(3).at(6.2, 12.4, 0), "iron", tone=0.08)
-    p.add(turned([(0.1, -9), (4, -8.6), (6, -6), (6.8, 0), (8, 5), (10.6, 9), (11, 11), (9.6, 11.4)]).turn(**swing), "bronze", tone=-0.14)
-    p.add((turned([(7.4, 0.4), (8.3, 1), (8.6, 2.6), (7.9, 3)]) | turned([(10.8, 8.8), (11.5, 10), (11.2, 11.6), (9.8, 11.6)])).turn(**swing), "old_gold", tone=-0.06)
-    p.add(ring(2.7, 1.2).at(0, -11.6, 0).turn(**swing), "iron")
+    p = Piece(pitch=-24)
+    swing = dict(z=-14)
+    walls = turned([(0.1, -11), (3.6, -10.8), (5.6, -9.4), (6.4, -6.4), (6.7, -1), (7.6, 4), (9.6, 7.8), (12.4, 10.4), (12.2, 11.8), (10.6, 12), (0.1, 12)])
+    hollow = turned([(0.1, 5), (6.4, 5), (8.6, 8.6), (10.6, 13), (0.1, 13)])
+    p.add((walls - hollow).turn(**swing), "bronze", tone=-0.02)
+    p.add(turned([(11.4, 9), (12.8, 10.2), (12.7, 11.8), (11.2, 12.1)]).turn(**swing), "gold", tone=-0.04)
+    p.add(turned([(6.2, -4.6), (7.3, -4), (7.4, -2.6), (6.4, -2)]).turn(**swing), "gold", tone=-0.04)
+    p.paint(turned([(0.1, 5), (6.5, 5), (8.7, 8.6), (10.7, 13), (0.1, 13)]).turn(**swing), "bronze", tone=-0.6)
+    p.add(ball(3.2).at(5.6, 13.6, 3), "iron", tone=0.14)
+    p.add(ring(3, 1.3).at(0, -13.6, 0).turn(**swing), "iron", tone=0.04)
     return p
 
 
@@ -245,6 +250,7 @@ def cauldron():
         p.add(rod(a, b, 1.7), "wood", tone=-0.06)
     for x, z, h in ((-5.4, 1, 6), (-1.4, 4, 5), (3, 2, 7), (6.4, 0, 4)):
         p.add(turned([(0.1, -h), (1.1, -h * 0.6), (1.9, -h * 0.2), (1, 0.6), (0.1, 0.8)]).at(x, 15.4, z), "ember")
+    p.lamp((0, 13.6, 7), 15, "ember", 0.95)
     return p
 
 
@@ -261,7 +267,7 @@ def mimic(frame=0):
         return shape.turn(x=lean).at(0, lift, -lunge)
     def lid(shape):
         return body(shape.at(0, 0, 6.5).turn(x=gape).at(0, -5, -6.5))
-    p.add(body(box(22, 10, 13, 0.6)), "wood")
+    p.add(body(box(22, 10, 13, 0.6)), "wood", lies="x")
     p.add(body(box(2.8, 10.8, 13.8, 0.3).at(8.6, 0, 0).mirror() | box(22.6, 1.8, 13.8, 0.3).at(0, -4.4, 0)), "old_gold")
     dome = rod((-11, 0, 0), (11, 0, 0), 6.6) & box(22, 14, 14).at(0, -7, 0)
     hoop = (rod((-11, 0, 0), (11, 0, 0), 7.2) & box(24, 16, 16).at(0, -8, 0)) & box(2.8, 40, 40).at(8.6, 0, 0).mirror() - rod((-11, 0, 0), (11, 0, 0), 5.4)

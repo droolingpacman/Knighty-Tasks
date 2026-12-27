@@ -7,6 +7,7 @@ puts the dark outline round it: the rules the rest of the art follows (docs/ART_
     python3 tools/art/forge.py [NAME ...]               draws pieces into tools/art/forged/ (no name: all of them)
     python3 tools/art/forge.py --show OUT [NAME ...]    the pieces large, every frame of those that move
     python3 tools/art/forge.py --board OUT [NAME ...]   the pieces shuffled in with library art, large and at phone size
+    python3 tools/art/forge.py --pairs OUT [NAME ...]   each piece as last kept beside what the code draws now, shuffled
     python3 tools/art/forge.py --check [NAME ...]       measures the pieces, or any .png given, against the library
     python3 tools/art/forge.py --materials OUT          every material, on a ball and a box; prints their names in order
 
@@ -433,10 +434,10 @@ def folds(size, along="y", deep=0.5, seed=0):
     return skin
 
 
-def fibers(size=1.6, deep=0.5, dark=0.0, seed=0, long=7.0):
-    """Strands that run along the shape's own y: muscle, hair, bark. `dark`: how many of them are a black line."""
+def fibers(size=1.6, deep=0.5, dark=0.0, seed=0, long=7.0, along="y"):
+    """Strands that run along the shape's own y, or another axis: muscle, hair, bark. `dark`: how many of them are a black line."""
     def skin(p):
-        q = p / np.array([1, long, 1])
+        q = p / np.where([a == along for a in "xyz"], long, 1)
         h = _noise(q, size, seed) * 0.7 + _noise(q, size * 0.5, seed + 1) * 0.3
         return h * size * deep * 2, h < 0.2 + 0.3 * dark if dark else np.zeros(len(p), bool), (h - 0.5) * 0.3
     return skin
@@ -522,20 +523,25 @@ class Piece:
     flesh: 0 to 1, for a body. Each muscle becomes a mass of its own: ink in the creases, most of it in deep shade, the
     light in small hard patches. facets: chisels it into flat planes about that many pixels wide, as a hand would draw
     them, where a sculpture shades off smoothly. sinew: how strongly strokes along the muscles break up the
-    borders between its tones (0.1 to 0.25), which would otherwise be the smooth rings of a rendered ball."""
+    borders between its tones (0.1 to 0.25), which would otherwise be the smooth rings of a rendered ball. nicks: use leaves its marks on what's
+    worn; off for a part drawn on its own for something bigger."""
 
     def __init__(self, size=32, fit=None, pitch=0, yaw=0, ground=False, kind="icons", spot=None, haze=0.0, outline=True,
-            flesh=0.0, facets=0.0, sinew=0.0):
+            flesh=0.0, facets=0.0, sinew=0.0, nicks=True):
         self.w, self.h = (size, size) if isinstance(size, int) else size
         self.fit = fit or min(self.w, self.h) - 2
         self.pitch, self.yaw, self.ground, self.kind, self.spot, self.haze = pitch, yaw, ground, kind, spot, haze
         self.outline, self.flesh, self.facets, self.sinew, self.rim_light = outline, flesh, facets, sinew, None
-        self.solids, self.coats, self.dots, self.lamps = [], [], {}, []
+        self.nicks = nicks
+        self.solids, self.coats, self.dots, self.lamps, self.lying = [], [], {}, [], {}
         self.samples = 1 if DRAFT else SAMPLES if max(self.w, self.h) <= 64 else SAMPLES - 1
 
-    def add(self, shape, material, seam=True, tone=0.0, skin=None):
+    def add(self, shape, material, seam=True, tone=0.0, skin=None, lies=None):
         """`seam`: a dark line where it stands before another part. `tone` makes the whole part lighter or darker.
-        `skin`: what its surface is like (cracks, scales, planks, folds...)."""
+        `skin`: what its surface is like (cracks, scales, planks, folds...). `lies`: "x" or "z" for a board or beam that is longest
+        that way, so the grain of its wood runs along it and not across."""
+        if lies:
+            self.lying[len(self.solids)] = "xyz".index(lies)
         self.solids.append((shape, MATERIALS[material], seam, tone, skin))
         return self
 
@@ -752,12 +758,11 @@ class Piece:
             if m.gloss:
                 tone[at] += m.gloss * 0.9 * glint[at] ** 26
             if m.grain:
-                q = own * (np.array([1, 0.13, 1]) if m.along == "y" else np.array([0.13, 1, 1]))
+                q = own * np.where(np.arange(3) == self.lying.get(key[0], 1 if m.along == "y" else 0), 0.13, 1)
                 tone[at] += m.grain * 0.34 * (_noise(q, 1.5) - 0.5)
             if m.wear:
-                lumps, pits = _noise(own, 2.1, 3), _noise(own, 0.9, 5)
-                tone[at] -= m.wear * (0.6 * (lumps > 0.72) + 0.8 * (pits > 0.78))
-                tone[at] += m.wear * 0.4 * (lumps < 0.24)
+                lumps = _noise(own, 3.0, 3)
+                tone[at] += m.wear * (0.35 * (lumps < 0.26) - 0.5 * (lumps > 0.74))
             tone[at] += shift
         return tone, n, dug
 
@@ -785,6 +790,8 @@ class Piece:
             level = self._flattened(P, C, level)
         level = self._edges(P, C, level, D, N, scale)
         level[G & (P >= 0)] = np.minimum(level[G & (P >= 0)], 0)
+        if self.nicks:
+            level = self._nicked(P, C, level)
         img = Image.new("RGBA", (w, h))
         rim = self._rimmed(P, C, level, D, N, scale)
         for y, x in np.argwhere(P >= 0):
@@ -795,7 +802,8 @@ class Piece:
             step = self.dots.get((x, y), 0)
             n = level[y, x] + (step if isinstance(step, int) else 0)
             c = np.array(tones[int(np.clip(n, 0, len(tones) - 1))], float) if n >= 0 else (np.array(tones[0]) + OUTLINE) / 2
-            for i, (_, _, color, _) in enumerate(self.lamps):  # In three steps, so it stays pixel art.
+            lit = [] if self._made_of(P[y, x], C[y, x])[0].glow else self.lamps  # Fire isn't lit by fire.
+            for i, (_, _, color, _) in enumerate(lit):  # In three steps, so it stays pixel art.
                 mix = np.searchsorted([0.16, 0.34, 0.56], L[y, x, i]) * 0.17
                 c = 255 - (255 - c * (1 - mix * 0.35)) * (1 - color / 255 * mix)
             img.putpixel((x, y), (*(int(v) for v in np.clip(c, 0, 255)), 255))
@@ -805,6 +813,42 @@ class Piece:
             if what is None or isinstance(what, str):
                 img.putpixel((x, y), (0, 0, 0, 0) if what is None else (*(int(what[i:i + 2], 16) for i in (1, 3, 5)), 255))
         return img
+
+    def _nicked(self, P, C, level):
+        """What use has done to it, as a hand would put it: a few nicks and scratches, each a short dark stroke with light on its lower lip, well apart
+        from each other. Speckle spread evenly over everything looks like a filter."""
+        h, w = level.shape
+        out, taken = level.copy(), np.zeros((h, w), bool)
+        right, down, _ = self._camera()
+        lengthwise = {}  # Which way on the picture a part's own up and down runs: the grain of wood.
+        for i in np.unique(P[P >= 0]):
+            c, own = self._middles[i], self.solids[i][0].own
+            run = np.array([(own((c + a)[None]) - own((c - a)[None]))[0, self.lying.get(i, 1)] for a in (right, down)])
+            step = np.round(run / (np.abs(run).max() + 1e-9)).astype(int) if np.abs(run).max() > 0 else np.array([0, 1])
+            lengthwise[i] = (int(step[0]), int(step[1])) if step.any() else (0, 1)
+        room = {i: (P == i).sum() / 70 for i in lengthwise}  # A handle or a rim is too small to carry any.
+        spots = np.argwhere(P >= 0)
+        luck = _hash(np.stack([spots[:, 1], spots[:, 0], P[P >= 0]], 1).astype(np.int64), 17)
+        for y, x in spots[np.argsort(luck, kind="stable")]:
+            m, key, roll = self._made_of(P[y, x], C[y, x])[0], (P[y, x], C[y, x]), int(_hash(np.array([[x, y, 3]]), 23)[0] * 997)
+            if not m.wear or m.glow or room[P[y, x]] < 1:
+                continue
+            way = lengthwise[P[y, x]] if m.along == "y" else [(1, 1), (1, -1), (1, 1), (1, 0)][roll % 4]
+            stroke = [(y + way[1] * i, x + way[0] * i) for i in range(2 + roll % 2 + (m.along == "y"))]
+            lip = [(j + (way[0] != 0), i + (way[0] == 0)) for j, i in stroke[:-1]]
+            apart = round(1.6 * (1 + m.wear ** -0.5))
+            if any(not (0 <= j < h and 0 <= i < w) or (P[j, i], C[j, i]) != key or level[j, i] < 1 for j, i in stroke + lip):
+                continue
+            if taken[max(0, y - apart):y + apart + 1, max(0, x - apart):x + apart + 1].any():
+                continue
+            room[P[y, x]] -= 1
+            for j, i in stroke:
+                out[j, i] = level[j, i] - (2 if level[j, i] > 2 else 1)
+                taken[j, i] = True
+            for j, i in lip:
+                if (j, i) not in stroke:
+                    out[j, i] = min(level[j, i] + 1, len(m.tones) - 2)
+        return out
 
     def _flattened(self, P, C, level):
         """Big flat patches with clean edges, as if laid down by hand, where a sculpture would shade off step by step: every

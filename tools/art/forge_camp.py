@@ -16,8 +16,8 @@ def bark(seed=1):
     return fibers(1.6, 0.7, 0.12, seed, 6)
 
 
-def grain(seed=1):
-    return fibers(1.3, 0.3, 0.1, seed, 9)
+def grain(seed=1, along="y"):
+    return fibers(1.3, 0.3, 0.1, seed, 9, along)
 
 
 def ground(p, w, d, y, seed, earth=0.4, blades=6, x0=0, z0=0):
@@ -149,7 +149,7 @@ def rack():
         p.add(rod((x, 18, -6), (x * 0.94, -9, -1), 1.5), "old_wood", tone=-0.14, skin=grain(3))
         p.add(ball(2.2).at(x * 0.94, -13, 0), "dark_iron", tone=0.08)
     for y, z in ((-7, 1.6), (9, 4.6)):
-        p.add(box(40, 3, 2.6, 0.5).at(0, y, z), "old_wood", tone=0.05, skin=grain(5))
+        p.add(box(40, 3, 2.6, 0.5).at(0, y, z), "old_wood", tone=0.05, skin=grain(5, "x"), lies="x")
     for x in (-12, 0, 11):
         p.add(box(4.6, 1.6, 3, 0.4).at(x, -7, 3.4), "dark_iron", tone=0.1)
     # sword
@@ -281,7 +281,7 @@ def crates():
 
     def crate(at, s, a, t):
         g = lambda q: q.turn(y=a).at(*at)
-        p.add(g(box(s, s, s, 0.4)), "crate", tone=t)
+        p.add(g(box(s, s, s, 0.4)), "crate", tone=t, lies="x")
         for k in (-0.25, 0.02, 0.28):
             p.paint(g(box(s * 1.2, 0.55, s * 1.2).at(0, k * s, 0)), "crate", tone=t - 0.3)
         b = s * 0.5
@@ -290,8 +290,8 @@ def crates():
             for z in (-1, 1):
                 p.add(g(box(w, s + 1, w, 0.3).at(x * (b - w * 0.36), 0, z * (b - w * 0.36))), "crate", tone=t + 0.1)
             for y in (-1, 1):
-                p.add(g(box(s, w, w, 0.3).at(0, y * (b - w * 0.3), x * (b - w * 0.36))), "crate", tone=t + 0.07)
-                p.add(g(box(w, w, s, 0.3).at(x * (b - w * 0.36), y * (b - w * 0.3), 0)), "crate", tone=t + 0.07)
+                p.add(g(box(s, w, w, 0.3).at(0, y * (b - w * 0.3), x * (b - w * 0.36))), "crate", tone=t + 0.07, lies="x")
+                p.add(g(box(w, w, s, 0.3).at(x * (b - w * 0.36), y * (b - w * 0.3), 0)), "crate", tone=t + 0.07, lies="z")
         p.add(g(rod((-b * 0.7, b * 0.7, b), (b * 0.7, -b * 0.7, b), w * 0.42)), "crate", tone=t + 0.04)
 
     crate((-7, 5, -2), 17, 0, 0)
@@ -320,7 +320,8 @@ def sign():
             plate(P if d > 0 else P[::-1], 1.7, bevel=0.3).turn(z=a).turn(y=-10 * d).at(0, y, 2.8),
             "old_pale",
             tone=t,
-            skin=fibers(1.1, 0.35, 0.1, int(y) + 40, 1),
+            skin=fibers(1.3, 0.4, 0.1, int(y) + 40, 9, along="x"),
+            lies="x",
         )
         for i, x in enumerate(np.arange(1, l - 5, 3.0)):
             p.paint(
@@ -370,7 +371,7 @@ def spit():
         p.add(rod((-8 * math.sin(r), 19, -8 * math.cos(r)), (8 * math.sin(r), 17.6, 8 * math.cos(r)), 1.5), "old_wood", tone=-0.16, skin=bark(a))
     for x, z, h in ((-4.6, 2, 5.4), (-1.4, 4.4, 6.4), (2.4, 3, 6), (5.2, 1, 4.4)):
         p.add(turned([(0.1, -h), (1, -h * 0.6), (1.9, -h * 0.2), (1.1, 0.6), (0.1, 0.8)]).at(x, 18, z), "ember")
-    p.lamp((0, 17, 4), 15, "ember", 0.9)
+    p.lamp((0, 14, 5), 13, "ember", 0.9)
     p.add(rod((6, 3, 2), (11, -8, 4), 0.7), "old_pale", tone=0.1)
     ground(p, 20, 16, 20.4, 10, 0.8, 5)
     return p

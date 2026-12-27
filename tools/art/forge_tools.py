@@ -163,6 +163,25 @@ def board(path, names, seed=1):
     print("forged, counting along the rows from 1:", ", ".join(f"{i + 1} {name}" for i, (name, _) in enumerate(mixed) if name in ours))
 
 
+def pairs(path, names, seed=1):
+    """Each piece as it was last kept (forged/) beside what the code draws now, left or right by chance. Prints which is the new one."""
+    kept = {n: Image.open(OUT / f"{n}.png").convert("RGBA") for n in names or PIECES if n not in FRAMES and (OUT / f"{n}.png").exists()}
+    chance, images, key = np.random.default_rng(seed), [], []
+    for name, (_, frames) in draw_all(list(kept)).items():
+        if np.array_equal(np.array(frames[0]), np.array(kept[name])):
+            continue
+        new = int(chance.integers(2))
+        images += [frames[0], kept[name]] if new == 0 else [kept[name], frames[0]]
+        key.append(f"{len(key) + 1} {name}: {'AB'[new]}")
+    if not images:
+        print("nothing has changed")
+        return
+    cell = [max(im.size[i] for im in images) for i in (0, 1)]
+    sheet = grid(images, 2 * max(1, min(len(key), 150 // cell[0])), cell)
+    sheet.resize((sheet.width * 5, sheet.height * 5), Image.NEAREST).save(path)
+    print("pairs A B along the rows; the new one is:", ", ".join(key))
+
+
 def materials(path):
     tiles = []
     for name in MATERIALS:
@@ -180,6 +199,8 @@ def main(args):
         show(args[1], args[2:])
     elif args[:1] == ["--board"]:
         board(args[1], args[2:])
+    elif args[:1] == ["--pairs"]:
+        pairs(args[1], args[2:])
     elif args[:1] == ["--check"]:
         check(args[1:])
     elif args[:1] == ["--materials"]:
