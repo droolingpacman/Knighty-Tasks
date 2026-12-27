@@ -334,6 +334,19 @@ func test_the_x30_pull_is_crimson_only_when_it_can_be_paid() -> void:
 	_teardown()
 
 
+func test_the_portrait_and_the_crest_open_their_pages() -> void:
+	_setup()
+	var main: Control = load("res://scenes/main.tscn").instantiate()
+	Engine.get_main_loop().root.add_child(main)
+	_nodes.append(main)
+	var top: TopBar = main.find_children("*", "TopBar", true, false)[0]
+	top.portrait_pressed.emit()
+	assert_true(main.find_children("*", "LevelPanel", true, false)[0].is_visible_in_tree())
+	top.crest_pressed.emit()
+	assert_true(main.find_children("*", "PromotionPanel", true, false)[0].is_visible_in_tree())
+	_teardown()
+
+
 func test_no_page_is_wider_than_a_phone() -> void:
 	_setup()
 	var main: Control = load("res://scenes/main.tscn").instantiate()
