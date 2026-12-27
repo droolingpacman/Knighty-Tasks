@@ -79,6 +79,11 @@ MATERIALS = {
     "cloth_red": Material("#26070d #4a0f18 #701a22 #96282c #b8443c"),
     "cloth_blue": Material("#0f1530 #1c2a58 #2c4684 #4569ae #7398d2"),
     "canvas": Material("#1d1815 #3a3029 #5d5040 #847459 #a89776 #cabb98", wear=0.02),
+    "sail": Material("#2c251e #4a4234 #6a5e4c #898069 #b1a48c #d6ceb5"),  # The canvas, wood and rope of the tent in the camp.
+    "rope": Material("#452e22 #724e35 #957250 #c79b74"),
+    "lamplit": Material("#170b0b #2c1410 #4d2415 #7a3f1c #ad6828 #dd9c43 #f8d27e"),
+    "faded": Material("#1d0b0d #35151a #532025 #713029 #91503c"),
+    "wool_red": Material("#2a090d #4d1119 #741d23 #9a2f2d #bd4d3f"),
     "old_red": Material("#1c0809 #360f12 #561a1c #78292a #994039 #b85f4c", wear=0.1),
     "ice": Material("#04303f #01617b #148da5 #32bdd8 #6fe9fb #c9f6fc #ffffff", gloss=0.9),
     "sapphire": Material("#0c1a44 #1b3a86 #2c64c4 #4a94ea #92c8ff #ffffff", gloss=0.9),
