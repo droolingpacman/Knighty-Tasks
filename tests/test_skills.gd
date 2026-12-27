@@ -141,38 +141,6 @@ func test_owned_skills_raise_atk() -> void:
 	assert_true(Stats.compute(s)["atk"] > before)
 
 
-# --- Techniques ------------------------------------------------------------------
-
-func test_techniques_locked_until_rank() -> void:
-	var s := PlayerState.new()
-	s.currencies["scrolls"] = 1000
-	assert_false(Techniques.buy(s, "sharpen"))
-	s.rank = 2
-	assert_true(Techniques.buy(s, "sharpen"))
-	assert_eq(Techniques.level(s, "sharpen"), 1)
-	assert_true(Stats.compute(s)["atk"] > Stats.compute(PlayerState.new())["atk"])
-
-
-func test_technique_rows_need_points_above() -> void:
-	var s := PlayerState.new()
-	s.currencies["scrolls"] = 100000
-	s.rank = 4
-	assert_false(Techniques.can_buy(s, "focus"), "row 2 needs points in row 1")
-	for i in Techniques.ROWS[1][1]:
-		assert_true(Techniques.buy(s, "sharpen") or Techniques.buy(s, "iron_hide"))
-	assert_true(Techniques.can_buy(s, "focus"))
-
-
-func test_technique_max_level() -> void:
-	var s := PlayerState.new()
-	s.currencies["scrolls"] = 1e9
-	s.rank = 2
-	var n := 0
-	while Techniques.buy(s, "plunder"):
-		n += 1
-	assert_eq(n, Techniques.LIST["plunder"][4])
-
-
 # --- Promotion -------------------------------------------------------------------
 
 func test_rank_multiplies_stats_and_unlocks_slots() -> void:

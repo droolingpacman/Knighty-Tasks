@@ -146,7 +146,7 @@ static func best_set(state: PlayerState, boss := false) -> Array:
 ## What the skills `ids` are worth to a set, on the stage he's on: for Farming the Gold and EXP a second, for Bosses the damage he'd
 ## deal before the stage's boss fells him or its time is up. `stats` are his stats (Stats.compute), whatever he has equipped.
 static func set_worth(state: PlayerState, stats: Dictionary, ids: Array, boss := false) -> float:
-	var with := stats.merged({"skills": Stats.with_levels(state, ids)}, true)
+	var with := stats.merged({"skills": Stats.with_levels(state, ids), "forms": stats["boss_forms" if boss else "forms"]}, true)
 	if not boss:
 		return Combat.farm_rate(with, state.stage)
 	return Stats.estimated_dps(with) * Stats.lasts(with, Balance.boss_atk(state.stage), Balance.BOSS_TIME)

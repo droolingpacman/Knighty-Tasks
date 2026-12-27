@@ -20,27 +20,36 @@ static func gear_pct(state: PlayerState, slot: String) -> float:
 static func compute(state: PlayerState, bonus := 1.0) -> Dictionary:
 	var g := state.growth
 	var rank_mult := Promotion.multiplier(state.rank)
-	var atk_pct: float = gear_pct(state, "weapon") + Balance.POWER_TRAINING_PCT * state.training["power"] \
-		+ Techniques.total(state, "atk_pct") + skill_owned_pct(state) + HeroLevel.pct(state, "might")
-	var hp_pct: float = gear_pct(state, "armor") + Balance.VITALITY_TRAINING_PCT * state.training["vitality"] \
-		+ Techniques.total(state, "hp_pct") + HeroLevel.pct(state, "fortitude")
+	var atk_pct: float = gear_pct(state, "weapon") + skill_owned_pct(state) + HeroLevel.pct(state, "might")
+	var hp_pct: float = gear_pct(state, "armor") + HeroLevel.pct(state, "fortitude")
+	# Each drill and each Technique multiplies on its own, on top of all that.
+	var trained := func(key: String) -> float: return Training.multiplier(state, key)
+	var learned := func(id: String) -> float: return 1.0 + Techniques.bonus(state, id)
 
 	var s := {}
-	s["atk"] = (Balance.BASE_ATK + Balance.ATK_PER_LEVEL * g["atk"]) * (1.0 + atk_pct / 100.0) * rank_mult
-	s["hp"] = (Balance.BASE_HP + Balance.HP_PER_LEVEL * g["hp"]) * (1.0 + hp_pct / 100.0) * rank_mult
+	s["atk"] = (Balance.BASE_ATK + Balance.ATK_PER_LEVEL * g["atk"]) * (1.0 + atk_pct / 100.0) * rank_mult \
+		* trained.call("power") * learned.call("sharpen")
+	s["hp"] = (Balance.BASE_HP + Balance.HP_PER_LEVEL * g["hp"]) * (1.0 + hp_pct / 100.0) * rank_mult \
+		* trained.call("vitality") * learned.call("iron_hide")
 	s["regen"] = (Balance.BASE_REGEN + Balance.REGEN_PER_LEVEL * g["regen"]) * (1.0 + hp_pct / 100.0) * rank_mult \
-		* (1.0 + Techniques.total(state, "regen_pct") / 100.0)
+		* trained.call("recovery") * learned.call("tenacity")
 	s["crit_rate"] = minf(Balance.BASE_CRIT_RATE + Balance.CRIT_RATE_PER_LEVEL * g["crit_rate"]
-		+ Techniques.total(state, "crit_rate") / 100.0, 1.0)
-	s["crit_dmg"] = Balance.BASE_CRIT_DMG + Balance.CRIT_DMG_PER_LEVEL * g["crit_dmg"] \
-		+ (gear_pct(state, "ring") + Techniques.total(state, "crit_dmg_pct")) / 100.0
+		+ Techniques.bonus(state, "keen_eye"), 1.0)
+	s["crit_dmg"] = (Balance.BASE_CRIT_DMG + Balance.CRIT_DMG_PER_LEVEL * g["crit_dmg"] + gear_pct(state, "ring") / 100.0) \
+		* trained.call("precision") * learned.call("butcher")
 	s["atk_speed"] = Balance.BASE_ATK_SPEED * (1.0 + Balance.ATK_SPEED_PER_LEVEL * g["atk_speed"]) \
-		* (1.0 + Techniques.total(state, "atk_speed_pct") / 100.0)
-	s["gold_find"] = (1.0 + (gear_pct(state, "amulet") + Techniques.total(state, "gold_pct")
-		+ HeroLevel.pct(state, "fortune")) / 100.0) * bonus
-	s["exp_find"] = (1.0 + HeroLevel.pct(state, "fortune") / 100.0) * bonus
-	s["skill_dmg"] = 1.0 + (Techniques.total(state, "skill_pct") + innate_pct(state)) / 100.0
-	s["cdr"] = minf(Techniques.total(state, "cdr") / 100.0, 0.5) ## Fraction cooldowns are shortened by.
+		* learned.call("rhythm")
+	s["gold_find"] = (1.0 + (gear_pct(state, "amulet") + HeroLevel.pct(state, "fortune")) / 100.0) * bonus \
+		* trained.call("endurance") * learned.call("plunder")
+	s["exp_find"] = (1.0 + HeroLevel.pct(state, "fortune") / 100.0) * bonus * trained.call("endurance") * learned.call("fortune")
+	s["skill_dmg"] = (1.0 + innate_pct(state) / 100.0) * learned.call("focus")
+	s["big_dmg"] = learned.call("arcana") ## What big hits (SkillDB.big_hit) deal on top.
+	s["cdr"] = Techniques.bonus(state, "quick_mind") ## Fraction cooldowns are shortened by.
+	s["buff_time"] = learned.call("long_breath")
+	s["healing"] = trained.call("recovery") ## Heals of every kind but regen, which has it already.
+	s["boss_dmg"] = trained.call("courage") ## Damage to bosses and Trial monsters.
+	s["forms"] = Forms.active(state)
+	s["boss_forms"] = Forms.active(state, true)
 	s["skills"] = loadout(state)
 	s["boss_skills"] = loadout(state, true)
 	s["dps"] = estimated_dps(against_boss(s)) # one enemy to fight for long: a boss
@@ -75,9 +84,31 @@ static func with_levels(state: PlayerState, ids: Array) -> Array:
 	return ids.map(func(id): return {"id": id, "level": state.skills[id]["level"]})
 
 
-## `s` with the Bosses set as its skills, for estimates of a boss fight or a Trial.
+## `s` with the Bosses set as its skills and Forms, for estimates of a boss fight or a Trial.
 static func against_boss(s: Dictionary) -> Dictionary:
-	return s.merged({"skills": s["boss_skills"]}, true)
+	return s.merged({"skills": s["boss_skills"], "forms": s["boss_forms"]}, true)
+
+
+## True if `s` fights with a Form.
+static func has_form(s: Dictionary, id: String) -> bool:
+	return id in s["forms"]
+
+
+## What a skill's damage is multiplied by, on average.
+static func skill_mult(s: Dictionary, id: String) -> float:
+	const HEALTHY := 0.8 # share of the time he has the HP for Kindled
+	var out: float = s["skill_dmg"]
+	if SkillDB.big_hit(id):
+		out *= s["big_dmg"] * (1.0 + Forms.pct("slow_burn") if has_form(s, "slow_burn") else 1.0)
+	return out * (1.0 + Forms.pct("kindled") * HEALTHY if has_form(s, "kindled") else 1.0)
+
+
+## Seconds between a skill's casts, before support skills and Chain Casting.
+static func cooldown(s: Dictionary, id: String) -> float:
+	var cd: float = SkillDB.info(id)["cooldown"] * (1.0 - s["cdr"])
+	if has_form(s, "slow_burn") and SkillDB.big_hit(id):
+		cd *= 1.0 + Forms.pct("slow_burn", 1)
+	return cd / (1.0 + Forms.n("flowing_blade") * s["atk_speed"]) if has_form(s, "flowing_blade") else cd
 
 
 ## Average damage per normal hit, counting crits.
@@ -88,6 +119,7 @@ static func avg_hit(s: Dictionary) -> float:
 const EXECUTE_SHARE := 0.3 ## Share of an executing skill's (Void Rend's) casts that land on an enemy low enough.
 const OPENER_SHARE := 0.3 ## Share of a first-strike skill's casts that land on an enemy still out of sword reach.
 
+const CARRIED := 0.4 ## Share of what a Follow-Through could do to the next enemy that saves him a swing.
 const LINE_PARRIES := 0.4 ## Share of the time a parry finds a blow to turn against a line, which mostly falls before it strikes.
 
 
@@ -121,7 +153,8 @@ static func damage_parts(s: Dictionary, foe_hp := INF, crowd := 1) -> Dictionary
 	for sk in s["skills"]:
 		var info := SkillDB.info(sk["id"])
 		if info["kind"] == "support":
-			charge += SkillDB.power(sk["id"], sk["level"]) / 100.0 / (info["cooldown"] * (1.0 - s["cdr"]))
+			charge += SkillDB.power(sk["id"], sk["level"]) / 100.0 / cooldown(s, sk["id"])
+	var echo := 1.0 + Forms.pct("echo", 1) / Forms.n("echo") if has_form(s, "echo") else 1.0
 	for sk in s["skills"]:
 		var info := SkillDB.info(sk["id"])
 		if info["kind"] == "passive":
@@ -139,19 +172,19 @@ static func damage_parts(s: Dictionary, foe_hp := INF, crowd := 1) -> Dictionary
 					atk_buff += SkillDB.stack_bonus(sk["id"], s["atk_speed"])
 				# Assumes the knight is struck all the time, as against a boss or a tough pack:
 				# on stages where he runs through one-blow enemies Riposte adds less than this.
-				"parry": skill_dps += minf(hit * (pp * s["skill_dmg"] + SkillDB.effect(sk["id"])["pct"] / 100.0), foe_hp) \
-					* minf(1.0 / Combat.ENEMY_ATTACK_INTERVAL, 1.0 / (info["cooldown"] * (1.0 - s["cdr"]))) \
+				"parry": skill_dps += minf(hit * (pp * skill_mult(s, sk["id"]) + SkillDB.effect(sk["id"])["pct"] / 100.0), foe_hp) \
+					* minf(1.0 / Combat.ENEMY_ATTACK_INTERVAL, 1.0 / cooldown(s, sk["id"])) \
 					* (1.0 if foe_hp == INF else LINE_PARRIES)
 			continue
 		if info["kind"] in ["support", "heal"]: # a heal's casts depend on the fight: not counted
-			casts += 1.0 / (info["cooldown"] * (1.0 - s["cdr"])) if info["kind"] == "support" else 0.0
+			casts += 1.0 / cooldown(s, sk["id"]) if info["kind"] == "support" else 0.0
 			continue
 		# A support skill refunds charge x cd seconds a second: casts come (1 + charge x cd) as often.
-		var cd: float = info["cooldown"] * (1.0 - s["cdr"])
+		var cd := cooldown(s, sk["id"])
 		cd /= 1.0 + charge * cd
 		if foe_hp < INF and SkillDB.effect(sk["id"]).get("kind", "") == "breach": # it comes back sooner for each it fells
 			var breach := SkillDB.effect(sk["id"])
-			if hit * s["skill_dmg"] * SkillDB.power(sk["id"], sk["level"]) / 100.0 >= foe_hp:
+			if hit * skill_mult(s, sk["id"]) * SkillDB.power(sk["id"], sk["level"]) / 100.0 >= foe_hp:
 				cd -= minf(mini(crowd, SkillDB.reach(sk["id"])) * breach["cut"], breach["most"])
 		var p := SkillDB.power(sk["id"], sk["level"]) / 100.0
 		var eff := SkillDB.effect(sk["id"])
@@ -167,9 +200,9 @@ static func damage_parts(s: Dictionary, foe_hp := INF, crowd := 1) -> Dictionary
 		casts += 1.0 / cd
 		match info["kind"]:
 			"strike", "aoe":
-				landed.append([sk["id"], p * s["skill_dmg"] * extra, SkillDB.hit_total(sk["id"]), 1.0 / cd])
+				landed.append([sk["id"], p * skill_mult(s, sk["id"]) * extra * echo, SkillDB.hit_total(sk["id"]), 1.0 / cd])
 			"buff":
-				var uptime := minf(info["duration"] / cd, 1.0)
+				var uptime := minf(info["duration"] * s["buff_time"] / cd, 1.0)
 				p = SkillDB.buff_power(sk["id"], sk["level"], SkillDB.WOUND_SHARE) / 100.0
 				match info["stat"]:
 					"atk": atk_buff += p * uptime
@@ -199,6 +232,8 @@ static func damage_parts(s: Dictionary, foe_hp := INF, crowd := 1) -> Dictionary
 		var spent: Array = big if big[0] > 0.0 else any
 		var full: float = casts / (SkillDB.info(moon["id"])["every"] + 1.0) # the cast that uses it doesn't fill it
 		skill_dps += spent[1] * minf(full / spent[0], 1.0) * SkillDB.power(moon["id"], moon["level"]) / 100.0
+	if has_form(s, "chain_casting") and big[0] > 0.0: # the share of his casts that come back sooner
+		skill_dps /= 1.0 - minf(big[0] / casts, 0.5) * (1.0 - 1.0 / (1.0 + Forms.pct("chain_casting")))
 	var swing_dps: float = buffed_hit * s["atk_speed"] * (1.0 + speed_buff)
 	var proc_dps: float = swing_dps * swing_proc * s["skill_dmg"]
 	swing_dps *= 1.0 + swing_bonus
@@ -209,10 +244,33 @@ static func damage_parts(s: Dictionary, foe_hp := INF, crowd := 1) -> Dictionary
 			plain += s["atk"] * (1.0 + atk_buff) * frenzy[1]
 			falls += frenzy[0] * (1.0 + speed_buff + frenzy[2]) / swings_to_kill(foe_hp / maxf(plain, 0.001), crit_rate, s["crit_dmg"]) \
 				* (1.0 + cleave / frenzy[0])
+		if has_form(s, "follow_through") and crowd > 1: # what a kill wastes of his blows fells some of the next enemy, or all of it
+			var needed := swings_to_kill(foe_hp / maxf(plain, 0.001), crit_rate, s["crit_dmg"])
+			var wasted: float = needed * plain * (1.0 + crit_rate * (s["crit_dmg"] - 1.0)) - foe_hp
+			var carried := clampf(wasted / foe_hp, 0.0, 1.0) * CARRIED * (crowd - 1.0) / crowd
+			falls *= 1.0 + carried
+			cleave += carried
 		swing_dps = s["atk_speed"] * falls * foe_hp
 		proc_dps = 0.0
-	return {"swings": (swing_dps + proc_dps) * (1.0 + vuln), "skills": skill_dps * buff_ratio * (1.0 + vuln),
+	var harder: float = _form_damage(s, crit_rate, foe_hp == INF) * (1.0 + vuln) * (s["boss_dmg"] if foe_hp == INF else 1.0)
+	return {"swings": (swing_dps + proc_dps) * harder, "skills": skill_dps * buff_ratio * harder,
 		"cleave": cleave}
+
+
+## How much more all his blows deal with his Forms, on average, against a boss or one enemy of a line.
+static func _form_damage(s: Dictionary, crit_rate: float, boss: bool) -> float:
+	const WOUNDED := 0.8 # share of a boss fight with all its wounds open
+	const BREAKS := 0.6 # share of a boss's specials he breaks
+	var out := 1.0
+	if has_form(s, "open_wounds") and boss:
+		out *= 1.0 + Forms.pct("open_wounds") * Forms.n("open_wounds", 1) * WOUNDED
+	if has_form(s, "breaker") and boss and s["skills"].any(func(sk): return SkillDB.breaks(sk["id"])):
+		var stagger := Combat.STAGGER_TIME * Forms.n("breaker")
+		out *= 1.0 + Combat.STAGGER_VULN * BREAKS * (stagger - Combat.STAGGER_TIME) / (Combat.SPECIAL_EVERY * Combat.BOSS_ATTACK_INTERVAL)
+	if has_form(s, "killing_blow") and boss:
+		var share := Forms.pct("killing_blow", 1)
+		out /= 1.0 - share + share / (1.0 + Forms.pct("killing_blow"))
+	return out
 
 
 ## About how many seconds he stands against a boss or Trial monster whose blows average `atk`, up to `limit`: his HP against
@@ -222,33 +280,41 @@ static func lasts(s: Dictionary, atk: float, limit: float) -> float:
 	var hp: float = s["hp"]
 	var taken := 1.0 # share of its blows that gets through
 	var slowed := 1.0 # how much longer a round of its blows takes, as it staggers
-	var heals: float = s["regen"]
+	var heals := 0.0
+	var a_round := Combat.SPECIAL_EVERY * Combat.BOSS_ATTACK_INTERVAL # seconds from one of its specials to the next
+	if s["skills"].any(func(sk): return SkillDB.breaks(sk["id"])):
+		if has_form(s, "reaper"):
+			heals += hp * Forms.pct("reaper") / a_round
+		if has_form(s, "breaker"):
+			slowed += Combat.STAGGER_TIME * (Forms.n("breaker") - 1.0) / a_round
 	for sk in s["skills"]:
 		var info := SkillDB.info(sk["id"])
 		var p := SkillDB.power(sk["id"], sk["level"]) / 100.0
-		var cd: float = maxf(info["cooldown"] * (1.0 - s["cdr"]), 0.1)
+		var cd := maxf(cooldown(s, sk["id"]), 0.1)
 		var eff := SkillDB.effect(sk["id"])
 		match info.get("trigger", info["kind"]):
 			"guard": taken *= 1.0 - minf(p * info["max"], 0.9) * VIGIL_SHARE
 			"parry": # it turns the special of each round aside, and the monster staggers
 				taken *= 1.0 - Combat.SPECIAL_MULT * info["blocks"] / 100.0 / Combat.SPECIAL_EVERY
-				slowed += Combat.STAGGER_TIME / (Combat.SPECIAL_EVERY * Combat.BOSS_ATTACK_INTERVAL)
+				slowed += Combat.STAGGER_TIME / a_round
 			"heal": heals += hp * p * (2.0 if eff.get("kind", "") == "recover" else 1.0) / cd
 		match eff.get("kind", ""):
 			"stun": slowed += eff["time"] / cd
-			"crit_heal": heals += hp * eff["pct"] / 100.0 * s["atk_speed"] * minf(s["crit_rate"] + p, 1.0) * minf(info["duration"] / cd, 1.0)
+			"crit_heal": heals += hp * eff["pct"] / 100.0 * s["atk_speed"] * minf(s["crit_rate"] + p, 1.0) * minf(info["duration"] * s["buff_time"] / cd, 1.0)
 			"hp_cost": hp *= 1.0 - eff["pct"] / 100.0
-	var lost := atk * taken / (slowed * Combat.BOSS_ATTACK_INTERVAL) - heals
+	if has_form(s, "last_stand"):
+		hp *= 1.0 + Forms.pct("last_stand")
+	var lost: float = atk * taken / (slowed * Combat.BOSS_ATTACK_INTERVAL) - heals * s["healing"] - s["regen"]
 	return limit if lost * limit <= hp else hp / lost
 
 
-## How much faster he runs on average with his skills (Frenzy), as a fraction.
+## How much faster he runs on average with his skills (Frenzy) and Forms (Long Stride), as a fraction.
 static func run_bonus(s: Dictionary) -> float:
-	var out := 0.0
+	var out := Forms.pct("long_stride") if has_form(s, "long_stride") else 0.0
 	for sk in s["skills"]:
 		var info := SkillDB.info(sk["id"])
 		if info.has("run"):
-			out += info["run"] / 100.0 * minf(info["duration"] / (info["cooldown"] * (1.0 - s["cdr"])), 1.0)
+			out += info["run"] / 100.0 * minf(info["duration"] * s["buff_time"] / cooldown(s, sk["id"]), 1.0)
 	return out
 
 

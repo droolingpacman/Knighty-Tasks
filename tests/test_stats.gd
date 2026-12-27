@@ -77,6 +77,6 @@ func test_growth_preview_leaves_the_state_alone() -> void:
 	assert_eq(p[0], Stats.compute(s)["atk"])
 	assert_eq(p[1], Balance.BASE_ATK + Balance.ATK_PER_LEVEL * 10)
 	assert_eq(s.growth["atk"], 0, "the preview undoes its trial levels")
-	var t := Growth.preview(s, "training", "power", 1, "atk")
+	var t := Growth.preview(s, "attributes", "might", 1, "atk")
 	assert_true(t[1] > t[0])
-	assert_eq(s.training["power"], 0)
+	assert_eq(s.attributes["might"], 0)

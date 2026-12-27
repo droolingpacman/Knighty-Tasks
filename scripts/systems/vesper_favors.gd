@@ -42,7 +42,7 @@ const STEPS := [
 	["chests", "", 1, 1, 1,
 		"Five tasks in one day opens a chest. I've never learned who fills it."],
 	["train", "power", 1, 1, 1,
-		"Training next. Crystals pay for Power, Hearts for Vitality. Start with Power."],
+		"Training next. Crystals drill the body, Hearts the heart. Start with Power."],
 	["enhance", "", 3, 1, 1,
 		"Enhance something you wear, with Ingots. Three times. It likes the attention."],
 	["level", "", 15, 1, 1,
@@ -144,9 +144,9 @@ static func text(step: Array) -> String:
 		"gear_pulls": return "Summon gear %d times" % n
 		"skill_pulls": return "Summon skills %d times" % n
 		"skills": return "Equip %d skills" % n
-		"train": return "Train %s %s" % [Balance.TRAINING[step[1]][1], "once" if n == 1 else "%d times" % n]
+		"train": return "Train %s %s" % [Training.DRILLS[step[1]]["name"], "once" if n == 1 else "%d times" % n]
 		"enhance": return "Enhance a piece of gear to +%d" % n
-		"techniques": return "Buy a Technique" if n == 1 else "Buy %d Technique points" % n
+		"techniques": return "Buy a Technique" if n == 1 else "Buy %d Technique levels" % n
 		"tasks": return "Check off a task" if n == 1 else "Log %d tasks" % n
 		"chests": return "Open the daily chest"
 	return ""
@@ -195,13 +195,13 @@ static func _amount(step: Array, state: PlayerState, journal: Journal) -> int:
 static func way(step: Array, state: PlayerState, journal: Journal, today: String) -> Dictionary:
 	match step[0]:
 		"growth": return _way("Self", 0, step[1], "growth")
-		"train": return _way("Self", 0, step[1], "train")
+		"train": return _way("Self", 1, step[1], "train")
 		"stage": return _way("Battle", -1, "challenge", "stage")
 		"rank":
 			if state.rank < step[2] and not Promotion.can_attempt(state):
 				return _way("Battle", -1, "challenge", "rank_locked")
-			return _way("Self", 2, "trial", "rank")
-		"points": return _way("Self", 1, "points", "points")
+			return _way("Self", 3, "trial", "rank")
+		"points": return _way("Self", 2, "points", "points")
 		"gear_pulls": return _way("Shop", -1, "weapon", "gear_pulls")
 		"skill_pulls": return _way("Shop", -1, "skill", "skill_pulls")
 		"skills":
@@ -225,7 +225,7 @@ static func _way(page: String, sub: int, what: String, hint: String) -> Dictiona
 ## Where to go for a favor that isn't done, under the goal in Vesper's menu.
 const HINTS := {
 	"growth": "Self, then Growth. The button at the end of the row. Kills bring the Gold.",
-	"train": "Self, then Growth, below the stats. Training has a heading of its own.",
+	"train": "Self, then Training. The button at the end of the row, as ever.",
 	"stage": "Tap Challenge, up top. If the boss wins, buy upgrades and go again.",
 	"rank": "Self, then Promotion, then Begin Trial. If it goes badly, it can wait.",
 	"rank_locked": "That Trial opens further down the road. Tap Challenge, up top.",

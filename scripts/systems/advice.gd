@@ -1,26 +1,26 @@
 class_name Advice
 extends RefCounted
 ## What's holding him back from the next rank, for the Promotion page. The first of these that's true: a Trial he can win is
-## waiting, a set of skills isn't his best, an upgrade is behind what knights usually have at this rank, or he only needs to farm on.
+## waiting, a set of skills isn't his best or has no Form in an open row, an upgrade is behind what knights usually have at this rank, or he only needs to farm on.
 
 const BETTER_SET := 1.1 ## A set is worth changing for one worth this many times as much.
 const SETS := {true: "Bosses", false: "Farming"} ## The Bosses set first: it's the one that wins Trials.
 ## What the year sim's knights usually have as they win each rank, from Recruit on (its "typical" line, the middle one of its seeds): the
-## ranks of the weapon, armor and ring, levels of Power and Vitality training, and points in Techniques.
+## ranks of the weapon, armor and ring, levels of training paid with Crystals (body) and with Hearts (heart), and of Techniques.
 const TYPICAL := {
-	"weapon": [0, 5, 6, 7, 9, 13, 14, 17, 18, 21, 22, 25, 25, 26, 29, 33, 37, 39],
-	"armor": [0, 7, 8, 8, 10, 13, 16, 17, 18, 21, 22, 25, 26, 27, 30, 33, 37, 39],
-	"ring": [0, 4, 5, 6, 9, 10, 12, 16, 18, 20, 21, 24, 25, 25, 29, 32, 37, 39],
-	"power": [0, 1, 1, 3, 9, 16, 22, 28, 36, 40, 44, 48, 50, 53, 56, 58, 59, 61],
-	"vitality": [0, 1, 1, 2, 5, 10, 16, 21, 28, 33, 36, 40, 42, 45, 48, 50, 51, 53],
-	"techniques": [0, 0, 0, 7, 14, 23, 35, 46, 64, 78, 89, 106, 114, 126, 139, 148, 154, 163],
+	"weapon": [0, 5, 5, 7, 9, 13, 14, 17, 18, 21, 21, 24, 26, 27, 30, 34, 37, 39],
+	"armor": [0, 6, 8, 8, 9, 13, 16, 17, 18, 21, 22, 24, 26, 27, 29, 33, 37, 39],
+	"ring": [0, 4, 5, 6, 8, 12, 13, 16, 17, 21, 21, 22, 25, 26, 29, 33, 36, 39],
+	"body": [0, 1, 1, 2, 6, 14, 27, 41, 60, 79, 98, 121, 135, 165, 197, 223, 239, 260],
+	"heart": [0, 1, 1, 2, 6, 14, 28, 42, 62, 82, 101, 126, 141, 173, 207, 236, 253, 275],
+	"techniques": [0, 0, 0, 7, 13, 23, 36, 48, 62, 77, 89, 104, 112, 126, 140, 149, 155, 163],
 }
 const WAYS := {
 	"weapon": "Your weapon is behind. Summon more at the Shop, then merge and enhance.",
 	"armor": "Your armor is behind. Summon more at the Shop, then merge and enhance.",
 	"ring": "Your ring is behind. Summon Accessories at the Shop, then merge and enhance.",
-	"power": "Power training is behind. Health tasks earn the Crystals for it.",
-	"vitality": "Vitality training is behind. Care tasks earn the Hearts for it.",
+	"body": "Your training of the body is behind. Health tasks earn the Crystals for it.",
+	"heart": "Your training of the heart is behind. Care tasks earn the Hearts for it.",
 	"techniques": "Your Techniques are behind. Work tasks earn the Scrolls for them.",
 }
 
@@ -37,6 +37,8 @@ static func next(state: PlayerState) -> Dictionary:
 			return {"kind": "set", "text": "Your %s skills have an empty slot." % SETS[boss]}
 		if SkillBook.set_worth(state, stats, best, boss) > SkillBook.set_worth(state, stats, set_now, boss) * BETTER_SET:
 			return {"kind": "set", "text": "Your %s skills could be stronger. Try Equip best on the Skills page." % SETS[boss]}
+		if Forms.to_pick(state, boss):
+			return {"kind": "set", "text": "A Form is waiting for your %s set. Pick it on the Techniques page." % SETS[boss]}
 	var worst := ""
 	var least := state.rank # an upgrade is behind when knights of his own rank usually had more as they won it
 	for what in TYPICAL:
@@ -53,8 +55,8 @@ static func next(state: PlayerState) -> Dictionary:
 static func amount(state: PlayerState, what: String) -> int:
 	match what:
 		"weapon", "armor", "ring": return state.equipped[what]
-		"techniques": return state.techniques.values().reduce(func(a, b): return a + b, 0)
-	return state.training[what]
+		"techniques": return Techniques.total_levels(state)
+	return Training.paid_with({"body": "crystals", "heart": "hearts"}[what]).reduce(func(sum, key): return sum + state.training[key], 0)
 
 
 ## The highest rank whose knights usually have no more of an upgrade than this.

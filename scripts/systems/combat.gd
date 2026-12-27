@@ -87,6 +87,7 @@ const STACK_HOLD := 4.0 ## Seconds without landing a swing before a passive's st
 const STACK_FADE := 0.5 ## ...one every so many seconds.
 const DOT_TICK := 0.5 ## Seconds between bleed and burn ticks.
 const CLEAVE_REACH := ATTACK_RANGE + SPACING * 1.5 ## How far behind the target a cleaving swing reaches.
+const ECHO_DELAY := 0.35 ## Seconds from a hit to its echo (the Form).
 const CHEST_X := SPAWN_X + 4.0 ## Where the run's treasure chest appears: just off the right edge, so the road brings it in.
 const RUN_LINGER := 0.5 ## Seconds from a run's end (chest opened, boss beaten) to the start of the fade.
 const FADE_TIME := 0.7 ## The fade between runs: half out to black, then the reset, then half back in.
@@ -120,6 +121,8 @@ var intro := 0.0 ## Seconds left of a Trial monster's entrance.
 var hero_burn := {} ## A Trial monster's fire on him: {left (seconds), dps}.
 var thrown := 0.0 ## Seconds he's still in the air, thrown back by a special.
 var follow_up := 0.0 ## How much harder his next swing hits after a parry (Riposte), as a fraction.
+var forms: Array = [] ## The Forms he fights with now (Forms): the Farming set's, or the Bosses set's.
+var last_stand := 0.0 ## Seconds left of the strength a Last Stand gave him.
 var lap_over := false ## The lap's chest is open and the fade hasn't come yet (state.waves is back at 0 already).
 var runs := 0 ## Fades so far: one after each lap and each fight.
 var fade_timer := 0.0 ## > 0 while a run ends: the fade plays over its last FADE_TIME seconds.
@@ -130,6 +133,11 @@ var _idle_time := 0.0 ## Seconds since a swing last landed.
 var _passive_rng := RandomNumberGenerator.new() ## Riposte's crit rolls when no rng is passed in (tests).
 var _cast_requested := "" ## A skill the player tapped, cast on the next step (request_cast).
 var _next_id := 1
+var _damage_casts := 0 ## Damage skills cast so far, for Echo.
+var _echoing := {} ## The skills whose cast under way strikes a second time: id -> true.
+var _echoes: Array[Dictionary] = [] ## Hits still to come from them: [{"enemy", "dmg", "crit", "in": seconds}].
+var _chained := false ## The next skill he uses comes back sooner (Chain Casting).
+var _stood := false ## He has made his Last Stand in this fight, or lap.
 var _boss_requested := false
 var _trial_requested := false
 var _spar_rank := 0 ## The Trial to try out (the cheat); 0 for the real one.
@@ -159,6 +167,7 @@ func _sync_skills() -> void:
 		old[sk["id"]] = sk["cd"]
 	var farming: Array = stats.get("skills", [])
 	var bosses: Array = stats.get("boss_skills", farming)
+	forms = stats.get("boss_forms" if boss_set else "forms", [])
 	skills.clear()
 	resting.clear()
 	for sk in bosses if boss_set else farming:
@@ -179,13 +188,33 @@ func _charged(sk: Dictionary, old: Dictionary) -> Dictionary:
 ## Changes to the Bosses set or back. Cooldowns carry over, so a change never makes a skill ready sooner; the stacks of
 ## passives that leave are lost.
 func _use_set(boss: bool) -> void:
+	_stood = false
 	if boss != boss_set:
 		boss_set = boss
 		_sync_skills()
 
 
 func _cooldown(id: String) -> float:
-	return SkillDB.info(id)["cooldown"] * (1.0 - stats.get("cdr", 0.0))
+	var slower := Forms.pct("slow_burn", 1) if has_form("slow_burn") and SkillDB.big_hit(id) else 0.0
+	return SkillDB.info(id)["cooldown"] * (1.0 - stats.get("cdr", 0.0)) * (1.0 + slower)
+
+
+## True while he fights with a Form.
+func has_form(id: String) -> bool:
+	return id in forms
+
+
+## What the damage of the skill `id` is multiplied by now.
+func _skill_dmg(id: String) -> float:
+	var out: float = stats["skill_dmg"]
+	if SkillDB.big_hit(id):
+		out *= stats.get("big_dmg", 1.0) * (1.0 + Forms.pct("slow_burn") if has_form("slow_burn") else 1.0)
+	return out * (1.0 + Forms.pct("kindled") if has_form("kindled") and hero_hp > stats["hp"] * Forms.pct("kindled", 1) else 1.0)
+
+
+## How long a buff of his lasts.
+func buff_time(id: String) -> float:
+	return SkillDB.info(id)["duration"] * stats.get("buff_time", 1.0)
 
 
 ## Player tapped "Challenge boss": the wave under way fades out and the boss comes.
@@ -263,6 +292,7 @@ func step(dt: float, state: PlayerState, rng: RandomNumberGenerator) -> Array[Di
 	if dead_timer > 0.0:
 		return events # its fire was his end
 	_tick_held(dt)
+	last_stand = maxf(last_stand - dt, 0.0)
 	for sk in skills + resting:
 		sk["cd"] -= dt # cooldowns run even while walking between fights
 	_attack_cd -= dt
@@ -277,6 +307,7 @@ func step(dt: float, state: PlayerState, rng: RandomNumberGenerator) -> Array[Di
 		tear = {}
 		sun = {}
 		rush = {}
+		_echoes.clear()
 	else:
 		_tick_rush(dt, state, rng, events)
 		_tick_wave(dt, state, rng, events)
@@ -284,6 +315,7 @@ func step(dt: float, state: PlayerState, rng: RandomNumberGenerator) -> Array[Di
 		_tick_sun(dt, state, rng, events)
 		_tick_cuts(dt, state, rng, events)
 		_land_raised(dt, state, rng, events)
+		_tick_echoes(dt, state, events)
 		_cast_skills(state, rng, events)
 	if not rushing():
 		_hero_attacks(dt, state, rng, events)
@@ -441,6 +473,7 @@ func _drop_blows() -> void:
 	hero_burn = {}
 	thrown = 0.0
 	follow_up = 0.0
+	_echoes.clear()
 
 
 ## How dark the fade between runs is now: 0 (none) to 1 (black).
@@ -455,9 +488,9 @@ func rushing() -> bool:
 	return not rush.is_empty() and not rush["stopped"]
 
 
-## How fast he runs now, in art px a second: only a skill (Frenzy) makes him faster.
+## How fast he runs now, in art px a second: a skill (Frenzy) and a Form (Long Stride) make him faster.
 func run_speed() -> float:
-	var faster := 0.0
+	var faster := Forms.pct("long_stride") if has_form("long_stride") else 0.0
 	for b in buffs:
 		faster += SkillDB.info(b["id"]).get("run", 0.0) / 100.0
 	return RUN_SPEED * (1.0 + faster)
@@ -551,7 +584,7 @@ func _guard() -> float:
 
 
 func _eff_atk() -> float:
-	return stats["atk"] * (1.0 + _buff_total("atk") + _stack_total())
+	return stats["atk"] * (1.0 + _buff_total("atk") + _stack_total()) * (1.0 + Forms.pct("last_stand", 1) if last_stand > 0.0 else 1.0)
 
 
 func _eff_crit_rate() -> float:
@@ -621,6 +654,15 @@ func _hero_attacks(dt: float, state: PlayerState, rng: RandomNumberGenerator,
 				if follow_up > 0.0 and at < events.size():
 					events[at]["opening"] = true # for the view
 				follow_up = 0.0
+				var left: float = hit[0] - dealt
+				if has_form("follow_through") and not enemies.has(e) and left > 0.0 and not behind.is_empty() \
+						and not behind["chest"] and behind["x"] <= CLEAVE_REACH and enemies.has(behind):
+					at = events.size()
+					_damage(behind, left, hit[1], false, state, events)
+					events[at]["form"] = "follow_through"
+				if has_form("flowing_blade"):
+					for sk in skills:
+						sk["cd"] -= Forms.n("flowing_blade")
 				swings_landed += 1
 				_idle_time = 0.0
 				_swing_passives(e, state, rng, events)
@@ -644,7 +686,7 @@ func _hero_attacks(dt: float, state: PlayerState, rng: RandomNumberGenerator,
 
 ## Deals `dmg` (raised by armor break) and returns the HP it took (no overkill),
 ## before armor break, for bleed or burn to work from. `dot` names
-## a bleed or burn tick, `by` the skill whose hit it is, which may break a special being wound up.
+## a bleed or burn tick, `by` the skill whose hit it is, which may break a special being wound up and strike again (Echo).
 func _damage(enemy: Dictionary, dmg: float, crit: bool, skill: bool, state: PlayerState,
 		events: Array[Dictionary], dot := "", by := "") -> float:
 	if enemy["chest"]:
@@ -656,6 +698,8 @@ func _damage(enemy: Dictionary, dmg: float, crit: bool, skill: bool, state: Play
 	enemy["ward"] -= warded
 	var taken := raised - warded
 	enemy["hp"] -= minf(taken, enemy["max_hp"] * SPAR_HIT) if enemy.get("spar", false) else taken
+	if has_form("killing_blow") and not enemy["boss"] and not enemy["trial"] and enemy["hp"] < enemy["max_hp"] * Forms.pct("killing_blow", 1):
+		enemy["hp"] = 0.0
 	var enraged: bool = enemy["trial"] and not enemy["fury"] and enemy["hp"] <= enemy["max_hp"] * FURY_AT
 	if enraged:
 		enemy["hp"] = enemy["max_hp"] * FURY_AT
@@ -663,6 +707,10 @@ func _damage(enemy: Dictionary, dmg: float, crit: bool, skill: bool, state: Play
 	if dot != "":
 		ev["dot"] = dot
 	events.append(ev)
+	if _echoing.has(by):
+		_echoes.append({"enemy": enemy["id"], "dmg": dmg * Forms.pct("echo", 1), "crit": crit, "in": ECHO_DELAY})
+	if crit and has_form("open_wounds"):
+		enemy["wounds"] = mini(enemy.get("wounds", 0) + 1, int(Forms.n("open_wounds", 1)))
 	if enemy.has("ember"):
 		enemy["ember"]["stored"] += hp_before - maxf(enemy["hp"], 0.0)
 	if crit:
@@ -682,9 +730,14 @@ func _damage(enemy: Dictionary, dmg: float, crit: bool, skill: bool, state: Play
 	return minf(taken, maxf(hp_before, 0.0)) / (raised / dmg) if raised > 0.0 else 0.0
 
 
-## How much harder hits on it land: armor break, a stagger, and a hide of ice against them.
-static func _exposed(e: Dictionary) -> float:
+## How much harder hits on it land: armor break, a stagger, Courage against a boss, his Forms, and a hide of ice against them.
+func _exposed(e: Dictionary) -> float:
 	var hide := 1.0 - (_twist_pct(e) if twist(e) == "hide" else 0.0)
+	if e["boss"] or e["trial"]:
+		hide *= stats.get("boss_dmg", 1.0)
+	hide *= 1.0 + Forms.pct("open_wounds") * e.get("wounds", 0)
+	if has_form("killing_blow") and (e["boss"] or e["trial"]) and e["hp"] < e["max_hp"] * Forms.pct("killing_blow", 1):
+		hide *= 1.0 + Forms.pct("killing_blow")
 	return hide * (1.0 + (e["vuln"] if e["vuln_time"] > 0.0 else 0.0)) * (1.0 + (STAGGER_VULN if e["stagger"] > 0.0 else 0.0))
 
 
@@ -863,7 +916,7 @@ func _try_cast(sk: Dictionary, forced: bool, state: PlayerState, rng: RandomNumb
 				for e in sight:
 					if not enemies.has(e):
 						continue
-					var hit := _roll_hit(p * SkillDB.ramp(sk["id"], i) * stats["skill_dmg"], rng)
+					var hit := _roll_hit(p * SkillDB.ramp(sk["id"], i) * _skill_dmg(sk["id"]), rng)
 					var at := events.size()
 					var dealt := _damage(e, hit[0], hit[1], true, state, events, "", sk["id"])
 					events[at]["round"] = i # for the view to spread the rounds out
@@ -894,7 +947,7 @@ func _try_cast(sk: Dictionary, forced: bool, state: PlayerState, rng: RandomNumb
 			if info.has("wounded"):
 				events[-1]["value"] = p # for the view to tell how strong it came out
 			buffs = buffs.filter(func(b): return b["id"] != sk["id"]) # recast refreshes
-			buffs.append({"id": sk["id"], "stat": info["stat"], "value": p, "time": info["duration"]})
+			buffs.append({"id": sk["id"], "stat": info["stat"], "value": p, "time": buff_time(sk["id"])})
 			match eff.get("kind", ""):
 				"flinch":
 					for e in sight:
@@ -930,7 +983,7 @@ func _swing_passives(target: Dictionary, state: PlayerState, rng: RandomNumberGe
 		var p := SkillDB.power(sk["id"], sk["level"]) / 100.0
 		for e in hits:
 			if enemies.has(e):
-				var hit := _roll_hit(p * stats["skill_dmg"], rng)
+				var hit := _roll_hit(p * _skill_dmg(sk["id"]), rng)
 				_damage(e, hit[0], hit[1], true, state, events)
 		if eff.get("kind", "") == "stacks":
 			stacks[sk["id"]] = mini(stacks.get(sk["id"], 0) + 1, eff["max"])
@@ -952,7 +1005,7 @@ func _counter(sk: Dictionary, attacker: Dictionary, state: PlayerState, events: 
 		rng: RandomNumberGenerator) -> void:
 	sk["cd"] = _cooldown(sk["id"])
 	events.append({"type": "skill", "id": sk["id"], "passive": true})
-	var hit := _roll_hit(SkillDB.power(sk["id"], sk["level"]) / 100.0 * stats["skill_dmg"], rng)
+	var hit := _roll_hit(SkillDB.power(sk["id"], sk["level"]) / 100.0 * _skill_dmg(sk["id"]), rng)
 	_damage(attacker, hit[0], hit[1], true, state, events)
 	follow_up = SkillDB.effect(sk["id"])["pct"] / 100.0
 
@@ -1128,10 +1181,44 @@ func _tick_held(dt: float) -> void:
 
 ## Starts the cast of `sk` and returns how much harder a full moon makes it.
 func _begin_cast(sk: Dictionary, events: Array[Dictionary]) -> float:
-	sk["cd"] = _cooldown(sk["id"])
+	_start_cooldown(sk, events)
 	var mult := _cast_moon(sk["id"], events)
 	events.append({"type": "skill", "id": sk["id"], "moonlit": mult > 1.0})
 	return mult
+
+
+## A cast sets a skill's cooldown going, and counts for the Forms that go by casts.
+func _start_cooldown(sk: Dictionary, events: Array[Dictionary]) -> void:
+	var id: String = sk["id"]
+	sk["cd"] = _cooldown(id)
+	if _chained:
+		sk["cd"] /= 1.0 + Forms.pct("chain_casting")
+		_chained = false
+	elif has_form("chain_casting"):
+		_chained = SkillDB.big_hit(id)
+	_echoing.erase(id)
+	if SkillDB.deals(id):
+		_damage_casts += 1
+		if has_form("echo") and _damage_casts % int(Forms.n("echo")) == 0:
+			_echoing[id] = true
+			events.append({"type": "form", "id": "echo"})
+
+
+## The second hits of an echoing skill: on the same enemy, or if it has fallen on the nearest one.
+func _tick_echoes(dt: float, state: PlayerState, events: Array[Dictionary]) -> void:
+	for echo in _echoes.duplicate():
+		echo["in"] -= dt
+		if echo["in"] > 0.0:
+			continue
+		_echoes.erase(echo)
+		var target := {}
+		for e in _in_sight():
+			if target.is_empty() or e["id"] == echo["enemy"]:
+				target = e
+		if not target.is_empty():
+			var at := events.size()
+			_damage(target, echo["dmg"], echo["crit"], true, state, events)
+			events[at]["form"] = "echo"
 
 
 ## A slow blow: he raises his weapon now and brings it down after its windup, walking on toward the
@@ -1139,7 +1226,7 @@ func _begin_cast(sk: Dictionary, events: Array[Dictionary]) -> float:
 func _raise(sk: Dictionary, target: Dictionary, events: Array[Dictionary]) -> void:
 	var info := SkillDB.info(sk["id"])
 	var time: float = info["windup"]
-	sk["cd"] = _cooldown(sk["id"])
+	_start_cooldown(sk, events)
 	var mult := _cast_moon(sk["id"], events)
 	raised = {"id": sk["id"], "enemy": target["id"], "time": time, "mult": mult}
 	swing = {}
@@ -1211,7 +1298,7 @@ func _tick_cuts(dt: float, state: PlayerState, rng: RandomNumberGenerator, event
 		var e: Dictionary = order[n % order.size()]
 		if last:
 			e = order.reduce(func(a, b): return b if b["hp"] > a["hp"] else a)
-		var mult: float = SkillDB.power(id, cuts["level"]) / 100.0 * SkillDB.ramp(id, n) * cuts["mult"] * stats["skill_dmg"]
+		var mult: float = SkillDB.power(id, cuts["level"]) / 100.0 * SkillDB.ramp(id, n) * cuts["mult"] * _skill_dmg(id)
 		cuts["next"] = n + 1
 		cuts["time"] += CUT_GAP
 		if last:
@@ -1233,7 +1320,7 @@ func _tick_wave(dt: float, state: PlayerState, rng: RandomNumberGenerator, event
 		if e["x"] > w["x"] or e["id"] in w["hit"] or not enemies.has(e):
 			continue
 		w["hit"].append(e["id"])
-		var hit := _roll_hit(SkillDB.power(id, w["level"]) / 100.0 * w["mult"] * stats["skill_dmg"], rng)
+		var hit := _roll_hit(SkillDB.power(id, w["level"]) / 100.0 * w["mult"] * _skill_dmg(id), rng)
 		var at := events.size()
 		var dealt := _damage(e, hit[0], hit[1], true, state, events, "", id)
 		events[at].merge({"wave": w["hit"].size(), "id": id})
@@ -1270,7 +1357,7 @@ func _tick_tear(dt: float, state: PlayerState, rng: RandomNumberGenerator, event
 		return
 	var eff := SkillDB.effect(t["id"])
 	var low: bool = target["hp"] < target["max_hp"] * eff["below"] / 100.0
-	var hit := _roll_hit(t["mult"] * eff["mult"] * (eff["low"] if low else 1.0) * stats["skill_dmg"], rng)
+	var hit := _roll_hit(t["mult"] * eff["mult"] * (eff["low"] if low else 1.0) * _skill_dmg(t["id"]), rng)
 	var at := events.size()
 	_damage(target, hit[0], hit[1], true, state, events, "", t["id"])
 	events[at].merge({"collapse": true, "low": low})
@@ -1306,7 +1393,7 @@ func _tick_sun(dt: float, state: PlayerState, rng: RandomNumberGenerator, events
 	var count := 0
 	for e in caught:
 		count += int(eff["boss"]) if e["boss"] or e["trial"] else 1
-	var mult: float = SkillDB.power(id, w["level"]) / 100.0 * w["mult"] * stats["skill_dmg"] * (1.0 + maxi(count - 1, 0) * eff["pct"] / 100.0)
+	var mult: float = SkillDB.power(id, w["level"]) / 100.0 * w["mult"] * _skill_dmg(id) * (1.0 + maxi(count - 1, 0) * eff["pct"] / 100.0)
 	events.append({"type": "sunfall", "id": id, "enemies": caught.map(func(e): return e["id"])})
 	for i in caught.size():
 		if enemies.has(caught[i]): # a bursting ember may have felled it
@@ -1398,9 +1485,9 @@ func _tick_rush(dt: float, state: PlayerState, rng: RandomNumberGenerator, event
 func _rush_hit(e: Dictionary, state: PlayerState, rng: RandomNumberGenerator, events: Array[Dictionary]) -> void:
 	var eff := SkillDB.effect(rush["id"])
 	rush["hit"].append(e["id"])
-	var hit := _roll_hit(rush["mult"] * stats["skill_dmg"], rng)
+	var hit := _roll_hit(rush["mult"] * _skill_dmg(rush["id"]), rng)
 	var at := events.size()
-	_damage(e, hit[0], hit[1], true, state, events)
+	_damage(e, hit[0], hit[1], true, state, events, "", rush["id"])
 	events[at].merge({"rush": rush["hit"].size(), "id": rush["id"]})
 	if eff.get("kind", "") != "breach" or enemies.has(e):
 		return
@@ -1419,12 +1506,12 @@ func _end_rush(state: PlayerState, rng: RandomNumberGenerator, events: Array[Dic
 	if eff.get("kind", "") != "cinders":
 		return
 	events.append({"type": "cinders", "id": r["id"], "count": r["hit"].size()})
-	var mult: float = r["mult"] * stats["skill_dmg"] * eff["pct"] / 100.0 * (1.0 + eff["each"] / 100.0 * r["hit"].size())
+	var mult: float = r["mult"] * _skill_dmg(r["id"]) * eff["pct"] / 100.0 * (1.0 + eff["each"] / 100.0 * r["hit"].size())
 	for e in _in_sight(2):
 		if enemies.has(e): # a bursting ember may have felled it
 			var hit := _roll_hit(mult, rng)
 			var at := events.size()
-			_damage(e, hit[0], hit[1], true, state, events)
+			_damage(e, hit[0], hit[1], true, state, events, "", r["id"])
 			events[at]["blast"] = true
 
 
@@ -1435,7 +1522,7 @@ func _strike(id: String, info: Dictionary, eff: Dictionary, p: float, target: Di
 	for i in info["hits"]:
 		if not enemies.has(e):
 			break
-		var mult: float = p * stats["skill_dmg"]
+		var mult: float = p * _skill_dmg(id)
 		if eff.get("kind") == "opener" and _out_of_sword_reach(e):
 			mult *= 1.0 + eff["pct"] / 100.0
 		var hit := _roll_hit(mult, rng)
@@ -1491,7 +1578,7 @@ func _interrupt(e: Dictionary) -> void:
 func _heal(amount: float, events: Array[Dictionary], quiet := false) -> void:
 	if amount <= 0.0:
 		return
-	amount *= _mending()
+	amount *= _mending() * stats.get("healing", 1.0)
 	hero_hp = minf(stats["hp"], hero_hp + amount)
 	events.append({"type": "heal", "amount": amount, "quiet": quiet})
 
@@ -1578,6 +1665,7 @@ func _tick_buffs(dt: float, events: Array[Dictionary]) -> void:
 
 func _kill(enemy: Dictionary, state: PlayerState, events: Array[Dictionary]) -> void:
 	enemies.erase(enemy)
+	_reap(events)
 	if enemy["trial"]:
 		trial_active = false
 		events.append({"type": "kill", "enemy": enemy["id"], "gold": 0.0, "boss": false})
@@ -1614,7 +1702,7 @@ func _kill(enemy: Dictionary, state: PlayerState, events: Array[Dictionary]) -> 
 ## The knight's blow opens the chest: a few waves' worth of gold and EXP, and the lap is done.
 func _open_chest(chest: Dictionary, state: PlayerState, events: Array[Dictionary]) -> void:
 	enemies.erase(chest)
-	var pay := Balance.wave_pay(state.stage) * Balance.CHEST_WAVES
+	var pay := Balance.wave_pay(state.stage) * chest_waves(stats)
 	var gold: float = Balance.enemy_gold(state.stage) * pay * stats["gold_find"]
 	var exp_gain: float = Balance.kill_exp(state.stage) * pay * stats.get("exp_find", 1.0)
 	state.gold += gold
@@ -1626,6 +1714,11 @@ func _open_chest(chest: Dictionary, state: PlayerState, events: Array[Dictionary
 	if HeroLevel.add_exp(state, exp_gain) > 0:
 		events.append({"type": "level_up", "from": from_level, "level": state.hero_level})
 	_end_run(RUN_LINGER)
+
+
+## What a lap's chest pays, in waves.
+static func chest_waves(hero_stats: Dictionary) -> float:
+	return Balance.CHEST_WAVES * (1.0 + Forms.pct("breaker", 1) if "breaker" in hero_stats.get("forms", []) else 1.0)
 
 
 # --- Hero defense --------------------------------------------------------------
@@ -1662,15 +1755,23 @@ func winding(e: Dictionary) -> bool:
 	return is_special(e) and until_blow(e) <= SPECIAL_WINDUP
 
 
+## Reaper: a felled enemy or a broken special gives him back some of his HP.
+func _reap(events: Array[Dictionary]) -> void:
+	if has_form("reaper") and hero_hp > 0.0 and hero_hp < stats["hp"]:
+		_heal(stats["hp"] * Forms.pct("reaper"), events, true)
+
+
 ## Its special is broken: it loses it if it hasn't landed yet, and staggers.
 func _break(e: Dictionary, events: Array[Dictionary]) -> void:
 	if winding(e):
 		e["blows"] += 1
 		e["attack_cd"] = _blow_interval(e)
-	e["stun"] = maxf(e["stun"], STAGGER_TIME)
-	e["stagger"] = STAGGER_TIME
+	var time := STAGGER_TIME * (Forms.n("breaker") if has_form("breaker") else 1.0)
+	e["stun"] = maxf(e["stun"], time)
+	e["stagger"] = time
 	e.merge({"lifted": TWIST_LIFTED, "ward": 0.0, "charge": 0.0, "echo": {}}, true)
 	events.append({"type": "break", "enemy": e["id"]})
+	_reap(events)
 
 
 ## A special he took on his feet throws him back down the road, and the swing under way is lost.
@@ -1712,6 +1813,7 @@ func _enemy_attacks(dt: float, enemy: Dictionary, state: PlayerState, events: Ar
 	hero_hp -= dmg
 	events.append({"type": "hero_hit", "enemy": enemy["id"], "dmg": dmg, "special": special,
 		"parried": not parry.is_empty()})
+	_make_stand(events)
 	if hero_hp > 0.0:
 		_guard_passives()
 		if not parry.is_empty():
@@ -1726,6 +1828,15 @@ func _enemy_attacks(dt: float, enemy: Dictionary, state: PlayerState, events: Ar
 	_check_fall(enemy, state, events)
 
 
+## Last Stand: once a fight (or a lap), a blow that would fell him leaves him standing, and stronger for a while.
+func _make_stand(events: Array[Dictionary]) -> void:
+	if hero_hp <= 0.0 and has_form("last_stand") and not _stood:
+		_stood = true
+		hero_hp = stats["hp"] * Forms.pct("last_stand")
+		last_stand = Forms.n("last_stand", 2)
+		events.append({"type": "form", "id": "last_stand"})
+
+
 ## He falls if he has no health left. A lost boss fight or Trial fades back into the lap.
 func _check_fall(enemy: Dictionary, state: PlayerState, events: Array[Dictionary]) -> void:
 	if hero_hp <= 0.0:
@@ -1734,6 +1845,7 @@ func _check_fall(enemy: Dictionary, state: PlayerState, events: Array[Dictionary
 		stacks.clear()
 		buffs.clear()
 		recover_time = 0.0
+		last_stand = 0.0
 		_drop_blows()
 		events.append({"type": "hero_died"})
 		var duel := boss_active or trial_active
@@ -1838,6 +1950,7 @@ func _tick_fury(dt: float, state: PlayerState, events: Array[Dictionary]) -> voi
 		e["hp"] = minf(e["hp"] + e["max_hp"] * _twist_pct(e) * dt, e["max_hp"] * FURY_AT)
 	if not hero_burn.is_empty():
 		hero_hp -= hero_burn["dps"] * minf(dt, hero_burn["left"])
+		_make_stand(events)
 		hero_burn["left"] -= dt
 		if hero_burn["left"] <= 0.0:
 			hero_burn = {}
@@ -1849,6 +1962,7 @@ func _tick_fury(dt: float, state: PlayerState, events: Array[Dictionary]) -> voi
 			echo["in"] += ECHO_GAP
 			hero_hp -= echo["dmg"]
 			events.append({"type": "hero_hit", "enemy": e["id"], "dmg": echo["dmg"], "special": true, "parried": false})
+			_make_stand(events)
 			if echo["left"] <= 0:
 				e["echo"] = {}
 				if hero_hp > 0.0:
@@ -1885,6 +1999,8 @@ const SKILLS_COUNT := 0.7 ## Share of his skills' damage that counts against a l
 static func seconds_per_wave(hero_stats: Dictionary, stage: int) -> float:
 	var size := Balance.wave_size(stage)
 	var hp := Balance.wave_hp(stage) / size
+	if Stats.has_form(hero_stats, "killing_blow"):
+		hp *= 1.0 - Forms.pct("killing_blow", 1)
 	var parts := Stats.damage_parts(hero_stats, hp, size)
 	var by_swings: float = 1.0 / (hp / maxf(parts["swings"], 0.001) + STEP_ON / (1.0 + parts["cleave"]))
 	var by_skills: float = parts["skills"] * SKILLS_COUNT / hp
@@ -1904,7 +2020,7 @@ static func seconds_per_lap(hero_stats: Dictionary, stage: int) -> float:
 
 ## Kills' worth of gold and EXP (Balance.enemy_gold, kill_exp) per second while farming a stage, the chests included.
 static func farm_rate(hero_stats: Dictionary, stage: int) -> float:
-	return (Balance.WAVES + Balance.CHEST_WAVES) * Balance.wave_pay(stage) / seconds_per_lap(hero_stats, stage)
+	return (Balance.WAVES + chest_waves(hero_stats)) * Balance.wave_pay(stage) / seconds_per_lap(hero_stats, stage)
 
 
 ## Kills' worth of gold and EXP earned while away, farming the current stage (chests

@@ -44,9 +44,12 @@ func _usual(rank: int) -> PlayerState:
 		var r: int = Advice.TYPICAL[slot][rank]
 		Armory.add_item(s, slot, r)
 		s.equipped[slot] = r
-	for key in ["power", "vitality"]:
-		s.training[key] = Advice.TYPICAL[key][rank]
+	s.training["power"] = Advice.TYPICAL["body"][rank]
+	s.training["vitality"] = Advice.TYPICAL["heart"][rank]
 	s.techniques["sharpen"] = Advice.TYPICAL["techniques"][rank]
+	for id in ["follow_through", "echo", "breaker", "last_stand"]:
+		for boss in [false, true]:
+			Forms.pick(s, id, boss)
 	SkillBook.equip_best(s)
 	SkillBook.equip_best(s, true)
 	return s
@@ -55,10 +58,12 @@ func _usual(rank: int) -> PlayerState:
 func test_advice_goes_from_the_trial_to_the_sets_to_what_is_behind() -> void:
 	var s := _usual(9)
 	assert_eq(Advice.next(s)["kind"], "farm", "nothing is behind")
-	s.training["vitality"] = Advice.TYPICAL["vitality"][4]
-	assert_eq(Advice.next(s)["kind"], "vitality")
-	s.training["power"] = Advice.TYPICAL["power"][2]
-	assert_eq(Advice.next(s)["kind"], "power", "the one furthest behind")
+	s.training["vitality"] = Advice.TYPICAL["heart"][4]
+	assert_eq(Advice.next(s)["kind"], "heart")
+	s.training["power"] = Advice.TYPICAL["body"][2]
+	assert_eq(Advice.next(s)["kind"], "body", "the one furthest behind")
+	s.forms.erase("echo")
+	assert_true(Advice.next(s)["text"].contains("Techniques page"), "a row without its Form comes before that")
 	SkillBook.unequip(s, 0, true)
 	assert_eq(Advice.next(s)["kind"], "set", "an empty slot comes first")
 	s.growth["atk"] = 100000000

@@ -150,14 +150,27 @@ const BASE_CRIT_DMG := 1.5
 const CRIT_DMG_PER_LEVEL := 0.01
 const BASE_ATK_SPEED := 1.0 ## Attacks per second.
 const ATK_SPEED_PER_LEVEL := 0.005
-const POWER_TRAINING_PCT := 5.0 ## ATK % per Power training level (paid with Crystals).
-const VITALITY_TRAINING_PCT := 5.0 ## HP % per Vitality training level (paid with Hearts).
-const TRAINING := {"power": ["crystals", "Power", "ATK"], "vitality": ["hearts", "Vitality", "HP"]}
+
+# --- Training (Training) -------------------------------------------------------
+
+const TRAINING_PCT := 1.0 ## Each level of a drill multiplies its stat by this many % more...
+const TRAINING_STEP := 10 ## ...and every so many levels...
+const TRAINING_STEP_PCT := 2.0 ## ...by this many % on top.
+## Price of a drill's first level, how much more each level costs, and the most one ever costs: what a Big task pays on a full
+## streak, so that one is always worth a level. Care tasks pay half as many Hearts as Health tasks pay Crystals.
+const TRAINING_COST := {"crystals": [8.0, 0.4, 24.0], "hearts": [4.0, 0.2, 12.0]}
 
 
-## Cost of the next training level, in the training's currency.
-static func training_cost(level: int) -> int:
-	return int(ceil(4.0 * pow(1.08, level)))
+## What `level` levels of a drill multiply its stat by.
+static func training_mult(level: int) -> float:
+	return pow(1.0 + TRAINING_PCT / 100.0, level) * pow(1.0 + TRAINING_STEP_PCT / 100.0, level / TRAINING_STEP)
+
+
+## Cost of the next level after `level`, in `currency`.
+static func training_cost(currency: String, level: int) -> int:
+	var c: Array = TRAINING_COST[currency]
+	return int(ceil(minf(c[0] + c[1] * level, c[2])))
+
 
 # --- Hero level (EXP from kills and tasks) -----------------------------------
 
@@ -224,12 +237,10 @@ const OFFLINE_CAP_HOURS := 8.0
 ## Enemy HP grows fast per stage early on and settles to a slower rate later, so
 ## early power spikes don't run away and late-game upgrades still move you forward.
 ## ln(growth per stage) = LATE + (EARLY - LATE) * e^(-stage / FALLOFF)
-const ENEMY_HP_RATE_EARLY := 0.35
-const ENEMY_HP_RATE_LATE := 0.0945
-const ENEMY_HP_RATE_FALLOFF := 33.8
-const BREATHER := [188, 224] ## An easier stretch from Lord Commander to Grave Knight, between these stages...
-const BREATHER_EASE := 0.015 ## ...where each stage adds this much less.
-const ENEMY_ATK_EXPONENT := 0.74 ## Enemy ATK grows like HP^this.
+const ENEMY_HP_RATE_EARLY := 0.315
+const ENEMY_HP_RATE_LATE := 0.107
+const ENEMY_HP_RATE_FALLOFF := 42.0
+const ENEMY_ATK_EXPONENT := 0.72 ## Enemy ATK grows like HP^this.
 const ENEMY_GOLD_GROWTH := 1.09
 
 
@@ -237,8 +248,7 @@ const ENEMY_GOLD_GROWTH := 1.09
 static func enemy_hp_log(stage: int) -> float:
 	var d := ENEMY_HP_RATE_EARLY - ENEMY_HP_RATE_LATE
 	var falloff := float(ENEMY_HP_RATE_FALLOFF) # float math even if the constant is typed as an int
-	var eased := BREATHER_EASE * (clampi(stage, BREATHER[0], BREATHER[1]) - BREATHER[0])
-	return ENEMY_HP_RATE_LATE * stage + d * falloff * (1.0 - exp(-float(stage) / falloff)) - eased
+	return ENEMY_HP_RATE_LATE * stage + d * falloff * (1.0 - exp(-float(stage) / falloff))
 
 
 static func enemy_hp(stage: int) -> float:
