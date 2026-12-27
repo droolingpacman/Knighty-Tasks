@@ -229,7 +229,8 @@ ranks on the days in the year sim: new multipliers mean re-tuning the enemy curv
   shows what level a player has at each rank): Ingot Mine (Ingots) first,
   then a Scroll Archive (Scrolls) and a Boss Rush (Stars). Each has floors that get harder; the deepest
   floor cleared sets the payout.
-- One free key per dungeon a day; the daily goal chest gives extra keys, so tasks stay the fast lane.
+- One free key per dungeon a day; the daily goal chest gives extra keys, so tasks stay the fast lane. Alistair's [feathers](#14-the-camp-last-light-as-a-place-of-its-own) (part d) may take
+  the free key's place, and Alistair would then introduce the page. That would also move its opening past Sergeant.
 - Short timed runs in the battle view.
 - **Done when** each dungeon is playable with a screenshot, keys and floors are saved and tested, and the
   year sim runs dungeons daily and still paces to ~1 year.
@@ -313,7 +314,27 @@ The check-in is a talk at [the camp](CAMP.md), which is to become the player's o
 - Unlocked by the total of evenings checked in, and a few by reaching new lands; never by streaks, so a missed night costs nothing.
 - What's owned and picked is new save data (`/save-change`).
 
-**d. The camp grows with him.** The camp starts bare and gets cozier as the knight gets on, so the player sees how far he has come. Unlike the cosmetics it isn't picked: it just happens.
+**d. Alistair's oak, and its feathers.** Now and then the oak over the shop rustles and one of Alistair's feathers floats down for the player to pick up. At first nobody says what
+they're for. Later Alistair has noticed, and explains. Build it in three steps, each fit to ship by itself:
+1. **The oak reads as its home.** It [lives there](ALISTAIR.md#who-it-is), but the tree is half hidden behind the shop, with no hole to be seen. Give it a clear crown over the roof, the hole and the branch
+   before it, in sight on a phone's width and both Fold screens, by day and night and in snow. By day a bit of sleeping owl could show in the hole. Alistair flies down from there (`Owl.FROM`).
+2. **The feathers,** a small surprise and never a chore:
+   - **When:** each comes loose at a random time, 4 to 9 hours after the last, so about four a day. The next time is drawn once and saved, so opening the camp again doesn't change it.
+   - **Nothing is lost by being late.** They come loose with the game closed too, and up to 8 (about two days' worth) wait in the leaves for the next visit. Looking in once a day brings as many as looking in five times.
+     One that has landed lies in the grass until it's picked up. No timer, streak or count of missed ones, and no reminder or red dot: the rustle is the only sign.
+   - **What it looks like:** the leaves shake, a feather rocks down past the roof and lands in the grass, and a tap picks it up, in the air or on the ground. Several come one after another.
+     By day Alistair is turning over in its sleep. While it's on its perch in the evening, they fall as it fluffs itself up there instead.
+   - **What the player is told:** only how many he has, shown at the camp from the first one on, and a line such as "A brown feather, barred. Somebody's." The top bar is full, and it has no use yet.
+3. **What they're for.** Once the activity is ready and the player has picked up about 10, Alistair brings it up itself, as news in its evening hello: "You've been keeping my feathers. I wondered where they went."
+   Owls fly without a sound, so whoever carries one can slip in where he'd be heard. That's why a feather opens the way to [a dungeon](#6-adventure-daily-dungeons), or whatever the activity becomes.
+   Everything picked up before then counts, and it's told only once.
+- **Settle with the user before step 3:** what feathers open (recommended: the dungeons, in place of the free daily key), what one try costs, and when it opens. Sergeant, where Adventure
+  is planned, comes on day 1 or 2, too soon for a mystery; Knight-Errant (about day 13) would leave time for one. Tasks must stay the fast lane, so the daily chest should give feathers too.
+- **New save data** (`/save-change`): how many he has, how many wait, when the next comes loose, and whether Alistair has told him. A changed clock may bring no more than the 8 that can wait.
+- **This part is done when** the oak is checked in screenshots and the fall in a capture, tests cover the random times, the 8 that wait and a visit after days away, Alistair's lines pass its
+  tests, and the camp's and Alistair's documents describe it.
+
+**e. The camp grows with him.** The camp starts bare and gets cozier as the knight gets on, so the player sees how far he has come. Unlike the cosmetics it isn't picked: it just happens.
 - **The first step is drawn and the user likes it:** his own tent grown cozy (`tools/art/forge_tent.py`, `forged/cozy_tent.png`): flaps tied back, a lantern, a bed, a rug, his shield by the door. No flag on top, the user
   had it taken off. The tent he has now stays as the one he starts with.
 - **To put it in:** a second tent in `camp.py` with its snow, the grass kept clear of its rug, and its place in `CampScene`; `forge_tent.py` has the numbers from trying it in a copy of the game. Its lantern could flicker and light the ground.
