@@ -25,11 +25,11 @@ demon that breathes, and the knight's own tent grown cozy. **None is in the game
   - the chain hook: its chain is a grey lump, not links;
   - the well: the bucket and rope are muddled in its mouth;
   - the map table: the map's marks can't be read at phone size;
-  - the coast: its anchor's arms are lost in the bank it stands in, and the lighthouse's beam is a hard-edged net of dots;
   - the forge's props share one honey-colored wood and one oval of earth, which is how a reviewer told them apart;
   - creatures: shoulders and raised arms. These can wait.
 - **Ask the user** which samples should go in. The cozy tent and the signpost PixelLab finished are chosen for [the camp, later](#14-the-camp-last-light-as-a-place-of-its-own). The camp props are the readiest: the first nine were tried in a copy of the
-  camp, by day and by night, at 70% of their size, the well, map table, cat bed and banner only in a picture of it by day, at full size. An armor would need its look on the knight and a grade or an outfit to belong to; a skill, its rules and its effect; the land, a chapter, its enemies and a boss. The demon would need its walk, attack, special and death; Starfallen its
+  camp, by day and by night, at 70% of their size, the well, map table, cat bed and banner only in a picture of it by day, at full size. The user keeps the coast ([item 15](#15-the-wreckers-coast-a-new-land)) and
+  the two armors ([item 16](#16-two-new-armors-antlered-and-rimeguard)) for later. A skill would need its rules and its effect. The demon would need its walk, attack, special and death; Starfallen its
   three other weapons, ring, amulet and pacing (`/new-grade`).
 - **Done when** a piece of the forge's is in the game.
 
@@ -261,7 +261,7 @@ Agreed with the user. The artwork waits for more PixelLab generations; the desig
   - lines for Vesper and Alistair where they speak of ranks.
 - **More stages:** at the 18 stages a rank takes now, six ranks need 108 more, from chapter 29 to 39. Stages have no end in the code, but the last land, the Abyssal Spire, starts at chapter 26 and would hold
   them all. So also:
-  - three or four new lands after it, 3 or 4 chapters each, with two enemies, a boss, named areas and lines ([recipe](ART_DIRECTION.md#biomes)),
+  - three or four new lands after it (the [Wreckers' Coast](#15-the-wreckers-coast-a-new-land) could be one), 3 or 4 chapters each, with two enemies, a boss, named areas and lines ([recipe](ART_DIRECTION.md#biomes)),
   - boss health and blows, which stop changing at stage 240, and an easier stretch if the sim shows a long wait,
   - gear past Wyrmforged, which by then is a tier like any other (`/new-grade`), and Techniques that don't run out, as Training doesn't.
 - **Done when** the six ranks and their stages are in with art, unlocks, tests and docs, no rank won in an older save changes, and the year sim run on to the last rank has no wait longer than today's.
@@ -351,6 +351,23 @@ they're for. Later Alistair has noticed, and explains. Build it in three steps, 
 
 - **Done when** the check-in happens in the camp with its new character, the camp follows the current land and has its cats, cosmetics can be unlocked
   and placed, all of it is checked in screenshots and captures on both Fold screens, and the docs describe it.
+
+### 15. The Wreckers' Coast: a new land
+A drowned shore under a low moon, where a lighthouse was lit to lure ships in. The user likes its picture and keeps it for later; nothing of it is in the game.
+- **Drawn:** its five layers (`layers` in `tools/art/forge_land.py`), and the whole of it in `forged/coast.png`.
+- **Touch up first:** the lighthouse's beam is a hard-edged net of dots, and the anchor's arms are lost in the bank it stands in. Show the user before and after.
+- **Settle with the user first:** where it goes. After the Abyssal Spire, as one of the lands [item 8](#8-six-more-ranks-and-the-stages-to-hold-them) needs, no land in the game moves; between two of today's, chapters shift for every save.
+- **To put it in:** move its layers to `biomes.py` and follow the [recipe](ART_DIRECTION.md#biomes). It needs two regular enemies and a boss with their animations, a named area for each chapter, its light and motes, and lines for Vesper
+  and Alistair. The enemies take PixelLab generations.
+- **Done when** the knight crosses it with its own enemies and boss, `/sim-year` shows the lands on their days, and it's checked in screenshots and captures.
+
+### 16. Two new armors: Antlered and Rimeguard
+The user likes both and keeps them for later; nothing of them is in the game.
+- **Drawn:** only their icons, `antlered` (green old bronze, a stag's antlers, leaves for a skirt) and `rimeguard` (frosted steel, white fur, ice on the shoulders), in `forge_pieces.py` and `forged/`.
+- **Settle with the user first:** what they are. Every grade has its armor already, so they could be looks earned like the [outfits](GEAR_AND_CUSTOMIZATION.md#outfits-earned-by-logging-never-bought), looks for an armor's higher stars, or the armors of new
+  grades. A new grade also needs its weapons, ring, amulet and pacing (`/new-grade`), a look needs a way to earn it.
+- **To put them in:** each drawn on the knight ([how an armor is drawn](KNIGHT.md#drawing-an-armor)), which takes PixelLab generations, with its icon as the guide, and `icons.py` reading the icon from `forged/`. What's owned or picked may be new save data (`/save-change`).
+- **Done when** both can be had and worn, and hold up in captures of every animation with every cape and hair style.
 
 ## Later
 - Progression pass, after items 6–11, roughly in the order they open:
