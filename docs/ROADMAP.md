@@ -23,8 +23,8 @@ camp props, a grade of armor past Wyrmforged on the knight with its sword (Starf
   night, at 70% of their size. The demon would need its walk, attack, special and death; Starfallen its three other weapons, ring, amulet and pacing (`/new-grade`).
 - **The handoff to PixelLab works:** the signpost went through it for 1 generation, and the user likes how it came out (`candidates/forged/sign_101.png`). It's kept for the camp, like the tent. It then served as the guide for the
   forge's own wood, light and chipped edges, so the other camp props now sit beside it without a generation each. Blind reviewers still put PixelLab's half a point ahead of the forge's.
-- **To make it better:** what's carved into stone has no lit edge, so the gravestone's cross is a flat stamp and its face has dark smudges that mean nothing; the spit is crowded, its pole crossing the stew; the dummy's head is
-  smooth like clay; bubbles are blocky; the narrow side of a wall is choppy; shoulders and raised arms on creatures.
+- **To make it better:** the spit's handle and the pot's rim stack up like a lid; the cauldron's brew could glow more; the stove's pan, tools and back wall share their greys; the signpost's marks read as damaged wood, not writing;
+  shoulders and raised arms on creatures.
 - **Done when** a piece of the forge's is in the game.
 
 ### Android's back button: check on the phone
