@@ -42,12 +42,15 @@ Short, plain, open. Where Vesper leaves the kind thing out, Alistair says it, th
 - Read it aloud beside one of Vesper's. If she could say it, it isn't Alistair's.
 
 ## When it comes
-From 5 PM until midnight, the hours of Last Light. By day the camp is the knight's own, and the perch stands empty.
+From 5 PM until midnight, the hours of Last Light, and once in the morning before it goes to bed. By day the camp is the knight's own, and the perch stands empty.
 - **At the camp** it flies down as the knight walks up to the fire, or at 5 PM if the player is already there. A tap on it, or the Last Light button, starts the talk.
   Afterwards it stays, and a tap brings small talk. It leaves at midnight, though never in the middle of a talk, and one put off keeps it about until 5 AM or until
   it's finished.
 - **Over the battle** it flies along behind the knight while Last Light waits. It calls out once as it joins him, and a tap on it goes to the camp, where the talk
   starts by itself. Once the evening is done it flies on ahead.
+- **In the morning** it brings what the knight earned overnight: the first time the game is opened between 5 and 11 AM with at least 3 hours of
+  [loot](MENUS.md#pages) waiting, once they've met. It comes in low and wobbly under a sack as big as itself, lets go, says one line and flies home to sleep. The sack can be
+  tapped as soon as it's let go. It has picked everything up off the road behind him, and finds it far heavier than a mouse. If a boss or a Trial starts it drops the sack and leaves.
 
 **The talk:** a hello, six questions with a reply to each, the note, and a goodnight that suits the answers. A tap finishes the line, another goes on. "Back" changes an
 answer. The questions and the note are on a panel made of the [menus' kit](MENUS.md#pages), with its face in a socket as Vesper's is in her Favors; the hello,
@@ -68,7 +71,8 @@ Lines it said lately stay away until the rest of their topic has been used, as w
 | `scripts/systems/talk.gd` (`Talk`) | Shared with Vesper: picking a line, filling in words, holidays |
 | `scripts/ui/fireside_talk.gd` (`FiresideTalk`) | The talk on screen |
 | `scripts/ui/owl.gd` (`Owl`) | Alistair at the camp: flying in, landing, sitting, leaving |
-| `scripts/battle/owl_escort.gd` (`OwlEscort`) | Alistair over the battle |
+| `scripts/battle/owl_escort.gd` (`OwlEscort`) | Alistair over the battle in the evening |
+| `scripts/battle/owl_courier.gd` (`OwlCourier`) | Alistair bringing the loot in the morning (`Alistair.brings`; lines under `brought`, two rows at most) |
 
 ## How it looks
 **The masters are `tools/art/pixellab/owl/alistair.png`** (sitting, 40×40) **and `fly.png`** (flying, 48×48). When this table and a master disagree, the master is right.

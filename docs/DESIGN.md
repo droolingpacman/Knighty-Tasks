@@ -46,7 +46,7 @@ where in the year the player meets them.
 | **Vesper's Favors** | The tutorial: a one-time chain of 34 small goals that introduces each system as it opens and ends at Banneret, paying Stars and Scrolls. Vesper asks for each one ([below](#the-tutorial)). Her lantern at the bottom left of the battle opens the current one, and glows with a red dot when it can be claimed. |
 | **Stages & bosses** | Stage 1-1 … 1-10 (boss) → 2-1 … Each stage is played in laps of ten waves that end with a large treasure chest and a short fade to a fresh lap at full HP (skill cooldowns carry over). The stage plate shows the lap's progress. Challenge cuts the lap short and the boss comes at once; boss fights have no chest. Its health comes in layers, and its [special attack](GEAR_AND_CUSTOMIZATION.md#boss-fights) can be broken while it winds up. You can't pass a boss until you're strong enough. Details in [Gear & customization](GEAR_AND_CUSTOMIZATION.md#4-battle-loop). |
 | **Gold upgrades** | Gold from kills buys the growth stats: ATK, HP, HP Regen, Crit Rate, Crit DMG and Attack Speed ([Gear & customization](GEAR_AND_CUSTOMIZATION.md#3-growth-stats-gold)). |
-| **Offline earnings** | When you come back, a sack over the battle holds the Gold and EXP earned while you were away. A tap collects it. |
+| **Offline earnings** | When you come back, a sack over the battle holds the Gold and EXP earned while you were away. A tap collects it. In the morning Alistair brings it. |
 | **Task-powered upgrades** | Resources from real tasks pay for the *big* stuff: gear, skills, Techniques and training. |
 | **Daily chest** | Hit your daily goal (e.g. 5 tasks) to open a chest. |
 | **Cats by the road** | An Easter egg, one a day at most, shared with [the camp](CAMP.md): by chance at a new stage (1 in 25) or while farming, a tortoiseshell Maine Coon or a tuxedo cat sits beside the road and reacts as the knight passes: sleeping, grooming and mewing, bolting, a slow blink, trotting alongside, or a stretch and a yawn (`CatCameo`). |
@@ -218,7 +218,7 @@ journal     tasks   id -> name, category, tier, pinned, hidden, archived, create
 game save   gold, currencies, growth, training, items, equipped, summons, free_pull_day, skills,
             skill_slots (the Farming set), boss_slots (the Bosses set), techniques, rank, hero_level, exp, attributes, errand, stage, best_stage,
             waves (cleared in the lap under way), lap_done (its chest opened since the last boss), appearance, settings, outfits_seen, last_seen, spoils (earned while away and not collected yet: gold, exp, seconds), rested_until, cat_day (the last cat met), vesper (what the shopkeeper said and has told),
-            alistair (the same for the owl)
+            alistair (the same for the owl, and the last morning it brought the loot)
 ```
 
 Each file carries a `version`. A build keeps what a save holds that it doesn't know (keys, ids, extra skill

@@ -43,23 +43,26 @@ Pages leave room. Structure is drawn with space and tone rather than frames:
 - A pop-up dims what it opened from (`Scrim`). Its OK button is crimson only when it does something; one
   that just closes ("Done", "Close") is plain iron.
 - Controls over the battle are plain icons floating there, without a plate: Vesper's lantern at the bottom left, AUTO at the bottom right, both staying there as a menu slides open (gold and turning when on,
-  grey and still when off), lasting buffs in a row at the top right (`BattleView.buffs`; a new one joins as a child, short skill buffs don't), and the sack of what he earned while away in that corner too, or under them. They get an ink outline
+  grey and still when off), lasting buffs in a row at the top right (`BattleView.buffs`; a new one joins as a child, short skill buffs don't). They get an ink outline
   to read over every land (`UITheme.floating_icon`, the `FloatingButton` type). Only the stage has a see-through plate (`UITheme.overlay`). Keep them small: the battle is
   for the fight. Anything longer goes in a pop-up behind an icon, as Vesper's Favors do (`FavorsDialog`).
-- **The sack** (`SpoilsButton`) shows only while something waits, hops now and then to be noticed, and says "Full" once it holds all it can. One tap collects:
-  coins and EXP orbs fly to the Gold counter, which counts up as they land, and to the EXP bar, and the amounts stand under it for 3 seconds (`SpoilsFlight`). No pop-up
-  opens, before or after. On a phone a boss's countdown
-  leaves room for one icon in the corner and a Trial's for none, so the sack stands one place lower during a Trial or while a buff shows.
+- **The sack** (`SpoilsButton`) stands in the middle of the open sky while something from his time away waits. It's the one large thing over the battle, as it's
+  there only until it's tapped: the icon at 4×, a soft warm light behind it, "4h of loot" in gold ("(full)" once it holds all it can) and "Tap to collect".
+  With a menu open the sky is low, so it's at 2× right under the stage plate, with one line of words and no light. A boss fight or a Trial hides it until it's over.
+  - It drops in from above, bounces and clinks, and only once the battle is on screen with no pop-up over it. On a morning [Alistair brings it](ALISTAIR.md#when-it-comes).
+  - One tap collects: coins and EXP orbs burst out and fly to the Gold counter, which counts up as they land, and to the EXP bar, and the amounts stand large where the sack was for
+    3 seconds (`SpoilsFlight`). No pop-up opens, before or after.
+  - The space from 196 to 240 pixels under the top bar is a level-up's: the sack and the amounts stay clear of it.
 - A new pop-up is laid out like the others: the picture in a `socket` with the first lines beside it, the details on a slate slab
   (`UITheme.row`, tinted gold when there's something to claim), then the buttons. No material of its own.
 - **Last Light's talk** (`FiresideTalk`) is that same pop-up laid over the camp's grass, without dimming the camp: Back and Later in its band, Alistair's face in the
   socket, five `button` plates for the answers.
 - **Someone speaking** outside a pop-up is a dark bubble with a thin gold edge: the name in gold, up to three rows of text, and their face beside it unless they're
-  drawn there already (`Shopkeeper`, `VesperSays`, `FiresideTalk`).
+  drawn there already (`Shopkeeper`, `VesperSays`, `OwlCourier`, `FiresideTalk`).
 - To point at something, light it; never draw over it. Vesper's light (`Lamplight`, the `lit` piece) turns a plate's own trim to bright gold and warms
   its face, slowly brightening and dimming like a flame. It sits under the icon and scrolls with the control. It means "Vesper is showing you
   this": the tutorial's next tap. Her lantern has no plate, so when a favor can be claimed it lights the air round it instead, at the same pace (`FavorButton.halo`).
-  Nothing else uses it.
+  Nothing else uses it. The soft light behind the sack is fainter and only says something's in it.
 
 - A currency shows in one place at a time: Gold, Stars, Ingots and Scrolls are always in the top bar, so a page never repeats them. Hearts and
   Crystals show beside the training that spends them (`CurrencyChip`).
