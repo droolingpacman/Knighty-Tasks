@@ -31,6 +31,7 @@ OUT = HERE / "forged"
 OUTLINE = (6, 5, 9)
 SHADE = (25, 18, 21)  # What the deepest shade of every material leans to, so that a piece of many materials holds together.
 LIGHT = np.array([-0.52, -0.66, 0.54])  # Toward the light: the upper left, a little in front.
+HEAT = [0.08, 0.24, 0.42, 0.6]  # How strong the light of a hot lamp is where each of its four colors begins.
 DRAFT = "FORGE_DRAFT" in os.environ  # A rough picture in a fraction of the time, to pose something big.
 SAMPLES = 4  # Rays per pixel, each way. A pixel takes the part most of its rays hit, so edges stay hard.
 
@@ -40,10 +41,11 @@ SAMPLES = 4  # Rays per pixel, each way. A pixel takes the part most of its rays
 # Tones from the deepest shade to the glint, read off the library's own pieces. Shades lean cold or red, lights lean
 # warm, as there; the last tone is only for glints. `cuts` are the brightnesses (0..1) where one tone gives way to the next.
 class Material:
-    def __init__(self, tones, gloss=0.0, metal=0.0, glow=0.0, grain=0.0, along=None, wear=0.0, cuts=None, chips=0.0):
+    def __init__(self, tones, gloss=0.0, metal=0.0, glow=0.0, grain=0.0, along=None, wear=0.0, cuts=None, chips=0.0, streak=1.0):
         self.tones = [tuple(int(t[i:i + 2], 16) for i in (1, 3, 5)) for t in tones.split()]
         self.gloss, self.metal, self.glow, self.grain, self.along, self.wear = gloss, metal, glow, grain, along, wear
         self.chips = chips  # How readily its edges chip and its ends split: wood and stone.
+        self.streak = streak  # How much longer than wide its worn patches are, along the grain: round ones make a board blotchy.
         n, top = len(self.tones) - 1, 0.92 if gloss >= 0.5 else 0.76
         self.cuts = cuts or [0.2 + (top - 0.2) * i / (n - 1) for i in range(n)]
 
@@ -51,6 +53,8 @@ class Material:
 MATERIALS = {
     "iron": Material("#1b1920 #34323b #545357 #7b8086 #a6abb0 #d2d5d9 #ffffff", gloss=0.6, metal=0.5, wear=0.3),
     "dark_iron": Material("#0f0e14 #1f1e27 #33343f #4a4e5a #6d7480 #a3adba", gloss=0.4, metal=0.5, wear=0.35),
+    # For pots: dark iron, whose one step from its middle to its glint makes a slab of the light on anything big and round.
+    "cast_iron": Material("#0f0e14 #1f1e27 #33343f #4a4e5a #656b77 #838c98 #a9b3bf", gloss=0.4, metal=0.5, wear=0.25, cuts=[0.2, 0.36, 0.52, 0.68, 0.86, 1.0]),
     "steel": Material("#1c2230 #3a4458 #62708a #93a3b8 #c3d0de #eaf1f8 #ffffff", gloss=0.7, metal=0.6, wear=0.22),
     "gold": Material("#3a1a05 #7a3d06 #b06a10 #e09c1c #f5cc3c #fbe98a #fffbe0", gloss=0.6, metal=0.4, wear=0.15),
     "old_gold": Material("#1e0f06 #452708 #75480f #a5721f #cf9c3a #efd07c", gloss=0.35, metal=0.45, wear=0.35),
@@ -64,6 +68,7 @@ MATERIALS = {
     "wood": Material("#1f0e0a #44251a #6b3f26 #96602f #c78d45 #e8bf74", grain=0.9, along="y", wear=0.3, chips=1.0),
     "old_wood": Material("#1a1115 #30201c #4f3629 #755338 #a0774a #cba36b", grain=0.8, along="y", wear=0.4, chips=1.0),  # Weathered: the camp's.
     "old_pale": Material("#2e1f1a #573a28 #8a5f38 #b27d44 #dba95f #edd08c", grain=0.7, along="y", wear=0.3, chips=1.0),
+    "board": Material("#2e1f1a #573a28 #8a5f38 #b27d44 #dba95f #edd08c", grain=0.7, along="y", wear=0.45, chips=1.0, streak=12),  # Old_pale, worn along its grain.
     "crate": Material("#1a1115 #38241b #604028 #8d6239 #b98a4c #dcb572", grain=0.25, along="y", wear=0.2, chips=1.0),
     "moss": Material("#141a17 #28311f #3f4b2a #68713a #96984f", wear=0.3),
     "earth": Material("#1b1416 #30231f #48362a #625039 #80704e", wear=0.4),
@@ -79,6 +84,8 @@ MATERIALS = {
     "bone": Material("#33231f #6b5646 #9c8568 #ccb890 #ebdfba #fffbe8", gloss=0.15, wear=0.3),
     "paper": Material("#5e3218 #a06f35 #cea155 #edd891 #fbf0c4"),
     "stone": Material("#1d1a22 #37333f #55525c #787680 #9d9ca2", wear=0.5, chips=0.6),
+    "cut_stone": Material("#1d1a22 #37333f #55525c #787680 #9d9ca2", wear=0.05, chips=0.6),  # For walls: hardly worn, so its joints are what's seen.
+    "hearth_stone": Material("#1d1a1e #38322f #5a4f4b #80736a #a89a8a", wear=0.05, chips=0.6),
     "red": Material("#2c060d #5e0f18 #8c1a1f #bb2220 #e2321f #f47a66 #ffffff", gloss=0.7),
     "blood": Material("#30050b #6a0c12 #a01418 #d2241e #f2604a", gloss=0.5),
     "cloth_red": Material("#26070d #4a0f18 #701a22 #96282c #b8443c"),
@@ -638,11 +645,14 @@ class Piece:
         self.coats.append((region, None, len(self.solids), -0.3 if deep else -0.2))
         return self
 
-    def fire(self, at, w, h, seed=0, count=4, glow=1.0, front=0.0):
+    def fire(self, at, w, h, seed=0, count=4, glow=1.0, front=0.0, behind=0.0):
         """Flames `w` wide and `h` high standing at `at`, facing the viewer however the piece is turned: red at the rim, pale in the middle.
         `glow`: how strongly they light what's round them. `front`: how far before them the light stands, in widths: 0 under a pot, so only its
-        belly catches it, about 0.6 in a hearth, so its arch does too."""
+        belly catches it, about 0.6 in a hearth, so its arch does too. `behind`: how high deep red flames stand behind these, of their height: under a pot, where
+        what shows between the tongues would else be ink."""
         place = lambda shape: shape.turn(y=self.yaw).at(*at)
+        if behind:
+            self.add(place(tongues(w * 0.96, h * behind, seed + 1, 3).at(0, 0, -w / 2)), "ember", tone=-0.62, seam=False)
         self.add(place(tongues(w, h, seed, count)), "ember", tone=-0.3, seam=False)
         for inner, tone in ((0.72, -0.02), (0.42, 0.3)):
             self.paint(place(tongues(w, h, seed, count, inner).size(1, 1, 3)), "ember", tone=tone)
@@ -702,9 +712,11 @@ class Piece:
         self.stamps.append((at, rows, inks, shade))
         return self
 
-    def lamp(self, at, reach, material="ember", strength=1.0, tone=-3):
-        """Something there gives light: what's near and faces it takes on the material's color."""
-        self.lamps.append((np.array(at, float), reach, np.array(MATERIALS[material].tones[tone], float), strength))
+    def lamp(self, at, reach, material="ember", strength=1.0, tone=-3, hot=False):
+        """Something there gives light: what's near and faces it takes on the material's color. `hot`: a fire close under something, whose light
+        goes from the material's deep red where it ends to its orange where the flames touch; in one color, it looks like rust."""
+        tones = np.array(MATERIALS[material].tones, float)
+        self.lamps.append((np.array(at, float), reach, tones[[0, 1, 2, 2]] if hot else tones[tone], strength))
         return self
 
     def rim(self, material, tone=-3, on=None):
@@ -928,7 +940,8 @@ class Piece:
                 q = own * np.where(np.isin(np.arange(3), self.lying.get(key[0], [1 if m.along == "y" else 0])), 0.13, 1)
                 tone[at] += m.grain * 0.34 * (_noise(q, 1.5) - 0.5)
             if m.wear:
-                lumps = _noise(own, 3.0, 3)
+                worn = own / np.where(np.isin(np.arange(3), self.lying.get(key[0], [1 if m.along == "y" else 0])), m.streak, 1)
+                lumps = _noise(worn, 3.0 if m.streak == 1 else 1.8, 3)
                 tone[at] += m.wear * self.stains * (0.35 * (lumps < 0.26) - 0.5 * (lumps > 0.74))
             tone[at] += shift
         return tone, n, dug, stone
@@ -976,8 +989,12 @@ class Piece:
             if n == 0 and self.fall and not self._made_of(P[y, x], C[y, x])[0].glow:
                 c = c * 0.45 + np.array(SHADE) * 0.55
             lit = [] if self._made_of(P[y, x], C[y, x])[0].glow else self.lamps  # Fire isn't lit by fire.
-            for i, (_, _, color, _) in enumerate(lit):  # In three steps, so it stays pixel art.
-                mix = np.searchsorted([0.16, 0.34, 0.56], L[y, x, i]) * 0.17 * (1 if level[y, x] > 0 or not B[y, x] else 0.3)  # Little gets into a joint.
+            for i, (_, _, color, _) in enumerate(lit):  # In three steps, so it stays pixel art; four from what's hot.
+                hot = color.ndim > 1
+                step = np.searchsorted(HEAT if hot else [0.16, 0.34, 0.56], L[y, x, i])
+                if hot:
+                    color = color[max(step - 1, 0)]
+                mix = ((0, 0.24, 0.42, 0.6, 0.78)[step] if hot else step * 0.17) * (1 if level[y, x] > 0 or not B[y, x] else 0.3)  # Little gets into a joint.
                 c = 255 - (255 - c * (1 - mix * 0.35)) * (1 - color / 255 * mix)
             img.putpixel((x, y), (*(int(v) for v in np.clip(c, 0, 255)), 255))
         if self.growth:
