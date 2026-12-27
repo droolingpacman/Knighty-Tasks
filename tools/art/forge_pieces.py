@@ -241,15 +241,15 @@ def gravestone_pale():
 def cauldron():
     """A cauldron bubbling over a small fire."""
     p = Piece((48, 48), fit=46, pitch=16, ground=True, kind="props")
-    p.vessel([(10.6, -7.4), (9.8, -4.8), (12.4, -1), (12.6, 3), (10, 8), (5, 10.4), (0.1, 10.8)], (0, 0, 0), "dark_iron", "emerald", ("bubble",) * 5, tone=0.08, wall=1.4)
+    p.vessel([(10.6, -7.4), (9.8, -4.8), (12.4, -1), (12.6, 3), (10, 8), (5, 10.4), (0.1, 10.8)], (0, 0, 0), "dark_iron", "emerald", ("bubble",) * 5, tone=0.08, wall=1.4, hot=1.0)
     for a in (-52, 52, 180):
         s, c = math.sin(math.radians(a)), math.cos(math.radians(a))
         p.add(rod((7.4 * s, 7.4, 7.4 * c), (9.4 * s, 15, 9.4 * c), 1.6, 1.1), "dark_iron")
     p.add(ring(2.6, 0.8).turn(y=70).at(-12.6, -1.4, 3) | ring(2.6, 0.8).turn(y=-70).at(12.6, -1.4, 3), "dark_iron", tone=0.16)
     for a, b in (((-10, 16.4, 3), (6, 14.6, -3)), ((10, 16.4, 3), (-6, 14.8, -3)), ((0, 16.6, 8), (0, 14.4, -5))):
         p.add(rod(a, b, 1.7), "wood", tone=-0.06)
-    p.lamp((0, -4, 0), 13, "emerald", 0.8, tone=-4)  # The brew shines on its rim.
-    p.fire((0, 16.4, 4), 15, 9.6, 6, glow=0.75)
+    p.fire((0, 16.4, 4), 15, 9.6, 6, glow=0)
+    p.lamp((0, 15, 7), 11, "ember", 1.5, tone=-4)  # Close under it, so the light keeps to the curve of its belly.
     return p
 
 

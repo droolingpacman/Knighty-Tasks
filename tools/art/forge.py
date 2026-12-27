@@ -664,9 +664,9 @@ class Piece:
                 y, tall = cy + (i + 0.5) * (foot - cy) / rows, (foot - cy) / rows
                 self.add(box(band - 0.4 * (i % 2), tall - 0.9, 2.6).at(x + side * (r + band / 2), y, z), material, tone=tone + 0.09 * (i % 2))
 
-    def vessel(self, profile, at, material, fill=None, bits=(), tone=0.0, lean=14, full=0.12, wall=0.9):
+    def vessel(self, profile, at, material, fill=None, bits=(), tone=0.0, lean=14, full=0.12, wall=0.9, hot=0.0):
         """A pot, bowl or pan you can see into: `profile` as for `turned`, its rim first. Its mouth tips toward the viewer by `lean` degrees, as a hand
-        would draw it, or it shows as a slit. `fill`: what's in it, `full` of its height below the rim; `bits`: what floats there, each a material, or "bubble"."""
+        would draw it, or it shows as a slit. `fill`: what's in it, `full` of its height below the rim; `bits`: what floats there, each a material, or "bubble". `hot`: how much the fill shines by itself."""
         place = lambda shape: shape.turn(x=-lean).at(*at)
         r, y = profile[0]
         deep = (max(b for _, b in profile) - y) * full
@@ -677,6 +677,10 @@ class Piece:
         if fill:
             self.add(place(turned([(r - wall, y + deep), (r - wall, y + deep + 0.8), (0.1, y + deep + 0.8)])), fill, tone=-0.24, seam=False)  # It lies in the pot's own shade.
             self.paint(place(ball(r * 0.42, 9, r * 0.24).at(-r * 0.22, y + deep, r * 0.2)), fill, tone=-0.06)
+            if hot:  # Two pools of light, one in the other: brightest where it boils.
+                self.paint(place(ball(r * 0.62, 9, r * 0.36).at(r * 0.04, y + deep, r * 0.08)), fill, tone=hot * 0.16 - 0.2)
+                self.paint(place(ball(r * 0.34, 9, r * 0.17).at(-r * 0.02, y + deep, r * 0.02)), fill, tone=hot * 0.26 - 0.2)
+                self.lamp(place(ball(0.1).at(0, y + deep - 1, 0)).reach[0], r * 1.3, fill, 0.6 + hot, tone=-4)
             within = turned([(r - wall + 0.1, y + deep - 0.2), (r - wall + 0.1, y + deep + 1)])
             self.paint(place(ball(r, 9, r * 0.5).at(0, y + deep, -r * 0.95) & within), fill, tone=-0.42)  # Under the far rim it's darkest.
             for i, bit in enumerate(bits):

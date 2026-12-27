@@ -317,7 +317,7 @@ def sign():
     p.add(tube([(0, 22, 0), (0.8, 4, 0), (-0.6, -24, 0)], [2.4, 2.1, 1.9]), "old_wood", skin=bark(9))
     p.add(cone(2.4, 3.4).at(-0.6, -24, 0), "old_wood", tone=0.08)
 
-    def board(y, l, d, a, t):
+    def board(y, l, d, a, t, splits):
         P = [(-6, -3), (l - 3, -3.2), (l + 1, 0), (l - 3, 3.2), (-6, 3)]
         P = [(d * x, yy) for x, yy in P]
         p.add(
@@ -327,29 +327,27 @@ def sign():
             skin=fibers(1.3, 0.4, 0.1, int(y) + 40, 9, along="x"),
             lies="x",
         )
-        for i, x in enumerate(np.arange(1, l - 5, 3.0)):
-            p.paint(
-                box((1.8, 1.2, 2.2)[i % 3], 1.1, 9).at(d * x + 1, (-0.5, 0.5, -0.2)[i % 3], 0).turn(z=a).turn(y=-10 * d).at(0, y, 3),
-                "leather",
-                tone=-0.34,
-            )
+        for x, yy, w in splits:  # Dark along the grain. Letters this small only look like damage.
+            p.carve(box(w, 1, 9).at(d * x, yy, 0).turn(z=a).turn(y=-10 * d).at(0, y, 3))
         p.paint(ball(0.8, 0.8, 5).at(d * -3.4, 0, 0).turn(z=a).at(0, y, 3.4), "dark_iron")
 
-    board(-18, 18, 1, -5, 0.04)
-    board(-9.4, 17, -1, 4, 0.02)
-    board(-1, 14, 1, 6, 0)
+    board(-18, 18, 1, -5, 0.1, ((-3, -1.2, 5), (6, 0.8, 5), (13, -0.4, 3)))
+    board(-9.4, 17, -1, 4, 0.0, ((-1, 0.8, 4), (6, -0.4, 6), (12.6, 1.2, 2)))
+    board(-1, 14, 1, 6, 0.02, ((-2.6, 0.8, 4), (6, -0.6, 4)))
     for i, (x, y, z, w, h) in enumerate(((4.6, 20, 4, 10, 8), (-4, 21, 5.4, 7.6, 5.6))):
         p.add(rock(w, h, w * 0.8, 3 + i).at(x, y, z), "stone", tone=0.14)
     p.add(ball(2.6, 1, 2.4).at(6.6, 16.6, 3), "moss", tone=0.06)
     # a raven's feather of cloth tied to it
-    p.add(cloth([(-0.6, 8.2, 3), (-3.4, 10, 3.4), (-5, 13.4, 3.4), (-7.4, 16.6, 3.4)], 3.4, 5.4, 2.6, 0.9, 2, 2), "old_red", tone=0.04)
+    p.add(cloth([(-0.8, 8, 3), (-3.6, 9.4, 3.4), (-5, 12.6, 3.4), (-6, 17.4, 3.4)], 3, 5, 3.4, 0.8, 2, 2), "old_red", tone=0.04)
     p.add(turned([(2.1, 6), (3, 6.8), (3, 8.8), (2.1, 9.6)]).at(0.6, 0, 0), "old_red", tone=0.1)
     p.add(ball(1.7, 1.5, 1.4).at(-1, 7.8, 3.6), "old_red", tone=0.16)
     ground(p, 13, 8, 23, 9, 0.2, 6)
     return p
 
 
-CHAIN = (".a.", ".b.", ".a.", ".b.", ".a.", ".b.", ".a.", "a..", "a.c", ".c.")
+CHAIN = (".a.", ".b.", ".a.", ".b.", ".a.", ".b.", ".a.", ".b.", ".a.", ".b.")
+BAIL = (".......aaa.......", ".....aa...bb.....", "....a.......b....", "...a.........b...", "..a...........b..", "..a...........b..", ".a.............b.",
+    ".a.............b.", "a...............b", "a...............b", "ac.............cb", "cc.............cc")
 
 
 def spit():
@@ -364,9 +362,10 @@ def spit():
             skin=grain(a),
         )
     p.add(turned([(1.6, -21.6), (2.6, -21), (2.6, -18.6), (1.8, -18)]), "leather", tone=0.06, skin=folds(1))
-    p.add(tube([(-7.4, 0.6, 0), (-5.8, -5, 0), (0, -8, 0), (5.8, -5, 0), (7.4, 0.6, 0)], 0.7), "iron", tone=0.0)
     p.stamp((0, -18, 1), CHAIN, {"a": ("iron", 4), "b": ("iron", 2), "c": ("iron", 3)})
-    p.vessel([(8.4, -0.4), (7.8, 1.2), (9.4, 4.8), (8.8, 9), (5.8, 11.6), (0.1, 12.2)], (0, 0.6, 0), "dark_iron", "leather", ("red", "old_pale", "leaf", "canvas", "red"), tone=0.1, lean=16, wall=1.1)
+    p.vessel([(8.4, -0.4), (7.8, 1.2), (9.4, 4.8), (8.8, 9), (5.8, 11.6), (0.1, 12.2)], (0, 0.6, 0), "dark_iron", "leather", ("red", "old_pale", "leaf"), tone=0.1, lean=16, wall=1.1)
+    p.paint(box(30, 5, 8).at(0, -2.6, -10), "dark_iron", tone=-0.2)  # The far rim is in shade, or it's taken for the handle.
+    p.stamp((0, -10.4, 1), BAIL, {"a": ("iron", 4), "b": ("iron", 3), "c": ("iron", 2)})
     for i in range(9):
         a = i * 2 * math.pi / 9
         p.add(rock(6.6, 4.8, 5.6, i).at(11 * math.sin(a), 19.4, 11 * math.cos(a)), "stone", tone=0.08 + 0.06 * (i % 2))
@@ -404,11 +403,12 @@ def stove():
     # the fire and its wood
     for a, b in (((-13, 19.2, 8), (-2.4, 18.2, 3)), ((-2, 19.2, 8), (-12.6, 18.2, 3))):
         p.add(rod(a, b, 1.6), "old_wood", tone=-0.1)
-    p.fire((-7.6, 19.8, 6), 11.4, 10.4, 4, glow=0.9, front=0.4)
+    p.fire((-7.6, 19.8, 6), 11.4, 10.4, 4, glow=1.7, front=0.6)
     p.stamp((13, 12.4, 11), LOGS, {"a": ("old_wood", 4), "b": ("old_wood", 3), "c": ("old_wood", 2), "d": ("old_pale", 4), "k": ("stone", 0)}, shade=False)
     # the iron top, a pot and a pan
     p.add(box(44, 2.6, 21.6, 0.4).at(0, 0, 1.2), "stone", tone=0.2, lies="x")
     p.add(box(36, 1.4, 15, 0.3).at(0, -1.6, 4), "dark_iron", tone=-0.06)
+    p.paint(box(29, 16, 12).at(0, -8, 0), "stone", tone=0.08)  # Soot, so what hangs there and stands before it is seen.
     p.vessel([(5.8, -10.4), (5.2, -9.2), (6.8, -6), (6.6, -3), (4.8, -1), (0.1, -1)], (-9, -1, 4.4), "bronze", "blood", ("old_pale", "leaf"), tone=-0.02)
     p.add(rod((-8, -11, 5), (-4, -16.6, 5), 0.8), "old_pale", tone=0.1)
     p.vessel([(6.2, -2.6), (5, 0), (0.1, 0)], (8.4, -2, 6), "dark_iron", "black", tone=0.1, full=0.3)
