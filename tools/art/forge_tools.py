@@ -1,0 +1,191 @@
+"""What forge.py runs: drawing the pieces, boards of them beside the library, and the measuring. Usage in forge.py."""
+
+from concurrent.futures import ProcessPoolExecutor
+from functools import lru_cache
+
+import numpy as np
+from PIL import Image
+
+from forge import MATERIALS, OUT, ROOT, Piece, ball, box
+from forge_pieces import FRAMES, PIECES
+from pixel import sheet
+
+# The art each kind of piece has to stand beside: what's in the game, or its drawing where the game's is in layers.
+LIBRARY = {
+    "icons": ["assets/sprites/icons/*.png", "assets/sprites/icons/nav/*.png", "assets/sprites/icons/crests/*.png",
+        "assets/sprites/icons/gear/a*.png", "assets/sprites/icons/gear/ring*.png"],
+    "props": ["tools/art/pixellab/camp/*.png", "tools/art/pixellab/chest/*.png"],
+    "creatures": ["tools/art/pixellab/enemies/*.png", "tools/art/pixellab/trials/*.png"],
+}
+SMALLEST = {"icons": 32, "props": 32, "creatures": 48}  # Smaller pictures are another kind of drawing.
+BACK = (42, 37, 48, 255)
+
+
+def drawn(job):
+    name, frame = job
+    piece = PIECES[name](frame) if name in FRAMES else PIECES[name]()
+    return name, piece.kind, piece.draw()
+
+
+def draw_all(names):
+    """name -> its kind and its frames, one if it doesn't move."""
+    out = {}
+    with ProcessPoolExecutor() as pool:
+        for name, kind, im in pool.map(drawn, [(n, i) for n in names for i in range(FRAMES.get(n, 1))]):
+            out.setdefault(name, (kind, []))[1].append(im)
+    return out
+
+
+@lru_cache
+def library(kind):
+    found = []
+    for pattern in LIBRARY[kind]:
+        for f in sorted(ROOT.glob(pattern)):
+            im = Image.open(f).convert("RGBA")
+            if min(im.size) >= SMALLEST[kind] and im.width < im.height * 3 and im.getchannel("A").getextrema()[0] == 0:
+                found.append((f.stem, im))
+    return found
+
+
+# --- Measuring ------------------------------------------------------------------------------------------------------
+
+# name -> what it says when a piece is below, and above, what nearly all of the library keeps to.
+MEASURES = {
+    "outline": ("the outline isn't dark all the way round", ""),
+    "darks": ("too few deep shades: it will look washed out", "mostly black: its shape will drown"),
+    "middle": ("dark overall", "pale overall: darken the materials (tone=-0.1)"),
+    "lights": ("no bright spot: give one part a glossier or lighter material", "too much of it is at full brightness"),
+    "contrast": ("flat: the shades are too close together", "harsh: the shades are too far apart"),
+    "busy": ("plain: big bare areas, add a seam, a rivet, a crack", "noisy: too many small bits of color, simplify"),
+    "lone": ("", "stray single pixels"),
+    "color": ("grey", "gaudy"),
+    "fills": ("small in its frame", ""),
+}
+
+
+def measure(im):
+    a = np.array(im).astype(float)
+    solid = a[..., 3] > 127
+    rgb = a[..., :3]
+    light = rgb @ [0.299, 0.587, 0.114]
+    pad = np.pad(solid, 1)
+    inner = solid & pad[2:, 1:-1] & pad[:-2, 1:-1] & pad[1:-1, 2:] & pad[1:-1, :-2]
+    rim = solid & ~inner
+    lit = light[inner]
+    across = [(np.abs(rgb - np.roll(rgb, 1, axis)).sum(2) > 48)[inner & np.roll(inner, 1, axis)] for axis in (0, 1)]
+    unlike = np.min([np.abs(rgb - np.roll(rgb, s, axis)).sum(2) for axis in (0, 1) for s in (1, -1)], 0)
+    ys, xs = np.nonzero(solid)
+    return {
+        "outline": (light[rim] < 45).mean(),
+        "darks": (lit < 40).mean(),
+        "middle": np.median(lit),
+        "lights": (lit > 190).mean(),
+        "contrast": lit.std(),
+        "busy": np.concatenate(across).mean(),
+        "lone": (unlike[inner] > 90).mean(),
+        "color": (rgb.max(2) - rgb.min(2))[inner].mean(),
+        "fills": max(np.ptp(xs) + 1, np.ptp(ys) + 1) / max(solid.shape),
+    }
+
+
+@lru_cache
+def ranges(kind):
+    """What nine in ten of the library's pieces keep to."""
+    rows = [measure(im) for _, im in library(kind)]
+    return {k: np.percentile([r[k] for r in rows], [5, 95]) for k in MEASURES}
+
+
+def verdicts(im, kind):
+    limits, got = ranges(kind), measure(im)
+    out = []
+    for name, (low, high) in MEASURES.items():
+        lo, hi = limits[name]
+        said = low if got[name] < lo - 1e-9 else high if got[name] > hi + 1e-9 else ""
+        if said:
+            out.append(f"{name} {got[name]:.2f}, the library {lo:.2f} to {hi:.2f}: {said}")
+    return out
+
+
+def check(names):
+    """One fault is common in the library itself (two in three have at most one); three or more is rare."""
+    names = names or list(PIECES)
+    ours = draw_all([n for n in names if n in PIECES])
+    for name in names:
+        kind, frames = ours[name] if name in ours else ("icons", [Image.open(name).convert("RGBA")])
+        said = verdicts(frames[0], kind)
+        print(f"{name}: " + ("fits" if len(said) < 2 else "off" if len(said) > 2 else "look again") + "".join(f"\n    {s}" for s in said))
+
+
+# --- Boards ---------------------------------------------------------------------------------------------------------
+
+def grid(images, columns, cell):
+    w, h = cell
+    out = Image.new("RGBA", (columns * (w + 2), -(-len(images) // columns) * (h + 2)), BACK)
+    for i, im in enumerate(images):
+        out.alpha_composite(im, (i % columns * (w + 2) + (w + 2 - im.width) // 2, i // columns * (h + 2) + h + 1 - im.height))
+    return out
+
+
+def show(path, names):
+    rows = {}  # Those that stand still by kind, and each that moves on its own.
+    for name, (kind, frames) in draw_all(names or list(PIECES)).items():
+        rows.setdefault(name if len(frames) > 1 else kind, []).extend(frames)
+    sheets = []
+    for images in rows.values():
+        cell = [max(im.size[i] for im in images) for i in (0, 1)]
+        sheets.append(grid(images, min(len(images), max(1, 264 // cell[0])), cell))
+    out = Image.new("RGBA", (max(s.width for s in sheets), sum(s.height for s in sheets)), BACK)
+    y = 0
+    for s in sheets:
+        out.paste(s, (0, y))
+        y += s.height
+    out.resize((out.width * 5, out.height * 5), Image.NEAREST).save(path)
+
+
+def board(path, names, seed=1):
+    """The pieces shuffled in with as many of the library's again and more, so an odd one out shows. Prints which are whose."""
+    ours = draw_all(names or list(PIECES))
+    kinds = [kind for kind, _ in ours.values()]
+    kind = max(set(kinds), key=kinds.count)
+    chance = np.random.default_rng(seed)
+    theirs = library(kind)
+    some = chance.choice(len(theirs), min(len(theirs), max(12, len(ours))), replace=False)
+    mixed = [(name, frames[0]) for name, (_, frames) in ours.items()] + [theirs[i] for i in some]
+    mixed = [mixed[i] for i in chance.permutation(len(mixed))]
+    cell = [max(im.size[i] for _, im in mixed) for i in (0, 1)]
+    columns = max(1, min(len(mixed), 280 // cell[0]))
+    sheet = grid([im for _, im in mixed], columns, cell)
+    big, small = 5, 2
+    out = Image.new("RGBA", (sheet.width * big, sheet.height * (big + small) + 8), BACK)
+    out.paste(sheet.resize((sheet.width * big, sheet.height * big), Image.NEAREST))
+    out.paste(sheet.resize((sheet.width * small, sheet.height * small), Image.NEAREST), (0, sheet.height * big + 8))
+    out.save(path)
+    print("forged, counting along the rows from 1:", ", ".join(f"{i + 1} {name}" for i, (name, _) in enumerate(mixed) if name in ours))
+
+
+def materials(path):
+    tiles = []
+    for name in MATERIALS:
+        p = Piece((48, 24), fit=46, yaw=-25, pitch=18)
+        p.add(ball(6).at(-9, 0, 0), name).add(box(11, 11, 11, 0.5).at(7, 0, 6), name)
+        tiles.append(p.draw())
+    sheet = grid(tiles, 5, (48, 24))
+    sheet.resize((sheet.width * 5, sheet.height * 5), Image.NEAREST).save(path)
+    names = list(MATERIALS)
+    print("\n".join("  ".join(names[i:i + 5]) for i in range(0, len(names), 5)))
+
+
+def main(args):
+    if args[:1] == ["--show"]:
+        show(args[1], args[2:])
+    elif args[:1] == ["--board"]:
+        board(args[1], args[2:])
+    elif args[:1] == ["--check"]:
+        check(args[1:])
+    elif args[:1] == ["--materials"]:
+        materials(args[1])
+    else:
+        OUT.mkdir(exist_ok=True)
+        for name, (_, frames) in draw_all(args or list(PIECES)).items():
+            sheet(frames).save(OUT / f"{name}.png")
+            print("drew", (OUT / f"{name}.png").relative_to(ROOT))
