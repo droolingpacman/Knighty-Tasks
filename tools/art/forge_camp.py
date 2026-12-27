@@ -345,9 +345,7 @@ def sign():
     return p
 
 
-CHAIN = (".a.", ".b.", ".a.", ".b.", ".a.", ".b.", ".a.", ".b.", ".a.", ".b.")
-BAIL = (".......aaa.......", ".....aa...bb.....", "....a.......b....", "...a.........b...", "..a...........b..", "..a...........b..", ".a.............b.",
-    ".a.............b.", "a...............b", "a...............b", "ac.............cb", "cc.............cc")
+CHAIN = (".a.", ".b.", ".a.", ".b.", ".a.", ".b.", ".a.", "a..", "a.c", ".c.")
 
 
 def spit():
@@ -362,10 +360,9 @@ def spit():
             skin=grain(a),
         )
     p.add(turned([(1.6, -21.6), (2.6, -21), (2.6, -18.6), (1.8, -18)]), "leather", tone=0.06, skin=folds(1))
+    p.add(tube([(-7.4, 0.6, 0), (-5.8, -5, 0), (0, -8, 0), (5.8, -5, 0), (7.4, 0.6, 0)], 0.7), "iron", tone=0.0)
     p.stamp((0, -18, 1), CHAIN, {"a": ("iron", 4), "b": ("iron", 2), "c": ("iron", 3)})
-    p.vessel([(8.4, -0.4), (7.8, 1.2), (9.4, 4.8), (8.8, 9), (5.8, 11.6), (0.1, 12.2)], (0, 0.6, 0), "dark_iron", "leather", ("red", "old_pale", "leaf"), tone=0.1, lean=16, wall=1.1)
-    p.paint(box(30, 5, 8).at(0, -2.6, -10), "dark_iron", tone=-0.2)  # The far rim is in shade, or it's taken for the handle.
-    p.stamp((0, -10.4, 1), BAIL, {"a": ("iron", 4), "b": ("iron", 3), "c": ("iron", 2)})
+    p.vessel([(8.4, -0.4), (7.8, 1.2), (9.4, 4.8), (8.8, 9), (5.8, 11.6), (0.1, 12.2)], (0, 0.6, 0), "dark_iron", "leather", ("red", "old_pale", "leaf", "canvas", "red"), tone=0.1, lean=16, wall=1.1)
     for i in range(9):
         a = i * 2 * math.pi / 9
         p.add(rock(6.6, 4.8, 5.6, i).at(11 * math.sin(a), 19.4, 11 * math.cos(a)), "stone", tone=0.08 + 0.06 * (i % 2))
