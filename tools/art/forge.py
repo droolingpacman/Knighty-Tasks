@@ -31,7 +31,6 @@ OUT = HERE / "forged"
 OUTLINE = (6, 5, 9)
 SHADE = (25, 18, 21)  # What the deepest shade of every material leans to, so that a piece of many materials holds together.
 LIGHT = np.array([-0.52, -0.66, 0.54])  # Toward the light: the upper left, a little in front.
-HEAT = [0.08, 0.24, 0.42, 0.6]  # How strong the light of a hot lamp is where each of its four colors begins.
 DRAFT = "FORGE_DRAFT" in os.environ  # A rough picture in a fraction of the time, to pose something big.
 SAMPLES = 4  # Rays per pixel, each way. A pixel takes the part most of its rays hit, so edges stay hard.
 
@@ -645,14 +644,11 @@ class Piece:
         self.coats.append((region, None, len(self.solids), -0.3 if deep else -0.2))
         return self
 
-    def fire(self, at, w, h, seed=0, count=4, glow=1.0, front=0.0, behind=0.0):
+    def fire(self, at, w, h, seed=0, count=4, glow=1.0, front=0.0):
         """Flames `w` wide and `h` high standing at `at`, facing the viewer however the piece is turned: red at the rim, pale in the middle.
         `glow`: how strongly they light what's round them. `front`: how far before them the light stands, in widths: 0 under a pot, so only its
-        belly catches it, about 0.6 in a hearth, so its arch does too. `behind`: how high deep red flames stand behind these, of their height: under a pot, where
-        what shows between the tongues would else be ink."""
+        belly catches it, about 0.6 in a hearth, so its arch does too."""
         place = lambda shape: shape.turn(y=self.yaw).at(*at)
-        if behind:
-            self.add(place(tongues(w * 0.96, h * behind, seed + 1, 3).at(0, 0, -w / 2)), "ember", tone=-0.62, seam=False)
         self.add(place(tongues(w, h, seed, count)), "ember", tone=-0.3, seam=False)
         for inner, tone in ((0.72, -0.02), (0.42, 0.3)):
             self.paint(place(tongues(w, h, seed, count, inner).size(1, 1, 3)), "ember", tone=tone)
@@ -712,11 +708,9 @@ class Piece:
         self.stamps.append((at, rows, inks, shade))
         return self
 
-    def lamp(self, at, reach, material="ember", strength=1.0, tone=-3, hot=False):
-        """Something there gives light: what's near and faces it takes on the material's color. `hot`: a fire close under something, whose light
-        goes from the material's deep red where it ends to its orange where the flames touch; in one color, it looks like rust."""
-        tones = np.array(MATERIALS[material].tones, float)
-        self.lamps.append((np.array(at, float), reach, tones[[0, 1, 2, 2]] if hot else tones[tone], strength))
+    def lamp(self, at, reach, material="ember", strength=1.0, tone=-3):
+        """Something there gives light: what's near and faces it takes on the material's color."""
+        self.lamps.append((np.array(at, float), reach, np.array(MATERIALS[material].tones[tone], float), strength))
         return self
 
     def rim(self, material, tone=-3, on=None):
@@ -989,12 +983,8 @@ class Piece:
             if n == 0 and self.fall and not self._made_of(P[y, x], C[y, x])[0].glow:
                 c = c * 0.45 + np.array(SHADE) * 0.55
             lit = [] if self._made_of(P[y, x], C[y, x])[0].glow else self.lamps  # Fire isn't lit by fire.
-            for i, (_, _, color, _) in enumerate(lit):  # In three steps, so it stays pixel art; four from what's hot.
-                hot = color.ndim > 1
-                step = np.searchsorted(HEAT if hot else [0.16, 0.34, 0.56], L[y, x, i])
-                if hot:
-                    color = color[max(step - 1, 0)]
-                mix = ((0, 0.24, 0.42, 0.6, 0.78)[step] if hot else step * 0.17) * (1 if level[y, x] > 0 or not B[y, x] else 0.3)  # Little gets into a joint.
+            for i, (_, _, color, _) in enumerate(lit):  # In three steps, so it stays pixel art.
+                mix = np.searchsorted([0.16, 0.34, 0.56], L[y, x, i]) * 0.17 * (1 if level[y, x] > 0 or not B[y, x] else 0.3)  # Little gets into a joint.
                 c = 255 - (255 - c * (1 - mix * 0.35)) * (1 - color / 255 * mix)
             img.putpixel((x, y), (*(int(v) for v in np.clip(c, 0, 255)), 255))
         if self.growth:
@@ -1009,7 +999,8 @@ class Piece:
                     if (i, j) not in drawn and 0 <= i < w and 0 <= j < h:
                         img.putpixel((i, j), (*OUTLINE, 255))
             for (i, j), color in drawn.items():
-                img.putpixel((i, j), (*(int(v) for v in color), 255))
+                if 0 <= i < w and 0 <= j < h:
+                    img.putpixel((i, j), (*(int(v) for v in color), 255))
         for (x, y), what in self.dots.items():
             if what is None or isinstance(what, str):
                 img.putpixel((x, y), (0, 0, 0, 0) if what is None else (*(int(what[i:i + 2], 16) for i in (1, 3, 5)), 255))
