@@ -26,7 +26,7 @@ and offer the nearest thing with a clear build (a helmet for a person), or [Pixe
    **Draw it** with `forge_draw.py`'s `Sheet`, for anything soft or alive; `forge_demon.py` is the example. One `Sheet` to a body part, each inked with `outlined` and laid over the last. In each: the whole
    shape in a dark tone, the big planes a step lighter, a few small lights, then `line` only at overlaps. Draw the hard parts (face, hands) first and alone, at the size they'll have, since they decide whether the rest is worth doing.
 
-   **Paint a land** in five layers with `pixel.Canvas`, as `forge_land.py` does, and look at it with the knight in it (`world.scene`). `--check` can't measure one.
+   **Paint a land** in five layers with `forge_scene.py`'s `Layer`, as `forge_lands.py` does ([its rules](../../../docs/FORGE.md#the-rules-it-draws-by)), and look at it with the knight in it (`world.scene`). `--check` can't measure one.
 
    **Draw over it,** when the game has the thing already and it should get better; `forge_tent.py` is the example. Start from the old picture, lay the new parts on it, and leave its good parts as they are.
 3. **Look at it, then change the sculpture.** `--show OUT NAME`, read the picture, name the worst thing about it, fix that, and look again. Expect three or four rounds. When a shape won't read, change

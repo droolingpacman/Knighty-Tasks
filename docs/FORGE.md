@@ -15,7 +15,7 @@ Choosing right matters more than anything after:
   layer to a body part. Sculpted, the same things come out as balloons and tubes, like a toy.
 - **Draw over what's there** to better a picture the game has (`forge_tent.py`): lay the new parts on the old picture and leave its good parts alone, pixel for pixel. Redrawing them loses more than it gains.
 
-**Good at** camp props, gear and tool icons, armor icons, wood, iron, gold, stone and bone. A **land** is painted in layers with the pencil the game's lands are made with (`forge_land.py`).
+**Good at** camp props, gear and tool icons, armor icons, wood, iron, gold, stone and bone. A **land** has a kit of its own (`forge_scene.py`): skies, peaks, cliffs, trees, woods, towers, bricks, fire, lightning.
 **Fair at** a creature or a suit of armor on the knight, at many times the work: a boss is some nine hundred lines of hand-placed
 planes. **Leave to PixelLab** people's faces, foliage, and attacks and deaths of anything big.
 
@@ -73,6 +73,14 @@ Good for any art made here. The name in brackets is what does it in the code.
 - Blood hides a point: a hook with a red tip was taken for a lipstick.
 - Lightning is hand-placed, beside the thing and never across it: white against pale metal, it breaks both.
 
+**A land**
+- Every glow, haze and sky steps from tone to tone in few bands, broken only where two meet. Dots spread over the whole of it look like a net.
+- What's far takes on the color of the air. The higher contrast is kept for the fighters: only they have a black outline, so a forged piece loses its own when it's set in (`Layer.put`).
+- Repeated things differ: trees, peaks, houses and clouds each get their own seed. Clouds are never one pixel thick.
+- What stands far belongs to the far layer whole: the layers scroll at their own speeds, so a chain hung in the near one comes off its island.
+- The brightest spot is up in the sky, not at the fighters' height, and a pale enemy needs a darker land behind it (the Frostpass).
+- Look at it with the knight and an enemy in it (`world.scene`), and across the seam where it repeats. The sky's top row is all one color, since it fills the screen above on a tall phone (`Layer.even`).
+
 ## Is it better?
 - **The user decides,** and doesn't always agree with reviewers: show every changed piece beside the old one, and put the old one back when it's preferred.
 - **Reviewers who don't know which is new** come before that. `--pairs` puts each piece as it was last kept beside the new one, left or right by chance. What wins is kept exactly as they saw it: any later change, however
@@ -81,7 +89,7 @@ Good for any art made here. The name in brackets is what does it in the code.
   PixelLab have three to six each. Numbers closer to the library's don't mean it looks better, and it can't tell whether a thing is recognizable or handsome.
 
 **Where it stands,** out of 10 by blind reviewers: its icons about 7.5 beside the library's 6, its camp props about 7 to 7.5 beside 6 for the ones in the game, its signpost 7 to PixelLab's 7.5. They can still often tell which are
-the forge's: cleaner and more regular than the rest.
+the forge's: cleaner and more regular than the rest. Its fourteen lands were each preferred to the game's, about 7.5 to 4.
 
 **What the user has settled**
 
@@ -135,6 +143,8 @@ PixelLab is best at finishing a picture that's already right, so a forged piece 
 | `forge_camp.py` | A tent and the camp's props |
 | `forge_tent.py` | The knight's own tent grown cozy |
 | `forge_land.py` | A land, the Wreckers' Coast: its five layers, and the whole of it in one picture |
+| `forge_scene.py` | The kit for lands: a layer that wraps, and what's painted in one |
+| `forge_lands.py` | The game's fourteen lands painted anew, five layers each (`land_...`) |
 | `forge_starfallen.py` | A grade of armor past Wyrmforged, and its sword |
 | `forge_demon.py` | A greater demon |
 | `forged/` | What they draw, never edited by hand |

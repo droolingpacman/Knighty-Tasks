@@ -18,7 +18,7 @@ each with a picture of its own.
 
 ### The forge: put it to work
 In: [the forge](FORGE.md) and `/forge`, our own art tool, now [the first stop for new art](ART_DIRECTION.md#which-tool-first), with PixelLab to finish what needs it. Its samples: twelve icons, two armors' icons (antlered, rimeguard), three
-skills' (chain hook, frost nova, thunder maul), a tent, thirteen camp props, a cauldron, a barrel, two gravestones, a land (the Wreckers' Coast), a grade of armor past Wyrmforged on the knight with its sword (Starfallen), a mimic, a greater
+skills' (chain hook, frost nova, thunder maul), a tent, thirteen camp props, a cauldron, a barrel, two gravestones, a land (the Wreckers' Coast), the game's fourteen lands painted anew, a grade of armor past Wyrmforged on the knight with its sword (Starfallen), a mimic, a greater
 demon that breathes, and the knight's own tent grown cozy. **None is in the game yet.**
 - **Make it better,** a round at a time with `/forge`: change, review blind, show the user before and after. Known weak:
   - the cooking spit: the stew is a jumble. Its kettle stays [as it is](FORGE.md#is-it-better);
@@ -27,6 +27,11 @@ demon that breathes, and the knight's own tent grown cozy. **None is in the game
   - the map table: the map's marks can't be read at phone size;
   - the forge's props share one honey-colored wood and one oval of earth, which is how a reviewer told them apart;
   - creatures: shoulders and raised arms. These can wait.
+- **The fourteen lands painted anew** (`land_...` in `forged/`, from `tools/art/forge_lands.py`): each keeps its colors, moon and landmarks. They wait for the user to say which go in.
+  - Known weak: the Blightwood's hag is close in color to the trees behind her, the Frostpass's firs have little snow left, the Stormspire's middle bolt ends in mid-air, the Bone Wastes' ribs look a little like branches, the
+    Keep's broken arch is flat black on its left, the Robbers' Road's cliffs look laid by a mason, and the pebbles in the ground are alike from land to land.
+  - To put one in: `biomes.py` (`world.py` for the Keep) takes its five layers from `forge_lands.LANDS`. Then see what else draws on a land's pictures (the camp's sky and backdrop, the Shop, the region map, `docs/screenshots/biomes.png`), and
+    check its motes and light, both bosses and the scrolling in captures.
 - **Ask the user** which samples should go in. The cozy tent and the signpost PixelLab finished are chosen for [the camp, later](#14-the-camp-last-light-as-a-place-of-its-own). The camp props are the readiest: the first nine were tried in a copy of the
   camp, by day and by night, at 70% of their size, the well, map table, cat bed and banner only in a picture of it by day, at full size. The user keeps the coast ([item 15](#15-the-wreckers-coast-a-new-land)) and
   the two armors ([item 16](#16-two-new-armors-antlered-and-rimeguard)) for later. A skill would need its rules and its effect. The demon would need its walk, attack, special and death; Starfallen its
