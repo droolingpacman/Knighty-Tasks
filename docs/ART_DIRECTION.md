@@ -164,6 +164,11 @@ picks that very piece for the game; **none is in it yet.** A few of them:
 - Grain runs along a board. One that lies down has to say so (`lies="x"`), or it's grained across and turns to speckle.
 - Fire lights what's round it (`lamp`), or it looks pasted on. It's one body of tongues, no two alike, red at the rim and pale at the core (`fire`): separate flames look like candles.
 - Hanging cloth is a wide strip with folds down its length and a torn hem (`cloth`), never a tube. Loose stones are few, large and flat-faced (`rock`): small round ones turn to rubble.
+- Walls are cut stone with joints one pixel wide that never break, and light along the top of each stone (`masonry`). An arch is a ring of lighter wedges with a keystone (`Piece.arch`), and the wall round it stays plain, or neither reads.
+- A pot or pan tips its mouth toward the viewer so what's in it shows (`vessel`). Seen as it would really stand, it's a dark slit.
+- Under about 8 pixels wide a thing is drawn by hand, pixel by pixel (`stamp`): a ladle, a sprig, the ends of logs. Sculpted, it's a blob.
+- Moss is one mass over a top edge that hangs down a little (`overgrow`), not patches here and there.
+- A fire under a pot lights only its belly; in a hearth it stands forward, so the arch catches it too (`fire`'s `front`). Too strong, it looks like rust.
 - Lean or set down a thing that would hide another's outline: the anvil only read once its hammer stood beside it.
 - Clean patches of one tone beat soft in-between tones, though the library has far more colors than ours: blends added to match its numbers lost to the plain version in 11 icons of 12.
 - Browns and golds stay deep; cream is for the last tone only.
