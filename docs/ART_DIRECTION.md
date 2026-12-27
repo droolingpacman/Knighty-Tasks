@@ -81,14 +81,14 @@ its API; everything else is drawn by code. All of it lives in `tools/art/` (requ
 its raw frames are kept in `tools/art/pixellab/`.
 
 ### Which tool first
-The forge is free and has no limit, PixelLab has a monthly one, so a new picture starts in [the forge](#the-forge) wherever that can draw it:
+The forge is free and has no limit, PixelLab has a monthly one, so a new picture starts in [the forge](FORGE.md) wherever that can draw it:
 
 | The picture | Where |
 |---|---|
 | Tools, vessels, jewels, furniture, camp pieces, wood, stone, metal, bone | The forge, to the end. PixelLab only if the user isn't satisfied |
-| Something the game has, made better | The forge, [drawn over](#the-forge) the old picture |
+| Something the game has, made better | The forge, [drawn over](FORGE.md#three-ways-to-draw) the old picture |
 | An idea still open: which object, what pose, which colors | The forge first, several rough versions for the user to pick from. Then finish the pick here or in PixelLab |
-| A forged piece that's right in shape and color but plain | `pixellab.py --refine`, [below](#from-the-forge-to-pixellab) |
+| A forged piece that's right in shape and color but plain | [PixelLab finishes it](FORGE.md#from-the-forge-to-pixellab) |
 | Faces, people, foliage, big attacks and deaths, new creatures | PixelLab |
 | Many small pictures that needn't match anything | PixelLab, [as a batch](../.claude/skills/art-batch/SKILL.md) |
 
@@ -127,71 +127,6 @@ The same words with another seed give another drawing, so try a few and pick by 
 
 A seed gives nearly the same picture again, not exactly. So **the saved drawing is the record**, and it's committed; the words and seed are for
 making the next one. PixelLab is best at shading or changing a picture that's already right, and worst at exact shapes, small sizes and the same thing twice.
-
-### From the forge to PixelLab
-PixelLab is best at finishing a picture that's already right, so a forged piece makes a better start than words: the shape, pose and colors are settled for free, and the generation goes on the finish.
-1. Forge the piece until its shape and colors are what's wanted, and keep it (`forge.py NAME`). It must be one picture, at least 32 px each way.
-2. `python3 tools/art/pixellab.py --refine NAME SEED SEED [--words "a war bell"]`: 1 generation a seed. The tries go to `candidates/forged/`, and side by side after the forge's own in `NAME_tries.png`. It stops if too few generations are left.
-3. Show the user that picture, the forge's own included, and let them choose. Shape and place hold to the pixel; the light gets stronger, edges get splits and chips, and colors come out warmer than they went in, whatever the
-   words say. So forge a piece a shade colder and greyer if its color matters.
-4. A PixelLab pick is copied to its place in `tools/art/pixellab/<folder>/`, and its image in `images.json` gets `"edit_of": "forged/NAME"`, the seed and the words. The script that makes that kind of art then picks it up as any other.
-
-**Not for training:** PixelLab's [terms](https://www.pixellab.ai/termsofservice) forbid training a model on its pictures without its written leave, so nothing here learns from them.
-
-### The forge
-`forge.py` draws in the game's look without PixelLab: free, offline, and the same every time. `/forge` is the recipe. What it draws is kept in `tools/art/forged/`, and is a sample until the user
-picks that very piece for the game; **none is in it yet.** A few of them:
-
-![Forged pieces](screenshots/forge.png)
-
-**Three ways to draw,** and choosing right matters more than anything after:
-- **Sculpt** what has a clear build: tools, vessels, jewels, furniture, wood, stone, metal, machines, bones. `forge.py` takes simple solids, each of a material, and does the light, tones,
-  seams, outline and grit.
-- **Pencil** what's soft or alive: faces, bodies, wings, hands, fur, and icons that must be exact. `forge_draw.py`'s `Sheet` takes flat planes, each at one step of a material's tones, one
-  layer to a body part. Sculpted, the same things come out as balloons and tubes, like a toy.
-- **Draw over what's there** to better a picture the game has (`forge_tent.py`): lay the new parts on the old picture and leave its good parts alone, pixel for pixel. Redrawing them loses more than it gains.
-
-**The rules it draws by,** good for any art made here:
-- Light from the upper left and a little in front. Undersides and folds go dark, and parts throw shadows on each other. It falls off over the whole piece, bright at the upper left and dark at the lower right,
-  so that the piece is lit as one thing and not part by part.
-- 5 to 7 hard tones to a material, no blur: shades lean cold or red, lights lean warm. White only as a small glint, and only on what's glossy.
-- A near-black outline, filled at the corners so it reads heavy, and a dark seam wherever one part stands before another.
-- Wear is placed, not sprinkled: a few nicks well apart, each a short dark stroke with light on its lower lip, and none on a part too small to carry it (a handle, a rim). Even speckle looks
-  like a filter.
-- Wood runs from near-neutral darks through a rich brown to gold lights. Greyish all the way up, it goes muddy and parts melt together.
-- Edges of wood and stone chip: a few notches of ink cut in from the outline, and ends split along the grain. The outline itself stays whole.
-- All materials share their deepest shade, which holds a piece of many materials together.
-- Grain runs along a board. One that lies down has to say so (`lies="x"`), or it's grained across and turns to speckle.
-- Fire lights what's round it (`lamp`), or it looks pasted on. It's one body of tongues, no two alike, red at the rim and pale at the core (`fire`): separate flames look like candles.
-- Hanging cloth is a wide strip with folds down its length and a torn hem (`cloth`), never a tube. Loose stones are few, large and flat-faced (`rock`): small round ones turn to rubble.
-- Walls are cut stone with joints one pixel wide that never break, and light along the top of each stone (`masonry`). An arch is a ring of lighter wedges with a keystone (`Piece.arch`), and the wall round it stays plain, or neither reads.
-- A pot or pan tips its mouth toward the viewer so what's in it shows (`vessel`). Seen as it would really stand, it's a dark slit.
-- What glows by itself (`vessel`'s `hot`) keeps its color: one light patch in the middle, and its light on the walls round it. Pale all over, it's milk.
-- Under about 8 pixels wide a thing is drawn by hand, pixel by pixel (`stamp`): a ladle, a sprig, the ends of logs. Sculpted, it's a blob.
-- What's carved (`carve`) is dark, with light on the lip below and right of it; a wide cut may show a lighter floor. It leans with the stone and its edges stay worn: set straight by the pixel, a cross looks stamped on.
-  It needs a calm, light face round it (`stains` low); on a narrow, grainy board no mark reads, so a sign has cracks along its grain and no writing.
-- Moss is one mass over a top edge that hangs down a little (`overgrow`), not patches here and there.
-- A fire under a pot lights only its belly; in a hearth it stands forward, so the arch catches it too (`fire`'s `front`). Too strong, or with a straight top edge, it looks like rust.
-- Small things hang and stand before a wall in soot, dark but with its bricks just showing: against bare stone they're lost, and before plain black the wall is a hole.
-- Lean or set down a thing that would hide another's outline: the anvil only read once its hammer stood beside it.
-- Clean patches of one tone beat soft in-between tones, though the library has far more colors than ours: blends added to match its numbers lost to the plain version in 11 icons of 12.
-- Browns and golds stay deep; cream is for the last tone only.
-
-**And for a body drawn with the pencil:**
-- A few big planes that turn with the muscle, never a ball with a shine or a grid of them. Lines only where one thing overlaps another.
-- One light over the whole of it, whatever each part is made of. A flame or a lamp warms only the edges that face it.
-- Its joints show: shoulder, elbow, wrist, separate fingers with knuckles. A limb without them looks stuck on.
-- Skin breaks up a little where two tones meet (`Sheet.grit`, about 0.55); at 1 it looks like dithering.
-- Legs and feet carry it: about as long as the trunk, and wide enough to stand on.
-
-**Is it better?** After changing a piece or the forge itself, `--pairs OUT` puts each piece as it was last kept beside the new one, left or right by chance. Reviewers who don't know which is which decide, before
-it's kept: numbers that come closer to the library's don't mean it looks better.
-
-**Good at** camp props, gear and tool icons, wood, iron, gold, stone and bone. **Fair at** a creature or a suit of armor, at many times the work: a boss is some nine hundred lines of hand-placed
-planes. **Leave to PixelLab** people's faces, foliage, and attacks and deaths of anything big.
-
-`--check` measures a piece against the library (dark enough, enough contrast, not too bare, no stray pixels and so on). One fault is common in the library itself, three are rare. The
-icons drawn in code before PixelLab have three to six each. It can't tell whether a thing is recognizable or handsome: that's for the eye, and for reviewers who don't know which one is ours.
 
 ### A new icon
 All are 32×32 on their own words in `images.json`: one object, centered, bold, a thick dark outline, no text. Add it to its folder, try seeds, then
@@ -240,8 +175,7 @@ lantern in `nav_icons.py`, needs [a new base](DESIGN.md#updates).
 |---|---|
 | `pixel.py` | Shared drawing tools: canvas, lines, polygons, dithering, auto-outline |
 | `pixellab.py` | Draws and animates the characters in `characters.json`, the props in `props.json` and the images in `images.json`, with PixelLab (only those not drawn yet; `--tries` and `--pick` to choose a seed; `--sheet` for [many at once](../.claude/skills/art-batch/SKILL.md); `--redo-anims` redraws a character's animations) |
-| `forge.py`, `forge_draw.py`, `forge_tools.py` | [The forge](#the-forge) (also needs numpy): how it sculpts, its pencil, and its boards and measuring |
-| `forge_pieces.py`, `forge_camp.py`, `forge_tent.py`, `forge_starfallen.py`, `forge_demon.py` | What it draws, into `tools/art/forged/`: icons and small things, a tent and camp props, the knight's own tent grown cozy, a grade of armor and its sword, a greater demon |
+| `forge.py` and the other `forge_*.py` | [The forge](FORGE.md#files): art sculpted or drawn in code, into `tools/art/forged/` |
 | `characters.py` | Sheets from PixelLab's frames: [the enemies](#enemies) and their measures, and the shared tool that indexes the knight's sheets |
 | `weapons.py` | Draws the [weapons](WEAPONS.md#files) from the outlines in `weapon_shapes.py`, for `player.py` and `camp.py`, and the sketches their icons are shaded from (`--sketch`) |
 | `check.py` | A check, not art: that all the art is what its scripts make |

@@ -1,0 +1,106 @@
+# The Forge
+
+`tools/art/forge.py` draws pixel art in the game's look from code: free, offline, and the same every time. `/forge` is the recipe for using it; this is how it should draw, and what has been learned.
+When to use it and when [PixelLab](ART_DIRECTION.md#with-pixellab): [Which tool first](ART_DIRECTION.md#which-tool-first). What's next for it: the [roadmap](ROADMAP.md#the-forge-put-it-to-work).
+
+What it draws is kept in `tools/art/forged/` and is a **sample** until the user picks that very piece for the game. **None is in it yet.** Some of them:
+
+![Forged pieces](screenshots/forge.png)
+
+## Three ways to draw
+Choosing right matters more than anything after:
+- **Sculpt** what has a clear build: tools, vessels, jewels, furniture, wood, stone, metal, machines, bones. `forge.py` takes simple solids, each of a material, and does the light, tones,
+  seams, outline and grit.
+- **Pencil** what's soft or alive: faces, bodies, wings, hands, fur, and icons that must be exact. `forge_draw.py`'s `Sheet` takes flat planes, each at one step of a material's tones, one
+  layer to a body part. Sculpted, the same things come out as balloons and tubes, like a toy.
+- **Draw over what's there** to better a picture the game has (`forge_tent.py`): lay the new parts on the old picture and leave its good parts alone, pixel for pixel. Redrawing them loses more than it gains.
+
+**Good at** camp props, gear and tool icons, wood, iron, gold, stone and bone. **Fair at** a creature or a suit of armor, at many times the work: a boss is some nine hundred lines of hand-placed
+planes. **Leave to PixelLab** people's faces, foliage, and attacks and deaths of anything big.
+
+## The rules it draws by
+Good for any art made here. The name in brackets is what does it in the code.
+
+**Light and color**
+- Light from the upper left and a little in front. Undersides and folds go dark, and parts throw shadows on each other. It falls off over the whole piece, bright at the upper left and dark at the lower right,
+  so that the piece is lit as one thing and not part by part.
+- 5 to 7 hard tones to a material, no blur: shades lean cold or red, lights lean warm. White only as a small glint, and only on what's glossy.
+- Clean patches of one tone beat soft in-between tones, though the library has far more colors than ours: blends added to match its numbers lost to the plain version in 11 icons of 12.
+- All materials share their deepest shade, which holds a piece of many materials together.
+- Browns and golds stay deep; cream is for the last tone only.
+- What glows by itself (`vessel`'s `hot`) keeps its color: one light patch in the middle, and its light on the walls round it. Pale all over, it's milk.
+
+**Lines, wear and detail**
+- A near-black outline, filled at the corners so it reads heavy, and a dark seam wherever one part stands before another.
+- Wear is placed, not sprinkled: a few nicks well apart, each a short dark stroke with light on its lower lip, and none on a part too small to carry it (a handle, a rim). Even speckle looks
+  like a filter.
+- Under about 8 pixels wide a thing is drawn by hand, pixel by pixel (`stamp`): a ladle, a sprig, the ends of logs. Sculpted, it's a blob.
+- Lean or set down a thing that would hide another's outline: the anvil only read once its hammer stood beside it.
+- Small things hang and stand before a wall in soot, dark but with its bricks just showing: against bare stone they're lost, and before plain black the wall is a hole.
+
+**Wood and cloth**
+- Wood runs from near-neutral darks through a rich brown to gold lights. Greyish all the way up, it goes muddy and parts melt together.
+- Grain runs along a board. One that lies down has to say so (`lies="x"`), or it's grained across and turns to speckle.
+- Edges of wood and stone chip: a few notches of ink cut in from the outline, and ends split along the grain. The outline itself stays whole.
+- No mark reads on a narrow, grainy board, so a sign has cracks along its grain and no writing.
+- Hanging cloth is a wide strip with folds down its length and a torn hem (`cloth`), never a tube or a thin strap.
+
+**Stone**
+- Walls are cut stone with joints one pixel wide that never break, and light along the top of each stone (`masonry`). An arch is a ring of lighter wedges with a keystone (`arch`), and the wall round it stays plain, or neither reads.
+- Loose stones are few, large and flat-faced (`rock`): small round ones turn to rubble.
+- What's carved (`carve`) is dark, with light on the lip below and right of it; a wide cut may show a lighter floor. It leans with the stone and its edges stay worn, and the face round it is calm and light (`stains` low).
+- Moss is one mass over a top edge that hangs down a little (`overgrow`), not patches here and there.
+
+**Fire and pots**
+- Fire is one body of tongues, no two alike, red at the rim and pale at the core (`fire`): separate flames look like candles. It lights what's round it (`lamp`), or it looks pasted on.
+- A fire under a pot lights only its belly, in a thin curve; in a hearth it stands forward, so the arch catches it too (`fire`'s `front`). Too strong, or with a straight top edge, it looks like rust.
+- A pot or pan tips its mouth toward the viewer so what's in it shows (`vessel`). Seen as it would really stand, it's a dark slit.
+
+**A body drawn with the pencil**
+- A few big planes that turn with the muscle, never a ball with a shine or a grid of them. Lines only where one thing overlaps another.
+- One light over the whole of it, whatever each part is made of. A flame or a lamp warms only the edges that face it.
+- Its joints show: shoulder, elbow, wrist, separate fingers with knuckles. A limb without them looks stuck on.
+- Skin breaks up a little where two tones meet (`Sheet.grit`, about 0.55); at 1 it looks like dithering.
+- Legs and feet carry it: about as long as the trunk, and wide enough to stand on.
+
+## Is it better?
+- **The user decides,** and doesn't always agree with reviewers: show every changed piece beside the old one, and put the old one back when it's preferred.
+- **Reviewers who don't know which is new** come before that. `--pairs` puts each piece as it was last kept beside the new one, left or right by chance. What wins is kept exactly as they saw it: any later change, however
+  small, is compared again. The gravestone's cross was spoiled by one last touch that nobody had judged.
+- **`--check` measures** a piece against the library (dark enough, enough contrast, not too bare, no stray pixels and so on). One fault is common in the library itself, three are rare. The icons drawn in code before
+  PixelLab have three to six each. Numbers closer to the library's don't mean it looks better, and it can't tell whether a thing is recognizable or handsome.
+
+**What the user has settled**
+
+| Piece | Liked | Not liked |
+|---|---|---|
+| Gravestone | The worn, leaning cross, on dark stone (`gravestone`) and pale (`gravestone_pale`) | A cross with straight edges |
+| Cooking spit | The kettle as it is | A thin hoop from the chain to the rim, with the far rim in shade; reviewers had preferred it |
+| Straw dummy | Black stitches | |
+| Signpost | PixelLab's finish of it, `candidates/forged/sign_101.png`: the guide for the forge's wood, light and chipped edges | |
+| The knight's tent | The same tent grown cozy (`cozy_tent`) | A flag on top; another tent in its place |
+| Bosses | | A bell for a boss; a sculpted face, which looks like a toy |
+
+## From the forge to PixelLab
+PixelLab is best at finishing a picture that's already right, so a forged piece makes a better start than words: the shape, pose and colors are settled for free, and the generation goes on the finish.
+1. Forge the piece until its shape and colors are what's wanted, and keep it (`forge.py NAME`). It must be one picture, at least 32 px each way.
+2. `python3 tools/art/pixellab.py --refine NAME SEED SEED [--words "a war bell"]`: 1 generation a seed. The tries go to `candidates/forged/`, and side by side after the forge's own in `NAME_tries.png`. It stops if too few generations are left.
+3. Show the user that picture, the forge's own included, and let them choose. Shape and place hold to the pixel; the light gets stronger, edges get splits and chips, and colors come out warmer than they went in, whatever the
+   words say. So forge a piece a shade colder and greyer if its color matters.
+4. A PixelLab pick is copied to its place in `tools/art/pixellab/<folder>/`, and its image in `images.json` gets `"edit_of": "forged/NAME"`, the seed and the words. The script that makes that kind of art then picks it up as any other.
+
+**Not for training:** PixelLab's [terms](https://www.pixellab.ai/termsofservice) forbid training a model on its pictures without its written leave, so nothing here learns from them.
+
+## Files
+
+| In `tools/art/` | What it is |
+|---|---|
+| `forge.py` | The materials, the shapes, and how a piece is lit and inked. All its commands are listed at its top (also needs numpy) |
+| `forge_draw.py` | The pencil |
+| `forge_tools.py` | The commands: drawing, boards, pairs, measuring |
+| `forge_pieces.py` | Icons, small things and a mimic, and the list of every piece (`PIECES`) |
+| `forge_camp.py` | A tent and the camp's props |
+| `forge_tent.py` | The knight's own tent grown cozy |
+| `forge_starfallen.py` | A grade of armor past Wyrmforged, and its sword |
+| `forge_demon.py` | A greater demon |
+| `forged/` | What they draw, never edited by hand |

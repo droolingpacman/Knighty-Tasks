@@ -19,7 +19,7 @@ The old knight's are with the rest of him, in [`tools/art/archive/old_knight/`](
 | `camp/` | `<piece>_<seed>` | The camp's shop front, tent, fire, log, trees and plants. Some have bits of ground or scenery to cut away. `mockup_*`: the scene the user was shown, at its real size |
 | `owl/` | `<owl>_<seed>` | Owls for the evening check-in, before the green cloak became [Alistair](../../../../docs/ALISTAIR.md), whose own drawings are in `tools/art/pixellab/owl/`. `eagle_3` is the one it grew from. `fly_4` and `perch_1` are other seeds of its flight and perch. Words are in `words.json`; those two use the words in `images.json` |
 | `vesper/`, and `owl/` too | `<outfit>_<image>_<seed>` | Other seeds of their holiday outfits; `--pick` takes them as `<outfit>/<image>` |
-| `forged/` | `<piece>_<seed>` | Pieces of [the forge](../../../../docs/ART_DIRECTION.md#from-the-forge-to-pixellab) finished by PixelLab. The user likes `sign_101`, the camp's signpost |
+| `forged/` | `<piece>_<seed>` | Pieces of [the forge](../../../../docs/FORGE.md#from-the-forge-to-pixellab) finished by PixelLab. The user likes `sign_101`, the camp's signpost |
 | `sample/` | `<name>_<seed>` | The first icon sample: Cleave and Ember Wave as painted scenes, the coin, the Gear and Self tabs at 16 and 24 px |
 | `player/` | `<look>_<seed>`, `sitting_<seed>` | The knight: the three looks he was chosen from, "coat", "wanderer" and "ember" (words in `words.json`), other tries of his body (`body_*`) and other ways to sit. `clothes/` and `heads/` hold other seeds of his wardrobe |
 | `trials/` | `<monster>_<seed>` | Monsters of the promotion Trials |

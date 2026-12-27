@@ -48,7 +48,8 @@ Each fact lives in one document; this file holds only the always-on rules and po
 - Vesper (character, lines, looks, drawing outfits): `docs/VESPER.md`
 - Alistair, the owl of Last Light (character, lines, looks): `docs/ALISTAIR.md`
 - The camp (how it works, its look, adding pieces): `docs/CAMP.md`
-- New art starts in the forge (`/forge`), before PixelLab's generations are spent: `docs/ART_DIRECTION.md` (Which tool first)
+- New art starts in the forge (`/forge`), before PixelLab's generations are spent: `docs/ART_DIRECTION.md` (Which tool first);
+  the forge's rules, and what the user liked and didn't: `docs/FORGE.md`
 - Style, grades, how art is made, lands, shop, crests, sound: `docs/ART_DIRECTION.md`
 - The knight's layers, armor, capes, hair, outfits: `docs/KNIGHT.md`; weapons, attacks, particles: `docs/WEAPONS.md`
 - Menus, UI kit, fonts, phone sizes, the back button (anything new that opens must close with it): `docs/MENUS.md`

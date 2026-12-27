@@ -64,7 +64,7 @@ After that the game updates itself from **Settings › Updates** (in the top bar
   scripts), or one script such as `python3 tools/art/characters.py`;
   most take `--preview out.png` (Python 3 + Pillow). New characters: `python3 tools/art/pixellab.py`; new
   objects, for free: `python3 tools/art/forge.py` (Python 3 + Pillow + numpy; see
-  [How the art is made](docs/ART_DIRECTION.md#how-the-art-is-made))
+  [The forge](docs/FORGE.md))
 - **Regenerate the sound:** `python3 tools/audio/sfx.py [names]` and `python3 tools/audio/music.py`
   (Python 3 + numpy, ffmpeg)
 - **APK and game pack:** built and published by CI (`.github/workflows/android.yml`), including the Android
@@ -83,6 +83,7 @@ After that the game updates itself from **Settings › Updates** (in the top bar
 - [The camp](docs/CAMP.md): the clearing by her shop: what happens there, how it looks and how to add to it
 - [Art & sound direction](docs/ART_DIRECTION.md): style, palette, grades, lands, how art and sound are made
   ([hear the effects](docs/audio/sfx-demo.ogg))
+- [The forge](docs/FORGE.md): our own tool that draws pixel art from code, and its rules
 - [The knight](docs/KNIGHT.md): his layers, armor, capes, hair and outfits, and how to draw more
 - [Weapons](docs/WEAPONS.md): all 40, how he fights with each kind, particles, and how to make more
 - [Menus](docs/MENUS.md): the UI kit, pages, fonts and sizes for a phone

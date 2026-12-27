@@ -2,7 +2,7 @@
 
 All of him but the horns is drawn with the forge's pencil (forge_draw.py), a layer to each part, from the farthest wing to
 the nearest hand. He was sculpted at first, and looked like a toy: a big muscle came out as a balloon, a face as a mask.
-What made the difference is written in docs/ART_DIRECTION.md, "The forge".
+What made the difference is written in docs/FORGE.md.
 
     python3 tools/art/forge_demon.py OUT.gif      him breathing, large
 """

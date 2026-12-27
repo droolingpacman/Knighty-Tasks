@@ -17,14 +17,16 @@ each with a picture of its own.
 - **Done when** the user is happy with both pages and no Form is the only sensible pick of its row.
 
 ### The forge: put it to work
-In: [the forge](ART_DIRECTION.md#the-forge) and `/forge`, our own art tool, now [the first stop for new art](ART_DIRECTION.md#which-tool-first), with PixelLab to finish what needs it. Its samples: twelve icons, a tent and eight
-camp props, a grade of armor past Wyrmforged on the knight with its sword (Starfallen), a mimic, a greater demon that breathes, and the knight's own tent grown cozy. **None is in the game yet.**
-- **Ask the user** which samples should go in. The cozy tent is chosen for [the camp, later](#14-the-camp-last-light-as-a-place-of-its-own). The camp props are the readiest: they were tried in a copy of the camp, by day and by
+In: [the forge](FORGE.md) and `/forge`, our own art tool, now [the first stop for new art](ART_DIRECTION.md#which-tool-first), with PixelLab to finish what needs it. Its samples: twelve icons, a tent, nine camp props, a cauldron, a barrel,
+two gravestones, a grade of armor past Wyrmforged on the knight with its sword (Starfallen), a mimic, a greater demon that breathes, and the knight's own tent grown cozy. **None is in the game yet.**
+- **Make it better,** a round at a time with `/forge`: change, review blind, show the user before and after. Camp pieces and icons come first. Known weak:
+  - the cauldron: the light patch on its side is a slab with a hard edge, and the glow under it should be hottest at the flames;
+  - the stove: its stone is busy, grey on grey;
+  - the signpost: its grain is blotchy rather than running along the boards;
+  - the cooking spit: the stew is a jumble. Its kettle stays [as it is](FORGE.md#is-it-better);
+  - creatures: shoulders and raised arms. These can wait.
+- **Ask the user** which samples should go in. The cozy tent and the signpost PixelLab finished are chosen for [the camp, later](#14-the-camp-last-light-as-a-place-of-its-own). The camp props are the readiest: they were tried in a copy of the camp, by day and by
   night, at 70% of their size. The demon would need its walk, attack, special and death; Starfallen its three other weapons, ring, amulet and pacing (`/new-grade`).
-- **The handoff to PixelLab works:** the signpost went through it for 1 generation, and the user likes how it came out (`candidates/forged/sign_101.png`). It's kept for the camp, like the tent. It then served as the guide for the
-  forge's own wood, light and chipped edges, so the other camp props now sit beside it without a generation each. Blind reviewers still put PixelLab's half a point ahead of the forge's.
-- **To make it better:** the light patch on the cauldron's side is a slab with a hard edge, and the glow under it could be hottest at the flames; the spit's handle stops short of its pot (a thin hoop down to the rim, with the far rim in shade, looked worse to the user, though reviewers liked it); the stove's stone is busy, grey on grey;
-  shoulders and raised arms on creatures.
 - **Done when** a piece of the forge's is in the game.
 
 ### Android's back button: check on the phone
