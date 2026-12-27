@@ -11,7 +11,7 @@ const TOP := 244.0 ## No higher than this where there's room: under a level-up's
 const TIGHT_TOP := 96.0 ## With a menu open the sky is low: right under the stage plate, above that banner.
 const NAMES := 110.0 ## Skill names rise this far over the fighters: it stays above them where the sky is high enough.
 const WIDE := 260.0
-const SACK := [136.0, 68.0] ## The drawing's side with room and without: four and two screen pixels to one of art...
+const SACK := [102.0, 68.0] ## The drawing's side with room and without: three and two screen pixels to one of art...
 const WORDS := [62.0, 30.0] ## ...and the height of the words under it.
 const REACH := 8.0 ## Taps count this far outside it.
 const GRAVITY := 3000.0 ## Pixels a second, each second.
@@ -42,7 +42,7 @@ func _init() -> void:
 	focus_mode = Control.FOCUS_NONE
 	tooltip_text = "Earned while you were away"
 	theme_type_variation = "FloatingButton"
-	_glow.texture = UITheme.light_rings(LIGHT, 0.34, 4)
+	_glow.texture = UITheme.light_rings(LIGHT, 0.34, 3)
 	_sack.texture = UITheme.floating_icon("spoils", 2)
 	_sack.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	for part in [_glow, _sack, _words, _hint]:

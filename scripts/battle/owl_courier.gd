@@ -1,9 +1,9 @@
 class_name OwlCourier
 extends Node2D
-## Alistair bringing the night's loot, once a morning (Alistair.brings): it flaps in low under a sack as big as itself, lets go
+## Alistair bringing the night's loot, once a morning (Alistair.brings): it flaps in low under a sack nearly as big as itself, lets go
 ## of it over its place in the sky (SpoilsButton), says a line and flies off to bed. BattleView moves it on (step).
 
-const HOLD := 92.0 ## The sack's middle hangs this far below its own.
+const HOLD := 75.0 ## The sack's middle hangs this far below its own.
 const LIFT := 56.0 ## It lets go this far above the sack's place.
 const FROM := Vector2(-200, 150) ## Where it comes from: left of the screen's edge, and this far below the place.
 const CARRY := 2.0 ## Seconds on the way in...
