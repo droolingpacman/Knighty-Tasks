@@ -21,10 +21,10 @@ In: [the forge](ART_DIRECTION.md#the-forge) and `/forge`, our own art tool, now 
 camp props, a grade of armor past Wyrmforged on the knight with its sword (Starfallen), a mimic, a greater demon that breathes, and the knight's own tent grown cozy. **None is in the game yet.**
 - **Ask the user** which samples should go in. The cozy tent is chosen for [the camp, later](#14-the-camp-last-light-as-a-place-of-its-own). The camp props are the readiest: they were tried in a copy of the camp, by day and by
   night, at 70% of their size. The demon would need its walk, attack, special and death; Starfallen its three other weapons, ring, amulet and pacing (`/new-grade`).
-- **The handoff to PixelLab works:** the signpost went through it for 1 generation, and the user likes how it came out (`candidates/forged/sign_101.png`). It's kept for the camp, like the tent. Next for it, when there are generations: the
-  other camp props, so that they match, since its wood came out warmer than theirs.
-- **To make it better:** the shield, chest and crates still look a little speckled; the `mastery` anvil needs a clear horn and a flat top; the straw dummy is too yellow and lumpy; the lantern's glass is flat stripes and lights nothing;
-  shoulders and raised arms on creatures.
+- **The handoff to PixelLab works:** the signpost went through it for 1 generation, and the user likes how it came out (`candidates/forged/sign_101.png`). It's kept for the camp, like the tent. It then served as the guide for the
+  forge's own wood, light and chipped edges, so the other camp props now sit beside it without a generation each. Blind reviewers still put PixelLab's half a point ahead of the forge's.
+- **To make it better:** cloth hangs like a pipe; rocks at a piece's foot are rubble; the `mastery` anvil needs a clear horn and a flat top; the straw dummy is too yellow and lumpy; the lantern's glass is flat stripes, and flames are three alike;
+  the gravestone's moss is too bright; shoulders and raised arms on creatures.
 - **Done when** a piece of the forge's is in the game.
 
 ### Android's back button: check on the phone

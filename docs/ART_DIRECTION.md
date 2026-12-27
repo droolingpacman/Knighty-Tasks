@@ -152,11 +152,15 @@ picks that very piece for the game; **none is in it yet.** A few of them:
 - **Draw over what's there** to better a picture the game has (`forge_tent.py`): lay the new parts on the old picture and leave its good parts alone, pixel for pixel. Redrawing them loses more than it gains.
 
 **The rules it draws by,** good for any art made here:
-- Light from the upper left and a little in front. Undersides and folds go dark, and parts throw shadows on each other.
+- Light from the upper left and a little in front. Undersides and folds go dark, and parts throw shadows on each other. It falls off over the whole piece, bright at the upper left and dark at the lower right,
+  so that the piece is lit as one thing and not part by part.
 - 5 to 7 hard tones to a material, no blur: shades lean cold or red, lights lean warm. White only as a small glint, and only on what's glossy.
 - A near-black outline, filled at the corners so it reads heavy, and a dark seam wherever one part stands before another.
 - Wear is placed, not sprinkled: a few nicks well apart, each a short dark stroke with light on its lower lip, and none on a part too small to carry it (a handle, a rim). Even speckle looks
   like a filter.
+- Wood runs from near-neutral darks through a rich brown to gold lights. Greyish all the way up, it goes muddy and parts melt together.
+- Edges of wood and stone chip: a few notches of ink cut in from the outline, and ends split along the grain. The outline itself stays whole.
+- All materials share their deepest shade, which holds a piece of many materials together.
 - Grain runs along a board. One that lies down has to say so (`lies="x"`), or it's grained across and turns to speckle.
 - Fire lights what's round it (`lamp`), or it looks pasted on.
 - Clean patches of one tone beat soft in-between tones, though the library has far more colors than ours: blends added to match its numbers lost to the plain version in 11 icons of 12.
