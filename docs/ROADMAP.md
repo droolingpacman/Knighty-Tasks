@@ -17,20 +17,20 @@ each with a picture of its own.
 - **Done when** the user is happy with both pages and no Form is the only sensible pick of its row.
 
 ### The forge: put it to work
-In: [the forge](FORGE.md) and `/forge`, our own art tool, now [the first stop for new art](ART_DIRECTION.md#which-tool-first), with PixelLab to finish what needs it. Its samples: twelve icons, a tent, nine camp props, a cauldron, a barrel,
-two gravestones, a grade of armor past Wyrmforged on the knight with its sword (Starfallen), a mimic, a greater demon that breathes, and the knight's own tent grown cozy. **None is in the game yet.**
-- **Make it better,** a round at a time with `/forge`: change, review blind, show the user before and after. Camp pieces and icons come first. Known weak:
-  - the cauldron: the light patch on its side is a slab with a hard edge, and the glow under it should be hottest at the flames;
-  - the stove: its stone is busy, grey on grey;
-  - the signpost: its grain is blotchy rather than running along the boards;
+In: [the forge](FORGE.md) and `/forge`, our own art tool, now [the first stop for new art](ART_DIRECTION.md#which-tool-first), with PixelLab to finish what needs it. Its samples: twelve icons, two armors' icons (antlered, rimeguard), three
+skills' (chain hook, frost nova, thunder maul), a tent, thirteen camp props, a cauldron, a barrel, two gravestones, a land (the Wreckers' Coast), a grade of armor past Wyrmforged on the knight with its sword (Starfallen), a mimic, a greater
+demon that breathes, and the knight's own tent grown cozy. **None is in the game yet.**
+- **Make it better,** a round at a time with `/forge`: change, review blind, show the user before and after. Known weak:
   - the cooking spit: the stew is a jumble. Its kettle stays [as it is](FORGE.md#is-it-better);
+  - the chain hook: its chain is a grey lump, not links;
+  - the well: the bucket and rope are muddled in its mouth;
+  - the map table: the map's marks can't be read at phone size;
+  - the coast: its anchor's arms are lost in the bank it stands in, and the lighthouse's beam is a hard-edged net of dots;
+  - the forge's props share one honey-colored wood and one oval of earth, which is how a reviewer told them apart;
   - creatures: shoulders and raised arms. These can wait.
-- **Waiting for the user's pick:** new versions of the first three, each preferred by a blind reviewer. The forge has what they need, but the pieces don't use it until they're picked:
-  - cauldron: `cast_iron` for `dark_iron`; `fire((0, 16.4, 7), 14.5, 11.5, 3, glow=0, behind=1.0)`; `lamp((0, 14.5, 8), 11, "ember", 1.5, hot=True)`; its front log's near end at `(0, 16.6, 9.4)`;
-  - stove: `cut_stone` for `stone`, but for the soot and the logs; `masonry(11, 8, 0.05, seed=3)` at tone 0.04 on the chimney and `masonry(16, 9.4, 0.03, seed=1)` at 0.08 on the body, the front at 0.2; its top `box(44, 2.6, 24, 0.4).at(0, 0, 2.4)`; the arch warm (`hearth_stone`) or grey (`cut_stone`), for the user to say;
-  - signpost: its boards of `board`, with `fibers(1.3, 0.3, 0.05, int(y) + 40, 24, along="x")`. If it's liked, try worn patches along the grain (`streak`) on the other wood.
-- **Ask the user** which samples should go in. The cozy tent and the signpost PixelLab finished are chosen for [the camp, later](#14-the-camp-last-light-as-a-place-of-its-own). The camp props are the readiest: they were tried in a copy of the camp, by day and by
-  night, at 70% of their size. The demon would need its walk, attack, special and death; Starfallen its three other weapons, ring, amulet and pacing (`/new-grade`).
+- **Ask the user** which samples should go in. The cozy tent and the signpost PixelLab finished are chosen for [the camp, later](#14-the-camp-last-light-as-a-place-of-its-own). The camp props are the readiest: the first nine were tried in a copy of the
+  camp, by day and by night, at 70% of their size, the well, map table, cat bed and banner only in a picture of it by day, at full size. An armor would need its look on the knight and a grade or an outfit to belong to; a skill, its rules and its effect; the land, a chapter, its enemies and a boss. The demon would need its walk, attack, special and death; Starfallen its
+  three other weapons, ring, amulet and pacing (`/new-grade`).
 - **Done when** a piece of the forge's is in the game.
 
 ### Android's back button: check on the phone

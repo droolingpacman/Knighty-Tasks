@@ -15,7 +15,8 @@ Choosing right matters more than anything after:
   layer to a body part. Sculpted, the same things come out as balloons and tubes, like a toy.
 - **Draw over what's there** to better a picture the game has (`forge_tent.py`): lay the new parts on the old picture and leave its good parts alone, pixel for pixel. Redrawing them loses more than it gains.
 
-**Good at** camp props, gear and tool icons, wood, iron, gold, stone and bone. **Fair at** a creature or a suit of armor, at many times the work: a boss is some nine hundred lines of hand-placed
+**Good at** camp props, gear and tool icons, armor icons, wood, iron, gold, stone and bone. A **land** is painted in layers with the pencil the game's lands are made with (`forge_land.py`).
+**Fair at** a creature or a suit of armor on the knight, at many times the work: a boss is some nine hundred lines of hand-placed
 planes. **Leave to PixelLab** people's faces, foliage, and attacks and deaths of anything big.
 
 ## The rules it draws by
@@ -26,6 +27,7 @@ Good for any art made here. The name in brackets is what does it in the code.
   so that the piece is lit as one thing and not part by part.
 - 5 to 7 hard tones to a material, no blur: shades lean cold or red, lights lean warm. White only as a small glint, and only on what's glossy.
 - Clean patches of one tone beat soft in-between tones, though the library has far more colors than ours: blends added to match its numbers lost to the plain version in 11 icons of 12.
+- A dark material's last tones come late and close together (`cast_iron`): in a big step, its light is a slab with a hard edge.
 - All materials share their deepest shade, which holds a piece of many materials together.
 - Browns and golds stay deep; cream is for the last tone only.
 - What glows by itself (`vessel`'s `hot`) keeps its color: one light patch in the middle, and its light on the walls round it. Pale all over, it's milk.
@@ -40,13 +42,14 @@ Good for any art made here. The name in brackets is what does it in the code.
 
 **Wood and cloth**
 - Wood runs from near-neutral darks through a rich brown to gold lights. Greyish all the way up, it goes muddy and parts melt together.
-- Grain runs along a board. One that lies down has to say so (`lies="x"`), or it's grained across and turns to speckle.
+- Grain runs along a board. One that lies down has to say so (`lies="x"`), or it's grained across and turns to speckle. Its worn patches run along it too (`board`, a material's `streak`): round ones are blotches.
 - Edges of wood and stone chip: a few notches of ink cut in from the outline, and ends split along the grain. The outline itself stays whole.
 - No mark reads on a narrow, grainy board, so a sign has cracks along its grain and no writing.
 - Hanging cloth is a wide strip with folds down its length and a torn hem (`cloth`), never a tube or a thin strap.
 
 **Stone**
 - Walls are cut stone with joints one pixel wide that never break, and light along the top of each stone (`masonry`). An arch is a ring of lighter wedges with a keystone (`arch`), and the wall round it stays plain, or neither reads.
+- Walls that things stand before are of few, large, calm stones (`cut_stone`), and a worktop juts out well past them. Small worn stones behind pots are noise.
 - Loose stones are few, large and flat-faced (`rock`): small round ones turn to rubble.
 - What's carved (`carve`) is dark, with light on the lip below and right of it; a wide cut may show a lighter floor. It leans with the stone and its edges stay worn, and the face round it is calm and light (`stains` low).
 - Moss is one mass over a top edge that hangs down a little (`overgrow`), not patches here and there.
@@ -54,6 +57,7 @@ Good for any art made here. The name in brackets is what does it in the code.
 **Fire and pots**
 - Fire is one body of tongues, no two alike, red at the rim and pale at the core (`fire`): separate flames look like candles. It lights what's round it (`lamp`), or it looks pasted on.
 - A fire under a pot lights only its belly, in a thin curve; in a hearth it stands forward, so the arch catches it too (`fire`'s `front`). Too strong, or with a straight top edge, it looks like rust.
+- That fire stays low, with ink between its tongues. The user turned down tall flames that lick the pot, though a reviewer had picked them.
 - A pot or pan tips its mouth toward the viewer so what's in it shows (`vessel`). Seen as it would really stand, it's a dark slit.
 
 **A body drawn with the pencil**
@@ -62,6 +66,12 @@ Good for any art made here. The name in brackets is what does it in the code.
 - Its joints show: shoulder, elbow, wrist, separate fingers with knuckles. A limb without them looks stuck on.
 - Skin breaks up a little where two tones meet (`Sheet.grit`, about 0.55); at 1 it looks like dithering.
 - Legs and feet carry it: about as long as the trunk, and wide enough to stand on.
+
+**An armor's or a skill's icon**
+- An armor is a round shoulder on each side, well clear of a narrow chest, with one tall thing growing from it (antlers, ice). Shoulders that merge with the chest make a lump, and a rim across the middle of one makes an eye.
+- A skill's frame shows only the inner 26×26 px, so the piece is made to fit that (`fit` 22 to 25), and looked at in its frame.
+- Blood hides a point: a hook with a red tip was taken for a lipstick.
+- Lightning is hand-placed, beside the thing and never across it: white against pale metal, it breaks both.
 
 ## Is it better?
 - **The user decides,** and doesn't always agree with reviewers: show every changed piece beside the old one, and put the old one back when it's preferred.
@@ -80,7 +90,9 @@ the forge's: cleaner and more regular than the rest.
 | Gravestone | The worn, leaning cross, on dark stone (`gravestone`) and pale (`gravestone_pale`) | A cross with straight edges |
 | Cooking spit | The kettle as it is | A thin hoop from the chain to the rim, with the far rim in shade; reviewers had preferred it |
 | Straw dummy | Black stitches | |
-| Signpost | PixelLab's finish of it, `candidates/forged/sign_101.png`: the guide for the forge's wood, light and chipped edges | |
+| Signpost | PixelLab's finish of it, `candidates/forged/sign_101.png`: the guide for the forge's wood, light and chipped edges | The forge's own, also with its grain made calmer |
+| Cauldron | The pot in `cast_iron`, over its first, low fire | Tall flames licking the pot, and their hotter light on it |
+| Stove | Large calm stones, a worktop that juts out, and a warm arch (`hearth_stone`) | An arch as grey as the wall |
 | The knight's tent | The same tent grown cozy (`cozy_tent`) | A flag on top; another tent in its place |
 | Bosses | | A bell for a boss; a sculpted face, which looks like a toy |
 
@@ -118,9 +130,10 @@ PixelLab is best at finishing a picture that's already right, so a forged piece 
 | `forge.py` | The materials, the shapes, and how a piece is lit and inked. All its commands are listed at its top (also needs numpy) |
 | `forge_draw.py` | The pencil |
 | `forge_tools.py` | The commands: drawing, boards, pairs, measuring |
-| `forge_pieces.py` | Icons, small things and a mimic, and the list of every piece (`PIECES`) |
+| `forge_pieces.py` | Icons, two armors, three skills, small things and a mimic, and the list of every piece (`PIECES`) |
 | `forge_camp.py` | A tent and the camp's props |
 | `forge_tent.py` | The knight's own tent grown cozy |
+| `forge_land.py` | A land, the Wreckers' Coast: its five layers, and the whole of it in one picture |
 | `forge_starfallen.py` | A grade of armor past Wyrmforged, and its sword |
 | `forge_demon.py` | A greater demon |
 | `forged/` | What they draw, never edited by hand |

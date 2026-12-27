@@ -11,19 +11,22 @@ and offer the nearest thing with a clear build (a helmet for a person), or [Pixe
 
 1. **Look.** `python3 tools/art/forge.py --materials OUT` and `--show OUT`, and the library art it will stand beside. Read `forge_pieces.py` for a piece built like yours, and the helpers' docstrings in `forge.py`.
    *Done when* you can say in one line what it is, its silhouette, its two or three materials and its one bright spot.
-2. **Make it,** in one of three ways.
+2. **Make it,** in one of four ways.
    **Sculpt it** as a function in `forge_pieces.py` (the camp's in `forge_camp.py`), listed in `PIECES` or `CAMP`. Units are free, since a piece is scaled to fill its frame; about 30 across keeps one unit near one pixel of an icon.
    - Silhouette first: it must be known by its outline alone at 32 px. One object, tilted (`turn(z=...)`, `yaw`, `pitch`) rather than flat on, unless it's an emblem.
    - Parts under 2 units wide vanish. Hand-place small things that matter with `stamp`, and exaggerate the rest: thicker handles, bigger rivets, three teeth instead of eight.
    - Break bare areas over about 8 px with a band, a crack or a stain: `carve(tube(...).size(1, 1, 30))` cuts a line.
    - Neighboring parts differ in material or in brightness (`tone`), or they melt together.
    - Use what's there: `fire`, `cloth`, `rock`, `masonry`, `arch`, `vessel` (it bubbles with `"bubble"`, glows with `hot`), `overgrow` for moss, `carve`. A board or beam that lies down gets `lies="x"` (or `"z"`), so its grain runs along it.
+   - A skill's icon shows only its inner 26×26 px: give it `fit` 22 to 25 and look at it in its frame (`skill_icons.tile`).
    - `kind` is the library it's held against (`icons`, `props`, `creatures`); scenery and creatures stand on the `ground`; creatures face left.
    - Rope, banners and other thin things: draw them over the finished picture with the pencil, as `forge_camp.py`'s `tent` does. A piece that comes as a picture goes in `DRAWN` with its kind.
    - Moving: take `frame=0`, add it to `FRAMES`, and hold the camera with `spot`. Pose the parts per frame: wind up, strike, settle.
 
    **Draw it** with `forge_draw.py`'s `Sheet`, for anything soft or alive; `forge_demon.py` is the example. One `Sheet` to a body part, each inked with `outlined` and laid over the last. In each: the whole
    shape in a dark tone, the big planes a step lighter, a few small lights, then `line` only at overlaps. Draw the hard parts (face, hands) first and alone, at the size they'll have, since they decide whether the rest is worth doing.
+
+   **Paint a land** in five layers with `pixel.Canvas`, as `forge_land.py` does, and look at it with the knight in it (`world.scene`). `--check` can't measure one.
 
    **Draw over it,** when the game has the thing already and it should get better; `forge_tent.py` is the example. Start from the old picture, lay the new parts on it, and leave its good parts as they are.
 3. **Look at it, then change the sculpture.** `--show OUT NAME`, read the picture, name the worst thing about it, fix that, and look again. Expect three or four rounds. When a shape won't read, change
