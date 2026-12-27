@@ -7,7 +7,7 @@ import math
 import numpy as np
 from PIL import Image
 
-from forge import Piece, ball, both, box, cone, cracks, drape, fibers, folds, gores, plate, ring, rod, scales, tube, turned
+from forge import Piece, ball, both, box, cloth, cone, cracks, drape, fibers, folds, gores, plate, ring, rock, rod, scales, tube, turned
 
 STANDS = dict(ground=True, kind="props")
 
@@ -123,7 +123,7 @@ def tent():
 
 
 def anvil():
-    """An anvil on a stump, the hammer left on it."""
+    """An anvil on a stump, its hammer leaning there."""
     p = Piece((48, 48), fit=46, yaw=-24, pitch=16, **STANDS)
     p.add(turned([(9.6, 2), (10, 6), (10.6, 12), (12.4, 15), (0.1, 15)]), "old_wood", tone=-0.02, skin=bark(3))
     p.add(turned([(9.4, 1.4), (9.4, 2.4), (0.1, 2.4)]), "old_pale", tone=-0.06)
@@ -131,12 +131,14 @@ def anvil():
         p.paint(ring(r, 0.34).turn(x=90).at(0, 1.6, 0), "old_pale", tone=-0.32)
     p.add(turned([(10.9, 9), (11.3, 9.4), (11.3, 11), (10.9, 11.4)]), "dark_iron", tone=0.04)
     p.add(box(12, 3, 9, 0.8).at(0, 0, 0), "iron", tone=-0.06)
-    p.add(box(6.4, 6, 5.4, 1.6).at(0, -3.4, 0), "iron", tone=-0.08)
-    p.add(box(17, 5, 8.4, 0.8).at(1.4, -8, 0), "iron", tone=0.04)
-    p.add(cone(4, 11).size(1, 1, 0.9).turn(z=-90).at(-6.8, -8.4, 0), "iron", tone=0.06)
-    p.paint(box(17.2, 1.2, 8.6).at(1.4, -10.3, 0), "steel", tone=0.02)
-    p.add(rod((-4, -11.4, 3.4), (11.6, -12.4, -1.4), 1.0), "old_wood", tone=0.08)
-    p.add(box(4.4, 4.2, 7, 0.7).turn(y=16).at(-3.4, -12.6, 3.2), "steel", tone=-0.08)
+    p.add(plate([(-3.6, -7), (3.6, -7), (2.6, -4), (3.6, -1), (-3.6, -1), (-2.6, -4)], 6), "iron", tone=-0.14)
+    p.add(box(17.4, 4.6, 8.6, 0.2).at(2.7, -9.2, 0), "iron", tone=-0.02)
+    p.add(plate([(-5, -7), (7, -7), (3.4, -4.6), (-3.4, -4.6)], 7), "iron", tone=-0.16)
+    p.add(tube([(-4.6, -8.4, 0), (-10, -8.9, 0), (-16.6, -10.8, 0)], [3.1, 2.6, 0.5]).size(1, 1, 1.25), "iron", tone=0.04)
+    p.paint(box(17.6, 1.2, 8.8).at(2.7, -11.4, 0), "steel", tone=0.04)
+    p.paint(box(1.8, 3, 1.8).at(8.6, -11.4, 0.6), "dark_iron", tone=-0.3)
+    p.add(rod((12.6, 12.6, 9), (11, -4, 6.4), 1.0), "old_pale", tone=0.02, skin=grain(5))  # The hammer leans on it, so the anvil's own shape shows.
+    p.add(box(7, 4.4, 4.4, 0.7).turn(z=-8).at(12.6, 12.4, 9), "steel", tone=-0.06)
     ground(p, 16, 12, 15, 3)
     return p
 
@@ -172,7 +174,7 @@ def rack():
     p.add(rod((11.6, 18, 6.4), (10.6, -20, 4.6), 0.95), "old_pale", tone=-0.06, skin=grain(9))
     p.add(plate([(0, -31.6), (2.7, -25), (1.2, -20.6), (-1.2, -20.6), (-2.7, -25)], 1.4, bevel=0.8).at(10.5, 0, 4.6), "steel", tone=0.08)
     p.add(rod((10.5, -20.8, 4.6), (10.6, -18, 4.6), 1.5), "dark_iron", tone=0.1)
-    p.add(plate([(1, -18), (6.6, -15.6), (4.6, -14), (6.4, -11), (1, -12.6)], 0.8).at(10, 0, 5), "old_red", tone=0.06, skin=folds(1.6))
+    p.add(cloth([(11, -16.4, 5.4), (13.6, -15.6, 5.4), (16, -12.6, 5.4), (17, -8.4, 5.4)], 4, 5, 2.6, 0.8, 2, 1), "old_red", tone=0.06)
     # shield
     s = turned([(0.1, -2.2), (6, -1.4), (9.6, 0.4), (9.6, 1.4), (0.1, 1.0)]).turn(x=90).turn(x=-14).at(9, 9.4, 12.4)
     p.add(s, "cloth_red", tone=0.02)
@@ -193,23 +195,23 @@ def dummy():
     for a in (20, 140, 260):
         r = math.radians(a)
         p.add(rod((0, 13, 0), (9 * math.sin(r), 20.4, 9 * math.cos(r)), 1.4), "old_wood", tone=-0.06, skin=grain(a))
-    p.add(turned([(2, -13), (6, -11.6), (7.6, -7), (6.4, -1), (7.4, 5), (6.4, 9.6), (0.1, 10.6)]).size(1, 1, 0.8), "sand", tone=-0.06, skin=straw(3))
-    for i in range(9):
-        a = i * 0.7
-        p.add(cone(1.7, 6).turn(z=180).at(6 * math.sin(a), 13.6, 4.8 * math.cos(a)), "sand", tone=-0.1 + 0.08 * (i % 2), skin=straw(i))
-    for y in (-4.6, 4):
-        p.add(turned([(7.2 if y < 0 else 7.4, y - 1), (7.9, y - 0.7), (7.9, y + 0.7), (7.2, y + 1)]).size(1, 1, 0.82), "leather", tone=0.06)
+    p.add(turned([(2, -13), (6.6, -11.4), (7.4, -7.6), (5.4, -3), (7, 1), (7.2, 4), (5.2, 7), (0.1, 8)]).size(1, 1, 0.8), "straw", skin=straw(3))
+    for y, big, count in ((-1.6, 6, 11), (8.4, 5.8, 11)):
+        for i in range(count):
+            a = i * 2 * math.pi / count + y
+            tip = (big + 1.8 + 0.8 * (i % 2)) * math.sin(a), y + 4.2 + 1.4 * (i % 3) * 0.6, 0.8 * (big + 1.8) * math.cos(a)
+            p.add(tube([(big * 0.8 * math.sin(a), y - 1, big * 0.64 * math.cos(a)), tip], 1.5, 0.5), "straw", tone=-0.04 + 0.1 * (i % 2), skin=straw(i))
+        p.add(turned([(6, y - 2), (7, y - 1.6), (7, y - 0.2), (6, y + 0.2)]).size(1, 1, 0.86), "leather", tone=0.12)
     for sx in (-1, 1):
-        p.add(rod((sx * 8, -7.2, 0), (sx * 14.6, -7.4, 0), 3.1, 2.6), "sand", tone=-0.04, skin=straw(7))
+        p.add(rod((sx * 8, -7.2, 0), (sx * 14.6, -7.4, 0), 3.1, 2.6), "straw", tone=0.02, skin=straw(7))
         p.add(ring(2.9, 0.7).turn(y=90).at(sx * 13, -7.4, 0), "leather", tone=0.05)
         for d in (-1.6, 0, 1.6):
-            p.add(cone(1, 4.4).turn(z=-90 * sx).at(sx * 15.4, -7.4 + d, d * 0.6), "sand", tone=0.02, seam=False)
+            p.add(cone(1, 4.4).turn(z=-90 * sx).at(sx * 15.4, -7.4 + d, d * 0.6), "straw", tone=0.08, seam=False)
     p.add(ball(6.4, 7, 6).at(0, -19.4, 0.6), "canvas", tone=0.2, skin=folds(2.6, "y", 0.4))
     p.add(turned([(3, -14.6), (4, -14), (3, -13.2)]), "leather")
     for sx in (-1, 1):
-        for r_ in (45, -45):
-            p.paint(box(3.4, 0.95, 20).turn(z=r_).at(sx * 2.5, -20.8, 10), "leather", tone=-0.36)
-    p.paint(box(5, 0.9, 20).turn(z=4).at(0, -17, 10), "leather", tone=-0.36)
+        p.paint(box(1.9, 1.9, 20).at(sx * 2.4, -18.8, 8).turn(y=-18), "black")
+    p.paint(box(6, 0.9, 20).turn(z=5).at(0, -15.4, 8).turn(y=-18), "leather", tone=-0.36)
     p.add(turned([(7.6, -23.4), (8.2, -22.6), (6.6, -22)]) | turned([(6.6, -22.6), (6.2, -26.4), (3.6, -29), (0.1, -29.8)]), "dark_iron", tone=0.12)
     p.add(tube([(0, -30, 5), (0, -31, 0), (0, -28, -6)], 1.0), "iron", tone=0.05)
     # an old sword cut and arrow
@@ -230,15 +232,14 @@ def lantern():
     L = (-6.8, -9, 0)
     p.add(turned([(0.1, -8.6), (1.6, -7.8), (4.6, -4.8), (4.8, -3.8), (0.1, -3.8)]).at(*L), "dark_iron", tone=0.12)
     p.add(turned([(4.4, 4), (4.8, 4.8), (3.6, 6), (0.1, 6)]).at(*L), "dark_iron", tone=0.1)
-    p.add(turned([(3.1, -4), (3.5, 0), (3.1, 4.2), (0.1, 4.2)]).at(*L), "ember", tone=0.05)
-    for i in range(6):
-        a = i * math.pi / 3 + 0.35
-        p.add(
-            rod((L[0] + 4.1 * math.sin(a), L[1] - 4, 4.1 * math.cos(a)), (L[0] + 4.1 * math.sin(a), L[1] + 4.2, 4.1 * math.cos(a)), 0.45),
-            "dark_iron",
-            tone=0.05,
-        )
-    p.lamp(L, 20, "ember", 1.0)
+    p.add(turned([(3.6, -4), (3.9, 0), (3.6, 4.2), (0.1, 4.2)]).at(*L), "ember", tone=-0.2)
+    front = lambda shape: shape.turn(y=-20).at(*L)  # The post is turned; the flame faces the viewer all the same.
+    p.paint(front(ball(2.7, 3.4, 30).at(0, 1, 0)), "ember", tone=0.0)
+    p.paint(front(plate([(0.3, -3), (1.4, 0.8), (1.1, 2.8), (0, 3.4), (-1.1, 2.8), (-1.4, 0.8)], 30).at(0, 0.6, 0)), "ember", tone=0.35)
+    for a in (-62, 62, 180):
+        r = math.radians(a)
+        p.add(front(rod((4.3 * math.sin(r), -4, 4.3 * math.cos(r)), (4.3 * math.sin(r), 4.2, 4.3 * math.cos(r)), 0.55)), "dark_iron", tone=0.05)
+    p.lamp((L[0], L[1], 4), 24, "ember", 1.7)
     for a in (-60, 20, 75):
         r = math.radians(a)
         p.add(rod((5 + 1.6 * math.sin(r), 14, 1.6 * math.cos(r)), (5 + 5.6 * math.sin(r), 22.6, 5.6 * math.cos(r)), 1.1), "old_wood", tone=0.02)
@@ -334,13 +335,14 @@ def sign():
     board(-18, 18, 1, -5, 0.04)
     board(-9.4, 17, -1, 4, 0.02)
     board(-1, 14, 1, 6, 0)
-    for x, y, z, r in ((-3.6, 21.4, 3, 3.4), (3.4, 21.6, 3, 3.8), (0.4, 22, 6, 2.6), (6.6, 22.4, 2, 2)):
-        p.add(ball(r, r * 0.74, r).at(x, y, z), "stone", tone=0.24, skin=cracks(3, 0.08, 0.1))
-    p.add(ball(3.2, 1.2, 2.4).at(3.2, 18.8, 3.6), "moss", tone=0.1)
+    for i, (x, y, z, w, h) in enumerate(((4.6, 20, 4, 10, 8), (-4, 21, 5.4, 7.6, 5.6))):
+        p.add(rock(w, h, w * 0.8, 3 + i).at(x, y, z), "stone", tone=0.14)
+    p.add(ball(2.6, 1, 2.4).at(6.6, 16.6, 3), "moss", tone=0.06)
     # a raven's feather of cloth tied to it
-    p.add(tube([(-0.4, 8, 2.4), (-4, 10.4, 3), (-5, 15, 3)], [1.2, 1.3, 0.5]), "old_red", tone=0.06, skin=folds(1.4))
-    p.add(turned([(2.1, 6.4), (2.8, 7), (2.8, 8.6), (2.1, 9.2)]).at(0.6, 0, 0), "old_red", tone=0.08)
-    ground(p, 13, 8, 23, 9, 0.2, 9)
+    p.add(cloth([(-0.6, 8.2, 3), (-3.4, 10, 3.4), (-5, 13.4, 3.4), (-7.4, 16.6, 3.4)], 3.4, 5.4, 2.6, 0.9, 2, 2), "old_red", tone=0.04)
+    p.add(turned([(2.1, 6), (3, 6.8), (3, 8.8), (2.1, 9.6)]).at(0.6, 0, 0), "old_red", tone=0.1)
+    p.add(ball(1.7, 1.5, 1.4).at(-1, 7.8, 3.6), "old_red", tone=0.16)
+    ground(p, 13, 8, 23, 9, 0.2, 6)
     return p
 
 
@@ -365,12 +367,11 @@ def spit():
         p.add(ball(1.5, 1, 1.5).at(x, 0.9, z), m, tone=0.06)
     for i in range(9):
         a = i * 2 * math.pi / 9
-        p.add(ball(2.8, 2, 2.6).at(11 * math.sin(a), 19.6, 11 * math.cos(a)), "stone", tone=0.16 + 0.08 * (i % 2), skin=cracks(3, 0.08, 0.1))
+        p.add(rock(6.6, 4.8, 5.6, i).at(11 * math.sin(a), 19.4, 11 * math.cos(a)), "stone", tone=0.08 + 0.06 * (i % 2))
     for a in (20, 80, 140):
         r = math.radians(a)
         p.add(rod((-8 * math.sin(r), 19, -8 * math.cos(r)), (8 * math.sin(r), 17.6, 8 * math.cos(r)), 1.5), "old_wood", tone=-0.16, skin=bark(a))
-    for x, z, h in ((-4.6, 2, 5.4), (-1.4, 4.4, 6.4), (2.4, 3, 6), (5.2, 1, 4.4)):
-        p.add(turned([(0.1, -h), (1, -h * 0.6), (1.9, -h * 0.2), (1.1, 0.6), (0.1, 0.8)]).at(x, 18, z), "ember")
+    p.fire((0, 19, 5), 13, 10, 4)
     p.lamp((0, 14, 5), 13, "ember", 0.9)
     p.add(rod((6, 3, 2), (11, -8, 4), 0.7), "old_pale", tone=0.1)
     ground(p, 20, 16, 20.4, 10, 0.8, 5)

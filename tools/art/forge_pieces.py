@@ -5,7 +5,7 @@ judge the forge by."""
 
 import math
 
-from forge import Piece, ball, box, cone, gem, plate, ring, rod, smooth, tube, turned
+from forge import Piece, ball, box, cone, cracks, gem, plate, ring, rod, smooth, tube, turned
 from forge_camp import CAMP
 from forge_demon import demon
 from forge_starfallen import starfallen, stride, suit
@@ -161,12 +161,13 @@ def tenacity():
 def mastery():
     """A hammer on the anvil."""
     p = Piece(yaw=-24, pitch=16)
-    top = plate([(-15, -3.4), (-9, -4.2), (10, -4.2), (10, 1.4), (3.6, 3), (-5, 3), (-9, 0.4)], 9, bevel=0.6)
-    p.add(top.at(0, 2, 0), "dark_iron", tone=0.12)
+    p.add(plate([(-6.4, -2.2), (11, -2.2), (11, 2), (4.4, 5), (-3.6, 5), (-6.4, 2.6)], 9, bevel=0.6), "dark_iron", tone=0.12)
+    p.add(tube([(-5, 1, 0), (-10.4, 0.6, 0), (-16.4, -1.6, 0)], [3.2, 2.7, 0.5]).size(1, 1, 1.3), "dark_iron", tone=0.16)
+    p.paint(box(17.8, 1.5, 9.4).at(2.3, -1.8, 0), "iron", tone=0.12)
     p.add(turned([(3.6, 4), (3.2, 7), (4.4, 10), (0.1, 10)]), "dark_iron", tone=0.05)
     p.add(box(15, 3.6, 11, 0.8).at(-1, 11.6, 0), "dark_iron", tone=0.1)
-    p.add(rod((-1, -5.8, 2), (13, -16, 4), 1.35), "wood")
-    head = box(6.4, 10, 6.4, 0.7).turn(z=53).at(-1.8, -6.6, 2)
+    p.add(rod((-1, -7.2, 2), (13, -17.4, 4), 1.35), "wood")
+    head = box(5.8, 9, 5.8, 0.7).turn(z=53).at(-1.8, -8, 2)
     p.add(head, "steel")
     p.add(plate([(0, -2.6), (0.7, -0.7), (2.6, 0), (0.7, 0.7), (0, 2.6), (-0.7, 0.7), (-2.6, 0), (-0.7, -0.7)], 1).at(-10.6, -7.4, 6), "ember", seam=False)
     return p
@@ -225,11 +226,10 @@ def gravestone():
     for crack in ([(9, 3), (5.4, 5), (5.6, 8), (2, 10)],):
         p.paint(tube(crack, 0.55, 0.3).size(1, 1, 30).turn(z=-5), "stone", tone=-0.5)
     p.add(box(23, 4.4, 11, 1).at(0, 14, 0), "stone", tone=0.08)
-    moss = ball(4.6, 2, 3).at(-7, 12, 4) | ball(3.4, 1.7, 3).at(6.6, 11.8, 5)
-    p.add(moss, "leaf", tone=-0.16)
-    p.paint(ball(5.4, 3.4, 9).at(-6.6, -13, 0) | ball(1.4, 3, 9).at(-6.6, -9.4, 0) | ball(1.2, 2.4, 9).at(-3.6, -10.6, 0), "leaf", tone=-0.06)
+    p.add(ball(4.6, 1.8, 3).at(-7, 12, 4) | ball(3.4, 1.5, 3).at(6.6, 11.8, 5), "moss", skin=cracks(1.8, 0.05, 0.16))
+    p.paint(ball(5.4, 3, 9).at(-6.6, -13, 0) | ball(1.3, 3, 9).at(-6.6, -9.4, 0) | ball(1.1, 2.2, 9).at(-3.6, -10.6, 0), "moss", tone=0.06)
     for x, z, lean in ((-12, 4, -2.4), (-10.6, 5, 0.6), (11, 5, 2.6), (9.6, 6, -0.4), (12.4, 4, 1)):
-        p.add(tube([(x, 16.4, z), (x + lean * 0.4, 12.4, z), (x + lean, 9.4, z)], 0.8, 0.3), "leaf", seam=False)
+        p.add(tube([(x, 16.4, z), (x + lean * 0.4, 12.4, z), (x + lean, 9.4, z)], 0.8, 0.3), "moss", tone=0.16, seam=False)
     return p
 
 
@@ -239,17 +239,16 @@ def cauldron():
     pot = turned([(9, -7), (10.4, -7.4), (10.8, -6), (9.8, -4.6), (12.4, -1), (12.6, 3), (10, 8), (5, 10.4), (0.1, 10.8)])
     p.add(pot - turned([(8.6, -9), (8.6, -5.4)]), "dark_iron", tone=0.08)
     brew = turned([(8.8, -6), (8.8, -5), (0.1, -5)])
-    p.add(brew, "emerald", tone=0.05)
-    for x, z, r in ((-3.4, 1, 1.9), (2.6, 3, 1.5), (3.4, -2, 2.2), (-1, 5.4, 1.1)):
-        p.add(ball(r).at(x, -6.2, z), "emerald", tone=0.1)
+    p.add(brew, "emerald", tone=-0.16)
+    for x, z, r in ((-4, 2.6, 1.7), (2.6, 1, 2.1), (5.6, -1, 1.2)):
+        p.add(ball(r).at(x, -5.8, z), "emerald", tone=-0.08)
     for a in (-52, 52, 180):
         s, c = math.sin(math.radians(a)), math.cos(math.radians(a))
         p.add(rod((7.4 * s, 7.4, 7.4 * c), (9.4 * s, 15, 9.4 * c), 1.6, 1.1), "dark_iron")
     p.add(ring(2.6, 0.8).turn(y=70).at(-12.6, -1.4, 3) | ring(2.6, 0.8).turn(y=-70).at(12.6, -1.4, 3), "iron")
     for a, b in (((-10, 16.4, 3), (6, 14.6, -3)), ((10, 16.4, 3), (-6, 14.8, -3)), ((0, 16.6, 8), (0, 14.4, -5))):
         p.add(rod(a, b, 1.7), "wood", tone=-0.06)
-    for x, z, h in ((-5.4, 1, 6), (-1.4, 4, 5), (3, 2, 7), (6.4, 0, 4)):
-        p.add(turned([(0.1, -h), (1.1, -h * 0.6), (1.9, -h * 0.2), (1, 0.6), (0.1, 0.8)]).at(x, 15.4, z), "ember")
+    p.fire((0, 16.4, 4), 15, 9.6, 6)
     p.lamp((0, 13.6, 7), 15, "ember", 0.95)
     return p
 

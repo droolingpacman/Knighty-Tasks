@@ -96,6 +96,7 @@ MATERIALS = {
     "leaf": Material("#0c2414 #1c4220 #33682c #569038 #8ab850 #c4dc84"),
     "ember": Material("#7a1606 #b8300a #e8620e #fa9a1e #fdd548 #fff6c0", glow=1.0),
     "blue_fire": Material("#123a86 #1f66c8 #35a0ee #74d6fc #c8f6ff #ffffff", glow=1.0),
+    "straw": Material("#241a13 #46331f #6f5531 #977a49 #bb9f68 #d9c494", grain=0.5, along="y", wear=0.1),
     "sand": Material("#7a4a14 #a87020 #d29a34 #ecc45c #fae69a"),
     "white": Material("#4c4a60 #8683a0 #b9b8cc #e2e2ec #ffffff"),
     "black": Material("#060509 #0d0c12 #17161f #262633 #474a5c", gloss=0.5),
@@ -337,6 +338,63 @@ def plate(points, thick=2.0, bevel=0.0, puff=0.0):
     return _solid(f, (*middle, 0), np.hypot(np.linalg.norm(q - middle, axis=1).max(), thick / 2 + puff))
 
 
+def cloth(points, wide, wide2=None, fold=2.4, deep=0.8, torn=1.6, seed=0):
+    """A strip of cloth hanging along a curve, `wide` at the top and `wide2` at its torn end, in folds that run down it: a scarf, a rag,
+    a pennant. A tube of the same red looks like a pipe. `fold`: how wide one is, `deep`: how far it stands out."""
+    line = along(points, 6)
+    n = len(line)
+    way = np.gradient(line[:, :2], axis=0)
+    way /= np.linalg.norm(way, axis=1)[:, None] + 1e-9
+    side = np.stack([-way[:, 1], way[:, 0]], 1)
+    half = np.interp(np.linspace(0, 1, n), [0, 0.7, 1], [wide / 2, (wide + (wide2 or wide)) / 4 * 1.05, (wide2 or wide) / 2])[:, None]
+    chance = np.random.default_rng(seed)
+    hem = [line[-1, :2] + side[-1] * half[-1] * t + way[-1] * torn * (chance.uniform(0.3, 1) if i % 2 else -chance.uniform(0.2, 0.8))
+        for i, t in enumerate(np.linspace(-1, 1, 5))]
+    outline = _polygon(np.concatenate([line[:, :2] - side * half, hem, (line[:, :2] + side * half)[::-1]]))
+    def place(p):
+        """How far across the strip a point is, how far down it, and how far before it."""
+        near = ((p[:, None, :2] - line[None, :, :2]) ** 2).sum(2).argmin(1)
+        off = p[:, :2] - line[near, :2]
+        return np.stack([(off * side[near]).sum(1), near.astype(float), p[:, 2] - line[near, 2]], 1)
+    def f(p):
+        across, down, front = place(p).T
+        wave = deep * np.sin(across * 2 * np.pi / fold + 0.9 * np.sin(down * 0.35 + seed)) * np.clip(down / 3, 0.3, 1)
+        d, z = outline(p[:, 0], p[:, 1]), np.abs(front - wave) - 0.7
+        return np.where((d > 0) & (z > 0), _len(d, z), np.maximum(d, z)) * 0.5
+    middle = (line.min(0) + line.max(0)) / 2
+    return Shape(f, (middle, np.linalg.norm(line - middle, axis=1).max() + wide + torn + deep), place)
+
+
+def rock(w, h, d, seed=0, faces=11):
+    """A broken stone, `w` by `h` by `d`: flat faces that meet in edges, each with one tone. Balls with cracks turn to rubble when small."""
+    chance = np.random.default_rng(seed)
+    n = chance.normal(size=(faces, 3))
+    n[0], n[1] = (-0.3, -1, 0.25), (-0.75, -0.15, 0.65)  # One face to the light and one toward the viewer, so it always reads.
+    n /= np.linalg.norm(n, axis=1)[:, None]
+    n = np.vstack([n, np.eye(3), -np.eye(3)])
+    far = np.concatenate([chance.uniform(0.62, 0.86, faces), np.ones(6)])
+    half = np.array([w, h, d]) / 2
+    flat = n / half
+    long = np.linalg.norm(flat, axis=1)
+    return _solid(lambda p: ((p @ flat.T - far) / long).max(1), (0, 0, 0), np.linalg.norm(half))
+
+
+def tongues(w, h, seed=0, count=4, inner=1.0):
+    """The outline of flames standing on y = 0: tongues of unlike height, each bent its own way. `inner` below 1: the same flames, that much
+    of them, for the hotter fire within."""
+    chance = np.random.default_rng(seed)
+    step, best, flames = w / count, count // 2, None
+    for i in range(count):
+        x = -w / 2 + step * (i + 0.5)
+        tall = h if i == best else h * (chance.uniform(0.62, 0.8) if (i - best) % 2 == 0 else chance.uniform(0.42, 0.56))
+        bend = step * chance.uniform(0.3, 0.6) * (1 if (i + seed) % 2 else -1)
+        r, t = step * 0.62 * inner, tall * (inner if inner == 1 else inner * 0.9)
+        curl = [(x - r * 0.7, 0), (x - r - bend * 0.2, -t * 0.25), (x - r * 0.7 - bend * 0.3, -t * 0.55), (x + bend, -t), (x + r * 0.6 - bend * 0.1, -t * 0.5), (x + r, -t * 0.22), (x + r * 0.7, 0)]
+        one = plate(curl, 1.6)
+        flames = one if flames is None else flames | one
+    return flames
+
+
 def turned(profile):
     """A shape turned on a lathe about the upright axis, from its right-hand outline: [(radius, y), ...] top to bottom."""
     q = [(r, y) for r, y in profile]
@@ -563,6 +621,14 @@ class Piece:
         """What of the solids so far lies inside `region` is of another material: stripes, an iris, a stain."""
         self.coats.append((region, MATERIALS[material], len(self.solids), tone))
         return self
+
+    def fire(self, at, w, h, seed=0, count=4):
+        """Flames `w` wide and `h` high standing at `at`, facing the viewer however the piece is turned: red at the rim, pale in the middle.
+        Light what's round them with `lamp`."""
+        place = lambda shape: shape.turn(y=self.yaw).at(*at)
+        self.add(place(tongues(w, h, seed, count)), "ember", tone=-0.3, seam=False)
+        for inner, tone in ((0.72, -0.02), (0.42, 0.3)):
+            self.paint(place(tongues(w, h, seed, count, inner).size(1, 1, 3)), "ember", tone=tone)
 
     def lamp(self, at, reach, material="ember", strength=1.0, tone=-3):
         """Something there gives light: what's near and faces it takes on the material's color."""
