@@ -65,7 +65,7 @@ Pages leave room. Structure is drawn with space and tone rather than frames:
   Nothing else uses it. The soft light behind the sack is fainter and only says something's in it.
 
 - A currency shows in one place at a time: Gold, Stars, Ingots and Scrolls are always in the top bar, so a page never repeats them. Hearts and
-  Crystals show beside the training that spends them (`CurrencyChip`).
+  Crystals show on the Training page that spends them (`CurrencyChip`).
 - The top bar's four counters just fit a phone at 26 px with amounts like "44.4K". The gaps between them give way first, from 32 px down to 8 (`TopBar.GAP`), so a fifth
   counter wouldn't fit.
 
@@ -100,12 +100,21 @@ and its actions (Equip, Level up or Enhance, Merge, Awaken, Fuse). The game behi
 outside the pop-up closes it. The Gear grid has no names at all: one row of four tiles per grade with
 a line between grades, locked items as dark silhouettes.
 
+## Rows learned level by level
+Training's drills and the Techniques share one row (`UpgradeRow`): the picture at 2× in a dark frame edged in the group's color, the name with the level at its right,
+what it gives now and next in green ("+12 → 13% ATK"), a bar of notches in the color, and a button that is only the price. A row that isn't open yet keeps its picture in the
+dark and says what opens it. A group has one color, on its rows' edges, bars and faint tint: Body crystal cyan, Heart red, Steel blue, Ember orange, Oak green.
+
+**Techniques** has the four Forms in a gold-tinted slab on top, with a Farming and Bosses switch, and the paths under it: one at a time behind three tabs on a phone, side by
+side on a wide screen. A slot's pop-up (`FormPicker`) shows its row's three Forms; a tap picks one and closes it. Three paths side by side leave little room, so what a Technique does must stay as
+short as "+4.8 → 5.2% crit chance".
+
 ## Red dots and held buttons
-**Red dots** mark where something can be done: a ready chest, affordable training, unspent level points, a
-favor to claim, an open promotion trial, a gear merge or upgrade, a skill to level, fuse or slot, a Technique to buy, the Shop's free pull, or enough for an x30 summon (on Camp and over the shop's door there), and Last Light while it waits (on Camp). They
+**Red dots** mark where something can be done: a ready chest, a drill to train, unspent level points, a
+favor to claim, an open promotion trial, a gear merge or upgrade, a skill to level, fuse or slot, a Technique to buy or a Form to pick, the Shop's free pull, or enough for an x30 summon (on Camp and over the shop's door there), and Last Light while it waits (on Camp). They
 sit on the bottom tabs, the sub-tabs and the tiles themselves, and come from `Alerts` (`scripts/systems/alerts.gd`).
 
-**Upgrade buttons repeat when held** (Growth rows, Techniques, Enhance, skill Level up), speeding up the longer
+**Upgrade buttons repeat when held** (Growth rows, Training, Techniques, Enhance, skill Level up), speeding up the longer
 they're held (`UITheme.hold_repeat`).
 
 ## Font

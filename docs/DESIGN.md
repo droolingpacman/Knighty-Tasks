@@ -59,10 +59,10 @@ where in the year the player meets them.
 
 | Category (examples) | Earns | Used for |
 |---|---|---|
-| 🐕 **Care** (pets, family, kids) | Hearts ❤️ | Vitality training (+5% HP per level) |
+| 🐕 **Care** (pets, family, kids) | Hearts ❤️ | [Training](GEAR_AND_CUSTOMIZATION.md#training-self--training): HP, healing, boss damage |
 | 🧹 **Chores** (dishes, laundry, trash) | Ingots ⛓️ | Enhancing gear |
 | 💼 **Work / Productivity** | Scrolls 📜 | Skill summons and Techniques |
-| 💪 **Health** (workout, walk, shower, water) | Crystals 💎 | Power training (+5% ATK per level) |
+| 💪 **Health** (workout, walk, shower, water) | Crystals 💎 | [Training](GEAR_AND_CUSTOMIZATION.md#training-self--training): ATK, crit damage, Gold and EXP |
 | 🎯 **Personal** (reading, hobbies, learning) | Stars ⭐ | Gear summons |
 
 **Tiers:** Small (1x), Medium (3x), Big (8x). "Took vitamins" = small, "Went to work" = big.
@@ -138,7 +138,7 @@ The code and the saves call it `Fireside`, its first name. Questions and answers
   most idle games, has the hero's portrait with their level at the left (tap it for Self › Level), the rank's
   crest (tap it for Self › Promotion), Gold, Stars, Ingots and Scrolls with a thin EXP bar under them, and a menu button at the
   right holding Past pages and Settings. The other two currencies, Hearts and Crystals, show
-  beside the training that spends them (`CurrencyChip`). Combat
+  on the Training page that spends them (`CurrencyChip`). Combat
   Power heads Self › Growth. Android's [back button](MENUS.md#the-back-button) goes back one step from anywhere, and every new screen takes part in it.
 - **Storage**: JSON save files in the app's private storage (`user://`). A few thousand log entries a year is
   tiny, so no database is needed, and it's easy to back up and export.
@@ -216,7 +216,7 @@ journal     tasks   id -> name, category, tier, pinned, hidden, archived, create
             times   day -> task id -> minutes since midnight when it was checked off that day
             firesides  day -> question id -> answer 1 to 5, and the note
 game save   gold, currencies, growth, training, items, equipped, summons, free_pull_day, skills,
-            skill_slots (the Farming set), boss_slots (the Bosses set), techniques, rank, hero_level, exp, attributes, errand, stage, best_stage,
+            skill_slots (the Farming set), boss_slots (the Bosses set), techniques, forms and boss_forms (the Form each set has picked in each row), rank, hero_level, exp, attributes, errand, stage, best_stage,
             waves (cleared in the lap under way), lap_done (its chest opened since the last boss), appearance, settings, outfits_seen, last_seen, spoils (earned while away and not collected yet: gold, exp, seconds), rested_until, cat_day (the last cat met), vesper (what the shopkeeper said and has told),
             alistair (the same for the owl, the last morning it brought the night's loot, and the last evening it flew down to the camp)
 ```

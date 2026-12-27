@@ -112,7 +112,7 @@ A rank is grade × 4 + star − 1, from 0. Saves hold the rank, so a new look or
 7. **Stand it at the camp:** run `python3 tools/art/camp.py`. Look at it there in `assets/sprites/camp/weapons.png`, and
    [change how it stands](CAMP.md#changing-the-shops-front-or-the-weapons) if head down makes no sense for it (`UPRIGHT`), or it's blunt and rests on its head (`RESTING`). A head with a face or a fire in it stands `UPRIGHT`.
 8. **Check it** in the game, with [the usual checks](ART_DIRECTION.md#before-it-goes-in):
-   `tools/dev/screenshots.sh capture out.gif 60 2 1 sub=3 allgear weapon=RANK`.
+   `tools/dev/screenshots.sh capture out.gif 60 2 1 sub=4 allgear weapon=RANK`.
 
 **Particles for something new:** add or change a row of `KINDS`. Short lives (under a second) keep them close to the weapon;
 long ones look like loose dirt.

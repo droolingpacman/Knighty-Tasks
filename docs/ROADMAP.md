@@ -5,29 +5,14 @@ thoughts go under **Ideas**, problems under **Bugs**. The design behind each sys
 
 ## Next up
 
-### Techniques: fill out the page and its place in the balance
-The user wants [Techniques](SKILLS_AND_PROMOTIONS.md#2-techniques-skills--techniques) up to par with skills and gear. **Settle the direction with the user first:** what a Technique
-should be (steady percentages, or choices that change how he fights), and whether the tree gets branches. What's there now:
-- **It's thin to look at:** four rows of three cards with a name, a level and one line of text. No pictures, nothing about what a Technique does in a fight, and no sense of a
-  tree. The text wraps in narrow columns; rows as on Growth would read better.
-- **It's thin to play:** twelve plain percentages, three of which are the bigger twin of an earlier one. Nothing to choose between but the order, and nothing tied to skills, sets or bosses.
-- **Some fade to nothing.** The ATK and HP ones add to the same percentage pool as gear, so by the end of a year all the ATK ones together are worth under 1%. Those with a pool to
-  themselves hold up: with crit, speed, skill damage and Gold, the whole tree is worth about three times the damage by then.
-- **It costs Scrolls, as skill summons do.** After a year 153 of its 260 points are bought, at the sim's even split. Any new cost or worth changes that split.
-- **Check with** the year sim over 20 seeds (the ranks keep [their days](SKILLS_AND_PROMOTIONS.md#simulated-year)), and set `Advice.TYPICAL` again. Points already bought must keep
-  their worth or come back as Scrolls (`/save-change`).
-- **Done when** the user is happy with what Techniques do and how the page looks, every one is worth its Scrolls through the year, and tests, screenshots on both Fold screens and docs are in.
-
-### Training on Growth: fill it out too
-Training is two rows on [Self › Growth](DESIGN.md#3-how-tasks-turn-into-game-power), and the only thing Crystals and Hearts pay for, so Health and Care tasks hang on it. **Settle the
-direction with the user first,** together with Techniques, as both have the same trouble.
-- **It fades to nothing.** Each level is +5% in the same pool as gear. For a typical knight all of Power training is worth at most 11% more ATK at Knight-Errant, 8% at Warden, and under 1% at
-  Abyssal Knight, where the next level adds 0.02%. So half a year in, a workout or a walk with the dog hardly shows in his strength. A multiplier of its own would mend that; whatever it
-  is, the year sim has to keep its days.
-- **It's thin to look at and to play:** Power and Vitality, one button each, at the bottom of a page of Gold upgrades. Ideas: a page or section of its own, more to train, milestones
-  that give something, and pictures.
-- Vitality's text says HP only, though it raises Regen too.
-- **Done when** a Crystal and a Heart are worth earning all year, the page is as full as its neighbors, and the sim, tests, screenshots and docs are in.
+### Training and Techniques: check on the phone
+In: [six drills](GEAR_AND_CUSTOMIZATION.md#training-self--training) on a page of their own, and [Techniques on three paths with Forms](SKILLS_AND_PROMOTIONS.md#2-techniques-skills--techniques),
+each with a picture of its own.
+- **Check on the phone:** the new pictures at their size (the redrawn ones above all: Battle Rhythm, Echo, Kindled, Killing Blow, Follow-Through), whether the four slots and the
+  switch between Farming and Bosses explain themselves, and whether a Form is felt in a fight: Echo's second numbers, Follow-Through's carried blow, Last Stand's gold flash.
+- **Forms to watch:** for bosses the year sim picks change from row to row through the year, but for farming it nearly always takes Follow-Through, Flowing Blade, Breaker and Killing Blow. If the user
+  does too, give the Ember Forms something for a farming lap.
+- **Done when** the user is happy with both pages and no Form is the only sensible pick of its row.
 
 ### Android's back button: check on the phone
 In: it goes back [one step at a time](MENUS.md#the-back-button) and leaves the app only from the battle.
@@ -349,8 +334,8 @@ The check-in is a talk at [the camp](CAMP.md), which is to become the player's o
   and its own levelling system (not copies and merges). Shown as a single gold-framed tile under the grade
   rows. Needs design choices first: how it's unlocked, what it levels with, and what it adds.
 - More cheats as testing needs them (currencies, skip to a rank, max a skill).
-- Combat Power shows only on the Self tab's Growth page; a header above the Growth / Level / Promotion /
-  Look tabs would keep it in view on all four.
+- Combat Power shows only on the Self tab's Growth page; a header above the Growth / Training / Level /
+  Promotion / Look tabs would keep it in view on all five.
 - A drag that starts on a Ledger row's check box doesn't scroll the list (the box keeps its touch so it
   can uncheck). If it gets in the way, let the box pass touches on and find its tap in the row's handler.
 - The slim Begin Trial button is 56 px tall (about 32 dp), under the 48 dp touch target; check on the phone
@@ -378,6 +363,8 @@ Rare, found in review:
 
 ## Recently done
 In short, newest first. How each works is in the other docs, and the whole story in git.
+- **Training is six drills on a page of its own,** and each level is worth as much late in the year as early. **Techniques** run on three paths (Steel, Ember, Oak), and each row opens a Form: one of
+  three ways to fight, picked for the Farming and the Bosses set apart. 30 new pictures, and tougher enemies so the ranks keep their days.
 - **Alistair flies down to the camp once an evening,** and stays there: it's on its perch on every later visit, and flies along in battle only until then. A red dot on the Camp tab shows
   while Last Light waits.
 - **Ingots and Scrolls are back in the top bar** beside Gold and Stars, so what there is shows on every page.

@@ -74,7 +74,7 @@ Each drawing costs 1 generation. Its words go in `images.json`: try seeds with `
 
 Then `python3 tools/art/player.py` (or with the names of the pieces to build), and look at them with `player_preview.py`: `--anims` for every frame in a look, `--pieces` for the
 whole wardrobe, `--gear` for every armor with its weapons and icons, `--poses` for the poses that go wrong first, `--mixed` for random mixes, `--weapons` for every weapon in his hands and `--beside` for him among the enemies.
-Finish with [the usual checks](ART_DIRECTION.md#before-it-goes-in): the Look page (`sub=3 worn=armor_4`) and a capture of a run and a swing.
+Finish with [the usual checks](ART_DIRECTION.md#before-it-goes-in): the Look page (`sub=4 worn=armor_4`) and a capture of a run and a swing.
 
 ### Drawing an armor
 About 10 generations with the tries, icon included; up to 20 if the armor takes more than one round. Look at the ones there are first ([the armors](#the-armors)): a new one must be told from them at a glance, by its shoulder first.

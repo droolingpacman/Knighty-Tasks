@@ -13,8 +13,8 @@ All numbers live in `scripts/systems/balance.gd` so they're easy to tune.
 | 🪙 **Gold** | Killing enemies and the chest ending each run (also earned offline), the daily chest | **Growth stats** (ATK, HP, Regen, Crit, Crit DMG, Attack Speed) |
 | ⭐ **Stars** | *Personal* tasks, chapter clears, the daily chest, Vesper's Favors | **Summoning** gear |
 | ⛓️ **Ingots** | *Chores* tasks, boss first-clears, the daily chest | **Enhancing** gear |
-| 💎 **Crystals** | *Health* tasks | **Power training** (ATK %) |
-| ❤️ **Hearts** | *Care* tasks | **Vitality training** (HP %, Regen) |
+| 💎 **Crystals** | *Health* tasks | **Training**, the Body drills (ATK, crit damage, Gold and EXP) |
+| ❤️ **Hearts** | *Care* tasks | **Training**, the Heart drills (HP, healing, boss damage) |
 | 📜 **Scrolls** | *Work* tasks, chapter clears, Vesper's Favors | **Skill summons** and **Techniques** (see [SKILLS_AND_PROMOTIONS.md](SKILLS_AND_PROMOTIONS.md)) |
 
 The idle half (Gold) gives slow, steady growth. The real-life half (tasks) pays for the big jumps.
@@ -41,13 +41,13 @@ Ten grades, each with four tiers (★1 → ★4), for **40 ranks per slot**:
 |---|---|---|---|
 | Rusted | grey | Shortsword, Hatchet, Spiked Club, Pitchfork | day 1 |
 | Iron | green | Arming Sword, Mace, War Axe, Halberd | day 1 |
-| Steel | blue | Longsword, Rapier, Warhammer, Partisan | days 1–10 |
-| Moonsteel | purple | Katana, Naginata, Crescent Axe, Ringblade | days 5–13 |
-| Ashen | orange | Runeblade, Censer, Greataxe, Flamberge | days 11–33 |
+| Steel | blue | Longsword, Rapier, Warhammer, Partisan | days 1–8 |
+| Moonsteel | purple | Katana, Naginata, Crescent Axe, Ringblade | days 3–13 |
+| Ashen | orange | Runeblade, Censer, Greataxe, Flamberge | days 13–33 |
 | Abyssal | crimson | Voidglass Edge, Trident, Thornmaul, Twinfang | about day 75 |
-| Hallowed | pale gold | Greatsword, Morningstar, Crozier, Lance | about day 155 |
+| Hallowed | pale gold | Greatsword, Morningstar, Crozier, Lance | about day 150 |
 | Eclipsed | teal | Reaver, Kris, Orbstaff, Harvester | about day 255 |
-| Primordial | magenta | Worldcleaver, Starhammer, Riftspear, Genesis Axe | about day 315 |
+| Primordial | magenta | Worldcleaver, Starhammer, Riftspear, Genesis Axe | about day 320 |
 | Wyrmforged | acid lime | Fang, Jawbone, Wingblade, Dragonbreath | about day 350 |
 
 \* From `tests/sim_year.gd`: a simulated year of steady task logging, 20 seeds, counting drops and merges.
@@ -114,12 +114,22 @@ the stat's icon and previews the hero's real stat before and after the purchase 
 `2.14K → 2.99K`), at the x1 / x10 / x100 amount picked beside the two-column stat summary. When a step is
 too small to change the rounded number, the row shows the gain as a percentage instead.
 
-**Training** (task resources) multiplies everything: Power training (Crystals) is +5% ATK per level, and
-Vitality training (Hearts) is +5% HP and Regen per level.
+### Training (Self › Training)
+Six drills, paid with what real tasks earn and nothing else:
+
+| Body, with Crystals (Health tasks) | Heart, with Hearts (Care tasks) |
+|---|---|
+| **Power:** ATK | **Vitality:** HP |
+| **Precision:** crit damage | **Recovery:** healing: regen, and every heal of his skills |
+| **Endurance:** Gold and EXP | **Courage:** damage to bosses and Trial monsters |
+
+Each level multiplies its stat by 1.01, and every tenth level by another 1.02, on top of everything else he has (`Balance.TRAINING_PCT`, `TRAINING_STEP_PCT`).
+So a workout or a walk with the dog adds as much to his strength in December as in January. The price rises to what a Big task pays on a full streak
+and stays there (`Balance.TRAINING_COST`), so a Big task always buys at least a level. There is no highest level.
 
 **Final stat formula:**
-`ATK = (10 + growth ATK) × (1 + weapon % + owned ATK % + training % + Technique % + skills' owned % + Might %)
-× rank multiplier`. HP works the same way (armor, Vitality training, Techniques and Fortitude).
+`ATK = (10 + growth ATK) × (1 + weapon % + owned ATK % + skills' owned % + Might %) × Power × Sharpened Edge
+× rank multiplier`. HP works the same way (armor, Fortitude, Vitality and Iron Hide).
 
 ---
 
@@ -162,7 +172,7 @@ year, with Grave Knight in its last quarter and the last ranks beyond it. Detail
 [SKILLS_AND_PROMOTIONS.md](SKILLS_AND_PROMOTIONS.md#5-the-1-year-pace).
 - **Offline earnings:** when you return, a [sack over the battle](MENUS.md#pages) holds the Gold and EXP you'd have earned on your current stage
   while you were away (`Offline`; whether the phone closed the game or kept it frozen in the background,
-  and only for absences over a minute), the laps' chests included. Nothing is paid before the tap: it waits in the save, and another absence adds to it, up to 8 hours in all (12 with the Warden and Champion ranks). It's worked out rather than played (`Combat.farm_rate`), within about 15% of live laps all year with a Farming set from Equip best,
+  and only for absences over a minute), the laps' chests included. Nothing is paid before the tap: it waits in the save, and another absence adds to it, up to 8 hours in all (12 with the Warden and Champion ranks). It's worked out rather than played (`Combat.farm_rate`), within about 20% of live laps all year with a Farming set from Equip best,
   and the year sim prints both.
 
 ---
