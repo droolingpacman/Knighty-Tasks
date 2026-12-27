@@ -18,6 +18,13 @@ should be (steady percentages, or choices that change how he fights), and whethe
   their worth or come back as Scrolls (`/save-change`).
 - **Done when** the user is happy with what Techniques do and how the page looks, every one is worth its Scrolls through the year, and tests, screenshots on both Fold screens and docs are in.
 
+### The forge: put it to use
+In: [the forge](ART_DIRECTION.md#the-forge) and `/forge`, which draw icons, props and simple creatures without PixelLab. Sixteen samples, none in the game.
+- **Ask the user** which samples they like: the twelve icons are one for each Technique, and the page above needs pictures; the barrel, gravestone and cauldron could stand
+  at the camp; the mimic could take the place of a lap's chest now and then, or be a Trial monster.
+- **Compare on the phone:** put a few in, and see whether they sit right beside PixelLab's.
+- **Done when** the user has picked, and the picks are in the game or the idea is dropped.
+
 ### Training on Growth: fill it out too
 Training is two rows on [Self › Growth](DESIGN.md#3-how-tasks-turn-into-game-power), and the only thing Crystals and Hearts pay for, so Health and Care tasks hang on it. **Settle the
 direction with the user first,** together with Techniques, as both have the same trouble.

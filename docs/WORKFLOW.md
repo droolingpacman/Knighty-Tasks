@@ -41,6 +41,7 @@ Type these in a Claude Code chat on this repository.
 | `/screenshots` | Takes screenshots of the game to check UI or art changes, or refreshes the screenshots in the docs. |
 | `/capture` | Records a few seconds of play as a GIF, plus a sheet of its frames, to check animation and effects or to show a change in motion. |
 | `/new-grade` | Adds a gear grade: four weapons, an armor, a ring and an amulet, their art, odds and pacing. Also the place to start for a single new armor or weapon. |
+| `/forge` | Draws a new icon, prop or simple creature in the game's look, free and without PixelLab: name what you want and it shows you a few to pick from. |
 | `/save-change` | A checklist for any change to what the game saves, so old saves and rolled-back updates keep working. |
 | `/retro` | After a feature: reviews the session and suggests changes to CLAUDE.md, the helpers, the shortcuts or the tests. |
 | `/skill-table` | Prints every skill's damage worth against its grade's budget. Use after changing a skill's numbers or adding one. |
