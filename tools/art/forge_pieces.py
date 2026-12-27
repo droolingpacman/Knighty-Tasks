@@ -1,10 +1,14 @@
 """What the forge can draw: one function per piece, its name the piece's. See forge.py for the shapes and materials.
 
-None of these is in the game yet: they're samples to choose from and to learn the forge by."""
+The camp's are in forge_camp.py, a grade of armor in forge_starfallen.py, a demon in forge_demon.py. None of these is in the game: they're samples to
+judge the forge by."""
 
 import math
 
 from forge import Piece, ball, box, cone, gem, plate, ring, rod, smooth, tube, turned
+from forge_camp import CAMP
+from forge_demon import demon
+from forge_starfallen import starfallen, stride, suit
 
 
 # --- One picture for each Technique -----------------------------------------------------------------------------------
@@ -284,4 +288,5 @@ FRAMES = {"mimic": 8}  # The creatures that move, and in how many frames.
 
 TECHNIQUES = (sharpen, iron_hide, plunder, keen_eye, focus, butcher, quick_mind, rhythm, tenacity, mastery, arcana, fortune)
 
-PIECES = {f.__name__: f for f in (*TECHNIQUES, barrel, gravestone, cauldron, mimic)}
+PIECES = {f.__name__: f for f in (*TECHNIQUES, barrel, gravestone, cauldron, mimic, *CAMP, starfallen, suit, stride, demon)}
+DRAWN = {"tent": "props", "starfallen": "icons", "suit": "creatures", "stride": "creatures", "demon": "creatures"}  # Those that come as a finished picture, and their kind.
