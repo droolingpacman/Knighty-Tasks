@@ -898,11 +898,13 @@ def head(gape=0, glow=True):
 
 def great_horn(size, at, far=False):
     """In the picture's own plane, from a point on it."""
-    q = Piece(size, flesh=0.6, facets=3.0, spot=(size[0] / 2, size[1] / 2, 1), nicks=False)
+    q = Piece(size, flesh=0.6, facets=3.0, spot=(size[0] / 2, size[1] / 2, 1), nicks=False, fall=0)
     k = 0.9 if far else 1
     pts = [(at[0] + x * k, at[1] + y * k, z) for x, y, z in ((0, 3, 0), (9, -5, 0), (16, -17, 1), (14, -31, 3), (3, -41, 5), (-12, -44, 7))]
     th = [5.6 * k, 6.0 * k, 5.6 * k, 4.5 * k, 2.8 * k, 0.4]
-    q.add(tube(pts, th, steps=6), "bone", tone=-0.08 if far else 0.1)
+    horn = tube(pts, th, steps=6)
+    horn.own = lambda p: p  # Its shades lie across the curve, not along it.
+    q.add(horn, "bone", tone=-0.08 if far else 0.1)
     lin = along(pts, 6)
     n = len(lin)
     for i in (2, 4, 8, 11, 17):

@@ -260,7 +260,7 @@ def chop():
     p.paint(plate([(-5, 3), (5, 3), (5, 8), (-5, 8)], 10).turn(z=24).at(7.6, -4.6, 1), "steel", tone=0.14)
     for x, y, z, a, t in ((-13, 10, 4, 14, 0), (-15, 10, -5, -6, -0.06), (-13.6, 4.6, 0, 30, 0.05)):
         lg = rod((-7, 0, 0), (7, 0, 0), 3.2).turn(y=a).at(x, y, z)
-        p.add(lg, "old_wood", tone=t, skin=fibers(1.4, 0.6, 0.1, int(a), 1))
+        p.add(lg, "old_wood", tone=t, skin=fibers(1.5, 0.6, 0.1, int(a), 7))
         p.add(
             turned([(2.8, -0.5), (2.8, 0.5), (0.1, 0.5), (0.1, -0.5)])
             .turn(z=90)
@@ -281,9 +281,9 @@ def crates():
 
     def crate(at, s, a, t):
         g = lambda q: q.turn(y=a).at(*at)
-        p.add(g(box(s, s, s, 0.4)), "crate", tone=t, lies="x")
+        p.add(g(box(s, s, s, 0.4)), "crate", tone=t, lies="xz")
         for k in (-0.25, 0.02, 0.28):
-            p.paint(g(box(s * 1.2, 0.55, s * 1.2).at(0, k * s, 0)), "crate", tone=t - 0.3)
+            p.paint(g(box(s * 1.2, 1.05, s * 1.2).at(0, k * s, 0)), "crate", tone=t - 0.34)
         b = s * 0.5
         w = s * 0.17
         for x in (-1, 1):
@@ -332,11 +332,11 @@ def sign():
         p.paint(ball(0.8, 0.8, 5).at(d * -3.4, 0, 0).turn(z=a).at(0, y, 3.4), "dark_iron")
 
     board(-18, 18, 1, -5, 0.04)
-    board(-9.4, 17, -1, 4, -0.06)
+    board(-9.4, 17, -1, 4, 0.02)
     board(-1, 14, 1, 6, 0)
     for x, y, z, r in ((-3.6, 21.4, 3, 3.4), (3.4, 21.6, 3, 3.8), (0.4, 22, 6, 2.6), (6.6, 22.4, 2, 2)):
         p.add(ball(r, r * 0.74, r).at(x, y, z), "stone", tone=0.24, skin=cracks(3, 0.08, 0.1))
-    p.add(ball(3.2, 1.2, 2.4).at(3.2, 18.8, 3.6), "leaf", tone=-0.12)
+    p.add(ball(3.2, 1.2, 2.4).at(3.2, 18.8, 3.6), "moss", tone=0.1)
     # a raven's feather of cloth tied to it
     p.add(tube([(-0.4, 8, 2.4), (-4, 10.4, 3), (-5, 15, 3)], [1.2, 1.3, 0.5]), "old_red", tone=0.06, skin=folds(1.4))
     p.add(turned([(2.1, 6.4), (2.8, 7), (2.8, 8.6), (2.1, 9.2)]).at(0.6, 0, 0), "old_red", tone=0.08)

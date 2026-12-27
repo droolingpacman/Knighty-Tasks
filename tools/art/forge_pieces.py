@@ -262,12 +262,12 @@ def mimic(frame=0):
     lunge = (0, 1, 2.4, 1, -3, -7, -6, -2)[frame]
     lift = (0, 0.6, 1.2, -2, -4, -2, 0.6, 0)[frame]
     lean = (0, 3, 8, 4, -5, -9, -4, 0)[frame]
-    p = Piece((64, 64), yaw=52, pitch=16, ground=True, kind="creatures", spot=(0, -6, 0.62))
+    p = Piece((64, 64), yaw=52, pitch=16, ground=True, kind="creatures", spot=(0, -6, 0.62), nicks=False)
     def body(shape):
         return shape.turn(x=lean).at(0, lift, -lunge)
     def lid(shape):
         return body(shape.at(0, 0, 6.5).turn(x=gape).at(0, -5, -6.5))
-    p.add(body(box(22, 10, 13, 0.6)), "wood", lies="x")
+    p.add(body(box(22, 10, 13, 0.6)), "wood", lies="xz")
     p.add(body(box(2.8, 10.8, 13.8, 0.3).at(8.6, 0, 0).mirror() | box(22.6, 1.8, 13.8, 0.3).at(0, -4.4, 0)), "old_gold")
     dome = rod((-11, 0, 0), (11, 0, 0), 6.6) & box(22, 14, 14).at(0, -7, 0)
     hoop = (rod((-11, 0, 0), (11, 0, 0), 7.2) & box(24, 16, 16).at(0, -8, 0)) & box(2.8, 40, 40).at(8.6, 0, 0).mirror() - rod((-11, 0, 0), (11, 0, 0), 5.4)

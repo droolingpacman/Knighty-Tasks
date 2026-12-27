@@ -27,6 +27,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 OUT = HERE / "forged"
 OUTLINE = (6, 5, 9)
+SHADE = (25, 18, 21)  # What the deepest shade of every material leans to, so that a piece of many materials holds together.
 LIGHT = np.array([-0.52, -0.66, 0.54])  # Toward the light: the upper left, a little in front.
 DRAFT = "FORGE_DRAFT" in os.environ  # A rough picture in a fraction of the time, to pose something big.
 SAMPLES = 4  # Rays per pixel, each way. A pixel takes the part most of its rays hit, so edges stay hard.
@@ -37,9 +38,10 @@ SAMPLES = 4  # Rays per pixel, each way. A pixel takes the part most of its rays
 # Tones from the deepest shade to the glint, read off the library's own pieces. Shades lean cold or red, lights lean
 # warm, as there; the last tone is only for glints. `cuts` are the brightnesses (0..1) where one tone gives way to the next.
 class Material:
-    def __init__(self, tones, gloss=0.0, metal=0.0, glow=0.0, grain=0.0, along=None, wear=0.0, cuts=None):
+    def __init__(self, tones, gloss=0.0, metal=0.0, glow=0.0, grain=0.0, along=None, wear=0.0, cuts=None, chips=0.0):
         self.tones = [tuple(int(t[i:i + 2], 16) for i in (1, 3, 5)) for t in tones.split()]
         self.gloss, self.metal, self.glow, self.grain, self.along, self.wear = gloss, metal, glow, grain, along, wear
+        self.chips = chips  # How readily its edges chip and its ends split: wood and stone.
         n, top = len(self.tones) - 1, 0.92 if gloss >= 0.5 else 0.76
         self.cuts = cuts or [0.2 + (top - 0.2) * i / (n - 1) for i in range(n)]
 
@@ -57,13 +59,13 @@ MATERIALS = {
     "star": Material("#5a6ae0 #86a0ff #b4ccff #dcecff #ffffff #ffffff", glow=1.0),
     "hex": Material("#3a1078 #6a22c0 #9c48f0 #c88cff #ecd0ff #ffffff", glow=1.0),
     "leather": Material("#1e0c08 #3f1a0d #62311b #86502f #a87650", wear=0.4),
-    "wood": Material("#1f0e0a #44251a #68402a #8a5b36 #b07f4c", grain=0.9, along="y", wear=0.3),
-    "old_wood": Material("#1a1115 #35251f #563b2c #775640 #9a7c58", grain=0.8, along="y", wear=0.4),  # Weathered: the camp's.
-    "old_pale": Material("#33231d #5c4331 #866849 #ab8f67 #d0ba90", grain=0.7, along="y", wear=0.3),
-    "crate": Material("#1a1115 #3a271e #5f4230 #83603f #a98a5e", grain=0.25, along="y", wear=0.2),
+    "wood": Material("#1f0e0a #44251a #6b3f26 #96602f #c78d45 #e8bf74", grain=0.9, along="y", wear=0.3, chips=1.0),
+    "old_wood": Material("#1a1115 #30201c #4f3629 #755338 #a0774a #cba36b", grain=0.8, along="y", wear=0.4, chips=1.0),  # Weathered: the camp's.
+    "old_pale": Material("#2e1f1a #573a28 #8a5f38 #b27d44 #dba95f #edd08c", grain=0.7, along="y", wear=0.3, chips=1.0),
+    "crate": Material("#1a1115 #38241b #604028 #8d6239 #b98a4c #dcb572", grain=0.25, along="y", wear=0.2, chips=1.0),
     "moss": Material("#141a17 #28311f #3f4b2a #68713a #96984f", wear=0.3),
     "earth": Material("#1b1416 #30231f #48362a #625039 #80704e", wear=0.4),
-    "pale_wood": Material("#3a1d10 #6f3b1e #a06a34 #c79452 #e6c280", grain=0.8, along="y", wear=0.25),
+    "pale_wood": Material("#3a1d10 #6f3b1e #a4682f #cf9a4a #ebc67a #f8e3a8", grain=0.8, along="y", wear=0.25, chips=1.0),
     "hide_red": Material("#1a0810 #3d101b #6b1a22 #9c2f2a #d3643f", cuts=[0.17, 0.4, 0.6, 0.8]),
     "demon": Material("#1b0711 #3e0f1c #701a23 #a6302a #da6536 #ffc27e", gloss=0.3, cuts=[0.17, 0.38, 0.57, 0.7, 0.83]),
     "plum": Material("#0d0912 #1b1320 #2c1e33 #432e4a #624564 #8d6a86", cuts=[0.17, 0.38, 0.57, 0.72, 0.88]),
@@ -74,18 +76,19 @@ MATERIALS = {
     "membrane": Material("#0f0509 #270a14 #451120 #67202a #8c3a36 #b8624c"),
     "bone": Material("#33231f #6b5646 #9c8568 #ccb890 #ebdfba #fffbe8", gloss=0.15, wear=0.3),
     "paper": Material("#5e3218 #a06f35 #cea155 #edd891 #fbf0c4"),
-    "stone": Material("#1d1a22 #37333f #55525c #787680 #9d9ca2", wear=0.5),
+    "stone": Material("#1d1a22 #37333f #55525c #787680 #9d9ca2", wear=0.5, chips=0.6),
     "red": Material("#2c060d #5e0f18 #8c1a1f #bb2220 #e2321f #f47a66 #ffffff", gloss=0.7),
     "blood": Material("#30050b #6a0c12 #a01418 #d2241e #f2604a", gloss=0.5),
     "cloth_red": Material("#26070d #4a0f18 #701a22 #96282c #b8443c"),
     "cloth_blue": Material("#0f1530 #1c2a58 #2c4684 #4569ae #7398d2"),
     "canvas": Material("#1d1815 #3a3029 #5d5040 #847459 #a89776 #cabb98", wear=0.02),
     "sail": Material("#2c251e #4a4234 #6a5e4c #898069 #b1a48c #d6ceb5"),  # The canvas, wood and rope of the tent in the camp.
+    "tent_floor": Material("#1f0e0a #44251a #68402a #8a5b36 #b07f4c"),
     "rope": Material("#452e22 #724e35 #957250 #c79b74"),
     "lamplit": Material("#170b0b #2c1410 #4d2415 #7a3f1c #ad6828 #dd9c43 #f8d27e"),
     "faded": Material("#1d0b0d #35151a #532025 #713029 #91503c"),
     "wool_red": Material("#2a090d #4d1119 #741d23 #9a2f2d #bd4d3f"),
-    "old_red": Material("#1c0809 #360f12 #561a1c #78292a #994039 #b85f4c", wear=0.1),
+    "old_red": Material("#1c0809 #360f12 #561a1c #78292a #933a33 #aa5342", wear=0.1),
     "ice": Material("#04303f #01617b #148da5 #32bdd8 #6fe9fb #c9f6fc #ffffff", gloss=0.9),
     "sapphire": Material("#0c1a44 #1b3a86 #2c64c4 #4a94ea #92c8ff #ffffff", gloss=0.9),
     "violet": Material("#1f0a38 #42186a #69309c #9450cc #bb84ec #e6c8ff #ffffff", gloss=0.8),
@@ -204,14 +207,23 @@ def box(w, h, d, r=0.0):
     return _solid(f, (0, 0, 0), np.linalg.norm([w, h, d]) / 2)
 
 
+def _run(a, b):
+    """Where a point is on something that runs from a to b: y along it, so grain and strands do too."""
+    y = (b - a) / (np.linalg.norm(b - a) + 1e-9)
+    x = np.cross(y, [0, 0, 1.0]) if abs(y[2]) < 0.9 else np.array([1.0, 0, 0]) - y * y[0]
+    x /= np.linalg.norm(x)
+    axes = np.stack([x, y, np.cross(x, y)], 1)
+    return lambda p: (p - a) @ axes
+
+
 def rod(a, b, r, r2=None):
-    """A round bar from a to b, `r` thick at a and `r2` at b."""
+    """A round bar from a to b, `r` thick at a and `r2` at b. Its own y runs from a to b."""
     a, b = (np.array([*q, 0, 0][:3], float) for q in (a, b))
     r2 = r if r2 is None else r2
     def f(p):
         t = np.clip((p - a) @ (b - a) / ((b - a) @ (b - a)), 0, 1)
         return _len(*(p - a - t[:, None] * (b - a)).T) - (r + (r2 - r) * t)
-    return _solid(f, (a + b) / 2, np.linalg.norm(b - a) / 2 + max(r, r2))
+    return Shape(f, (np.array((a + b) / 2, float), np.linalg.norm(b - a) / 2 + max(r, r2)), _run(a, b))
 
 
 def along(points, steps=14):
@@ -237,7 +249,8 @@ def tube(points, r, r2=None, steps=8):
         w -= t[..., None] * d
         return (np.sqrt((w * w).sum(2)) - (thick[:-1] + np.diff(thick) * t)).min(1)
     middle = (line.min(0) + line.max(0)) / 2
-    return _solid(f, middle, np.linalg.norm(line - middle, axis=1).max() + thick.max())
+    own = _run(line[0], line[-1]) if np.linalg.norm(line[-1] - line[0]) > 1 else lambda p: p
+    return Shape(f, (np.array(middle, float), np.linalg.norm(line - middle, axis=1).max() + thick.max()), own)
 
 
 def muscle(a, b, r, r2=None, flat=1.0, low=0.5, blunt=0.0):
@@ -524,24 +537,25 @@ class Piece:
     light in small hard patches. facets: chisels it into flat planes about that many pixels wide, as a hand would draw
     them, where a sculpture shades off smoothly. sinew: how strongly strokes along the muscles break up the
     borders between its tones (0.1 to 0.25), which would otherwise be the smooth rings of a rendered ball. nicks: use leaves its marks on what's
-    worn; off for a part drawn on its own for something bigger."""
+    worn; off for what moves, where they'd jump about, and for a part drawn on its own for something bigger. fall: how much darker the lower right of the whole piece is than its upper
+    left, so that it's lit as one thing and not part by part; its deepest shades are shared too. 0 for neither."""
 
     def __init__(self, size=32, fit=None, pitch=0, yaw=0, ground=False, kind="icons", spot=None, haze=0.0, outline=True,
-            flesh=0.0, facets=0.0, sinew=0.0, nicks=True):
+            flesh=0.0, facets=0.0, sinew=0.0, nicks=True, fall=0.26):
         self.w, self.h = (size, size) if isinstance(size, int) else size
         self.fit = fit or min(self.w, self.h) - 2
         self.pitch, self.yaw, self.ground, self.kind, self.spot, self.haze = pitch, yaw, ground, kind, spot, haze
         self.outline, self.flesh, self.facets, self.sinew, self.rim_light = outline, flesh, facets, sinew, None
-        self.nicks = nicks
+        self.nicks, self.fall = nicks, fall
         self.solids, self.coats, self.dots, self.lamps, self.lying = [], [], {}, [], {}
         self.samples = 1 if DRAFT else SAMPLES if max(self.w, self.h) <= 64 else SAMPLES - 1
 
     def add(self, shape, material, seam=True, tone=0.0, skin=None, lies=None):
         """`seam`: a dark line where it stands before another part. `tone` makes the whole part lighter or darker.
         `skin`: what its surface is like (cracks, scales, planks, folds...). `lies`: "x" or "z" for a board or beam that is longest
-        that way, so the grain of its wood runs along it and not across."""
+        that way, so the grain of its wood runs along it and not across; "xz" for a box planked all round."""
         if lies:
-            self.lying[len(self.solids)] = "xyz".index(lies)
+            self.lying[len(self.solids)] = ["xyz".index(a) for a in lies]
         self.solids.append((shape, MATERIALS[material], seam, tone, skin))
         return self
 
@@ -693,6 +707,11 @@ class Piece:
             seen = depth[part >= 0]
             near, far = np.percentile(seen, [98, 2])
             tone -= self.haze * np.clip((near - depth) / (near - far + 1e-9), 0, 1)
+        if self.fall and (part >= 0).any():
+            ys, xs = np.nonzero(part >= 0)
+            far = 0.5 * (xs - xs.min()) / (np.ptp(xs) + 1) + 0.5 * (ys - ys.min()) / (np.ptp(ys) + 1)
+            own_light = np.array([m[0].glow > 0 for m in (self._made_of(i, -1) for i in range(len(self.solids)))])
+            tone[ys, xs] += np.where(own_light[part[ys, xs]], 0, self.fall * (0.45 - far))
         return self._pixels(part, coat, tone, depth, normal, groove, glow, scale)
 
     def _made_of(self, part, coat):
@@ -758,7 +777,7 @@ class Piece:
             if m.gloss:
                 tone[at] += m.gloss * 0.9 * glint[at] ** 26
             if m.grain:
-                q = own * np.where(np.arange(3) == self.lying.get(key[0], 1 if m.along == "y" else 0), 0.13, 1)
+                q = own * np.where(np.isin(np.arange(3), self.lying.get(key[0], [1 if m.along == "y" else 0])), 0.13, 1)
                 tone[at] += m.grain * 0.34 * (_noise(q, 1.5) - 0.5)
             if m.wear:
                 lumps = _noise(own, 3.0, 3)
@@ -791,7 +810,7 @@ class Piece:
         level = self._edges(P, C, level, D, N, scale)
         level[G & (P >= 0)] = np.minimum(level[G & (P >= 0)], 0)
         if self.nicks:
-            level = self._nicked(P, C, level)
+            level = self._chipped(P, C, self._nicked(P, C, level))
         img = Image.new("RGBA", (w, h))
         rim = self._rimmed(P, C, level, D, N, scale)
         for y, x in np.argwhere(P >= 0):
@@ -801,7 +820,9 @@ class Piece:
             tones = self._made_of(P[y, x], C[y, x])[0].tones
             step = self.dots.get((x, y), 0)
             n = level[y, x] + (step if isinstance(step, int) else 0)
-            c = np.array(tones[int(np.clip(n, 0, len(tones) - 1))], float) if n >= 0 else (np.array(tones[0]) + OUTLINE) / 2
+            c = np.array(tones[int(np.clip(n, 0, len(tones) - 1))], float) if n >= 0 else np.array(OUTLINE, float)
+            if n == 0 and self.fall and not self._made_of(P[y, x], C[y, x])[0].glow:
+                c = c * 0.45 + np.array(SHADE) * 0.55
             lit = [] if self._made_of(P[y, x], C[y, x])[0].glow else self.lamps  # Fire isn't lit by fire.
             for i, (_, _, color, _) in enumerate(lit):  # In three steps, so it stays pixel art.
                 mix = np.searchsorted([0.16, 0.34, 0.56], L[y, x, i]) * 0.17
@@ -814,18 +835,49 @@ class Piece:
                 img.putpixel((x, y), (0, 0, 0, 0) if what is None else (*(int(what[i:i + 2], 16) for i in (1, 3, 5)), 255))
         return img
 
+    def _lengthwise(self, P):
+        """Which way on the picture each part's own up and down runs: the grain of wood."""
+        right, down, _ = self._camera()
+        out = {}
+        for i in np.unique(P[P >= 0]):
+            c, own = self._middles[i], self.solids[i][0].own
+            run = np.array([(own((c + a)[None]) - own((c - a)[None]))[0, self.lying.get(i, [1])[0]] for a in (right, down)])
+            step = np.round(run / (np.abs(run).max() + 1e-9)).astype(int) if np.abs(run).max() > 0 else np.array([0, 1])
+            out[i] = (int(step[0]), int(step[1])) if step.any() else (0, 1)
+        return out
+
+    def _chipped(self, P, C, level):
+        """Edges that have seen use: notches of ink cut in from the outline, and ends of wood split along the grain. The outline itself stays."""
+        h, w = level.shape
+        out, taken, lengthwise = level.copy(), np.zeros((h, w), bool), self._lengthwise(P)
+        solid = np.pad(P >= 0, 1)
+        room = {i: self.solids[i][1].chips * (P == i).sum() / 85 for i in lengthwise}
+        spots = np.argwhere(P >= 0)
+        luck = _hash(np.stack([spots[:, 1], spots[:, 0], P[P >= 0]], 1).astype(np.int64), 29)
+        for y, x in spots[np.argsort(luck, kind="stable")]:
+            i = P[y, x]
+            if room[i] < 1 or taken[max(0, y - 4):y + 5, max(0, x - 4):x + 5].any() or C[y, x] >= 0:
+                continue
+            roll = int(_hash(np.array([[x, y, 7]]), 31)[0] * 997)
+            for dx, dy in ((0, 1), (-1, 0), (1, 0), (0, -1)):  # Inward from the outline: the lit upper edges first, where it shows.
+                if solid[y + 1 - dy, x + 1 - dx]:
+                    continue
+                along = abs(dx * lengthwise[i][0] + dy * lengthwise[i][1])
+                cut = [(y + dy * k, x + dx * k) for k in range(2 + roll % 2 if along and self.solids[i][1].along else 1 + roll % 3 // 2 + (dy == 1))]
+                beside = [(y + k * dx, x + k * dy) for k in (-2, -1, 1, 2)]  # Not on a corner, where it would shave off a sliver.
+                if all(0 <= b < h and 0 <= a < w and P[b, a] == i for b, a in cut + beside + [(cut[-1][0] + 2 * dy, cut[-1][1] + 2 * dx)]):
+                    room[i] -= 1
+                    for b, a in cut:
+                        out[b, a], taken[b, a] = -1, True
+                    break
+        return out
+
     def _nicked(self, P, C, level):
         """What use has done to it, as a hand would put it: a few nicks and scratches, each a short dark stroke with light on its lower lip, well apart
         from each other. Speckle spread evenly over everything looks like a filter."""
         h, w = level.shape
         out, taken = level.copy(), np.zeros((h, w), bool)
-        right, down, _ = self._camera()
-        lengthwise = {}  # Which way on the picture a part's own up and down runs: the grain of wood.
-        for i in np.unique(P[P >= 0]):
-            c, own = self._middles[i], self.solids[i][0].own
-            run = np.array([(own((c + a)[None]) - own((c - a)[None]))[0, self.lying.get(i, 1)] for a in (right, down)])
-            step = np.round(run / (np.abs(run).max() + 1e-9)).astype(int) if np.abs(run).max() > 0 else np.array([0, 1])
-            lengthwise[i] = (int(step[0]), int(step[1])) if step.any() else (0, 1)
+        lengthwise = self._lengthwise(P)
         room = {i: (P == i).sum() / 70 for i in lengthwise}  # A handle or a rim is too small to carry any.
         spots = np.argwhere(P >= 0)
         luck = _hash(np.stack([spots[:, 1], spots[:, 0], P[P >= 0]], 1).astype(np.int64), 17)
