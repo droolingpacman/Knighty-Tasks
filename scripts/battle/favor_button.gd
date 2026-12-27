@@ -5,8 +5,6 @@ extends Button
 
 const SIDE := 72.0
 const FLAME := Vector2(36, 45) ## The flame in the icon.
-const RINGS := 7
-const RING := 5 ## Art pixels, two screen pixels each.
 const LIGHT := Color("f0913c")
 const REACH := 8.0 ## Taps count this far outside it, for a thumb-sized target.
 
@@ -56,18 +54,10 @@ func _process(delta: float) -> void:
 	_lantern.modulate = Color.WHITE.lerp(Color(1.5, 1.4, 1.2), bright if _ready_to_claim else 0.0)
 
 
-## The light round the flame: rings of art pixels, fainter outward.
+## The light round the flame.
 static func halo() -> Texture2D:
 	if _halo == null:
-		var side := RINGS * RING * 2
-		var img := Image.create(side, side, false, Image.FORMAT_RGBA8)
-		for y in side:
-			for x in side:
-				var ring := int(Vector2(x + 0.5 - side / 2.0, y + 0.5 - side / 2.0).length() / RING)
-				if ring < RINGS:
-					img.set_pixel(x, y, Color(LIGHT, 0.5 * pow(1.0 - float(ring) / RINGS, 1.6)))
-		img.resize(side * 2, side * 2, Image.INTERPOLATE_NEAREST)
-		_halo = ImageTexture.create_from_image(img)
+		_halo = UITheme.light_rings(LIGHT, 0.5, 2)
 	return _halo
 
 

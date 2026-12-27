@@ -25,6 +25,7 @@ func _setup() -> PlayerState:
 func _teardown() -> void:
 	for n in _nodes:
 		n.free()
+	_nodes.clear()
 	_game.state = _saved_state
 	_game.stats_changed()
 
@@ -1138,7 +1139,10 @@ func test_the_floating_icons_keep_their_corners() -> void:
 		assert_true(buffs.position.x > at.x * 0.75, "beside a boss's HP bar")
 		assert_false(buffs.intersects(auto) or lantern.intersects(auto))
 		var sack := view.spoils.get_rect()
-		assert_true(sack.end.x > at.x - 20.0 and sack.position.y >= buffs.end.y and not sack.intersects(auto), "the sack under the buffs")
+		assert_true(absf(sack.get_center().x - at.x / 2.0) <= 1.0, "the sack in the middle")
+		assert_true(sack.position.y >= view._stage_bar.get_rect().end.y and sack.end.y <= view._ground_y() - BattleView.HEADS, "in the open sky")
+		assert_false(sack.intersects(auto) or sack.intersects(buffs) or sack.intersects(lantern))
+		assert_eq(view.spoils.roomy, at.y > 440, "smaller with a menu open")
 		assert_true(lantern.end.x < view._hero_x() - 24.0 * BattleView.PIXEL_SCALE * 0.5, "not on the knight")
 	_game.journal = journal
 	_teardown()
@@ -1149,15 +1153,22 @@ func test_the_sack_pays_with_one_tap() -> void:
 	var s := _setup()
 	var sack: SpoilsButton = _panel("res://scripts/battle/spoils_button.gd")
 	var told := []
-	sack.collected.connect(func(paid, _from): told.append(paid))
+	sack.collected.connect(func(paid, _from, _sky, _roomy): told.append(paid))
 	assert_false(sack.visible)
 	Offline.gather(s, 3600.0)
 	_game.changed.emit()
-	assert_true(sack.visible)
-	assert_false(sack._full.visible)
+	assert_true(sack.visible and sack.arriving)
+	sack.drop()
+	assert_false(sack.disabled, "it can be caught as it falls")
+	for i in 120:
+		sack.step(1.0 / 60.0)
+	assert_true(sack._words.visible and sack._hint.visible and sack._fall < 0.0, "landed")
+	assert_eq(sack._words.text, "1h of loot")
 	Offline.gather(s, 99 * 3600.0)
 	_game.changed.emit()
-	assert_true(sack._full.visible)
+	assert_true(sack.arriving, "more comes in the same way")
+	assert_true(sack._words.text.ends_with("(full)"), sack._words.text)
+	sack.drop()
 	var gold := s.gold
 	var waiting: float = s.spoils["gold"]
 	sack.pressed.emit()
@@ -1183,25 +1194,60 @@ func test_the_gold_counter_waits_for_the_coins() -> void:
 	_teardown()
 
 
-## On a phone a fight's countdown reaches toward the corner: a boss's leaves the sack its place there, a Trial's sends it lower.
-func test_the_sack_keeps_clear_of_a_countdown() -> void:
+## A boss fight and a Trial have the sky to themselves; the sack is back after them.
+func test_the_sack_waits_out_a_fight() -> void:
 	var s := _setup()
 	Offline.gather(s, 3600.0)
-	var trial: bool = _game.combat.trial_active
+	var combat: Combat = _game.combat
+	_game.combat = Combat.new(Stats.compute(s))
 	var view := BattleView.new()
 	Engine.get_main_loop().root.add_child(view)
 	_nodes.append(view)
 	view.size = Vector2(720, 700)
-	for kind in ["", "griffon"]:
-		_game.combat.trial_active = kind != ""
-		view._process(0.0)
-		view._boss_bar._place(kind)
-		view._boss_bar._clock.text = "60s"
-		view._boss_bar.position = Vector2(180, BattleView.BUTTON_Y)
-		var clock := Rect2(view._boss_bar.position + view._boss_bar._clock.position, view._boss_bar._clock.get_combined_minimum_size())
-		assert_false(view.spoils.get_rect().intersects(clock), "Trial" if kind != "" else "boss")
-	_game.combat.trial_active = trial
+	view._process(0.0)
+	assert_true(view.spoils.visible)
+	for fight in ["boss_active", "trial_active"]:
+		_game.combat.set(fight, true)
+		view._sync_spoils(0.0)
+		assert_false(view.spoils.visible, fight)
+		_game.combat.set(fight, false)
+		view._sync_spoils(0.0)
+		assert_true(view.spoils.visible)
+	_game.combat = combat
 	_teardown()
+
+
+## Alistair carries a night's loot in once a morning; the sack is there to tap as soon as it's let go, and nothing is lost if a boss comes.
+func test_alistair_brings_the_sack_in_the_morning() -> void:
+	for boss in [false, true]:
+		var s := _setup()
+		var combat: Combat = _game.combat
+		_game.combat = Combat.new(Stats.compute(s))
+		Vesper.clock = {"day": "2026-10-06", "hour": 7}
+		s.alistair["met"] = true
+		Offline.gather(s, 8 * 3600.0)
+		var view := BattleView.new()
+		Engine.get_main_loop().root.add_child(view)
+		_nodes.append(view)
+		view.size = Vector2(720, 700)
+		view._sync_spoils(0.1)
+		assert_true(view.courier.is_busy() and view.spoils.disabled, "on its way")
+		assert_eq(s.alistair["brought"], "2026-10-06")
+		if boss:
+			_game.combat.boss_active = true
+			view._sync_spoils(0.1)
+			_game.combat.boss_active = false
+		else:
+			for i in 40:
+				view._sync_spoils(0.1)
+			assert_true(view.courier.says.visible, "it says a line")
+		for i in 120:
+			view._sync_spoils(0.1)
+		assert_false(view.courier.is_busy(), "off to bed")
+		assert_true(view.spoils.visible and not view.spoils.disabled and view.spoils._hint.visible)
+		Vesper.clock = {}
+		_game.combat = combat
+		_teardown()
 
 
 func test_auto_button_follows_and_sets_the_setting() -> void:

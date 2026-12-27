@@ -48,6 +48,7 @@ const FX_TEX := {
 	"spark": preload("res://assets/sprites/fx/spark.png"),
 }
 const HIT_SPARK := Color(1.0, 0.95, 0.8, 0.9)
+const HEADS := 170.0 ## The sky ends this far above the road, over the fighters' heads.
 const BUTTON_Y := 100.0 ## The loot tally and a boss's bar, under the stage bar.
 const FX_FRAME := 48
 const FX_SECONDS := 0.35
@@ -166,7 +167,8 @@ var _boss_bar := BossBar.new()
 var _loot: LootPanel
 var favor_button: FavorButton ## Opens Vesper's Favors, at the bottom left.
 var buffs := HBoxContainer.new() ## Lasting buffs as icons at the top right, under the stage bar. Another buff joins as a child.
-var spoils := SpoilsButton.new() ## The sack of what he earned while away, in the top right corner or under the buffs.
+var spoils := SpoilsButton.new() ## The sack of what he earned while away, in the middle of the sky.
+var courier := OwlCourier.new() ## Alistair, bringing it in the morning.
 var owl := OwlEscort.new() ## Alistair, flying along while Last Light waits.
 var _auto: AutoButton ## The AUTO switch at the bottom right.
 var _aura: Sprite2D ## Loops under the hero while a buff skill is active.
@@ -268,6 +270,7 @@ func _ready() -> void:
 	buffs.add_child(FiresideButton.new()) # the rest Last Light brought
 	add_child(buffs)
 	add_child(spoils)
+	add_child(courier)
 	owl.say = _float_text
 	_world.add_child(owl)
 	_world.move_child(owl, 0) # behind the fighters
@@ -452,8 +455,7 @@ func _process(delta: float) -> void:
 	favor_button.position = Vector2(8, size.y - favor_button.size.y - 8.0)
 	buffs.size = buffs.get_combined_minimum_size()
 	buffs.position = Vector2(size.x - buffs.size.x - 8.0, BUTTON_Y - 4.0)
-	var corner_taken := buffs.size.x > 0.0 or c.trial_active # a boss's countdown leaves room for one icon, a Trial's for none
-	spoils.position = Vector2(size.x - SpoilsButton.SIDE.x - 8.0, BUTTON_Y - 4.0 + (SpoilsButton.SIDE.y if corner_taken else 0.0))
+	_sync_spoils(delta)
 	_sync_biome(delta)
 	_sync_boss_bar(delta)
 	_curtain.color.a = c.fade_alpha()
@@ -779,6 +781,23 @@ func _sync_boss_bar(delta: float) -> void:
 			Promotion.TWISTS.get(foe["kind"], {}).get("text", "") if foe["fury"] else "", foe["lifted"] > 0.0)
 	else:
 		_boss_bar.show_fight(foe, String(foe["kind"]).capitalize(), c.boss_timer, Balance.BOSS_TIME, delta)
+
+
+## What he earned while away comes in once there's a quiet stretch of road on screen to see it: from Alistair on a morning, else by itself.
+func _sync_spoils(delta: float) -> void:
+	var c := Game.combat
+	spoils.fighting = c.boss_active or c.trial_active or c.intro > 0.0
+	spoils.place(size.x, _ground_y() - HEADS)
+	if not is_visible_in_tree():
+		return
+	if spoils.arriving and spoils.visible and get_viewport().get_embedded_subwindows().is_empty():
+		var at := Vesper.now()
+		if spoils.roomy and not courier.is_busy() and Alistair.brings(Game.state, at):
+			courier.bring(spoils, Alistair.bring(Game.state, at["day"], Game.rng)["text"])
+		else:
+			spoils.drop()
+	courier.step(delta, size.x, spoils.fighting)
+	spoils.step(delta)
 
 
 ## A boss's special on its way: a ring closes on the boss, and the blow falls as it shuts.

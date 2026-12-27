@@ -2,7 +2,8 @@ class_name VesperSays
 extends PanelContainer
 ## Vesper speaking to the knight on the road: her face and a line, over the battle. She keeps quiet about
 ## how it reaches them (the lantern). Tapping it sends it away; it leaves by itself once there's been time to
-## read it. In the Shop she speaks from behind her counter instead (Shopkeeper).
+## read it. In the Shop she speaks from behind her counter instead (Shopkeeper). Alistair's words on the road are in one too,
+## without a face, as it's there itself (OwlCourier).
 
 const FACE := Rect2(24, 0, 48, 48) ## Her head in a frame of the Shopkeeper's sheet, in art pixels.
 const WIDTH := 680.0
@@ -34,8 +35,8 @@ static func face(scale: int) -> TextureRect:
 	return t
 
 
-func _init() -> void:
-	name = "VesperSays"
+func _init(who := "Vesper") -> void:
+	name = who + "Says"
 	visible = false
 	custom_minimum_size = Vector2(WIDTH, 0)
 	add_theme_stylebox_override("panel", UITheme.box(Shopkeeper.BUBBLE, UITheme.GOLD.darkened(0.4), 1, 6, PAD))
@@ -44,6 +45,7 @@ func _init() -> void:
 	row.add_theme_constant_override("separation", GAP)
 	add_child(row)
 	_face = face(2)
+	_face.visible = who == "Vesper"
 	row.add_child(_face)
 	var box := VBoxContainer.new()
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -51,9 +53,9 @@ func _init() -> void:
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	box.add_theme_constant_override("separation", 0)
 	row.add_child(box)
-	var who := UITheme.label("Vesper", 22, UITheme.GOLD)
-	who.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	box.add_child(who)
+	var title := UITheme.label(who, 22, UITheme.GOLD)
+	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(title)
 	speech = UITheme.label("", TEXT_SIZE)
 	speech.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	speech.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -77,7 +79,7 @@ func stop() -> void:
 	_left = 0.0
 
 
-## Called by the Guide while there's room for her; the line waits while there isn't.
+## Called by the Guide (or OwlCourier) while there's room for it; the line waits while there isn't.
 func advance(delta: float) -> void:
 	_left -= delta
 	_typed += delta * LETTERS

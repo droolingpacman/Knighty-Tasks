@@ -177,6 +177,21 @@ static func floating_icon(icon_name: String, scale := PX) -> Texture2D:
 	return _nav_icons[key]
 
 
+## A soft light in 7 rings of 5 art pixels, fainter outward from `strength`; `scale` screen pixels to one of art.
+static func light_rings(color: Color, strength: float, scale: int) -> Texture2D:
+	const RINGS := 7
+	const RING := 5
+	var side := RINGS * RING * 2
+	var img := Image.create(side, side, false, Image.FORMAT_RGBA8)
+	for y in side:
+		for x in side:
+			var ring := int(Vector2(x + 0.5 - side / 2.0, y + 0.5 - side / 2.0).length() / RING)
+			if ring < RINGS:
+				img.set_pixel(x, y, Color(color, strength * pow(1.0 - float(ring) / RINGS, 1.6)))
+	img.resize(side * scale, side * scale, Image.INTERPOLATE_NEAREST)
+	return ImageTexture.create_from_image(img)
+
+
 static func build() -> Theme:
 	var t := Theme.new()
 	t.default_font = font("body")

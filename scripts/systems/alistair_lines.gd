@@ -1,5 +1,5 @@
 class_name AlistairLines
-## Everything Alistair says at the camp, by topic. Which topic it picks, and when, is in alistair.gd.
+## Everything Alistair says at the camp, and as it brings the night's loot, by topic. Which topic it picks, and when, is in alistair.gd.
 ## Who it is and how it talks: docs/ALISTAIR.md. Read it before writing for it.
 ##
 ## Words filled in: {n} and {N} a number ("seven", "Seven"; digits past twenty), {rank}. Every line must fit three rows of
@@ -283,6 +283,16 @@ const LINES := {
 		"I flew along with you tonight. Did you see me? I tried to keep up.", "You always get up again. I've seen it. I tell the sparrows about it.",
 		"What do you think about, when you're walking? I think about landing.", "The skeletons look so surprised when you come. I feel a bit sorry for them. Only a bit.",
 		"When I grow up I'd like to be brave like that. I might be grown up already. I'm not sure.", "I like you better sitting down. I mean, I like you both ways. This is just closer."],
+	# --- In the morning, over the battle, with the night's loot: two rows at most (VesperSays) ---
+	"brought": ["You left all this on the road. I picked it up.", "It's a lot heavier than a mouse. I didn't know things could be.",
+		"I stayed up to give you this. Goodnight. Morning, I mean.", "Here. I only dropped it twice. Three times, now.",
+		"Is this yours? It was all along the road behind you.", "Good morning. I'm not very good at mornings. This is for you.",
+		"I counted the coins. I got to nine, and then I started again.", "The purple one hums a little. I held it very carefully.",
+		"That's the most I've ever carried. My wings feel like soup.", "It's past my bedtime, so I'll go in now. This is for you.",
+		"I nearly asked the geese to help. I'm glad I didn't.", "I was going to leave it by your fire. Then I wanted to see you.",
+		"I saved this for last, before bed. It's the nicest bit of my night.", "I had to rest on every chimney. There are more than I thought.",
+		"I'd have put a ribbon on it, but I've only got the one.", "Oh, good, it landed. I'm still learning landings. Mine and other people's.",
+		"You kept going all night. I flew behind you and tidied up.", "I can't stay, my eyes are closing. One of them's already asleep."],
 	"chat_rest": ["You look more rested already. I'm keeping watch, so it counts double.", "Just sit. I'll tell you if anything happens. Nothing's going to.",
 		"This is my favorite part. When it's all been said and nobody goes.", "The fire's doing the talking now. It's better at it than me."],
 }

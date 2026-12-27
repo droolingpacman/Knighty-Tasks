@@ -11,6 +11,8 @@ const CHAT_WORN := 0.25 ## How often its small talk is about what it has on, on 
 const CHAT := ["chat", "chat_vesper", "chat_knight", "chat_rest"]
 const HAPPY := ["rank", "land", "streak", "total", "evenings", "goal", "christmas", "bye_high"] ## Said with fluffed feathers, as are glad replies.
 const CURIOUS := ["ask_", "note"] ## Topics said with its head tilted.
+const MORNING := [5, 11] ## Between these hours it brings what the knight earned overnight, before it goes to bed...
+const BRINGS := 3 * 3600.0 ## ...if there's this many seconds' worth.
 ## What it calls out over the battle as it joins the knight.
 const CALLS := ["Hoo?", "Hello!", "Hoo hoo.", "It's me!", "Evening!", "Wait for me!"]
 
@@ -19,6 +21,7 @@ const CALLS := ["Hoo?", "Hello!", "Hoo hoo.", "It's me!", "Evening!", "Wait for 
 static func new_memory() -> Dictionary:
 	return {
 		"met": false,
+		"brought": "", # day key of the last morning it brought the loot
 		"recent": [], # hashes of the lines it said, oldest first
 		"marks": {"rank": 0, "land": 0, "streak": 0, "total": 0, "evenings": 0}, # the highest it has spoken of
 	}
@@ -30,6 +33,8 @@ static func load_memory(saved: Variant) -> Dictionary:
 	if not saved is Dictionary:
 		return m
 	m["met"] = saved.get("met") is bool and saved["met"]
+	var brought = saved.get("brought")
+	m["brought"] = brought if brought is String and DayKey.is_valid(brought) else ""
 	if saved.get("recent") is Array:
 		for h in saved["recent"].slice(-RECENT_MAX):
 			if h is float or h is int:
@@ -48,6 +53,12 @@ static func is_about(hour: int) -> bool:
 ## "low", "mid" or "high": how it takes an answer, 1 to 5.
 static func mood_of(answer: int) -> String:
 	return "low" if answer <= 2 else ("mid" if answer == 3 else "high")
+
+
+## Whether it brings the loot that waits (Offline) at `at` (Vesper.now()): once a morning, a night's worth, to someone it has met.
+static func brings(state: PlayerState, at: Dictionary) -> bool:
+	return state.alistair["met"] and at["hour"] >= MORNING[0] and at["hour"] < MORNING[1] \
+		and state.alistair["brought"] != at["day"] and state.spoils["seconds"] >= BRINGS
 
 
 # --- What it says -----------------------------------------------------------------
@@ -103,6 +114,12 @@ static func goodnight(state: PlayerState, answers: Dictionary, rng: RandomNumber
 	if mood == "low" or low >= 4:
 		return _say(state, "bye_low", {}, rng)
 	return _say(state, "bye_high" if mood == "high" and low <= 1 else "bye", {}, rng)
+
+
+## As it brings the loot, which is then done for the day.
+static func bring(state: PlayerState, day: String, rng: RandomNumberGenerator) -> Dictionary:
+	state.alistair["brought"] = day
+	return _say(state, "brought", {}, rng)
 
 
 ## A tap once the evening's done.
