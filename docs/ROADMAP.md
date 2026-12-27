@@ -117,8 +117,8 @@ Farming should flow more as it does in Slayer Legend (inspiration, not a copy): 
 In: [plain icons without plates](MENUS.md#pages), with Vesper's lantern at the bottom left (the user's pick, for now) and lasting buffs in a row at the top right.
 - **Check on the phone:** whether the lantern is easy to hit and in nobody's way, whether AUTO on and off tell apart at a glance and it stays in the corner with a menu open, and whether a claimable
   favor's glow is noticed. Short skill buffs (Battle Cry, Frenzy) have no icons, as they'd flicker in and out.
-- **The sack of time-away loot:** whether it's noticed and clear without being in the way, whether the amounts stay long enough to read, and how Alistair's morning delivery feels
-  (first opening between 5 and 11 AM, after at least 3 hours away).
+- **The sack of time-away loot:** whether it's noticed and clear without being in the way, whether the amounts stay long enough to read, and whether Alistair
+  bringing every one stays welcome when the game is opened often.
 - **Done when** the user has tried it on the phone.
 
 ### Tasks rework
@@ -358,8 +358,8 @@ Rare, found in review:
 ## Recently done
 In short, newest first. How each works is in the other docs, and the whole story in git.
 - **Ingots and Scrolls are back in the top bar** beside Gold and Stars, so what there is shows on every page.
-- **The sack stands in the open sky:** large, with what's in it and what to do written under it, and big amounts in its place after the tap. It drops in from above, and on
-  a morning Alistair brings it, says a line and goes to bed.
+- **The sack stands in the open sky:** large, with what's in it and what to do written under it, and big amounts in its place after the tap. Alistair brings it every
+  time, whatever the hour, and has something to say about it.
 - **A sack to tap for time away:** the Gold and EXP earned while the game was closed wait in a sack over the battle, and fly to the top bar with a tap. The Welcome back pop-up is gone.
 - **A pass over all the text:** letters stand evenly now, without the holes round i, l and full stops, and lines in the menus, Vesper's and Alistair's that didn't make sense were rewritten.
 - **Briefings:** `/briefing` makes a page about the project in the game's look, told by Vesper, to send to someone. The first tells how the game was built.

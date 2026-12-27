@@ -13,7 +13,7 @@ down of an evening because it wants to know how the knight's day was, and that's
 - It lives in the oak over Vesper's shop, in a hole with a branch of its own. It can hear her sweep, and sits on her chimney when it's cold.
 - They're neighbours and fond of each other. She leaves her lamp on for it and says it's for customers. She answers its questions, and wouldn't call them friends;
   it would.
-- It sleeps through the day and only knows from others what one is like. It wakes at dusk.
+- It sleeps through the day, unless there's loot to bring, and only knows from others what one is like. It wakes at dusk.
 - The cloak came off a scarecrow. It asked first. The clasp is bronze, and there are pockets.
 - It keeps things it finds: a button, a ribbon from Vesper, the last thing people say before the lights go out.
 - It weighs about a loaf. It's brave about small things, a bit scared of geese, and still working on its landings.
@@ -42,15 +42,20 @@ Short, plain, open. Where Vesper leaves the kind thing out, Alistair says it, th
 - Read it aloud beside one of Vesper's. If she could say it, it isn't Alistair's.
 
 ## When it comes
-From 5 PM until midnight, the hours of Last Light, and once in the morning before it goes to bed. By day the camp is the knight's own, and the perch stands empty.
+From 5 PM until midnight, the hours of Last Light, and whenever there's loot to bring. By day the camp is the knight's own, and the perch stands empty.
 - **At the camp** it flies down as the knight walks up to the fire, or at 5 PM if the player is already there. A tap on it, or the Last Light button, starts the talk.
   Afterwards it stays, and a tap brings small talk. It leaves at midnight, though never in the middle of a talk, and one put off keeps it about until 5 AM or until
   it's finished.
 - **Over the battle** it flies along behind the knight while Last Light waits. It calls out once as it joins him, and a tap on it goes to the camp, where the talk
   starts by itself. Once the evening is done it flies on ahead.
-- **In the morning** it brings what the knight earned overnight: the first time the game is opened between 5 and 11 AM with at least 3 hours of
-  [loot](MENUS.md#pages) waiting, once they've met. It comes in low and wobbly under a sack nearly as big as itself, lets go, says one line and flies home to sleep. The sack can be
-  tapped as soon as it's let go. It has picked everything up off the road behind him, and finds it far heavier than a mouse. If a boss or a Trial starts it drops the sack and leaves.
+- **With the loot:** at any hour it brings the sack of what the knight earned while away ([the sack](MENUS.md#pages)), every time there's one. It comes in low and wobbly under a
+  sack nearly as big as itself, lets go, says something and flies home. The sack can be tapped as soon as it's let go. It has picked everything up off the road behind him, and finds it far
+  heavier than a mouse.
+  - Flying along with him already, it goes off for the sack first and comes back to him after. There's never a second owl.
+  - What it says suits the hour: the night's loot (the first sack between 5 and 11 AM worth 3 hours or more) before it goes to bed, a sack by day that woke it up, the evening, the middle of the night.
+  - A sack worth less than half an hour only gets a word called out, as does one brought with a menu open, where a line would cover it.
+  - Before they've met at the camp it's too shy to say anything.
+  - If a boss or a Trial starts it lets go and leaves without a word, and the sack is there after the fight.
 
 **The talk:** a hello, six questions with a reply to each, the note, and a goodnight that suits the answers. A tap finishes the line, another goes on. "Back" changes an
 answer. The questions and the note are on a panel made of the [menus' kit](MENUS.md#pages), with its face in a socket as Vesper's is in her Favors; the hello,
@@ -72,7 +77,7 @@ Lines it said lately stay away until the rest of their topic has been used, as w
 | `scripts/ui/fireside_talk.gd` (`FiresideTalk`) | The talk on screen |
 | `scripts/ui/owl.gd` (`Owl`) | Alistair at the camp: flying in, landing, sitting, leaving |
 | `scripts/battle/owl_escort.gd` (`OwlEscort`) | Alistair over the battle in the evening |
-| `scripts/battle/owl_courier.gd` (`OwlCourier`) | Alistair bringing the loot in the morning (`Alistair.brings`; lines under `brought`, two rows at most) |
+| `scripts/battle/owl_courier.gd` (`OwlCourier`) | Alistair bringing the loot (`Alistair.hand_over`; lines under `brought_...`, two rows at most) |
 
 ## How it looks
 **The masters are `tools/art/pixellab/owl/alistair.png`** (sitting, 40×40) **and `fly.png`** (flying, 48×48). When this table and a master disagree, the master is right.
