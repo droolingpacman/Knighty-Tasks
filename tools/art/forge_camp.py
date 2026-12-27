@@ -7,7 +7,7 @@ import math
 import numpy as np
 from PIL import Image
 
-from forge import Piece, ball, both, box, cloth, cone, cracks, drape, fibers, folds, gores, plate, ring, rock, rod, scales, tube, turned
+from forge import Piece, ball, both, box, bricks, cloth, cone, cracks, drape, fibers, folds, gores, plate, ring, rock, rod, scales, tube, turned
 
 STANDS = dict(ground=True, kind="props")
 
@@ -378,4 +378,63 @@ def spit():
     return p
 
 
-CAMP = (tent, anvil, rack, dummy, lantern, chop, crates, sign, spit)
+def stove():
+    """A stone range: a fire under an arch, its wood beside it, a pot and a pan on the iron top, a chimney behind."""
+    p = Piece((64, 64), fit=62, yaw=-20, pitch=16, **STANDS)
+    def arch(x, w, top, foot, deep):
+        r = w / 2
+        curve = [(x + r * math.cos(a), top + r - r * math.sin(a)) for a in np.linspace(0, math.pi, 13)]
+        return plate([(x + r, foot), *curve, (x - r, foot)], deep)
+    stones = bricks(9, 5.4, 0.085, 0.1)
+    # the chimney breast, narrowing to its stack
+    p.add(plate([(-15, 1), (-15, -12), (-7.6, -20), (-7.6, -31), (7.6, -31), (7.6, -20), (15, -12), (15, 1)], 9).at(0, 0, -7), "stone", tone=0.16, skin=stones)
+    p.add(box(18.4, 3, 11.6, 0.4).at(0, -31, -7), "stone", tone=0.16)
+    # the body, with its two arches
+    body = box(42, 18, 20).at(0, 10, 1)
+    fire, store = arch(-8, 17, 3.6, 18, 17).at(0, 0, 6), arch(12, 11, 7, 18, 17).at(0, 0, 6)
+    p.add(body - fire - store, "stone", tone=0.18)
+    # joints cut only where there's wall to spare, so the arches stay clear
+    for x, y, w in ((-19, 6.4, 4), (-19.4, 11.4, 3), (2.4, 5.6, 5), (2, 11.4, 3), (2, 15, 3), (19.6, 6, 4), (19.8, 12, 3)):
+        p.paint(box(w, 0.8, 4).at(x, y, 11), "stone", tone=-0.36)
+    for z, y, d in ((-2, 6.4, 16), (4, 12, 14), (-6, 12, 5)):
+        p.paint(box(4, 0.8, d).at(-21, y, z), "stone", tone=-0.36)
+    for z, y in ((3, 3.8), (-3, 9.2), (5, 9.2), (0, 14.8)):
+        p.paint(box(4, 4.8, 0.9).at(-21, y, z), "stone", tone=-0.36)
+    p.add(box(44, 2.6, 22, 0.4).at(0, 18.6, 1.4), "stone", tone=0.04, lies="x")
+    # the arch stones
+    for x, r, y, n in ((-8, 9.8, 12.1, 7), (12, 6.6, 12.5, 5)):
+        for i in range(n):
+            a = math.pi * (i + 0.5) / n
+            p.add(box(3, 2.7 if n == 5 else 3.6, 2.4, 0.5).turn(z=-math.degrees(a)).at(x + r * math.cos(a), y - r * math.sin(a), 11), "stone", tone=0.34 + 0.08 * (i % 2))
+    # the fire and its wood
+    for a, b in (((-14, 16.4, 8), (-3, 15.4, 3)), ((-2, 16.4, 8), (-13, 15.4, 3))):
+        p.add(rod(a, b, 1.6), "old_wood", tone=-0.1)
+    p.fire((-8, 17, 6), 11.6, 10.4, 4)
+    p.lamp((-8, 12, 9), 15, "ember", 1.1)
+    for x, y in ((9.2, 15), (14.6, 15), (11.9, 10.8)):
+        p.add(rod((x, y, 0), (x, y, 10.6), 2.6), "old_wood", tone=0.1)
+        p.add(rod((x, y, 10.2), (x, y, 11), 2), "old_pale", tone=0.22)
+    # the iron top, a pot and a pan
+    p.add(box(44, 2.6, 21.6, 0.4).at(0, 0, 1.2), "stone", tone=0.2, lies="x")
+    p.add(box(36, 1.4, 15, 0.3).at(0, -1.6, 4), "dark_iron", tone=-0.06)
+    pot = turned([(5.2, -12), (6, -11.6), (5.4, -10.4), (6.8, -7), (6.6, -4), (4.6, -2.2), (0.1, -2.2)]).size(0.94, 0.9, 0.94)
+    p.add((pot - turned([(4.8, -13), (4.8, -10.6)])).at(-9, 0, 5), "bronze", tone=0.06)
+    p.add(turned([(4.6, -9.6), (4.6, -9), (0.1, -9)]).at(-9, 0, 5), "blood", tone=-0.12)
+    p.add(rod((-8, -9, 5), (-4.4, -14.6, 7), 0.8), "old_pale", tone=0.1)
+    p.add((turned([(6, -4.8), (6.4, -4.6), (5.2, -2.2), (0.1, -2.2)]) - turned([(5.4, -6), (4.8, -3.4), (0.1, -3.4)])).at(8.6, 0, 6), "iron", tone=0.06)
+    p.add(ball(4, 1, 3.6).at(8.4, -4.4, 6), "white", tone=-0.05)
+    p.add(ball(1.7, 1.2, 1.7).at(8, -5.4, 6.8), "sand", tone=0.05, seam=False)
+    p.add(rod((14, -4.2, 7), (22, -5.8, 10), 1), "old_wood", tone=0.05)
+    # the mantel and what hangs from it
+    p.add(box(33, 2.8, 5, 0.4).at(0, -17, -1), "old_wood", tone=0.08, skin=grain(3, "x"), lies="x")
+    p.add(rod((4, -15, 2.4), (4, -10.4, 2.4), 0.7), "iron", tone=0.14)
+    p.add(ball(1.9, 1.6, 1.2).at(4, -9.4, 2.6), "iron", tone=0.16)
+    p.add(rod((11, -15.4, 2.4), (11, -13.6, 2.4), 0.7), "rope")
+    p.add(cone(2.4, 5.4).at(11, -8.6, 2.4), "moss", tone=0.16, skin=fibers(1.2, 0.6, 0.1, 3, 5))
+    ground(p, 25, 14, 19.6, 15, 0.7, 0)
+    for x, l in ((-22, -1.6), (-20.4, 0.8), (20.4, 1.4), (22.4, -0.6)):
+        p.add(tube([(x, 20, 12), (x + l * 0.35, 17, 12), (x + l, 14.6, 12)], 0.75, 0.3), "moss", tone=0.2, seam=False)
+    return p
+
+
+CAMP = (tent, anvil, rack, dummy, lantern, chop, crates, sign, spit, stove)
