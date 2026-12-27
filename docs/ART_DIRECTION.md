@@ -165,7 +165,7 @@ picks that very piece for the game; **none is in it yet.** A few of them:
 - Fire lights what's round it (`lamp`), or it looks pasted on. It's one body of tongues, no two alike, red at the rim and pale at the core (`fire`): separate flames look like candles.
 - Hanging cloth is a wide strip with folds down its length and a torn hem (`cloth`), never a tube. Loose stones are few, large and flat-faced (`rock`): small round ones turn to rubble.
 - Walls are cut stone with joints one pixel wide that never break, and light along the top of each stone (`masonry`). An arch is a ring of lighter wedges with a keystone (`Piece.arch`), and the wall round it stays plain, or neither reads.
-- A pot or pan tips its mouth toward the viewer so what's in it shows (`vessel`). Seen as it would really stand, it's a dark slit. Its far rim is darker than the near one, and a handle runs unbroken from the hook to the rim, or it's taken for a lid.
+- A pot or pan tips its mouth toward the viewer so what's in it shows (`vessel`). Seen as it would really stand, it's a dark slit.
 - What glows by itself (`vessel`'s `hot`) keeps its color: one light patch in the middle, and its light on the walls round it. Pale all over, it's milk.
 - Under about 8 pixels wide a thing is drawn by hand, pixel by pixel (`stamp`): a ladle, a sprig, the ends of logs. Sculpted, it's a blob.
 - What's carved (`carve`) is dark, with light on the lip below and right of it; a wide cut may show a lighter floor. It leans with the stone and its edges stay worn: set straight by the pixel, a cross looks stamped on.
