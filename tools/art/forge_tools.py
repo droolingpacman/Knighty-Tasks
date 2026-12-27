@@ -19,6 +19,14 @@ LIBRARY = {
 }
 SMALLEST = {"icons": 32, "props": 32, "creatures": 48}  # Smaller pictures are another kind of drawing.
 BACK = (42, 37, 48, 255)
+# What docs/FORGE.md shows: the pieces of each row, and where they stand.
+SHOWN = (
+    (("sharpen", "iron_hide", "plunder", "keen_eye", "focus", "butcher"), 42),
+    (("quick_mind", "tenacity", "mastery", "arcana", "fortune", "rhythm"), 82),
+    (("anvil", "chop", "crates", "cozy_tent"), 154),
+    (("rack", "sign", "spit", "dummy"), 234),
+    (("stove", "cauldron", "gravestone", "gravestone_pale", "lantern"), 306),
+)
 
 
 def drawn(job):
@@ -163,15 +171,44 @@ def board(path, names, seed=1):
     print("forged, counting along the rows from 1:", ", ".join(f"{i + 1} {name}" for i, (name, _) in enumerate(mixed) if name in ours))
 
 
-def pairs(path, names, seed=1):
-    """Each piece as it was last kept (forged/) beside what the code draws now, left or right by chance. Prints which is the new one."""
+def changed(names):
+    """(name, as it was last kept in forged/, as the code draws it now) for each piece that no longer looks the same."""
     kept = {n: Image.open(OUT / f"{n}.png").convert("RGBA") for n in names or PIECES if n not in FRAMES and (OUT / f"{n}.png").exists()}
+    now = {n: frames[0] for n, (_, frames) in draw_all(list(kept)).items()}
+    return [(n, kept[n], now[n]) for n in kept if not np.array_equal(np.array(now[n]), np.array(kept[n]))]
+
+
+def before(path, names):
+    """Each changed piece as it was last kept, and under it what the code draws now."""
+    found = changed(names)
+    if not found:
+        print("nothing has changed")
+        return
+    cell = [max(im.size[i] for _, *both in found for im in both) for i in (0, 1)]
+    out = grid([was for _, was, _ in found] + [now for _, _, now in found], len(found), cell)
+    out.resize((out.width * 6, out.height * 6), Image.NEAREST).save(path)
+    print("before above, now below:", ", ".join(name for name, *_ in found))
+
+
+def screenshot():
+    """The picture in docs/FORGE.md: some of the best, four times their size."""
+    rows = {}
+    for names, foot in SHOWN:
+        for i, name in enumerate(names):
+            rows[name] = ((i + 0.5) * 350 / len(names), foot)
+    out = Image.new("RGBA", (350, SHOWN[-1][1] + 8), BACK)
+    for name, (_, frames) in draw_all(list(rows)).items():
+        im = frames[0].crop(frames[0].getbbox())
+        out.alpha_composite(im, (int(rows[name][0]) - im.width // 2, rows[name][1] - im.height))
+    out.resize((out.width * 4, out.height * 4), Image.NEAREST).convert("RGB").save(ROOT / "docs/screenshots/forge.png", optimize=True)
+
+
+def pairs(path, names, seed=1):
+    """Each changed piece as it was last kept beside what the code draws now, left or right by chance. Prints which is the new one."""
     chance, images, key = np.random.default_rng(seed), [], []
-    for name, (_, frames) in draw_all(list(kept)).items():
-        if np.array_equal(np.array(frames[0]), np.array(kept[name])):
-            continue
+    for name, was, now in changed(names):
         new = int(chance.integers(2))
-        images += [frames[0], kept[name]] if new == 0 else [kept[name], frames[0]]
+        images += [now, was] if new == 0 else [was, now]
         key.append(f"{len(key) + 1} {name}: {'AB'[new]}")
     if not images:
         print("nothing has changed")
@@ -201,6 +238,10 @@ def main(args):
         board(args[1], args[2:])
     elif args[:1] == ["--pairs"]:
         pairs(args[1], args[2:])
+    elif args[:1] == ["--before"]:
+        before(args[1], args[2:])
+    elif args[:1] == ["--screenshot"]:
+        screenshot()
     elif args[:1] == ["--check"]:
         check(args[1:])
     elif args[:1] == ["--materials"]:

@@ -2,12 +2,14 @@
 
 A piece is sculpted from simple solids (balls, boxes, turned and cut-out shapes), each of a material. The forge lights it
 from the upper left, turns the light into the few hard tones of each material, darkens the seams between parts and
-puts the dark outline round it: the rules the rest of the art follows (docs/ART_DIRECTION.md, "The forge").
+puts the dark outline round it: the rules the rest of the art follows (docs/FORGE.md).
 
     python3 tools/art/forge.py [NAME ...]               draws pieces into tools/art/forged/ (no name: all of them)
     python3 tools/art/forge.py --show OUT [NAME ...]    the pieces large, every frame of those that move
     python3 tools/art/forge.py --board OUT [NAME ...]   the pieces shuffled in with library art, large and at phone size
     python3 tools/art/forge.py --pairs OUT [NAME ...]   each piece as last kept beside what the code draws now, shuffled
+    python3 tools/art/forge.py --before OUT [NAME ...]  the same not shuffled, for the user: before above, now below
+    python3 tools/art/forge.py --screenshot             the picture in docs/FORGE.md
     python3 tools/art/forge.py --check [NAME ...]       measures the pieces, or any .png given, against the library
     python3 tools/art/forge.py --materials OUT          every material, on a ball and a box; prints their names in order
 
