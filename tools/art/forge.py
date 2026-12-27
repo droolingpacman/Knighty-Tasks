@@ -612,7 +612,7 @@ class Piece:
         self.pitch, self.yaw, self.ground, self.kind, self.spot, self.haze = pitch, yaw, ground, kind, spot, haze
         self.outline, self.flesh, self.facets, self.sinew, self.rim_light = outline, flesh, facets, sinew, None
         self.nicks, self.fall, self.stains, self.growth = nicks, fall, stains, None
-        self.solids, self.coats, self.dots, self.lamps, self.lying, self.stamps, self.letters = [], [], {}, [], {}, [], []
+        self.solids, self.coats, self.dots, self.lamps, self.lying, self.stamps = [], [], {}, [], {}, []
         self.samples = 1 if DRAFT else SAMPLES if max(self.w, self.h) <= 64 else SAMPLES - 1
 
     def add(self, shape, material, seam=True, tone=0.0, skin=None, lies=None):
@@ -629,15 +629,11 @@ class Piece:
         self.coats.append((region, MATERIALS[material], len(self.solids), tone))
         return self
 
-    def carve(self, region):
+    def carve(self, region, deep=True):
         """What of the solids so far lies inside `region` is cut into them: letters, a cross, a crack. Dark where its own edge keeps the light out, with
-        light on the lip below and right of it, which is what tells a carving from paint. Strokes 1 to 3 pixels wide."""
-        self.coats.append((region, None, len(self.solids), -0.3))
-        return self
-
-    def engrave(self, at, rows):
-        """Letters and marks cut in, too small for `carve`: `rows` of characters, `#` a pixel of the cut, their top middle at the point `at`."""
-        self.letters.append((at, rows))
+        light on the lip below and right of it, which is what tells a carving from paint. `deep`: ink to the bottom, or else a wide cut shows its floor.
+        Turn it with what it's cut into, and leave its edges worn: ruled straight, it looks stamped on."""
+        self.coats.append((region, None, len(self.solids), -0.3 if deep else -0.2))
         return self
 
     def fire(self, at, w, h, seed=0, count=4, glow=1.0, front=0.0):
@@ -997,20 +993,15 @@ class Piece:
         return img
 
     def _carved(self, P, C, level):
-        """A cut's upper left wall is ink, its floor a tone or two under the face, and its lower right lip catches the light."""
+        """A cut is ink, or ink along its upper left wall and a little lighter on its floor, and its lower right lip catches the light."""
         h, w = level.shape
         cut = np.isin(C, [i for i, c in enumerate(self.coats) if c[1] is None]) & (P >= 0)
-        for at, rows in self.letters:
-            x, y = self.pixel(*at)
-            for b, row in enumerate(rows):
-                for a, c in enumerate(row):
-                    if c == "#" and 0 <= y + b < h and 0 <= x - len(row) // 2 + a < w and P[y + b, x - len(row) // 2 + a] >= 0:
-                        cut[y + b, x - len(row) // 2 + a] = True
+        floor = np.isin(C, [i for i, c in enumerate(self.coats) if c[1] is None and c[3] > -0.3])
         cut, out = np.pad(cut, 1), level.copy()
         for y, x in np.argwhere(P >= 0):
             up, left = cut[y, x + 1], cut[y + 1, x]
             if cut[y + 1, x + 1]:
-                out[y, x] = 1 if up and left else 0
+                out[y, x] = 1 if floor[y, x] and up and left else 0
             elif (up or left) and level[y, x] > 0:
                 out[y, x] = min(max(level[y, x] + 1, 3), len(self._made_of(P[y, x], C[y, x])[0].tones) - 1)
         return out

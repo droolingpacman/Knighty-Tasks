@@ -215,22 +215,27 @@ def barrel():
     return p
 
 
-def gravestone():
-    """A leaning grave, mossed over."""
+def gravestone(pale=False):
+    """A leaning grave, mossed over, its cross worn. `pale`: lighter stone, and a wider cut that shows its floor."""
     p = Piece((40, 44), fit=40, yaw=-22, pitch=14, ground=True, kind="props", stains=0.35)
     slab = plate([(-9, 14), (-9, -6), (-7.6, -11), (-4, -14), (0, -15), (4, -14), (7.6, -11), (9, -6), (9, 14)], 6, bevel=0.8)
     chip = ball(4).at(9.4, -10, 1)
-    p.add((slab - chip).turn(z=-5), "stone", tone=0.32)
+    p.add((slab - chip).turn(z=-5), "stone", tone=0.32 if pale else 0.14)
     face = lambda shape: (shape & box(40, 40, 20).at(0, 0, 10)).turn(z=-5)
-    p.engrave((-0.6, -9.4, 3), ("...###...",) * 3 + ("#########",) * 3 + ("...###...",) * 6)  # By the pixel: its edges stay straight though the stone leans.
-    for y, w in ((5.2, 9), (8.2, 6)):  # What's left of a name.
-        p.carve(face(box(w, 1.05, 30).at(0, y, 0)))
-    p.carve(face(tube([(9.4, -3), (6.6, -1.6), (6.4, 0.6)], 0.5, 0.4).size(1, 1, 30)))
+    cross = box(3, 12, 30).at(0, -3.6, 0) | box(9.4, 3, 30).at(0, -5.4, 0) if pale else box(2.2, 11.4, 30).at(0, -4, 0) | box(8.6, 2.2, 30).at(0, -5.8, 0)
+    p.carve(face(cross), deep=not pale)
+    for y, w in ((5.2, 9), (8.2, 6)) if pale else ((4.8, 9), (7.8, 6)):  # What's left of a name.
+        p.carve(face(box(w, 1.05, 30).at(0, y, 0)), deep=not pale)
+    p.carve(face(tube([(9.4, -3), (6.6, -1.6), (6.4, 0.6)], 0.5, 0.4).size(1, 1, 30)), deep=not pale)
     p.add(box(23, 4.4, 11, 1).at(0, 14, 0), "stone", tone=0.08)
     p.overgrow(0.52, 1)
     for x, z, lean in ((-12, 4, -2.4), (-10.6, 5, 0.6), (11, 5, 2.6), (9.6, 6, -0.4), (12.4, 4, 1)):
         p.add(tube([(x, 16.4, z), (x + lean * 0.4, 12.4, z), (x + lean, 9.4, z)], 0.8, 0.3), "moss", tone=0.16, seam=False)
     return p
+
+
+def gravestone_pale():
+    return gravestone(pale=True)
 
 
 def cauldron():
@@ -289,5 +294,5 @@ FRAMES = {"mimic": 8}  # The creatures that move, and in how many frames.
 
 TECHNIQUES = (sharpen, iron_hide, plunder, keen_eye, focus, butcher, quick_mind, rhythm, tenacity, mastery, arcana, fortune)
 
-PIECES = {f.__name__: f for f in (*TECHNIQUES, barrel, gravestone, cauldron, mimic, *CAMP, cozy_tent, starfallen, suit, stride, demon)}
+PIECES = {f.__name__: f for f in (*TECHNIQUES, barrel, gravestone, gravestone_pale, cauldron, mimic, *CAMP, cozy_tent, starfallen, suit, stride, demon)}
 DRAWN = {"tent": "props", "cozy_tent": "props", "starfallen": "icons", "suit": "creatures", "stride": "creatures", "demon": "creatures"}  # Those that come as a finished picture, and their kind.
