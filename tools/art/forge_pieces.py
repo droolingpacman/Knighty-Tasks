@@ -1,13 +1,14 @@
 """What the forge can draw: one function per piece, its name the piece's. See forge.py for the shapes and materials.
 
-The camp's are in forge_camp.py and forge_tent.py, a grade of armor in forge_starfallen.py, a demon in forge_demon.py. None of these is in the game: they're samples to
+The camp's are in forge_camp.py and forge_tent.py, a grade of armor in forge_starfallen.py, a demon in forge_demon.py, a land in forge_land.py. None of these is in the game: they're samples to
 judge the forge by."""
 
 import math
 
-from forge import Piece, ball, box, cone, gem, plate, ring, rod, smooth, tube, turned
+from forge import Piece, ball, box, cone, fibers, folds, gem, horn, plate, ring, rod, shard, smooth, tube, turned
 from forge_camp import CAMP
 from forge_demon import demon
+from forge_land import coast
 from forge_starfallen import starfallen, stride, suit
 from forge_tent import cozy_tent
 
@@ -199,6 +200,99 @@ def fortune():
     return p
 
 
+def _shoulders(p, metal, rim, sleeve, tone=0.06):
+    """The game's armors all have them: a round one on each side, well clear of the chest, its rim along the bottom. A rim across its middle makes an eye of it."""
+    for sx in (-1, 1):
+        p.add(rod((sx * 11, 0, -1), (sx * 11.8, 6, -1), 2.7, 2.4), sleeve, tone=-0.12)
+        cap = ball(5.3, 4.9, 5).at(sx * 11.4, -3, 1.4)
+        p.add(cap, metal, tone=tone)
+        p.paint((ball(5.6, 5.2, 9).at(sx * 11.4, -3, 1.4) - ball(5.8, 5.2, 12).at(sx * 11, -4.8, 1.4)), rim, tone=0.06)
+
+
+def antlered():
+    """Armor: a warden's plate of green old bronze, a stag's antlers on its shoulders and leaves for a skirt."""
+    p = Piece(pitch=4)
+    for sx in (-1, 1):
+        p.add(horn([(sx * 9.6, -7, -1), (sx * 13, -10.4, -1), (sx * 15.8, -15, -1), (sx * 14.4, -21.4, -1)], 1.35, 0.75), "horn", tone=0.32)
+        for a, b, c in (((10.8, -9), (10.4, -12.4), (11.4, -16.4)), ((14.8, -13), (18, -14), (19.6, -18))):
+            p.add(horn([(sx * a[0], a[1], -1), (sx * b[0], b[1], -1), (sx * c[0], c[1], -1)], 1.05, 0.7), "horn", tone=0.26)
+    p.add(plate([(-6, -7), (6, -7), (6.6, -1), (5.6, 7), (-5.6, 7), (-6.6, -1)], 5, puff=3), "verdigris", tone=0.12)
+    p.paint(plate([(-7, 2.4), (0, 4.4), (7, 2.4), (7, 3.5), (0, 5.5), (-7, 3.5)], 40), "bronze", tone=0.0)
+    p.add(ring(2.5, 0.95).at(0, -0.6, 5.8), "bronze", tone=0.16)
+    p.add(ball(1.7, 1.7, 1.4).at(0, -0.6, 6), "emerald", tone=0.1, seam=False)
+    _shoulders(p, "verdigris", "bronze", "leather")
+    p.add(ball(4.2, 2.2, 4).at(0, -8.4, 1), "black")
+    p.add(tube([(-5, -9.6, 2), (-3.6, -6.8, 4.6), (0, -5.6, 5.4), (3.6, -6.8, 4.6), (5, -9.6, 2)], 1.5), "fur", tone=0.12)
+    for x, y, a, t in ((-6, 11.6, 16, 0.0), (6, 11.6, -16, -0.06), (-2.3, 13, 4, 0.12), (2.4, 13, -4, 0.04)):
+        leaf = plate([(-2, -5), (2, -5), (2.9, -0.4), (0, 5.4), (-2.9, -0.4)], 1.6, bevel=1)
+        p.add(leaf.turn(z=a).at(x, y, 2 + 0.8 * (abs(x) < 4)), "leaf", tone=t)
+    p.add(box(12.6, 2.6, 8, 0.6).at(0, 7.6, 1), "leather", tone=0.12)
+    p.add(box(3, 3, 2, 0.4).at(0, 7.6, 5.6), "bronze", tone=0.24)
+    return p
+
+
+def rimeguard():
+    """Armor: frosted steel with a collar of white fur, ice grown up out of its shoulders."""
+    p = Piece(pitch=4)
+    for sx in (-1, 1):
+        for x, y, h, a, t in ((13.6, -5, 9, 30, -0.1), (9.8, -6, 13, 8, 0.0)):
+            p.add(shard(2.2, h, 4).turn(z=sx * a).at(sx * x, y, -0.6 + (x < 10)), "ice", tone=t)
+    for x, y, a, t in ((-5.2, 11.4, 14, 0.02), (5.2, 11.4, -14, -0.06), (0, 12.2, 0, 0.1)):
+        p.add(plate([(-2.5, -5), (2.5, -5), (3.2, 4), (1.2, 3), (0, 5.4), (-1.4, 3.2), (-3.2, 4.4)], 2).turn(z=a).at(x, y, 1.4 + (x == 0)), "cloth_blue", tone=t)
+    p.add(plate([(-6, -7), (6, -7), (6.6, -1), (5.4, 7), (-5.4, 7), (-6.6, -1)], 5, puff=3), "steel", tone=-0.04)
+    p.paint(plate([(-1, -9), (1, -9), (1, 9), (-1, 9)], 40), "steel", tone=0.06)
+    p.add(gem(2.6, 4, 6, 0.5).turn(x=-70).at(0, 1.4, 6.4), "sapphire", tone=0.06)
+    _shoulders(p, "steel", "ice", "cloth_blue", -0.06)
+    p.add(ball(3.6, 2, 4).at(0, -8.8, 1), "black")
+    p.add(tube([(-6, -9.4, 1.4), (-5, -6.4, 4), (0, -4.4, 5.6), (5, -6.4, 4), (6, -9.4, 1.4)], [1.8, 2.2, 2.1, 2.2, 1.8]), "white", tone=-0.08)
+    p.add(box(12, 2.4, 8, 0.6).at(0, 7.4, 1), "leather", tone=0.02)
+    p.add(box(3, 3, 2, 0.4).at(0, 7.4, 5.6), "steel", tone=0.1)
+    return p
+
+
+def chain_hook():
+    """Skill: a barbed hook flung out on its chain."""
+    p = Piece(fit=25, yaw=-8, pitch=4)
+    p.add(tube([(3, -5, 0), (4.4, 3, 0), (0.6, 10.6, 0), (-7, 11.8, 0), (-12.4, 6.4, 0), (-12.6, -1, 0)], [2.6, 3.4, 3.7, 3.5, 2.9, 2]), "iron", tone=-0.06)
+    p.add(plate([(-13.4, -12.4), (-9, -2.4), (-8.8, 1.4), (-15.6, 1.4), (-16, -2.6)], 3.6, bevel=1.8), "steel", tone=0.02)
+    p.add(plate([(-10.4, -3.6), (-3.6, -0.4), (-9.4, 2.8)], 3, bevel=1.2), "steel", tone=-0.06)  # The barb, clean: with blood on it, it's a lipstick.
+    p.add(box(7.6, 3.8, 6, 0.6).turn(z=-8).at(2.8, -6, 0), "old_gold", tone=0.06)
+    for i, link in enumerate((ring(3.1, 1.5).size(0.9, 1.3, 1), box(3.2, 9, 2.6, 1))):  # One link facing the viewer, the next on edge.
+        p.add(link.turn(z=45).at(5.6 + 5.2 * i, -11.4 - 5 * i, 1.4 * i), "cast_iron", tone=0.12 + 0.14 * i)
+    return p
+
+
+def frost_nova():
+    """Skill: ice bursting out all ways from one bright heart."""
+    p = Piece(fit=25)
+    for i in range(10):
+        a, long = 36 * i + 6, 15.6 if i % 2 == 0 else 10.4
+        spike = plate([(-3.4, -4.4), (0, -long), (3.4, -4.4), (0, 0)] if i % 2 == 0 else [(-2.4, -4), (0, -long), (2.4, -4), (0, 0)], 4, bevel=2)
+        p.add(spike.turn(z=a).at(0, 0, 1.6 * (i % 2 == 0)), "ice", tone=-0.04 if i % 2 == 0 else -0.24)
+    p.add(gem(4.2, 5, 6, 0.6).turn(x=-80).at(0, 0, 4), "ice", tone=-0.04)
+    p.paint(ball(1.5, 1.5, 30), "white", tone=0.4)
+    return p
+
+
+BOLT = ("....cw", "...cwb", "..cwb.", ".cwwwb", "..dwwb", "..cwb.", ".cwb..", ".wb...")
+SPARK = ("..cwb", ".cwb.", "cwwwb", ".dwb.", ".cwb.", ".wb..", "cw...", "w....")
+
+
+def thunder_maul():
+    """Skill: a great maul called down with the lightning."""
+    p = Piece(spot=(0.4, -1.2, 1.42))
+    lean = lambda shape: shape.turn(y=-26).turn(z=-28).at(1, 2, 0)
+    p.add(lean(rod((0, -2, 0), (0, 17, 0), 1.7)), "wood", tone=0.06)
+    p.add(lean(ball(2.3).at(0, 17.4, 0)), "old_gold", tone=0.1)
+    p.add(lean(box(18, 10.4, 10, 1.2).at(0, -4.6, 0)), "dark_iron", tone=0.16)
+    for x in (-6.4, 6.4):
+        p.add(lean(box(2.6, 11.6, 11.2, 0.5).at(x, -4.6, 0)), "old_gold", tone=0.06)
+    for at, rows in (((-7, -19.4, 9), BOLT), ((13, -1.4, 9), SPARK)):
+        p.stamp(at, rows, {"w": ("blue_fire", 5), "c": ("blue_fire", 4), "b": ("blue_fire", 2), "d": ("blue_fire", 1)})
+    p.lamp((-9, -6, 10), 15, "blue_fire", 1.1, tone=2)
+    return p
+
+
 # --- Scenery ----------------------------------------------------------------------------------------------------------
 
 def barrel():
@@ -241,11 +335,11 @@ def gravestone_pale():
 def cauldron():
     """A cauldron bubbling over a small fire."""
     p = Piece((48, 48), fit=46, pitch=16, ground=True, kind="props")
-    p.vessel([(10.6, -7.4), (9.8, -4.8), (12.4, -1), (12.6, 3), (10, 8), (5, 10.4), (0.1, 10.8)], (0, 0, 0), "dark_iron", "emerald", ("bubble",) * 5, tone=0.08, wall=1.4, hot=1.0)
+    p.vessel([(10.6, -7.4), (9.8, -4.8), (12.4, -1), (12.6, 3), (10, 8), (5, 10.4), (0.1, 10.8)], (0, 0, 0), "cast_iron", "emerald", ("bubble",) * 5, tone=0.08, wall=1.4, hot=1.0)
     for a in (-52, 52, 180):
         s, c = math.sin(math.radians(a)), math.cos(math.radians(a))
-        p.add(rod((7.4 * s, 7.4, 7.4 * c), (9.4 * s, 15, 9.4 * c), 1.6, 1.1), "dark_iron")
-    p.add(ring(2.6, 0.8).turn(y=70).at(-12.6, -1.4, 3) | ring(2.6, 0.8).turn(y=-70).at(12.6, -1.4, 3), "dark_iron", tone=0.16)
+        p.add(rod((7.4 * s, 7.4, 7.4 * c), (9.4 * s, 15, 9.4 * c), 1.6, 1.1), "cast_iron")
+    p.add(ring(2.6, 0.8).turn(y=70).at(-12.6, -1.4, 3) | ring(2.6, 0.8).turn(y=-70).at(12.6, -1.4, 3), "cast_iron", tone=0.16)
     for a, b in (((-10, 16.4, 3), (6, 14.6, -3)), ((10, 16.4, 3), (-6, 14.8, -3)), ((0, 16.6, 8), (0, 14.4, -5))):
         p.add(rod(a, b, 1.7), "wood", tone=-0.06)
     p.fire((0, 16.4, 4), 15, 9.6, 6, glow=0)
@@ -294,5 +388,8 @@ FRAMES = {"mimic": 8}  # The creatures that move, and in how many frames.
 
 TECHNIQUES = (sharpen, iron_hide, plunder, keen_eye, focus, butcher, quick_mind, rhythm, tenacity, mastery, arcana, fortune)
 
-PIECES = {f.__name__: f for f in (*TECHNIQUES, barrel, gravestone, gravestone_pale, cauldron, mimic, *CAMP, cozy_tent, starfallen, suit, stride, demon)}
-DRAWN = {"tent": "props", "cozy_tent": "props", "starfallen": "icons", "suit": "creatures", "stride": "creatures", "demon": "creatures"}  # Those that come as a finished picture, and their kind.
+ARMORS = (antlered, rimeguard)
+SKILLS = (chain_hook, frost_nova, thunder_maul)
+
+PIECES = {f.__name__: f for f in (*TECHNIQUES, *ARMORS, *SKILLS, barrel, gravestone, gravestone_pale, cauldron, mimic, *CAMP, cozy_tent, coast, starfallen, suit, stride, demon)}
+DRAWN = {"coast": "lands", "tent": "props", "cozy_tent": "props", "starfallen": "icons", "suit": "creatures", "stride": "creatures", "demon": "creatures"}  # Those that come as a finished picture, and their kind.

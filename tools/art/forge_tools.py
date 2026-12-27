@@ -6,7 +6,7 @@ from functools import lru_cache
 import numpy as np
 from PIL import Image
 
-from forge import MATERIALS, OUT, ROOT, Piece, ball, box
+from forge import HERE, MATERIALS, OUT, ROOT, Piece, ball, box
 from forge_pieces import DRAWN, FRAMES, PIECES
 from pixel import sheet
 
@@ -16,6 +16,7 @@ LIBRARY = {
         "assets/sprites/icons/gear/a*.png", "assets/sprites/icons/gear/ring*.png"],
     "props": ["tools/art/pixellab/camp/*.png", "tools/art/pixellab/chest/*.png"],
     "creatures": ["tools/art/pixellab/enemies/*.png", "tools/art/pixellab/trials/*.png"],
+    "lands": [],  # Whole scenes: nothing to measure them by, so they're held beside docs/screenshots/biomes.png by eye.
 }
 SMALLEST = {"icons": 32, "props": 32, "creatures": 48}  # Smaller pictures are another kind of drawing.
 BACK = (42, 37, 48, 255)
@@ -26,7 +27,11 @@ SHOWN = (
     (("anvil", "chop", "crates", "cozy_tent"), 154),
     (("rack", "sign", "spit", "dummy"), 234),
     (("stove", "cauldron", "gravestone", "gravestone_pale", "lantern"), 306),
+    (("well", "map_table", "cat_bed", "banner"), 378),
+    (("antlered", "rimeguard", "chain_hook", "frost_nova", "thunder_maul"), 418),
+    (("coast",), 600),
 )
+FINISHED = {"sign": HERE / "pixellab/candidates/forged/sign_101.png"}  # Shown there as PixelLab finished it, the user's pick.
 
 
 def drawn(job):
@@ -120,6 +125,9 @@ def check(names):
     ours = draw_all([n for n in names if n in PIECES])
     for name in names:
         kind, frames = ours[name] if name in ours else ("icons", [Image.open(name).convert("RGBA")])
+        if not LIBRARY[kind]:
+            print(f"{name}: judge it by eye, there's nothing to measure it by")
+            continue
         said = verdicts(frames[0], kind)
         print(f"{name}: " + ("fits" if len(said) < 2 else "off" if len(said) > 2 else "look again") + "".join(f"\n    {s}" for s in said))
 
@@ -156,7 +164,8 @@ def board(path, names, seed=1):
     kinds = [kind for kind, _ in ours.values()]
     kind = max(set(kinds), key=kinds.count)
     chance = np.random.default_rng(seed)
-    theirs = library(kind)
+    most = 1.5 * max(max(frames[0].size) for _, frames in ours.values())
+    theirs = [t for t in library(kind) if max(t[1].size) <= most]  # A great oak would dwarf the rest.
     some = chance.choice(len(theirs), min(len(theirs), max(12, len(ours))), replace=False)
     mixed = [(name, frames[0]) for name, (_, frames) in ours.items()] + [theirs[i] for i in some]
     mixed = [mixed[i] for i in chance.permutation(len(mixed))]
@@ -198,7 +207,8 @@ def screenshot():
             rows[name] = ((i + 0.5) * 350 / len(names), foot)
     out = Image.new("RGBA", (350, SHOWN[-1][1] + 8), BACK)
     for name, (_, frames) in draw_all(list(rows)).items():
-        im = frames[0].crop(frames[0].getbbox())
+        im = Image.open(FINISHED[name]).convert("RGBA") if name in FINISHED else frames[0]
+        im = im.crop(im.getbbox())
         out.alpha_composite(im, (int(rows[name][0]) - im.width // 2, rows[name][1] - im.height))
     out.resize((out.width * 4, out.height * 4), Image.NEAREST).convert("RGB").save(ROOT / "docs/screenshots/forge.png", optimize=True)
 
