@@ -8,7 +8,7 @@ func test_a_new_game_has_nothing_waiting() -> void:
 	var s := PlayerState.new()
 	s.free_pull_day = TODAY
 	var a := Alerts.all(s, Journal.new(), TODAY)
-	for key in ["ledger", "self", "gear", "skills_tab", "shop"]:
+	for key in ["ledger", "self", "gear", "skills_tab", "shop", "camp"]:
 		assert_false(a[key], key)
 
 
@@ -19,6 +19,19 @@ func test_chest_lights_today() -> void:
 	assert_true(Alerts.all(PlayerState.new(), j, TODAY)["ledger"])
 	j.chests[TODAY] = true
 	assert_false(Alerts.all(PlayerState.new(), j, TODAY)["ledger"], "claimed: no dot")
+
+
+func test_last_light_lights_the_camp_until_it_is_done() -> void:
+	var s := PlayerState.new()
+	s.free_pull_day = TODAY
+	var j := Journal.new()
+	assert_false(Alerts.all(s, j, TODAY, 16)["camp"])
+	assert_true(Alerts.all(s, j, TODAY, 17)["camp"])
+	assert_false(Alerts.all(s, j, TODAY, 17)["shop"], "not the Shop's door")
+	j.add_fireside(TODAY, {}, "")
+	assert_false(Alerts.all(s, j, TODAY, 17)["camp"], "done for the day")
+	s.free_pull_day = ""
+	assert_true(Alerts.all(s, j, TODAY, 17)["camp"], "the Shop's shows there too")
 
 
 func test_training_and_trial_light_hero() -> void:

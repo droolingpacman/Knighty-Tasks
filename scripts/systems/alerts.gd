@@ -7,8 +7,8 @@ extends RefCounted
 const SUMMON_PULL := 30 ## A dot on the Shop once the big pull is affordable.
 
 
-## Dots for the bottom tabs and the pages inside them.
-static func all(state: PlayerState, journal: Journal, today: String) -> Dictionary:
+## Dots for the bottom tabs and the pages inside them. Only Last Light, on the Camp's, goes by the `hour`.
+static func all(state: PlayerState, journal: Journal, today: String, hour := 12) -> Dictionary:
 	var a := {
 		"chest": journal.can_claim_chest(today),
 		"growth": training_ready(state),
@@ -21,6 +21,7 @@ static func all(state: PlayerState, journal: Journal, today: String) -> Dictiona
 	}
 	a["ledger"] = a["chest"]
 	a["self"] = a["growth"] or a["level"] or a["promotion"]
+	a["camp"] = a["shop"] or Fireside.is_open(journal, today, hour)
 	a["skills_tab"] = a["skills"] or a["techniques"]
 	return a
 

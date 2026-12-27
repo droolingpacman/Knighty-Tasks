@@ -86,7 +86,7 @@ func _ready() -> void:
 	_nav = nav
 	nav.name = "Nav"
 	layout.add_child(nav)
-	nav.setup(tabs, ["ledger", "self", "gear", "skills", "camp"], ["ledger", "self", "gear", "skills_tab", "shop"], HOME, {SHOP: CAMP})
+	nav.setup(tabs, ["ledger", "self", "gear", "skills", "camp"], ["ledger", "self", "gear", "skills_tab", "camp"], HOME, {SHOP: CAMP})
 	tabs.tab_changed.connect(func(_i): _on_page())
 	_on_page()
 	home.open_skills.connect(func():

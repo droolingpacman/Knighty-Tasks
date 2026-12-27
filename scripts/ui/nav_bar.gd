@@ -85,7 +85,8 @@ func setup(tabs: TabContainer, icons: Array, alert_keys: Array = [], home := -1,
 func refresh_alerts() -> void:
 	if _alert_keys.is_empty():
 		return
-	var a := Alerts.all(Game.state, Game.journal, DayKey.today())
+	var at := Vesper.now()
+	var a := Alerts.all(Game.state, Game.journal, at["day"], at["hour"])
 	for i in _dots.size():
 		var key: String = _alert_keys[i] if i < _alert_keys.size() else ""
 		_dots[i].visible = key != "" and a.get(key, false)
