@@ -149,7 +149,7 @@ The code and the saves call it `Fireside`, its first name. Questions and answers
 ### The tutorial
 `Guide` (`scripts/ui/guide.gd`) lies over the whole screen and never blocks a tap or changes the page:
 - **Vesper asks** for each favor once, in a bubble over the battle (`VesperSays`; in the Shop, from behind her counter). She waits
-  while a boss fight, a Trial or a pop-up is on. Tapping the bubble sends it away.
+  while a boss fight, a Trial or a pop-up is on, and while Alistair brings loot. Tapping the bubble sends it away.
 - **Her light** ([Lamplight](MENUS.md#pages)) falls on what to tap next: the tab, then the sub-page, then the button, scrolled into view once. It goes
   when the goal moves forward and, after the first three favors, after 20 seconds.
 - **Her menu** (`FavorsDialog`, behind the `FavorButton` at the bottom left of the battle) shows the current

@@ -57,7 +57,7 @@ From 5 PM until midnight, the hours of Last Light, and whenever there's loot to 
   - What it says suits the hour: the night's loot (the first sack between 5 and 11 AM worth 3 hours or more) before it goes to bed, a sack by day that woke it up, the evening, the middle of the night.
   - A sack worth less than half an hour only gets a word called out, as does one brought with a menu open, where a line would cover it.
   - Before they've met at the camp it's too shy to say anything.
-  - Going to another page while it still has the sack calls that off, and it brings the sack once the battle is back. So it's never at the camp and in the battle at once.
+  - If the battle goes out of sight (the camp, the Shop, a full-height menu) while it still has the sack, that's called off, and it brings the sack once the battle is back. So it's never at the camp and in the battle at once.
   - If a boss or a Trial starts it lets go and leaves without a word, and the sack is there after the fight.
 
 **The talk:** a hello, six questions with a reply to each, the note, and a goodnight that suits the answers. A tap finishes the line, another goes on. "Back" changes an

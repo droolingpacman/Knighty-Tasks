@@ -5,6 +5,30 @@ thoughts go under **Ideas**, problems under **Bugs**. The design behind each sys
 
 ## Next up
 
+### Techniques: fill out the page and its place in the balance
+The user wants [Techniques](SKILLS_AND_PROMOTIONS.md#2-techniques-skills--techniques) up to par with skills and gear. **Settle the direction with the user first:** what a Technique
+should be (steady percentages, or choices that change how he fights), and whether the tree gets branches. What's there now:
+- **It's thin to look at:** four rows of three cards with a name, a level and one line of text. No pictures, nothing about what a Technique does in a fight, and no sense of a
+  tree. The text wraps in narrow columns; rows as on Growth would read better.
+- **It's thin to play:** twelve plain percentages, three of which are the bigger twin of an earlier one. Nothing to choose between but the order, and nothing tied to skills, sets or bosses.
+- **Some fade to nothing.** The ATK and HP ones add to the same percentage pool as gear, so by the end of a year all the ATK ones together are worth under 1%. Those with a pool to
+  themselves hold up: with crit, speed, skill damage and Gold, the whole tree is worth about three times the damage by then.
+- **It costs Scrolls, as skill summons do.** After a year 153 of its 260 points are bought, at the sim's even split. Any new cost or worth changes that split.
+- **Check with** the year sim over 20 seeds (the ranks keep [their days](SKILLS_AND_PROMOTIONS.md#simulated-year)), and set `Advice.TYPICAL` again. Points already bought must keep
+  their worth or come back as Scrolls (`/save-change`).
+- **Done when** the user is happy with what Techniques do and how the page looks, every one is worth its Scrolls through the year, and tests, screenshots on both Fold screens and docs are in.
+
+### Training on Growth: fill it out too
+Training is two rows on [Self › Growth](DESIGN.md#3-how-tasks-turn-into-game-power), and the only thing Crystals and Hearts pay for, so Health and Care tasks hang on it. **Settle the
+direction with the user first,** together with Techniques, as both have the same trouble.
+- **It fades to nothing.** Each level is +5% in the same pool as gear. For a typical knight all of Power training is worth at most 11% more ATK at Knight-Errant, 8% at Warden, and under 1% at
+  Abyssal Knight, where the next level adds 0.02%. So half a year in, a workout or a walk with the dog hardly shows in his strength. A multiplier of its own would mend that; whatever it
+  is, the year sim has to keep its days.
+- **It's thin to look at and to play:** Power and Vitality, one button each, at the bottom of a page of Gold upgrades. Ideas: a page or section of its own, more to train, milestones
+  that give something, and pictures.
+- Vitality's text says HP only, though it raises Regen too.
+- **Done when** a Crystal and a Heart are worth earning all year, the page is as full as its neighbors, and the sim, tests, screenshots and docs are in.
+
 ### Android's back button: check on the phone
 In: it goes back [one step at a time](MENUS.md#the-back-button) and leaves the app only from the battle.
 - **Check on the phone,** with the button and with the edge swipe: every page and pop-up closes one at a time, and with the on-screen
@@ -110,7 +134,6 @@ Farming should flow more as it does in Slayer Legend (inspiration, not a copy): 
 ### Leaner screen: what's left
 - **Fewer red dots.** With a rich save nearly every tab has one, so none stands out; maybe only the bottom
   tabs, or only for things that can't wait.
-- **The Techniques page** still wraps its effect text in three narrow columns; try rows as on Growth.
 - **Done when** each change is checked in screenshots and the docs describe it.
 
 ### Floating icons over the battle: check on the phone
