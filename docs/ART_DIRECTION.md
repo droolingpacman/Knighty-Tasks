@@ -114,10 +114,16 @@ making the next one. PixelLab is best at shading or changing a picture that's al
 **Not for training:** PixelLab's [terms](https://www.pixellab.ai/termsofservice) forbid training a model on its pictures without its written leave, so nothing here learns from them.
 
 ### The forge
-`forge.py` draws in the game's look without PixelLab: free, offline, and the same every time. A piece is sculpted in `forge_pieces.py` from simple solids, each of a
-material, and the forge turns it into pixels by the library's own rules. `/forge` is the recipe. What it has drawn so far (samples, none in the game yet):
+`forge.py` draws in the game's look without PixelLab: free, offline, and the same every time. `/forge` is the recipe. It's a test of the tool: **nothing it draws goes into the
+game** until the user says so. A few of its samples, all of them in `tools/art/forged/`:
 
 ![Forged pieces](screenshots/forge.png)
+
+**Two ways to draw,** and choosing right matters more than anything after:
+- **Sculpt** what has a clear build: tools, vessels, jewels, furniture, wood, stone, metal, machines, bones. `forge.py` takes simple solids, each of a material, and does the light, tones,
+  seams, outline and grit.
+- **Pencil** what's soft or alive: faces, bodies, wings, hands, fur, and icons that must be exact. `forge_draw.py`'s `Sheet` takes flat planes, each at one step of a material's tones, one
+  layer to a body part. Sculpted, the same things come out as balloons and tubes, like a toy.
 
 **The rules it draws by,** good for any art made here:
 - Light from the upper left and a little in front. Undersides and folds go dark, and parts throw shadows on each other.
@@ -126,11 +132,18 @@ material, and the forge turns it into pixels by the library's own rules. `/forge
 - Grit on metal, wood, stone and bone: single darker pixels and worn patches. Clean surfaces are what gives a drawing away.
 - Browns and golds stay deep; cream is for the last tone only.
 
-**Good at** things with a clear build: tools, vessels, jewels, furniture, bones, stones, machines, and creatures made of such parts, animated by moving them.
-**Leave to PixelLab** faces, bodies, cloth, fur and foliage: anything soft or alive.
+**And for a body drawn with the pencil:**
+- A few big planes that turn with the muscle, never a ball with a shine or a grid of them. Lines only where one thing overlaps another.
+- One light over the whole of it, whatever each part is made of. A flame or a lamp warms only the edges that face it.
+- Its joints show: shoulder, elbow, wrist, separate fingers with knuckles. A limb without them looks stuck on.
+- Skin breaks up a little where two tones meet (`Sheet.grit`, about 0.55); at 1 it looks like dithering.
+- Legs and feet carry it: about as long as the trunk, and wide enough to stand on.
+
+**Good at** camp props, gear and tool icons, wood, iron, gold, stone and bone. **Fair at** a creature or a suit of armor, at many times the work: a boss is some nine hundred lines of hand-placed
+planes. **Leave to PixelLab** people's faces, foliage, and attacks and deaths of anything big.
 
 `--check` measures a piece against the library (dark enough, enough contrast, not too bare, no stray pixels and so on). One fault is common in the library itself, three are rare. The
-icons drawn in code before PixelLab have three to six each. It can't tell whether a thing is recognizable or handsome: that's for the eye.
+icons drawn in code before PixelLab have three to six each. It can't tell whether a thing is recognizable or handsome: that's for the eye, and for reviewers who don't know which one is ours.
 
 ### A new icon
 All are 32×32 on their own words in `images.json`: one object, centered, bold, a thick dark outline, no text. Add it to its folder, try seeds, then
@@ -177,7 +190,8 @@ lantern in `nav_icons.py`, needs [a new base](DESIGN.md#updates).
 |---|---|
 | `pixel.py` | Shared drawing tools: canvas, lines, polygons, dithering, auto-outline |
 | `pixellab.py` | Draws and animates the characters in `characters.json`, the props in `props.json` and the images in `images.json`, with PixelLab (only those not drawn yet; `--tries` and `--pick` to choose a seed; `--redo-anims` redraws a character's animations) |
-| `forge.py`, `forge_pieces.py`, `forge_tools.py` | [The forge](#the-forge) (also needs numpy): how it draws, what it draws (into `tools/art/forged/`), and its boards and measuring |
+| `forge.py`, `forge_draw.py`, `forge_tools.py` | [The forge](#the-forge) (also needs numpy): how it sculpts, its pencil, and its boards and measuring |
+| `forge_pieces.py`, `forge_camp.py`, `forge_starfallen.py`, `forge_demon.py` | What it draws, into `tools/art/forged/`: icons and small things, a tent and camp props, a grade of armor and its sword, a greater demon |
 | `characters.py` | Sheets from PixelLab's frames: [the enemies](#enemies) and their measures, and the shared tool that indexes the knight's sheets |
 | `weapons.py` | Draws the [weapons](WEAPONS.md#files) from the outlines in `weapon_shapes.py`, for `player.py` and `camp.py`, and the sketches their icons are shaded from (`--sketch`) |
 | `check.py` | A check, not art: that all the art is what its scripts make |

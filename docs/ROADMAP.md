@@ -18,11 +18,14 @@ should be (steady percentages, or choices that change how he fights), and whethe
   their worth or come back as Scrolls (`/save-change`).
 - **Done when** the user is happy with what Techniques do and how the page looks, every one is worth its Scrolls through the year, and tests, screenshots on both Fold screens and docs are in.
 
-### The forge: put it to use
-In: [the forge](ART_DIRECTION.md#the-forge) and `/forge`, which draw icons, props and simple creatures without PixelLab. Sixteen samples, none in the game.
-- **Ask the user** which samples they like: the twelve icons are one for each Technique, and the page above needs pictures; the barrel, gravestone and cauldron could stand
-  at the camp; the mimic could take the place of a lap's chest now and then, or be a Trial monster.
-- **Compare on the phone:** put a few in, and see whether they sit right beside PixelLab's.
+### The forge: a test of our own art tool
+In: [the forge](ART_DIRECTION.md#the-forge) and `/forge`, which draw without PixelLab. Samples only, **none of it for the game** until the user says so: twelve icons (one for each Technique),
+a tent and eight camp props, a grade of armor past Wyrmforged on the knight with its sword (Starfallen), a mimic, and a greater demon that breathes.
+- **Where it stands:** reviewers who weren't told which is ours put the tent and props level with the library's or above, the armor icon second to fourth of eight, and the demon first or third of six. They
+  still pick out ours more often than chance, though less and less surely.
+- **Ask the user** which samples hold up, and whether any should go in. The tent and the camp props are the readiest: they were tried in a copy of the camp, by day and by night, at 70% of their size. The
+  demon would need its walk, attack, special and death; Starfallen its three other weapons, ring, amulet and pacing (`/new-grade`).
+- **To make it better:** shoulders and raised arms on creatures; icons, which come out cleaner and more regular than the library's.
 - **Done when** the user has picked, and the picks are in the game or the idea is dropped.
 
 ### Training on Growth: fill it out too
