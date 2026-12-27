@@ -16,15 +16,15 @@ each with a picture of its own.
   does too, give the Ember Forms something for a farming lap.
 - **Done when** the user is happy with both pages and no Form is the only sensible pick of its row.
 
-### The forge: a test of our own art tool
-In: [the forge](ART_DIRECTION.md#the-forge) and `/forge`, which draw without PixelLab. Samples only, **none of it for the game** until the user says so: twelve icons,
-a tent and eight camp props, a grade of armor past Wyrmforged on the knight with its sword (Starfallen), a mimic, and a greater demon that breathes.
-- **Where it stands:** reviewers who weren't told which is ours put the tent and props level with the library's or above, the armor icon second to fourth of eight, and the demon first or third of six. They
-  still pick out ours more often than chance, though less and less surely.
-- **Ask the user** which samples hold up, and whether any should go in. The camp props are the readiest: they were tried in a copy of the camp, by day and by night, at 70% of their size. The
-  demon would need its walk, attack, special and death; Starfallen its three other weapons, ring, amulet and pacing (`/new-grade`).
-- **To make it better:** shoulders and raised arms on creatures; icons, which come out cleaner and more regular than the library's.
-- **Done when** the user has picked, and the picks are in the game or the idea is dropped.
+### The forge: put it to work
+In: [the forge](ART_DIRECTION.md#the-forge) and `/forge`, our own art tool, now [the first stop for new art](ART_DIRECTION.md#which-tool-first), with PixelLab to finish what needs it. Its samples: twelve icons, a tent and eight
+camp props, a grade of armor past Wyrmforged on the knight with its sword (Starfallen), a mimic, a greater demon that breathes, and the knight's own tent grown cozy. **None is in the game yet.**
+- **Ask the user** which samples should go in. The cozy tent is chosen for [the camp, later](#14-the-camp-last-light-as-a-place-of-its-own). The camp props are the readiest: they were tried in a copy of the camp, by day and by
+  night, at 70% of their size. The demon would need its walk, attack, special and death; Starfallen its three other weapons, ring, amulet and pacing (`/new-grade`).
+- **Try the handoff for real:** `pixellab.py --refine` has only been run against a stand-in for PixelLab, to spare the generations. Start with one seed of a piece that's right but plain, and see whether it betters the forge's own.
+- **To make it better:** the shield, chest and crates still look a little speckled; the `mastery` anvil needs a clear horn and a flat top; the straw dummy is too yellow and lumpy; the lantern's glass is flat stripes and lights nothing;
+  shoulders and raised arms on creatures.
+- **Done when** a piece of the forge's is in the game, and the handoff has been tried.
 
 ### Android's back button: check on the phone
 In: it goes back [one step at a time](MENUS.md#the-back-button) and leaves the app only from the battle.

@@ -80,6 +80,21 @@ its API; everything else is drawn by code. All of it lives in `tools/art/` (requ
 `tools/art/build_all.sh` to regenerate everything; every frame updates together. That never calls PixelLab:
 its raw frames are kept in `tools/art/pixellab/`.
 
+### Which tool first
+The forge is free and has no limit, PixelLab has a monthly one, so a new picture starts in [the forge](#the-forge) wherever that can draw it:
+
+| The picture | Where |
+|---|---|
+| Tools, vessels, jewels, furniture, camp pieces, wood, stone, metal, bone | The forge, to the end. PixelLab only if the user isn't satisfied |
+| Something the game has, made better | The forge, [drawn over](#the-forge) the old picture |
+| An idea still open: which object, what pose, which colors | The forge first, several rough versions for the user to pick from. Then finish the pick here or in PixelLab |
+| A forged piece that's right in shape and color but plain | `pixellab.py --refine`, [below](#from-the-forge-to-pixellab) |
+| Faces, people, foliage, big attacks and deaths, new creatures | PixelLab |
+| Many small pictures that needn't match anything | PixelLab, [as a batch](../.claude/skills/art-batch/SKILL.md) |
+
+Knight, Vesper, Alistair and weapons keep their own recipes, whatever this table says.
+
+### With PixelLab
 **Characters:** `characters.json` describes each one in words (looks, size, facing, and each animation's
 action and frame count). `pixellab.py` draws the new ones and keeps their frames. It needs the PixelLab key,
 saved as a network secret for `api.pixellab.ai`, and costs about 2 generations per character plus 1 per
@@ -113,27 +128,37 @@ The same words with another seed give another drawing, so try a few and pick by 
 A seed gives nearly the same picture again, not exactly. So **the saved drawing is the record**, and it's committed; the words and seed are for
 making the next one. PixelLab is best at shading or changing a picture that's already right, and worst at exact shapes, small sizes and the same thing twice.
 
+### From the forge to PixelLab
+PixelLab is best at finishing a picture that's already right, so a forged piece makes a better start than words: the shape, pose and colors are settled for free, and the generation goes on the finish.
+1. Forge the piece until its shape and colors are what's wanted, and keep it (`forge.py NAME`). It must be one picture, at least 32 px each way.
+2. `python3 tools/art/pixellab.py --refine NAME SEED SEED [--words "a war bell"]`: 1 generation a seed. The tries go to `candidates/forged/`, and side by side after the forge's own in `NAME_tries.png`. It stops if too few generations are left.
+3. Show the user that picture, the forge's own included: PixelLab may well not have bettered it.
+4. A PixelLab pick is copied to its place in `tools/art/pixellab/<folder>/`, and its image in `images.json` gets `"edit_of": "forged/NAME"`, the seed and the words. The script that makes that kind of art then picks it up as any other.
+
 **Not for training:** PixelLab's [terms](https://www.pixellab.ai/termsofservice) forbid training a model on its pictures without its written leave, so nothing here learns from them.
 
 ### The forge
-`forge.py` draws in the game's look without PixelLab: free, offline, and the same every time. `/forge` is the recipe. It's a test of the tool: **nothing it draws goes into the
-game** until the user says so. A few of its samples, all of them in `tools/art/forged/`:
+`forge.py` draws in the game's look without PixelLab: free, offline, and the same every time. `/forge` is the recipe. What it draws is kept in `tools/art/forged/`, and is a sample until the user
+picks that very piece for the game; **none is in it yet.** A few of them:
 
 ![Forged pieces](screenshots/forge.png)
 
-**Two ways to draw,** and choosing right matters more than anything after:
+**Three ways to draw,** and choosing right matters more than anything after:
 - **Sculpt** what has a clear build: tools, vessels, jewels, furniture, wood, stone, metal, machines, bones. `forge.py` takes simple solids, each of a material, and does the light, tones,
   seams, outline and grit.
 - **Pencil** what's soft or alive: faces, bodies, wings, hands, fur, and icons that must be exact. `forge_draw.py`'s `Sheet` takes flat planes, each at one step of a material's tones, one
   layer to a body part. Sculpted, the same things come out as balloons and tubes, like a toy.
-
 - **Draw over what's there** to better a picture the game has (`forge_tent.py`): lay the new parts on the old picture and leave its good parts alone, pixel for pixel. Redrawing them loses more than it gains.
 
 **The rules it draws by,** good for any art made here:
 - Light from the upper left and a little in front. Undersides and folds go dark, and parts throw shadows on each other.
 - 5 to 7 hard tones to a material, no blur: shades lean cold or red, lights lean warm. White only as a small glint, and only on what's glossy.
 - A near-black outline, filled at the corners so it reads heavy, and a dark seam wherever one part stands before another.
-- Grit on metal, wood, stone and bone: single darker pixels and worn patches. Clean surfaces are what gives a drawing away.
+- Wear is placed, not sprinkled: a few nicks well apart, each a short dark stroke with light on its lower lip, and none on a part too small to carry it (a handle, a rim). Even speckle looks
+  like a filter.
+- Grain runs along a board. One that lies down has to say so (`lies="x"`), or it's grained across and turns to speckle.
+- Fire lights what's round it (`lamp`), or it looks pasted on.
+- Clean patches of one tone beat soft in-between tones, though the library has far more colors than ours: blends added to match its numbers lost to the plain version in 11 icons of 12.
 - Browns and golds stay deep; cream is for the last tone only.
 
 **And for a body drawn with the pencil:**
@@ -142,6 +167,9 @@ game** until the user says so. A few of its samples, all of them in `tools/art/f
 - Its joints show: shoulder, elbow, wrist, separate fingers with knuckles. A limb without them looks stuck on.
 - Skin breaks up a little where two tones meet (`Sheet.grit`, about 0.55); at 1 it looks like dithering.
 - Legs and feet carry it: about as long as the trunk, and wide enough to stand on.
+
+**Is it better?** After changing a piece or the forge itself, `--pairs OUT` puts each piece as it was last kept beside the new one, left or right by chance. Reviewers who don't know which is which decide, before
+it's kept: numbers that come closer to the library's don't mean it looks better.
 
 **Good at** camp props, gear and tool icons, wood, iron, gold, stone and bone. **Fair at** a creature or a suit of armor, at many times the work: a boss is some nine hundred lines of hand-placed
 planes. **Leave to PixelLab** people's faces, foliage, and attacks and deaths of anything big.

@@ -4,6 +4,8 @@ description: Draw many small pictures at once with PixelLab, far cheaper than on
 ---
 A **batch** draws different pictures in one go. Each one is cheap, but none can be steered: it suits pictures that stand alone, and finding out *what* to draw.
 
+The forge draws objects for free (`/forge`), so [look there first](../../../docs/ART_DIRECTION.md#which-tool-first): a batch is for ideas by the dozen, and for what the forge can't draw.
+
 ## Batch or one at a time
 
 | The job | How | Generations |

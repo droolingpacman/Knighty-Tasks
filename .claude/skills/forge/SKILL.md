@@ -1,13 +1,13 @@
 ---
 name: forge
-description: Draw new pixel art in the game's look without PixelLab, by sculpting or drawing it in code. Use when asked for a new icon, prop, item or simple creature, when PixelLab's generations have run out, or to improve a forged piece.
+description: Draw new pixel art in the game's look for free, by sculpting or drawing it in code. Use first, before PixelLab, when art needs a new icon, prop, item or simple creature, when an idea should be tried out before PixelLab finishes it, or to better a picture the game already has.
 ---
 The forge (`tools/art/forge.py`) does the light, tones, seams, outline and grit. Your work is the **sculpture**: what the thing is, its silhouette, its parts and their materials.
 
 Read [The forge](../../../docs/ART_DIRECTION.md#the-forge) first: its rules, what to sculpt, what to draw with the pencil, and what to leave to PixelLab. If the request is on that last list, say so, and offer
-the nearest thing with a clear build (a helmet for a person).
+the nearest thing with a clear build (a helmet for a person), or [PixelLab](../../../docs/ART_DIRECTION.md#which-tool-first).
 
-**The forge is a test: nothing it draws goes into the game** (`assets/`, or a script that writes there) unless the user asks for that very piece.
+**What it draws is a sample until the user picks that very piece:** until then it stays out of `assets/` and of the scripts that write there.
 
 1. **Look.** `python3 tools/art/forge.py --materials OUT` and `--show OUT`, and the library art it will stand beside. Read `forge_pieces.py` for a piece built like yours, and the helpers' docstrings in `forge.py`.
    *Done when* you can say in one line what it is, its silhouette, its two or three materials and its one bright spot.
@@ -15,12 +15,14 @@ the nearest thing with a clear build (a helmet for a person).
    - Silhouette first: it must be known by its outline alone at 32 px. One object, tilted (`turn(z=...)`, `yaw`, `pitch`) rather than flat on, unless it's an emblem.
    - Parts under 2 units wide vanish. Exaggerate: thicker handles, bigger rivets, three teeth instead of eight.
    - Break bare areas over about 8 px with a band, a crack or a stain: `paint(tube(...).size(1, 1, 30), same_material, tone=-0.4)` engraves a line.
+   - A board or beam that lies down gets `lies="x"` (or `"z"`), so its grain runs along it. A fire gets a `lamp`, so it lights what's near.
    - Neighboring parts differ in material or in brightness (`tone`), or they melt together.
    - `kind` is the library it's held against (`icons`, `props`, `creatures`); scenery and creatures stand on the `ground`; creatures face left.
    - Rope, banners and other thin things: draw them over the finished picture with the pencil, as `forge_camp.py`'s `tent` does. A piece that comes as a picture goes in `DRAWN` with its kind.
    - Moving: take `frame=0`, add it to `FRAMES`, and hold the camera with `spot`. Pose the parts per frame: wind up, strike, settle.
    **Or draw it** with `forge_draw.py`'s `Sheet`, for anything soft or alive; `forge_demon.py` is the example. One `Sheet` to a body part, each inked with `outlined` and laid over the last. In each: the whole
    shape in a dark tone, the big planes a step lighter, a few small lights, then `line` only at overlaps. Draw the hard parts (face, hands) first and alone, at the size they'll have, since they decide whether the rest is worth doing.
+   **Or draw over it,** when the game has the thing already and it should get better: `forge_tent.py` is the example. Start from the old picture, lay the new parts on it, and leave its good parts as they are.
 3. **Look at it, then change the sculpture.** `--show OUT NAME`, read the picture, name the worst thing about it, fix that, and look again. Expect three or four rounds. When a shape won't read, change
    the object or its angle rather than its details. A last stray pixel can be set with `dot(x, y, ...)`.
    *Done when* you'd know it at phone size with no caption.
@@ -28,8 +30,10 @@ the nearest thing with a clear build (a helmet for a person).
    For a whole set, give the board to a fresh subagent that sees only that picture: say two artists drew it, ask who drew which and why, and for the five weakest with a fix for each. What it
    names as the difference is what to work on; a trait all the forged ones share belongs in `forge.py`, not in one piece. For one piece, set it among five to seven of the library's and ask for a ranking, which one
    was made another way (a percentage for each) and why. When a part is named twice, redraw it whole rather than touch it up. Tell the user what they said, the bad with the good.
+   Changing a piece that's kept, or `forge.py` itself: `--pairs OUT` shuffles old and new side by side. Have a fresh subagent say which of each pair is better without telling it which is new, and keep only what wins.
 5. **Show the user** the board, two or three versions of anything that matters, and let them pick.
 6. **Keep it as a sample.** `python3 tools/art/forge.py NAME` writes `tools/art/forged/NAME.png` (frames in a row), and `check.py` keeps it in step. To show how it would look in the game, try it in a throwaway copy of the
    project and send the picture.
-7. **Only when the user asks for it in the game:** have the script that makes that kind of art read it from `forged/` in place of PixelLab's drawing (`icons.py`, `skill_icons.py`, `camp.py`...), then follow
+7. **Right but plain?** If the user wants it richer than the forge gets it, let PixelLab finish it: [From the forge to PixelLab](../../../docs/ART_DIRECTION.md#from-the-forge-to-pixellab). Tell them what it costs and what's left (`pixellab.py --left`) first.
+8. **Once the user picks it for the game:** have the script that makes that kind of art read it from `forged/` in place of PixelLab's drawing (`icons.py`, `skill_icons.py`, `camp.py`...), then follow
    [Before it goes in](../../../docs/ART_DIRECTION.md#before-it-goes-in).

@@ -63,7 +63,7 @@ After that the game updates itself from **Settings › Updates** (in the top bar
 - **Regenerate the art:** `tools/art/build_all.sh` (`python3 tools/art/check.py` tells whether the art matches its
   scripts), or one script such as `python3 tools/art/characters.py`;
   most take `--preview out.png` (Python 3 + Pillow). New characters: `python3 tools/art/pixellab.py`; new
-  objects without PixelLab: `python3 tools/art/forge.py` (Python 3 + Pillow + numpy; see
+  objects, for free: `python3 tools/art/forge.py` (Python 3 + Pillow + numpy; see
   [How the art is made](docs/ART_DIRECTION.md#how-the-art-is-made))
 - **Regenerate the sound:** `python3 tools/audio/sfx.py [names]` and `python3 tools/audio/music.py`
   (Python 3 + numpy, ffmpeg)
