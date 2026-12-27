@@ -218,7 +218,7 @@ journal     tasks   id -> name, category, tier, pinned, hidden, archived, create
 game save   gold, currencies, growth, training, items, equipped, summons, free_pull_day, skills,
             skill_slots (the Farming set), boss_slots (the Bosses set), techniques, rank, hero_level, exp, attributes, errand, stage, best_stage,
             waves (cleared in the lap under way), lap_done (its chest opened since the last boss), appearance, settings, outfits_seen, last_seen, spoils (earned while away and not collected yet: gold, exp, seconds), rested_until, cat_day (the last cat met), vesper (what the shopkeeper said and has told),
-            alistair (the same for the owl, and the last morning it brought the night's loot)
+            alistair (the same for the owl, the last morning it brought the night's loot, and the last evening it flew down to the camp)
 ```
 
 Each file carries a `version`. A build keeps what a save holds that it doesn't know (keys, ids, extra skill

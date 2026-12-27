@@ -43,7 +43,8 @@ Short, plain, open. Where Vesper leaves the kind thing out, Alistair says it, th
 
 ## When it comes
 From 5 PM until midnight, the hours of Last Light, and whenever there's loot to bring. By day the camp is the knight's own, and the perch stands empty.
-- **At the camp** it flies down as the knight walks up to the fire, or at 5 PM if the player is already there. A tap on it, or the Last Light button, starts the talk.
+- **At the camp** it flies down once an evening: as the knight walks up to the fire the first time, or at 5 PM if the player is already there. On later visits that
+  evening it's on its perch, also after the game was closed. A tap on it, or the Last Light button, starts the talk.
   Afterwards it stays, and a tap brings small talk. It leaves at midnight, though never in the middle of a talk, and one put off keeps it about until 5 AM or until
   it's finished.
 - **Over the battle** it flies along behind the knight while Last Light waits. It calls out once as it joins him, and a tap on it goes to the camp, where the talk
@@ -55,6 +56,7 @@ From 5 PM until midnight, the hours of Last Light, and whenever there's loot to 
   - What it says suits the hour: the night's loot (the first sack between 5 and 11 AM worth 3 hours or more) before it goes to bed, a sack by day that woke it up, the evening, the middle of the night.
   - A sack worth less than half an hour only gets a word called out, as does one brought with a menu open, where a line would cover it.
   - Before they've met at the camp it's too shy to say anything.
+  - Going to another page while it still has the sack calls that off, and it brings the sack once the battle is back. So it's never at the camp and in the battle at once.
   - If a boss or a Trial starts it lets go and leaves without a word, and the sack is there after the fight.
 
 **The talk:** a hello, six questions with a reply to each, the note, and a goodnight that suits the answers. A tap finishes the line, another goes on. "Back" changes an

@@ -284,8 +284,6 @@ The check-in is a talk at [the camp](CAMP.md), which is to become the player's o
 - Whether the panel leaves enough of the camp in sight. On a short phone it covers the knight and the fire.
 - The pace: six questions with a tap between each. If it drags, a reply could go on by itself.
 - Whether the owl over the battle is easy to tap and nice to have there, or in the way.
-- **To change: Alistair flies down only once a night,** the first time the player comes to the camp after Last Light opens at 5 PM. Flying in on every
-  visit feels odd. On later visits that night it's already on its perch, also after the game was closed and opened again, so the night it last flew in has to be saved.
 - The hoot and the wings on real speakers.
 - Whether the note stays clear of the on-screen keyboard.
 
@@ -357,6 +355,7 @@ Rare, found in review:
 
 ## Recently done
 In short, newest first. How each works is in the other docs, and the whole story in git.
+- **Alistair flies down to the camp once an evening,** and sits there already on every later visit.
 - **Ingots and Scrolls are back in the top bar** beside Gold and Stars, so what there is shows on every page.
 - **The sack stands in the open sky:** large, with what's in it and what to do written under it, and big amounts in its place after the tap. Alistair brings it every
   time, whatever the hour, and has something to say about it.
