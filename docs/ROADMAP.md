@@ -54,8 +54,7 @@ wider menus" for the opened Fold.
   density isn't about 420, fix `ScreenFit.DEVICES`; check that unfolding mid-game re-lays out without a
   restart (it does in `unfold=`).
 - **Left to tidy when opened:** the knight stands about two thirds across a wide battle (enemies must
-  still enter at the edge; maybe let them fade in nearer instead), the
-  Look tab's pickers stretch, and banners shown before a resize keep their
+  still enter at the edge; maybe let them fade in nearer instead), and banners shown before a resize keep their
   old place. Check the cover's camera hole against the top bar, and the crease against the battle.
 - **Other phones:** add a few common sizes to `ScreenFit.DEVICES` (a 20:9 phone, a small one, a tablet)
   and check every tab on them.
@@ -64,6 +63,7 @@ wider menus" for the opened Fold.
 
 ### The knight's new look: check on the phone
 [The redrawn knight](KNIGHT.md) is the only one now, and the weapons, thrust and particles are settled ([Weapons](WEAPONS.md)). Left to judge by eye on the phone:
+- The rebuilt [Look page](MENUS.md#the-look-page): are the tiles and swatches easy to hit, and does it open and scroll smoothly with so many knights on it?
 - Does any armor, cape or outfit still flicker or leave a stray pixel?
 - The [scarf and cape of each armor](KNIGHT.md#the-armors) (Look › Cape › Armor's own): does each fit its armor?
 - Are the new skill, resource, stat, bottom tab and top bar menu icons clear at their size?

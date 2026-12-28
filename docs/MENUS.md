@@ -110,6 +110,16 @@ dark and says what opens it. A group has one color, on its rows' edges, bars and
 side on a wide screen. A slot's pop-up (`FormPicker`) shows its row's three Forms; a tap picks one and closes it. Three paths side by side leave little room, so what a Technique does must stay as
 short as "+4.8 → 5.2% crit chance".
 
+## The Look page
+Self › Look (`LookPanel`) shows what a tap would do rather than naming it. The knight stands at the left at 4×, against the stone wall, and never scrolls away. Beside him
+are three groups, Outfits, Clothes and Face: one at a time behind tabs on a phone, side by side on a wide screen. Each choice is a slate slab with its name at the left and the pick's at the right.
+- **What he wears** is a tile with him in it (`LookTile`, a collection tile): his whole figure at 2× for outfits and armors, his head at 3× for hair. Armor has its
+  grade's color for a frame, and what's equipped has the cyan **E**.
+- **A color** is a swatch of that color with its second shade along one edge (`Swatch`). A choice that isn't a color is a word on a dark plate.
+- The pick has a gold edge. Three to a row, always.
+- **A locked outfit** stands in the dark with its progress under it. A tap doesn't put it on: it shows what it takes in the gold slab on top, which otherwise shows the next one.
+- When an outfit hides his hair or cape, that slab says so.
+
 ## Red dots and held buttons
 **Red dots** mark where something can be done: a ready chest, a drill to train, unspent level points, a
 favor to claim, an open promotion trial, a gear merge or upgrade, a skill to level, fuse or slot, a Technique to buy or a Form to pick, the Shop's free pull, or enough for an x30 summon (on Camp and over the shop's door there), and Last Light while it waits (on Camp). They

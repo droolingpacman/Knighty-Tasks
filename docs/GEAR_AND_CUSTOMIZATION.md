@@ -195,7 +195,7 @@ Bosses and [Trial monsters](SKILLS_AND_PROMOTIONS.md#3-promotions-self--promotio
 ## 5. Character customization
 
 Hair, armor, cape and outfit combine freely, and each can change color ([how he's built](KNIGHT.md#the-rig)). Picked on
-Self › Look.
+Self › Look ([the page](MENUS.md#the-look-page)).
 
 | Option | Choices |
 |---|---|
