@@ -431,6 +431,7 @@ Rare, found in review:
 
 ## Recently done
 In short, newest first. How each works is in the other docs, and the whole story in git.
+- **The Look page shows instead of naming:** tiles of the knight in each outfit, armor and hair, swatches for colors, and what a locked outfit takes ([how](MENUS.md#the-look-page)).
 - **All fourteen lands painted anew by the forge:** old oaks, broken cliffs, a volcano that smokes, a library whose books fly, on the road, the region map and the camp's horizon. They slide by smoothly, with every art pixel one width.
 - **The forge, our own art tool:** it draws pixel art in the game's look from code, for free: wood, metal, carved and mossy stone, walls and arches, cloth, fire, pots, and bodies with a pencil. With it came `/forge`, a blind way to judge
   each change, a handoff to PixelLab, and some thirty samples. [How it draws, and what it taught](FORGE.md).
