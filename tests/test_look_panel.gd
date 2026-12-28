@@ -77,3 +77,25 @@ func test_it_says_when_an_outfit_hides_a_choice() -> void:
 	assert_false(_panel._notes["hair_style"].visible)
 	assert_false(_panel._notes["scarf"].visible)
 	_teardown()
+
+
+func test_a_tile_keeps_only_the_frame_he_stands_in() -> void:
+	_setup()
+	var tile: LookTile = _panel._outfits["legend_helm"]
+	tile.dress(HeroLook.default_look(), 3)
+	tile._show_wanted()
+	var rig := HeroLook.rig()
+	for sprite: Sprite2D in tile._layers.values():
+		if sprite.visible:
+			assert_true(sprite.texture.get_width() <= rig.margin() * 2 + rig.frame)
+	assert_true(tile._layers["body"].visible)
+	assert_true(tile._layers["hair"].texture.get_image().get_used_rect().has_area(), "he's in it")
+	_teardown()
+
+
+func test_an_outfit_this_build_does_not_know_counts_as_none() -> void:
+	_setup()
+	_game.state.appearance["outfit"] = "from_a_newer_build"
+	_panel.refresh()
+	assert_true(_panel._outfits[""].selected)
+	_teardown()

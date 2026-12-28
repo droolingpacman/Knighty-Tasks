@@ -60,6 +60,7 @@ func _ready() -> void:
 	var columns := ReflowGrid.new(GROUP_WIDTH, GROUPS.size())
 	columns.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	columns.add_theme_constant_override("h_separation", 14)
+	columns.all_or_one = true
 	columns.columns_changed.connect(func(n: int): _set_wide(n == GROUPS.size()))
 	scroll.add_child(columns)
 	for group in GROUPS:
@@ -349,6 +350,8 @@ func refresh() -> void:
 
 func _refresh_outfits(look: Dictionary, armor: int) -> void:
 	var on := str(look.get("outfit", ""))
+	if Outfits.find(on).is_empty():
+		on = "" # one from a newer build
 	var have := Outfits.unlocked(Game.journal)
 	_values["outfit"].text = Outfits.find(on).get("name", "None")
 	for id: String in _outfits:

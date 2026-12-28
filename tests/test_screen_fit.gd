@@ -73,6 +73,18 @@ func test_reflow_grid_follows_its_parent() -> void:
 	parent.free()
 
 
+func test_groups_show_all_or_one() -> void:
+	var box := Control.new()
+	Engine.get_main_loop().root.add_child(box)
+	var grid := ReflowGrid.new(300.0, 3)
+	grid.all_or_one = true
+	box.add_child(grid)
+	for width in [[500.0, 1], [800.0, 1], [1000.0, 3], [800.0, 1]]:
+		box.size = Vector2(width[0], 400)
+		assert_eq(grid.columns, width[1], "%d wide" % width[0])
+	box.free()
+
+
 func test_menus_open_past_half_and_home_stays_under_it() -> void:
 	var main := load("res://scripts/main.gd")
 	for h in [1280.0, _canvas("fold8u_cover").y, _canvas("fold8u_open").y]:

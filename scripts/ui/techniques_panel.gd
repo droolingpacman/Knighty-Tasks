@@ -34,6 +34,7 @@ func _ready() -> void:
 	var paths := ReflowGrid.new(PATH_WIDTH, 3)
 	paths.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	paths.add_theme_constant_override("h_separation", 16)
+	paths.all_or_one = true
 	paths.columns_changed.connect(func(n: int): _set_wide(n == Techniques.PATHS.size()))
 	scroll.add_child(paths)
 	for path in Techniques.PATHS:

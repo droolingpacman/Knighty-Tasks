@@ -11,6 +11,7 @@ signal columns_changed(columns: int)
 
 var cell_width := 600.0 ## 0: the first child's minimum width.
 var max_columns := 0 ## 0: no limit.
+var all_or_one := false ## `max_columns` or a single one, for groups that show one at a time until all fit.
 
 
 func _init(cell := 600.0, most := 0) -> void:
@@ -45,6 +46,8 @@ func _reflow() -> void:
 			return
 		cell = (get_child(0) as Control).get_combined_minimum_size().x
 	var n := columns_for(width, cell, float(get_theme_constant("h_separation")), max_columns)
+	if all_or_one and n < max_columns:
+		n = 1
 	if n != columns:
 		columns = n
 		columns_changed.emit(n)
