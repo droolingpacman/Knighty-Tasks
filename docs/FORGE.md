@@ -15,7 +15,7 @@ Choosing right matters more than anything after:
   layer to a body part. Sculpted, the same things come out as balloons and tubes, like a toy.
 - **Draw over what's there** to better a picture the game has (`forge_tent.py`): lay the new parts on the old picture and leave its good parts alone, pixel for pixel. Redrawing them loses more than it gains.
 
-**Good at** camp props, gear and tool icons, armor icons, wood, iron, gold, stone and bone. A **land** has a kit of its own (`forge_scene.py`): skies, peaks, cliffs, trees, woods, towers, bricks, fire, lightning.
+**Good at** camp props, gear and tool icons, armor icons, wood, iron, gold, stone and bone. A **land** has a kit of its own (`forge_scene.py`): skies, peaks, cliffs, trees, woods, bricks, fire, lightning.
 **Fair at** a creature or a suit of armor on the knight, at many times the work: a boss is some nine hundred lines of hand-placed
 planes. **Leave to PixelLab** people's faces, foliage, and attacks and deaths of anything big.
 
@@ -102,6 +102,7 @@ Good for any art made here. The name in brackets is what does it in the code.
 - A thick tree is one piece, roots to boughs (`oak`). A trunk laid over boughs drawn apart jumps sideways where they meet. A mountain has several summits on one skyline (`massif`), never one triangle; on a narrow crag its crests hardly wander (`stray`), or its sides break up into blotches.
 - Where a mountain meets a plain, its slopes run out into it and break up into scree. A straight line there cuts it off, a smooth fade is a smear, round lobes are a curtain's hem, and little peaks in front of it look like tents.
 - What stands far belongs to the far layer whole: the layers scroll at their own speeds, so a chain hung in the near one comes off its island, and an arch in the sky slides off the columns that should hold it.
+- Each land has a landmark no other land has, in its own shape and material, not one building with another roof or color. The user turned down a round stone tower used in six of them, so the kit has none; only the Ashen Keep has a castle.
 - What hangs or spans is tied at both ends to something drawn, a broken bridge too. One that stops in the air looks like a mistake.
 - The brightest spot is up in the sky, not at the fighters' height, and a pale enemy needs a darker land behind it (the Frostpass).
 - Look at it with the knight and an enemy in it (`forge_lands.py --preview`), and across the seam where it repeats. The sky's top row is all one color, since it fills the screen above on a tall phone (`Layer.even`), and the

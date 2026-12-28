@@ -292,20 +292,20 @@ and their far and middle layers glide by less than an art pixel at a time. The r
 
 | Chapters | Biome | Look |
 |---|---|---|
-| 1–3 | The Kingswood | Broad old oaks at nightfall, a gold horizon, a foresters' watchtower, split-rail fences |
+| 1–3 | The Kingswood | Broad old oaks at nightfall, a gold horizon, a foresters' timber lookout on tall braced legs, split-rail fences |
 | 4–6 | The Goblin Warrens | Hills dug full of lit burrows, crooked chimneys, stick palisades, horned skulls on poles, a cookfire |
-| 7–8 | The Robbers' Road | A pass between sandstone cliffs at dusk: a wrecked wagon, a gibbet, a lookout tower with a red flag, a broken rope bridge from its rock to the next |
+| 7–8 | The Robbers' Road | A pass between sandstone cliffs at dusk: a wrecked wagon, a gibbet, a hideout cut into the rock with ladders and a red flag, a broken rope bridge from it to the next rock |
 | 9–10 | The Blightwood | Rotting forest, giant mossy trunks, fireflies, glowing mushrooms, a sickly green moon |
-| 11–12 | The Drowned Mire | Boardwalk over black water, reeds, lanterns, a hut on stilts and a broken windmill |
+| 11–12 | The Drowned Mire | Boardwalk over black water, reeds, lanterns, a hut on stilts and a wooden windmill on one post, its sails in rags |
 | 13–14 | Frostfang Pass | Snowcapped peaks under an aurora, snowy pines and ice spikes |
-| 15–16 | The Ashen Keep | Ruined castle at dusk, red horizon |
-| 17 | The Plague Quarter | A shut-up town under a sick yellow moon: crooked gables, a door with a red cross, a corpse cart, a church, a green-burning brazier |
+| 15–16 | The Ashen Keep | A great square castle with a fallen corner at dusk, a roofless hall and a gatehouse, red horizon |
+| 17 | The Plague Quarter | A shut-up town under a sick yellow moon: crooked gables, a door with a red cross, a corpse cart, a church with a crooked spire, a green-burning brazier |
 | 18 | The Bone Wastes | Dunes and mesas under a dying sun, a giant ribcage and skull, torn war banners |
 | 19–20 | Stormspire Peaks | Needle peaks over a sea of cloud, a thunderhead with lightning, iron rods hung with chains, a paved road |
-| 21–22 | Emberhold | A volcano with lava rivers, burned-out towers, dead trees, a giant anvil, glowing seams in the basalt |
+| 21–22 | Emberhold | A volcano with lava rivers, a giants' foundry (a domed furnace, a crucible on its crane, an anvil), columns of basalt, dead trees, glowing seams in the basalt |
 | 23 | The Sunken Library | Inside: a drowned reading hall on two floors, moonlight through its arches, endless shelves, a toppled bookcase, books on the wing, glowing lamps |
 | 24–25 | The Hollow Cathedral | Inside: a stained-glass rose window, light shafts, lancet windows, banners, candelabra, checkered marble |
-| 26+ | The Abyssal Spire | A black sun with a cyan corona, rifts in the sky, floating islands, crystal shards, rune-lit obsidian |
+| 26+ | The Abyssal Spire | A black sun with a cyan corona, rifts in the sky, floating islands, one with a crown of claws round a shard, crystal shards, rune-lit obsidian |
 
 To add one:
 1. Paint its five layers in `forge_lands.py`, as a function in `LANDS`, by [the forge's rules for a land](FORGE.md#the-rules-it-draws-by), and run it, then `--preview docs/screenshots/biomes.png`. Keep to the contrast rule below.
