@@ -83,16 +83,26 @@ def kingswood():
     warm = ramp("#c29c52")[0]
     back = 33 + 12 * far.wave(80, 1)
     far.woods(back, between(ramp("#46583c #566640 #687447 #7f8450"), warm, 0.14), 4.5, 2, 5)
-    stone, lamp = between(ramp("#3e4c3a #4c5b41 #5f6e49 #7b8453 #a39a5c"), warm, 0.08), ramp("#ffd27a")[0]
+    lamp, shakes = ramp("#ffd27a")[0], between(ramp("#40402e #5a5034 #74613c #8f7848"), warm, 0.08)
     timber = between(ramp("#3a3626 #4e4630 #665a3a #83734a"), warm, 0.1)
-    far.tower(98, 11, 62, stone, top="flat", windows=(16, 32), lamp=lamp, seed=4, flare=0.35)
-    for side in (-1, 1):  # The foresters' watch room, on struts.
-        far.line((98 + side * 5, H - 55), (98 + side * 8, H - 61), timber[0])
-    far.tower(98, 16, 15, timber, foot=H - 61, top="cone", roof=between(ramp("#40402e #5a5034 #74613c #8f7848"), warm, 0.08), seed=9, stones=(3, 20))
-    far.tone(far.box(89, H - 63, 107, H - 61), 0.8 - 0.3 * (far.y > H - 63) - 0.02 * far.dx(98), timber)
-    for x in (93, 98, 103):
-        far.paint(far.box(x - 1, H - 72, x + 1, H - 67), lamp if x != 103 else timber[0])
-    far.glow(96, H - 69, 9, lamp, 0.35)
+    cx, deck = 98, H - 65  # The foresters' lookout: a cabin up on four long legs, all of it timber.
+    for a, b in ((-13, -7), (13, 7), (-6, -3), (6, 3)):
+        far.limb([[(cx + a, H - 18, 1.3 if abs(a) > 6 else 0.7), (cx + b, deck, 1.1 if abs(a) > 6 else 0.6)]], timber, 0.3, a + 20, 0.5 if a < 0 else 0.3)
+    for low, high in ((20, 35), (35, 50), (50, 64)):  # Braces, crossed between the outer legs.
+        wide = lambda up: 13 - 6 * (up - 18) / 47
+        for side in (-1, 1):
+            far.line((cx - side * wide(low), H - low), (cx + side * wide(high), H - high), timber[1 if side > 0 else 0])
+        far.line((cx - wide(high), H - high), (cx + wide(high), H - high), timber[2])
+    far.tone(far.box(cx - 8, deck - 14, cx + 8, deck - 2), 0.6 - 0.035 * far.dx(cx) - 0.25 * ((far.x - cx) % 4 < 1), timber)
+    for x0, x1 in ((-6, -3), (-1, 2), (4, 6)):  # Windows all the way round, to see smoke from.
+        far.paint(far.box(cx + x0, deck - 12, cx + x1, deck - 8), lamp)
+    far.glow(cx, deck - 10, 15, lamp, 0.32)
+    far.tone(far.box(cx - 12, deck - 1, cx + 12, deck + 1), 0.9 - 0.3 * (far.y - deck + 1) - 0.015 * far.dx(cx), timber)
+    far.tone(far.box(cx - 12, deck - 5, cx + 12, deck - 5) | (far.box(cx - 12, deck - 5, cx + 12, deck - 1) & ((far.x - cx) % 6 < 1)), 0.75 - 0.02 * far.dx(cx), timber)
+    eave = deck - 14  # A low roof of shakes, wide over the gallery.
+    far.tone(far.inside([(cx - 14, eave + 1), (cx - 4, eave - 9), (cx + 4, eave - 9), (cx + 14, eave + 1)]), 0.72 - 0.03 * far.dx(cx) - 0.25 * ((far.y - eave) % 3 < 1), shakes)
+    far.line((cx + 4, eave - 10), (cx + 4, eave - 15), timber[0])
+    far.line((cx + 5, eave - 15), (cx + 8, eave - 14), timber[2])
     far.haze(warm, 92, 128, 0.3)
     far.woods(15 + 10 * far.wave(60, 7), ramp("#33422f #3f5036 #4e603d #637346"), 6, 8, 4)
     far.haze(ramp("#7a7a48")[0], 112, 137, 0.35)
@@ -154,16 +164,36 @@ def road():
         far.cliff(x0, x1, tall, pale, s, columns=6)
     far.haze(air, 85, 130, 0.45)
     stone = ramp("#3f3536 #534540 #6d5a4b #8b7359 #ad9068")
-    far.tower(203, 11, 104, between(stone, ramp("#2a2226")[0], 0.25), top="teeth", windows=(8, 24), lamp=ramp("#ffc766")[0], seed=3)
     for x0, x1, tall, s in ((8, 60, 72, 4), (174, 232, 78, 6), (268, 306, 62, 7)):
         far.cliff(x0, x1, tall, stone, s)
-    far.line((206, H - 121), (206, H - 105), stone[0])
-    for y in range(6):  # The robbers' flag.
-        far.line((207, H - 121 + y), (217 - abs(y - 3) + y % 2, H - 121 + y + 1), ramp("#a03a30" if y < 3 else "#74262a")[0])
-    # The bridge from the tower's rock to the next: it still hangs from both, with planks gone and its hand rope snapped.
-    rope, plank = ramp("#2e2628")[0], ramp("#a88a64")[0]
     left, right = 226, 274
     ends = [int(np.argmax(far.a[:, x] > 0)) for x in (left, right)]  # Where each rock's top is.
+    wood, fire = ramp("#231a1a #3c2c26 #5c4636 #7d6148"), ramp("#ffc766")[0]
+    # The robbers have no tower: they live in the rock, in rooms cut into its face, with ladders from one to the next.
+    for x, y, w, h in ((189, 62, 3, 7), (201, 66, 2, 5), (215, 60, 3, 6), (194, 41, 3, 7), (212, 38, 2, 5), (222, 44, 2, 5)):
+        hole = far.pointed(x, w, H - y - h + 3, H - y)
+        far.paint(far.pointed(x, w + 1, H - y - h + 3, H - y), stone[0])
+        far.paint(hole, between(stone[0], fire, 0.6))
+        far.paint(hole & (far.y > H - y - h * 0.6) & (np.abs(far.dx(x)) < w - 0.6), fire)
+        far.glow(x, H - y - 3, 9, fire, 0.3)
+        far.tone(far.box(x - w - 2, H - y + 1, x + w + 2, H - y + 1), 0.8 + 0 * far.x, wood)  # A sill of planks,
+        for side in (-1, 1):  # on two pegs.
+            far.dot(x + side * w, H - y + 2, wood[0])
+    for x, low, high in ((195, 41, 63), (216, 38, 60), (207, 64, 79), (190, 20, 41)):
+        for side in (-1.5, 1.5):
+            far.line((x + side - 1, H - low), (x + side + 1, H - high), wood[0 if side > 0 else 2])
+        for y in range(low + 2, high, 3):
+            far.line((x - 1, H - y), (x + 1, H - y), wood[3])
+    top = H - 76  # Their lookout on top: hides over crooked poles, and the flag.
+    far.limb([[(190, top, 0.8), (194, top - 15, 0.7)], [(208, top, 0.8), (205, top - 13, 0.7)]], wood, 0.3, 4)
+    far.tone(far.inside([(185, top + 1), (193, top - 13), (206, top - 11), (201, top - 2), (195, top - 4), (191, top + 1)]), 0.8 - 0.035 * far.dx(190) - 0.25 * (np.abs((far.dx(193) + 0.5 * (far.y - top)) % 5) < 1), ramp("#33262a #57413a #7d6048 #a07e58"), 0.2)
+    far.glow(200, top - 1, 13, fire, 0.4)
+    far.paint(far.box(199, top - 2, 200, top) | far.box(200, top - 4, 200, top), fire)
+    far.limb([[(213, top + 2, 0.9), (212, top - 20, 0.8), (213, top - 36, 0.6)]], wood, 0.3, 6)
+    for y in range(8):
+        far.line((214, top - 36 + y), (226 - abs(y - 4) + y % 2, top - 36 + y + 1), ramp("#a03a30" if y < 4 else "#74262a")[0])
+    # The bridge from the tower's rock to the next: it still hangs from both, with planks gone and its hand rope snapped.
+    rope, plank = ramp("#2e2628")[0], ramp("#a88a64")[0]
     for x, top in zip((left, right), ends):
         far.tone(far.box(x - 1, top - 9, x, top + 1), 0.7 - 0.5 * (far.x >= x), ramp("#2e2628 #5c4838"), 0)
     for x in range(left + 1, right - 1):
@@ -531,7 +561,21 @@ def mire():
     far.glow(66, H - 46, 14, light, 0.45)
     far.paint(far.box(65, H - 48, 67, H - 44), light)
     far.paint(far.box(55, H - 47, 59, H - 38), hut[0])
-    far.tower(222, 11, 47, hut, foot=H - 23, top="cone", windows=(18,), lamp=light, seed=2, stones=(6, 4), flare=0.6)  # The mill, its sails in rags.
+    # The mill: a wooden house turned to the wind on one great post, with crossed beams to hold it and a stair behind. Its sails are in rags.
+    far.limb([[(222, H - 20, 2.6), (222, H - 48, 2.2)], [(208, H - 21, 1.3), (221, H - 38, 1.2)], [(236, H - 21, 1.3), (223, H - 38, 1.2)], [(207, H - 23, 1.2), (237, H - 23, 1.2)]], hut, 0.3, 3)
+    for side in (0, 3):
+        far.line((234 + side, H - 48), (246 + side, H - 23), hut[1 if side else 3])
+    for q in range(1, 9):
+        far.line((234 + q * 1.35, H - 48 + q * 2.8), (237 + q * 1.35, H - 48 + q * 2.8), hut[3])
+    house_ = far.inside([(210, H - 48), (211, H - 77), (222, H - 89), (234, H - 77), (236, H - 48)])
+    far.tone(house_, 0.62 - 0.02 * far.dx(222) - 0.3 * ((far.x - 210) % 4 < 1) + (far.noise(2, 9, 5) - 0.5) * 0.35, hut)
+    far.tone(far.box(209, H - 49, 237, H - 47), 0.8 - 0.25 * (far.y - H + 49) - 0.012 * far.dx(222), hut)
+    for side in (-1, 1):  # Its roof, seen from the gable.
+        for q in range(3):
+            far.line((222, H - 91 + q), (222 + side * 14, H - 76 + q), hut[(4, 2, 0)[q] if side < 0 else (3, 1, 0)[q]])
+    far.glow(222, H - 56, 10, light, 0.4)
+    far.paint(far.box(220, H - 59, 223, H - 54), light)
+    far.line((221, H - 59), (221, H - 54), hut[0])
     canvas = ramp("#4a4537 #655d48 #82785a #9c9068")
     for k, (a, kept) in enumerate(((0.5, 0.95), (2.07, 1.0), (3.64, 0.55), (5.21, 1.0))):  # Cloth on a light frame, one side of each arm, more of it gone from some.
         ax, ay = math.cos(a), math.sin(a)
@@ -623,18 +667,71 @@ def keep():
     air, lamp = ramp("#a24c40")[0], ramp("#ffa658")[0]
     stone = ramp("#2c1d2a #3d2835 #52353f #6d4848 #916358")
     faint = between(stone, air, 0.3)
-    for x, w, tall, top in ((140, 9, 66, "broken"), (206, 9, 52, "broken"), (292, 9, 80, "broken"), (240, 8, 44, "cone")):
-        far.tower(x, w, tall, faint, top=top, windows=(12, 26), lamp=lamp if x != 206 else None, seed=x)
+
+    def wall(x0, x1, tall, tones, seed, ragged=0.0, holes=None, teeth=False, slope=0.0, shade=0.0):
+        """A flat wall of cut stone with what's left of its top: `ragged`, how many rows of it are gone at most, `slope`, how it falls to one side. The sky shows through `holes`."""
+        m = (x0 + x1) / 2
+        dx = far.dx(m)
+        step = np.floor((dx + 200) / 4) * 4
+        gone = ragged * far._along(step, 7, seed + 9) + np.maximum(0, slope * step - slope * 200)
+        gone = np.floor(gone / 3) * 3
+        row = far.y - (H - tall) - gone
+        on = far.box(x0, 0, x1, H) & (row >= 0)
+        if teeth:
+            on |= far.box(x0, 0, x1, H) & (row >= -4) & ((far.x - x0) % 6 < 3.4) & (gone < 3)
+        if holes is not None:
+            on &= ~holes
+        far.tone(on, 0.56 - shade - 0.16 * dx / max(x1 - x0, 1) + far.bricks(7, 4, seed, dx + 200) * 0.9 + 0.22 * (row < 1), tones, 0.3)
+        return on
+
+    def lancet(x, w, foot, tall):
+        return far.pointed(x, w, H - foot - tall, H - foot)
+
+    for x0, x1, tall, rag, s in ((116, 168, 40, 22, 1), (238, 256, 46, 26, 2), (296, 330, 44, 24, 3)):  # Walls of the town that stood round it, far off.
+        wall(x0, x1, tall, faint, s, rag, lancet((x0 + x1) / 2 - 4, 3, 18, 7))
     far.haze(air, 70, 126, 0.4)
-    for x, w, tall, top, win in ((26, 13, 74, "cone", (14, 32)), (48, 16, 58, "teeth", (12,)), (66, 11, 94, "cone", (14, 34, 52)), (90, 14, 52, "broken", ()), (192, 14, 72, "cone", (16, 36)), (268, 12, 56, "cone", (14, 30))):
-        far.tower(x, w, tall, stone, top=top, roof=ramp("#22151f #34202c #4b2f3a #6a4548"), windows=win, lamp=lamp, seed=x)
-    wall = (far.y > H - 40) & (np.abs(far.dx(58)) < 40)
-    teeth = (far.y > H - 44) & (far.y <= H - 40) & (np.abs(far.dx(58)) < 40) & (far.x % 7 < 4)
-    far.tone(wall | teeth, 0.62 + far.bricks(7, 4, 3) - 0.012 * (far.y - H + 44) + 0.15 * (far.y < H - 38) - 0.002 * far.dx(58), stone)
-    gate = far.pointed(58, 6, H - 18, H)
-    far.paint(far.pointed(58, 8, H - 18, H), stone[1])
-    far.paint(gate, ramp("#1a1018")[0])
-    far.paint(gate & ((far.x % 3 < 1) | (far.y % 5 < 1)), stone[1])
+    # The keep: one great square house of stone, its right shoulder fallen in.
+    wall(8, 106, 36, stone, 11, 12, teeth=True, shade=0.1)
+    breach = (far.dx(61) > 0) & (far.y < H - 86 + 4 * np.floor((1.6 * far.dx(61) + 7 * far._along(far.x, 4, 8)) / 4))
+    windows = [(44, 2, 66, 6), (56, 2, 66, 6), (68, 2, 66, 6), (44, 3, 40, 11), (56, 3, 40, 11), (68, 3, 40, 11)]
+    wall(34, 80, 84, stone, 12, 0, breach, teeth=True)
+    for x, tall in ((32, 95), (81, 50)):  # Square turrets on its corners; the right one came down with the shoulder.
+        wall(x - 5, x + 5, tall, stone, x, 14 * (x > 50), teeth=x < 50, shade=0.16 * (x > 50))
+        far.tone(far.box(x - 6, H - tall + 1, x + 6, H - tall + 2) & (far.a > 0) & (x < 50), 0.85 - 0.03 * far.dx(x), stone)
+    for x in (50, 62):  # Buttresses, stepped.
+        for y0, w in ((82, 1), (58, 2), (34, 3)):
+            far.tone(far.box(x - w, H - y0, x + w, H) & ~breach, 0.72 - 0.14 * far.dx(x) + far.bricks(7, 4, 6) * 0.5 + 0.2 * (far.y < H - y0 + 1), stone, 0.2)
+    for y in (60, 34):
+        far.tone(far.box(38, H - y, 76, H - y) & ~breach, 0.95 - 0.006 * far.dx(38), stone)
+    for i, (x, w, foot, tall) in enumerate(windows):
+        lit = i in (0, 3, 4)
+        far.paint(lancet(x, w + 1, foot, tall) & ~breach, stone[0])
+        far.paint(lancet(x, w, foot, tall) & ~breach, lamp if lit else ramp("#1a1018")[0])
+        if w > 2:
+            far.paint(far.box(x, H - foot - tall - 3, x, H - foot), stone[0])
+        if lit:
+            far.glow(x, H - foot - 4, 11, lamp, 0.34)
+    far.paint(far.pointed(94, 7, H - 20, H), stone[3])  # Its gate, in the wall beside it.
+    far.paint(far.pointed(94, 5, H - 20, H), ramp("#1a1018")[0])
+    far.paint(far.pointed(94, 5, H - 20, H) & ((far.x % 3 < 1) | (far.y % 5 < 1)), stone[1])
+    # The great hall: only its end wall stands, with the sky in its windows.
+    gable = (far.y < H - 74 + 1.25 * np.abs(far.dx(200))) | ((far.dx(200) > 9) & (far.y < H - 52 + 4 * far.noise(4, 1e6, 3)))
+    rose = np.hypot(far.dx(200), far.y - H + 58) < 4.6
+    panes = gable | rose | lancet(200, 3.4, 22, 20) | lancet(190, 2.6, 22, 13) | lancet(210, 2.6, 22, 13)
+    wall(180, 220, 76, stone, 14, 0, panes)
+    far.tone((np.abs(np.hypot(far.dx(200), far.y - H + 58) - 5.4) < 0.9), 0.85 - 0.05 * far.dx(200), stone, 0)
+    far.line((200, H - 62), (200, H - 54), stone[1])
+    far.line((196, H - 58), (204, H - 58), stone[1])
+    for x in (179, 221):
+        far.tone(far.box(x - 3, H - (54 if x < 200 else 38), x + 3, H), 0.7 - 0.1 * far.dx(x) + far.bricks(7, 4, 4) * 0.6, stone)
+    # And a gatehouse, two blocks with the passage open between them.
+    arch = far.pointed(276, 7, H - 32, H)
+    wall(258, 294, 50, stone, 15, 16, arch, slope=0.0)
+    for x in (260, 292):
+        wall(x - 5, x + 5, 56 if x < 270 else 47, stone, x, 7, teeth=x < 270)
+    for q in (-5, -2, 1, 4):  # Its portcullis, half down.
+        far.line((276 + q, H - 42), (276 + q, H - 29), stone[0])
+    far.line((270, H - 34), (282, H - 34), stone[0])
     far.hills(15 + 12 * far.wave(46, 5), ramp("#261722 #37222d #4d3036 #6c4440"), 0.55)
     far.haze(ramp("#8a3e3a")[0], 108, 137, 0.45)
 
@@ -657,8 +754,13 @@ def keep():
 
     ruin(40, 14, 38, 1, (2, 13))
     ruin(217, 13, 32, 2, (-13, -1))
-    for x, w, tall in ((114, 11, 36), (127, 8, 19), (280, 10, 48)):
-        mid.tower(x, w, tall, dark, top="broken", seed=x)
+    for x, steps, s in ((118, (34, 34, 27, 16, 16, 9), 1), (281, (12, 20, 46, 46, 39, 24), 2)):  # Corners of walls, stepping down where the courses pulled apart.
+        for i, tall in enumerate(steps):
+            at = x + (i - 2.5) * 5
+            on = mid.box(at - 2, H - tall, at + 2, H)
+            mid.tone(on, 0.5 - 0.012 * mid.dx(x) + mid.bricks(6, 4, s, mid.dx(x) + 100) + 0.2 * (mid.y < H - tall + 1), dark, 0.3)
+        if s == 2:  # Half a window left in the tall one.
+            mid.a[mid.box(x - 2, H - 34, x + 2, H - 21) & (mid.y > H - 34 + np.abs(mid.dx(x)))] = 0
     for x, tall, s in ((80, 64, 1), (160, 58, 2), (259, 66, 6), (311, 60, 4)):
         mid.tree(x, H - 2, tall, 2.9, dark, s, 0.95, 5)
     statue = Piece((34, 60), fit=57, ground=True, kind="props")  # The first king's sword, standing in his tomb.
@@ -781,11 +883,28 @@ def plague():
         house(far, x + far.rng.uniform(-3, 3), far.rng.uniform(16, 20), int(far.rng.integers(2, 4)), thin(wall, 0.36), thin(timber, 0.3), thin(roof, 0.3), thin(lamp[None], 0.2)[0], i, 15, 1.3)
     far.haze(air, 84, 132, 0.55)
     church, slate = between(ramp("#262d29 #363e36 #485145 #5c6652"), air, 0.2), between(ramp("#1b211f #29302c #38413a #4a5448"), air, 0.2)
-    far.tower(275, 15, 94, church, roof=slate, windows=(), seed=4)  # The church, darker than the houses round it, with nothing before its door.
+    face = far.box(267, H - 88, 283, H)
+    far.tone(face, np.where(far.dx(279) < 0, 0.62, 0.3) - 0.01 * far.dx(275) + far.bricks(6, 5, 4), church, 0.3)
+    lean = 3.5 * np.clip((H - 88 - far.y) / 34, 0, 1) ** 1.4  # Its spire has gone crooked.
+    sharp = 10.5 * np.clip((far.y - H + 124) / 36, 0, 1) ** 1.25
+    off = far.dx(275) + lean
+    far.tone((np.abs(off) <= sharp) & (far.y >= H - 124) & (far.y < H - 88), np.where(off < sharp * 0.35, 0.72, 0.2) - 0.2 * (far.y % 4 < 1), slate, 0.2)
+    far.line((271, H - 131), (272, H - 123), slate[0])
+    far.line((269, H - 129), (274, H - 129), slate[0])
+    for x in (267, 283):  # A pinnacle on each corner.
+        far.tone(far.inside([(x - 2, H - 88), (x, H - 97), (x + 2, H - 88)]), 0.7 - 0.15 * far.dx(x), church, 0)
+    far.tone(far.box(265, H - 89, 285, H - 87), 0.9 - 0.02 * far.dx(265) - 0.3 * (far.y > H - 88), church)
+    # The church, darker than the houses round it, with nothing before its door.
     for y in (H - 66, H - 46, H - 28):  # Its storeys, each with a course of stone that throws a line of shade.
         far.tone(far.box(267, y, 283, y), 0.95 - 0.05 * far.dx(268), church)
         far.tone(far.box(268, y + 1, 282, y + 1), 0.12 - 0.01 * far.dx(268), church)
-    far.paint(far.pointed(275, 3, H - 78, H - 72), slate[0] * 0.8)
+    for x in (271, 278):  # The bell loft, open on both sides of its pillar, slatted.
+        far.paint(far.pointed(x, 2.4, H - 79, H - 68), slate[0] * 0.8)
+        far.paint(far.pointed(x, 2.4, H - 79, H - 68) & (far.y % 3 < 1), church[1])
+    far.tone(np.hypot(far.dx(274), far.y - H + 56) < 5, 0.95 - 0.06 * far.dx(274), church)  # A clock, stopped.
+    far.paint(np.hypot(far.dx(274), far.y - H + 56) < 3.8, thin(lamp[None], 0.45)[0])
+    far.line((274, H - 56), (274, H - 59), slate[0])
+    far.line((274, H - 56), (276, H - 55), slate[0])
     wall_ = far.box(283, H - 50, 312, H)
     far.tone(wall_, 0.56 - 0.01 * far.dx(297) + far.bricks(6, 5, 7) - 0.42 * (far.dx(283) < 5) - 0.32 * (far.y < H - 46), church)  # Its nave, in the shade of the tower and the eaves.
     top, eave = H - 71, H - 49
@@ -1100,8 +1219,44 @@ def emberhold():
     for tall, tones, s in ((25, "#2f1514 #44201c #5c2c23 #78392a", 21), (18, "#271213 #391a19 #4e251f #672f25", 23)):  # Its broken skirts, one before the other.
         far.hills(tall + 11 * far.wave(24, s) + 3 * far.wave(6, s + 1), ramp(tones), 0.3, s, 0.3)
         far.haze(ramp("#8c361d")[0], 100, 134, 0.3)
-    for x, w, tall, t, win in ((24, 13, 66, "teeth", (12, 28, 44)), (44, 10, 50, "broken", (16, 30)), (272, 14, 78, "teeth", (12, 30, 50)), (292, 10, 56, "cone", (18, 32))):
-        far.tower(x, w, tall, rock, top=t, windows=win, lamp=ramp("#ffb050")[0], seed=x)
+    iron = ramp("#1c0e10 #30181a #4a2523 #6b352c #8f4c38")
+    # The giants' foundry. A furnace as big as a hill, banded with iron, still burning,
+    fx, foot, tall = 34, H - 14, 50
+    down = far.y - foot + tall
+    half = 30 * np.sqrt(np.clip(1 - np.clip(1 - down / 40, 0, 1) ** 2, 0.09, 1))  # A dome, with a short neck.
+    u = far.dx(fx) / half
+    far.glow(fx, foot - tall, 28, lava, 0.5)
+    r = np.random.default_rng(9)
+    far.billows([(fx + 3 + q * 4 + r.uniform(-3, 3), foot - tall - 4 - q * 5, 6 + q * 1.3, 0) for q in range(6)], ramp("#241012 #3c1a18 #5e2a1e #8c4024"), 12, light=(-0.2, 0.8))
+    for side, w, h, k in ((-4, 7, 10, 2), (4, 7, 8, 3)):
+        far.flame(fx + side, foot - tall + 1, w, h, ramp("#a8381a #d8561e #f08a30 #ffc25a #fff0b4"), k)
+    turn = np.arcsin(np.clip(u, -1, 1))
+    far.tone((np.abs(u) <= 1) & (down >= 0) & (far.y <= foot), 0.6 - 0.36 * u - 0.007 * down - 0.24 * ((turn + 3.2) % 0.52 < 0.09) + (far.noise(5, 4, 5) - 0.5) * 0.3, iron, 0.3)
+    for y in (0, 14, 28):  # Bands, riveted.
+        far.tone((np.abs(u) <= 1 + 1 / half) & (down >= y) & (down < y + 3), 0.85 - 0.42 * u - 0.3 * (down >= y + 2), iron, 0)
+        for q in np.linspace(-0.85, 0.85, 5 if y == 0 else 9):
+            far.dot(fx + q * half[int(foot - tall + y + 1), 0], foot - tall + y + 1, iron[0])
+    mouth = far.pointed(fx, 9, foot - 13, foot)
+    far.paint(far.pointed(fx, 12, foot - 13, foot), iron[0])
+    far.tone(mouth, 0.4 + 0.045 * (far.y - foot + 18) - 0.05 * np.abs(far.dx(fx)), ramp("#d8561e #f08a30 #ffc25a #fff0b4"), 0.2)
+    far.glow(fx, foot - 8, 26, lava, 0.45)
+    # and the crane that carried its crucible, stopped in the middle of a pour.
+    cx, beam = 280, H - 78
+    for side in (-1, 1):
+        far.limb([[(cx + side * 24, H - 14, 2.2), (cx + side * 17, beam, 1.8)], [(cx + side * 12, H - 14, 1.5), (cx + side * 17, beam + 14, 1.3)]], iron, 0.2, side + 3)
+        far.line((cx + side * 17, beam + 14), (cx + side * 7, beam + 2), iron[2])
+        for y in range(6):  # Chains to the crucible's ears.
+            far.line((cx + side * 10, beam + 3 + y * 3), (cx + side * 10, beam + 4 + y * 3), iron[4 if y % 2 else 2])
+    far.tone(far.box(cx - 23, beam - 2, cx + 23, beam + 2), 0.75 - 0.2 * (far.y - beam + 2) + 0.2 * (far.x % 8 < 1), iron, 0.1)
+    pot = (np.abs(far.dx(cx)) <= 11 - 0.018 * np.maximum(far.y - beam - 20, 0) ** 2.05) & (far.y >= beam + 20) & (far.y <= beam + 38)
+    far.glow(cx, beam + 19, 24, lava, 0.5)
+    far.tone(far.box(cx - 9, beam + 17, cx + 9, beam + 19), 0.9 - 0.05 * np.abs(far.dx(cx)), ramp("#d8561e #f08a30 #ffc25a #fff0b4"), 0)
+    far.tone(pot, 0.55 - 0.045 * far.dx(cx) - 0.014 * (far.y - beam - 28), iron, 0.2)
+    far.tone(far.box(cx - 13, beam + 20, cx + 13, beam + 22), 0.85 - 0.03 * far.dx(cx) - 0.25 * (far.y > beam + 21), iron, 0)
+    for y in range(beam + 20, H - 12):  # The metal runs over its lip.
+        far.dot(cx - 13, y, ramp("#ffc25a")[0])
+        far.dot(cx - 14, y, ramp("#f08a30")[0], 0.9)
+    far.glow(cx - 13, H - 22, 18, lava, 0.6)
     plain = 17 + 10 * far.wave(44, 5)
     far.hills(plain, ramp("#241011 #341818 #4c2420 #6e3626"), 0.6)
     skirts = np.maximum(plain, 25 + 11 * far.wave(24, 21) + 3 * far.wave(6, 22))
@@ -1151,8 +1306,19 @@ def emberhold():
     mid = Layer(seed=113)
     dark = ramp("#0b0607 #160c0c #241413 #3b201b #623424")
     glow = ramp("#ff8a30")[0]
-    for x, w, tall, win in ((48, 18, 66, (18, 36)), (216, 16, 74, (16, 40))):
-        mid.tower(x, w, tall, dark, top="broken", windows=win, lamp=ramp("#ffa040")[0], seed=x)
+    for x, columns in ((48, (12, 27, 41, 58, 66, 52, 33, 15)), (216, (18, 36, 60, 74, 68, 45, 38, 20, 9))):  # Basalt, cooled into columns, the fire still in the joints.
+        for i in sorted(range(len(columns)), key=lambda i: -columns[i]):
+            at, tall = x + (i - len(columns) / 2 + 0.5) * 6, columns[i]
+            dx, down = mid.dx(at), mid.y - (H - tall)
+            on = (np.abs(dx) <= 3.2) & (down >= np.abs(dx) * 0.35 - 1)
+            joint = (mid.y + 5 * i) % 15 < 1
+            mid.tone(on, np.where(dx < -1.2, 0.66, np.where(dx < 1.6, 0.44, 0.14)) - 0.2 * joint + (mid.noise(3, 6, i) - 0.5) * 0.2, dark, 0.2)
+            mid.tone(on & (down < 1.6 - np.abs(dx) * 0.35 + 1), 0.95 - 0.06 * dx, dark, 0)
+        for i, y, n in ((2, 8, 18), (4, 20, 26), (6, 6, 14)):
+            at = round(x + (i - len(columns) / 2) * 6)
+            mid.glow(at, H - y - n / 2, n * 0.7, glow, 0.3)
+            for q in range(n):
+                mid.dot(at, H - y - q, ramp("#a03414 #e06a20 #ffb048")[min(2, int(3 * (1 - abs(q - n / 2) / (n / 2))))])
     for x, tall, s in ((124, 44, 1), (262, 52, 2)):
         mid.tree(x, H - 2, tall, 2.6, dark[:4], s, 0.95, 5)
     anvil = piece("anvil")
@@ -1577,9 +1743,15 @@ def abyss():
         tones = between(rock, air, 0.3 if w < 35 else 0.05)
         far.glow(x, y + deep * 0.8, w * 0.7, cyan, 0.24)
         lit = between(lip, air, 0.3 if w < 35 else 0.05)
-        if s == 1:  # Each carried off something else: a keep,
-            for q, (dxt, tw, th, top) in enumerate(((-0.24, 0.2, 0.62, "cone"), (0.02, 0.3, 0.3, "teeth"), (0.25, 0.17, 0.46, "broken"))):
-                far.tower(x + dxt * w, max(5, tw * w), th * w, tones, foot=y + 1, top=top, windows=(7,), lamp=cyan, seed=q)
+        if s == 1:  # Each carried off something else: a crown of claws that still holds what it was built to hold,
+            for step in range(3):
+                far.tone(far.box(x - 13 + step * 3, y - 2 - step * 2, x + 13 - step * 3, y - step * 2), 0.9 - 0.25 * (far.y - y + 2 + step * 2) - 0.015 * far.dx(x), tones)
+            far.glow(x, y - 23, 24, cyan, 0.5)
+            for side in (-1, 1):
+                for out, tall, thick in ((17, 41, 2.3), (10, 27, 1.7)):
+                    curve = [(x + side * (3 + (out - 3) * math.sin(math.pi * min(t * 1.25, 1.35) / 2.1) - out * 0.62 * max(0, t - 0.55) ** 1.3 * 2.4), y - 3 - tall * t, thick * (1 - t) ** 0.7 + 0.4) for t in np.linspace(0, 1, 12)]
+                    far.limb([curve], tones, 0.3, out, 0.62 if side < 0 else 0.42)
+            far.tone(far.inside([(x, y - 34), (x + 4, y - 24), (x, y - 13), (x - 4, y - 24)]), np.where(far.dx(x) < 0, 0.9, 0.5) - 0.012 * (far.y - y + 24), ramp("#26697a #2f9cb4 #4fd1e0 #c8fbff"), 0)
         if s == 2:  # a tree that died standing,
             far.tree(x - 1, y, 27, 2, tones, 4, 0.7, 4, bare=0.5)
         if s == 3:  # a gate to nowhere and the stairs up to it,

@@ -300,8 +300,10 @@ def cathedral():
     far, stone = ramp("#352d49 #3d3454 #483e61 #54496f"), ramp("#241d34 #322945 #433758 #584a70 #74638f")
     slate, glass = ramp("#1c172b #29213a #382e4c #4b3f62"), ramp("#7c5cb8 #a486dc #d0b8f8")
     g.hills(16 + 9 * g.wave(70, 1), far, 0.4)
-    for x, w, tall, top in ((34, 9, 44, "broken"), (58, 7, 31, "cone"), (294, 9, 40, "broken"), (277, 6, 27, "broken")):  # What's left of its town.
-        g.tower(x, w, tall, far, top=top, seed=x, stones=(4, 3))
+    for x, w, tall, gone in ((34, 15, 30, 5), (58, 12, 22, 20), (294, 16, 28, -3), (276, 11, 19, 20)):  # What's left of its town: the gable ends of houses, a corner fallen from some.
+        end = g.inside([(x - w / 2, LAND_H), (x - w / 2, LAND_H - tall * 0.6), (x, LAND_H - tall), (x + w / 2, LAND_H - tall * 0.6), (x + w / 2, LAND_H)])
+        end &= ~((g.dx(x) > gone) & (g.y < LAND_H - tall * 0.5 + 3 * g.wave(3, x)))
+        g.tone(end & ~g.box(x - 1, LAND_H - tall * 0.62, x + 1, LAND_H - tall * 0.42), 0.55 - 0.03 * g.dx(x) + g.bricks(4, 3, x) * 0.6, far, 0.2)
 
     def window(x, spring, foot, half):
         """A lancet: a frame of light stone, glass set deep, a bar down the middle."""

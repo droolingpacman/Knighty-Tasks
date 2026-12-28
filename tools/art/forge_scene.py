@@ -692,36 +692,6 @@ class Layer:
         own = np.random.default_rng((self.seed, seed, 1)).random(997)[(row * 131 + col * 17) % 997] - 0.5
         return own * 0.22 - 0.24 * ((self.y % h < 1) | (u % w < 1)) + 0.1 * ((self.y % h >= 1) & (self.y % h < 2))
 
-    def tower(self, cx, w, tall, tones, foot=None, top="cone", roof=None, windows=(), lamp=None, seed=0, stones=(5, 4), flare=0.0):
-        """A round tower of cut stone. `top`: "cone", "teeth" (battlements), "broken" or "flat". `windows`: rows down from its top."""
-        foot = self.h if foot is None else foot
-        dx, down = self.dx(cx), self.y - (foot - tall)
-        half = w / 2 * (1 + flare * np.clip(down / tall, 0, 1))
-        u = dx / half
-        v = 0.5 - 0.42 * u + self.bricks(*stones, seed, dx + 200)
-        rise = np.zeros_like(down)
-        if top == "broken":
-            rise = (self.noise(w * 0.35, 1e6, seed + 3) * 1.1 + 0.55 * (u > 0.1)) * w * 0.55
-        on = (np.abs(dx) <= half) & (down >= rise) & (self.y < foot)
-        self.tone(on, v + 0.2 * (down - rise < 1), tones, 0.3)
-        if top in ("teeth", "cone"):
-            lip = (np.abs(dx) <= half + 1.5) & (down >= -1) & (down < 3)
-            self.tone(lip, 0.62 - 0.4 * u - 0.25 * (down >= 2), tones, 0.3)
-        if top == "teeth":
-            self.tone((np.abs(dx) <= half + 1.5) & (down >= -4) & (down < -1) & ((dx + 100) % 4 < 2.4), 0.6 - 0.4 * u, tones, 0.3)
-        if top == "cone":
-            roof = tones if roof is None else roof
-            high = w * 1.35
-            k = (down + high) / high
-            r = (half + 2.5) * np.clip(k, 0, 1) ** 1.15
-            self.tone((np.abs(dx) <= r) & (down >= -high) & (down < 0), 0.56 - 0.45 * dx / np.maximum(r, 0.6) - 0.16 * ((down + 60) % 3 < 1), roof, 0.3)
-            self.line((cx, foot - tall - high - 3), (cx, foot - tall - high), roof[1])
-        for i, row in enumerate(windows):
-            y, x = foot - tall + row, cx + (-1, 1, 0)[i % 3] * w * 0.14
-            if lamp is not None:
-                self.glow(x, y + 1, 6, lamp, 0.4)
-            self.paint(self.box(x - 0.5, y, x + 0.5, y + 2), tones[0] * 0.6 if lamp is None else lamp)
-
     def put(self, picture, cx, foot, tones=None, own=0.35, keep=0.0, flip=False, low=0.0, high=1.0):
         """A piece of the forge's, set into the land: its light and dark in the land's own tones, `own` of its colors left. `keep`: how bright and
         warm or strongly colored a pixel must be to stay as it is, for what glows; 0 keeps none. `low`, `high`: how much of the ramp it uses."""
