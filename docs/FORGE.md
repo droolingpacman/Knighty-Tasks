@@ -102,6 +102,7 @@ Good for any art made here. The name in brackets is what does it in the code.
 - A thick tree is one piece, roots to boughs (`oak`). A trunk laid over boughs drawn apart jumps sideways where they meet. A mountain has several summits on one skyline (`massif`), never one triangle; on a narrow crag its crests hardly wander (`stray`), or its sides break up into blotches.
 - Where a mountain meets a plain, its slopes run out into it and break up into scree. A straight line there cuts it off, a smooth fade is a smear, round lobes are a curtain's hem, and little peaks in front of it look like tents.
 - What stands far belongs to the far layer whole: the layers scroll at their own speeds, so a chain hung in the near one comes off its island, and an arch in the sky slides off the columns that should hold it.
+- What hangs or spans is tied at both ends to something drawn, a broken bridge too. One that stops in the air looks like a mistake.
 - The brightest spot is up in the sky, not at the fighters' height, and a pale enemy needs a darker land behind it (the Frostpass).
 - Look at it with the knight and an enemy in it (`forge_lands.py --preview`), and across the seam where it repeats. The sky's top row is all one color, since it fills the screen above on a tall phone (`Layer.even`), and the
   top of every layer sinks into it (`lost`): smoke, a trunk or a vault that runs on to the edge would end there in a straight line.

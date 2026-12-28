@@ -294,7 +294,7 @@ and their far and middle layers glide by less than an art pixel at a time. The r
 |---|---|---|
 | 1–3 | The Kingswood | Broad old oaks at nightfall, a gold horizon, a foresters' watchtower, split-rail fences |
 | 4–6 | The Goblin Warrens | Hills dug full of lit burrows, crooked chimneys, stick palisades, horned skulls on poles, a cookfire |
-| 7–8 | The Robbers' Road | A pass between sandstone cliffs at dusk: a wrecked wagon, a gibbet, a broken rope bridge, a lookout tower with a red flag |
+| 7–8 | The Robbers' Road | A pass between sandstone cliffs at dusk: a wrecked wagon, a gibbet, a lookout tower with a red flag, a broken rope bridge from its rock to the next |
 | 9–10 | The Blightwood | Rotting forest, giant mossy trunks, fireflies, glowing mushrooms, a sickly green moon |
 | 11–12 | The Drowned Mire | Boardwalk over black water, reeds, lanterns, a hut on stilts and a broken windmill |
 | 13–14 | Frostfang Pass | Snowcapped peaks under an aurora, snowy pines and ice spikes |
