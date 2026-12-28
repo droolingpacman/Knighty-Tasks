@@ -202,26 +202,23 @@ class Layer:
             v = 0.1 + 0.85 * deep if under else 0.95 - 0.8 * deep
             self.tone(on, v + (heap - 0.5) * 0.35 - 0.1 * dx / half, tones, 0.3, alpha)
 
-    def billows(self, balls, tones, seed=0, light=(-0.45, -0.7), v0=0.4, fade=None, edge=0.55, soft=0.3):
-        """Smoke or a thunderhead: round heaps, [(x, y, radius, how near), ...], grown into one another as real ones are, with a crease where two meet.
+    def billows(self, balls, tones, seed=0, light=(-0.45, -0.7), v0=0.4, fade=None, edge=0.55, soft=0.3, blend=1.0):
+        """Smoke or a thunderhead: round heaps, [(x, y, radius, how near), ...], grown into one another as real ones are.
+        `blend`: over how many pixels of depth two of them run together. At 0 a hard crease parts them, and makes stones of them.
         `fade`: a ramp like `tones` for its far end, and (x, y) and (x, y) between which it turns into that."""
-        best, nx, ny = np.full_like(self.a, -1e9), np.zeros_like(self.a), np.zeros_like(self.a)
-        warp = (self.noise(5, 5, seed + 25, 2) - 0.5) * 4
+        warp = [(self.noise(5, 5, seed + 25, 2) - 0.5) * 4, (self.noise(2.6, 2.6, seed + 27) - 0.5) * 2.4]
+        wx, wy = warp[0] + warp[1], np.roll(warp[0], 40, 1) + np.roll(warp[1], 90, 1)
+        total, light_on = np.zeros_like(self.a), np.zeros_like(self.a)
         for cx, cy, r, near in balls:
-            xs, ys = np.arange(int(cx - r) - 3, int(cx + r) + 4), np.arange(max(0, int(cy - r) - 3), min(self.h, int(cy + r) + 4))
-            if not len(ys) or len(xs) >= self.w:
-                continue
-            at = np.ix_(ys, xs % self.w)
-            X, Y = np.meshgrid(xs, ys)
-            dx, dy = X - cx + warp[at], Y - cy + np.roll(warp, 40, 1)[at]
+            dx, dy = self.dx(cx) + wx, self.y - cy + wy
             d2 = dx * dx + dy * dy
-            z = np.where(d2 < r * r, np.sqrt(np.clip(r * r - d2, 0, None)) + near, -1e9)
-            win = z > best[at]
-            best[at] = np.where(win, z, best[at])
-            nx[at], ny[at] = np.where(win, dx / r, nx[at]), np.where(win, dy / r, ny[at])
-        on = best > -1e8
+            on = d2 < r * r
+            weight = np.where(on, np.exp((np.sqrt(np.clip(r * r - d2, 0, None)) + near) / max(blend, 0.05)), 0)
+            total += weight
+            light_on += weight * (0.62 - 0.72 * np.hypot(dx / r - edge * light[0], dy / r - edge * light[1]))  # Round where the light falls, as a ball's is; straight bands would make slabs of them.
+        on = total > 0
         wisp = (self.noise(4.5, 3.5, seed + 26, 2) - 0.5) * soft
-        v = wisp + v0 + 0.62 - 0.72 * np.hypot(nx - edge * light[0], ny - edge * light[1])  # Round where the light falls, as a ball's is; straight bands would make slabs of them.
+        v = wisp + v0 + light_on / np.where(on, total, 1)
         if fade is None:
             self.tone(on, v, tones, 0.2)
         else:
@@ -242,15 +239,17 @@ class Layer:
         v = 0.42 + light * 0.2 * np.clip(slope, -1, 1) + (self.noise(9, 4, seed, 2) - 0.5) * rough + rim * np.clip(1 - down / 2.5, 0, 1) - fall * np.clip(down / (height.max() + 1), 0, 1)
         self.tone(down >= 0, v, tones)
 
-    def peak(self, cx, tall, wide, rock, snow=None, snowline=0.5, foot=None, seed=0, steep=0.95):
-        """A mountain: one long ridge from its top wandering down, light on the left of it and shade on the right, with smaller ridges running off both."""
+    def peak(self, cx, tall, wide, rock, snow=None, snowline=0.5, foot=None, seed=0, steep=0.95, lean=0.0):
+        """A mountain: one long ridge from its top wandering down, light on the left of it and shade on the right, with smaller ridges running off both.
+        `lean`: how far its top stands to the right of its middle (-0.6 to 0.6)."""
         foot = self.h if foot is None else foot
         dx, down = self.dx(cx), self.y - (foot - tall)
         t = np.clip(down / tall, 0, 1.4)
         edge = self.noise(1e6, 5, seed + 1, 2)[:, :1], self.noise(1e6, 5, seed + 2, 2)[:, :1]
         half = wide * np.maximum(t, 0) ** steep
-        on = (down >= 0) & (self.y < foot) & (dx > -half * (0.86 + 0.28 * edge[0]) - 0.6) & (dx < half * (0.86 + 0.28 * edge[1]) + 0.6)
-        ridge = wide * 0.55 * t * (self.noise(1e6, 16, seed + 3, 2)[:, :1] - 0.45)
+        reach = [half * (1 + side * lean) * (0.86 + 0.28 * e) + 0.6 for side, e in ((1, edge[0]), (-1, edge[1]))]
+        on = (down >= 0) & (self.y < foot) & (dx > -reach[0]) & (dx < reach[1])
+        ridge = -wide * lean * 0.45 * t + wide * 0.55 * t * (self.noise(1e6, 16, seed + 3, 2)[:, :1] - 0.45)
         left = dx < ridge
         run = np.where(left, dx + down * 0.75, dx - down * 0.75)  # The way its sides fall.
         small = self._along(run, 7, seed + 4) * 0.62 + self._along(run + down * 0.3, 3.4, seed + 5) * 0.38
@@ -633,6 +632,22 @@ class Layer:
         out = np.concatenate([np.clip(np.round(self.c), 0, 255), np.round(self.a * 255)[..., None]], 2).astype(np.uint8)
         out[self.a <= 0] = 0
         return Image.fromarray(out, "RGBA")
+
+
+def lost(layers, rows=16, dark=1.0):
+    """The top of every layer sinks into one color, the sky's top row (times `dark`): a tall phone fills the screen above with it, and smoke, a trunk or a vault
+    that ran on to the picture's edge would end there in a straight line."""
+    top = np.array(layers["sky"].convert("RGB").getpixel((0, 0)), float) * dark
+    for name in ("sky", "far", "mid"):
+        px = np.array(layers[name], float)
+        y, x = np.mgrid[:rows, :px.shape[1]]
+        much = np.clip(1.06 - y / rows + (BAYER[y % 4, x % 4] * 0.12 if name == "sky" else 0), 0, 1)
+        much = np.floor(much * 8 + 0.5) / 8
+        much[0] = 1
+        px[:rows, :, :3] += (top - px[:rows, :, :3]) * much[..., None]
+        px[px[..., 3] <= 0] = 0
+        layers[name] = Image.fromarray(np.uint8(np.round(px)), "RGBA")
+    return layers
 
 
 def fog(color, alpha=0.32, seed=3, high=30):

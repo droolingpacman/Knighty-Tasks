@@ -1,16 +1,21 @@
-"""The game's fourteen lands painted anew with the forge's kit (forge_scene.py). Samples: the lands in the game are still biomes.py's and world.py's.
+"""The game's fourteen lands painted anew with the forge's kit (forge_scene.py). The game shows them in place of biomes.py's and world.py's only while Settings › Cheats › New lands is on.
+
+    python3 tools/art/forge_lands.py            writes assets/sprites/world_new/<land>/, and the library's flying books
+    python3 tools/art/forge_lands.py OUT.gif    the library with its books flying, large
 
 Each keeps what made it itself: its colors, where its moon hangs, and the things the game's lines speak of. `LANDS` gives a land's five layers by its id.
 """
 
 import math
 import sys
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
 
 import numpy as np
 from PIL import Image
 
 from forge import Piece, ball, box, cone, plate, ring, rod, shard, tube
-from forge_scene import Layer, between, fog, piece, ramp
+from forge_scene import Layer, between, fog, lost, piece, ramp
 from world import GROUND_H, GROUND_TILE_W
 
 H = 137
@@ -74,7 +79,7 @@ def kingswood():
     warm = ramp("#c29c52")[0]
     back = 33 + 12 * far.wave(80, 1)
     far.woods(back, between(ramp("#46583c #566640 #687447 #7f8450"), warm, 0.14), 4.5, 2, 5)
-    far.tower(88, 10, 74, between(ramp("#3e4c3a #4c5b41 #5f6e49 #7b8453 #a39a5c"), warm, 0.08), windows=(9, 24), lamp=ramp("#ffd27a")[0], seed=4)
+    far.tower(88, 10, 74, between(ramp("#3e4c3a #4c5b41 #5f6e49 #7b8453 #a39a5c"), warm, 0.08), roof=between(ramp("#40402e #5a5034 #74613c #8f7848"), warm, 0.08), windows=(9, 24), lamp=ramp("#ffd27a")[0], seed=4)
     far.haze(warm, 92, 128, 0.3)
     far.woods(15 + 10 * far.wave(60, 7), ramp("#33422f #3f5036 #4e603d #637346"), 6, 8, 4)
     far.haze(ramp("#7a7a48")[0], 112, 137, 0.35)
@@ -237,10 +242,10 @@ def frostpass():
     air = ramp("#6a88a2")[0]
     rock, snow = ramp("#33465e #435a74 #587089 #7088a0"), ramp("#657d98 #8199b0 #a2b8ca #c8d9e5")
     for x, tall, wide, s in ((50, 70, 40, 1), (108, 82, 50, 2), (222, 74, 40, 3), (240, 66, 34, 12), (318, 72, 46, 4)):
-        far.peak(x, tall, wide, between(rock, air, 0.4), between(snow, air, 0.3), 0.75, seed=s * 10)
+        far.peak(x, tall, wide, between(rock, air, 0.52), between(snow, air, 0.45), 0.75, seed=s * 10, lean=(s * 0.37 % 1 - 0.5) * 0.6)
     far.haze(air, 70, 120, 0.45)
-    for x, tall, wide, s in ((26, 96, 52, 5), (72, 62, 40, 6), (150, 112, 66, 7), (186, 78, 44, 8), (262, 88, 58, 9), (296, 58, 34, 11)):
-        far.peak(x, tall, wide, rock, snow, 0.62, seed=s * 10)
+    for x, tall, wide, s, lean, steep in ((26, 86, 56, 5, 0.3, 0.9), (104, 52, 38, 6, 0.3, 0.95), (150, 114, 64, 7, -0.12, 1.0), (196, 70, 42, 8, 0.4, 0.9), (262, 94, 52, 9, 0.18, 1.0), (298, 52, 36, 11, -0.3, 0.9)):
+        far.peak(x, tall, wide, rock, snow, 0.62, seed=s * 10, lean=lean, steep=steep)  # No two of one shape.
     far.haze(ramp("#587690")[0], 84, 128, 0.75)
     far.hills(13 + 7 * far.wave(60, 4), ramp("#4c647c #5d768e #748ea4 #90a9bc"), 0.3)
     for i in range(46):
@@ -357,12 +362,23 @@ def warrens():
     mid.put(totem, 58, H - 2, pale, 0.3, high=0.86)
     blaze = ramp("#ff9a3c")[0]  # One small fire between them, a pot over it.
     mid.glow(157, H - 8, 30, blaze, 0.42)
-    mid.limb([[(145, H, 1), (159, H - 34, 0.9)], [(169, H, 1), (155, H - 34, 0.9)]], dark, 0.4, 3)
-    mid.line((157, H - 31), (157, H - 22), dark[3])
-    mid.flame(157, H - 2, 13, 12, ramp("#a83a14 #e8701c #ffb040 #ffe898"), 4)
-    mid.tone((np.hypot(mid.dx(157) / 5.4, (mid.y - H + 19) / 4.4) < 1) & (mid.y >= H - 21), 0.55 - 0.1 * mid.dx(157) + 0.3 * (mid.y < H - 20), dark)
+    mid.limb([[(143, H, 1), (158, H - 36, 0.8)], [(171, H, 1), (156, H - 36, 0.8)]], dark, 0.4, 3)
+    mid.flame(157, H - 2, 13, 9, ramp("#a83a14 #e8701c #ffb040 #ffe898"), 4)
+    iron = ramp("#120e0e #221b1a #3a302b #5c4c40 #8c7660")
+    dx, down = mid.dx(157), mid.y - (H - 23)
+    pot = (np.abs(dx) < 8.8 * np.sqrt(np.clip(1 - (np.maximum(down - 3, 0) / 9) ** 2, 0, 1)) - 0.8 * (down < 3)) & (down >= 0)
+    mid.tone(pot, 0.62 - 0.055 * dx - 0.045 * down, iron, 0)
+    mid.paint(pot & (down > 9), blaze, 0.2)  # The fire on its belly.
+    mid.line((149, H - 23), (165, H - 23), iron[4])  # Its rim, a step wider, the stew steaming in it.
+    mid.line((149, H - 22), (165, H - 22), iron[1])
+    mid.line((151, H - 24), (163, H - 24), ramp("#8a5a28")[0])
+    mid.line((153, H - 24), (156, H - 24), ramp("#d49a4c")[0])
+    for x0, x1 in ((149, 156), (165, 158)):  # The bail it hangs from.
+        mid.line((x0, H - 24), (x1, H - 31), iron[2])
+    for k in range(5):
+        mid.glow(159 + k * 1.5, H - 36 - k * 4, 3.5 + k * 0.7, ramp("#c8a888")[0], 0.3 - k * 0.045, steps=3)
     mid.hills(3 + 3 * mid.wave(18, 3), dark[:4], 0.6)
-    mid.lit(157, H - 6, 30, ramp("#e8842e")[0], 0.32, 0.5)
+    mid.lit(157, H - 4, 30, ramp("#e8842e")[0], 0.32, 0.4)
     mid.grass(3, ramp("#2a2114 #453a1f #6b5a2c"), (3, 8), 2.2, 4)
 
     g = floor(ramp("#150e0a #20160e #302113 #43301c #594226"), 34)
@@ -403,7 +419,7 @@ def blightwood():
     for i in range(20):  # Dead trunks standing in the murk, rank behind rank.
         x = i * 16 + far.rng.uniform(-4, 4)
         far.tree(x, H, far.rng.uniform(70, 104), far.rng.uniform(1.4, 2.2), between(ramp("#35504a #446159 #567468"), air, 0.24), i, 0.5, 3, roots=False, bark=0.1, bare=0.7)
-    far.haze(air, 66, 124, 0.6)
+    far.haze(air, 66, 124, 0.42)
     for i in range(13):
         x = i * 24.6 + far.rng.uniform(-6, 6)
         far.tree(x, H, far.rng.uniform(62, 92), far.rng.uniform(2.2, 3.2), ramp("#182b2b #213837 #2d4744 #3e5b54"), 50 + i, 0.6, 4, bark=0.3, bare=0.62)
@@ -487,14 +503,18 @@ def mire():
     far.paint(far.box(65, H - 48, 67, H - 44), light)
     far.paint(far.box(55, H - 47, 59, H - 38), hut[0])
     far.tower(222, 11, 47, hut, foot=H - 23, top="cone", windows=(18,), lamp=light, seed=2, stones=(6, 4), flare=0.6)  # The mill, its sails in rags.
+    canvas = ramp("#5c553f #857a58 #aa9d72")
     for k, a in enumerate((0.5, 2.07, 3.64, 5.21)):
         ax, ay = math.cos(a), math.sin(a)
         cx, cy = 222, H - 72
-        far.line((cx, cy), (cx + ax * 27, cy + ay * 27), hut[0])
-        for q in range(7, 27, 2):
-            if (q * 7 + k * 5) % 11 > 2:
-                far.line((cx + ax * q, cy + ay * q), (cx + ax * q - ay * 6, cy + ay * q + ax * 6), hut[1 if q % 4 else 2])
-        far.line((cx + ax * 7 - ay * 6, cy + ay * 7 + ax * 6), (cx + ax * 26 - ay * 6, cy + ay * 26 + ax * 6), hut[0])
+        along, out = far.dx(cx) * ax + (far.y - cy) * ay, -far.dx(cx) * ay + (far.y - cy) * ax
+        torn = far.noise(3.4, 3.4, 70 + k) < (0.7, 0.52, 0.8, 0.6)[k]
+        far.tone((along > 7) & (along < 27) & (out > 0.4) & (out < 7) & torn, 0.72 - 0.07 * out - 0.25 * (along % 5 < 1), canvas)
+        far.limb([[(cx, cy, 1.1), (cx + ax * 28, cy + ay * 28, 0.8)]], hut, 0, k)
+        for q in range(7, 28, 5):
+            far.line((cx + ax * q, cy + ay * q), (cx + ax * q - ay * 7, cy + ay * q + ax * 7), hut[1])
+        far.line((cx + ax * 7 - ay * 7, cy + ay * 7 + ax * 7), (cx + ax * 27 - ay * 7, cy + ay * 27 + ax * 7), hut[1])
+    far.tone(np.hypot(far.dx(222), far.y - H + 72) < 2.4, 0.8 - 0.1 * far.dx(222), hut)
     water = far.y >= shore
     depth = (far.y - shore) / 22
     far.tone(water, 0.75 - 0.6 * depth + (far.noise(22, 1.3, 7) - 0.5) * 0.45, ramp("#101316 #191d1f #272b2a #3a3d36 #555344 #777056"))
@@ -522,19 +542,24 @@ def mire():
     boat.add(box(2, 1, 10).at(-6, 1.4, 0) | box(2, 1, 9).at(8, 1.4, 0), "old_wood", tone=0.12)
     boat.add(rod((-12, 2, 4), (18, -7, 6), 0.7), "old_wood", tone=0.1)
     mid.put(boat.draw(), 268, H + 4, dark, 0.4)
+    post = ramp("#070808 #0e0f0e #181612 #2a241b #4a3b26")
     for x, h, lit in ((26, 54, True), (146, 30, False), (178, 60, True), (300, 26, False)):
-        mid.limb([[(x, H, 2), (x + 0.6, H - h * 0.5, 1.8), (x - 0.4, H - h, 1.7)]], dark, 0.7, x)
-        mid.line((x - 2, H - h * 0.55), (x + 2, H - h * 0.55 + 1), ramp("#6a5a40")[0])
-        if lit:
-            lx, ly = x + 9, H - h + 10
-            mid.limb([[(x, H - h + 3, 1.1), (lx + 1, H - h + 1, 0.8)]], dark, 0.3, 2)
-            mid.line((lx, H - h + 2), (lx, ly - 4), dark[3])
+        lx, ly = x + 10, H - h + 11
+        if lit:  # Its light lies behind the post, so the post stands dark on it.
             mid.glow(lx, ly, 26, light, 0.5)
-            mid.paint(mid.box(lx - 2, ly - 3, lx + 2, ly + 4), dark[0])
+        mid.limb([[(x, H, 2.3), (x + 0.6, H - h * 0.5, 2.1), (x - 0.4, H - h, 1.9)]], post, 0.5, x)
+        for q in (0, 1):
+            mid.line((x - 2, H - h * 0.55 + q), (x + 2, H - h * 0.55 + 1 + q), ramp("#6a5a40 #3c3224")[q])
+        if lit:
+            mid.limb([[(x - 3, H - h + 3, 1.2), (lx + 2, H - h + 2, 1.1)], [(x, H - h + 11, 0.9), (x + 6, H - h + 3, 0.9)]], post, 0.3, 2)
+            for y in range(H - h + 5, H - h + 26):  # Warm along the side that faces it.
+                mid.dot(x + 1.6, y, light, 0.5 * (1 - abs(y - ly) / 16))
+            mid.line((lx, H - h + 4), (lx, ly - 5), post[0])
+            mid.paint(mid.box(lx - 2, ly - 3, lx + 2, ly + 4), post[0])
             mid.paint(mid.box(lx - 1, ly - 2, lx + 1, ly + 2), light)
             mid.paint(mid.box(lx, ly - 1, lx, ly + 1), ramp("#fff0c0")[0])
-            mid.line((lx - 1, ly - 5), (lx + 1, ly - 5), dark[2])
-            mid.lit(lx - 6, ly, 12, light, 0.35)
+            mid.line((lx - 3, ly - 4), (lx + 3, ly - 4), post[1])
+            mid.line((lx - 1, ly - 5), (lx + 1, ly - 5), post[2])
     for x in (24, 100, 176, 246):  # Lily pads and scum.
         mid.tone((np.abs(mid.dx(x)) < 12 * mid.noise(8, 2, 3) + 3) & (mid.y >= H - 2), mid.noise(3, 2, 4), ramp("#1a2018 #2d3524 #454d30"))
 
@@ -603,7 +628,7 @@ def keep():
     ruin(217, 13, 32, 2, (-13, -1))
     for x, w, tall in ((114, 11, 36), (127, 8, 19), (280, 10, 48)):
         mid.tower(x, w, tall, dark, top="broken", seed=x)
-    for x, tall, s in ((80, 64, 1), (160, 58, 2), (252, 74, 3), (311, 60, 4)):
+    for x, tall, s in ((80, 64, 1), (160, 58, 2), (259, 66, 6), (311, 60, 4)):
         mid.tree(x, H - 2, tall, 2.9, dark, s, 0.95, 5)
     statue = Piece((34, 60), fit=57, ground=True, kind="props")  # The first king's sword, standing in his tomb.
     statue.add(box(24, 9, 13, 0.6).at(0, 25, 0) | box(28, 3.4, 16, 0.6).at(0, 29.4, 0) | box(18, 3, 10, 0.5).at(0, 19.4, 0), "stone")
@@ -721,8 +746,8 @@ def plague():
     air, lamp = ramp("#8f9450")[0], ramp("#ecd860")[0]
     wall, timber, roof = ramp("#3c4236 #4e5542 #636a4e #7c8058"), ramp("#2c3029 #3b4034 #4e5340"), ramp("#2a2f2a #3a4036 #50563f #6c7048")
     thin = lambda t, much: between(t, air, much)
-    far.tower(130, 15, 88, thin(wall, 0.3), roof=thin(roof, 0.25), windows=(), seed=4)
-    far.paint(far.pointed(130, 3, H - 74, H - 68), thin(roof, 0.1)[0])
+    far.tower(186, 15, 92, thin(wall, 0.3), roof=thin(roof, 0.25), windows=(), seed=4)
+    far.paint(far.pointed(186, 3, H - 78, H - 72), thin(roof, 0.1)[0])
     for i, x in enumerate(range(8, 320, 29)):
         house(far, x + far.rng.uniform(-3, 3), far.rng.uniform(16, 20), int(far.rng.integers(2, 4)), thin(wall, 0.36), thin(timber, 0.3), thin(roof, 0.3), thin(lamp[None], 0.2)[0], i, 15, 1.3)
     far.haze(air, 84, 132, 0.55)
@@ -758,7 +783,7 @@ def plague():
     mid.limb([[(208, H, 1.7), (208, H - 44, 1.2)], [(204, H - 1, 1.6), (212, H - 1, 1.6)]], dark, 0.3, 3)  # A street lamp, out.
     mid.tone(mid.inside([(203, H - 55), (213, H - 55), (211, H - 44), (205, H - 44)]), 0.5 - 0.08 * mid.dx(208) - 0.35 * (np.abs(mid.dx(208)) < 3) * (mid.y > H - 54), dark)
     mid.tone(mid.inside([(201, H - 55), (208, H - 61), (215, H - 55)]), 0.6 - 0.07 * mid.dx(208), dark)
-    for x, y in ((207, H - 62), (178, H - 1)):  # Crows.
+    for x, y in ((208, H - 61), (220, H - 1)):  # Crows.
         mid.paint(mid.box(x - 1, y - 2, x + 1, y) | mid.box(x + 1, y - 3, x + 2, y - 2), dark[0])
         mid.dot(x - 2, y, dark[0])
     mid.tone(mid.y > H - 2.6 - 2 * mid.wave(12, 3), 0.5 + (mid.noise(4, 2, 5) - 0.5) * 0.8, dark[:4])
@@ -867,11 +892,11 @@ def stormspire():
     sky.sky(ramp("#0a0d16 #131927 #212b3e #36455e #566983 #7f92a8 #a4b2c0", 15), 1.3, 122)
     flash, air = ramp("#f4faff")[0], ramp("#8ab4f0")[0]
     storm = ramp("#10151f #1a2231 #273246 #3a4a63 #566a88 #7d93b2")
-    sky.clouds(50, 92, between(storm[2:], ramp("#4d6080")[0], 0.45), 0.42, 46, 7, 9)
+    sky.clouds(50, 92, between(storm[2:], ramp("#4d6080")[0], 0.6), 0.66, 74, 6, 9)
     sky.glow(76, 40, 46, air, 0.3)
     sky.glow(236, 40, 44, air, 0.26)
-    for y0, y1, tones, seed in ((16, 52, storm[1:], 5), (4, 32, between(storm[1:5], storm[2], 0.4), 6), (-4, 14, between(storm[:4], storm[1], 0.5), 7)):  # The ceiling, bank over bank, darker the nearer.
-        sky.clouds(y0, y1, tones, 0.56, 96, 15, seed)
+    for y0, y1, tones, seed in ((20, 48, storm[1:], 5), (4, 28, between(storm[1:5], storm[2], 0.45), 6), (-6, 10, between(storm[:4], storm[1], 0.5), 7)):  # The ceiling, bank over bank, darker the nearer.
+        sky.clouds(y0, y1, tones, 0.65, 130, 13, seed)
     sky.paint(sky.y < 2, storm[0])
     sky.lit(78, 36, 44, ramp("#a8c8f4")[0], 0.42)
     sky.lit(236, 34, 40, ramp("#a8c8f4")[0], 0.36)
@@ -964,10 +989,10 @@ def emberhold():
         count = 3 + (row > 7)
         for k in range(count):
             q = (k + 0.5) / count * 2 - 1
-            plume.append((vx + 56 * t ** 1.5 + wide * q + r.uniform(-2, 2), top + 4 - 64 * t + r.uniform(-3, 3), (6.5 + 10 * t) * r.uniform(0.7, 1.3), r.uniform(-1, 1) + 8 * (1 - t) - 4 * q * q))
+            plume.append((vx + 56 * t ** 1.5 + wide * q + r.uniform(-2, 2), top + 4 - 64 * t + r.uniform(-3, 3), (6.5 + 10 * t) * r.uniform(0.6, 1.45), r.uniform(-1, 1) + 8 * (1 - t) - 4 * q * q))
     far.glow(vx, top, 74, lava, 0.34)
     plume += [(vx - 8, top + 1, 6, 11), (vx + 1, top - 2, 7, 11), (vx + 9, top + 2, 6, 11), (vx - 3, top - 7, 6, 10), (vx + 7, top - 8, 7, 10)]
-    far.billows(plume, smoke, 31, light=(-0.4, 0.75), v0=0.42, fade=(ash, (vx, top + 4), (vx + 22, top - 30)))
+    far.billows(plume, smoke, 31, light=(-0.4, 0.75), v0=0.42, fade=(ash, (vx, top + 4), (vx + 22, top - 34)), blend=0.7)
     far.glow(vx, top + 1, 22, hot, 0.6, 0.6)
     far.tone(body, 0.5 - 0.22 * np.tanh(fan * 1.5) + (ridge - 0.5) * 0.75 - 0.1 * out, rock, 0.25)
     far.tone(body & (far.y < H - high + 1.6) & (np.abs(dx) < 19), 0.95 - 0.02 * np.abs(dx), ramp("#8a3a22 #d8702c #ffc060"), 0)  # The rim, lit from inside.
@@ -1189,13 +1214,19 @@ def flying_book(frame=0):
     return im
 
 
+def flying_books():
+    """The frames of a book flying near, and of one far off: smaller, and gone into the library's air."""
+    near = [flying_book(i) for i in range(BEATS)]
+    far = [Image.fromarray(np.uint8(np.dstack([np.array(b)[..., :3] * 0.62 + np.array([44, 112, 116]) * 0.38, np.array(b)[..., 3]]))).resize((14, 14), 0) for b in near]
+    return near, far
+
+
 def adrift(steps=96):
     """The library's pictures with its books on the wing, for showing: each goes its own round, and comes back to where it began."""
     from world import lands, scene  # Only here, since the game's own pictures come with it.
 
     layers = LANDS["library"]()
-    book = [flying_book(i) for i in range(BEATS)]
-    far = [Image.fromarray(np.uint8(np.dstack([np.array(b)[..., :3] * 0.62 + np.array([44, 112, 116]) * 0.38, np.array(b)[..., 3]]))).resize((14, 14), 0) for b in book]
+    book, far = flying_books()
     flock = ((0.0, 62, 58, 26, 9, 1, 0, True), (0.45, 128, 42, 34, 7, -1, 3, True), (0.7, 196, 60, 30, 8, 1, 5, True), (0.15, 160, 74, 40, 6, 1, 2, False), (0.6, 84, 88, 30, 5, -1, 6, False))
     still = scene(layers, dict(lands())["library"])
     out = []
@@ -1441,10 +1472,33 @@ def abyss():
     return {"sky": sky.even().image(), "far": far.image(), "mid": mid.image(), "fog": fog("#7c50b0", 0.28, 14), "ground": g.image()}
 
 
-LANDS = {f.__name__: f for f in (kingswood, warrens, road, blightwood, mire, frostpass, keep, plague, bonewaste, stormspire, emberhold, library, cathedral, abyss)}
+PAINTED = (kingswood, warrens, road, blightwood, mire, frostpass, keep, plague, bonewaste, stormspire, emberhold, library, cathedral, abyss)
+LANDS = {f.__name__: lambda f=f: lost(f(), dark=0.45 if f is library else 1) for f in PAINTED}
 
 
-if __name__ == "__main__":  # python3 tools/art/forge_lands.py OUT.gif      the library with its books flying, large
+def layers(land):
+    return LANDS[land]()
+
+
+def main():
+    """The layers of every land, named as world.py's are, and the library's books: near ones in the first row, far ones in the middle of the second's frames."""
+    root = Path(__file__).resolve().parents[2] / "assets" / "sprites" / "world_new"
+    with ProcessPoolExecutor(4) as pool:
+        for land, made in zip(LANDS, pool.map(layers, LANDS)):
+            (root / land).mkdir(parents=True, exist_ok=True)
+            for name, picture in made.items():
+                picture.save(root / land / f"{name}.png")
+    sheet = Image.new("RGBA", (22 * BEATS, 44))
+    for row, kind in enumerate(flying_books()):
+        for i, book in enumerate(kind):
+            sheet.paste(book, (22 * i + (22 - book.width) // 2, 22 * row + (22 - book.height) // 2))
+    sheet.save(root / "library" / "books.png")
+    print("wrote", len(LANDS), "lands to", root)
+
+
+if __name__ == "__main__" and len(sys.argv) < 2:
+    main()
+elif __name__ == "__main__":
     shots = [im.convert("RGB").resize((im.width * 4, im.height * 4), 0) for im in adrift()]
     shots = [im.quantize(255, dither=Image.Dither.NONE) for im in shots]
     shots[0].save(sys.argv[1], save_all=True, append_images=shots[1:], duration=80, loop=0)
