@@ -1,7 +1,7 @@
 class_name TaskEditor
 extends ConfirmationDialog
 ## Popup for creating or editing a task: its name, category, size and when the Ledger shows it, each picked from tiles; and archive.
-## A new task is only added, not checked off: that's a tap on its row.
+## A new task is only added, not checked off: that's a tap on its row. The name of a task there is already leads to editing that one.
 
 const WIDTH := 600.0
 ## When the Ledger shows a task: [the choice, what it means, pinned, hidden].
@@ -18,6 +18,7 @@ var _category := "personal"
 var _tier := 0
 var _shown := 0
 var _shown_before := 0 ## As the task was, for telling whether it was changed.
+var _taken := "" ## The task there is already by a new one's name.
 var _guessing := false ## The category follows the name until one is tapped.
 var _category_tiles := {}
 var _tier_tiles: Array[ChoiceTile] = []
@@ -139,13 +140,21 @@ static func _icon_of(cat: String) -> Texture2D:
 func _on_name() -> void:
 	if _guessing:
 		_category = Journal.guess_category(_name.text)
+	if task_id == "":
+		_taken = Game.journal.find_by_name(_name.text)
 	_refresh()
 
 
 func _refresh() -> void:
 	for cat in _category_tiles:
 		_category_tiles[cat].selected = cat == _category
-	_examples.text = Journal.CATEGORIES[_category][3]
+	_examples.text = Journal.CATEGORIES[_category][3] if _taken == "" else "You have this task already"
+	_examples.add_theme_color_override("font_color", UITheme.DIM if _taken == "" else UITheme.CYAN)
+	for tile: ChoiceTile in _category_tiles.values() + _tier_tiles + _shown_tiles: # the picks are for a new one
+		tile.disabled = _taken != ""
+		tile.modulate.a = 1.0 if _taken == "" else 0.4
+	if task_id == "":
+		ok_button_text = "Add task" if _taken == "" else "Edit it"
 	for i in _tier_tiles.size():
 		_tier_tiles[i].selected = i == _tier
 		_pays[i]["amount"].text = "+%d" % (Journal.BASE_REWARD[Journal.CATEGORIES[_category][1]] * Journal.TIER_MULT[i])
@@ -162,7 +171,12 @@ func _save() -> void:
 	var new := task_id == ""
 	if new:
 		var existing := j.find_by_name(task_name)
-		task_id = existing if existing != "" else j.add_task(task_name, _category, _tier, DayKey.today())
+		if existing != "":
+			hide()
+			TaskEditor.open(get_parent(), existing)
+			queue_free()
+			return
+		task_id = j.add_task(task_name, _category, _tier, DayKey.today())
 	var t: Dictionary = j.tasks[task_id]
 	t["name"] = task_name
 	t["category"] = _category

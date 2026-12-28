@@ -82,6 +82,39 @@ func test_the_category_follows_the_name_until_one_is_picked() -> void:
 	e.free()
 
 
+func test_a_name_used_already_leads_to_editing_that_task() -> void:
+	var root: Window = Engine.get_main_loop().root
+	var game: Node = root.get_node("Game")
+	var saved: Journal = game.journal
+	game.journal = Journal.new()
+	var id: String = game.journal.add_task("Dishes", "work", 2, DayKey.today())
+	var t: Dictionary = game.journal.tasks[id]
+	t["pinned"] = true
+	var before := t.duplicate()
+	var e: Node = load("res://scripts/ui/task_editor.gd").open(root, "")
+	_type(e, " dishes ")
+	assert_eq(e.ok_button_text, "Edit it")
+	assert_true(e._tier_tiles[0].disabled, "nothing to pick for a new one")
+	_type(e, "dishes by hand")
+	assert_eq(e.ok_button_text, "Add task")
+	assert_false(e._tier_tiles[0].disabled)
+	_type(e, " dishes ")
+	e.get_ok_button().pressed.emit()
+	assert_eq(t, before, "untouched")
+	assert_eq(game.journal.tasks.size(), 1)
+	var editor: Node = root.get_children().filter(func(c): return c is TaskEditor and not c.is_queued_for_deletion())[0]
+	assert_eq(editor.task_id, id)
+	assert_eq(editor._name.text, "Dishes")
+	assert_true(editor.visible and not e.visible)
+	e.free()
+	editor.free()
+	t["archived"] = true # one put away doesn't hold its name
+	e = load("res://scripts/ui/task_editor.gd").open(root, "", "Dishes")
+	assert_eq(e.ok_button_text, "Add task")
+	e.free()
+	game.journal = saved
+
+
 func test_editing_a_task_keeps_what_it_was() -> void:
 	var root: Window = Engine.get_main_loop().root
 	var game: Node = root.get_node("Game")
