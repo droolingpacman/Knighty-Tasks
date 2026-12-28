@@ -90,6 +90,56 @@ func test_the_promotion_page_says_what_is_holding_him_back() -> void:
 	_teardown()
 
 
+## The next rank is the card, so the list under it goes on from there; the earned ones follow, the latest first.
+func test_the_ladder_starts_with_what_is_still_to_come() -> void:
+	var s := _setup()
+	var p := _panel("res://scripts/ui/promotion_panel.gd")
+	for rank in [0, 5, Promotion.RANKS.size() - 2, Promotion.RANKS.size() - 1]:
+		s.rank = rank
+		p.refresh()
+		var shown := []
+		for c in p._ladder.get_children():
+			for r in p._ladder_rows.size():
+				if p._ladder_rows[r]["panel"] == c and c.visible:
+					shown.append(r)
+		assert_eq(shown, range(rank + 2, Promotion.RANKS.size()) + range(rank, -1, -1), "at rank %d" % rank)
+		assert_eq(p._trial_button.visible, not Promotion.is_max(rank))
+	_teardown()
+
+
+## How a fight would go is for the player to find out.
+func test_the_promotion_page_gives_no_odds() -> void:
+	var s := _setup()
+	var p := _panel("res://scripts/ui/promotion_panel.gd")
+	for strong in [false, true]:
+		s.growth["atk"] = 10000000 if strong else 0
+		s.growth["hp"] = 10000000 if strong else 0
+		var odds_now: int = Promotion.forecast(s, s.rank + 1)["verdict"]
+		assert_eq(odds_now, Promotion.YES if strong else Promotion.NO)
+		p.refresh()
+		var said := ""
+		for l in p.find_children("*", "Label", true, false):
+			if l.is_visible_in_tree():
+				said += l.text + "\n"
+		assert_true(said.contains("Hero level %d advised" % Promotion.recommended_level(s.rank + 1)))
+		for odds in ["Yours", "winnable", "Not yet", "close fight", "Winning takes", "ready for the Trial"]:
+			assert_false(said.contains(odds), odds)
+	_teardown()
+
+
+func test_a_trial_monster_is_a_dark_shape_until_its_stage() -> void:
+	var s := _setup()
+	var p := _panel("res://scripts/ui/promotion_panel.gd")
+	assert_eq(p._picture.rank, s.rank + 1)
+	assert_true(p._picture.shown)
+	assert_true(p._stage["check"].visible)
+	s.best_stage = Promotion.required_stage(s.rank + 1) - 1
+	p.refresh()
+	assert_false(p._picture.shown or p._stage["check"].visible)
+	assert_true(p._trial_button.disabled)
+	_teardown()
+
+
 func test_a_skill_not_owned_opens_its_own_pop_up() -> void:
 	var s := _setup()
 	SkillBook.add_skill(s, "lunge")

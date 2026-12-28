@@ -56,13 +56,7 @@ func setup(index: int) -> LandBanner:
 
 
 func _draw() -> void:
-	var layers := Biomes.layers(Biomes.LIST[land]["id"])
-	var ground_y := size.y - 22.0
-	var top := ground_y - GROUND_ROW * ART_SCALE
-	for layer in ["sky", "far", "mid"]:
-		_tile(layers[layer], top)
-	_tile(layers["ground"], ground_y)
-	_tile(layers["fog"], ground_y - 22 * ART_SCALE)
+	paint(self, Biomes.LIST[land]["id"], size.y - 22.0)
 	# Shade the left side so the text reads over any land.
 	var shade := Color(0, 0, 0, 0.72)
 	draw_polygon(PackedVector2Array([Vector2(0, 0), Vector2(size.x * 0.75, 0),
@@ -74,10 +68,20 @@ func _draw() -> void:
 	draw_style_box(frame, Rect2(Vector2.ZERO, size))
 
 
-func _tile(tex: Texture2D, y: float) -> void:
+## Draws a land's battle background over a whole control, its road starting at `ground_y`.
+static func paint(on: Control, id: String, ground_y: float) -> void:
+	var layers := Biomes.layers(id)
+	var top := ground_y - GROUND_ROW * ART_SCALE
+	for layer in ["sky", "far", "mid"]:
+		_tile(on, layers[layer], top)
+	_tile(on, layers["ground"], ground_y)
+	_tile(on, layers["fog"], ground_y - 22 * ART_SCALE)
+
+
+static func _tile(on: Control, tex: Texture2D, y: float) -> void:
 	var w := tex.get_width() * ART_SCALE
 	var h := tex.get_height() * ART_SCALE
 	var x := 0.0
-	while x < size.x:
-		draw_texture_rect(tex, Rect2(x, y, w, h), false)
+	while x < on.size.x:
+		on.draw_texture_rect(tex, Rect2(x, y, w, h), false)
 		x += w
