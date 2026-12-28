@@ -129,6 +129,18 @@ static func stage(dir: String, info: Dictionary) -> bool:
 	return ok
 
 
+## Whether the build a plan offers is already downloaded and only waits for a restart (pack) or Android's
+## installer (APK), so Settings doesn't fetch it twice. `kind`: "pack" or "apk"; `dir`: where Boot looks for packs.
+static func is_downloaded(manifest: Dictionary, apk: Dictionary, kind: String, dir := Boot.DIR) -> bool:
+	match kind:
+		"pack": # its info file is only written once the pack was checked and saved
+			return FileAccess.file_exists(dir.path_join(Boot.NEXT_PACK.get_file())) \
+				and Boot.read_json(dir.path_join(Boot.NEXT_INFO.get_file())) == JSON.parse_string(JSON.stringify(Updates.pack_info(manifest, apk)))
+		"apk": # may be an older or half-finished one, so only a checksum will do
+			return manifest.has("apk_sha256") and Updates.is_intact(dir.path_join(Updates.APK_PATH.get_file()), manifest, "apk")
+	return false
+
+
 ## Hands the APK to Android's installer (through the KnightlyNotify plugin).
 static func install_apk() -> String:
 	if not Engine.has_singleton(Notifier.SINGLETON):

@@ -160,6 +160,11 @@ func _set_plan(plan: Dictionary) -> void:
 			_stage = "download"
 			_update_button.text = "Download app update"
 	_update_note.text = text
+	if UpdateClient.is_downloaded(plan.get("manifest", {}), Boot.apk, plan.get("action", "none")):
+		if plan["action"] == "pack":
+			_offer_restart()
+		else:
+			_offer_install("App update downloaded. Tap Install to put it on.")
 
 
 func _on_update_pressed() -> void:
@@ -192,13 +197,21 @@ func _on_downloaded(ok: bool, text: String) -> void:
 		_update_button.text = "Check again"
 		_update_note.text = text
 	elif text == "restart":
-		_stage = "restart"
-		_update_button.text = "Restart now"
-		_update_note.text = "Update downloaded. Restart to play it. (If the game just closes, open it again.)"
+		_offer_restart()
 	else:
-		_stage = "install"
-		_update_button.text = "Install"
-		_update_note.text = text
+		_offer_install(text)
+
+
+func _offer_restart() -> void:
+	_stage = "restart"
+	_update_button.text = "Restart now"
+	_update_note.text = "Update downloaded. Restart to play it. (If the game just closes, open it again.)"
+
+
+func _offer_install(text: String) -> void:
+	_stage = "install"
+	_update_button.text = "Install"
+	_update_note.text = text
 
 
 func _slider(text: String, key: String) -> Control:

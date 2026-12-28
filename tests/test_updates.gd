@@ -305,3 +305,60 @@ func test_only_the_file_the_manifest_describes_is_installed() -> void:
 	assert_false(Updates.is_intact(path, {"pack_size": 6, "pack_sha256": "other"}, "pack"), "another build")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	assert_false(Updates.is_intact(path, {}, "pack"), "missing")
+
+
+func test_a_waiting_pack_is_known_to_be_downloaded() -> void:
+	var dir := "user://test_downloaded_pack"
+	var manifest := _manifest(61)
+	assert_false(UpdateClient.is_downloaded(manifest, APK, "pack", dir), "(nothing there)")
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(dir))
+	var f := FileAccess.open(dir + "/next.pck.part", FileAccess.WRITE)
+	f.store_string("a pack")
+	f.close()
+	assert_false(UpdateClient.is_downloaded(manifest, APK, "pack", dir), "(not finished)")
+	assert_true(UpdateClient.stage(dir, Updates.pack_info(manifest, APK)))
+	assert_true(UpdateClient.is_downloaded(manifest, APK, "pack", dir))
+	assert_false(UpdateClient.is_downloaded(_manifest(62), APK, "pack", dir), "(a newer build came out)")
+	assert_false(UpdateClient.is_downloaded(_manifest(61, 1, "stable"), APK, "pack", dir), "(the other channel's)")
+	assert_false(UpdateClient.is_downloaded({}, APK, "none", dir))
+	_clear(dir)
+
+
+func test_a_downloaded_apk_is_known_by_its_checksum() -> void:
+	var dir := "user://test_downloaded_apk"
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(dir))
+	var path := dir + "/KnightlyTasks.apk"
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	f.store_string("an apk")
+	f.close()
+	assert_true(UpdateClient.is_downloaded({"apk_size": 6, "apk_sha256": FileAccess.get_sha256(path)}, APK, "apk", dir))
+	assert_false(UpdateClient.is_downloaded({"apk_size": 6, "apk_sha256": "other"}, APK, "apk", dir), "(another build)")
+	assert_false(UpdateClient.is_downloaded({"apk_size": 6}, APK, "apk", dir), "(can't tell which build)")
+	_clear(dir)
+
+
+func test_settings_offers_the_restart_again_after_closing() -> void:
+	var game: Node = Engine.get_main_loop().root.get_node("Game")
+	var boot: Node = Engine.get_main_loop().root.get_node("Boot")
+	var plan_before: Dictionary = game.update_plan
+	var channel_before = game.state.settings.get("update_channel", "stable")
+	var manifest := _manifest(61)
+	game.state.settings["update_channel"] = "test"
+	game.update_plan = {"action": "pack", "text": "Build 61 is ready.", "manifest": manifest, "channel": "test"}
+	var d := SettingsDialog.open(Engine.get_main_loop().root)
+	assert_eq(d._stage, "download")
+	d.free()
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(Boot.DIR))
+	var f := FileAccess.open(Boot.NEXT_PACK + ".part", FileAccess.WRITE)
+	f.store_string("a pack")
+	f.close()
+	assert_true(UpdateClient.stage(Boot.DIR, Updates.pack_info(manifest, boot.apk)))
+	d = SettingsDialog.open(Engine.get_main_loop().root)
+	assert_eq(d._stage, "restart", "(not downloaded a second time)")
+	assert_eq(d._update_button.text, "Restart now")
+	assert_false(d._update_button.disabled)
+	d.free()
+	for path in [Boot.NEXT_PACK, Boot.NEXT_INFO]:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	game.update_plan = plan_before
+	game.state.settings["update_channel"] = channel_before
