@@ -190,6 +190,7 @@ tests. Everything stays on the phone: no server, no account.
 - **Downloads.** A download is checked against the size and checksum in `version.json`, then waits as `next.pck`. The
   next start swaps it in, so the running game never has its files replaced under it. The pack it replaces is kept as `prev.pck`.
   Settings recognizes a finished download, pack or APK, and goes straight to "Restart now" or "Install".
+  An APK's checksum is read once and noted in `apk_checked.json`, since reading the whole file holds the game up.
   The download belongs to `Game.updater`, not to the dialog, so it goes on when Settings is closed, and a toast says how it ended.
   It gives up only after 30 seconds without a byte.
 - **APK updates.** `build.json` has a `base` number. It goes up when a change needs a new APK: the Android
