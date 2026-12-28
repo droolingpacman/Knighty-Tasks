@@ -407,6 +407,9 @@ The user likes both and keeps them for later; nothing of them is in the game.
   Promotion / Look tabs would keep it in view on all five.
 - A drag that starts on a Ledger row's check box doesn't scroll the list (the box keeps its touch so it
   can uncheck). If it gets in the way, let the box pass touches on and find its tap in the row's handler.
+- A tap on the Look page takes about 15 ms on a desktop, most of it `HeroRig.has_sheet` asking for the same files again. Remembering its answers should
+  remove most of that, if the page feels slow on the phone.
+- Narrowing Techniques from three paths to one (folding the phone) logs an engine error, `!min_size_cache.has(c)`. The layout ends up right.
 - The slim Begin Trial button is 56 px tall (about 32 dp), under the 48 dp touch target; check on the phone
   whether it's easy enough to hit.
 - A look of its own for each star of a grade for armor, rings and amulets too, as weapons have. Armor is the big job: 30 more
