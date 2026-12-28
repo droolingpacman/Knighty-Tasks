@@ -16,6 +16,14 @@ each with a picture of its own.
   does too, give the Ember Forms something for a farming lap.
 - **Done when** the user is happy with both pages and no Form is the only sensible pick of its row.
 
+### Gear borders: pick a direction
+Each grade's gear tile gets a border of its own, in its color and [material](ART_DIRECTION.md#the-grades), in place of the thin colored line. Only samples so far, not in the game:
+`python3 tools/art/gear_frames.py OUT_DIR` draws all ten grades in three directions, **band** (the whole border is the material), **corners** (a thin rail and an ornament at each corner) and **crown** (its own outline, with a crest on top).
+- **Next:** the user picks one, or a mix by grade. Then refine it, drop the others from the script, and have it write to `assets/`.
+- **In the game** (tried in a copy): `ItemCell` draws the picture 30 px past the tile on every side, the copies bar moves about 10 px down, and the rows need about 10 px more between them. Decide whether the item's pop-up, the Shop's
+  results, the Look page's armor and the skills get them too.
+- **Done when** every grade can be told by its border alone, locked ones too, and the corner texts, stars and red dot still read on both Fold screens.
+
 ### The forge: put it to work
 In: [the forge](FORGE.md) and `/forge`, our own art tool, now [the first stop for new art](ART_DIRECTION.md#which-tool-first), with PixelLab to finish what needs it. Its samples: twelve icons, two armors' icons (antlered, rimeguard), three
 skills' (chain hook, frost nova, thunder maul), a tent, thirteen camp props, a cauldron, a barrel, two gravestones, a land (the Wreckers' Coast), a grade of armor past Wyrmforged on the knight with its sword (Starfallen), a mimic, a greater
