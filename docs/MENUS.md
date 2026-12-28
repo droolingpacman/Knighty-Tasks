@@ -94,12 +94,16 @@ Each gets its line in `tests/test_back.gd`.
 
 ## Collection tiles
 The tiles of the Gear and Skills grids (`CollectionTile`) all read the same way: a frame in
-the grade color, the level in the top-right corner, a cyan **E** when equipped, a bar under the tile with the
+the grade color (gear: a border of its own), the level in the top-right corner, a cyan **E** when equipped, a bar under the tile with the
 copies toward the next level or merge (gold once only fusing is left), and the name below for skills. Tapping a
 tile opens its details in a pop-up (`DetailDialog`): the name in the band, the icon in a socket, what it does, a copies bar,
 and its actions (Equip, Level up or Enhance, Merge, Awaken, Fuse). The game behind it dims, and tapping
 outside the pop-up closes it. The Gear grid has no names at all: one row of four tiles per grade with
 a line between grades, locked items as dark silhouettes.
+
+**Gear has a drawn border** (`UITheme.gear_border`) on its tiles, in its pop-up and among the Shop's results. The frame is the grade's [material](ART_DIRECTION.md#the-grades), calm and neutral; the grade's color is an accent on
+it: a thin line, a point at each corner and the crest. It grows with the stars: ★1 is the bare frame, ★2 adds the corners, ★3 the crest (a skull, a halo, an eclipse), ★4 the rest of it (horns, wings, rays) and a foot.
+The user turned down louder ones, with spikes or patterns all round or the frame itself in the grade's color. Ornaments reach past the tile, so tiles stand about 24 px apart at 3×, and it's drawn only at whole multiples.
 
 ## Rows learned level by level
 Training's drills and the Techniques share one row (`UpgradeRow`): the picture at 2× in a dark frame edged in the group's color, the name with the level at its right,
