@@ -32,7 +32,7 @@ where in the year the player meets them.
 | Feature | Description |
 |---|---|
 | **The Ledger** | The first tab. Each day opens to a checklist of suggested tasks. One tap anywhere on a row checks it off; only the check box unchecks it. A new game has no tasks: the page invites the player to add the first one. Adding a task doesn't check it off. |
-| **Task library** | Every task you've entered (Ledger › All tasks), with its category and tier; edit it, choose when the Ledger shows it (when likely, every day or never) or archive it from its row. A new task's category is guessed from its name until one is picked. |
+| **Task library** | Every task you've entered (Ledger › All tasks), with its category and tier; edit it, choose when the Ledger shows it (when likely, every day or never) or archive it from its row. A new task's category is guessed from its name until one is picked. Typing the name of a task there is already offers to edit that one instead. |
 | **Past pages** | The journal, in the top bar's menu. Month view, where each day has [a notch for every task](MENUS.md#past-pages) toward its chest. Tap a day to see its log. You can also add tasks you forgot to a past day, and read the day's Last Light from the scroll beside its title. |
 | **Smart suggestions** | The app learns what you usually do, and when, and puts those tasks in the Ledger with what's due now first (see §4). |
 | **Last Light** | A short look back at the day, once each evening ([below](#last-light)). |

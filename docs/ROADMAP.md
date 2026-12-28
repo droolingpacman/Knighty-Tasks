@@ -520,7 +520,6 @@ Rare, found in review:
   move in `Boot._mount` when only `prev.pck` is there, and limit its loop to two passes. Both need a new base, so do them with the next one.
 - **Big gear pulls look crowded:** among the Shop's results, a border's ornaments overlap a little between rows when many high grades come at once: a ★4 foot is partly hidden by the crest under it, spikes of neighbors cross, and the glows of rare
   tiles side by side meet. Stars and "NEW" still read. More `v_separation` for gear in `ShopPanel._show_results` should do; there's height to spare.
-- **New task with the name of a task there is already** changes that task: its category and size become the new ones, and its pin goes (`TaskEditor._save`). It should say the task is there and open it, or leave it as it was.
 
 ## Recently done
 In short, newest first. How each works is in the other docs, and the whole story in git.
