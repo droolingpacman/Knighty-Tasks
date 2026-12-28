@@ -103,14 +103,14 @@ def kingswood():
     # Old and young, near one another and apart. The last of each is its treetop's own outline (`treetop`).
     for x, tall, wide, r, s, lean, high, masses in (
         (54, 62, 21, 3.3, 5, 0.06, 17, ((0, 44, 18, 11), (-4, 53, 13, 9), (8, 50, 11, 8))),  # Young, small and round.
-        (240, 80, 29, 4.8, 7, 0.08, 20, ((-14, 57, 17, 10), (4, 62, 21, 14), (15, 71, 20, 13))),  # Heaped up on one side.
-        (14, 96, 36, 5.6, 1, -0.05, 24, ((-4, 66, 28, 13), (-3, 82, 25, 17), (0, 99, 17, 13))),  # Tall, narrowing upward.
-        (174, 106, 42, 7, 2, -0.02, 32, ((-27, 69, 22, 13), (26, 73, 23, 14), (0, 80, 34, 20), (-9, 95, 22, 13)))):  # Broad and spreading.
+        (240, 80, 29, 4.8, 7, 0.08, 20, ((-14, 57, 17, 10), (4, 62, 21, 14), (13, 71, 18, 13))),  # Heaped up on one side.
+        (14, 96, 36, 5.6, 1, -0.05, 24, ((-4, 66, 28, 13), (-3, 82, 25, 17), (0, 98, 17, 13), (-1, 107, 11, 7))),  # Tall, narrowing upward.
+        (174, 106, 42, 7, 2, -0.02, 32, ((-27, 69, 22, 13), (24, 73, 22, 14), (0, 80, 34, 20), (-9, 95, 22, 13)))):  # Broad and spreading.
         top = x + lean * tall
         mid.crown(top + 3, H - tall * 0.7, wide * 0.8, high * 0.75, leaf[:3], s + 20, 12)
         tips = mid.oak(x, H - 3, tall, r, bark, s, lean)
         mid.leaves([(a, b, wide * 0.24, wide * 0.18) for a, b in tips], leaf, s + 60)
-        mid.treetop(top, H, masses, leaf, s, (4 + wide * 0.05, 6.5 + wide * 0.11))
+        mid.treetop(top, H, masses, leaf, s, (4 + wide * 0.05, 6.5 + wide * 0.11), low=0.14)
     for x in (96, 262):  # The foresters' fence.
         for k in range(4):
             mid.limb([[(x + k * 11, H, 1.5), (x + k * 11 + (-1) ** k * 0.6, H - 15, 1.2)]], bark, 0.5, k)
@@ -782,8 +782,10 @@ def plague():
     far.tone(wall_, 0.56 - 0.01 * far.dx(297) + far.bricks(6, 5, 7) - 0.42 * (far.dx(283) < 5) - 0.32 * (far.y < H - 46), church)  # Its nave, in the shade of the tower and the eaves.
     top, eave = H - 71, H - 49
     slope = (far.y - top) / (eave - top)
-    far.tone((slope >= 0) & (slope <= 1) & (far.x >= 282) & (far.dx(311) < 3 * slope), 0.9 - 0.35 * slope - 0.22 * ((far.y - top) % 4 < 1) - 0.4 * (far.dx(283) < 7 - 5 * slope), slate)
-    far.tone(far.box(283, top - 1, 311, top - 1), 1.0 + 0 * far.x, church)  # The ridge, and the cross at its end.
+    far.tone((slope >= 0) & (slope <= 1) & (far.x >= 283) & (far.dx(311) < 3 * slope), 0.9 - 0.35 * slope - 0.22 * ((far.y - top) % 4 < 1) - 0.36 * (far.dx(283) < 4), slate)
+    far.tone(far.box(283, top - 1, 283, eave), 0.02 + 0 * far.x, slate)  # The seam where it meets the tower, straight down, and the course of stone it's tucked under.
+    far.tone(far.box(283, top - 3, 285, top - 2), 0.8 - 0.4 * (far.y > top - 3), church)
+    far.tone(far.box(284, top - 1, 311, top - 1), 1.0 - 0.45 * (far.dx(283) < 4), church)  # The ridge, and the cross at its end.
     far.paint(far.box(309, top - 11, 310, top - 2) | far.box(306, top - 8, 313, top - 7), slate[0])
     for x in (291, 299, 307):
         far.paint(far.pointed(x, 3, H - 38, H - 25), slate[0] * 0.75)  # Set deep in the wall, with a stone bar down the middle.
@@ -940,6 +942,9 @@ def bonewaste():
 
 # ---------------------------------------------------------------- Stormspire Peaks
 
+FOLDS = ((1, 0.12), (0.25, 0.9), (1, -0.45), (1, 0.75), (0.6, 0.35))  # Its crags' grain, each its own: upright flutes, beds of rock, slabs that lean the one way or the other.
+
+
 def stormspire():
     sky = Layer(seed=101)
     sky.sky(ramp("#0a0d16 #131927 #212b3e #36455e #566983 #7f92a8 #a4b2c0", 15), 1.3, 122)
@@ -967,7 +972,7 @@ def stormspire():
     rock = ramp("#26334a #35455f #4a5c78 #667a94 #8d9fb4")
     for x, s, ridge in ((44, 1, ((-15, 20), (-7, 40), (-3, 37), (1, 52), (5, 39), (12, 18))), (110, 2, ((-24, 18), (-14, 43), (-9, 38), (4, 66), (9, 58), (12, 61), (24, 20))),
             (168, 3, ((-20, 20), (-8, 47), (-2, 41), (6, 56), (20, 18))), (220, 4, ((-17, 18), (-3, 70), (2, 60), (8, 50), (11, 53), (20, 20))), (268, 5, ((-19, 20), (-10, 38), (-4, 34), (3, 49), (18, 20))), (316, 6, ((-14, 22), (0, 60), (5, 46), (9, 49), (18, 20)))):
-        far.massif(x, ridge, between(rock, mist, 0.42), seed=s * 9, grain=0.2, stray=0.45, soft=0.1)
+        far.massif(x, ridge, between(rock, mist, 0.42), seed=s * 9, grain=0.2, stray=0.45, soft=0.1, folds=FOLDS[s % 5])
     far.haze(mist, 74, 122, 0.5)
     far.bolt([(79, 24), (82, 33), (73, 42), (78, 50), (74, H - 75)], flash, air, 1)  # It finds the peaks.
     for x, s, ridge in (  # Crags the storm has gnawed at: needles, stumps and broken shoulders, no two alike.
@@ -976,7 +981,7 @@ def stormspire():
             (134, 9, ((-28, 18), (-19, 47), (-15, 43), (-3, 86), (0, 78), (3, 80), (11, 48), (15, 52), (27, 20))),
             (214, 10, ((-32, 22), (-22, 58), (-17, 54), (-8, 92), (-5, 89), (-1, 113), (3, 101), (9, 78), (13, 82), (22, 46), (34, 20))),
             (288, 12, ((-27, 20), (-15, 50), (-10, 47), (-3, 80), (1, 76), (7, 99), (10, 84), (18, 45), (27, 20)))):
-        far.massif(x, ridge, rock, between(ramp("#6a7e98 #8fa1b6 #b6c4d2 #dbe4ec"), mist, 0.1), 0.2, seed=s * 9, rough=0.8, grain=0.2, stray=0.45, soft=0.1)
+        far.massif(x, ridge, rock, between(ramp("#6a7e98 #8fa1b6 #b6c4d2 #dbe4ec"), mist, 0.1), 0.2, seed=s * 9, rough=0.8, grain=0.26, stray=0.45, soft=0.1, folds=FOLDS[s % 5])
     far.haze(mist, 92, 130, 0.6)
     for k, (tall, tones) in enumerate((("26", "#5d7089 #74879e #92a4b6 #b4c2ce"), ("16", "#4b5d76 #62768e #8092a8 #a4b4c4"))):  # The sea of cloud they stand in.
         g = np.random.default_rng(k + 5)
@@ -1096,13 +1101,18 @@ def emberhold():
     kept = (body & (far.y >= H - skirts - 1) & (far.y - (H - 34) < reach)) * 0.9
     far.c = far.c + (slopes - far.c) * kept[..., None]
     r = np.random.default_rng(44)
-    for _ in range(90):  # Blocks that rolled down it, thinning out over the plain.
-        x = vx + r.normal(0, 46)
-        y = H - 34 + reach[0, int(x) % 320] + abs(r.normal(0, 5))
-        if y < H - 4 and abs(x - vx) < 100:
-            w = r.integers(1, 4)
-            far.paint(far.box(x, y, x + w, y + 1), ramp("#2c1212")[0], 0.8)
-            far.paint(far.box(x, y - 1, x + w - 1, y), ramp("#7c382a" if r.random() < 0.6 else "#64302a")[0], 0.9)
+    scree = ramp("#1c0b0b #301312 #451b17 #59261c #6e3224 #85412d #a65a3c")
+    for k, (at, big, count) in enumerate(((-76, 7, 2), (-49, 9, 2), (-10, 14, 3), (11, 9, 2), (33, 10, 2), (62, 13, 3), (86, 8, 2))):  # What broke off it lies in heaps where the slope runs out: few, large and flat-faced, the big ones in front.
+        x, y = vx + at, min(H - 34 + reach[0, int(vx + at) % 320] + 5, H - 9)
+        far.paint(np.hypot(far.dx(x) / (big * 1.5), (far.y - y - 1) / 2.4) < 1, scree[0], 0.75)  # They stand in their own shade.
+        for q in range(count):
+            t = q / (count - 1)
+            w = big * (0.65 + 0.5 * t) * r.uniform(0.85, 1.15)
+            at, up, tall = x + (q % 2 * 2 - 1) * big * (0.85 - 0.5 * t) + r.uniform(-1, 1), y - 2.5 * (1 - t), w * r.uniform(0.75, 0.95)
+            far.boulder(at, up + 1, w + 2.6, tall + 2.2, scree[:1], 10 * k + q, 0.2)  # A dark edge, or they melt into the slope and into each other.
+            far.boulder(at, up, w, tall, scree, 10 * k + q, 0.2)
+        for q in range(2):  # One or two that went further.
+            far.boulder(x + r.uniform(-1.9, 1.9) * big, y + r.uniform(2, 5), 4, 3, scree, 10 * k + q + 7)
     for k, (x0, to, late) in enumerate(((150, 102, 0), (187, 219, 0), (134, 152, 0.42))):  # The mountain's rivers come down over its skirts and wander out to the road, wider the nearer. The last parts from the first.
         y0 = H - skirts[x0] - 2
         y0 += (H - y0) * late
@@ -1177,11 +1187,51 @@ def books(g, x0, x1, foot, tall, tones, seed, dim=0.0, air=None, gaps=0.16, sets
         x += w + (r.random() < (0.1 if sets else 0.2))
 
 
+def passage(g, cx, spring, foot, inside, kind, wall, inks):
+    """What's to be seen through an arch: the thickness of its wall on the left, a floor that runs in, and at its end a stair, a lit door or a hall of shelves."""
+    glow = ramp("#7ce4d2")[0]
+    dx = g.dx(cx)
+    g.tone(inside & (dx < -6.5), 0.52 + 0.05 * (dx + 9) - 0.12 * ((g.y - spring) % 6 < 1), wall)  # Its side, where the light falls.
+    g.tone(inside & (dx >= -6.5) & (g.y > foot - 5 + 0 * dx), 0.34 + 0.05 * (g.y - foot + 5), wall)
+    back = inside & (dx >= -6.5) & (g.y <= foot - 5)
+    if kind == "stair":  # Steps up to the left, each lit along its edge.
+        for k in range(6):
+            step = back & (dx > 8 - 2.6 * (k + 1)) | (inside & (dx >= -6.5) & (dx > 8 - 2.6 * (k + 1)) & (g.y > foot - 5))
+            top = foot - 17 + 3 * k
+            g.tone(step & (g.y >= top) & (g.y < top + 3), 0.5 - 0.17 * (g.y - top) - 0.015 * dx, wall)
+    elif kind == "lamp":  # A door at the far end with a lamp behind it.
+        door = (np.hypot(g.dx(cx + 2), np.minimum(g.y - spring - 7, 0)) < 3.6) & (g.y <= foot - 5)
+        g.paint(back & (np.hypot(g.dx(cx + 2), (g.y - spring - 11) * 0.8) < 8), glow, 0.18)
+        g.tone(door, 0.95 - 0.03 * (g.y - spring), ramp("#3a948c #58b8aa #8ce4d4"))
+        g.paint(door & ((np.abs(g.dx(cx + 2)) < 0.8) | (g.y == spring + 10)), wall[1])  # Barred, so it isn't a slab of light.
+        g.paint(inside & (g.y > foot - 5) & (np.abs(g.dx(cx + 2)) < 2.5 + (g.y - foot + 5) * 0.6), glow, 0.4)  # It falls on the floor.
+    else:  # Shelves down the one side, smaller the further, and light on the water between.
+        for k, (at, w) in enumerate(((-5, 4), (0, 3), (3.5, 2))):
+            y0, y1 = spring - 5 + 2 * k, foot - 3 - k
+            g.tone(back & (dx >= at) & (dx < at + w), 0.3 - 0.03 * k, wall)
+            for y in range(int(y0) + 3, int(y1), 4):
+                for q in range(w - 1):
+                    g.dot(cx + at + 1 + q, y, between(inks[(y + q + k) % 6], glow, 0.25 + 0.12 * k))
+                    g.dot(cx + at + 1 + q, y + 1, between(inks[(y + q + k) % 6], wall[1], 0.4))
+        g.paint(back & (dx >= 5.5), glow, 0.4)
+        g.paint(inside & (g.y > foot - 5) & (dx > 1) & ((g.y + np.floor(dx / 3)) % 2 < 1), glow, 0.35)
+
+
 def library():
     sky = Layer(seed=121)
     sky.sky(ramp("#060e12 #0a171d #10252c #183840 #245058 #347074", 14), 1.1)
     stone = ramp("#0a171c #122830 #1c3c44 #2a565c #40787a")
     sky.tone((sky.y < 44) & (sky.y > 0), 0.5 - 0.008 * np.abs(sky.dx(96)) + (sky.noise(30, 5, 4, 2) - 0.5) * 0.3, ramp("#0f262e #17363e #20484f #2c5c62"))  # Deep water outside.
+    drowned = ramp("#0c2128 #15323a #1e444b")
+    for x, w, up, lean in ((22, 4, 17, 0), (31, 4, 10, 0), (48, 5, 21, 0), (150, 5, 19, 0), (159, 4, 12, 0), (178, 5, 23, 0), (216, 4, 11, 0), (228, 5, 20, 0), (237, 5, 15, 0), (262, 4, 9, 0), (296, 5, 22, 0), (306, 4, 14, 0)):  # The rest of it, standing broken in the lake outside.
+        shaft = (np.abs(sky.dx(x)) <= w / 2) & (sky.y >= 40 - up + 2 * sky.noise(3, 1e6, x)) & (sky.y < 44)
+        sky.tone(shaft, 0.75 - 0.2 * sky.dx(x), drowned, 0.2)
+        if up > 18:  # One that still has its head.
+            sky.tone((np.abs(sky.dx(x)) <= w / 2 + 2) & (sky.y >= 38 - up) & (sky.y < 41 - up), 0.95 - 0.2 * (sky.y - 38 + up), drowned, 0.2)
+    for x, up in ((12, 15), (39, 13), (140, 14), (168, 16), (207, 17), (247, 14), (284, 16), (316, 13)):  # Weed.
+        for q in (-2, 0, 2):
+            for y in range(int(up * (1 - 0.13 * abs(q)))):
+                sky.dot(x + q + 1.6 * math.sin(y * 0.45 + q + x), 43 - y, drowned[1 + (q < 0)])
     cx, cy = 96, 21  # The moon, through the bay under it.
     sky.glow(cx, cy, 60, ramp("#6cc8b8")[0], 0.4)
     sky.moon(98, 17, 7, ramp("#a8dcd0 #ccf0e4 #ecfff6 #ffffff"), ramp("#c8fff0")[0], 0.4)
@@ -1213,6 +1263,7 @@ def library():
                 arch = lambda half: (np.hypot(far.dx(x + 22.5), np.minimum(far.y - spring, 0)) < half) & (far.y <= foot)
                 far.tone(arch(11.5), 0.75 - 0.03 * far.dx(x + 22.5), wall)
                 far.tone(arch(9.5), 0.02 + 0.012 * (far.y - spring), wall)
+                passage(far, x + 22.5, spring, foot, arch(9.5), ("lamp", "stair", "hall")[(120, 280, 200).index(at)], wall, inks)
         pillar = far.box(x - 1, 40, x + 6, H)
         far.tone(pillar, 0.66 - 0.085 * far.dx(x + 2.5) - 0.12 * (far.dx(x + 2.5) % 3 < 1), wall)
         for y0, y1, w in ((38, 41, 6), (42, 43, 4.5), (H - 18, H - 15, 5.5)):
@@ -1293,11 +1344,11 @@ def flying_book(frame=0):
     """A book on the wing, seen from a little above: its covers beat down hard and come up slowly, and it rises on every beat."""
     turn = frame / BEATS * 2 * math.pi
     lift = 0.95 * math.sin(turn + 0.5 * math.sin(turn))
-    im = Image.new("RGBA", (22, 22))
+    im = Image.new("RGBA", (22, 30))
     page, cover = ramp("#6e705e #a09c80 #cfc6a4 #ece4c6"), ramp("#4a2024 #7a3436")
 
     def put(x, y, color):
-        if 0 <= x < 22 and 0 <= y < 22:
+        if 0 <= x < 22 and 0 <= y < 30:
             im.putpixel((int(x), int(y)), (*(int(c) for c in color), 255))
 
     base = 9 + round(1.5 * math.sin(turn + 0.4))
@@ -1320,7 +1371,8 @@ def flying_book(frame=0):
         put(11, base + q, page[0])
     put(10, base + 7, cover[0])
     put(11, base + 7, cover[0])
-    return im
+    over = max(im.getbbox()[3] - 22, 0)  # At the end of the beat its wings hang low: it's lifted so their tips aren't cut off.
+    return im.crop((0, over, 22, 22 + over))
 
 
 def flying_books():

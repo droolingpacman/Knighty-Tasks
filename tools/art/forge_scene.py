@@ -264,10 +264,11 @@ class Layer:
             high = t + (small - 0.5) * 0.75 + (self.noise(7, 6, seed + 6) - 0.5) * 0.25 + np.where(left, 0, 0.1)
             self.tone(on & (high < snowline), v + 0.12, snow, 0.35)
 
-    def massif(self, cx, ridge, rock, snow=None, snowline=0.6, seed=0, foot=None, rough=1.0, grain=0.6, stray=1.0, soft=0.3):
+    def massif(self, cx, ridge, rock, snow=None, snowline=0.6, seed=0, foot=None, rough=1.0, grain=0.6, stray=1.0, soft=0.3, folds=(1, 0.8)):
         """A mountain with a real skyline: `ridge` is [(x from its middle, height), ...] from left to right. From every summit on it a crest wanders down, light on
         its left and shade on its right, and from every saddle a gully; the snow lies by height, so all its summits share one line of it. `grain`: how strong the folds in its sides are.
-        `stray`: how far its crests wander. On a narrow crag that must be little, or its sides break up into blotches."""
+        `stray`: how far its crests wander. On a narrow crag that must be little, or its sides break up into blotches.
+        `folds`: which way they run, as so much across and so much down: (1, 0.8) slants, (1, 0.1) is upright flutes, (0.2, 1) beds of rock. Crags side by side need their own."""
         foot = self.h if foot is None else foot
         xs, hs = np.array(ridge, float).T
         dx = self.dx(cx)
@@ -285,7 +286,7 @@ class Layer:
             passed += at > 0
             near = np.minimum(near, np.abs(at)) if top else near
         lit = passed % 2 < 1
-        run = np.where(lit, dx + self.y * 0.8, dx - self.y * 0.7)
+        run = np.where(lit, folds[0] * dx + self.y * folds[1], folds[0] * dx - self.y * folds[1] * 0.875)
         small = self._along(run, 8, seed + 4) * 0.6 + self._along(run + self.y * 0.35, 3.6, seed + 5) * 0.4
         v = np.where(lit, 0.68, 0.22) + (small - 0.5) * grain + 0.12 * (near < 1.1) - 0.1 * fall
         on = (down >= 0) & (self.y < foot) & (dx >= xs[0]) & (dx <= xs[-1])
@@ -536,8 +537,8 @@ class Layer:
         clumps.sort(key=lambda c: -c[1] + g.uniform(-4, 4))
         self.leaves(clumps, tones, seed, leaf)
 
-    def treetop(self, x, foot, masses, tones, seed=0, size=(5, 9), leaf=2.4):
-        """One full, heavy crown with an outline of its own: `masses` of it, (across, up, half as wide, half as high), run together under one light."""
+    def treetop(self, x, foot, masses, tones, seed=0, size=(5, 9), leaf=2.4, low=0.25):
+        """One full, heavy crown with an outline of its own: `masses` of it, (across, up, half as wide, half as high), run together under one light. `low`: how much darker it gets toward its foot."""
         g = np.random.default_rng((self.seed, seed, 5))
         clumps = []
         for dx, up, wide, tall in masses:
@@ -547,7 +548,7 @@ class Layer:
                 s = min(g.uniform(*size) * (1.15 - 0.35 * q), tall * 0.7)
                 clumps.append((x + dx + math.cos(a) * q * (wide - s * 0.8), foot - up + math.sin(a) * q * (tall - s * 0.62), s, s * 0.78))
         clumps.sort(key=lambda c: -c[1] + g.uniform(-4, 4))
-        self.leaves(clumps, tones, seed, leaf)
+        self.leaves(clumps, tones, seed, leaf, low=low)
 
     def woods(self, height, tones, size=5.0, seed=0, rows=4, step=0.75):
         """A far wood: rows of rounded heads down from the line `height`."""
