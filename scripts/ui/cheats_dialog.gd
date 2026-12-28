@@ -62,13 +62,12 @@ func _setup() -> void:
 	box.add_child(fair)
 
 	box.add_child(_wardrobe())
-	var dressed := UITheme.label("Holiday outfits, whatever the date, until the game closes. Alistair is out after 5 PM.", 20, UITheme.DIM)
+	var dressed := UITheme.label("Vesper and Alistair dress for the holidays by the date. Pick an outfit to see it now, until the game closes. Alistair is out after 5 PM.", 20, UITheme.DIM)
 	dressed.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	dressed.custom_minimum_size = Vector2(520, 0)
 	box.add_child(dressed)
 
-	var switches := GridContainer.new()
-	switches.columns = 2
+	var switches := HBoxContainer.new()
 	box.add_child(switches)
 	var slots := CheckButton.new()
 	slots.name = "Slots"
@@ -88,16 +87,6 @@ func _setup() -> void:
 	cats.button_pressed = bool(Game.state.settings.get("dev_cats", false))
 	cats.toggled.connect(func(on: bool): Game.state.settings["dev_cats"] = on)
 	switches.add_child(cats)
-	var lands := CheckButton.new()
-	lands.name = "Lands"
-	lands.text = "New lands"
-	lands.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	lands.add_theme_font_size_override("font_size", 22)
-	lands.button_pressed = Biomes.new_look(Game.state.settings)
-	lands.toggled.connect(func(on: bool): # the battle, the camp and the region map look it up themselves
-		Game.state.settings["dev_lands"] = on
-		Game.save_game())
-	switches.add_child(lands)
 
 	# What the phone reports about its screen, to tune ScreenFit (folded and unfolded).
 	var screen := UITheme.label(ScreenFit.describe(get_tree().root), 20, UITheme.DIM)

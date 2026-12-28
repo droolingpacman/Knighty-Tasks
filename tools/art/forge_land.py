@@ -1,6 +1,6 @@
 """A land for the knight to cross: the Wreckers' Coast, a sample, not in the game. A drowned shore under a low moon, where a lighthouse was lit to lure ships in.
 
-`layers` gives the five pictures a land is made of, as biomes.py's do, and is drawn with the same tools; `coast` puts them together as the battle shows them, with nobody there.
+`layers` gives the five pictures a land is made of, as forge_lands.py's do, but is drawn with older and plainer tools, below; `coast` puts them together as the battle shows them, with nobody there.
 To make it real, follow ART_DIRECTION.md's Biomes.
 """
 
@@ -9,9 +9,8 @@ import random
 
 from PIL import Image
 
-from biomes import disc, gradient, profile, scatter, stripe_ground
+from forge_scene import GROUND_H, GROUND_TILE_W, SCENE_W, SKY_H
 from pixel import Canvas, dither
-from world import GROUND_H, GROUND_TILE_W, SCENE_W, SKY_H, fog, periodic
 
 COAST = {
     "1": "#0a1118", "2": "#0e1b26", "3": "#142a36", "4": "#1f3e48", "5": "#335a5e", "6": "#527a74", "7": "#7c9a86",
@@ -22,6 +21,73 @@ COAST = {
     "g": "#7fa39a", "p": "#4a4a42", "P": "#6a675a", "x": "#1b1d1c", "y": "#2d2f2b", "Y": "#383a34", "z": "#9aa58e", "k": "#25382f", "K": "#3f5a43",
 }
 SEA = 97  # The row the sea begins at.
+
+
+def gradient(cv, keys, curve=1.6, y0=0, y1=None):
+    """Dithered vertical gradient through the palette keys, top to bottom."""
+    y1 = cv.h if y1 is None else y1
+    n = len(keys) - 1
+    for y in range(y0, y1):
+        t = ((y - y0) / max(y1 - y0 - 1, 1)) ** curve * n
+        i = min(int(t), n - 1)
+        for x in range(cv.w):
+            cv.set(x, y, keys[i + 1] if dither(x, y, t - i) else keys[i])
+
+
+def scatter(cv, key, count, y0, y1, seed, x0=0, x1=None):
+    rng = random.Random(seed)
+    x1 = cv.w if x1 is None else x1
+    for _ in range(count):
+        cv.set(rng.randrange(x0, x1), rng.randrange(y0, y1), key)
+
+
+def disc(cv, cx, cy, r, lit, shade=None, light=(-6, 4)):
+    """A moon or sun: shade covers the side away from the light."""
+    cv.circle(cx, cy, r, lit)
+    if shade:
+        lx, ly = light
+        for y in range(int(cy - r) - 1, int(cy + r) + 2):
+            for x in range(int(cx - r) - 1, int(cx + r) + 2):
+                if cv.get(x, y) == lit and (x - cx - lx) ** 2 + (y - cy - ly) ** 2 > (r + 3) ** 2:
+                    cv.set(x, y, shade)
+
+
+def profile(cv, height, key, rim=None):
+    """Fills each column from height(x) rows above the bottom down to the bottom."""
+    for x in range(SCENE_W):
+        h = int(height(x))
+        if h <= 0:
+            continue
+        cv.line((x, cv.h - h), (x, cv.h - 1), key)
+        if rim:
+            cv.set(x, cv.h - h, rim)
+
+
+def stripe_ground(cv, top_keys, fill, fill_dark, seed):
+    """Dithered ground body under a few rows of surface."""
+    for y in range(GROUND_H):
+        for x in range(GROUND_TILE_W):
+            cv.set(x, y, fill_dark if dither(x, y, y / GROUND_H * 0.9) else fill)
+    for y, key in enumerate(top_keys):
+        cv.rect(0, y, GROUND_TILE_W - 1, y, key)
+
+
+def fog(palette, alpha=70, density=0.8):
+    h = 30
+    cv = Canvas(SCENE_W, h, palette)
+    for y in range(h):
+        for x in range(SCENE_W):
+            # Density rises toward the bottom, with slow horizontal wisps.
+            wisp = 0.5 + 0.5 * math.sin(x / 19 + y / 4) * math.sin(x / 41)
+            t = (y / h) * density * wisp
+            if dither(x, y, t):
+                cv.set(x, y, "g")
+    return cv.image(alpha={"g": alpha})
+
+
+def periodic(x, k, phase=0.0):
+    """sin with k whole waves across the scene, so layers tile seamlessly."""
+    return math.sin(2 * math.pi * k * x / SCENE_W + phase)
 
 
 def _sky():

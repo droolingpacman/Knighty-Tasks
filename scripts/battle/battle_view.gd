@@ -8,7 +8,7 @@ extends Control
 
 const PIXEL_SCALE := 3 ## Each art pixel becomes a 3x3 block on screen.
 const BOSS_BURST := 5.0 / 3.0 ## A boss's death burst, against an ordinary enemy's.
-const GROUND_ROW := 137 ## Art row where the road starts (tools/art/world.py).
+const GROUND_ROW := 137 ## Art row where the road starts (SKY_H in tools/art/forge_scene.py).
 ## The view height the scene is laid out for. A taller view (a tall phone, ScreenFit) keeps the
 ## road at the bottom and shows more sky above, so the stage bar covers less of the fight.
 const SCENE_HEIGHT := 460.0
@@ -159,7 +159,6 @@ var _curtain: ColorRect ## Black over the world while one run fades into the nex
 var _fx: Control
 var _stage_bar: StageBar
 var _biome := "" ## Biomes id now shown.
-var _new_look := false ## ...painted anew (Cheats › New lands).
 var _layers := {} ## Its textures by layer name.
 var _sky_tops := {} ## Sky texture → the color of its top row, which fills a taller view above it.
 var _old_layers := {} ## The biome fading out.
@@ -226,6 +225,9 @@ var _cat_rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
 	clip_contents = true
+	var even := ShaderMaterial.new() # the land's art pixels, all one width on any screen
+	even.shader = preload("res://scripts/battle/even_pixels.gdshader")
+	material = even
 	_cat_rng.randomize()
 	_world = Node2D.new()
 	add_child(_world)
@@ -1499,35 +1501,21 @@ func challenge_button() -> Button:
 ## and a banner naming the land (no banner for the first one at startup).
 func _sync_biome(delta: float) -> void:
 	var b := Biomes.for_stage(Game.state.stage)
-	var new_look := Biomes.new_look(Game.state.settings)
-	if b["id"] != _biome or new_look != _new_look:
+	if b["id"] != _biome:
 		var first := _biome == ""
-		var arrived: bool = b["id"] != _biome
-		_new_look = new_look
-		_even_pixels(new_look)
 		_biome = b["id"]
 		_old_layers = _layers
-		_layers = Biomes.layers(_biome, _new_look)
+		_layers = Biomes.layers(_biome)
 		_fade = 1.0 if first else 0.0
-		if arrived and not first:
+		if not first:
 			_banner("Chapter %d · %s" % [Biomes.chapter_of(Game.state.stage), b["name"]], UITheme.GOLD)
 	_fade = minf(_fade + delta / BIOME_FADE, 1.0)
-
-
-## The new lands' art pixels are all one width on any screen, and their far and middle layers glide (see _draw_layer).
-func _even_pixels(on: bool) -> void:
-	if on and material == null:
-		var even := ShaderMaterial.new()
-		even.shader = preload("res://scripts/battle/even_pixels.gdshader")
-		material = even
-	elif not on:
-		material = null
 
 
 func _draw() -> void:
 	draw_set_transform(_shake + _zoom_offset(), 0.0, Vector2.ONE * _zoom)
 	if _layers.is_empty():
-		_layers = Biomes.layers(Biomes.for_stage(Game.state.stage)["id"], Biomes.new_look(Game.state.settings))
+		_layers = Biomes.layers(Biomes.for_stage(Game.state.stage)["id"])
 	if _fade < 1.0 and not _old_layers.is_empty():
 		_draw_biome(_old_layers, 1.0)
 	_draw_biome(_layers, _fade if not _old_layers.is_empty() else 1.0)
@@ -1566,10 +1554,10 @@ func _draw_biome(layers: Dictionary, alpha: float) -> void:
 	if top > 0.0: # the sky's top row carries on up
 		draw_rect(Rect2(0, 0, size.x, top + PIXEL_SCALE), _sky_top(layers["sky"]) * tint)
 	_draw_layer(layers["sky"], 0.0, top, dist, tint)
-	_draw_layer(layers["far"], 0.15, top, dist, tint, _new_look)
+	_draw_layer(layers["far"], 0.15, top, dist, tint, true)
 	if layers.has("books"):
 		FlyingBooks.draw(self, layers["books"], false, top, dist, _time, PIXEL_SCALE, tint)
-	_draw_layer(layers["mid"], 0.45, top, dist, tint, _new_look)
+	_draw_layer(layers["mid"], 0.45, top, dist, tint, true)
 	if layers.has("books"):
 		FlyingBooks.draw(self, layers["books"], true, top, dist, _time, PIXEL_SCALE, tint)
 	_draw_layer(layers["ground"], 1.0, _ground_y(), dist, tint)

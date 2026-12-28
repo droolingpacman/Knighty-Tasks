@@ -1,6 +1,6 @@
 class_name FlyingBooks
 extends RefCounted
-## The books on the wing in the new Sunken Library, worked out from the clock alone, as the motes are. BattleView draws the
+## The books on the wing in the Sunken Library, worked out from the clock alone, as the motes are. BattleView draws the
 ## far ones behind the cases and the near ones before them, both behind the fighters. The sheet is from tools/art/forge_lands.py.
 
 const SIDE := 22 ## A frame's, in art px. Row 0 holds the near book's frames, row 1 the far one's.

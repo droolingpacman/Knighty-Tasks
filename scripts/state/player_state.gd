@@ -7,7 +7,7 @@ const VERSION := 1
 ## Top-level save keys this build reads only to convert them (renamed or removed): never kept in `unknown`.
 const RETIRED_KEYS: Array = ["kills"] # 0 to OLD_RUN toward the auto-boss, before waves
 const RETIRED_TECHNIQUES: Array = ["mastery"] # Weapon Mastery, from before the paths: its Scrolls come back (_mastery_scrolls)
-const RETIRED_SETTINGS: Array = ["dev_hero"] # the redrawn knight, while the old one was the default
+const RETIRED_SETTINGS: Array = ["dev_hero", "dev_lands"] # switches for the redrawn knight and lands, while the old ones were the default
 const OLD_RUN := 10
 const SLOT_KEYS: Array = ["skill_slots", "boss_slots"] ## The two sets of equipped skills...
 const FORM_KEYS: Array = ["forms", "boss_forms"] ## ...and of Forms.
@@ -53,7 +53,7 @@ var lap_done := false ## A whole lap of the stage is done since the last fight w
 
 var appearance := HeroLook.default_look()
 var settings := {"update_channel": "stable", "update_check": true, "auto_equip": true, "auto_boss": false, "auto_skills": true, "remind_evening": true, "remind_hour": 20, "remind_loot": true,
-	"music_vol": 60, "sfx_vol": 80, "dev_mode": false, "dev_cats": false, "dev_slots": false, "dev_lands": false}
+	"music_vol": 60, "sfx_vol": 80, "dev_mode": false, "dev_cats": false, "dev_slots": false}
 var last_seen := 0 ## Unix time of the last save.
 var spoils := {"gold": 0.0, "exp": 0.0, "seconds": 0.0} ## Earned while away and not collected yet, and the time it took (Offline).
 var rested_until := 0 ## Unix time the Fireside's rest wears off (Fireside).

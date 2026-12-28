@@ -11,7 +11,11 @@ import numpy as np
 from PIL import Image
 
 from pixel import BAYER4
-from world import GROUND_H, GROUND_TILE_W, SCENE_W, SKY_H
+
+SCENE_W = 320  # A land's layers, in art pixels: they tile from left to right...
+SKY_H = 137  # ...and the road starts at this row.
+GROUND_H = 37
+GROUND_TILE_W = 64
 
 BAYER = (np.array(BAYER4) + 0.5) / 16 - 0.5  # -0.5..0.5
 SOFT = 0.35  # How much of that breaks up the line between two tones. At 1 the dots spread and everything looks smeared.

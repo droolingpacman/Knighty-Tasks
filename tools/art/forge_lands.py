@@ -1,12 +1,17 @@
-"""The game's fourteen lands painted anew with the forge's kit (forge_scene.py). The game shows them in place of biomes.py's and world.py's only while Settings › Cheats › New lands is on.
+"""The fourteen lands the knight crosses, painted with the forge's kit (forge_scene.py).
 
-    python3 tools/art/forge_lands.py            writes assets/sprites/world_new/<land>/, and the library's flying books
-    python3 tools/art/forge_lands.py OUT.gif    the library with its books flying, large
+    python3 tools/art/forge_lands.py                    writes assets/sprites/world/<land>/, and the library's flying books
+    python3 tools/art/forge_lands.py --preview OUT.png  every land with the knight and its first enemy (docs/screenshots/biomes.png)
+    python3 tools/art/forge_lands.py OUT.gif            the library with its books flying, large
+
+A land is five layers: sky (still), far and mid (they slide by, the far one slower), fog, and the ground, a tile of road. scripts/systems/biomes.gd says which chapters show which.
 
 Each keeps what made it itself: its colors, where its moon hangs, and the things the game's lines speak of. `LANDS` gives a land's five layers by its id.
 """
 
+import json
 import math
+import re
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -15,8 +20,7 @@ import numpy as np
 from PIL import Image
 
 from forge import Piece, ball, box, cone, plate, ring, rod, shard, tube
-from forge_scene import Layer, between, fog, lost, piece, ramp
-from world import GROUND_H, GROUND_TILE_W
+from forge_scene import GROUND_H, GROUND_TILE_W, SCENE_W, SKY_H, Layer, between, fog, lost, piece, ramp
 
 H = 137
 
@@ -1323,12 +1327,11 @@ def flying_books():
 
 def adrift(steps=96):
     """The library's pictures with its books on the wing, for showing: each goes its own round, and comes back to where it began."""
-    from world import lands, scene  # Only here, since the game's own pictures come with it.
 
     layers = LANDS["library"]()
     book, far = flying_books()
     flock = ((0.0, 62, 58, 26, 9, 1, 0, True), (0.45, 128, 42, 34, 7, -1, 3, True), (0.7, 196, 60, 30, 8, 1, 5, True), (0.15, 160, 74, 40, 6, 1, 2, False), (0.6, 84, 88, 30, 5, -1, 6, False))
-    still = scene(layers, dict(lands())["library"])
+    still = scene(layers, dict(crossed())["library"])
     out = []
     for i in range(steps):
         im = still.copy()
@@ -1580,9 +1583,43 @@ def layers(land):
     return LANDS[land]()
 
 
+def crossed():
+    """[(id, its first enemy), ...] in the order the knight crosses them, from biomes.gd."""
+    text = (Path(__file__).resolve().parents[2] / "scripts" / "systems" / "biomes.gd").read_text()
+    return re.findall(r'"id": "(\w+)".*?"enemies": \["(\w+)"', text, re.S)
+
+
+def scene(layers, enemy, hero_x=40):
+    """A land roughly as the game shows it (with the hero and an enemy), 240 art px wide."""
+    root = Path(__file__).resolve().parents[2]
+    img = Image.new("RGBA", (240, SKY_H + GROUND_H), (0, 0, 0, 255))
+    for name in ("sky", "far", "mid"):
+        img.alpha_composite(layers[name].crop((0, 0, 240, SKY_H)), (0, 0))
+    for x in range(0, 240, GROUND_TILE_W):
+        img.alpha_composite(layers["ground"], (x, SKY_H))
+    import player_preview as knight
+    hero = knight.frame(knight.dressed("coat"), "idle", 0, 8)
+    img.alpha_composite(hero, (hero_x - knight.MARGIN, SKY_H - 60 + 2 - knight.MARGIN))
+    folder = root / "assets" / "sprites" / "enemies"
+    feet = json.loads((folder / "enemies.json").read_text())[enemy]["feet"]
+    img.alpha_composite(Image.open(folder / (enemy + ".png")).convert("RGBA").crop((0, 0, 64, 64)), (160, SKY_H - feet + 1))
+    img.alpha_composite(layers["fog"].crop((0, 0, 240, 30)), (0, SKY_H - 22))
+    return img
+
+
+def preview(path):
+    """Every land with a fight in it, two to a row, at twice the size."""
+    shots = [scene(layers(land), enemy) for land, enemy in crossed()]
+    w, h = shots[0].size
+    sheet = Image.new("RGBA", (w * 2, h * ((len(shots) + 1) // 2)), (0, 0, 0, 255))
+    for i, shot in enumerate(shots):
+        sheet.alpha_composite(shot, ((i % 2) * w, (i // 2) * h))
+    sheet.resize((sheet.width * 2, sheet.height * 2), Image.NEAREST).save(path)
+
+
 def main():
-    """The layers of every land, named as world.py's are, and the library's books: near ones in the first row, far ones in the middle of the second's frames."""
-    root = Path(__file__).resolve().parents[2] / "assets" / "sprites" / "world_new"
+    """The layers of every land, and the library's books: near ones in the first row, far ones in the middle of the second's frames."""
+    root = Path(__file__).resolve().parents[2] / "assets" / "sprites" / "world"
     with ProcessPoolExecutor(4) as pool:
         for land, made in zip(LANDS, pool.map(layers, LANDS)):
             (root / land).mkdir(parents=True, exist_ok=True)
@@ -1598,6 +1635,8 @@ def main():
 
 if __name__ == "__main__" and len(sys.argv) < 2:
     main()
+elif __name__ == "__main__" and sys.argv[1] == "--preview":
+    preview(sys.argv[2])
 elif __name__ == "__main__":
     shots = [im.convert("RGB").resize((im.width * 4, im.height * 4), 0) for im in adrift()]
     shots = [im.quantize(255, dither=Image.Dither.NONE) for im in shots]

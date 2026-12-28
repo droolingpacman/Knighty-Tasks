@@ -1,7 +1,7 @@
 """What the forge can draw: one function per piece, its name the piece's. See forge.py for the shapes and materials.
 
 The camp's are in forge_camp.py and forge_tent.py, a grade of armor in forge_starfallen.py, a demon in forge_demon.py, a land in forge_land.py. None of these is in the game: they're samples to
-judge the forge by."""
+judge the forge by. The game's own lands (forge_lands.py) are listed too, so that they can be compared like the rest."""
 
 import math
 
