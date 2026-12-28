@@ -82,13 +82,15 @@ Good for any art made here. The name in brackets is what does it in the code.
 - Nothing is cut off straight at an edge: shelf mushrooms are round at both ends, and stand on the face of the trunk as well as its sides (`bracket`).
 - Smoke rises from the whole of what burns, spreads and leans with the wind. A mountain runs out from its top in gullies, and spreads at its foot.
 - A lamp's light lies behind the post that holds it, so the post stands dark on it. A landmark far off keeps a color of its own at its top, a roof or a sail, or it melts into the hills.
+- A landmark shows whole, down to the ground, in a tone of its own, with nothing before its door and the mist thinner round it. A pole or a bolt has open sky behind it.
+- What runs over flat ground (lava, a stream, a road) wanders and widens toward the viewer. Straight, it looks like a beam of light, and in steps, like a stair.
 - Few things in front, with room between them, and what matters stands against open sky or a much lighter hill.
 - What should move is left out of the still layers and drawn as a piece of its own, in frames (`flying_book`).
 - What's far takes on the color of the air. The higher contrast is kept for the fighters: only they have a black outline, so a forged piece loses its own when it's set in (`Layer.put`).
 - Repeated things differ in what they are, not only in their seed: each floating island carries something else, each house has its own width, door and mark, and peaks come in uneven groups. Trees stand old
   beside young, some near one another and some far apart: three of a size at even gaps look like an orchard.
 - A thick tree is one piece, roots to boughs (`oak`). A trunk laid over boughs drawn apart jumps sideways where they meet. A mountain has several summits on one skyline (`massif`), never one triangle.
-- What stands far belongs to the far layer whole: the layers scroll at their own speeds, so a chain hung in the near one comes off its island.
+- What stands far belongs to the far layer whole: the layers scroll at their own speeds, so a chain hung in the near one comes off its island, and an arch in the sky slides off the columns that should hold it.
 - The brightest spot is up in the sky, not at the fighters' height, and a pale enemy needs a darker land behind it (the Frostpass).
 - Look at it with the knight and an enemy in it (`world.scene`), and across the seam where it repeats. The sky's top row is all one color, since it fills the screen above on a tall phone (`Layer.even`), and the
   top of every layer sinks into it (`lost`): smoke, a trunk or a vault that runs on to the edge would end there in a straight line.
