@@ -57,6 +57,7 @@ extends SceneTree
 ##   slot=NAME     the Gear tab's page: weapon, armor, ring or amulet
 ##   armor=N       equip armor rank N (after allgear)
 ##   allstages     open every region and stage (the cheat)
+##   newlands      the lands painted anew (Cheats › New lands)
 ##   cheats        open Settings › Cheats (with developer mode on)
 ##   reset_ask     with cheats: tap Reset to a fresh install (the confirm dialog)
 ##   reset         reset to a fresh install for real at frame 20 (after rich, history, stage=...)
@@ -379,6 +380,8 @@ func _process(_d) -> bool:
 		if frames == 4 and a.begins_with("armor="):
 			root.get_node("Game").state.equipped["armor"] = int(a.substr(6))
 			root.get_node("Game").gear_changed()
+		if frames == 2 and a == "newlands":
+			root.get_node("Game").state.settings["dev_lands"] = true
 		if frames == 5 and a == "cheats":
 			root.get_node("Game").state.settings["dev_mode"] = true
 			var sd = load("res://scripts/ui/settings_dialog.gd").open(root.find_children("*", "TopBar", true, false)[0])

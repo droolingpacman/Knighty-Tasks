@@ -1085,6 +1085,28 @@ func test_developer_mode_offers_cheats() -> void:
 	_teardown()
 
 
+func test_the_new_lands_switch_changes_the_battle_at_once_and_back() -> void:
+	var s := _setup()
+	var d := CheatsDialog.open(Engine.get_main_loop().root)
+	var view := BattleView.new()
+	Engine.get_main_loop().root.add_child(view)
+	view._sync_biome(0.0)
+	var id: String = Biomes.for_stage(s.stage)["id"]
+	assert_eq(view._layers, Biomes.layers(id))
+	var lands: CheckButton = d.find_child("Lands", true, false)
+	assert_false(lands.button_pressed, "off until asked for")
+	lands.button_pressed = true
+	assert_true(s.settings["dev_lands"])
+	view._sync_biome(0.0)
+	assert_eq(view._layers, Biomes.layers(id, true))
+	lands.button_pressed = false
+	view._sync_biome(0.0)
+	assert_eq(view._layers, Biomes.layers(id), "and back")
+	view.free()
+	d.free()
+	_teardown()
+
+
 func test_hold_repeat_taps_once_and_repeats_while_held() -> void:
 	var b := UITheme.button("Buy")
 	Engine.get_main_loop().root.add_child(b)

@@ -159,6 +159,7 @@ var _curtain: ColorRect ## Black over the world while one run fades into the nex
 var _fx: Control
 var _stage_bar: StageBar
 var _biome := "" ## Biomes id now shown.
+var _new_look := false ## ...painted anew (Cheats › New lands).
 var _layers := {} ## Its textures by layer name.
 var _sky_tops := {} ## Sky texture → the color of its top row, which fills a taller view above it.
 var _old_layers := {} ## The biome fading out.
@@ -1498,13 +1499,16 @@ func challenge_button() -> Button:
 ## and a banner naming the land (no banner for the first one at startup).
 func _sync_biome(delta: float) -> void:
 	var b := Biomes.for_stage(Game.state.stage)
-	if b["id"] != _biome:
+	var new_look := Biomes.new_look(Game.state.settings)
+	if b["id"] != _biome or new_look != _new_look:
 		var first := _biome == ""
+		var arrived: bool = b["id"] != _biome
+		_new_look = new_look
 		_biome = b["id"]
 		_old_layers = _layers
-		_layers = Biomes.layers(_biome)
+		_layers = Biomes.layers(_biome, _new_look)
 		_fade = 1.0 if first else 0.0
-		if not first:
+		if arrived and not first:
 			_banner("Chapter %d · %s" % [Biomes.chapter_of(Game.state.stage), b["name"]], UITheme.GOLD)
 	_fade = minf(_fade + delta / BIOME_FADE, 1.0)
 
@@ -1512,7 +1516,7 @@ func _sync_biome(delta: float) -> void:
 func _draw() -> void:
 	draw_set_transform(_shake + _zoom_offset(), 0.0, Vector2.ONE * _zoom)
 	if _layers.is_empty():
-		_layers = Biomes.layers(Biomes.for_stage(Game.state.stage)["id"])
+		_layers = Biomes.layers(Biomes.for_stage(Game.state.stage)["id"], Biomes.new_look(Game.state.settings))
 	if _fade < 1.0 and not _old_layers.is_empty():
 		_draw_biome(_old_layers, 1.0)
 	_draw_biome(_layers, _fade if not _old_layers.is_empty() else 1.0)
@@ -1552,7 +1556,11 @@ func _draw_biome(layers: Dictionary, alpha: float) -> void:
 		draw_rect(Rect2(0, 0, size.x, top + PIXEL_SCALE), _sky_top(layers["sky"]) * tint)
 	_draw_layer(layers["sky"], 0.0, top, dist, tint)
 	_draw_layer(layers["far"], 0.15, top, dist, tint)
+	if layers.has("books"):
+		FlyingBooks.draw(self, layers["books"], false, top, dist, _time, PIXEL_SCALE, tint)
 	_draw_layer(layers["mid"], 0.45, top, dist, tint)
+	if layers.has("books"):
+		FlyingBooks.draw(self, layers["books"], true, top, dist, _time, PIXEL_SCALE, tint)
 	_draw_layer(layers["ground"], 1.0, _ground_y(), dist, tint)
 	_draw_layer(layers["fog"], 0.8, _ground_y() - 22 * PIXEL_SCALE, dist, tint)
 

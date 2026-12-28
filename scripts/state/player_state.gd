@@ -53,7 +53,7 @@ var lap_done := false ## A whole lap of the stage is done since the last fight w
 
 var appearance := HeroLook.default_look()
 var settings := {"update_channel": "stable", "update_check": true, "auto_equip": true, "auto_boss": false, "auto_skills": true, "remind_evening": true, "remind_hour": 20, "remind_loot": true,
-	"music_vol": 60, "sfx_vol": 80, "dev_mode": false, "dev_cats": false, "dev_slots": false}
+	"music_vol": 60, "sfx_vol": 80, "dev_mode": false, "dev_cats": false, "dev_slots": false, "dev_lands": false}
 var last_seen := 0 ## Unix time of the last save.
 var spoils := {"gold": 0.0, "exp": 0.0, "seconds": 0.0} ## Earned while away and not collected yet, and the time it took (Offline).
 var rested_until := 0 ## Unix time the Fireside's rest wears off (Fireside).

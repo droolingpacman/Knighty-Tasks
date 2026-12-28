@@ -34,9 +34,9 @@ static func decoration(day: String) -> String:
 
 
 ## The land's picture on the horizon, and the night sky over it.
-static func far_layer(land: String) -> Texture2D:
-	return load("res://assets/sprites/camp/far_%s.png" % land) if INDOOR_LANDS.has(land) else Biomes.layers(land)["far"]
+static func far_layer(land: String, new_look := false) -> Texture2D:
+	return load("res://assets/sprites/camp/far_%s.png" % land) if INDOOR_LANDS.has(land) else Biomes.layers(land, new_look)["far"]
 
 
-static func night_sky(land: String) -> Texture2D:
-	return Biomes.layers(INDOOR_LANDS.get(land, land))["sky"]
+static func night_sky(land: String, new_look := false) -> Texture2D:
+	return Biomes.layers(INDOOR_LANDS.get(land, land), new_look)["sky"]

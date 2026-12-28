@@ -4,18 +4,20 @@ extends TestCase
 
 func test_every_biome_has_its_layers() -> void:
 	for b in Biomes.LIST:
-		var layers := Biomes.layers(b["id"])
-		for layer in Biomes.LAYERS:
-			assert_true(layers[layer] is Texture2D, "%s/%s" % [b["id"], layer])
+		for new_look in [false, true]:
+			var layers := Biomes.layers(b["id"], new_look)
+			for layer in Biomes.LAYERS:
+				assert_true(layers[layer] is Texture2D, "%s/%s" % [b["id"], layer])
 
 
 func test_layers_share_sizes() -> void:
 	# The battle view scrolls and stacks them by fixed rows, so every biome must match the first.
 	var first := Biomes.layers(Biomes.LIST[0]["id"])
 	for b in Biomes.LIST:
-		var layers := Biomes.layers(b["id"])
-		for layer in Biomes.LAYERS:
-			assert_eq(layers[layer].get_size(), first[layer].get_size(), "%s/%s" % [b["id"], layer])
+		for new_look in [false, true]:
+			var layers := Biomes.layers(b["id"], new_look)
+			for layer in Biomes.LAYERS:
+				assert_eq(layers[layer].get_size(), first[layer].get_size(), "%s/%s" % [b["id"], layer])
 
 
 func test_chapters_climb() -> void:
@@ -103,8 +105,33 @@ func test_an_enemys_sheet_matches_its_measures() -> void:
 func test_the_color_over_a_tall_view_is_plain_sky() -> void:
 	# The sky's corner pixel fills the screen above it, so a star there would paint it all.
 	for b in Biomes.LIST:
-		var sky: Image = Biomes.layers(b["id"])["sky"].get_image()
-		var same := 0
-		for x in sky.get_width():
-			same += int(sky.get_pixel(x, 0).is_equal_approx(sky.get_pixel(0, 0)))
-		assert_true(same > sky.get_width() / 2, "%s: a star in the corner" % b["id"])
+		for new_look in [false, true]:
+			var sky: Image = Biomes.layers(b["id"], new_look)["sky"].get_image()
+			var same := 0
+			for x in sky.get_width():
+				same += int(sky.get_pixel(x, 0).is_equal_approx(sky.get_pixel(0, 0)))
+			assert_true(same > sky.get_width() / 2, "%s: a star in the corner" % b["id"])
+
+
+func test_the_new_lands_show_only_when_switched_on() -> void:
+	var s := PlayerState.new_game()
+	assert_false(Biomes.new_look(s.settings), "the lands as they were, unless asked for")
+	assert_false(Biomes.new_look(PlayerState.from_dict({"settings": {}}).settings), "(an older save)")
+	s.settings["dev_lands"] = true
+	assert_true(Biomes.new_look(PlayerState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict()))).settings), "kept in the save")
+	for b in Biomes.LIST:
+		var id: String = b["id"]
+		assert_true(Biomes.layers(id)["far"] != Biomes.layers(id, true)["far"], id)
+		assert_true(Camp.night_sky(id) != Camp.night_sky(id, true), "%s: over the camp too" % id)
+		assert_eq(Biomes.layers(id, true).has("books"), id == "library", id)
+
+
+func test_the_library_s_books_fly_a_round_and_come_back() -> void:
+	var sheet: Texture2D = Biomes.layers("library", true)["books"]
+	assert_eq(Vector2i(sheet.get_size()), Vector2i(FlyingBooks.SIDE * FlyingBooks.FRAMES, FlyingBooks.SIDE * 2))
+	for book in FlyingBooks.FLOCK:
+		assert_true(FlyingBooks.place(book, 1.0).distance_to(FlyingBooks.place(book, 1.0 + FlyingBooks.ROUND)) < 0.01)
+		assert_eq(FlyingBooks.frame(book, 0.01), FlyingBooks.frame(book, 0.01 + FlyingBooks.FRAMES * FlyingBooks.FRAME_TIME), "its covers beat on")
+		for i in 40:
+			var y := FlyingBooks.place(book, i * FlyingBooks.ROUND / 40.0).y
+			assert_true(y > FlyingBooks.SIDE and y < 100.0, "over the fighters' heads, under the sky's edge")

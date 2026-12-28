@@ -56,7 +56,7 @@ func setup(index: int) -> LandBanner:
 
 
 func _draw() -> void:
-	var layers := Biomes.layers(Biomes.LIST[land]["id"])
+	var layers := Biomes.layers(Biomes.LIST[land]["id"], Biomes.new_look(Game.state.settings))
 	var ground_y := size.y - 22.0
 	var top := ground_y - GROUND_ROW * ART_SCALE
 	for layer in ["sky", "far", "mid"]:

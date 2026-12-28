@@ -189,7 +189,8 @@ func refresh() -> void:
 	_at = Camp.time_of(now["hour"])
 	_snowing = Camp.snows(now["day"], land)
 	var decor := Camp.decoration(now["day"])
-	var want := [land, _at, _snowing, decor, Wardrobe.worn(Wardrobe.VESPER_AT_DOOR)]
+	var new_look := Biomes.new_look(Game.state.settings)
+	var want := [land, new_look, _at, _snowing, decor, Wardrobe.worn(Wardrobe.VESPER_AT_DOOR)]
 	if want == _shown:
 		return
 	_shown = want
@@ -204,9 +205,9 @@ func refresh() -> void:
 	_lit["stars"].visible = night
 	_lit["stars"].texture = load(ART % "stars")
 	_lit["night"].visible = night
-	_tile(_lit["night"], Camp.night_sky(land), MOON)
-	_dark.color = Camp.night_sky(land).get_image().get_pixel(0, 0)
-	_tile(_lit["far"], Camp.far_layer(land), LAND)
+	_tile(_lit["night"], Camp.night_sky(land, new_look), MOON)
+	_dark.color = Camp.night_sky(land, new_look).get_image().get_pixel(0, 0)
+	_tile(_lit["far"], Camp.far_layer(land, new_look), LAND)
 	_lit["far"].material.set_shader_parameter("haze", Color(Color(light["haze"]), light["thick"]))
 	for i in 3:
 		_lit["woods_%d" % i].texture = load(ART % ("woods_%d" % i))

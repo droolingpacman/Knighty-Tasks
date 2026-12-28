@@ -1,7 +1,7 @@
 class_name Biomes
 ## Which background the battle shows. When the year sim reaches each land is in
 ## docs/ART_DIRECTION.md (Biomes): quick changes early, slower ones later. The art is drawn by
-## tools/art/world.py and tools/art/biomes.py.
+## tools/art/world.py and tools/art/biomes.py, and painted anew by tools/art/forge_lands.py (Settings › Cheats › New lands).
 
 ## areas: a named place for each chapter of the land, shown with the stage's zone
 ## numeral ("Rotwood Hollow III"). Spare ones wait for the land to grow. The last land repeats its last area forever.
@@ -82,7 +82,9 @@ const LIST := [
 ]
 const LAYERS := ["sky", "far", "mid", "fog", "ground"]
 
-static var _textures := {}
+const BOOKS := "res://assets/sprites/world_new/library/books.png" ## The new Sunken Library's, on the wing (FlyingBooks).
+
+static var _textures := {} ## "<folder>/<land>" -> its textures by layer name.
 
 
 static func chapter_of(stage: int) -> int:
@@ -144,10 +146,18 @@ static func roman(n: int) -> String:
 
 
 ## The biome's five layer textures, by layer name. Loaded once.
-static func layers(id: String) -> Dictionary:
-	if not _textures.has(id):
+static func layers(id: String, new_look := false) -> Dictionary:
+	var at := "%s/%s" % ["world_new" if new_look else "world", id]
+	if not _textures.has(at):
 		var t := {}
 		for layer in LAYERS:
-			t[layer] = load("res://assets/sprites/world/%s/%s.png" % [id, layer])
-		_textures[id] = t
-	return _textures[id]
+			t[layer] = load("res://assets/sprites/%s/%s.png" % [at, layer])
+		if new_look and id == "library":
+			t["books"] = load(BOOKS)
+		_textures[at] = t
+	return _textures[at]
+
+
+## Whether the lands painted anew are shown (Settings › Cheats › New lands).
+static func new_look(settings: Dictionary) -> bool:
+	return bool(settings.get("dev_lands", false))
