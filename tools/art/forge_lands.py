@@ -100,12 +100,17 @@ def kingswood():
     mid = Layer(seed=13)
     bark = ramp("#0f120f #191b14 #26241a #3a3322 #5a4c2e")
     leaf = ramp("#10180f #1a2615 #28381b #3b4d22 #56652b #7f8238")
-    for x, tall, wide, r, s, lean, high in ((54, 62, 21, 3.3, 5, 0.06, 17), (240, 80, 29, 4.8, 7, 0.08, 20), (14, 96, 36, 5.6, 1, -0.05, 24), (174, 106, 42, 7, 2, -0.02, 32)):  # Old and young, near one another and apart.
+    # Old and young, near one another and apart. The last of each is its treetop's own outline (`treetop`).
+    for x, tall, wide, r, s, lean, high, masses in (
+        (54, 62, 21, 3.3, 5, 0.06, 17, ((0, 44, 18, 11), (-4, 53, 13, 9), (8, 50, 11, 8))),  # Young, small and round.
+        (240, 80, 29, 4.8, 7, 0.08, 20, ((-14, 57, 17, 10), (4, 62, 21, 14), (15, 71, 20, 13))),  # Heaped up on one side.
+        (14, 96, 36, 5.6, 1, -0.05, 24, ((-4, 66, 28, 13), (-3, 82, 25, 17), (0, 99, 17, 13))),  # Tall, narrowing upward.
+        (174, 106, 42, 7, 2, -0.02, 32, ((-27, 69, 22, 13), (26, 73, 23, 14), (0, 80, 34, 20), (-9, 95, 22, 13)))):  # Broad and spreading.
         top = x + lean * tall
         mid.crown(top + 3, H - tall * 0.7, wide * 0.8, high * 0.75, leaf[:3], s + 20, 12)
         tips = mid.oak(x, H - 3, tall, r, bark, s, lean)
         mid.leaves([(a, b, wide * 0.24, wide * 0.18) for a, b in tips], leaf, s + 60)
-        mid.crown(top, H - tall * 0.78, wide, high, leaf, s, int(wide * 0.95), (0.17, 0.3))
+        mid.treetop(top, H, masses, leaf, s, (4 + wide * 0.05, 6.5 + wide * 0.11))
     for x in (96, 262):  # The foresters' fence.
         for k in range(4):
             mid.limb([[(x + k * 11, H, 1.5), (x + k * 11 + (-1) ** k * 0.6, H - 15, 1.2)]], bark, 0.5, k)

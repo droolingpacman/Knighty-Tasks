@@ -536,6 +536,19 @@ class Layer:
         clumps.sort(key=lambda c: -c[1] + g.uniform(-4, 4))
         self.leaves(clumps, tones, seed, leaf)
 
+    def treetop(self, x, foot, masses, tones, seed=0, size=(5, 9), leaf=2.4):
+        """One full, heavy crown with an outline of its own: `masses` of it, (across, up, half as wide, half as high), run together under one light."""
+        g = np.random.default_rng((self.seed, seed, 5))
+        clumps = []
+        for dx, up, wide, tall in masses:
+            count = int(wide * tall / 26) + 6
+            for i in range(count):
+                a, q = i * 2.39996, math.sqrt((i + 0.5) / count)
+                s = min(g.uniform(*size) * (1.15 - 0.35 * q), tall * 0.7)
+                clumps.append((x + dx + math.cos(a) * q * (wide - s * 0.8), foot - up + math.sin(a) * q * (tall - s * 0.62), s, s * 0.78))
+        clumps.sort(key=lambda c: -c[1] + g.uniform(-4, 4))
+        self.leaves(clumps, tones, seed, leaf)
+
     def woods(self, height, tones, size=5.0, seed=0, rows=4, step=0.75):
         """A far wood: rows of rounded heads down from the line `height`."""
         height = np.asarray(height, float)
