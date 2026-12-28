@@ -22,6 +22,8 @@ Writes to assets/sprites/icons/nav/:
     alert.png     the red dot on tabs and tiles with something waiting (8x8)
     expand.png    a double chevron up          (give the menu the battle's space)
     collapse.png  a double chevron down        (bring the battle back)
+    previous.png, next.png
+                  a chevron to either side     (Past pages: the month before and after)
     chest_ready.png
                   the daily chest, thrown open and shining
     edit.png, remove.png, check.png, power.png, trial.png
@@ -129,6 +131,24 @@ def expand():
 
 def collapse():
     return _chevrons(False)
+
+
+def _turn(right):
+    cv = Canvas(SIZE, SIZE, PALETTE)
+    for i in range(6):                       # one bold chevron on its side, lit from above
+        x = 5 + i if right else 10 - i
+        for y, tone in ((2 + i, "S"), (13 - i, "s")):
+            cv.rect(min(x, x + (1 if right else -1)), y, max(x, x + (1 if right else -1)), y, tone)
+    cv.outline()
+    return cv.image()
+
+
+def previous():
+    return _turn(False)
+
+
+def following():
+    return _turn(True)
 
 
 def edit():
@@ -250,7 +270,7 @@ STATS = ("stat_atk", "stat_hp", "stat_regen", "stat_crit_rate", "stat_crit_dmg",
 TABS = ("ledger", "self", "gear", "skills", "camp")
 ICONS = {**{name: partial(tab, name) for name in TABS}, "chest_ready": chest_ready,
          **{name: partial(drawn, name, "nav") for name in ("journal", "settings", "fireside", "spoils")}, "favors": lantern, "auto": auto, "menu": menu, "alert": alert, "expand": expand,
-         "collapse": collapse, "edit": edit, "remove": remove, "check": check, "power": power, "trial": trial,
+         "collapse": collapse, "previous": previous, "next": following, "edit": edit, "remove": remove, "check": check, "power": power, "trial": trial,
          **{name: partial(drawn, name) for name in STATS},
          "stat_power": partial(trained, "stat_atk"), "stat_vitality": partial(trained, "stat_hp")}
 
