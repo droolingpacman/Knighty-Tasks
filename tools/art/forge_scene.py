@@ -264,11 +264,12 @@ class Layer:
             high = t + (small - 0.5) * 0.75 + (self.noise(7, 6, seed + 6) - 0.5) * 0.25 + np.where(left, 0, 0.1)
             self.tone(on & (high < snowline), v + 0.12, snow, 0.35)
 
-    def massif(self, cx, ridge, rock, snow=None, snowline=0.6, seed=0, foot=None, rough=1.0, grain=0.6, stray=1.0, soft=0.3, folds=(1, 0.8)):
+    def massif(self, cx, ridge, rock, snow=None, snowline=0.6, seed=0, foot=None, rough=1.0, grain=0.6, stray=1.0, soft=0.3, folds=(1, 0.8), drip=0.0):
         """A mountain with a real skyline: `ridge` is [(x from its middle, height), ...] from left to right. From every summit on it a crest wanders down, light on
         its left and shade on its right, and from every saddle a gully; the snow lies by height, so all its summits share one line of it. `grain`: how strong the folds in its sides are.
         `stray`: how far its crests wander. On a narrow crag that must be little, or its sides break up into blotches.
-        `folds`: which way they run, as so much across and so much down: (1, 0.8) slants, (1, 0.1) is upright flutes, (0.2, 1) beds of rock. Crags side by side need their own."""
+        `folds`: which way they run, as so much across and so much down: (1, 0.8) slants, (1, 0.1) is upright flutes, (0.2, 1) beds of rock. Crags side by side need their own.
+        `drip`: how far its snow runs down in tongues; on a steep, smooth peak it would end in a straight line without."""
         foot = self.h if foot is None else foot
         xs, hs = np.array(ridge, float).T
         dx = self.dx(cx)
@@ -292,7 +293,7 @@ class Layer:
         on = (down >= 0) & (self.y < foot) & (dx >= xs[0]) & (dx <= xs[-1])
         self.tone(on, v, rock, soft)
         if snow is not None:
-            high = fall + (small - 0.5) * 0.5 + (self.noise(9, 6, seed + 6) - 0.5) * 0.22 + np.where(lit, 0, 0.08)
+            high = fall + (small - 0.5) * 0.5 + (self.noise(9, 6, seed + 6) - 0.5) * 0.22 + np.where(lit, 0, 0.08) + drip * (self._along(dx, 2.3, seed + 8) - 0.5) * np.clip(fall * 8 - 0.8, 0, 1)
             self.tone(on & (high < snowline), v + 0.12, snow, soft)
 
     def _along(self, u, scale, seed):
@@ -336,6 +337,20 @@ class Layer:
             v = np.where(d > best, 0.5 - 0.34 * nx - 0.36 * ny - 0.1 + g.uniform(-0.12, 0.12), v)
             best = np.maximum(best, d)
         self.tone((best < 0) & (self.y <= foot), v + (self.noise(3, 3, seed + 1) - 0.5) * 0.2, tones, 0.2)
+
+    def block(self, cx, foot, w, h, tones, seed=0):
+        """A block broken off a cliff: a crooked, sharp-cornered outline, a light top, a face to the left and a dark one to the right. Where `boulder` is worn round, this is fresh. Returns its mask."""
+        g = np.random.default_rng((self.seed, seed, 91))
+        at = lambda u, v: (cx + u * w / 2, foot - v * h)
+        j = lambda: g.uniform(-0.13, 0.13)
+        l0, l1, peak, r1, r0 = at(-1, 0), at(-0.9 + j(), 0.5 + 2 * j()), at(-0.3 + 2 * j(), 1), at(0.6 + j(), 0.8 + j()), at(1, 0)
+        nook, base = at(0.12 + j(), 0.52 + j()), at(0.25 + j(), 0)  # Where its three faces meet, and where the edge between the two lower ones comes down.
+        whole = self.inside([l0, l1, peak, r1, r0]) & (self.y <= foot)
+        near = (self.noise(2.2, 1.8, seed + 92) - 0.5) * 0.34
+        self.tone(whole, 0.44 + near - 0.012 * (self.y - foot + h / 2), tones, 0)
+        self.tone(whole & self.inside([l1, peak, r1, nook]), 0.88 + near * 0.8, tones, 0)
+        self.tone(whole & self.inside([nook, r1, r0, base]), 0.16 + near * 0.6, tones, 0)
+        return whole
 
     # --- Things that grow
 

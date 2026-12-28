@@ -401,7 +401,8 @@ def library():
     ragged = 9.5 + 5 * (g.noise(4, 4, 3) - 0.5)
     g.paint(inside & (away < ragged + 1.3), stone[4])  # Its broken edge...
     g.paint(inside & (away < ragged), dark)
-    g.tone(inside & (away < ragged) & (g.y > 61 - 2 * g.noise(5, 1e6, 4)), 0.05 + 0.03 * (g.y - 56), glow, 0.4)  # ...and the light inside.
+    rim = ragged - away + 1.6 * (g.noise(3, 3, 6) - 0.5)  # How far in from the edge.
+    g.tone(inside & (away < ragged) & (g.y > 55) & (rim < 3.6 - 0.3 * np.abs(g.dx(cx + 13)) ** 0.8 + 0.12 * (g.y - 58)), 0.8 - 0.2 * rim, glow, 0.2)  # ...and the light inside.
     gone = (away < ragged) & (np.hypot(u, v) > 0.86) & (g.y < 60)
     g.a = np.where(gone, 0.0, g.a)  # Open to the sky at its rim.
     g.tone(g.box(cx - 6, 44, cx + 4, 48), 0.9 - 0.2 * (g.y - 44) - 0.05 * g.dx(cx), stone, 0.1)  # The lantern on top.

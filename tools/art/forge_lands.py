@@ -981,7 +981,7 @@ def stormspire():
             (134, 9, ((-28, 18), (-19, 47), (-15, 43), (-3, 86), (0, 78), (3, 80), (11, 48), (15, 52), (27, 20))),
             (214, 10, ((-32, 22), (-22, 58), (-17, 54), (-8, 92), (-5, 89), (-1, 113), (3, 101), (9, 78), (13, 82), (22, 46), (34, 20))),
             (288, 12, ((-27, 20), (-15, 50), (-10, 47), (-3, 80), (1, 76), (7, 99), (10, 84), (18, 45), (27, 20)))):
-        far.massif(x, ridge, rock, between(ramp("#6a7e98 #8fa1b6 #b6c4d2 #dbe4ec"), mist, 0.1), 0.2, seed=s * 9, rough=0.8, grain=0.26, stray=0.45, soft=0.1, folds=FOLDS[s % 5])
+        far.massif(x, ridge, rock, between(ramp("#6a7e98 #8fa1b6 #b6c4d2 #dbe4ec"), mist, 0.1), 0.31 if s == 10 else 0.2, seed=s * 9, rough=0.8, grain=0.26, stray=0.45, soft=0.1, folds=FOLDS[s % 5], drip=0.3 * (s == 10))
     far.haze(mist, 92, 130, 0.6)
     for k, (tall, tones) in enumerate((("26", "#5d7089 #74879e #92a4b6 #b4c2ce"), ("16", "#4b5d76 #62768e #8092a8 #a4b4c4"))):  # The sea of cloud they stand in.
         g = np.random.default_rng(k + 5)
@@ -1101,18 +1101,20 @@ def emberhold():
     kept = (body & (far.y >= H - skirts - 1) & (far.y - (H - 34) < reach)) * 0.9
     far.c = far.c + (slopes - far.c) * kept[..., None]
     r = np.random.default_rng(44)
-    scree = ramp("#1c0b0b #301312 #451b17 #59261c #6e3224 #85412d #a65a3c")
-    for k, (at, big, count) in enumerate(((-76, 7, 2), (-49, 9, 2), (-10, 14, 3), (11, 9, 2), (33, 10, 2), (62, 13, 3), (86, 8, 2))):  # What broke off it lies in heaps where the slope runs out: few, large and flat-faced, the big ones in front.
+    scree, rocks = ramp("#120809 #1f1011 #2e1919 #402523 #573630 #774c3f #9c6852"), []
+    for k, (at, big, count) in enumerate(((-76, 7, 2), (-49, 9, 2), (-10, 14, 3), (11, 9, 2), (33, 10, 2), (62, 13, 3), (86, 8, 2))):  # What broke off it lies in heaps where the slope runs out: few, large and sharp-cornered, the big ones in front.
         x, y = vx + at, min(H - 34 + reach[0, int(vx + at) % 320] + 5, H - 9)
         far.paint(np.hypot(far.dx(x) / (big * 1.5), (far.y - y - 1) / 2.4) < 1, scree[0], 0.75)  # They stand in their own shade.
         for q in range(count):
             t = q / (count - 1)
-            w = big * (0.65 + 0.5 * t) * r.uniform(0.85, 1.15)
-            at, up, tall = x + (q % 2 * 2 - 1) * big * (0.85 - 0.5 * t) + r.uniform(-1, 1), y - 2.5 * (1 - t), w * r.uniform(0.75, 0.95)
-            far.boulder(at, up + 1, w + 2.6, tall + 2.2, scree[:1], 10 * k + q, 0.2)  # A dark edge, or they melt into the slope and into each other.
-            far.boulder(at, up, w, tall, scree, 10 * k + q, 0.2)
+            w = big * (0.75 + 0.5 * t) * r.uniform(0.9, 1.15)
+            spot, up, tall = x + (q % 2 * 2 - 1) * big * (0.85 - 0.5 * t) + r.uniform(-1, 1), round(y - 2.5 * (1 - t)), w * r.uniform(0.7, 0.95)
+            far.block(spot, up + 1, w + 2.6, tall + 2.2, scree[:1], 10 * k + q)  # A dark edge, or they melt into the slope and into each other.
+            whole = far.block(spot, up, w, tall, scree, 10 * k + q)
+            rocks = [old & ~whole for old in rocks] + [whole]
         for q in range(2):  # One or two that went further.
-            far.boulder(x + r.uniform(-1.9, 1.9) * big, y + r.uniform(2, 5), 4, 3, scree, 10 * k + q + 7)
+            far.block(x + r.uniform(-1.9, 1.9) * big, round(y + r.uniform(2, 5)), 4, 3, scree, 10 * k + q + 7)
+    molten = np.zeros_like(far.a, bool)
     for k, (x0, to, late) in enumerate(((150, 102, 0), (187, 219, 0), (134, 152, 0.42))):  # The mountain's rivers come down over its skirts and wander out to the road, wider the nearer. The last parts from the first.
         y0 = H - skirts[x0] - 2
         y0 += (H - y0) * late
@@ -1126,7 +1128,16 @@ def emberhold():
             for x in range(math.ceil(a), int(b) + 1):
                 heat = 0.5 - 0.12 * t + 0.14 * min(x - a, b - x, 2.4) + 0.2 * (far.noise(6, 1.6, 41)[y, x % 320] - 0.5)  # It skins over at its sides.
                 far.dot(x, y, ramp("#6a2212 #a43a18 #d8601e #f08c34 #ffc05a")[int(np.clip(heat * 5, 0, 4))])
+                molten[y, x % 320] = True
             last = cx
+    for whole in rocks:  # The lava lights the side of a rock that's turned to it, brighter the nearer.
+        for side in (-1, 1):
+            edge = whole & ~np.roll(whole, -side, 1) & ~molten
+            for y, x in zip(*np.nonzero(edge)):
+                gap = next((q for q in range(1, 22) if molten[y, (x + side * q) % 320]), None)
+                if gap:
+                    far.dot(x, y, hot if gap < 7 else lava, 0.8 - 0.02 * gap)
+                    far.dot(x - side, y, lava, (0.55 - 0.02 * gap) * whole[y, (x - side) % 320])
     far.haze(ramp("#a03e1c")[0], 108, 137, 0.4)
 
     mid = Layer(seed=113)
