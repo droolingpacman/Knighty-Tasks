@@ -107,6 +107,17 @@ static func options() -> Array:
 	]
 
 
+## The color of one of options()' choices, and a second shade of it if it has one. Empty for a choice that isn't a color.
+static func shades(key: String, index: int) -> Array[Color]:
+	var out: Array[Color] = []
+	var list: Array = {"hair_color": HAIR_COLORS, "skin": SKIN_TONES, "eyes": EYE_COLORS, "coat": COATS, "scarf": SCARVES}.get(key, [])
+	if index < list.size():
+		for shade: String in list[index].slice(1, 3):
+			if shade != "":
+				out.append(Color(shade))
+	return out
+
+
 ## Which of options()' names a look has picked.
 static func picked(look: Dictionary, key: String) -> int:
 	if key == "scarf" and look.get("cape_own", false):

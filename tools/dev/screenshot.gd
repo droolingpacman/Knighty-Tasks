@@ -16,6 +16,7 @@ extends SceneTree
 ##   rank=N        promoted to rank N
 ##   forms=A,B,..  these Forms picked for both sets (opens their rows)
 ##   path=NAME     the path the Techniques page shows: steel, ember or oak
+##   look=NAME     the group the Look page shows: outfits, clothes or face (look=NAME:bottom scrolls it to its end)
 ##   formpick=N    the pop-up of row N's Forms (0 to 3), at frame 40
 ##   skills=A,B,.. own exactly these skills and equip them in order, in both sets (raises the rank for the slots)
 ##   bosses        the Skills page shows the Bosses set
@@ -204,6 +205,12 @@ func _process(_d) -> bool:
 	if frames == 3:
 		_learn()
 	for a in OS.get_cmdline_user_args():
+		if a.begins_with("look=") and (frames == 40 or frames == 45):
+			var page = root.find_children("*", "LookPanel", true, false)[0]
+			if frames == 40:
+				page.show_group(a.substr(5).get_slice(":", 0))
+			elif a.ends_with(":bottom"): # once the group has its height
+				page.find_children("*", "ScrollContainer", true, false)[0].scroll_vertical = 9999
 		if frames == 40 and (a.begins_with("path=") or a.begins_with("formpick=")):
 			var techniques = root.find_children("*", "TechniquesPanel", true, false)[0]
 			if a.begins_with("path="):
