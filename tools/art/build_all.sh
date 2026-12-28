@@ -3,4 +3,4 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 printf '%s\n' player.py characters.py forge_lands.py cats.py chest.py shop.py crests.py icons.py \
-  gear_icons.py skill_icons.py technique_icons.py nav_icons.py fx.py skill_fx.py ui.py camp.py owl.py boss_bars.py app_icon.py | xargs -P 4 -n 1 python3
+  gear_icons.py gear_frames.py skill_icons.py technique_icons.py nav_icons.py fx.py skill_fx.py ui.py camp.py owl.py boss_bars.py app_icon.py | xargs -P 4 -n 1 python3
