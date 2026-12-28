@@ -437,7 +437,13 @@ func test_a_downloaded_apk_is_read_whole_only_once() -> void:
 	assert_false(UpdateClient.is_downloaded({"apk_size": 6, "apk_sha256": "newer"}, APK, "apk", dir), "(a newer build came out)")
 	UpdateClient.forget_apk(dir) # a download starts
 	assert_false(UpdateClient.is_downloaded(manifest, APK, "apk", dir), "(half-overwritten)")
+	UpdateClient.mark_apk(dir, {"apk_sha256": "older"})
+	assert_true(UpdateClient.is_downloaded({"apk_size": 6, "apk_sha256": FileAccess.get_sha256(path)}, APK, "apk", dir), "(another build's mark doesn't hide it)")
 	UpdateClient.mark_apk(dir, manifest)
+	f = FileAccess.open(path, FileAccess.WRITE)
+	f.store_string("an")
+	f.close()
+	assert_false(UpdateClient.is_downloaded(manifest, APK, "apk", dir), "(marked, but cut short by an older build)")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	assert_false(UpdateClient.is_downloaded(manifest, APK, "apk", dir), "(marked, but gone)")
 	_clear(dir)

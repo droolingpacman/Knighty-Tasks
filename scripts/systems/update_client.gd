@@ -177,9 +177,10 @@ static func is_downloaded(manifest: Dictionary, apk: Dictionary, kind: String, d
 			if not manifest.has("apk_sha256"):
 				return false
 			var path := dir.path_join(Updates.APK_PATH.get_file())
-			var mark := Boot.read_json(dir.path_join(APK_MARK))
-			if not mark.is_empty(): # reading the whole APK takes long enough to see, so once is enough
-				return FileAccess.file_exists(path) and mark.get("sha256", "") == manifest["apk_sha256"]
+			# Reading the whole APK takes long enough to see, so once is enough. The size is still compared:
+			# a build from before the mark may have written over the file without clearing it.
+			if Boot.read_json(dir.path_join(APK_MARK)).get("sha256", "") == manifest["apk_sha256"]:
+				return Updates.is_intact(path, {"apk_size": manifest.get("apk_size", -1)}, "apk")
 			if not Updates.is_intact(path, manifest, "apk"):
 				return false
 			mark_apk(dir, manifest) # downloaded by a build that left no mark
