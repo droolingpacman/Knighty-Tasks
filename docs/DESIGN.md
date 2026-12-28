@@ -97,7 +97,7 @@ No AI or cloud needed; simple statistics work well and run entirely on the phone
 4. Score = weighted mix of the two, with more weight on recent weeks.
 5. Tasks above a threshold go in the Ledger, along with pinned tasks and those added in
    the last week; **All tasks** lists the rest.
-6. You can **pin** tasks (always show) or **hide** them (never suggest).
+6. The player can overrule it for a task: **Every day** pins it to the top, **Never** leaves it under All tasks.
 
 **What's due now comes first.** Checking a task off for today also notes the time (filling in yesterday doesn't). After 3
 checks a task has a **usual time**: the middle one of its last 14, unless they're scattered over the day

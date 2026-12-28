@@ -6,14 +6,14 @@ thoughts go under **Ideas**, problems under **Bugs**. The design behind each sys
 ## Next up
 
 ### The older menus: bring them up to the rest
-In: [Past pages](MENUS.md#past-pages), [the Promotion page](MENUS.md#the-promotion-page) and [New task and Edit task](MENUS.md#picking-one-of-a-few), redone.
-- **Check on the phone:** whether a day's five notches are clear at their size, whether the task editor's tiles are easy to hit with the on-screen keyboard up, and whether the monster's picture earns its room.
+Past pages, Promotion and New/Edit task are redone, and are the bar for the rest.
+- **Check on the phone:** in those three, whether a day's five notches are clear at their size, whether the task editor's tiles are easy to hit with the on-screen keyboard up, and whether the monster's picture earns its room.
 - **Next, weakest first:**
   - Growth and Level still have small bare icons and no bars, beside Training's framed rows (`UpgradeRow`). On a 16:9 phone Level's tabs scroll away with the page.
   - Skills has two pairs of equal buttons, over and under the slots. Level all and Equip best belong at the bottom, as on Gear, which gives the collection more room.
   - Settings: "Check for updates" is crimson and as wide as the page, and its help texts are long.
   - Phone emoji among the pixel art: the flame and pin on the Ledger's rows, and the locks on the region map and Techniques.
-- **Done when** the user is happy with these on the phone.
+- **Done when** the menus above are redone and the user is happy with them on the phone.
 
 ### Training and Techniques: check on the phone
 In: [six drills](GEAR_AND_CUSTOMIZATION.md#training-self--training) on a page of their own, and [Techniques on three paths with Forms](SKILLS_AND_PROMOTIONS.md#2-techniques-skills--techniques),
@@ -291,8 +291,8 @@ Gold and EXP per wave are in [Level flow](#level-flow-ten-waves-to-a-stage).
   sim still paces.
 
 ### 10. Skill loadouts and the balance pass: check on the phone
-In: [two sets of skills, a smarter Equip best and what's holding you back](SKILLS_AND_PROMOTIONS.md#1-skills), and [a year in a new shape](SKILLS_AND_PROMOTIONS.md#5-the-1-year-pace).
-- **Check:** whether the change to the Bosses set is noticed and felt, whether the two tabs above the slots are clear, whether Equip best takes a noticeable moment, and whether the hint on Self › Promotion names the right thing.
+In: [two sets of skills and a smarter Equip best](SKILLS_AND_PROMOTIONS.md#1-skills), and [a year in a new shape](SKILLS_AND_PROMOTIONS.md#5-the-1-year-pace).
+- **Check:** whether the change to the Bosses set is noticed and felt, whether the two tabs above the slots are clear, and whether Equip best takes a noticeable moment.
 - **Check the balance:** whether late bosses feel like a race against the clock, and whether enemies on the stage the player's save is at now are still fun to farm. Since Training and Techniques multiply, enemies have 1.3 times the health at stage 60, 4 times at 120 and 11 times
   at 188, so a save from before may have to [travel back](SKILLS_AND_PROMOTIONS.md#after-changing-the-pace) until its drills and Techniques are learned again.
 - **Check the start:** whether the first two weeks still go too fast, and whether the first month is tense or only frustrating: in the year sim he falls to regular enemies then in about one year of three.
@@ -520,9 +520,12 @@ Rare, found in review:
   move in `Boot._mount` when only `prev.pck` is there, and limit its loop to two passes. Both need a new base, so do them with the next one.
 - **Big gear pulls look crowded:** among the Shop's results, a border's ornaments overlap a little between rows when many high grades come at once: a ★4 foot is partly hidden by the crest under it, spikes of neighbors cross, and the glows of rare
   tiles side by side meet. Stars and "NEW" still read. More `v_separation` for gear in `ShopPanel._show_results` should do; there's height to spare.
+- **New task with the name of a task there is already** changes that task: its category and size become the new ones, and its pin goes (`TaskEditor._save`). It should say the task is there and open it, or leave it as it was.
 
 ## Recently done
 In short, newest first. How each works is in the other docs, and the whole story in git.
+- **Three older menus redone:** [Past pages](MENUS.md#past-pages) is a calendar with a notch for each task, read first and edited with the quill. [New task and Edit task](MENUS.md#picking-one-of-a-few) are tiles that show what each size pays,
+  and guess the category from the name. [The Promotion page](MENUS.md#the-promotion-page) shows the Trial's monster and the ranks to come, and no longer says how a fight would go or what to work on.
 - **Update downloads go on when Settings is closed,** aren't fetched twice, and no longer fail for taking over 30 seconds ([how](DESIGN.md#updates)).
 - **Every gear grade has a drawn border that grows with its stars,** in place of a thin colored line: the bare frame, then its corners, a crest (a skull, a halo, a dragon's face) and at four stars the rest of it, on the Gear tab, in
   the item's pop-up and among the Shop's results ([how](MENUS.md#collection-tiles)).
@@ -545,7 +548,7 @@ In short, newest first. How each works is in the other docs, and the whole story
 - **Real tasks are the main source of EXP again:** 2.4 times as much from each, and from the daily chest, about 60% of a day's.
 - **Time away pays what playing does:** late in the year it paid about a third too little, because the estimate missed whole lines falling to one skill, and what Frenzy does.
 - **A balance pass on the whole year:** every promotion at least doubles him, an easier stretch from Lord Commander to Grave Knight, late bosses are lost to the clock and not to blows, and Wyrmforged comes about day 350.
-- **Two sets of skills:** Farming and Bosses, which change by themselves, an Equip best that knows the difference, and a hint on what's holding him back.
+- **Two sets of skills:** Farming and Bosses, which change by themselves, and an Equip best that knows the difference.
 - **New blows and heavy weapons:** three blows that take turns for each kind of weapon, and big axes and hammers carried over his shoulder, with blows and a shake of their own.
 - **The redrawn knight takes over:** he's the only knight, with every armor, outfit, cape and weapon, long weapons held in both hands, and parts that can grow. The old one is archived outside the game.
 - **A scarf and cape for every armor:** from a patched sackcloth to a dragon's wing.

@@ -225,7 +225,7 @@ Each row also opens a **Form** slot: one of three ways to fight, one from each p
 | 4 | **Killing Blow:** +50% damage to bosses under 30% of their health; other enemies that low fall at once | **Chain Casting:** after a big hit, the next skill he uses comes back 35% faster | **Last Stand:** once a fight, a blow that would fell him leaves him at 40% HP, and he deals 40% more damage for 10 seconds |
 
 Which is best changes with his set, his gear and what's stopping him: some shorten a farming lap, some help against a boss's timer, and some keep him on his feet.
-No Form should be the best of its row for everything. `Stats` estimates what each is worth, for the Promotion forecast, Equip best and time away; `Combat` does what it says.
+No Form should be the best of its row for everything. `Stats` estimates what each is worth, for the Trial forecast, Equip best and time away; `Combat` does what it says.
 In battle an echo and a carried-over blow show as numbers in their path's color, and Last Stand lights him up in gold.
 
 ## 3. Promotions (Self › Promotion)
