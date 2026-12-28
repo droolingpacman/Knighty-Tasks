@@ -19,6 +19,8 @@ var selected := false:
 var frame_bg := Color("101216")
 var frame_border := UITheme.BORDER
 var frame_width := 1
+var frame_art: StyleBox ## A drawn border, in place of the plain frame.
+var bar_gap := 4 ## From the frame to the bar under it.
 var bar_fraction := -1.0 ## Hidden below 0.
 var bar_color := UITheme.GOOD
 
@@ -98,13 +100,13 @@ func set_bar(fraction: float, text := "", color := UITheme.GOOD) -> void:
 
 func _draw() -> void:
 	var r := Rect2(Vector2.ZERO, frame_size)
-	draw_style_box(UITheme.box(frame_bg, frame_border, frame_width, 8, 0), r)
 	if selected:
-		draw_style_box(UITheme.box(Color(0, 0, 0, 0), UITheme.GOLD, 3, 10, 0), r.grow(3))
+		draw_style_box(UITheme.box(Color(0, 0, 0, 0), UITheme.GOLD, 3, 10, 0), r.grow(12 if frame_art else 3))
+	draw_style_box(frame_art if frame_art else UITheme.box(frame_bg, frame_border, frame_width, 8, 0), r)
 	if badge.text != "":
 		draw_rect(Rect2(Vector2(3, 3), Vector2(badge.get_minimum_size().x + 6, 24)), Color(UITheme.INK, 0.85))
 	if bar_fraction >= 0.0:
-		var b := Rect2(Vector2(4, frame_size.y + 4), Vector2(frame_size.x - 8, BAR_H - 4))
+		var b := Rect2(Vector2(4, frame_size.y + bar_gap), Vector2(frame_size.x - 8, BAR_H - 4))
 		draw_rect(b, UITheme.INK)
 		draw_rect(b.grow(-2), Color("1d2026"))
 		var fill := b.grow(-2)

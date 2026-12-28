@@ -76,6 +76,30 @@ static func box(bg: Color, border := BORDER, width := 2, radius := 6, pad := 10)
 	return sb
 
 
+const GEAR_BORDER_SIZE := Vector2(60, 62) ## One border in the sheet, in art pixels.
+const GEAR_BORDER_PAD := 10 ## How far it reaches past the tile on each side.
+const GEAR_TILE := Vector2(40, 42) ## The tile it's drawn for; the item stands 4 in from its left and top.
+
+static var _border_cache := {}
+
+
+## The border of a gear item, by its grade and stars, for a tile of GEAR_TILE * px. It draws past the tile on every
+## side, so leave about 6 * px between two. `dim` is for an item not found yet.
+static func gear_border(rank: int, px := PX, dim := false) -> StyleBoxTexture:
+	var key := Vector3i(rank, px, int(dim))
+	if not _border_cache.has(key):
+		var sb := StyleBoxTexture.new()
+		sb.texture = load(UI_DIR % "gear_borders")
+		sb.region_rect = Rect2(Vector2(Balance.tier_of(rank), Balance.grade_of(rank)) * GEAR_BORDER_SIZE, GEAR_BORDER_SIZE)
+		sb.set_expand_margin_all(GEAR_BORDER_PAD * px)
+		sb.set_content_margin_all(4 * px)
+		sb.content_margin_bottom = 6 * px
+		if dim:
+			sb.modulate_color = Color(0.38, 0.38, 0.42)
+		_border_cache[key] = sb
+	return _border_cache[key]
+
+
 ## One of the drawn UI pieces (assets/sprites/ui) as a nine-patch style.
 static func piece(piece_name: String, pad := -1.0, tint := Color.WHITE) -> StyleBoxTexture:
 	var sb := StyleBoxTexture.new()

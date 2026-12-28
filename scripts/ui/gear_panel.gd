@@ -42,10 +42,10 @@ func _ready() -> void:
 	var rows := ReflowGrid.new(GRADE_ROW_WIDTH)
 	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rows.add_theme_constant_override("h_separation", ROW_GAP)
-	rows.add_theme_constant_override("v_separation", 18)
-	var inset := MarginContainer.new() # room for the first row's red dots
+	rows.add_theme_constant_override("v_separation", 28)
+	var inset := MarginContainer.new() # room for the first row's crests and red dots
 	inset.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	inset.add_theme_constant_override("margin_top", 12)
+	inset.add_theme_constant_override("margin_top", 30)
 	inset.add_child(rows)
 	scroll.add_child(inset)
 	var lines: Array[Control] = []
@@ -55,7 +55,7 @@ func _ready() -> void:
 	for grade in Balance.GRADES.size():
 		var group := VBoxContainer.new()
 		group.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		group.add_theme_constant_override("separation", 18)
+		group.add_theme_constant_override("separation", 28)
 		rows.add_child(group)
 		if grade > 0:
 			var line := ColorRect.new()
@@ -198,7 +198,7 @@ func _refresh_dialog() -> void:
 	var grade := "%s %s" % [GearDB.grade_name(_rank), GearDB.stars(_rank)]
 	if it == null:
 		_dialog.set_head(_icon_of(_slot, _rank), GearDB.item_name(_slot, _rank), GearDB.grade_color(_rank),
-			grade + " · Not found yet")
+			grade + " · Not found yet", UITheme.gear_border(_rank))
 		_dialog.icon.modulate = Color(0, 0, 0, 0.7)
 		_d_effect.text = "Equipped: +%s%% %s" % [_pct(Balance.item_effect(_rank, 0)), _stat_label()]
 		_d_owned.text = "Summon it in the Shop, or merge copies of the tier below."
@@ -216,7 +216,7 @@ func _refresh_dialog() -> void:
 	var equipped: bool = s.equipped[_slot] == _rank
 	_dialog.set_head(_icon_of(_slot, _rank), GearDB.item_name(_slot, _rank), GearDB.grade_color(_rank),
 		"%s%s · Lv %d/%d%s" % [grade, (" ✦%d" % aw) if aw > 0 else "", lvl, max_lvl,
-		" · Equipped" if equipped else ""])
+		" · Equipped" if equipped else ""], UITheme.gear_border(_rank))
 	var effect := Armory.effect_of(s, _slot, _rank)
 	_d_effect.text = "Equipped: +%s%% %s" % [_pct(effect), _stat_label()]
 	_d_owned.text = "Owned: +%s%% %s (always on)" % [_pct(effect * Balance.OWNED_EFFECT_RATIO), _stat_label()]

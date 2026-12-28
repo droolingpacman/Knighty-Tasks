@@ -19,6 +19,7 @@ var subtitle: Label
 var bar: ProgressBar
 var bar_label: Label
 var _icon_frame: PanelContainer
+var _icon_room := MarginContainer.new() ## Keeps the text clear of a border's ornaments.
 var _side: VBoxContainer ## Beside the icon: the subtitle and the first line of text.
 var _body: VBoxContainer
 var _actions: GridContainer
@@ -47,7 +48,9 @@ func _init() -> void:
 	head.add_theme_constant_override("separation", 18)
 	box.add_child(head)
 	_icon_frame = PanelContainer.new()
-	head.add_child(_icon_frame)
+	_icon_frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	head.add_child(_icon_room)
+	_icon_room.add_child(_icon_frame)
 	icon = TextureRect.new()
 	icon.custom_minimum_size = Vector2(96, 96)
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -61,7 +64,7 @@ func _init() -> void:
 	_side = names
 	subtitle = UITheme.label("", 24, UITheme.DIM)
 	subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	subtitle.custom_minimum_size = Vector2(TEXT_WIDTH - 130, 0)
+	subtitle.custom_minimum_size = Vector2(TEXT_WIDTH - 166, 0)
 	names.add_child(subtitle)
 	_body = VBoxContainer.new()
 	_body.add_theme_constant_override("separation", 10)
@@ -77,10 +80,12 @@ func _init() -> void:
 	box.add_child(_actions)
 
 
-## Sets the header: the icon in its socket, the name in the grade color and a subtitle.
-func set_head(texture: Texture2D, title_text: String, color: Color, sub: String) -> void:
+## Sets the header: the icon in its socket, or in a `border` of its own, the name in the grade color and a subtitle.
+func set_head(texture: Texture2D, title_text: String, color: Color, sub: String, border: StyleBox = null) -> void:
 	icon.texture = texture
-	_icon_frame.add_theme_stylebox_override("panel", UITheme.piece("socket", 12))
+	_icon_frame.add_theme_stylebox_override("panel", border if border else UITheme.piece("socket", 12))
+	for side in ["left", "right", "top", "bottom"]:
+		_icon_room.add_theme_constant_override("margin_" + side, 14 if border else 0)
 	heading.text = title_text
 	heading.add_theme_color_override("font_color", color.lightened(0.15))
 	subtitle.text = sub
@@ -90,7 +95,7 @@ func set_head(texture: Texture2D, title_text: String, color: Color, sub: String)
 func add_text(size := 22, color := UITheme.DIM, side := false) -> Label:
 	var l := UITheme.label("", size, color)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.custom_minimum_size = Vector2(TEXT_WIDTH - 140 if side else TEXT_WIDTH - 32, 0)
+	l.custom_minimum_size = Vector2(TEXT_WIDTH - 166 if side else TEXT_WIDTH - 32, 0)
 	(_side if side else _body).add_child(l)
 	return l
 

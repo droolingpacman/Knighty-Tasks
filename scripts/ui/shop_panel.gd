@@ -14,6 +14,8 @@ const WIDE := 1000.0 ## From this width she stands beside her wares.
 const BOTTOM := 12.0 ## The page's margin under the wares (main.gd).
 ## Result tiles by how many were pulled: [up to this many, tile size, tiles a row].
 const TILES := [[1, 160.0, 1], [10, 112.0, 5], [30, 92.0, 6]]
+## The same for gear, whose size is in screen pixels to an art pixel, so its borders stay sharp.
+const GEAR_TILES := [[1, 4, 1], [10, 3, 4], [30, 2, 6]]
 
 var keeper: Shopkeeper
 var _body := BoxContainer.new()
@@ -299,12 +301,15 @@ func _show_results(banner: String, results: Array) -> void:
 	for c in _tiles.get_children():
 		_tiles.remove_child(c)
 		c.queue_free()
-	var layout: Array = TILES[-1]
-	for t in TILES:
+	var tiles: Array = TILES if banner == Shop.SKILL else GEAR_TILES
+	var layout: Array = tiles[-1]
+	for t in tiles:
 		if results.size() <= t[0]:
 			layout = t
 			break
 	_tiles.columns = layout[2]
+	for side in ["h_separation", "v_separation"]: # the borders reach past their tiles
+		_tiles.add_theme_constant_override(side, 6 if banner == Shop.SKILL else 8 * layout[1])
 	var top: Dictionary = results[0]
 	for i in results.size():
 		var r: Dictionary = results[i]
@@ -340,28 +345,32 @@ static func _color(r: Dictionary) -> Color:
 	return SkillDB.grade_color(r["id"]) if r.has("id") else GearDB.grade_color(r["rank"])
 
 
-func _result_tile(r: Dictionary, side: float) -> Control:
+## A pull's tile. `size_of` is a skill's side, or how many screen pixels gear has to an art pixel (TILES, GEAR_TILES).
+func _result_tile(r: Dictionary, size_of: float) -> Control:
 	var is_skill := r.has("id")
 	var tile := Panel.new()
-	tile.custom_minimum_size = Vector2(side, side)
-	tile.pivot_offset = Vector2(side, side) / 2.0
+	tile.custom_minimum_size = Vector2(size_of, size_of) if is_skill else UITheme.GEAR_TILE * size_of
+	tile.pivot_offset = tile.custom_minimum_size / 2.0
 	var c := _color(r)
-	tile.add_theme_stylebox_override("panel", UITheme.box(c.darkened(0.75), c, 2, 4, 0))
+	tile.add_theme_stylebox_override("panel", UITheme.box(c.darkened(0.75), c, 2, 4, 0) if is_skill
+		else UITheme.gear_border(r["rank"], int(size_of)))
 	if Shop.result_grade(r) >= RARE_GRADE:
-		tile.add_child(_glow(c))
+		tile.add_child(_glow(c, 3.0 if is_skill else 4.0 * size_of))
 	var icon := TextureRect.new()
 	if is_skill:
 		icon.texture = load("res://assets/sprites/icons/skills/%s.png" % r["id"])
 	else:
 		icon.texture = GearDB.icon(r["slot"], r["rank"])
-	icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 6)
+	icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 6 if is_skill else int(4 * size_of))
+	if not is_skill:
+		icon.offset_bottom = -6 * size_of
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	tile.add_child(icon)
 	if not is_skill:
 		var tier := UITheme.outlined_label(str(Balance.tier_of(r["rank"]) + 1), 22, UITheme.GOLD)
 		tier.add_theme_constant_override("outline_size", 6)
-		tier.position = Vector2(5, -3)
+		tier.position = Vector2(3 * size_of, size_of)
 		tile.add_child(tier)
 	if r["new"]:
 		var n := UITheme.outlined_label("NEW", 22, UITheme.GOOD)
@@ -374,13 +383,13 @@ func _result_tile(r: Dictionary, side: float) -> Control:
 	return tile
 
 
-## A frame of light behind a rare tile, pulsing in its grade's color.
-func _glow(c: Color) -> Control:
+## A frame of light reaching out from behind a rare tile, pulsing in its grade's color.
+func _glow(c: Color, reach: float) -> Control:
 	var glow := Panel.new()
 	glow.show_behind_parent = true
 	glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	glow.add_theme_stylebox_override("panel", UITheme.box(c.lightened(0.3), c.lightened(0.3), 0, 1, 0))
-	glow.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, -3)
+	glow.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, -roundi(reach))
 	glow.ready.connect(func():
 		var t := glow.create_tween().set_loops()
 		t.tween_property(glow, "modulate:a", 0.25, 0.6)
