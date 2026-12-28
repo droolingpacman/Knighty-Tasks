@@ -16,12 +16,6 @@ each with a picture of its own.
   does too, give the Ember Forms something for a farming lap.
 - **Done when** the user is happy with both pages and no Form is the only sensible pick of its row.
 
-### Gear borders: check on the phone
-In: [a border for each grade that grows with the stars](MENUS.md#collection-tiles), on the Gear tab, in the item's pop-up and among the Shop's results.
-- **Check on the phone:** whether ★1 to ★4 can be told apart at a glance, whether a pull of 30 (its tiles are at 2×) still reads, and whether ten in rows of four look right (their borders need the room; it was five).
-- **Maybe later:** the same on the Look page's armor tiles, and borders of their own for skills, which keep the plain frame.
-- **Done when** the user is happy with them on the phone.
-
 ### The forge: put it to work
 In: [the forge](FORGE.md) and `/forge`, our own art tool, now [the first stop for new art](ART_DIRECTION.md#which-tool-first), with PixelLab to finish what needs it. Its samples: twelve icons, two armors' icons (antlered, rimeguard), three
 skills' (chain hook, frost nova, thunder maul), a tent, thirteen camp props, a cauldron, a barrel, two gravestones, a land (the Wreckers' Coast), a grade of armor past Wyrmforged on the knight with its sword (Starfallen), a mimic, a greater
@@ -394,6 +388,8 @@ The user likes both and keeps them for later; nothing of them is in the game.
 
 ## Ideas
 (Unsorted. Add freely; they get sorted into the list above from time to time.)
+- Gear borders: the same on the Look page's armor tiles, and borders of their own for skills, which keep the plain frame. On the phone, see whether ★3 and ★4 Iron can be told apart, whether a pull of 30 still reads,
+  and whether ten in rows of four look right (their borders need the room; it was five).
 - Project skills still worth writing: `/new-character` (enemies and bosses through PixelLab, logging generations used)
   and `/playtest-notes` (notes from the phone
   into Bugs and Ideas).
@@ -437,6 +433,8 @@ Rare, found in review:
 
 ## Recently done
 In short, newest first. How each works is in the other docs, and the whole story in git.
+- **Every gear grade has a drawn border that grows with its stars,** in place of a thin colored line: the bare frame, then its corners, a crest (a skull, a halo, a dragon's face) and at four stars the rest of it, on the Gear tab, in
+  the item's pop-up and among the Shop's results ([how](MENUS.md#collection-tiles)).
 - **Every land has a landmark of its own,** in place of one stone tower in seven of them: a timber lookout, a robbers' hideout cut into the rock, a post mill, a square ruined castle, a church with a crooked spire, a giants' foundry, a crown of claws. The bridge on the Robbers' Road hangs between two rocks.
 - **The Look page shows instead of naming:** tiles of the knight in each outfit, armor and hair, swatches for colors, and what a locked outfit takes ([how](MENUS.md#the-look-page)).
 - **All fourteen lands painted anew by the forge:** old oaks, broken cliffs, a volcano that smokes, a library whose books fly, on the road, the region map and the camp's horizon. They slide by smoothly, with every art pixel one width.

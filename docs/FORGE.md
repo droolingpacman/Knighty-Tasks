@@ -3,7 +3,7 @@
 `tools/art/forge.py` draws pixel art in the game's look from code: free, offline, and the same every time. `/forge` is the recipe for using it; this is how it should draw, and what has been learned.
 When to use it and when [PixelLab](ART_DIRECTION.md#with-pixellab): [Which tool first](ART_DIRECTION.md#which-tool-first). What's next for it: the [roadmap](ROADMAP.md#the-forge-put-it-to-work).
 
-What it draws is kept in `tools/art/forged/` and is a **sample** until the user picks that very piece for the game. The fourteen [lands](ART_DIRECTION.md#biomes) and the crests of the [gear borders](MENUS.md#collection-tiles) are in it; the rest wait. Some of them:
+What it draws is kept in `tools/art/forged/` and is a **sample** until the user picks that very piece for the game. The fourteen [lands](ART_DIRECTION.md#biomes) and the crests of the [gear borders](MENUS.md#collection-tiles) are in it, each drawn by a script of its own; the rest wait. Some of them:
 
 ![Forged pieces](screenshots/forge.png)
 
