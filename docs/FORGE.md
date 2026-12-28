@@ -75,29 +75,31 @@ Good for any art made here. The name in brackets is what does it in the code.
 
 **A land**
 - Every glow, haze and sky steps from tone to tone in clean bands, with only a little dither where two meet (`SOFT`). Much of it looks like a net, and makes bark, moss and cloud look blurred and smeared.
-- Bark, rock and cloud are drawn as what they are, never as soft noise: plates with cracks between them (`trunk`), broken faces (`cliff`, `broken`), banks with a flat foot and a heaped top (`clouds`), round heaps that crease where they meet (`billows`).
+- Bark, rock and cloud are drawn as what they are, never as soft noise: plates with cracks between them (`trunk`), broken faces (`cliff`, `broken`), banks with a flat foot and a heaped top (`clouds`), round heaps that run into one another (`billows`, whose `blend` is small: a hard crease between two makes stones of them, and too much makes a smear).
 - Everything stands on something. A trunk widens into roots, crystals and spears come up through rock or snow, and grass grows over the foot of whatever has been there long. What's seen from the road stands side-on with its feet on one line: a prop
   turned at an angle looks pasted on.
 - Things are square or they've fallen flat. A picture slid sideways to lean looks broken, so a toppled bookcase is turned a full quarter and lies on the floor.
 - Nothing is cut off straight at an edge: shelf mushrooms are round at both ends, and stand on the face of the trunk as well as its sides (`bracket`).
 - Smoke rises from the whole of what burns, spreads and leans with the wind. A mountain runs out from its top in gullies, and spreads at its foot.
+- A lamp's light lies behind the post that holds it, so the post stands dark on it. A landmark far off keeps a color of its own at its top, a roof or a sail, or it melts into the hills.
 - Few things in front, with room between them, and what matters stands against open sky or a much lighter hill.
 - What should move is left out of the still layers and drawn as a piece of its own, in frames (`flying_book`).
 - What's far takes on the color of the air. The higher contrast is kept for the fighters: only they have a black outline, so a forged piece loses its own when it's set in (`Layer.put`).
 - Repeated things differ in what they are, not only in their seed: each floating island carries something else, each house has its own width, door and mark, and peaks come in uneven groups.
 - What stands far belongs to the far layer whole: the layers scroll at their own speeds, so a chain hung in the near one comes off its island.
 - The brightest spot is up in the sky, not at the fighters' height, and a pale enemy needs a darker land behind it (the Frostpass).
-- Look at it with the knight and an enemy in it (`world.scene`), and across the seam where it repeats. The sky's top row is all one color, since it fills the screen above on a tall phone (`Layer.even`).
+- Look at it with the knight and an enemy in it (`world.scene`), and across the seam where it repeats. The sky's top row is all one color, since it fills the screen above on a tall phone (`Layer.even`), and the
+  top of every layer sinks into it (`lost`): smoke, a trunk or a vault that runs on to the edge would end there in a straight line.
 
 ## Is it better?
 - **The user decides,** and doesn't always agree with reviewers: show every changed piece beside the old one, and put the old one back when it's preferred.
 - **Reviewers who don't know which is new** come before that. `--pairs` puts each piece as it was last kept beside the new one, left or right by chance. What wins is kept exactly as they saw it: any later change, however
-  small, is compared again.
+  small, is compared again. Reviewers lean toward one side: a close win counts once it holds with the sides swapped.
 - **`--check` measures** a piece against the library (dark enough, enough contrast, not too bare, no stray pixels and so on). One fault is common in the library itself, three are rare. The icons drawn in code before
   PixelLab have three to six each. Numbers closer to the library's don't mean it looks better, and it can't tell whether a thing is recognizable or handsome.
 
 **Where it stands,** out of 10 by blind reviewers: its icons about 7.5 beside the library's 6, its camp props about 7 to 7.5 beside 6 for the ones in the game, its signpost 7 to PixelLab's 7.5. They can still often tell which are
-the forge's: cleaner and more regular than the rest. Its fourteen lands were each preferred to the game's, about 7.5 to 4, and painted once more after the user's notes, each was preferred to its first version.
+the forge's: cleaner and more regular than the rest. Its fourteen lands were each preferred to the game's, about 7.5 to 4, and painted once more after the user's notes, each was preferred to its first version. They're in the game behind [a switch](ART_DIRECTION.md#biomes).
 
 **What the user has settled**
 
@@ -153,7 +155,7 @@ PixelLab is best at finishing a picture that's already right, so a forged piece 
 | `forge_tent.py` | The knight's own tent grown cozy |
 | `forge_land.py` | A land, the Wreckers' Coast: its five layers, and the whole of it in one picture |
 | `forge_scene.py` | The kit for lands: a layer that wraps, and what's painted in one |
-| `forge_lands.py` | The game's fourteen lands painted anew, five layers each (`land_...`), and the library's flying book. Run with `OUT.gif`, it shows the library with its books on the wing |
+| `forge_lands.py` | The game's fourteen lands painted anew, five layers each (`land_...`), and the library's flying book. It writes them to `assets/sprites/world_new/`; run with `OUT.gif`, it shows the library with its books on the wing |
 | `forge_starfallen.py` | A grade of armor past Wyrmforged, and its sword |
 | `forge_demon.py` | A greater demon |
 | `forged/` | What they draw, never edited by hand |

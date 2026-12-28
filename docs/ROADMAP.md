@@ -19,7 +19,7 @@ each with a picture of its own.
 ### The forge: put it to work
 In: [the forge](FORGE.md) and `/forge`, our own art tool, now [the first stop for new art](ART_DIRECTION.md#which-tool-first), with PixelLab to finish what needs it. Its samples: twelve icons, two armors' icons (antlered, rimeguard), three
 skills' (chain hook, frost nova, thunder maul), a tent, thirteen camp props, a cauldron, a barrel, two gravestones, a land (the Wreckers' Coast), the game's fourteen lands painted anew, a grade of armor past Wyrmforged on the knight with its sword (Starfallen), a mimic, a greater
-demon that breathes, and the knight's own tent grown cozy. **None is in the game yet.**
+demon that breathes, and the knight's own tent grown cozy. **Only the lands are in the game,** behind a switch.
 - **Make it better,** a round at a time with `/forge`: change, review blind, show the user before and after. Known weak:
   - the cooking spit: the stew is a jumble. Its kettle stays [as it is](FORGE.md#is-it-better);
   - the chain hook: its chain is a grey lump, not links;
@@ -27,17 +27,17 @@ demon that breathes, and the knight's own tent grown cozy. **None is in the game
   - the map table: the map's marks can't be read at phone size;
   - the forge's props share one honey-colored wood and one oval of earth, which is how a reviewer told them apart;
   - creatures: shoulders and raised arms. These can wait.
-- **The fourteen lands painted anew** (`land_...` in `forged/`, from `tools/art/forge_lands.py`): each keeps its colors, moon and landmarks. They wait for the user to say which go in.
-  - Known weak: the Stormspire's sky is still busy with thin streaks, the volcano's smoke is a little like stones up close, the Goblin Warrens' cooking pot is a dark lump at phone size, the Frostfang's peaks share one shape, the Drowned Mire's
-    lantern posts melt into their glow, and the Plague Quarter's church spire sits right behind a roof like a hat.
-  - The Sunken Library's books are a piece of their own (`flying_book`, 8 frames), so putting that land in also needs a small node that flies them behind the fighters. `adrift` in `forge_lands.py` has paths to start from.
-  - To put one in: `biomes.py` (`world.py` for the Keep) takes its five layers from `forge_lands.LANDS`. Then see what else draws on a land's pictures (the camp's sky and backdrop, the Shop, the region map, `docs/screenshots/biomes.png`), and
-    check its motes and light, both bosses and the scrolling in captures.
+- **The fourteen lands painted anew** (`forge_lands.py`) are in behind Settings › Cheats › [New lands](ART_DIRECTION.md#biomes), off until the user decides. **On the phone:** does each beat the old one, is the fight as easy to follow in front of it, and do the
+  library's books distract?
+  - Known weak: the Frostfang's peaks are still all pointed triangles, the Stormspire's clouds are calmer but a little flat for a storm, the volcano's smoke is mottled at its upper right, the Mire's sails are plank-like, the Plague Quarter's church crowds the
+    moon, the library's dark cases are crowded, and the Kingswood's tower is a plain tube.
+  - To make them the only ones: `world.py` and `biomes.py` give way to `forge_lands.py`, its layers move to `assets/sprites/world/`, `dev_lands` goes in `PlayerState.RETIRED_SETTINGS`, the switch and `Biomes.new_look` go, and the camp's views of the cathedral
+    and the library from outside (`camp.py`) are painted to match. Then `docs/screenshots` is taken again. If the user keeps only some, `Biomes.layers` can pick by land.
 - **Ask the user** which samples should go in. The cozy tent and the signpost PixelLab finished are chosen for [the camp, later](#14-the-camp-last-light-as-a-place-of-its-own). The camp props are the readiest: the first nine were tried in a copy of the
   camp, by day and by night, at 70% of their size, the well, map table, cat bed and banner only in a picture of it by day, at full size. The user keeps the coast ([item 15](#15-the-wreckers-coast-a-new-land)) and
   the two armors ([item 16](#16-two-new-armors-antlered-and-rimeguard)) for later. A skill would need its rules and its effect. The demon would need its walk, attack, special and death; Starfallen its
   three other weapons, ring, amulet and pacing (`/new-grade`).
-- **Done when** a piece of the forge's is in the game.
+- **Done when** a piece of the forge's is in the game for good.
 
 ### Android's back button: check on the phone
 In: it goes back [one step at a time](MENUS.md#the-back-button) and leaves the app only from the battle.

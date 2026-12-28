@@ -184,6 +184,7 @@ lantern in `nav_icons.py`, needs [a new base](DESIGN.md#updates).
 | `player_preview.py` | A check, not art: the knight's frames, pieces, mixes and weapons, and him beside the enemies |
 | `world.py` | Parallax layers (sky, far, mid, fog, ground) for the Ashen Keep: dusk sky + moon, far castle ruins, mid arches & dead trees, cobbled road. Also the shared helpers and `--preview` |
 | `biomes.py` | The other biomes, same five layers each (table below) |
+| `forge_lands.py` | All fourteen painted anew with [the forge](FORGE.md), and the library's flying books, for `assets/sprites/world_new/` ([Biomes](#biomes)) |
 | `cats.py` | The two roadside cats (32×24, facing left, 14 poses: sit, blink, meow, groom, sleep, startle, run, jump, stretch). Poses are drawn once as character maps; the tortoiseshell Maine Coon gets mottled patches, ear tufts and a plume tail, the tuxedo white paws, chest and chin and a stub tail |
 | `icons.py` | Resource icons from PixelLab: coin (Gold), heart, ingots, scroll, crystal, star, and the violet EXP orb kills drop (32×32) |
 | `gear_icons.py` | The gear icons from PixelLab (32×32): a weapon per rank, and an armor, ring and amulet per grade |
@@ -283,6 +284,9 @@ background cross-fades and a gold banner names it. Each land also has drifting p
 will-o'-wisps, snow, blowing sand, rain, embers, dust in the light, void sparks) and a light that falls on the chest and cats by the road,
 both set in `biomes.gd`. Each chapter of a land is a named area, and each stage a zone in it ("Rotwood
 Hollow III"), also set there. The region map shows every land as a banner cut from its background.
+
+**Each land has two sets of layers:** the ones below, which the game shows, and the same lands [painted anew](FORGE.md#is-it-better), which it shows instead while Settings › Cheats › **New lands** is on: in battle, on the region map and
+over the camp. `Biomes.layers` picks the set. In the new Sunken Library the books are on the wing (`FlyingBooks`).
 
 ![The fourteen biomes](screenshots/biomes.png)
 
