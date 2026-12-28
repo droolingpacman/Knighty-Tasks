@@ -418,3 +418,26 @@ func test_only_a_silent_download_gives_up() -> void:
 	assert_false(client.busy())
 	assert_eq(ends, [false])
 	client.free()
+
+
+func test_a_downloaded_apk_is_read_whole_only_once() -> void:
+	var dir := "user://test_marked_apk"
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(dir))
+	var path := dir + "/KnightlyTasks.apk"
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	f.store_string("an apk")
+	f.close()
+	var manifest := {"apk_size": 6, "apk_sha256": FileAccess.get_sha256(path)}
+	assert_false(UpdateClient.is_downloaded({"apk_size": 6, "apk_sha256": "newer"}, APK, "apk", dir))
+	assert_true(UpdateClient.is_downloaded(manifest, APK, "apk", dir), "(no mark yet: checked, not fetched again)")
+	f = FileAccess.open(path, FileAccess.WRITE)
+	f.store_string("AN APK")
+	f.close()
+	assert_true(UpdateClient.is_downloaded(manifest, APK, "apk", dir), "(marked: not read again)")
+	assert_false(UpdateClient.is_downloaded({"apk_size": 6, "apk_sha256": "newer"}, APK, "apk", dir), "(a newer build came out)")
+	UpdateClient.forget_apk(dir) # a download starts
+	assert_false(UpdateClient.is_downloaded(manifest, APK, "apk", dir), "(half-overwritten)")
+	UpdateClient.mark_apk(dir, manifest)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	assert_false(UpdateClient.is_downloaded(manifest, APK, "apk", dir), "(marked, but gone)")
+	_clear(dir)

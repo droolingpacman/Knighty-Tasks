@@ -10,6 +10,7 @@ signal progress(fraction: float)
 signal done(ok: bool, text: String) ## The text is "restart" (a pack) or "install" (an APK) when ok, else what went wrong.
 
 const CHECK_TIMEOUT := 30.0
+const APK_MARK := "apk_checked.json" ## Beside the APK: the checksum it was found to have.
 const STALL_TIMEOUT := 30.0 ## A download may take as long as it needs, but not this long without a byte.
 
 var fraction := 0.0 ## How far the download is.
@@ -67,6 +68,8 @@ func download(manifest: Dictionary, channel: String, kind: String) -> void:
 	_channel = channel
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(Boot.DIR))
 	var target := Boot.NEXT_PACK + ".part" if kind == "pack" else Updates.APK_PATH
+	if kind == "apk":
+		forget_apk(Boot.DIR) # it's about to be overwritten
 	_http.download_file = ProjectSettings.globalize_path(target)
 	var file := Updates.PACK_FILE if kind == "pack" else Updates.APK_FILE
 	if _http.request(url_for.call(channel, file)) != OK:
@@ -133,6 +136,7 @@ func _on_completed(result: int, code: int, _headers: PackedStringArray, body: Pa
 			if not Updates.is_intact(Updates.APK_PATH, _manifest, "apk"):
 				done.emit(false, "The download was incomplete, or a newer build came out meanwhile. Check for updates again.")
 				return
+			mark_apk(Boot.DIR, _manifest)
 			done.emit(true, "install")
 
 
@@ -170,8 +174,29 @@ static func is_downloaded(manifest: Dictionary, apk: Dictionary, kind: String, d
 			return FileAccess.file_exists(dir.path_join(Boot.NEXT_PACK.get_file())) \
 				and Boot.read_json(dir.path_join(Boot.NEXT_INFO.get_file())) == JSON.parse_string(JSON.stringify(Updates.pack_info(manifest, apk)))
 		"apk": # may be an older or half-finished one, so only a checksum will do
-			return manifest.has("apk_sha256") and Updates.is_intact(dir.path_join(Updates.APK_PATH.get_file()), manifest, "apk")
+			if not manifest.has("apk_sha256"):
+				return false
+			var path := dir.path_join(Updates.APK_PATH.get_file())
+			var mark := Boot.read_json(dir.path_join(APK_MARK))
+			if not mark.is_empty(): # reading the whole APK takes long enough to see, so once is enough
+				return FileAccess.file_exists(path) and mark.get("sha256", "") == manifest["apk_sha256"]
+			if not Updates.is_intact(path, manifest, "apk"):
+				return false
+			mark_apk(dir, manifest) # downloaded by a build that left no mark
+			return true
 	return false
+
+
+## Remembers that the APK in `dir` was checked and is the manifest's.
+static func mark_apk(dir: String, manifest: Dictionary) -> void:
+	if manifest.has("apk_sha256"):
+		Boot.write_json(dir.path_join(APK_MARK), {"sha256": manifest["apk_sha256"]})
+
+
+static func forget_apk(dir: String) -> void:
+	var path := dir.path_join(APK_MARK)
+	if FileAccess.file_exists(path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
 
 ## Hands the APK to Android's installer (through the KnightlyNotify plugin).
