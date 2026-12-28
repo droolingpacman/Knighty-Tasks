@@ -78,13 +78,14 @@ static func box(bg: Color, border := BORDER, width := 2, radius := 6, pad := 10)
 
 const GEAR_BORDER_SIZE := Vector2(60, 62) ## One border in the sheet, in art pixels.
 const GEAR_BORDER_PAD := 10 ## How far it reaches past the tile on each side.
+const GEAR_FRAME_OUT := 3 ## How far its frame does, ink and all, without the ornaments.
 const GEAR_TILE := Vector2(40, 42) ## The tile it's drawn for; the item stands 4 in from its left and top.
 
 static var _border_cache := {}
 
 
 ## The border of a gear item, by its grade and stars, for a tile of GEAR_TILE * px. It draws past the tile on every
-## side, so leave about 6 * px between two. `dim` is for an item not found yet.
+## side, so leave about 8 * px between two. `dim` is for an item not found yet.
 static func gear_border(rank: int, px := PX, dim := false) -> StyleBoxTexture:
 	var key := Vector3i(rank, px, int(dim))
 	if not _border_cache.has(key):

@@ -157,6 +157,10 @@ func test_light_lands_on_the_plate() -> void:
 	var tile := CollectionTile.new(Vector2(100, 100), true)
 	assert_eq(Lamplight.plate_of(tile), Rect2(0, 0, 100, 100), "the frame, not the bar and name under it")
 	tile.free()
+	var item := ItemCell.new()
+	item.show_item(PlayerState.new(), "weapon", 0)
+	assert_eq(Lamplight.plate_of(item), Rect2(Vector2.ZERO, ItemCell.SIZE).grow(9), "the drawn border's edge, past the tile")
+	item.free()
 	var tab := Button.new()
 	tab.theme_type_variation = "PageTab"
 	tab.size = Vector2(116, 58)

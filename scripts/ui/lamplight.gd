@@ -50,7 +50,8 @@ func _draw() -> void:
 static func plate_of(c: Control) -> Rect2:
 	var r := Rect2(Vector2.ZERO, c.size)
 	if c is CollectionTile:
-		return Rect2(Vector2.ZERO, c.frame_size)
+		var frame := Rect2(Vector2.ZERO, c.frame_size)
+		return frame.grow(UITheme.GEAR_FRAME_OUT * UITheme.PX) if c.frame_art else frame
 	if c.theme_type_variation == "PageTab": # takes taps over more than its plate
 		return Rect2(0, PageHeader.PLATE_TOP, r.size.x, r.size.y - PageHeader.PLATE_BOTTOM)
 	if c.has_meta("no_ink"): # their edge is the outermost pixel
