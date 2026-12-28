@@ -2,23 +2,32 @@ class_name UpdateClient
 extends Node
 ## Talks to GitHub for Settings › Updates: fetches a channel's version.json,
 ## downloads the pack or APK, and installs it. Add it to the tree, then call
-## check() and, if the plan says so, download().
+## check() and, if the plan says so, download(). Settings uses Game.updater, which
+## outlives the dialog, so a download goes on when Settings is closed.
 
 signal checked(plan: Dictionary) ## Updates.plan() result, plus "manifest" and "channel".
 signal progress(fraction: float)
-signal done(ok: bool, text: String)
+signal done(ok: bool, text: String) ## The text is "restart" (a pack) or "install" (an APK) when ok, else what went wrong.
+
+const CHECK_TIMEOUT := 30.0
+const STALL_TIMEOUT := 30.0 ## A download may take as long as it needs, but not this long without a byte.
+
+var fraction := 0.0 ## How far the download is.
+var url_for := Updates.url ## (channel, file) -> address. Tests point it elsewhere.
 
 var _http: HTTPRequest
 var _job := "" ## "check", "pack" or "apk"
 var _manifest := {}
 var _channel := ""
+var _bytes := 0
+var _stalled := 0.0 ## Seconds since the last byte.
 
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	_http = HTTPRequest.new()
 	_http.use_threads = true
 	_http.max_redirects = 8 # release downloads redirect to GitHub's file host
-	_http.timeout = 30.0
 	_http.request_completed.connect(_on_completed)
 	add_child(_http)
 
@@ -27,13 +36,18 @@ func busy() -> bool:
 	return _job != ""
 
 
+func downloading() -> bool:
+	return _job == "pack" or _job == "apk"
+
+
 func check(channel: String) -> void:
 	if busy():
 		return
 	_job = "check"
+	_http.timeout = CHECK_TIMEOUT
 	_channel = channel
 	# The query string dodges stale cached copies of version.json.
-	var err := _http.request(Updates.url(channel, Updates.MANIFEST) + "?t=%d" % Time.get_unix_time_from_system())
+	var err := _http.request(url_for.call(channel, Updates.MANIFEST) + "?t=%d" % Time.get_unix_time_from_system())
 	if err != OK:
 		_job = ""
 		checked.emit({"action": "none", "text": "Couldn't reach GitHub.", "manifest": {}, "channel": channel})
@@ -44,23 +58,41 @@ func download(manifest: Dictionary, channel: String, kind: String) -> void:
 	if busy():
 		return
 	_job = kind
+	fraction = 0.0
+	_bytes = 0
+	_stalled = 0.0
+	_http.timeout = 0.0 # it would cut off the whole download, not just a silent one
 	_manifest = manifest
 	_channel = channel
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(Boot.DIR))
 	var target := Boot.NEXT_PACK + ".part" if kind == "pack" else Updates.APK_PATH
 	_http.download_file = ProjectSettings.globalize_path(target)
 	var file := Updates.PACK_FILE if kind == "pack" else Updates.APK_FILE
-	if _http.request(Updates.url(channel, file)) != OK:
+	if _http.request(url_for.call(channel, file)) != OK:
 		_job = ""
 		_http.download_file = ""
 		done.emit(false, "Couldn't start the download.")
 
 
-func _process(_delta: float) -> void:
-	if _job == "pack" or _job == "apk":
-		var total := _http.get_body_size()
-		if total > 0:
-			progress.emit(float(_http.get_downloaded_bytes()) / total)
+func _process(delta: float) -> void:
+	if not downloading():
+		return
+	var bytes := _http.get_downloaded_bytes()
+	if bytes != _bytes:
+		_bytes = bytes
+		_stalled = 0.0
+	else:
+		_stalled += minf(delta, 1.0) # the first frame after the phone slept isn't a stall
+		if _stalled >= STALL_TIMEOUT:
+			_http.cancel_request()
+			_http.download_file = ""
+			_job = ""
+			done.emit(false, "The download stopped: no connection.")
+			return
+	var total := _http.get_body_size()
+	if total > 0:
+		fraction = float(bytes) / total
+		progress.emit(fraction)
 
 
 func _on_completed(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
@@ -100,7 +132,7 @@ func _on_completed(result: int, code: int, _headers: PackedStringArray, body: Pa
 			if not Updates.is_intact(Updates.APK_PATH, _manifest, "apk"):
 				done.emit(false, "The download was incomplete, or a newer build came out meanwhile. Check for updates again.")
 				return
-			done.emit(true, install_apk())
+			done.emit(true, "install")
 
 
 ## Leaves the downloaded pack for Boot to swap in at the next start, whether that's "Restart now" or days later.

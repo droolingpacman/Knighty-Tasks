@@ -3,6 +3,8 @@ extends AcceptDialog
 ## Settings popup (in the top bar's menu): sound, game automation, reminders,
 ## updates, and developer mode (which offers the Cheats menu).
 
+const GROUP := "settings_dialog" ## Game asks whether one is open.
+
 var _hour := OptionButton.new()
 var _channel := OptionButton.new()
 var _update_note: Label
@@ -24,6 +26,7 @@ static func open(parent: Node) -> SettingsDialog:
 
 
 func _setup() -> void:
+	add_to_group(GROUP)
 	ok_button_text = "Done"
 	confirmed.connect(queue_free)
 	canceled.connect(queue_free)
@@ -106,10 +109,9 @@ func _add_developer(box: VBoxContainer) -> void:
 ## Settings › Updates: pick Stable or Test and pull new builds from GitHub.
 func _add_updates(box: VBoxContainer) -> void:
 	var s := Game.state.settings
-	_client = UpdateClient.new()
-	add_child(_client)
+	_client = Game.updater
 	_client.checked.connect(_on_checked)
-	_client.progress.connect(func(f: float): _update_button.text = "Downloading… %d%%" % int(f * 100))
+	_client.progress.connect(_on_progress)
 	_client.done.connect(_on_downloaded)
 
 	_section(box, "Updates")
@@ -138,6 +140,8 @@ func _add_updates(box: VBoxContainer) -> void:
 	box.add_child(_update_button)
 	var known: Dictionary = Game.update_plan
 	_set_plan(known if known.get("channel", "") == s.get("update_channel") else {})
+	if _client.busy(): # started before Settings was last closed
+		_show_busy()
 
 
 func _set_plan(plan: Dictionary) -> void:
@@ -148,6 +152,7 @@ func _set_plan(plan: Dictionary) -> void:
 	_stage = "check"
 	_update_button.text = "Check for updates"
 	_update_button.disabled = false
+	_channel.disabled = false
 	if not plan.is_empty():
 		text = plan["text"]
 		var notes := str(plan.get("manifest", {}).get("notes", ""))
@@ -170,28 +175,42 @@ func _set_plan(plan: Dictionary) -> void:
 func _on_update_pressed() -> void:
 	match _stage:
 		"check":
-			_stage = "busy"
-			_update_button.disabled = true
-			_update_button.text = "Checking…"
 			_client.check(Game.state.settings.get("update_channel", "stable"))
+			if _client.busy(): # else it couldn't start, and has said so
+				_show_busy()
 		"download":
-			_stage = "busy"
-			_update_button.disabled = true
-			_update_button.text = "Downloading…"
 			_client.download(_plan["manifest"], _plan["channel"], _plan["action"])
+			if _client.busy():
+				_show_busy()
 		"restart":
 			UpdateClient.restart(get_tree())
 		"install":
 			_update_note.text = UpdateClient.install_apk()
 
 
+## A check or a download is under way. The channel stays put until it's done.
+func _show_busy() -> void:
+	_stage = "busy"
+	_update_button.disabled = true
+	_channel.disabled = true
+	if _client.downloading():
+		_on_progress(_client.fraction)
+		_update_note.text = "You can close Settings and play on: the download continues while the game is open."
+	else:
+		_update_button.text = "Checking…"
+
+
+func _on_progress(fraction: float) -> void:
+	_update_button.text = "Downloading… %d%%" % int(fraction * 100)
+
+
 func _on_checked(plan: Dictionary) -> void:
-	Game.update_plan = plan
 	_set_plan(plan)
 
 
 func _on_downloaded(ok: bool, text: String) -> void:
 	_update_button.disabled = false
+	_channel.disabled = false
 	if not ok:
 		_stage = "check" # not straight to the download: a newer build may have replaced the one it knew
 		_update_button.text = "Check again"
@@ -199,7 +218,7 @@ func _on_downloaded(ok: bool, text: String) -> void:
 	elif text == "restart":
 		_offer_restart()
 	else:
-		_offer_install(text)
+		_offer_install(UpdateClient.install_apk())
 
 
 func _offer_restart() -> void:

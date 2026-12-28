@@ -20,6 +20,7 @@ var combat: Combat
 var rng := RandomNumberGenerator.new()
 
 var update_plan := {} ## The last update check (Updates.plan), shared with Settings.
+var updater := UpdateClient.new() ## Checks and downloads for Settings, here so they go on when it's closed.
 
 var _autosave_timer := 0.0
 var _load_notes: Array[String] = [] ## What went wrong loading the saves, told once the screens are up.
@@ -29,6 +30,9 @@ var _rested := false ## Whether the fight's stats count the Fireside's rest.
 
 func _ready() -> void:
 	rng.randomize()
+	add_child(updater)
+	updater.checked.connect(func(plan: Dictionary): update_plan = plan)
+	updater.done.connect(_on_update_downloaded)
 	load_game()
 	load_journal()
 	combat = Combat.new(current_stats())
@@ -215,6 +219,15 @@ func _check_for_update() -> void:
 		if plan["action"] != "none" and not plan.get("retry", false):
 			toast.emit("Update ready: see ⚙ Settings › Updates", UITheme.CYAN))
 	client.check(state.settings.get("update_channel", "stable"))
+
+
+## Tells how a download ended when Settings, which shows it itself, is closed.
+func _on_update_downloaded(ok: bool, _text: String) -> void:
+	if not ok:
+		update_plan = {} # check again first: a newer build may have replaced the one it knew
+	if get_tree().get_first_node_in_group(SettingsDialog.GROUP):
+		return
+	toast.emit("%s: see ⚙ Settings › Updates" % ("Update downloaded" if ok else "Download failed"), UITheme.CYAN if ok else UITheme.GOLD)
 
 
 ## Announces outfits unlocked since last time (they're earned by logging).

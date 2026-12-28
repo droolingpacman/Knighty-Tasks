@@ -362,3 +362,58 @@ func test_settings_offers_the_restart_again_after_closing() -> void:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	game.update_plan = plan_before
 	game.state.settings["update_channel"] = channel_before
+
+
+func _toasts(game: Node, into: Array) -> Callable:
+	var note := func(text: String, _color: Color) -> void: into.append(text)
+	game.toast.connect(note)
+	return note
+
+
+func test_a_download_outlives_the_settings_menu() -> void:
+	var root: Node = Engine.get_main_loop().root
+	var game: Node = root.get_node("Game")
+	var plan_before: Dictionary = game.update_plan
+	var client: UpdateClient = game.updater
+	var toasts := []
+	var note := _toasts(game, toasts)
+	client._job = "pack"
+	client.fraction = 0.25
+	var d := SettingsDialog.open(root)
+	assert_eq(d._stage, "busy")
+	assert_eq(d._update_button.text, "Downloading… 25%")
+	assert_true(d._update_button.disabled and d._channel.disabled)
+	d.free()
+	assert_true(client.downloading(), "(closing Settings doesn't stop it)")
+	d = SettingsDialog.open(root)
+	client.progress.emit(0.5)
+	assert_eq(d._update_button.text, "Downloading… 50%", "(opened again, it follows along)")
+	client._job = ""
+	client.done.emit(true, "restart")
+	assert_eq(d._stage, "restart")
+	assert_false(d._channel.disabled)
+	assert_eq(toasts, [], "(Settings shows it itself)")
+	d.free()
+	client.done.emit(true, "restart")
+	assert_eq(toasts.size(), 1, "(closed, a toast tells)")
+	game.update_plan = {"action": "pack"}
+	client.done.emit(false, "no")
+	assert_eq(toasts.size(), 2)
+	assert_eq(game.update_plan, {}, "(a failed one is checked again first)")
+	game.toast.disconnect(note)
+	game.update_plan = plan_before
+
+
+func test_only_a_silent_download_gives_up() -> void:
+	var client := UpdateClient.new()
+	Engine.get_main_loop().root.add_child(client)
+	var ends := []
+	client.done.connect(func(ok: bool, _text: String): ends.append(ok))
+	client._job = "pack"
+	client._process(600.0)
+	assert_true(client.downloading(), "(the phone slept)")
+	for i in int(UpdateClient.STALL_TIMEOUT):
+		client._process(1.0)
+	assert_false(client.busy())
+	assert_eq(ends, [false])
+	client.free()
