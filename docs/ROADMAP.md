@@ -5,6 +5,17 @@ thoughts go under **Ideas**, problems under **Bugs**. The design behind each sys
 
 ## Next up
 
+### The older menus: bring them up to the rest
+In: [Past pages](MENUS.md#past-pages) and [New task and Edit task](MENUS.md#picking-one-of-a-few), redone.
+- **Check on the phone:** whether a day's five notches are clear at their size, and whether the task editor's tiles are easy to hit with the on-screen keyboard up.
+- **Next, weakest first:**
+  - Promotion: a card for the next rank with a picture of its Trial's monster, and the ranks still to come before the earned ones. No forecast and no "yours is" beside the advised hero level.
+  - Growth and Level still have small bare icons and no bars, beside Training's framed rows (`UpgradeRow`). On a 16:9 phone Level's tabs scroll away with the page.
+  - Skills has two pairs of equal buttons, over and under the slots. Level all and Equip best belong at the bottom, as on Gear, which gives the collection more room.
+  - Settings: "Check for updates" is crimson and as wide as the page, and its help texts are long.
+  - Phone emoji among the pixel art: the flame and pin on the Ledger's rows, and the locks on the region map and Techniques.
+- **Done when** the user is happy with these on the phone.
+
 ### Training and Techniques: check on the phone
 In: [six drills](GEAR_AND_CUSTOMIZATION.md#training-self--training) on a page of their own, and [Techniques on three paths with Forms](SKILLS_AND_PROMOTIONS.md#2-techniques-skills--techniques),
 each with a picture of its own.
@@ -373,6 +384,12 @@ The user likes both and keeps them for later; nothing of them is in the game.
 - **Done when** both can be had and worn, and hold up in captures of every animation with every cape and hair style.
 
 ## Later
+- **A second guide, his own shade:** the user's idea. An undead double of him, a shade or a skeleton, perhaps from another time, that the player can talk to and fight. It tells what to work on next, how to win
+  the next fight and the like, so the small helper lines can leave the menus.
+  - **Settle with the user first:** the story (who it is, which time it's from), its name and look, where it's met, what fighting it is for, and how it shares the teaching with Vesper, whose Favors are
+    [the tutorial](DESIGN.md#the-tutorial).
+  - **What it takes over:** the line on what's holding him back (`Advice.next`) and the odds of a Trial (`Promotion.forecast`). Look for others through the menus.
+  - **Done when** it gives that advice in its own words and no menu does.
 - Progression pass, after items 6–11, roughly in the order they open:
   - **Land relics** (from Templar–Warden): each land's boss drops blueprints for that land's relic, a passive
     stat crafted and levelled without failure odds. Pairs with item 3.

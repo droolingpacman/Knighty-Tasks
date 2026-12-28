@@ -25,7 +25,7 @@ so pieces stretch to any size without blurring.
 | `inset` | A sunken slot | Text boxes and toggle rows |
 | `tab`, `tab_selected` | Dark iron tabs with two rivets; the picked one turns crimson with a gold edge | The bottom tab bar: five full-width tabs, 96 px tall (55dp), a 64 px icon that rises a little over the bar, and a 22 px label |
 | `bar_bg`, `bar_fill` | A dark groove and a light fill tinted in code | Progress bars (gold daily goal and favors, cyan summon levels, green skill copies, violet EXP) |
-| `toggle_*`, `check_*`, `grabber` | A lever switch, a riveted check box, a gold heater shield | Settings |
+| `toggle_*`, `check_*`, `grabber` | A lever switch, a riveted check box (unused for now), a gold heater shield | Settings |
 
 `UITheme.box(bg, border, ...)` draws the same kind of frame (ink outline, bevelled border, notched corners) in
 any colors at run time, for tiles colored by grade. Results are cached.
@@ -124,6 +124,17 @@ are three groups, Outfits, Clothes and Face: one at a time behind tabs on a phon
 - The pick has a gold edge. Three to a row, always.
 - **A locked outfit** stands in the dark with its progress under it. A tap doesn't put it on: it shows what it takes in the gold slab on top, which otherwise shows the next one.
 - When an outfit hides his hair or cape, that slab says so.
+
+## Picking one of a few
+Up to five choices stand side by side as tiles (`ChoiceTile`) rather than in a pick list: an icon or not, the name, maybe a line under it. The picked one is warm with a gold edge. A pick list is for
+more than that, or for a list that grows.
+- **New task and Edit task** (`TaskEditor`) are three rows of them: the category under its currency's icon, the size with what it pays in that currency, and when the Ledger shows it. Each row's name is in gold
+  at the left, and a few dim words about the pick stand at the right.
+
+## Past pages
+The calendar (`JournalPanel`) is slate, and gold is what he earned: a day has five notches, one for each task toward its chest, and turns gold when they're all lit. The day on show has a bone-white
+edge, today a cyan one. Days to come are only a number. Crimson stays out of it, as it's the main button's.
+- The day under it is for reading. The quill brings out a red cross on each task; without it nothing can be taken out. "+ Add a task" opens the list of tasks, and a tap there adds one.
 
 ## Red dots and held buttons
 **Red dots** mark where something can be done: a ready chest, a drill to train, unspent level points, a
