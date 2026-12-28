@@ -389,6 +389,20 @@ The user likes both and keeps them for later; nothing of them is in the game.
     [the tutorial](DESIGN.md#the-tutorial).
   - **What it says:** what's holding him back (`Advice.next`) and the odds of a Trial (`Promotion.forecast`) are worked out already, and no menu shows them any more. Look for other helper lines through the menus.
   - **Done when** it gives that advice in its own words and no menu does.
+- **Starting over (new game plus):** the user's idea, so the game never runs out. It lasts about a year now. More lands, enemies and systems make it longer, but in the end they'd make it too much, and a habit tracker shouldn't have
+  a point where nothing moves forward any more.
+  - **The idea:** the second guide above is an earlier version of him. He gives himself up, becomes that character, and the timeline starts again.
+  - **Kept:** the whole Ledger: tasks, past pages, streaks and Last Light. The journal has [a file of its own](DESIGN.md#6-data-model), so a reset of the game save leaves it alone, and the outfits earned by logging with it.
+  - **Reset:** everything else, unless the choices below say otherwise.
+  - **What a new round could bring (ideas, none settled):** cosmetic rewards, a harder start, and story that only a second time round can tell.
+  - **Settle with the user first:**
+    - when it opens (after the last rank, or earlier for who wants it), and that it's always a choice, never forced;
+    - whether outfits, gear, currencies or a small lasting bonus carry over, and what a harder start means for someone who only logs a few tasks a day;
+    - how many rounds there can be, and what tells one from the next;
+    - who the guide is in a round where he has become it;
+    - what Vesper and Alistair remember. What they've said and told is in the game save, so it resets unless it's moved.
+  - **Before it's built:** a question that says what goes and what stays, a backup of the game save as it was, and a year sim of a second round.
+  - **Done when** a player past the last rank can start again with every past page in place, and has a reason to.
 - Progression pass, after items 6–11, roughly in the order they open:
   - **Land relics** (from Templar–Warden): each land's boss drops blueprints for that land's relic, a passive
     stat crafted and levelled without failure odds. Pairs with item 3.
