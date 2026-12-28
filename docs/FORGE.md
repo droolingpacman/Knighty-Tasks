@@ -86,7 +86,9 @@ Good for any art made here. The name in brackets is what does it in the code.
 - A lamp's light lies behind the post that holds it, so the post stands dark on it. A landmark far off keeps a color of its own at its top, a roof or a sail, or it melts into the hills.
 - A landmark shows whole, down to the ground, in a tone of its own, with nothing before its door and the mist thinner round it. A pole or a bolt has open sky behind it.
 - What runs over flat ground (lava, a stream, a road) wanders and widens toward the viewer. Straight, it looks like a beam of light, and in steps, like a stair.
-- Rubble is a few heaps of large, flat-faced rocks where a slope runs out, each with a dark edge. Many small blocks look like bushes.
+- Rubble is a few heaps of large, flat-faced rocks where a slope runs out, each with a dark edge. Many small blocks look like bushes, and round ones like potatoes: they're sharp-cornered (`block`), of another stone than the slope, and the lava lights the side that faces it.
+- Snow on a steep, smooth peak runs down in tongues (`massif`'s `drip`), or it ends in a straight line.
+- Leaves are round and of one size. Stretched into sprays, to tell one tree from another, they looked smeared, and bigger or smaller ones were no better.
 - Neighboring crags each have a grain of their own (`massif`'s `folds`): the same slant on all of them is wallpaper.
 - An arch leads somewhere (`passage`): the thickness of its wall, a floor, and a stair, shelves or a barred window at the end. Plain black is a hole, and a plain patch of light a tombstone.
 - A roof meets a tower in one straight seam, with a narrow, even strip of shade.
