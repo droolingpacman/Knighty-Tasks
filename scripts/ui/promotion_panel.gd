@@ -14,15 +14,12 @@ var _gain: Label
 var _unlock: Label
 var _stage: Dictionary
 var _level: Label
-var _advice: Label
-var _advised_for := 0 ## What the advice was last worked out for.
 var _trial_button: Button
 var _ladder: VBoxContainer
 var _ladder_rows: Array[Dictionary] = []
 var _to_come: Label
 var _earned: Label
 var _laid_for := -1 ## The rank the ladder is in order for.
-var _winnable := false ## The advice is to start the Trial. The page doesn't say how a fight would go, so it's left out.
 var _requested := false ## Trial asked for; its monster shows up with the next spawn.
 
 
@@ -99,9 +96,7 @@ func _build_card() -> Control:
 	_stage = _need(box)
 	_level = UITheme.label("", 24)
 	box.add_child(_level)
-	_advice = _wrapped(UITheme.GOLD)
-	box.add_child(_advice)
-	_climb = [arrow, _next_crest, _next_label, _picture, _unlock, _stage["row"], _level, _advice]
+	_climb = [arrow, _next_crest, _next_label, _picture, _unlock, _stage["row"], _level]
 	return _card
 
 
@@ -118,12 +113,6 @@ func _need(box: Control) -> Dictionary:
 	var check := UpgradeRow.pixel_picture(UITheme.nav_icon("check", 2), 32)
 	row.add_child(check)
 	return {"row": row, "what": what, "now": now, "check": check}
-
-
-func _wrapped(color: Color) -> Label:
-	var l := UITheme.label("", 22, color)
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	return l
 
 
 ## A crest at 2x its 32 px art.
@@ -227,7 +216,6 @@ func _refresh_next(s: PlayerState) -> void:
 	_stage["check"].visible = reached
 	# A hint, not a gate: the level a typical player has when winning this rank.
 	_level.text = "Hero level %d advised" % Promotion.recommended_level(next)
-	_refresh_advice()
 
 
 ## The ranks past the next one in order, then the earned ones from the latest down. The next one is the card.
@@ -254,20 +242,6 @@ func _lay_ladder(rank: int) -> void:
 		row["name"].add_theme_color_override("font_color", UITheme.TEXT if got else UITheme.DIM)
 		row["stage"].visible = not got
 		row["check"].visible = got
-
-
-## The advice, worked out only while the page is open and something they depend on has changed: every kill
-## refreshes the page.
-func _refresh_advice() -> void:
-	var s := Game.state
-	var now := hash([s.rank, s.stage, s.best_stage, s.growth, s.training, s.items, s.equipped, s.skills, s.skill_slots,
-		s.boss_slots, s.techniques, s.forms, s.boss_forms, s.attributes, s.settings.get("dev_slots", false)])
-	if now != _advised_for and is_visible_in_tree():
-		_advised_for = now
-		var advice := Advice.next(s)
-		_advice.text = advice["text"]
-		_winnable = advice["kind"] == "trial"
-	_advice.visible = _advice.text != "" and not _winnable
 
 
 func _notification(what: int) -> void:

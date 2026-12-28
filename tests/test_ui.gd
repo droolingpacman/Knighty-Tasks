@@ -80,16 +80,6 @@ func test_the_skills_page_edits_the_set_on_show() -> void:
 	_teardown()
 
 
-func test_the_promotion_page_says_what_is_holding_him_back() -> void:
-	var s := _setup()
-	s.boss_slots = ["", "", "", "", "", ""]
-	var p := _panel("res://scripts/ui/promotion_panel.gd")
-	p.refresh()
-	assert_eq(p._advice.text, Advice.next(s)["text"])
-	assert_true(p._advice.text.contains("empty slot"))
-	_teardown()
-
-
 ## The next rank is the card, so the list under it goes on from there; the earned ones follow, the latest first.
 func test_the_ladder_starts_with_what_is_still_to_come() -> void:
 	var s := _setup()
@@ -107,8 +97,8 @@ func test_the_ladder_starts_with_what_is_still_to_come() -> void:
 	_teardown()
 
 
-## How a fight would go is for the player to find out.
-func test_the_promotion_page_gives_no_odds() -> void:
+## How a fight would go, and what to do about it, is for the player to find out.
+func test_the_promotion_page_gives_no_odds_or_advice() -> void:
 	var s := _setup()
 	var p := _panel("res://scripts/ui/promotion_panel.gd")
 	for strong in [false, true]:
@@ -122,7 +112,7 @@ func test_the_promotion_page_gives_no_odds() -> void:
 			if l.is_visible_in_tree():
 				said += l.text + "\n"
 		assert_true(said.contains("Hero level %d advised" % Promotion.recommended_level(s.rank + 1)))
-		for odds in ["Yours", "winnable", "Not yet", "close fight", "Winning takes", "ready for the Trial"]:
+		for odds in ["Yours", "winnable", "Not yet", "close fight", "Winning takes", Advice.next(s)["text"]]:
 			assert_false(said.contains(odds), odds)
 	_teardown()
 

@@ -1,6 +1,6 @@
 class_name Advice
 extends RefCounted
-## What's holding him back from the next rank, for the Promotion page. The first of these that's true: a Trial he can win is
+## What's holding him back from the next rank. No menu shows it: it's kept for the second guide (docs/ROADMAP.md). The first of these that's true: a Trial he can win is
 ## waiting, a set of skills isn't his best or has no Form in an open row, an upgrade is behind what knights usually have at this rank, or he only needs to farm on.
 
 const BETTER_SET := 1.1 ## A set is worth changing for one worth this many times as much.
