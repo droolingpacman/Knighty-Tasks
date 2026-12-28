@@ -198,7 +198,7 @@ Settings › Cheats opens every stage, so any land can be visited.
 - **Size:** are the enemies right beside the knight? The wraith is the smallest, and kept its old look.
 - **The lands' new look:** do the Kingswood's trees hold still as he walks, now that art pixels are drawn all one width? The fighters aren't drawn that way; if it helps, they could be. Is a fight as easy to follow, and do the library's flying books distract?
   The shader that does it reads each picture four times a pixel: watch for heat and dropped frames.
-- **Known weak in it:** the Kingswood's crowns differ in outline but share one leaf texture (two ways of varying it were no better in blind reviews), and the shaded side of each is dark. The glowing rim of the camp library's broken dome has no thickness.
+- **Known weak in it:** the Kingswood's crowns differ in outline but share one leaf texture (two ways of varying it were no better in blind reviews), and the shaded side of each is dark. The glowing rim of the camp library's broken dome has no thickness. Where the Stormspire's picture wraps, the two crags that meet have the same folds (`FOLDS[s % 5]`).
 - **Pace:** do the lands change often enough? The Plague Quarter, the Bone Wastes and the Sunken Library have one chapter each.
 - **Done when** the user has checked these, and fixes are in.
 
@@ -431,6 +431,7 @@ Rare, found in review:
 
 ## Recently done
 In short, newest first. How each works is in the other docs, and the whole story in git.
+- **Five lands and the camp's horizon touched up:** each Kingswood oak has a treetop of its own, sharp rocks lit by the lava in Emberhold, craggier peaks in the Stormspire, and mends to the library, the plague land's church, and the camp's far cathedral and library.
 - **All fourteen lands painted anew by the forge:** old oaks, broken cliffs, a volcano that smokes, a library whose books fly, on the road, the region map and the camp's horizon. They slide by smoothly, with every art pixel one width.
 - **The forge, our own art tool:** it draws pixel art in the game's look from code, for free: wood, metal, carved and mossy stone, walls and arches, cloth, fire, pots, and bodies with a pencil. With it came `/forge`, a blind way to judge
   each change, a handoff to PixelLab, and some thirty samples. [How it draws, and what it taught](FORGE.md).
