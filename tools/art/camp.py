@@ -38,9 +38,11 @@ import random
 from collections import deque
 from pathlib import Path
 
+import numpy as np
 from PIL import Image
 
 import weapons
+from forge_scene import SKY_H as LAND_H, Layer as Land, ramp
 from pixel import dither
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -293,93 +295,132 @@ def skies():
 
 
 def cathedral():
-    """The Hollow Cathedral on the horizon, 320 wide to tile like the lands' own far layers."""
-    w, h = 320, 137
-    im = Image.new("RGBA", (w, h))
-    px = im.load()
-    stone, rim, light = rgb("#3b3350") + (255,), rgb("#4d4468") + (255,), rgb("#9a7fd0") + (255,)
+    """The Hollow Cathedral on the horizon, 320 wide to tile like the lands' own far layers, and painted with the forge's kit as they are."""
+    g = Land(seed=151)
+    far, stone = ramp("#352d49 #3d3454 #483e61 #54496f"), ramp("#241d34 #322945 #433758 #584a70 #74638f")
+    slate, glass = ramp("#1c172b #29213a #382e4c #4b3f62"), ramp("#7c5cb8 #a486dc #d0b8f8")
+    g.hills(16 + 9 * g.wave(70, 1), far, 0.4)
+    for x, w, tall, top in ((34, 9, 44, "broken"), (58, 7, 31, "cone"), (294, 9, 40, "broken"), (277, 6, 27, "broken")):  # What's left of its town.
+        g.tower(x, w, tall, far, top=top, seed=x, stones=(4, 3))
 
-    def box(x0, x1, top):
-        for x in range(x0, x1 + 1):
-            for y in range(top, h):
-                px[x % w, y] = rim if x == x0 else stone
+    def window(x, spring, foot, half):
+        """A lancet: a frame of light stone, glass set deep, a bar down the middle."""
+        g.paint(g.pointed(x, half + 1, spring - 1, foot + 1), stone[4])
+        g.paint(g.pointed(x, half, spring, foot), slate[0])
+        light = g.pointed(x, half - 0.6, spring + 1, foot)
+        g.tone(light, 0.9 - 0.03 * (g.y - spring), glass, 0.2)
+        if half > 2:
+            g.paint(light & (g.dx(x) == 0), slate[0])
 
-    def spire(x0, x1, top, height):
-        mid, half = (x0 + x1) / 2, (x1 - x0) / 2 + 1
-        for j in range(height):
-            for x in range(math.ceil(mid - half * j / height), math.floor(mid + half * j / height) + 1):
-                px[x % w, top - height + j] = stone
+    def wall(x0, x1, top, seed, shade=0.0):
+        g.tone(g.box(x0, top, x1, LAND_H), 0.62 - shade - 0.4 * (g.x - x0) / (x1 - x0) + g.bricks(5, 4, seed) * 0.7, stone, 0.2)
 
-    for x in range(w):
-        for y in range(h - 14 - int(5 * math.sin(x / 26) + 2 * math.sin(x / 9)), h):
-            px[x, y] = stone
-    for x0, top, height in ((128, 58, 30), (170, 58, 30)):
-        box(x0, x0 + 13, top)
-        spire(x0, x0 + 13, top, height)
-        for y in range(top + 8, top + 22):
-            for x in (x0 + 5, x0 + 6, x0 + 8, x0 + 9):
-                px[x, y] = light
-    box(142, 169, 76)
-    for j in range(16):  # The gable between the towers.
-        for x in range(156 - j, 157 + j):
-            if 142 <= x <= 169:
-                px[x, 60 + j] = stone
-    for x in range(148, 165):  # The rose window.
-        for y in range(76, 93):
-            d = math.hypot(x - 156, y - 84)
-            if d < 7.5 and not (abs(d - 4) < .6 or x == 156 or y == 84):
-                px[x, y] = light
-    box(184, 246, 96)
-    for x in range(190, 246, 9):  # The nave: windows and buttresses.
-        for y in range(103, 118):
-            px[x, y] = px[x + 1, y] = light
-        box(x + 4, x + 5, 92)
-    box(214, 221, 82)
-    spire(214, 221, 82, 26)
-    for x0, top in ((30, 104), (54, 112), (290, 108)):  # Broken towers further off.
-        box(x0, x0 + 8, top)
-        spire(x0, x0 + 8, top, 12)
-    im.save(OUT / "far_cathedral.png")
+    # The nave behind, under a steep roof, with a thin spire where its arms cross.
+    wall(182, 250, 95, 3, 0.1)
+    g.tone(g.inside([(180, 95), (180, 74), (246, 74), (252, 95)]), 0.8 - 0.022 * (g.y - 74) - 0.2 * ((g.y - 74) % 4 < 1), slate, 0.2)
+    g.tone(g.box(180, 73, 246, 73), 0.9 + 0 * g.x, stone)
+    g.tone(g.box(180, 95, 252, 96), 0.95 - 0.4 * (g.y - 95), stone)
+    g.tone(g.inside([(212, 75), (217, 36), (222, 75)]), 0.62 - 0.12 * g.dx(217), slate, 0.2)
+    g.line((217, 30), (217, 37), slate[2])
+    for x in (194, 206, 218, 230, 242):
+        window(x, 105, 119, 2.6)
+    for x in (188, 200, 212, 224, 236, 248):  # Its buttresses, stepping out toward the ground, each with a small spire.
+        for y, w in ((90, 1), (107, 2)):
+            g.tone(g.box(x - w, y, x + w, LAND_H), 0.78 - 0.17 * g.dx(x), stone, 0.1)
+        g.tone(g.inside([(x - 1.6, 90), (x, 83), (x + 1.6, 90)]), 0.7 - 0.2 * g.dx(x), stone, 0)
+    # Its front: a gable with the rose window, between two towers.
+    wall(140, 172, 72, 5)
+    g.tone(g.inside([(138, 74), (156, 50), (174, 74)]), 0.6 - 0.012 * g.dx(156), stone, 0.2)
+    for side in (-1, 1):
+        g.line((156, 50), (156 + side * 18, 74), stone[4] if side < 0 else stone[1])
+    d, a = np.hypot(g.dx(156), g.y - 78), np.arctan2(g.y - 78, g.dx(156))
+    g.paint(d < 10, stone[4])
+    g.paint(d < 9, slate[0])
+    g.tone((d < 8.4) & (np.abs((a * 8 / (2 * math.pi)) % 1 - 0.5) < 0.38) & (np.abs(d - 4.4) > 0.6) | (d < 2), 0.95 - 0.05 * (g.dx(156) + g.y - 78 + 6), glass, 0.2)
+    g.tone(g.box(140, 91, 172, 92), 0.95 - 0.4 * (g.y - 91), stone)
+    window(147, 98, 108, 1.8)
+    window(165, 98, 108, 1.8)
+    g.paint(g.pointed(156, 6, 107, LAND_H), stone[4])
+    g.paint(g.pointed(156, 4, 109, LAND_H), slate[0])
+    for x, top, high in ((134, 60, 34), (178, 60, 34)):  # The right one has lost its spire.
+        whole = x < 156
+        g.tone(g.box(x - 8, top, x + 8, LAND_H), 0.56 - 0.045 * g.dx(x) + g.bricks(5, 4, x) * 0.7, stone, 0.2)
+        for y in (top, top + 28, top + 48):
+            g.tone(g.box(x - 9, y, x + 9, y + 1), 0.95 - 0.4 * (g.y - y) - 0.02 * g.dx(x), stone)
+        for q in (-8, 8):  # Corner piers, and their little spires.
+            g.tone(g.box(x + q - 1, top - 4, x + q + 1, LAND_H), 0.74 - 0.18 * g.dx(x + q), stone, 0.1)
+            g.tone(g.inside([(x + q - 1.6, top - 4), (x + q, top - 11), (x + q + 1.6, top - 4)]), 0.7 - 0.2 * g.dx(x + q), stone, 0)
+        if whole:
+            g.tone(g.inside([(x - 7, top), (x, top - high), (x + 7, top)]), 0.62 - 0.085 * g.dx(x) - 0.16 * ((g.y - top) % 4 < 1), slate, 0.2)
+            g.line((x, top - high - 5), (x, top - high), slate[2])
+        else:
+            rag = top - 13 + 9 * g.wave(5, 9) + 0.5 * (g.x - x + 7)
+            g.tone(g.inside([(x - 7, top), (x - 3.6, top - 16), (x + 3.6, top - 16), (x + 7, top)]) & (g.y > rag), 0.62 - 0.085 * g.dx(x) - 0.16 * ((g.y - top) % 4 < 1), slate, 0.2)
+        window(x, top + 9, top + 24, 3)
+        window(x, top + 35, top + 44, 1.8)
+    g.hills(7 + 6 * g.wave(36, 7), stone[:4], 0.5)
+    g.image().save(OUT / "far_cathedral.png")
 
 
 def library():
-    """The Sunken Library on the horizon, its cracked dome leaning out of a lake. 320 wide to tile, as above."""
-    w, h = 320, 137
-    im = Image.new("RGBA", (w, h))
-    px = im.load()
-    stone, rim, dark = rgb("#2f5054") + (255,), rgb("#4a7476") + (255,), rgb("#1f3a40") + (255,)
-    light, water, glint = rgb("#7fdccb") + (255,), rgb("#28484e") + (255,), rgb("#5a9490") + (255,)
-    shore, cx = h - 20, 156
-    for x in range(w):  # the far bank
-        for y in range(shore - 6 - int(3 * math.sin(x / 51 * 2 * math.pi / 1.0) + 2 * math.sin(x * math.pi / 40)), h):
-            px[x, y] = dark
-    for x in range(cx - 30, cx + 31):  # the hall under the dome, its columns
-        for y in range(84, shore):
-            px[x, y] = rim if (x - cx) % 10 < 2 else stone
-            if (x - cx) % 10 in (5, 6, 7) and y > 92:
-                px[x, y] = light if (x - cx) // 10 in (-2, 0, 1) else dark
-    for x in range(cx - 34, cx + 35):
-        for y in range(81, 85):
-            px[x, y] = rim
-    for x in range(cx - 29, cx + 30):  # the dome, with a piece broken out of it
-        for y in range(52, 81):
-            if ((x - cx) / 29) ** 2 + ((y - 81) / 29) ** 2 <= 1:
-                broken = math.hypot(x - cx - 13, y - 58) < 9 + 2 * math.sin(x * 1.7)
-                if not broken:
-                    px[x, y] = rim if x < cx - 20 + (81 - y) * 0.4 or (x - cx) % 12 == 0 else stone
-                elif y > 58:
-                    px[x, y] = light
-    for y in range(40, 53):  # the lantern on top, askew
-        for x in range(cx - 7 + (52 - y) // 5, cx - 1 + (52 - y) // 5):
-            px[x, y] = rim if y in (40, 41) else stone
-    for x0, top in ((98, 92), (110, 98), (206, 88), (219, 101), (30, 104), (280, 100)):  # columns left standing in the lake
-        for x in range(x0, x0 + 4):
-            for y in range(top + (x % 3), h):
-                px[x, y] = rim if x == x0 else stone
-    for y in range(shore, h):
-        for x in range(w):
-            px[x, y] = glint if (y * 13 + x // 8) % 7 == 0 and math.sin(x * math.pi / 32 + y) > 0.2 else water
-    im.save(OUT / "far_library.png")
+    """The Sunken Library on the horizon, its cracked dome standing in a lake. 320 wide to tile, as above."""
+    g = Land(seed=161)
+    bank, stone = ramp("#1c353b #234046 #2b4d52 #35595d"), ramp("#152a30 #20404a #315a60 #487a7c #6ea29e")
+    glow, dark, shore, cx = ramp("#3f9c92 #70ccbc #b4f4e4"), ramp("#0e1f25")[0], LAND_H - 20, 156
+    g.hills(27 + 8 * g.wave(60, 1), bank, 0.4)
+
+    def column(x, top, w, whole=False):
+        ragged = top + (0 if whole else 3 * g.noise(3, 1e6, x))
+        g.tone((np.abs(g.dx(x)) <= w / 2) & (g.y >= ragged) & (g.y < shore + 1), 0.68 - 0.8 * g.dx(x) / w - 0.1 * (g.dx(x) % 2 < 1), stone, 0.1)
+        if whole:
+            g.tone((np.abs(g.dx(x)) <= w / 2 + 1.5) & (g.y >= top - 2) & (g.y < top + 1), 0.95 - 0.25 * (g.y - top + 2), stone, 0)
+
+    # Wings to either side, roofless, some of their columns still up.
+    for x, top, whole in ((92, 96, 0), (102, 88, 1), (112, 88, 1), (200, 88, 1), (210, 88, 1), (220, 99, 0), (232, 105, 0), (30, 103, 0), (284, 100, 1), (296, 107, 0)):
+        column(x, top, 5, whole)
+    for x0, x1 in ((98, 124), (188, 214)):  # The beams they carry.
+        g.tone(g.box(x0, 83, x1, 86), 0.9 - 0.2 * (g.y - 83), stone, 0.1)
+    # The hall under the dome: columns, and light between them.
+    g.tone(g.box(cx - 32, 84, cx + 32, shore), 0.3 - 0.005 * g.dx(cx), stone, 0.2)
+    for i, x in enumerate(range(cx - 25, cx + 26, 10)):
+        g.paint(g.pointed(x, 2.6, 93, shore), dark)
+        if i in (1, 3, 4):
+            g.tone(g.pointed(x, 2, 94, shore), 0.95 - 0.028 * (g.y - 92), glow, 0.3)
+    for x in range(cx - 30, cx + 31, 10):
+        column(x, 88, 4, True)
+    for y0, y1, w in ((79, 81, 36), (82, 84, 34)):
+        g.tone(g.box(cx - w, y0, cx + w, y1), 0.95 - 0.2 * (g.y - y0) - 0.006 * g.dx(cx), stone, 0.1)
+    # The dome: a round thing in one light, with ribs that run up to its top and a side of it fallen in.
+    R, foot = 30, 78
+    u, v = g.dx(cx) / R, (foot - g.y) / (R * 1.02)
+    inside = (np.hypot(u, v) <= 1) & (v >= 0)
+    across = np.clip(u / np.sqrt(np.clip(1 - v * v, 1e-3, 1)), -1, 1)
+    rib = np.abs((np.arcsin(across) / (math.pi / 7) + 50.5) % 1 - 0.5) < 0.09 + 0.06 * v
+    g.tone(inside, 0.5 - 0.42 * u + 0.24 * v + 0.16 * rib - 0.12 * ((foot - g.y) % 7 < 1), stone, 0.25)
+    away = np.hypot(g.dx(cx + 14), (g.y - 57) * 0.9)
+    ragged = 9.5 + 5 * (g.noise(4, 4, 3) - 0.5)
+    g.paint(inside & (away < ragged + 1.3), stone[4])  # Its broken edge...
+    g.paint(inside & (away < ragged), dark)
+    g.tone(inside & (away < ragged) & (g.y > 61 - 2 * g.noise(5, 1e6, 4)), 0.05 + 0.03 * (g.y - 56), glow, 0.4)  # ...and the light inside.
+    gone = (away < ragged) & (np.hypot(u, v) > 0.86) & (g.y < 60)
+    g.a = np.where(gone, 0.0, g.a)  # Open to the sky at its rim.
+    g.tone(g.box(cx - 6, 44, cx + 4, 48), 0.9 - 0.2 * (g.y - 44) - 0.05 * g.dx(cx), stone, 0.1)  # The lantern on top.
+    g.tone(g.box(cx - 4, 36, cx + 2, 43), 0.6 - 0.1 * g.dx(cx - 1), stone, 0.1)
+    g.paint(g.box(cx - 2, 38, cx, 43), glow[1])
+    g.tone(g.inside([(cx - 6, 36), (cx - 1, 28), (cx + 4, 36)]), 0.65 - 0.1 * g.dx(cx - 1), stone, 0.1)
+    # The lake: everything over it stands in it, upside down and broken by ripples.
+    top = g.c.copy()
+    lake = g.y >= shore
+    deep = (g.y - shore).astype(int)
+    rows = np.clip(shore - 1 - 2 * deep, 0, LAND_H - 1)
+    shift = np.round(1.3 * np.sin(g.y * 1.9 + g.x * 0.12)).astype(int)
+    seen = top[rows, (g.x.astype(int) + shift) % 320]
+    g.tone(lake, 0.6 - 0.02 * deep, ramp("#1a343b #21424a #2a5058"), 0.3)
+    g.paint(lake, seen, 0.45)
+    shine = (g.noise(16, 1.1, 5) > 0.72) & lake
+    g.paint(shine, stone[3], 0.8)
+    g.paint((deep == 0) & lake, stone[3], 0.7)
+    g.image().save(OUT / "far_library.png")
 
 
 def woods(trees):
