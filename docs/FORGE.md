@@ -78,6 +78,8 @@ Good for any art made here. The name in brackets is what does it in the code.
 - Bark, rock and cloud are drawn as what they are, never as soft noise: plates with cracks between them (`trunk`), broken faces (`cliff`, `broken`), banks with a flat foot and a heaped top (`clouds`), round heaps that run into one another (`billows`, whose `blend` is small: a hard crease between two makes stones of them, and too much makes a smear).
 - Everything stands on something. A trunk widens into roots, crystals and spears come up through rock or snow, and grass grows over the foot of whatever has been there long. What's seen from the road stands side-on with its feet on one line: a prop
   turned at an angle looks pasted on.
+- What repeats far off (books on a wall) comes in sets of nearly one color and height, with a passage here and there for the eye to rest on. Each in a color of its own is confetti.
+- A building is lit from one side: its tower throws shade on what's behind it, its eaves on the wall, and its windows are set deep.
 - Things are square or they've fallen flat. A picture slid sideways to lean looks broken, so a toppled bookcase is turned a full quarter and lies on the floor.
 - Nothing is cut off straight at an edge: shelf mushrooms are round at both ends, and stand on the face of the trunk as well as its sides (`bracket`).
 - Smoke rises from the whole of what burns, spreads and leans with the wind. A mountain runs out from its top in gullies, and spreads at its foot.
@@ -89,7 +91,8 @@ Good for any art made here. The name in brackets is what does it in the code.
 - What's far takes on the color of the air. The higher contrast is kept for the fighters: only they have a black outline, so a forged piece loses its own when it's set in (`Layer.put`).
 - Repeated things differ in what they are, not only in their seed: each floating island carries something else, each house has its own width, door and mark, and peaks come in uneven groups. Trees stand old
   beside young, some near one another and some far apart: three of a size at even gaps look like an orchard.
-- A thick tree is one piece, roots to boughs (`oak`). A trunk laid over boughs drawn apart jumps sideways where they meet. A mountain has several summits on one skyline (`massif`), never one triangle.
+- A thick tree is one piece, roots to boughs (`oak`). A trunk laid over boughs drawn apart jumps sideways where they meet. A mountain has several summits on one skyline (`massif`), never one triangle; on a narrow crag its crests hardly wander (`stray`), or its sides break up into blotches.
+- Where a mountain meets a plain, its slopes run out into it and break up into scree. A straight line there cuts it off, a smooth fade is a smear, round lobes are a curtain's hem, and little peaks in front of it look like tents.
 - What stands far belongs to the far layer whole: the layers scroll at their own speeds, so a chain hung in the near one comes off its island, and an arch in the sky slides off the columns that should hold it.
 - The brightest spot is up in the sky, not at the fighters' height, and a pale enemy needs a darker land behind it (the Frostpass).
 - Look at it with the knight and an enemy in it (`world.scene`), and across the seam where it repeats. The sky's top row is all one color, since it fills the screen above on a tall phone (`Layer.even`), and the
