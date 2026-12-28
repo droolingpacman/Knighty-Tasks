@@ -416,6 +416,66 @@ The user likes both and keeps them for later; nothing of them is in the game.
 - More animation: hero hit and death frames.
 - A release build signed with a private key, and a store listing.
 
+### A town of his own
+The user's idea, for much later: past a certain rank the camp grows into a town or a city. Less a mini game than a game within the game. How it ties in is open, so what follows is options and suggestions; nothing is settled.
+
+**Why it fits.** Nothing opens after Warlord (about day 157), so the last six ranks only add to his strength: the town could be what they open. It also shows what the player's own days have built, which a number can't.
+
+**How it could be played**
+| Way | What it is | For | Against |
+|---|---|---|---|
+| **A road from the camp** (suggested) | A path by the tent leads to a street seen from the side, with set plots. The player picks what goes on each and it grows in steps. The street gets longer with each rank | Looks like the rest of the game, the forge draws it with its kit for lands, works with one thumb, can start small | Fewer choices of layout |
+| **A map from above** | Free building on a grid, with roads, walls and neighbors that matter | The most of a real city builder | All its art is seen from a new side, and small tiles are hard to hit on a phone. The biggest job by far |
+| **Taking back the lands** | Each land he has crossed has a ruin to rebuild, on the region map | Gives old lands a use | Spread out: never one place that's his |
+| **It builds itself** | No choices: it grows from what was logged | Nothing to look after | Something to look at, not a game. Better as a part of the first |
+
+The camp itself stays small and quiet with any of them: it's where [Last Light](CAMP.md#what-its-for) is held. Its [growing with him](#14-the-camp-last-light-as-a-place-of-its-own) (part e) comes first and leads up to this.
+
+**How real life could build it** (suggested). Each task logged is a stretch of work by the town's builders, on top of what it pays now, so nothing else gets poorer. Each category has its own quarter and works fastest there, and any
+task helps a little anywhere, so a player who logs no Work tasks isn't stuck. After a year the town looks like the life behind it.
+| Category | Its quarter | Could hold |
+|---|---|---|
+| Care | Homes | Cottages, an infirmary, a stable |
+| Chores | The yards | A sawmill, a smithy, a well, a market |
+| Work | The hall | An archive, a map room, a town hall |
+| Health | The green | A training yard, a bathhouse, an orchard |
+| Personal | The lanes | A tavern, a theater, a stargazer's tower |
+
+**What there would be to do**
+- **Choose:** what to build next, what goes on a plot, and which of two ways a building grows (the tavern gets rooms, or a stage).
+- **Meet people:** someone comes to live there from each land he has crossed, with a line or two and a small wish, such as a lamp by the bridge. Vesper and Alistair have opinions.
+- **Look:** smoke, lit windows at night, snow, the holidays, the cats. It follows the clock and the season as the camp does.
+
+**What it could give back**
+- **Looks and stories only:** safe for the balance, but it may feel like it doesn't matter.
+- **Comforts** (suggested): longer time away, a little more Gold, outfits and camp pieces, a daily gift from a building. Felt, without making him hit harder.
+- **Strength:** ATK and HP from buildings. The strongest pull, but then it's one more thing that has to be kept up, and the year has to be tuned again.
+
+**A home for other systems, not one more pile.** Several plans could be a building instead of another menu: the War Table in the hall, relics in a museum, [dungeons](#6-adventure-daily-dungeons) through the gate, [companions](#4-companions) in the stable,
+the second guide in the graveyard. That would keep a long game from getting too full.
+
+**When it opens**
+- **Lord Commander** (suggested, about day 183): fills the empty ranks, a quarter for each of the next five. A signpost at the camp could hint at it long before.
+- **Banneret** (about day 25), when the tutorial ends: more players see it, but the early game is full already.
+
+**If he starts over** (new game plus, above): the town could reset with the rest, stay as it is, or be found again as the ruins of an older one, to rebuild on. The last suits the story best, and a layer from each round shows how long the player has been here.
+
+**Rules to keep**
+- Nothing burns down, is raided, decays or leaves because of a missed day. No timers to wait out or pay past, and no reminders to come and collect.
+- A look a day, a minute or two, is enough. Tasks build it; tapping more doesn't.
+- It never runs out: when every plot is full, there's another street or another step.
+
+**Settle with the user first:** which way it's played, what it gives back, when it opens, what happens when he starts over, and its name and story.
+
+**In steps, each worth having by itself**
+1. A picture of the finished street from the forge, and one building in its steps from plot to grown, to see whether the user likes the idea before anything is built.
+2. The road from the camp and one quarter: plots, building by logging, saved (`/save-change`).
+3. People, and their wishes.
+4. The other quarters, one with each rank.
+5. Other systems moving in.
+
+**Done when** the user has picked from the options, the design has a document of its own, and the steps are items of their own in this list.
+
 ## Ideas
 (Unsorted. Add freely; they get sorted into the list above from time to time.)
 - Gear borders: the same on the Look page's armor tiles, and borders of their own for skills, which keep the plain frame. On the phone, see whether ★3 and ★4 Iron can be told apart, whether a pull of 30 still reads,
