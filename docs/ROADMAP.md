@@ -435,6 +435,7 @@ Rare, found in review:
 
 ## Recently done
 In short, newest first. How each works is in the other docs, and the whole story in git.
+- **Update downloads go on when Settings is closed,** aren't fetched twice, and no longer fail for taking over 30 seconds ([how](DESIGN.md#updates)).
 - **Every gear grade has a drawn border that grows with its stars,** in place of a thin colored line: the bare frame, then its corners, a crest (a skull, a halo, a dragon's face) and at four stars the rest of it, on the Gear tab, in
   the item's pop-up and among the Shop's results ([how](MENUS.md#collection-tiles)).
 - **Every land has a landmark of its own,** in place of one stone tower in seven of them: a timber lookout, a robbers' hideout cut into the rock, a post mill, a square ruined castle, a church with a crooked spire, a giants' foundry, a crown of claws. The bridge on the Robbers' Road hangs between two rocks.
