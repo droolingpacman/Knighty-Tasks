@@ -41,8 +41,10 @@ func _init(crop: Array) -> void:
 
 ## Shows him in a look, in the dark while it's `locked`: at once, or in a moment if his clothes have yet to be read.
 func dress(look: Dictionary, armor_grade: int, locked := false) -> void:
+	var sheets := HeroLook.sheets(look, armor_grade)
+	sheets.erase("arc") # He only stands here: no slash to read or wait for.
 	_wanted = {
-		"sheets": HeroLook.sheets(look, armor_grade),
+		"sheets": sheets,
 		"colors": HeroLook.targets(look, 0, armor_grade),
 		"light": DARK if locked else Color.WHITE,
 	}
@@ -62,7 +64,7 @@ func _process(_delta: float) -> void:
 func _show_wanted() -> void:
 	var rig := HeroLook.rig()
 	for slot: String in rig.order(_standing()):
-		if slot == "weapon" or slot == "arc":
+		if not _wanted["sheets"].has(slot): # his weapon and its slash
 			continue
 		if not _layers.has(slot):
 			_layers[slot] = _layer()

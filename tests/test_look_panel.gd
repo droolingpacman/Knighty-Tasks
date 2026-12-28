@@ -99,3 +99,17 @@ func test_an_outfit_this_build_does_not_know_counts_as_none() -> void:
 	_panel.refresh()
 	assert_true(_panel._outfits[""].selected)
 	_teardown()
+
+
+func test_a_tile_changes_at_once_when_its_clothes_are_read_already() -> void:
+	_setup()
+	var tile: LookTile = _panel._outfits[""]
+	var look := HeroLook.default_look()
+	tile.dress(look, 3)
+	if not tile._wanted.is_empty():
+		tile._show_wanted()
+	look["eyes"] = 3
+	tile.dress(look, 3)
+	assert_true(tile._wanted.is_empty(), "nothing left to wait for")
+	assert_eq(tile._shown["colors"]["eyes"], HeroLook.EYE_COLORS[3][1])
+	_teardown()
