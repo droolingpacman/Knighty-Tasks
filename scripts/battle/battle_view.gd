@@ -1504,6 +1504,7 @@ func _sync_biome(delta: float) -> void:
 		var first := _biome == ""
 		var arrived: bool = b["id"] != _biome
 		_new_look = new_look
+		_even_pixels(new_look)
 		_biome = b["id"]
 		_old_layers = _layers
 		_layers = Biomes.layers(_biome, _new_look)
@@ -1511,6 +1512,16 @@ func _sync_biome(delta: float) -> void:
 		if arrived and not first:
 			_banner("Chapter %d · %s" % [Biomes.chapter_of(Game.state.stage), b["name"]], UITheme.GOLD)
 	_fade = minf(_fade + delta / BIOME_FADE, 1.0)
+
+
+## The new lands' art pixels are all one width on any screen, and their far and middle layers glide (see _draw_layer).
+func _even_pixels(on: bool) -> void:
+	if on and material == null:
+		var even := ShaderMaterial.new()
+		even.shader = preload("res://scripts/battle/even_pixels.gdshader")
+		material = even
+	elif not on:
+		material = null
 
 
 func _draw() -> void:
@@ -1555,10 +1566,10 @@ func _draw_biome(layers: Dictionary, alpha: float) -> void:
 	if top > 0.0: # the sky's top row carries on up
 		draw_rect(Rect2(0, 0, size.x, top + PIXEL_SCALE), _sky_top(layers["sky"]) * tint)
 	_draw_layer(layers["sky"], 0.0, top, dist, tint)
-	_draw_layer(layers["far"], 0.15, top, dist, tint)
+	_draw_layer(layers["far"], 0.15, top, dist, tint, _new_look)
 	if layers.has("books"):
 		FlyingBooks.draw(self, layers["books"], false, top, dist, _time, PIXEL_SCALE, tint)
-	_draw_layer(layers["mid"], 0.45, top, dist, tint)
+	_draw_layer(layers["mid"], 0.45, top, dist, tint, _new_look)
 	if layers.has("books"):
 		FlyingBooks.draw(self, layers["books"], true, top, dist, _time, PIXEL_SCALE, tint)
 	_draw_layer(layers["ground"], 1.0, _ground_y(), dist, tint)
@@ -1572,10 +1583,13 @@ func _sky_top(sky: Texture2D) -> Color:
 	return _sky_tops[sky]
 
 
-func _draw_layer(texture: Texture2D, speed: float, y: float, dist: float, tint := Color.WHITE) -> void:
+## `glide`: it moves by less than an art pixel at a time. The road doesn't, since the fighters' feet move by whole ones.
+func _draw_layer(texture: Texture2D, speed: float, y: float, dist: float, tint := Color.WHITE, glide := false) -> void:
 	var w := texture.get_width() * PIXEL_SCALE
 	var h := texture.get_height() * PIXEL_SCALE
-	var x := -snappedf(fposmod(dist * speed, w), PIXEL_SCALE)
+	var x := -fposmod(dist * speed, w)
+	if not glide:
+		x = snappedf(x, PIXEL_SCALE)
 	while x < size.x:
 		draw_texture_rect(texture, Rect2(x, y, w, h), false, tint)
 		x += w

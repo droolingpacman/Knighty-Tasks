@@ -1099,9 +1099,12 @@ func test_the_new_lands_switch_changes_the_battle_at_once_and_back() -> void:
 	assert_true(s.settings["dev_lands"])
 	view._sync_biome(0.0)
 	assert_eq(view._layers, Biomes.layers(id, true))
+	assert_true(view.material != null, "with every art pixel one width")
+	assert_eq(view.texture_filter, CanvasItem.TEXTURE_FILTER_PARENT_NODE, "(a filter would blur the fighters, its children)")
 	lands.button_pressed = false
 	view._sync_biome(0.0)
 	assert_eq(view._layers, Biomes.layers(id), "and back")
+	assert_eq(view.material, null)
 	view.free()
 	d.free()
 	_teardown()
