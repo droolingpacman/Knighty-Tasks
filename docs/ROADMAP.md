@@ -520,6 +520,8 @@ Rare, found in review:
   move in `Boot._mount` when only `prev.pck` is there, and limit its loop to two passes. Both need a new base, so do them with the next one.
 - **Big gear pulls look crowded:** among the Shop's results, a border's ornaments overlap a little between rows when many high grades come at once: a ★4 foot is partly hidden by the crest under it, spikes of neighbors cross, and the glows of rare
   tiles side by side meet. Stars and "NEW" still read. More `v_separation` for gear in `ShopPanel._show_results` should do; there's height to spare.
+- **Two tasks can end up with one name:** Edit task lets a task be renamed to a name another one has. Nothing is lost, but New task then only finds the first of them. Edit task could say so too.
+- **New task, when the name is there already,** still lights its own guess on the dimmed tiles, not that task's category and size. "Edit it" opens with the right ones. Lighting none would do.
 
 ## Recently done
 In short, newest first. How each works is in the other docs, and the whole story in git.
