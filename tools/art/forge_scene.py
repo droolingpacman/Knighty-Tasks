@@ -260,9 +260,10 @@ class Layer:
             high = t + (small - 0.5) * 0.75 + (self.noise(7, 6, seed + 6) - 0.5) * 0.25 + np.where(left, 0, 0.1)
             self.tone(on & (high < snowline), v + 0.12, snow, 0.35)
 
-    def massif(self, cx, ridge, rock, snow=None, snowline=0.6, seed=0, foot=None, rough=1.0, grain=0.6):
+    def massif(self, cx, ridge, rock, snow=None, snowline=0.6, seed=0, foot=None, rough=1.0, grain=0.6, stray=1.0, soft=0.3):
         """A mountain with a real skyline: `ridge` is [(x from its middle, height), ...] from left to right. From every summit on it a crest wanders down, light on
-        its left and shade on its right, and from every saddle a gully; the snow lies by height, so all its summits share one line of it. `grain`: how strong the folds in its sides are."""
+        its left and shade on its right, and from every saddle a gully; the snow lies by height, so all its summits share one line of it. `grain`: how strong the folds in its sides are.
+        `stray`: how far its crests wander. On a narrow crag that must be little, or its sides break up into blotches."""
         foot = self.h if foot is None else foot
         xs, hs = np.array(ridge, float).T
         dx = self.dx(cx)
@@ -276,7 +277,7 @@ class Layer:
             drop = np.maximum(self.y - (foot - hs[i]), 0)
             top = k % 2 == 0
             wander = (self._along(drop + 40 * k, 13, seed + 7 + k) - 0.5) * 13 + (self._along(drop + 9 * k, 4.5, seed + 27 + k) - 0.5) * 5
-            at = dx - (xs[i] + (wander - wander[0]) * np.clip(drop / 12, 0, 1) + (0.16 if top else -0.12) * drop)
+            at = dx - (xs[i] + (wander - wander[0]) * stray * np.clip(drop / 12, 0, 1) + (0.16 if top else -0.12) * drop)
             passed += at > 0
             near = np.minimum(near, np.abs(at)) if top else near
         lit = passed % 2 < 1
@@ -284,10 +285,10 @@ class Layer:
         small = self._along(run, 8, seed + 4) * 0.6 + self._along(run + self.y * 0.35, 3.6, seed + 5) * 0.4
         v = np.where(lit, 0.68, 0.22) + (small - 0.5) * grain + 0.12 * (near < 1.1) - 0.1 * fall
         on = (down >= 0) & (self.y < foot) & (dx >= xs[0]) & (dx <= xs[-1])
-        self.tone(on, v, rock, 0.3)
+        self.tone(on, v, rock, soft)
         if snow is not None:
             high = fall + (small - 0.5) * 0.5 + (self.noise(9, 6, seed + 6) - 0.5) * 0.22 + np.where(lit, 0, 0.08)
-            self.tone(on & (high < snowline), v + 0.12, snow, 0.3)
+            self.tone(on & (high < snowline), v + 0.12, snow, soft)
 
     def _along(self, u, scale, seed):
         """Noise along one number a pixel, 0 to 1."""

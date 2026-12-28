@@ -765,15 +765,29 @@ def plague():
     far.haze(air, 84, 132, 0.55)
     church, slate = between(ramp("#262d29 #363e36 #485145 #5c6652"), air, 0.2), between(ramp("#1b211f #29302c #38413a #4a5448"), air, 0.2)
     far.tower(275, 15, 94, church, roof=slate, windows=(), seed=4)  # The church, darker than the houses round it, with nothing before its door.
-    far.paint(far.pointed(275, 3, H - 78, H - 72), slate[0])
-    far.tone(far.box(282, H - 50, 312, H), 0.6 - 0.012 * far.dx(297) + far.bricks(6, 5, 7), church)
-    far.tone(far.inside([(281, H - 49), (283, H - 68), (309, H - 68), (315, H - 49)]), 0.75 - 0.02 * (far.y - H + 68) - 0.2 * (far.y % 3 < 1), slate)
-    for x in (289, 297, 305):
-        far.paint(far.pointed(x, 2, H - 38, H - 27), thin(lamp[None], 0.25)[0])
-    for x in (285, 293, 301, 309):  # Its buttresses.
-        far.tone(far.box(x - 1, H - 44, x + 1, H), 0.85 - 0.16 * far.dx(x) - 0.3 * (far.y < H - 42), church)
-    far.paint(far.pointed(275, 4, H - 24, H), slate[0] * 0.8)
-    far.tone(far.box(266, H - 5, 313, H), 0.7 - 0.12 * (far.y - H + 5), church)  # The step it stands on.
+    for y in (H - 66, H - 46, H - 28):  # Its storeys, each with a course of stone that throws a line of shade.
+        far.tone(far.box(267, y, 283, y), 0.95 - 0.05 * far.dx(268), church)
+        far.tone(far.box(268, y + 1, 282, y + 1), 0.12 - 0.01 * far.dx(268), church)
+    far.paint(far.pointed(275, 3, H - 78, H - 72), slate[0] * 0.8)
+    wall_ = far.box(283, H - 50, 312, H)
+    far.tone(wall_, 0.56 - 0.01 * far.dx(297) + far.bricks(6, 5, 7) - 0.42 * (far.dx(283) < 5) - 0.32 * (far.y < H - 46), church)  # Its nave, in the shade of the tower and the eaves.
+    top, eave = H - 71, H - 49
+    slope = (far.y - top) / (eave - top)
+    far.tone((slope >= 0) & (slope <= 1) & (far.x >= 282) & (far.dx(311) < 3 * slope), 0.9 - 0.35 * slope - 0.22 * ((far.y - top) % 4 < 1) - 0.4 * (far.dx(283) < 7 - 5 * slope), slate)
+    far.tone(far.box(283, top - 1, 311, top - 1), 1.0 + 0 * far.x, church)  # The ridge, and the cross at its end.
+    far.paint(far.box(309, top - 11, 310, top - 2) | far.box(306, top - 8, 313, top - 7), slate[0])
+    for x in (291, 299, 307):
+        far.paint(far.pointed(x, 3, H - 38, H - 25), slate[0] * 0.75)  # Set deep in the wall, with a stone bar down the middle.
+        far.paint(far.pointed(x, 2, H - 37, H - 26), thin(lamp[None], 0.25)[0])
+        far.paint(far.box(x, H - 40, x, H - 26), slate[1])
+        far.tone(far.box(x - 3, H - 24, x + 3, H - 24), 0.95 + 0 * far.x, church)
+    for x in (287, 295, 303, 311):  # Its buttresses step out toward the ground, lit on the left.
+        for y0, w in ((H - 43, 0), (H - 26, 1)):
+            far.tone(far.box(x - w, y0, x + 1, H), 0.95 - 0.4 * (far.x > x) - 0.08 * (far.y - y0) * (far.y < y0 + 2), church)
+        far.tone(far.box(x + 2, H - 41, x + 2, H), 0.08 + 0 * far.x, church)
+    far.paint(far.pointed(275, 5, H - 24, H), church[-1])
+    far.paint(far.pointed(275, 4, H - 23, H), slate[0] * 0.7)
+    far.tone(far.box(266, H - 5, 313, H), 0.85 - 0.14 * (far.y - H + 5), church)  # The step it stands on.
     far.haze(ramp("#767c42")[0], 104, 150, 0.2)
     keep = far.c[97:, 266:312].copy()
     for i, x in enumerate(range(26, 340, 41)):
@@ -804,7 +818,7 @@ def plague():
     cart.add(rod((16, 0, 5), (29, 7, 5), 0.9) | rod((16, 0, -5), (29, 7, -5), 0.9), "wood")
     mid.put(cart.draw(), 82, H - 1, dark, 0.4)
     green = ramp("#3c5a16 #6d8e22 #a8c838 #e0f07a #fbffd0")
-    for x in (176, 318):  # Braziers of burning herbs.
+    for x in (176,):  # A brazier of burning herbs.
         mid.glow(x, H - 26, 34, ramp("#b4d23c")[0], 0.42)
         mid.flame(x, H - 21, 12, 17, green, x)
         mid.tone((np.abs(mid.dx(x)) < 8 - (mid.y - H + 21) * 0.7) & (mid.y >= H - 21) & (mid.y < H - 14), 0.6 - 0.06 * mid.dx(x) + 0.25 * (mid.y < H - 20), dark)
@@ -944,7 +958,7 @@ def stormspire():
     rock = ramp("#26334a #35455f #4a5c78 #667a94 #8d9fb4")
     for x, s, ridge in ((44, 1, ((-15, 20), (-7, 40), (-3, 37), (1, 52), (5, 39), (12, 18))), (110, 2, ((-24, 18), (-14, 43), (-9, 38), (4, 66), (9, 58), (12, 61), (24, 20))),
             (168, 3, ((-20, 20), (-8, 47), (-2, 41), (6, 56), (20, 18))), (220, 4, ((-17, 18), (-3, 70), (2, 60), (8, 50), (11, 53), (20, 20))), (268, 5, ((-19, 20), (-10, 38), (-4, 34), (3, 49), (18, 20))), (316, 6, ((-14, 22), (0, 60), (5, 46), (9, 49), (18, 20)))):
-        far.massif(x, ridge, between(rock, mist, 0.42), seed=s * 9, grain=0.34)
+        far.massif(x, ridge, between(rock, mist, 0.42), seed=s * 9, grain=0.2, stray=0.45, soft=0.1)
     far.haze(mist, 74, 122, 0.5)
     far.bolt([(79, 24), (82, 33), (73, 42), (78, 50), (74, H - 75)], flash, air, 1)  # It finds the peaks.
     for x, s, ridge in (  # Crags the storm has gnawed at: needles, stumps and broken shoulders, no two alike.
@@ -953,7 +967,7 @@ def stormspire():
             (134, 9, ((-28, 18), (-19, 47), (-15, 43), (-3, 86), (0, 78), (3, 80), (11, 48), (15, 52), (27, 20))),
             (214, 10, ((-32, 22), (-22, 58), (-17, 54), (-8, 92), (-5, 89), (-1, 113), (3, 101), (9, 78), (13, 82), (22, 46), (34, 20))),
             (288, 12, ((-27, 20), (-15, 50), (-10, 47), (-3, 80), (1, 76), (7, 99), (10, 84), (18, 45), (27, 20)))):
-        far.massif(x, ridge, rock, between(ramp("#6a7e98 #8fa1b6 #b6c4d2 #dbe4ec"), mist, 0.1), 0.2, seed=s * 9, rough=0.8, grain=0.34)
+        far.massif(x, ridge, rock, between(ramp("#6a7e98 #8fa1b6 #b6c4d2 #dbe4ec"), mist, 0.1), 0.2, seed=s * 9, rough=0.8, grain=0.2, stray=0.45, soft=0.1)
     far.haze(mist, 92, 130, 0.6)
     for k, (tall, tones) in enumerate((("26", "#5d7089 #74879e #92a4b6 #b4c2ce"), ("16", "#4b5d76 #62768e #8092a8 #a4b4c4"))):  # The sea of cloud they stand in.
         g = np.random.default_rng(k + 5)
@@ -979,9 +993,8 @@ def stormspire():
         for i in range(56):
             t = i / 55
             x, y = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t + sag * math.sin(math.pi * t)
-            mid.dot(x, y, iron[3 if i % 3 else 1])
-            if i % 3 == 0:
-                mid.dot(x, y + 1, iron[2])
+            mid.dot(x, y + 1, iron[1], 0.55)
+            mid.dot(x, y, iron[1] if i % 3 else iron[4])  # Dark, with a glint on every link, so it shows on rock and cloud alike.
     mid.lit(182, H - 60, 60, ramp("#8ab0e0")[0], 0.22)
     mid.hills(4 + 4 * mid.wave(20, 3), dark[1:], 0.6)
     mid.grass(3, ramp("#28322f #3d4a42 #5a6a5a"), (2, 6), 3, 4, 1.5)
@@ -1040,6 +1053,7 @@ def emberhold():
     far.glow(vx, top + 1, 22, hot, 0.6, 0.6)
     far.tone(body, 0.5 - 0.22 * np.tanh(fan * 1.5) + (ridge - 0.5) * 0.75 - 0.1 * out, rock, 0.25)
     far.tone(body & (far.y < H - high + 1.6) & (np.abs(dx) < 19), 0.95 - 0.02 * np.abs(dx), ramp("#8a3a22 #d8702c #ffc060"), 0)  # The rim, lit from inside.
+    slopes = far.c.copy()
     for k, (start, bend, reach, thick) in enumerate(((-0.2, -0.24, 78, 3), (-0.24, -0.85, 46, 1.6), (-0.1, 0.22, 86, 2.2), (0.0, 0.62, 58, 1.7), (0.3, 1.0, 30, 1.2))):
         for y in range(int(top) + 3, int(top + reach)):  # Rivers of it, down the gullies, cooling as they go.
             t = (y - top) / reach
@@ -1058,6 +1072,9 @@ def emberhold():
         far.dot(x, y, hot)
         far.dot(x, y + 1, lava, 0.7)
     far.haze(ramp("#8c361d")[0], 66, 122, 0.55)
+    slopes, far.c = far.c, slopes
+    far.haze(ramp("#8c361d")[0], 66, 122, 0.55)
+    slopes, far.c = far.c, slopes
     for tall, tones, s in ((25, "#2f1514 #44201c #5c2c23 #78392a", 21), (18, "#271213 #391a19 #4e251f #672f25", 23)):  # Its broken skirts, one before the other.
         far.hills(tall + 11 * far.wave(24, s) + 3 * far.wave(6, s + 1), ramp(tones), 0.3, s, 0.3)
         far.haze(ramp("#8c361d")[0], 100, 134, 0.3)
@@ -1066,6 +1083,17 @@ def emberhold():
     plain = 17 + 10 * far.wave(44, 5)
     far.hills(plain, ramp("#241011 #341818 #4c2420 #6e3626"), 0.6)
     skirts = np.maximum(plain, 25 + 11 * far.wave(24, 21) + 3 * far.wave(6, 22))
+    reach = 9 + (13 * far._along(fan * 26, 4.5, 41) + 9 * far._along(dx + 200, 3.4, 42) + 5 * far._along(dx + 200, 1.6, 43)) * np.clip(1.3 - np.abs(dx) / 95, 0, 1)  # Its slopes run out into the plain and break up into scree, so no line shows where the one ends and the other begins.
+    kept = (body & (far.y >= H - skirts - 1) & (far.y - (H - 34) < reach)) * 0.9
+    far.c = far.c + (slopes - far.c) * kept[..., None]
+    r = np.random.default_rng(44)
+    for _ in range(90):  # Blocks that rolled down it, thinning out over the plain.
+        x = vx + r.normal(0, 46)
+        y = H - 34 + reach[0, int(x) % 320] + abs(r.normal(0, 5))
+        if y < H - 4 and abs(x - vx) < 100:
+            w = r.integers(1, 4)
+            far.paint(far.box(x, y, x + w, y + 1), ramp("#2c1212")[0], 0.8)
+            far.paint(far.box(x, y - 1, x + w - 1, y), ramp("#7c382a" if r.random() < 0.6 else "#64302a")[0], 0.9)
     for k, (x0, to, late) in enumerate(((150, 102, 0), (187, 219, 0), (134, 152, 0.42))):  # The mountain's rivers come down over its skirts and wander out to the road, wider the nearer. The last parts from the first.
         y0 = H - skirts[x0] - 2
         y0 += (H - y0) * late
@@ -1119,21 +1147,25 @@ def emberhold():
 
 # ---------------------------------------------------------------- The Sunken Library
 
-def books(g, x0, x1, foot, tall, tones, seed, dim=0.0, air=None, gaps=0.16):
-    """A row of them on a shelf: their backs round, some leaning, some gone."""
+def books(g, x0, x1, foot, tall, tones, seed, dim=0.0, air=None, gaps=0.16, sets=False):
+    """A row of them on a shelf: their backs round, some leaning, some gone. `sets`: they stand in sets of nearly one height and color, plain backs: from afar, single ones are confetti, and sets all alike are railings."""
     r = np.random.default_rng((g.seed, seed))
-    x = x0
+    x, left = x0, 0
     while x < x1 - 1:
         w, h = int(r.integers(2, 5)), int(tall * r.uniform(0.62, 0.98))
+        if sets:
+            if left <= 0:
+                left, tone_, tall_, there = int(r.integers(3, 8)), tones[int(r.integers(len(tones)))], h, r.random() > gaps
+            left, w, h = left - 1, int(r.integers(2, 5)), tall_ - int(r.random() < 0.3) - 2 * int(r.random() < 0.12)
         w = min(w, int(x1 - x))
-        if r.random() > gaps:
-            tone = tones[int(r.integers(len(tones)))]
+        if there if sets else r.random() > gaps:
+            tone = tone_ * r.uniform(0.8, 1.15) if sets else tones[int(r.integers(len(tones)))]
             tone = tone if air is None else between(tone, air, dim)
             for k in range(w):
                 shade = (1.0, 1.3, 0.8, 0.62)[min(k + (w < 3), 3)]
                 for y in range(h):
-                    g.dot(x + k, foot - y, np.clip(tone * shade * (1.35 if y in (h - 3, 2) and w > 2 else 1), 0, 235))
-        x += w + (r.random() < 0.2)
+                    g.dot(x + k, foot - y, np.clip(tone * shade * (1.35 if y in (h - 3, 2) and w > 2 and not sets else 1), 0, 235))
+        x += w + (r.random() < (0.1 if sets else 0.2))
 
 
 def library():
@@ -1162,8 +1194,16 @@ def library():
             if 84 < y < 96:
                 continue
             far.tone(far.box(x + 8, y - 9, x + 37, y), 0.12 + 0.02 * (far.y - y + 9), wall)
-            books(far, x + 9, x + 37, y, 8, inks, x + y, 0.42, deep)
+            if (x, y < 90) in ((120, True), (280, True), (200, False)):
+                continue
+            books(far, x + 9, x + 37, y, 8, inks, x + y, 0.45, deep, 0.22, True)
             far.tone(far.box(x + 7, y + 1, x + 38, y + 2), 0.62 - 0.25 * (far.y > y + 1) - 0.004 * far.dx(x + 20), wall)
+        for at, spring, foot in ((120, 60, 82), (280, 60, 82), (200, 106, H - 15)):  # A few bays are passages instead, for the eye to rest on.
+            if x == at:
+                far.tone(far.box(x + 8, foot - 40 if foot < 90 else 97, x + 37, foot), 0.3 + far.bricks(9, 5, 4), wall)
+                arch = lambda half: (np.hypot(far.dx(x + 22.5), np.minimum(far.y - spring, 0)) < half) & (far.y <= foot)
+                far.tone(arch(11.5), 0.75 - 0.03 * far.dx(x + 22.5), wall)
+                far.tone(arch(9.5), 0.02 + 0.012 * (far.y - spring), wall)
         pillar = far.box(x - 1, 40, x + 6, H)
         far.tone(pillar, 0.66 - 0.085 * far.dx(x + 2.5) - 0.12 * (far.dx(x + 2.5) % 3 < 1), wall)
         for y0, y1, w in ((38, 41, 6), (42, 43, 4.5), (H - 18, H - 15, 5.5)):
