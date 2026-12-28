@@ -18,8 +18,8 @@ each with a picture of its own.
 
 ### The forge: put it to work
 In: [the forge](FORGE.md) and `/forge`, our own art tool, now [the first stop for new art](ART_DIRECTION.md#which-tool-first), with PixelLab to finish what needs it. Its samples: twelve icons, two armors' icons (antlered, rimeguard), three
-skills' (chain hook, frost nova, thunder maul), a tent, thirteen camp props, a cauldron, a barrel, two gravestones, a land (the Wreckers' Coast), the game's fourteen lands painted anew, a grade of armor past Wyrmforged on the knight with its sword (Starfallen), a mimic, a greater
-demon that breathes, and the knight's own tent grown cozy. **Only the lands are in the game,** behind a switch.
+skills' (chain hook, frost nova, thunder maul), a tent, thirteen camp props, a cauldron, a barrel, two gravestones, a land (the Wreckers' Coast), a grade of armor past Wyrmforged on the knight with its sword (Starfallen), a mimic, a greater
+demon that breathes, and the knight's own tent grown cozy. None of these is in the game; the fourteen lands it painted [are](#2-lands-enemies-and-bosses-check-on-the-phone).
 - **Make it better,** a round at a time with `/forge`: change, review blind, show the user before and after. Known weak:
   - the cooking spit: the stew is a jumble. Its kettle stays [as it is](FORGE.md#is-it-better);
   - the chain hook: its chain is a grey lump, not links;
@@ -27,19 +27,11 @@ demon that breathes, and the knight's own tent grown cozy. **Only the lands are 
   - the map table: the map's marks can't be read at phone size;
   - the forge's props share one honey-colored wood and one oval of earth, which is how a reviewer told them apart;
   - creatures: shoulders and raised arms. These can wait.
-- **The fourteen lands painted anew** (`forge_lands.py`) are in behind Settings › Cheats › [New lands](ART_DIRECTION.md#biomes), off until the user decides. **On the phone:** does each beat the old one, is the fight as easy to follow in front of it, and do the
-  library's books distract?
-  - **Check on the phone:** do the Kingswood's trees still seem to shift as he walks? The new lands are drawn with art pixels all one width and glide ([Biomes](ART_DIRECTION.md#biomes)); the old lands and the fighters aren't.
-    If the user likes it, the old lands could have it too.
-  - Known weak: the scree at the foot of Emberhold's volcano is hard to make out at phone size, the library's passages are flat dark shapes with nothing inside, the Stormspire's crags share the same slanting stripes, and the Plague Quarter's church joins its
-    tower awkwardly (reviewers were split on it).
-  - To make them the only ones: `world.py` and `biomes.py` give way to `forge_lands.py`, its layers move to `assets/sprites/world/`, `dev_lands` goes in `PlayerState.RETIRED_SETTINGS`, the switch and `Biomes.new_look` go, and the camp's views of the cathedral
-    and the library from outside (`camp.py`) are painted to match. Then `docs/screenshots` is taken again. If the user keeps only some, `Biomes.layers` can pick by land.
 - **Ask the user** which samples should go in. The cozy tent and the signpost PixelLab finished are chosen for [the camp, later](#14-the-camp-last-light-as-a-place-of-its-own). The camp props are the readiest: the first nine were tried in a copy of the
   camp, by day and by night, at 70% of their size, the well, map table, cat bed and banner only in a picture of it by day, at full size. The user keeps the coast ([item 15](#15-the-wreckers-coast-a-new-land)) and
   the two armors ([item 16](#16-two-new-armors-antlered-and-rimeguard)) for later. A skill would need its rules and its effect. The demon would need its walk, attack, special and death; Starfallen its
   three other weapons, ring, amulet and pacing (`/new-grade`).
-- **Done when** a piece of the forge's is in the game for good.
+- **Done when** the user has picked or turned down every sample.
 
 ### Android's back button: check on the phone
 In: it goes back [one step at a time](MENUS.md#the-back-button) and leaves the app only from the battle.
@@ -204,6 +196,9 @@ In: [Wyrmforged](ART_DIRECTION.md#the-grades), past Primordial. It arrives about
 In: fourteen lands, each with two regular enemies and a boss of its own ([Enemies](ART_DIRECTION.md#enemies), [Biomes](ART_DIRECTION.md#biomes)).
 Settings › Cheats opens every stage, so any land can be visited.
 - **Size:** are the enemies right beside the knight? The wraith is the smallest, and kept its old look.
+- **The lands' new look:** do the Kingswood's trees hold still as he walks, now that art pixels are drawn all one width? The fighters aren't drawn that way; if it helps, they could be. Is a fight as easy to follow, and do the library's flying books distract?
+- **Known weak in it:** the scree at the foot of Emberhold's volcano is hard to make out at phone size, the library's passages are flat dark shapes with nothing inside, the Stormspire's crags share the same slanting stripes, and the Plague
+  Quarter's church joins its tower awkwardly. The camp's views of the Hollow Cathedral and the Sunken Library from outside (`camp.py`) are still the old, plainer ones.
 - **Pace:** do the lands change often enough? The Plague Quarter, the Bone Wastes and the Sunken Library have one chapter each.
 - **Done when** the user has checked these, and fixes are in.
 
@@ -365,7 +360,7 @@ A drowned shore under a low moon, where a lighthouse was lit to lure ships in. T
 - **Drawn:** its five layers (`layers` in `tools/art/forge_land.py`), and the whole of it in `forged/coast.png`.
 - **Touch up first:** the lighthouse's beam is a hard-edged net of dots, and the anchor's arms are lost in the bank it stands in. Show the user before and after.
 - **Settle with the user first:** where it goes. After the Abyssal Spire, as one of the lands [item 8](#8-six-more-ranks-and-the-stages-to-hold-them) needs, no land in the game moves; between two of today's, chapters shift for every save.
-- **To put it in:** move its layers to `biomes.py` and follow the [recipe](ART_DIRECTION.md#biomes). It needs two regular enemies and a boss with their animations, a named area for each chapter, its light and motes, and lines for Vesper
+- **To put it in:** paint its layers once more with the forge's kit in `forge_lands.py`, since they're older and plainer than the other lands', and follow the [recipe](ART_DIRECTION.md#biomes). It needs two regular enemies and a boss with their animations, a named area for each chapter, its light and motes, and lines for Vesper
   and Alistair. The enemies take PixelLab generations.
 - **Done when** the knight crosses it with its own enemies and boss, `/sim-year` shows the lands on their days, and it's checked in screenshots and captures.
 
@@ -436,8 +431,9 @@ Rare, found in review:
 
 ## Recently done
 In short, newest first. How each works is in the other docs, and the whole story in git.
+- **All fourteen lands painted anew by the forge:** old oaks, broken cliffs, a volcano that smokes, a library whose books fly, on the road, the region map and the camp's horizon. They slide by smoothly, with every art pixel one width.
 - **The forge, our own art tool:** it draws pixel art in the game's look from code, for free: wood, metal, carved and mossy stone, walls and arches, cloth, fire, pots, and bodies with a pencil. With it came `/forge`, a blind way to judge
-  each change, a handoff to PixelLab, and some thirty samples, none of them in the game. [How it draws, and what it taught](FORGE.md).
+  each change, a handoff to PixelLab, and some thirty samples. [How it draws, and what it taught](FORGE.md).
 - **Training is six drills on a page of its own,** and each level is worth as much late in the year as early. **Techniques** run on three paths (Steel, Ember, Oak), and each row opens a Form: one of
   three ways to fight, picked for the Farming and the Bosses set apart. 30 new pictures, and tougher enemies so the ranks keep their days.
 - **Alistair flies down to the camp once an evening,** and stays there: it's on its perch on every later visit, and flies along in battle only until then. A red dot on the Camp tab shows

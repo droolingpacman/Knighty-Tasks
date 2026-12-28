@@ -3,7 +3,7 @@
 `tools/art/forge.py` draws pixel art in the game's look from code: free, offline, and the same every time. `/forge` is the recipe for using it; this is how it should draw, and what has been learned.
 When to use it and when [PixelLab](ART_DIRECTION.md#with-pixellab): [Which tool first](ART_DIRECTION.md#which-tool-first). What's next for it: the [roadmap](ROADMAP.md#the-forge-put-it-to-work).
 
-What it draws is kept in `tools/art/forged/` and is a **sample** until the user picks that very piece for the game. **None is in it yet.** Some of them:
+What it draws is kept in `tools/art/forged/` and is a **sample** until the user picks that very piece for the game. The fourteen [lands](ART_DIRECTION.md#biomes) are in it; the rest wait. Some of them:
 
 ![Forged pieces](screenshots/forge.png)
 
@@ -95,7 +95,7 @@ Good for any art made here. The name in brackets is what does it in the code.
 - Where a mountain meets a plain, its slopes run out into it and break up into scree. A straight line there cuts it off, a smooth fade is a smear, round lobes are a curtain's hem, and little peaks in front of it look like tents.
 - What stands far belongs to the far layer whole: the layers scroll at their own speeds, so a chain hung in the near one comes off its island, and an arch in the sky slides off the columns that should hold it.
 - The brightest spot is up in the sky, not at the fighters' height, and a pale enemy needs a darker land behind it (the Frostpass).
-- Look at it with the knight and an enemy in it (`world.scene`), and across the seam where it repeats. The sky's top row is all one color, since it fills the screen above on a tall phone (`Layer.even`), and the
+- Look at it with the knight and an enemy in it (`forge_lands.py --preview`), and across the seam where it repeats. The sky's top row is all one color, since it fills the screen above on a tall phone (`Layer.even`), and the
   top of every layer sinks into it (`lost`): smoke, a trunk or a vault that runs on to the edge would end there in a straight line.
 
 ## Is it better?
@@ -106,7 +106,7 @@ Good for any art made here. The name in brackets is what does it in the code.
   PixelLab have three to six each. Numbers closer to the library's don't mean it looks better, and it can't tell whether a thing is recognizable or handsome.
 
 **Where it stands,** out of 10 by blind reviewers: its icons about 7.5 beside the library's 6, its camp props about 7 to 7.5 beside 6 for the ones in the game, its signpost 7 to PixelLab's 7.5. They can still often tell which are
-the forge's: cleaner and more regular than the rest. Its fourteen lands were each preferred to the game's, about 7.5 to 4, and painted once more after the user's notes, each was preferred to its first version. They're in the game behind [a switch](ART_DIRECTION.md#biomes).
+the forge's: cleaner and more regular than the rest. Its fourteen lands were each preferred to the game's old ones, about 7.5 to 4, and after several more rounds the user made them the only ones.
 
 **What the user has settled**
 
@@ -120,7 +120,7 @@ the forge's: cleaner and more regular than the rest. Its fourteen lands were eac
 | Stove | Large calm stones, a worktop that juts out, and a warm arch (`hearth_stone`) | An arch as grey as the wall |
 | Antlered, Rimeguard and the Wreckers' Coast | All three, kept for [later](ROADMAP.md#15-the-wreckers-coast-a-new-land) | |
 | The knight's tent | The same tent grown cozy (`cozy_tent`) | A flag on top; another tent in its place |
-| Lands | The Hollow Cathedral | Blurred bark and clouds; a wagon that seems pasted on; mushrooms cut off straight; slanted bookcases; the same castle, door or red X again and again; a crowded foreground; a flat-topped volcano with a thin plume; trees whose trunks shift sideways, or that stand evenly spaced |
+| Lands | All fourteen, now the game's; the Hollow Cathedral from the start | Blurred bark and clouds; a wagon that seems pasted on; mushrooms cut off straight; slanted bookcases; the same castle, door or red X again and again; a crowded foreground; a flat-topped volcano with a thin plume; trees whose trunks shift sideways, or that stand evenly spaced |
 | Bosses | | A bell for a boss; a sculpted face, which looks like a toy |
 
 ## What building it taught
@@ -138,6 +138,11 @@ the forge's: cleaner and more regular than the rest. Its fourteen lands were eac
 - After a change to `forge.py`, see which files in `forged/` changed: a stronger glow meant for one fire also altered the lantern and the tent.
 - Whoever drew a piece likes it too much. Twice the version called the best yet was the one the user sent back.
 - Reviewers find what's unclear, broken or pasted on. They're poor judges of taste, and their remarks on what already won aren't orders: following one ("the edges are ragged") spoiled the gravestone.
+- **Two reviewers, each with the sides swapped.** When they split, it isn't better yet. The foot of Emberhold's volcano took four ideas (little peaks, a fade, round lobes, scree), and only the one that won both ways stayed. Once they
+  split over details everywhere, stop: the user playing it finds more than another round.
+- **A land is judged in the game, moving, on a screen as wide as a phone's.** The Kingswood's trees seemed to shift, and redrawing them couldn't cure it alone: half the fault was in how the game drew the pixels (`even_pixels.gdshader`).
+- Mending one thing can spoil its neighbor, so after each change look at the whole land and at its seam, not only at what changed.
+- A big change goes in behind a switch in Cheats first, so the user can play both. Once they pick, the old one goes whole: its script, its files, the switch, and its setting into `RETIRED_SETTINGS`.
 - Small steps, shown often. Two or three changed pieces a round are easy to compare, and easy to take back.
 
 ## From the forge to PixelLab
@@ -160,9 +165,9 @@ PixelLab is best at finishing a picture that's already right, so a forged piece 
 | `forge_pieces.py` | Icons, two armors, three skills, small things and a mimic, and the list of every piece (`PIECES`) |
 | `forge_camp.py` | A tent and the camp's props |
 | `forge_tent.py` | The knight's own tent grown cozy |
-| `forge_land.py` | A land, the Wreckers' Coast: its five layers, and the whole of it in one picture |
-| `forge_scene.py` | The kit for lands: a layer that wraps, and what's painted in one |
-| `forge_lands.py` | The game's fourteen lands painted anew, five layers each (`land_...`), and the library's flying book. It writes them to `assets/sprites/world_new/`; run with `OUT.gif`, it shows the library with its books on the wing |
+| `forge_land.py` | A land kept for later, the Wreckers' Coast: its five layers, and the whole of it in one picture. Older than the kit, and drawn without it |
+| `forge_scene.py` | The kit for lands: their sizes, a layer that wraps, and what's painted in one |
+| `forge_lands.py` | The game's fourteen lands, five layers each (`land_...`), and the library's flying book, written to `assets/sprites/world/`. `--preview OUT.png` shows each with a fight in it, `OUT.gif` the library with its books on the wing |
 | `forge_starfallen.py` | A grade of armor past Wyrmforged, and its sword |
 | `forge_demon.py` | A greater demon |
 | `forged/` | What they draw, never edited by hand |

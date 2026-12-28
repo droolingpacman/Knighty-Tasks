@@ -89,6 +89,7 @@ The forge is free and has no limit, PixelLab has a monthly one, so a new picture
 | Something the game has, made better | The forge, [drawn over](FORGE.md#three-ways-to-draw) the old picture |
 | An idea still open: which object, what pose, which colors | The forge first, several rough versions for the user to pick from. Then finish the pick here or in PixelLab |
 | A forged piece that's right in shape and color but plain | [PixelLab finishes it](FORGE.md#from-the-forge-to-pixellab) |
+| A land | The forge, [painted](FORGE.md#three-ways-to-draw) with its kit |
 | Faces, people, foliage, big attacks and deaths, new creatures | PixelLab |
 | Many small pictures that needn't match anything | PixelLab, [as a batch](../.claude/skills/art-batch/SKILL.md) |
 
@@ -182,9 +183,7 @@ lantern in `nav_icons.py`, needs [a new base](DESIGN.md#updates).
 | `mannequin.py`, `player.py` | [The knight](KNIGHT.md#who-he-is-on-screen): the first reads the color-coded frames, the second makes his sheets, the weapons in his hands and `rig.json` |
 | `capes.py` | The scarf and cape each armor comes with, for `player.py` |
 | `player_preview.py` | A check, not art: the knight's frames, pieces, mixes and weapons, and him beside the enemies |
-| `world.py` | Parallax layers (sky, far, mid, fog, ground) for the Ashen Keep: dusk sky + moon, far castle ruins, mid arches & dead trees, cobbled road. Also the shared helpers and `--preview` |
-| `biomes.py` | The other biomes, same five layers each (table below) |
-| `forge_lands.py` | All fourteen painted anew with [the forge](FORGE.md), and the library's flying books, for `assets/sprites/world_new/` ([Biomes](#biomes)) |
+| `forge_lands.py` | The fourteen [lands](#biomes), five parallax layers each (sky, far, mid, fog, ground), and the library's flying books, painted with [the forge](FORGE.md)'s kit. `--preview OUT.png` puts a fight in each |
 | `cats.py` | The two roadside cats (32×24, facing left, 14 poses: sit, blink, meow, groom, sleep, startle, run, jump, stretch). Poses are drawn once as character maps; the tortoiseshell Maine Coon gets mottled patches, ear tufts and a plume tail, the tuxedo white paws, chest and chin and a stub tail |
 | `icons.py` | Resource icons from PixelLab: coin (Gold), heart, ingots, scroll, crystal, star, and the violet EXP orb kills drop (32×32) |
 | `gear_icons.py` | The gear icons from PixelLab (32×32): a weapon per rank, and an armor, ring and amulet per grade |
@@ -285,10 +284,9 @@ will-o'-wisps, snow, blowing sand, rain, embers, dust in the light, void sparks)
 both set in `biomes.gd`. Each chapter of a land is a named area, and each stage a zone in it ("Rotwood
 Hollow III"), also set there. The region map shows every land as a banner cut from its background.
 
-**Each land has two sets of layers:** the ones below, which the game shows, and the same lands [painted anew](FORGE.md#is-it-better), which it shows instead while Settings › Cheats › **New lands** is on: in battle, on the region map and
-over the camp. `Biomes.layers` picks the set. In the new Sunken Library the books are on the wing (`FlyingBooks`).
-The battle draws the new set through `even_pixels.gdshader`, so an art pixel is one width on any screen (plain drawing makes some columns 4 screen pixels wide and some 5 on a 1080-wide phone, and trunks seem to shift as he walks),
-and its far and middle layers glide by less than an art pixel at a time. The road still moves by whole ones, as the fighters' feet do.
+The lands are painted by [the forge](FORGE.md), and `Biomes.layers` loads them for the battle, the region map and the camp. In the Sunken Library the books are on the wing (`FlyingBooks`).
+The battle draws them through `even_pixels.gdshader`, so an art pixel is one width on any screen (plain drawing makes some columns 4 screen pixels wide and some 5 on a 1080-wide phone, and trunks seem to shift as he walks),
+and their far and middle layers glide by less than an art pixel at a time. The road still moves by whole ones, as the fighters' feet do.
 
 ![The fourteen biomes](screenshots/biomes.png)
 
@@ -301,16 +299,16 @@ and its far and middle layers glide by less than an art pixel at a time. The roa
 | 11–12 | The Drowned Mire | Boardwalk over black water, reeds, lanterns, a hut on stilts and a broken windmill |
 | 13–14 | Frostfang Pass | Snowcapped peaks under an aurora, snowy pines and ice spikes |
 | 15–16 | The Ashen Keep | Ruined castle at dusk, red horizon |
-| 17 | The Plague Quarter | A shut-up town under a sick yellow moon: crooked gables, boarded doors with red crosses, a corpse cart, green-burning braziers |
+| 17 | The Plague Quarter | A shut-up town under a sick yellow moon: crooked gables, a door with a red cross, a corpse cart, a church, a green-burning brazier |
 | 18 | The Bone Wastes | Dunes and mesas under a dying sun, a giant ribcage and skull, torn war banners |
-| 19–20 | Stormspire Peaks | Needle peaks over a sea of cloud, a thunderhead with lightning, iron rods on cairns, split slate |
-| 21–22 | Emberhold | A volcano with lava rivers, burning towers, hanging chains, glowing seams in the basalt |
-| 23 | The Sunken Library | Inside: a drowned reading hall, a broken dome with moonlight, endless shelves, books adrift, glowing lamps, a mosaic floor under water |
+| 19–20 | Stormspire Peaks | Needle peaks over a sea of cloud, a thunderhead with lightning, iron rods hung with chains, a paved road |
+| 21–22 | Emberhold | A volcano with lava rivers, burned-out towers, dead trees, a giant anvil, glowing seams in the basalt |
+| 23 | The Sunken Library | Inside: a drowned reading hall on two floors, moonlight through its arches, endless shelves, a toppled bookcase, books on the wing, glowing lamps |
 | 24–25 | The Hollow Cathedral | Inside: a stained-glass rose window, light shafts, lancet windows, banners, candelabra, checkered marble |
 | 26+ | The Abyssal Spire | A black sun with a cyan corona, rifts in the sky, floating islands, crystal shards, rune-lit obsidian |
 
 To add one:
-1. Paint its five layers in `biomes.py`, as a function in `BIOMES`, and run `world.py`. Keep to the contrast rule below.
+1. Paint its five layers in `forge_lands.py`, as a function in `LANDS`, by [the forge's rules for a land](FORGE.md#the-rules-it-draws-by), and run it, then `--preview docs/screenshots/biomes.png`. Keep to the contrast rule below.
 2. Give it a place in `Biomes.LIST`: its first chapter, a named area per chapter, two enemies and a boss, its light and its motes.
 3. Write its lines: `land_<id>` and `at_<id>` for [Vesper](VESPER.md), `at_<id>` for [Alistair](ALISTAIR.md).
 4. A land painted from the inside needs a view from outside for [the camp](CAMP.md): draw it in `camp.py` and name it in `Camp.INDOOR_LANDS`, with the land whose night sky it borrows.
