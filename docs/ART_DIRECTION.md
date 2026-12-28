@@ -287,6 +287,8 @@ Hollow III"), also set there. The region map shows every land as a banner cut fr
 
 **Each land has two sets of layers:** the ones below, which the game shows, and the same lands [painted anew](FORGE.md#is-it-better), which it shows instead while Settings › Cheats › **New lands** is on: in battle, on the region map and
 over the camp. `Biomes.layers` picks the set. In the new Sunken Library the books are on the wing (`FlyingBooks`).
+The battle draws the new set through `even_pixels.gdshader`, so an art pixel is one width on any screen (plain drawing makes some columns 4 screen pixels wide and some 5 on a 1080-wide phone, and trunks seem to shift as he walks),
+and its far and middle layers glide by less than an art pixel at a time. The road still moves by whole ones, as the fighters' feet do.
 
 ![The fourteen biomes](screenshots/biomes.png)
 

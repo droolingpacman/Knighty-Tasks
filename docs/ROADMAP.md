@@ -29,8 +29,10 @@ demon that breathes, and the knight's own tent grown cozy. **Only the lands are 
   - creatures: shoulders and raised arms. These can wait.
 - **The fourteen lands painted anew** (`forge_lands.py`) are in behind Settings › Cheats › [New lands](ART_DIRECTION.md#biomes), off until the user decides. **On the phone:** does each beat the old one, is the fight as easy to follow in front of it, and do the
   library's books distract?
-  - Known weak: the Frostfang's peaks are still all pointed triangles, the Stormspire's clouds are calmer but a little flat for a storm, the volcano's smoke is mottled at its upper right, the Mire's sails are plank-like, the Plague Quarter's church crowds the
-    moon, the library's dark cases are crowded, and the Kingswood's tower is a plain tube.
+  - **Check on the phone:** do the Kingswood's trees still seem to shift as he walks? The new lands are drawn with art pixels all one width and glide ([Biomes](ART_DIRECTION.md#biomes)); the old lands and the fighters aren't.
+    If the user likes it, the old lands could have it too.
+  - Known weak: the Stormspire's peaks are still clean cones that meet the clouds on a flat line, its cloud bank is murky at phone size, Emberhold's rivers turn from jagged on the mountain to smooth on the plain, the foot of the Plague Quarter's church
+    is hidden behind houses and a brazier of nearly its own color, and the library's arches don't line up with its columns.
   - To make them the only ones: `world.py` and `biomes.py` give way to `forge_lands.py`, its layers move to `assets/sprites/world/`, `dev_lands` goes in `PlayerState.RETIRED_SETTINGS`, the switch and `Biomes.new_look` go, and the camp's views of the cathedral
     and the library from outside (`camp.py`) are painted to match. Then `docs/screenshots` is taken again. If the user keeps only some, `Biomes.layers` can pick by land.
 - **Ask the user** which samples should go in. The cozy tent and the signpost PixelLab finished are chosen for [the camp, later](#14-the-camp-last-light-as-a-place-of-its-own). The camp props are the readiest: the first nine were tried in a copy of the
