@@ -116,6 +116,7 @@ are three groups, Outfits, Clothes and Face: one at a time behind tabs on a phon
 - **What he wears** is a tile with him in it (`LookTile`, a collection tile): his whole figure at 2× for outfits and armors, his head at 3× for hair. Armor has its
   grade's color for a frame, and what's equipped has the cyan **E**.
 - **A color** is a swatch of that color with its second shade along one edge (`Swatch`). A choice that isn't a color is a word on a dark plate.
+- The tiles keep only the one frame he stands in of each sheet, and are first filled one a frame. A `HeroSprite` in each would hold every owned armor in memory.
 - The pick has a gold edge. Three to a row, always.
 - **A locked outfit** stands in the dark with its progress under it. A tap doesn't put it on: it shows what it takes in the gold slab on top, which otherwise shows the next one.
 - When an outfit hides his hair or cape, that slab says so.

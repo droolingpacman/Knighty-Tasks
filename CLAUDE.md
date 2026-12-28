@@ -7,7 +7,8 @@ Each fact lives in one document; this file holds only the always-on rules and po
 - Tests pass before every push: `godot --headless --script res://tests/run_tests.gd` (run
   `godot --headless --import` first after asset changes). New tests: `tests/test_*.gd` extending `TestCase`.
   "ObjectDB instances leaked" at exit is harmless.
-- Work and push on the session's `claude/...` branch. Never update `main` (stable) unless the user says so.
+- Work and push on the session's `claude/...` branch. Never update `main` (stable) unless the user says so,
+  and never before the `reviewer` has been over the changes: "push to main" means the steps of `/ship`.
 - Start from the latest stable: at the start of a session and again before every push, `git fetch origin main` and,
   if `main` has commits the branch lacks, `git merge origin/main`, then test. Every push replaces the one
   shared test build, so a branch behind `main` makes shipped work look reverted.
