@@ -136,6 +136,12 @@ The calendar (`JournalPanel`) is slate, and gold is what he earned: a day has fi
 edge, today a cyan one. Days to come are only a number. Crimson stays out of it, as it's the main button's.
 - The day under it is for reading. The quill brings out a red cross on each task; without it nothing can be taken out. "+ Add a task" opens the list of tasks, and a tap there adds one.
 
+## The Promotion page
+One card is about the next rank (`PromotionPanel`): the two crests, the Trial's monster in the land its Trial opens in (`TrialPicture`), what the rank gives, then the stage to reach and the hero level advised.
+It doesn't say how the fight would go or what his own level is: the user wants the menus free of such helpers.
+- **The monster** is at 3× where it fits and 2× where it doesn't, and one too tall for that shows its head and shoulders. Until its stage is reached it's a dark shape.
+- **The ranks under it** go on from there: those still to come, then the earned ones, the latest first. Begin Trial stays under the list.
+
 ## Red dots and held buttons
 **Red dots** mark where something can be done: a ready chest, a drill to train, unspent level points, a
 favor to claim, an open promotion trial, a gear merge or upgrade, a skill to level, fuse or slot, a Technique to buy or a Form to pick, the Shop's free pull, or enough for an x30 summon (on Camp and over the shop's door there), and Last Light while it waits (on Camp). They

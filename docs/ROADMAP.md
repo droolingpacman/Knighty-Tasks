@@ -6,10 +6,9 @@ thoughts go under **Ideas**, problems under **Bugs**. The design behind each sys
 ## Next up
 
 ### The older menus: bring them up to the rest
-In: [Past pages](MENUS.md#past-pages) and [New task and Edit task](MENUS.md#picking-one-of-a-few), redone.
-- **Check on the phone:** whether a day's five notches are clear at their size, and whether the task editor's tiles are easy to hit with the on-screen keyboard up.
+In: [Past pages](MENUS.md#past-pages), [the Promotion page](MENUS.md#the-promotion-page) and [New task and Edit task](MENUS.md#picking-one-of-a-few), redone.
+- **Check on the phone:** whether a day's five notches are clear at their size, whether the task editor's tiles are easy to hit with the on-screen keyboard up, and whether the monster's picture earns its room.
 - **Next, weakest first:**
-  - Promotion: a card for the next rank with a picture of its Trial's monster, and the ranks still to come before the earned ones. No forecast and no "yours is" beside the advised hero level.
   - Growth and Level still have small bare icons and no bars, beside Training's framed rows (`UpgradeRow`). On a 16:9 phone Level's tabs scroll away with the page.
   - Skills has two pairs of equal buttons, over and under the slots. Level all and Equip best belong at the bottom, as on Gear, which gives the collection more room.
   - Settings: "Check for updates" is crimson and as wide as the page, and its help texts are long.
@@ -426,8 +425,6 @@ The user likes both and keeps them for later; nothing of them is in the game.
   Promotion / Look tabs would keep it in view on all five.
 - A drag that starts on a Ledger row's check box doesn't scroll the list (the box keeps its touch so it
   can uncheck). If it gets in the way, let the box pass touches on and find its tap in the row's handler.
-- The slim Begin Trial button is 56 px tall (about 32 dp), under the 48 dp touch target; check on the phone
-  whether it's easy enough to hit.
 - A look of its own for each star of a grade for armor, rings and amulets too, as weapons have. Armor is the big job: 30 more
   drawings ([recipe](KNIGHT.md#drawing-an-armor)), about 10 generations each.
 - Vesper and Alistair could also have outfits that are earned or picked rather than dated; what's owned and picked would be new save data.

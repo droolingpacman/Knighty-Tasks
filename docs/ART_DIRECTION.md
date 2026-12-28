@@ -331,7 +331,7 @@ The four banners are listed below her (beside her on a wide screen), each gear b
 the list's place as a grid of tiles, rare ones in a pulsing glow, with Done and Again under them.
 
 ### Rank crests
-One per rank, shown in the top bar and down the Promotion page (ranks more than one step off are dimmed). Colors follow
+One per rank, shown in the top bar and down the Promotion page (ranks still to come are dimmed). Colors follow
 the gear grades and trim grows with rank: a rusted blank shield (Recruit), iron with one mark, then two (Squire,
 Man-at-Arms), green (Sergeant, Knight with a sword), blue (Knight-Errant winged, Banneret with a banner, Templar with a
 cross), violet (Warden's tower, Paladin's sun, Champion's laurel), crimson (Warlord's axes, Lord Commander's
