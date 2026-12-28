@@ -65,6 +65,54 @@ func test_a_new_task_is_added_but_not_checked_off() -> void:
 	game.save_journal()
 
 
+func test_the_category_follows_the_name_until_one_is_picked() -> void:
+	var root: Window = Engine.get_main_loop().root
+	var e: Node = load("res://scripts/ui/task_editor.gd").open(root, "")
+	assert_true(e.get_ok_button().disabled, "it needs a name")
+	_type(e, "Fed the dogs")
+	assert_eq(e._category, "care")
+	assert_true(e._category_tiles["care"].selected)
+	assert_eq(e._pays[2]["amount"].text, "+16", "a Big one in Hearts")
+	_type(e, "Did the laundry")
+	assert_eq(e._category, "chores")
+	assert_eq(e._pays[2]["amount"].text, "+48")
+	e._category_tiles["personal"].pressed.emit()
+	_type(e, "Went to work")
+	assert_eq(e._category, "personal", "the pick stays")
+	e.free()
+
+
+func test_editing_a_task_keeps_what_it_was() -> void:
+	var root: Window = Engine.get_main_loop().root
+	var game: Node = root.get_node("Game")
+	var saved: Journal = game.journal
+	game.journal = Journal.new()
+	var id: String = game.journal.add_task("Fed the dogs", "personal", 2, DayKey.today())
+	var t: Dictionary = game.journal.tasks[id]
+	for shown in [[false, false], [true, false], [false, true]]:
+		t["pinned"] = shown[0]
+		t["hidden"] = shown[1]
+		var before := t.duplicate()
+		var e: Node = load("res://scripts/ui/task_editor.gd").open(root, id)
+		_type(e, "Fed the dogs")
+		e._save()
+		e.free() # now, or the next one opens over it
+		assert_eq(t, before)
+	var e: Node = load("res://scripts/ui/task_editor.gd").open(root, id)
+	e._shown_tiles[1].pressed.emit()
+	e._tier_tiles[0].pressed.emit()
+	e._save()
+	e.free()
+	assert_true(t["pinned"] and not t["hidden"] and t["tier"] == 0)
+	game.journal = saved
+	game.save_journal()
+
+
+func _type(e: Node, text: String) -> void:
+	e._name.text = text
+	e._name.text_changed.emit(text)
+
+
 func _new_task_buttons(p: Control) -> int:
 	return p.find_children("*", "Button", true, false).filter(
 		func(b): return b.text == "+ New task" and b.is_visible_in_tree()).size()

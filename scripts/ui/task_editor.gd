@@ -1,16 +1,29 @@
 class_name TaskEditor
 extends ConfirmationDialog
-## Popup for creating or editing a task: name, category, tier, pin, hide, archive.
+## Popup for creating or editing a task: its name, category, size and when the Ledger shows it, each picked from tiles; and archive.
 ## A new task is only added, not checked off: that's a tap on its row.
+
+const WIDTH := 600.0
+## When the Ledger shows a task: [the choice, what it means, pinned, hidden].
+const SHOWN := [
+	["When likely", "as the Ledger learns your days", false, false],
+	["Every day", "pinned to the top", true, false],
+	["Never", "only under All tasks", false, true],
+]
 
 var task_id := "" ## "" = creating a new task.
 
 var _name := LineEdit.new()
-var _category := OptionButton.new()
-var _tier := OptionButton.new()
-var _reward := Label.new()
-var _pin := CheckBox.new()
-var _hide := CheckBox.new()
+var _category := "personal"
+var _tier := 0
+var _shown := 0
+var _guessing := false ## The category follows the name until one is tapped.
+var _category_tiles := {}
+var _tier_tiles: Array[ChoiceTile] = []
+var _shown_tiles: Array[ChoiceTile] = []
+var _pays: Array[Dictionary] = [] ## Each size's amount and its icon.
+var _examples: Label
+var _shown_means: Label
 var _archive := Button.new()
 
 
@@ -19,7 +32,7 @@ static func open(parent: Node, id: String, prefill_name := "") -> TaskEditor:
 	e.task_id = id
 	parent.add_child(e)
 	e._setup(prefill_name)
-	e.popup_centered(Vector2i(620, 0))
+	e.popup_centered()
 	if id == "":
 		e._name.grab_focus()
 	return e
@@ -32,77 +45,127 @@ func _setup(prefill_name: String) -> void:
 	canceled.connect(queue_free)
 
 	var box := UITheme.frame_dialog(self, title)
+	box.custom_minimum_size.x = WIDTH
 
-	box.add_child(UITheme.label("Name", 20, UITheme.DIM))
-	_name.placeholder_text = "e.g. Walked the dogs"
-	_name.custom_minimum_size = Vector2(0, 60)
-	_name.text_changed.connect(func(_t): _update_reward())
+	_name.placeholder_text = "What did you do? e.g. Walked the dogs"
+	_name.custom_minimum_size = Vector2(0, 64)
+	_name.text_changed.connect(func(_t): _on_name())
 	box.add_child(_name)
 
-	box.add_child(UITheme.label("Category (decides which resource it earns)", 20, UITheme.DIM))
-	for cat in Journal.CATEGORY_ORDER:
+	_examples = _heading(box, "Category")
+	var categories := _row(box)
+	for cat: String in Journal.CATEGORY_ORDER:
 		var info: Array = Journal.CATEGORIES[cat]
-		_category.add_icon_item(load("res://assets/sprites/icons/%s.png" % info[2]),
-			"%s → %s" % [info[0], Journal.CURRENCY_NAMES[info[1]]])
-	_category.custom_minimum_size = Vector2(0, 60)
-	_category.item_selected.connect(func(_i): _update_reward())
-	box.add_child(_category)
+		var tile := ChoiceTile.new(info[0], 108, _icon_of(cat), 48)
+		tile.pressed.connect(func():
+			_guessing = false
+			_category = cat
+			_refresh())
+		categories.add_child(tile)
+		_category_tiles[cat] = tile
 
-	box.add_child(UITheme.label("Size (decides how much)", 20, UITheme.DIM))
+	_heading(box, "Size").text = "more with a streak"
+	var sizes := _row(box)
 	for i in Journal.TIERS.size():
-		_tier.add_item("%s (×%d)" % [Journal.TIERS[i], Journal.TIER_MULT[i]])
-	_tier.custom_minimum_size = Vector2(0, 60)
-	_tier.item_selected.connect(func(_i): _update_reward())
-	box.add_child(_tier)
+		var tile := ChoiceTile.new(Journal.TIERS[i], 88)
+		var pay := HBoxContainer.new()
+		pay.alignment = BoxContainer.ALIGNMENT_CENTER
+		pay.add_theme_constant_override("separation", 8)
+		var amount := UITheme.label("", 24, UITheme.GOLD)
+		pay.add_child(amount)
+		var icon := UpgradeRow.pixel_picture(null, 32)
+		pay.add_child(icon)
+		tile.add_line(pay)
+		tile.pressed.connect(func():
+			_tier = i
+			_refresh())
+		sizes.add_child(tile)
+		_tier_tiles.append(tile)
+		_pays.append({"amount": amount, "icon": icon})
 
-	_reward.add_theme_color_override("font_color", UITheme.GOLD)
-	box.add_child(_reward)
-
-	_pin.text = "Pin to the Ledger every day"
-	_hide.text = "Never suggest (kept in Past pages)"
-	box.add_child(_pin)
-	box.add_child(_hide)
+	_shown_means = _heading(box, "Show it")
+	var shown := _row(box)
+	for i in SHOWN.size():
+		var tile := ChoiceTile.new(SHOWN[i][0], 64)
+		tile.pressed.connect(func():
+			_shown = i
+			_refresh())
+		shown.add_child(tile)
+		_shown_tiles.append(tile)
 
 	if task_id != "":
 		var t: Dictionary = Game.journal.tasks[task_id]
 		_name.text = t["name"]
-		_category.select(Journal.CATEGORY_ORDER.find(t["category"]))
-		_tier.select(t["tier"])
-		_pin.button_pressed = t["pinned"]
-		_hide.button_pressed = t["hidden"]
+		_category = t["category"]
+		_tier = t["tier"]
+		_shown = 2 if t["hidden"] else 1 if t["pinned"] else 0 # a hidden one stays away even if it's pinned
 		_archive.text = "Archive task (keeps its history)"
 		_archive.theme_type_variation = "QuietButton"
 		_archive.custom_minimum_size = Vector2(0, 60)
+		_archive.add_theme_font_size_override("font_size", 22)
 		_archive.pressed.connect(_do_archive)
 		box.add_child(_archive)
 	else:
+		_guessing = true
 		_name.text = prefill_name
-		_category.select(Journal.CATEGORY_ORDER.find(Journal.guess_category(prefill_name)))
-		_tier.select(0)
-	_update_reward()
+	_on_name()
 
 
-func _update_reward() -> void:
-	var cat: String = Journal.CATEGORY_ORDER[_category.selected]
-	var currency: String = Journal.CATEGORIES[cat][1]
-	var amount: int = Journal.BASE_REWARD[currency] * Journal.TIER_MULT[_tier.selected]
-	_reward.text = "Worth +%d %s per day (more with a streak)" % [amount, Journal.CURRENCY_NAMES[currency]]
+## A group's name, with room at its right for a word about it: that label.
+func _heading(box: Control, text: String) -> Label:
+	var row := HBoxContainer.new()
+	box.add_child(row)
+	var l := UITheme.label(text, 24, UITheme.GOLD)
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(l)
+	var about := UITheme.label("", 22, UITheme.DIM)
+	row.add_child(about)
+	return about
+
+
+func _row(box: Control) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	box.add_child(row)
+	return row
+
+
+static func _icon_of(cat: String) -> Texture2D:
+	return load("res://assets/sprites/icons/%s.png" % Journal.CATEGORIES[cat][2])
+
+
+func _on_name() -> void:
+	if _guessing:
+		_category = Journal.guess_category(_name.text)
+	_refresh()
+
+
+func _refresh() -> void:
+	for cat in _category_tiles:
+		_category_tiles[cat].selected = cat == _category
+	_examples.text = Journal.CATEGORIES[_category][3]
+	for i in _tier_tiles.size():
+		_tier_tiles[i].selected = i == _tier
+		_pays[i]["amount"].text = "+%d" % (Journal.BASE_REWARD[Journal.CATEGORIES[_category][1]] * Journal.TIER_MULT[i])
+		_pays[i]["icon"].texture = _icon_of(_category)
+	for i in _shown_tiles.size():
+		_shown_tiles[i].selected = i == _shown
+	_shown_means.text = SHOWN[_shown][1]
 	get_ok_button().disabled = _name.text.strip_edges() == ""
 
 
 func _save() -> void:
 	var j := Game.journal
 	var task_name := _name.text.strip_edges()
-	var cat: String = Journal.CATEGORY_ORDER[_category.selected]
 	if task_id == "":
 		var existing := j.find_by_name(task_name)
-		task_id = existing if existing != "" else j.add_task(task_name, cat, _tier.selected, DayKey.today())
+		task_id = existing if existing != "" else j.add_task(task_name, _category, _tier, DayKey.today())
 	var t: Dictionary = j.tasks[task_id]
 	t["name"] = task_name
-	t["category"] = cat
-	t["tier"] = _tier.selected
-	t["pinned"] = _pin.button_pressed
-	t["hidden"] = _hide.button_pressed
+	t["category"] = _category
+	t["tier"] = _tier
+	t["pinned"] = SHOWN[_shown][2]
+	t["hidden"] = SHOWN[_shown][3]
 	Game.save_journal()
 	Game.journal_changed.emit()
 	queue_free()
