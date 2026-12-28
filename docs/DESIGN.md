@@ -189,6 +189,7 @@ tests. Everything stays on the phone: no server, no account.
   runs before any pack is mounted.
 - **Downloads.** A download is checked against the size and checksum in `version.json`, then waits as `next.pck`. The
   next start swaps it in, so the running game never has its files replaced under it. The pack it replaces is kept as `prev.pck`.
+  Settings recognizes a finished download, pack or APK, and goes straight to "Restart now" or "Install".
 - **APK updates.** `build.json` has a `base` number. It goes up when a change needs a new APK: the Android
   plugin, the autoload list, project settings, export settings, the app icon or `boot.gd` itself. `tools/raise_base.gd` raises it and records
   a fingerprint of those files in `tests/apk_side.json`; a test fails when they change without it. It takes a new number even for a

@@ -428,6 +428,7 @@ The user likes both and keeps them for later; nothing of them is in the game.
 
 ## Bugs
 Rare, found in review:
+- Closing Settings while an update is still downloading stops it, and the download starts over next time. The download could live outside the dialog.
 - **A rollback cut short** between throwing the bad pack away and putting `prev.pck` back runs the APK's version instead. Finish the
   move in `Boot._mount` when only `prev.pck` is there, and limit its loop to two passes. Both need a new base, so do them with the next one.
 - **Big gear pulls look crowded:** among the Shop's results, a border's ornaments overlap a little between rows when many high grades come at once: a ★4 foot is partly hidden by the crest under it, spikes of neighbors cross, and the glows of rare
