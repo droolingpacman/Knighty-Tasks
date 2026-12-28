@@ -224,7 +224,8 @@ class Layer:
         else:
             far, (x0, y0), (x1, y1) = fade
             along = np.clip(((self.dx(x0)) * (x1 - x0) + (self.y - y0) * (y1 - y0)) / ((x1 - x0) ** 2 + (y1 - y0) ** 2), 0, 1)
-            step = np.floor(along * 6 + wisp * 2).clip(0, 6) / 6
+            step = np.floor(along * 9 + wisp * 1.2).clip(0, 9) / 9
+            v = v - wisp * along  # Only the near end is rough: farther off, it would be mottled.
             pick = np.clip(np.floor(v * len(tones) + self.bayer * 0.2), 0, len(tones) - 1).astype(int)
             self.paint(on, tones[pick] * (1 - step[..., None]) + far[pick] * step[..., None])
 
@@ -258,6 +259,35 @@ class Layer:
         if snow is not None:
             high = t + (small - 0.5) * 0.75 + (self.noise(7, 6, seed + 6) - 0.5) * 0.25 + np.where(left, 0, 0.1)
             self.tone(on & (high < snowline), v + 0.12, snow, 0.35)
+
+    def massif(self, cx, ridge, rock, snow=None, snowline=0.6, seed=0, foot=None, rough=1.0):
+        """A mountain with a real skyline: `ridge` is [(x from its middle, height), ...] from left to right. From every summit on it a crest wanders down, light on
+        its left and shade on its right, and from every saddle a gully; the snow lies by height, so all its summits share one line of it."""
+        foot = self.h if foot is None else foot
+        xs, hs = np.array(ridge, float).T
+        dx = self.dx(cx)
+        line = np.interp(dx[:1], xs, hs, left=-9, right=-9)[0]
+        line = line + ((self._along(dx[:1], 5, seed + 1)[0] - 0.5) * 5 + (self._along(dx[:1], 2.2, seed + 2)[0] - 0.5) * 2.4) * rough * (line > 0)
+        down, tall = self.y - (foot - line), hs.max()
+        fall = (self.y - (foot - tall)) / tall  # 0 at the highest summit, 1 at the foot.
+        turns = [i for i in range(1, len(xs) - 1) if (hs[i] - hs[i - 1]) * (hs[i + 1] - hs[i]) < 0]  # Summits and saddles, turn about.
+        passed, near = np.zeros_like(self.a), np.full_like(self.a, 99.0)
+        for k, i in enumerate(turns):
+            drop = np.maximum(self.y - (foot - hs[i]), 0)
+            top = k % 2 == 0
+            wander = (self._along(drop + 40 * k, 13, seed + 7 + k) - 0.5) * 13 + (self._along(drop + 9 * k, 4.5, seed + 27 + k) - 0.5) * 5
+            at = dx - (xs[i] + (wander - wander[0]) * np.clip(drop / 12, 0, 1) + (0.16 if top else -0.12) * drop)
+            passed += at > 0
+            near = np.minimum(near, np.abs(at)) if top else near
+        lit = passed % 2 < 1
+        run = np.where(lit, dx + self.y * 0.8, dx - self.y * 0.7)
+        small = self._along(run, 8, seed + 4) * 0.6 + self._along(run + self.y * 0.35, 3.6, seed + 5) * 0.4
+        v = np.where(lit, 0.68, 0.22) + (small - 0.5) * 0.6 + 0.12 * (near < 1.1) - 0.1 * fall
+        on = (down >= 0) & (self.y < foot) & (dx >= xs[0]) & (dx <= xs[-1])
+        self.tone(on, v, rock, 0.3)
+        if snow is not None:
+            high = fall + (small - 0.5) * 0.5 + (self.noise(9, 6, seed + 6) - 0.5) * 0.22 + np.where(lit, 0, 0.08)
+            self.tone(on & (high < snowline), v + 0.12, snow, 0.3)
 
     def _along(self, u, scale, seed):
         """Noise along one number a pixel, 0 to 1."""
@@ -395,18 +425,78 @@ class Layer:
             up = tall * bare * t
             trunk.append((x + lean * tall / 2 * t + sway * (math.sin(turn + 3 * t) - math.sin(turn)), foot - up, r * (1 - 0.3 * t + 0.55 * math.exp(-up / (r * 1.1)))))
         x1, y1, r1 = trunk[-1]
-        if r < 4:
-            runs.append(trunk)
+        runs.append(trunk)
         for side, much in ((-1, 0.62), (1, 0.72), (0, 0.85)):
             grow(x1, y1, math.pi / 2 - side * g.uniform(0.45, 0.85) * spread * 1.3 - lean * 0.6, tall * (1 - bare) * 0.42 * (1.1 if not side else 1), r1 * much, forks - 1)
-        if roots and r < 4:
+        if roots:
             for side in (-1, 1):
                 for k in (1.7, 2.7):
                     runs.append([(x + side * r * 0.4, foot - r * 1.5, r * 0.5), (x + side * r * k * 0.7, foot - r * 0.4, r * 0.36), (x + side * r * k, foot + 1, r * 0.18)])
         self.limb(runs, tones, bark, seed)
-        if r >= 4:
-            self.trunk([(a, b, r * (1 - 0.3 * i / 9)) for i, (a, b, _) in reversed(list(enumerate(trunk)))], tones, seed)
         return ends
+
+    def oak(self, x, foot, tall, r, tones, seed=0, lean=0.0, fork=0.42, spread=1.0):
+        """A thick old tree without its leaves, for a `crown` to go on: roots, trunk and boughs in one piece (`timber`). A trunk laid over its boughs jumps
+        sideways where they meet, and one column pushed over row by row looks like a picture that slipped. `fork`: how far up it its boughs part.
+        Returns where the boughs end."""
+        g = np.random.default_rng((self.seed, seed, 79))
+        bow, turn = g.uniform(0.5, 1) * r * 0.9 * g.choice((-1, 1)), g.uniform(-0.5, 0.5)
+        middle = lambda t: x + lean * tall * t ** 1.3 + bow * (math.sin(math.pi * 1.25 * t + turn) - math.sin(turn))
+        thick = lambda t: r * (1 - 0.5 * t ** 0.8 + 0.4 * math.exp(-t * tall / (r * 1.5)))
+        runs = [[(middle(t), foot - t * tall, thick(t)) for t in np.linspace(0, 0.86, 16)]]
+        side = g.choice((-1, 1))
+        for k, up in enumerate((0, 0.09, 0.2, 0.3)):  # One bough after another, never two from one height.
+            t = fork - 0.05 + up + g.uniform(-0.02, 0.02)
+            long, out = tall * g.uniform(0.26, 0.36) * (1 - 0.45 * up / 0.3), g.uniform(0.75, 1.05) * spread
+            run = [(middle(max(t - 0.09, 0)), foot - (t - 0.09) * tall, thick(t) * 0.5)]
+            a = 0.25
+            bx, by = middle(t) + side * thick(t) * 0.25, foot - t * tall
+            for q in range(7):
+                run.append((bx, by, thick(t) * (0.62 - 0.07 * q) * (1 - 0.2 * k)))
+                a += (out - a) * 0.5 if q < 3 else -0.12
+                bx, by = bx + side * math.sin(a) * long / 6, by - math.cos(a) * long / 6
+            runs.append(run)
+            side = -side
+        for q in (-1, -0.35, 0.45, 1):  # Roots, each its own length, going into the ground.
+            long = r * g.uniform(1.7, 2.6)
+            runs.append([(x + q * r * 0.35, foot - r * 2.4, r * 0.5), (x + q * r * 0.75, foot - r * 1.2, r * 0.46), (x + q * long * 0.75, foot - r * 0.35, r * 0.34), (x + q * long * 1.1, foot + 1.5, r * 0.2)])
+        self.timber(runs, tones, seed)
+        return [run[-1][:2] for run in runs[1:5]]
+
+    def timber(self, runs, tones, seed=0, plates=2.8):
+        """Thick wood in one piece: `runs` as `limb` takes them, with bark that follows each run round its bends, in plates with cracks between, and uneven sides."""
+        near, side, long, thick, which = (np.full_like(self.a, v) for v in (9.0, 0.0, 0.0, 1.0, 0.0))
+        ax, ay = np.zeros_like(self.a), np.zeros_like(self.a)
+        for k, run in enumerate(runs):
+            path = np.array(run, float)
+            step = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(path[:, :2], axis=0).T))])
+            at = np.linspace(0, step[-1], max(4, int(step[-1] / 1.5)))
+            path = np.stack([np.convolve(np.pad(np.interp(at, step, p), 3, mode="reflect", reflect_type="odd"), np.ones(7) / 7, "valid") for p in path.T], 1)
+            for (x0, y0, r0), (x1, y1, r1), s0 in zip(path, path[1:], at):
+                ux, uy = x1 - x0, y1 - y0
+                n = max(math.hypot(ux, uy), 1e-6)
+                dx, dy = self.dx(x0), self.y - y0
+                t = np.clip((dx * ux + dy * uy) / (n * n), 0, 1)
+                over = (dx * -uy + dy * ux) / n  # How far to its side, with a sign.
+                s = s0 + t * n
+                r = r0 + (r1 - r0) * t
+                r = np.maximum(r * (1 + 0.3 * (self._along(s + 90 * k + 45 * (over > 0), 5, seed + 60) - 0.5) * (r > 1.6)), 0.6)
+                d = np.hypot(dx - ux * t, dy - uy * t) / r
+                better = d < near
+                near, side, long, thick, which = np.where(better, d, near), np.where(better, over / r, side), np.where(better, s, long), np.where(better, r0, thick), np.where(better, k, which)
+                ax, ay = np.where(better, -uy / n, ax), np.where(better, ux / n, ay)
+        g = np.random.default_rng((self.seed, seed, 80))
+        side = np.clip(side, -1, 1)
+        turn = np.arcsin(side)
+        first = np.array([max(q[2] for q in run) for run in runs])[which.astype(int)]
+        light = -0.62 * side * ax - 0.4 * side * ay + 0.68 * np.cos(turn)
+        lane = turn * first / plates + (self._along(long + 70 * which, 15, seed + 61) - 0.5) * 1.1 + 40.3 + which * 7
+        col = np.floor(lane).astype(int)
+        f, own = lane - col, g.random((256, 3))
+        run = (long + own[col % 256, 0] * 30) / (8 + 9 * own[col % 256, 1])
+        seg = np.floor(run).astype(int)
+        v = 0.1 + 0.72 * light + np.clip((thick - 1.2) / 2, 0, 1) * ((own[(col * 7 + seg * 13) % 256, 2] - 0.5) * 0.2 - 0.24 * (f < 0.25) + 0.08 * ((f >= 0.25) & (f < 0.5)) - 0.14 * (run - seg < 0.13))
+        self.tone(near <= 1, v, tones, 0.2)
 
     def leaves(self, clumps, tones, seed=0, leaf=2.4, ragged=0.5, low=0.25):
         """Cushions of leaves, (x, y, across, high) each, drawn in the order given: light on the upper left of every one, ragged edges, dark where the next lies on it."""

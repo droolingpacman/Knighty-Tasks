@@ -79,7 +79,16 @@ def kingswood():
     warm = ramp("#c29c52")[0]
     back = 33 + 12 * far.wave(80, 1)
     far.woods(back, between(ramp("#46583c #566640 #687447 #7f8450"), warm, 0.14), 4.5, 2, 5)
-    far.tower(88, 10, 74, between(ramp("#3e4c3a #4c5b41 #5f6e49 #7b8453 #a39a5c"), warm, 0.08), roof=between(ramp("#40402e #5a5034 #74613c #8f7848"), warm, 0.08), windows=(9, 24), lamp=ramp("#ffd27a")[0], seed=4)
+    stone, lamp = between(ramp("#3e4c3a #4c5b41 #5f6e49 #7b8453 #a39a5c"), warm, 0.08), ramp("#ffd27a")[0]
+    timber = between(ramp("#3a3626 #4e4630 #665a3a #83734a"), warm, 0.1)
+    far.tower(98, 11, 62, stone, top="flat", windows=(16, 32), lamp=lamp, seed=4, flare=0.35)
+    for side in (-1, 1):  # The foresters' watch room, on struts.
+        far.line((98 + side * 5, H - 55), (98 + side * 8, H - 61), timber[0])
+    far.tower(98, 16, 15, timber, foot=H - 61, top="cone", roof=between(ramp("#40402e #5a5034 #74613c #8f7848"), warm, 0.08), seed=9, stones=(3, 20))
+    far.tone(far.box(89, H - 63, 107, H - 61), 0.8 - 0.3 * (far.y > H - 63) - 0.02 * far.dx(98), timber)
+    for x in (93, 98, 103):
+        far.paint(far.box(x - 1, H - 72, x + 1, H - 67), lamp if x != 103 else timber[0])
+    far.glow(96, H - 69, 9, lamp, 0.35)
     far.haze(warm, 92, 128, 0.3)
     far.woods(15 + 10 * far.wave(60, 7), ramp("#33422f #3f5036 #4e603d #637346"), 6, 8, 4)
     far.haze(ramp("#7a7a48")[0], 112, 137, 0.35)
@@ -87,25 +96,26 @@ def kingswood():
     mid = Layer(seed=13)
     bark = ramp("#0f120f #191b14 #26241a #3a3322 #5a4c2e")
     leaf = ramp("#10180f #1a2615 #28381b #3b4d22 #56652b #7f8238")
-    for x, tall, wide, r, s in ((36, 92, 37, 5, 1), (150, 101, 43, 6.4, 2), (264, 90, 36, 5.2, 7)):
-        mid.crown(x + 3, H - tall * 0.72, wide * 0.8, 17, leaf[:3], s + 20, 12)
-        tips = mid.tree(x, H - 3, tall, r, bark, s, 0.6, 3, bare=0.42)
-        mid.leaves([(a, b, 7, 5.4) for a, b in sorted(tips, key=lambda t: -t[1]) if math.hypot((a - x) / wide, (b - H + tall * 0.8) / 25) < 1.0], leaf, s + 60)
-        mid.crown(x, H - tall * 0.8, wide, 22, leaf, s, 34)
-    for x in (118, 228):  # The foresters' fence.
+    for x, tall, wide, r, s, lean, high in ((54, 62, 21, 3.3, 5, 0.06, 17), (240, 80, 29, 4.8, 7, 0.08, 20), (14, 96, 36, 5.6, 1, -0.05, 24), (174, 106, 42, 7, 2, -0.02, 32)):  # Old and young, near one another and apart.
+        top = x + lean * tall
+        mid.crown(top + 3, H - tall * 0.7, wide * 0.8, high * 0.75, leaf[:3], s + 20, 12)
+        tips = mid.oak(x, H - 3, tall, r, bark, s, lean)
+        mid.leaves([(a, b, wide * 0.24, wide * 0.18) for a, b in tips], leaf, s + 60)
+        mid.crown(top, H - tall * 0.78, wide, high, leaf, s, int(wide * 0.95), (0.17, 0.3))
+    for x in (96, 262):  # The foresters' fence.
         for k in range(4):
             mid.limb([[(x + k * 11, H, 1.5), (x + k * 11 + (-1) ** k * 0.6, H - 15, 1.2)]], bark, 0.5, k)
         for y in (12, 6):
             mid.limb([[(x - 4, H - y + 1, 0.9), (x + 17, H - y - 0.6, 1.0), (x + 37, H - y + 0.8, 0.9)]], bark, 0.4, y)
-    bush = [(x + dx, H - 3 - 3 * (dx % 3 == 0), 5, 4.4) for x in (90, 104, 206, 304, 66) for dx in (-7, 0, 6)]
+    bush = [(x + dx, H - 3 - 3 * (dx % 3 == 0), 5, 4.4) for x in (84, 124, 140, 214, 304) for dx in (-7, 0, 6)]
     mid.leaves(bush, leaf[:5], 31)
     mid.hills(3 + 3 * mid.wave(20, 3), leaf[:4], 0.5)
     mid.grass(3, leaf[1:5], (4, 9), 1.6, 4)
-    for x, w in ((36, 13), (150, 16), (264, 14)):  # Grass grown over the roots.
+    for x, w in ((14, 14), (54, 9), (174, 18), (240, 13)):  # Grass grown over the roots.
         for k in np.arange(-w, w, 1.7):
             h = 0.6 + 4.5 * (abs(k) / w) ** 1.6 + mid.rng.uniform(0, 1.5)
             mid.line((x + k, H - 1), (x + k + mid.rng.uniform(-1, 1), H - 2 - h), leaf[int(mid.rng.integers(2, 5))])
-    for x in (72, 187, 193, 297):  # Toadstools.
+    for x in (40, 146, 152, 288):  # Toadstools.
         mid.line((x, H - 2), (x, H - 5), ramp("#b8a888")[0])
         mid.paint(mid.box(x - 2, H - 7, x + 2, H - 6) | mid.box(x - 1, H - 8, x + 1, H - 8), ramp("#8a3a28")[0])
         mid.dot(x - 1, H - 7, ramp("#d8b890")[0])
@@ -241,11 +251,13 @@ def frostpass():
     far = Layer(seed=42)
     air = ramp("#6a88a2")[0]
     rock, snow = ramp("#33465e #435a74 #587089 #7088a0"), ramp("#657d98 #8199b0 #a2b8ca #c8d9e5")
-    for x, tall, wide, s in ((50, 70, 40, 1), (108, 82, 50, 2), (222, 74, 40, 3), (240, 66, 34, 12), (318, 72, 46, 4)):
-        far.peak(x, tall, wide, between(rock, air, 0.52), between(snow, air, 0.45), 0.75, seed=s * 10, lean=(s * 0.37 % 1 - 0.5) * 0.6)
+    pale, cap = between(rock, air, 0.5), between(snow, air, 0.42)
+    far.massif(98, [(-70, 0), (-52, 40), (-40, 58), (-31, 50), (-18, 66), (-11, 61), (4, 82), (17, 58), (29, 65), (52, 30), (70, 0)], pale, cap, 0.7, 1)  # The range behind.
+    far.massif(236, [(-74, 0), (-56, 44), (-46, 50), (-34, 44), (-12, 68), (2, 60), (12, 64), (30, 40), (48, 46), (62, 28), (78, 0)], pale, cap, 0.7, 2)
     far.haze(air, 70, 120, 0.45)
-    for x, tall, wide, s, lean, steep in ((26, 86, 56, 5, 0.3, 0.9), (104, 52, 38, 6, 0.3, 0.95), (150, 114, 64, 7, -0.12, 1.0), (196, 70, 42, 8, 0.4, 0.9), (262, 94, 52, 9, 0.18, 1.0), (298, 52, 36, 11, -0.3, 0.9)):
-        far.peak(x, tall, wide, rock, snow, 0.62, seed=s * 10, lean=lean, steep=steep)  # No two of one shape.
+    far.massif(24, [(-58, 0), (-42, 38), (-30, 48), (-16, 80), (-9, 84), (-3, 79), (4, 81), (18, 56), (27, 60), (44, 24), (60, 0)], rock, snow, 0.6, 3)  # Blunt, two horns on it.
+    far.massif(148, [(-74, 0), (-50, 36), (-38, 46), (-31, 42), (-21, 71), (-16, 67), (-5, 104), (0, 113), (5, 103), (12, 82), (22, 74), (31, 79), (46, 50), (58, 40), (78, 0)], rock, snow, 0.6, 4)  # The Fang, hooked.
+    far.massif(258, [(-64, 0), (-46, 40), (-33, 64), (-26, 60), (-12, 76), (-6, 72), (8, 93), (16, 84), (22, 86), (38, 48), (48, 42), (64, 0)], rock, snow, 0.6, 5)  # A saw of a ridge.
     far.haze(ramp("#587690")[0], 84, 128, 0.75)
     far.hills(13 + 7 * far.wave(60, 4), ramp("#4c647c #5d768e #748ea4 #90a9bc"), 0.3)
     for i in range(46):
@@ -503,17 +515,19 @@ def mire():
     far.paint(far.box(65, H - 48, 67, H - 44), light)
     far.paint(far.box(55, H - 47, 59, H - 38), hut[0])
     far.tower(222, 11, 47, hut, foot=H - 23, top="cone", windows=(18,), lamp=light, seed=2, stones=(6, 4), flare=0.6)  # The mill, its sails in rags.
-    canvas = ramp("#5c553f #857a58 #aa9d72")
-    for k, a in enumerate((0.5, 2.07, 3.64, 5.21)):
+    canvas = ramp("#4a4537 #655d48 #82785a #9c9068")
+    for k, (a, kept) in enumerate(((0.5, 0.95), (2.07, 1.0), (3.64, 0.55), (5.21, 1.0))):  # Cloth on a light frame, one side of each arm, more of it gone from some.
         ax, ay = math.cos(a), math.sin(a)
         cx, cy = 222, H - 72
         along, out = far.dx(cx) * ax + (far.y - cy) * ay, -far.dx(cx) * ay + (far.y - cy) * ax
-        torn = far.noise(3.4, 3.4, 70 + k) < (0.7, 0.52, 0.8, 0.6)[k]
-        far.tone((along > 7) & (along < 27) & (out > 0.4) & (out < 7) & torn, 0.72 - 0.07 * out - 0.25 * (along % 5 < 1), canvas)
-        far.limb([[(cx, cy, 1.1), (cx + ax * 28, cy + ay * 28, 0.8)]], hut, 0, k)
-        for q in range(7, 28, 5):
-            far.line((cx + ax * q, cy + ay * q), (cx + ax * q - ay * 7, cy + ay * q + ax * 7), hut[1])
-        far.line((cx + ax * 7 - ay * 7, cy + ay * 7 + ax * 7), (cx + ax * 27 - ay * 7, cy + ay * 27 + ax * 7), hut[1])
+        wide = 4 + 2.6 * np.clip((along - 6) / 20, 0, 1)
+        for q in range(8, 29, 4):
+            w = 4 + 2.6 * (q - 6) / 20
+            far.line((cx + ax * q, cy + ay * q), (cx + ax * q - ay * w, cy + ay * q + ax * w), hut[3 if kept < 0.6 else 1])
+        far.line((cx + ax * 8 - ay * 4.3, cy + ay * 8 + ax * 4.3), (cx + ax * 28 - ay * 6.8, cy + ay * 28 + ax * 6.8), hut[3 if kept < 0.6 else 1])
+        end = 7 + 21 * kept - 5 * far._along(out * 1.7, 1.6, 40 + k) * (kept < 1)
+        far.tone((along > 7) & (along < end) & (out > 0) & (out < wide - 0.4), 0.95 - 0.13 * out + 0.1 * np.sin(along * 0.55 + k), canvas, 0.1)
+        far.limb([[(cx, cy, 1.1), (cx + ax * 28.5, cy + ay * 28.5, 0.7)]], hut, 0, k)
     far.tone(np.hypot(far.dx(222), far.y - H + 72) < 2.4, 0.8 - 0.1 * far.dx(222), hut)
     water = far.y >= shore
     depth = (far.y - shore) / 22
@@ -746,9 +760,15 @@ def plague():
     air, lamp = ramp("#8f9450")[0], ramp("#ecd860")[0]
     wall, timber, roof = ramp("#3c4236 #4e5542 #636a4e #7c8058"), ramp("#2c3029 #3b4034 #4e5340"), ramp("#2a2f2a #3a4036 #50563f #6c7048")
     thin = lambda t, much: between(t, air, much)
-    far.tower(186, 15, 92, thin(wall, 0.3), roof=thin(roof, 0.25), windows=(), seed=4)
-    far.paint(far.pointed(186, 3, H - 78, H - 72), thin(roof, 0.1)[0])
+    far.tower(276, 15, 92, thin(wall, 0.3), roof=thin(roof, 0.25), windows=(), seed=4)
+    far.paint(far.pointed(276, 3, H - 78, H - 72), thin(roof, 0.1)[0])
+    far.tone(far.box(283, H - 56, 312, H), 0.55 - 0.012 * far.dx(298) + far.bricks(6, 5, 7), thin(wall, 0.3))  # Its nave.
+    far.tone(far.inside([(282, H - 55), (284, H - 74), (309, H - 74), (315, H - 55)]), 0.7 - 0.02 * (far.y - H + 74) - 0.2 * (far.y % 3 < 1), thin(roof, 0.25))
+    for x in (289, 297, 305):
+        far.paint(far.pointed(x, 2, H - 44, H - 36), thin(lamp[None], 0.3)[0])
     for i, x in enumerate(range(8, 320, 29)):
+        if i == 10:
+            continue
         house(far, x + far.rng.uniform(-3, 3), far.rng.uniform(16, 20), int(far.rng.integers(2, 4)), thin(wall, 0.36), thin(timber, 0.3), thin(roof, 0.3), thin(lamp[None], 0.2)[0], i, 15, 1.3)
     far.haze(air, 84, 132, 0.55)
     for i, x in enumerate(range(26, 340, 41)):
@@ -895,22 +915,28 @@ def stormspire():
     sky.clouds(50, 92, between(storm[2:], ramp("#4d6080")[0], 0.6), 0.66, 74, 6, 9)
     sky.glow(76, 40, 46, air, 0.3)
     sky.glow(236, 40, 44, air, 0.26)
-    for y0, y1, tones, seed in ((20, 48, storm[1:], 5), (4, 28, between(storm[1:5], storm[2], 0.45), 6), (-6, 10, between(storm[:4], storm[1], 0.5), 7)):  # The ceiling, bank over bank, darker the nearer.
-        sky.clouds(y0, y1, tones, 0.65, 130, 13, seed)
+    sky.clouds(24, 48, storm[1:], 0.7, 110, 10, 5)
+    r = np.random.default_rng(4)
+    for y, tones, big in ((30, storm[1:], 1.0), (18, between(storm[1:5], storm[2], 0.3), 1.2), (6, between(storm[:4], storm[1], 0.4), 1.4)):  # Thunderheads, bank over bank, darker the nearer.
+        for k in range(7):
+            x, w = (k + r.uniform(0.1, 0.9)) / 7 * 320, r.uniform(24, 44) * big
+            heaps = [(x + q * w * 0.8, y + r.uniform(-2, 2) + 4 * abs(q), (0.33 - 0.19 * abs(q)) * w * r.uniform(0.8, 1.2), 0) for q in np.linspace(-1, 1, 9)]
+            heaps += [(x + q * w * 0.45, y - w * 0.22 + r.uniform(-2, 2), w * 0.22 * r.uniform(0.7, 1.2), 1) for q in np.linspace(-1, 1, 4)]
+            sky.billows(heaps, tones, 9 + k, light=(-0.4, -0.7), v0=0.36, blend=1.0, soft=0.25)
     sky.paint(sky.y < 2, storm[0])
     sky.lit(78, 36, 44, ramp("#a8c8f4")[0], 0.42)
     sky.lit(236, 34, 40, ramp("#a8c8f4")[0], 0.36)
-    sky.bolt([(236, 38), (242, 48), (236, 58), (241, 70), (238, 88)], flash, air, 2)
+    sky.bolt([(240, 26), (235, 37), (242, 48), (236, 58), (241, 70), (238, 88)], flash, air, 2)
 
     far = Layer(seed=102)
     mist = ramp("#8496ae")[0]
     rock = ramp("#26334a #35455f #4a5c78 #667a94 #8d9fb4")
-    for x, tall, wide, s in ((50, 64, 17, 1), (100, 56, 15, 2), (158, 74, 18, 3), (222, 60, 16, 4), (272, 70, 17, 5), (4, 58, 15, 6)):
-        far.peak(x, tall, wide, between(rock, mist, 0.42), seed=s * 9, steep=1.25)
+    for x, tall, wide, s in ((46, 50, 13, 1), (102, 44, 15, 2), (116, 66, 17, 3), (166, 52, 20, 4), (218, 70, 16, 5), (268, 48, 18, 6), (316, 62, 15, 7)):
+        far.peak(x, tall, wide, between(rock, mist, 0.42), seed=s * 9, steep=1.1 + 0.07 * (s * 3 % 5), lean=0.13 * (s * 2 % 5 - 2))
     far.haze(mist, 74, 122, 0.5)
-    far.bolt([(80, 34), (73, 42), (78, 50), (74, H - 75)], flash, air, 1)  # It finds the peaks.
-    for x, tall, wide, s in ((26, 98, 24, 7), (74, 74, 19, 8), (128, 86, 22, 9), (188, 112, 28, 10), (247, 80, 21, 11), (298, 94, 24, 12)):
-        far.peak(x, tall, wide, rock, between(ramp("#6a7e98 #8fa1b6 #b6c4d2 #dbe4ec"), mist, 0.1), 0.2, seed=s * 9, steep=1.2)
+    far.bolt([(79, 24), (82, 33), (73, 42), (78, 50), (74, H - 75)], flash, air, 1)  # It finds the peaks.
+    for x, tall, wide, s in ((10, 60, 19, 7), (24, 96, 25, 13), (74, 74, 20, 8), (136, 88, 27, 9), (152, 56, 17, 14), (188, 112, 28, 10), (247, 72, 24, 11), (284, 98, 25, 15)):
+        far.peak(x, tall, wide, rock, between(ramp("#6a7e98 #8fa1b6 #b6c4d2 #dbe4ec"), mist, 0.1), 0.2, seed=s * 9, steep=1.05 + 0.07 * (s * 3 % 5), lean=0.13 * (s * 2 % 5 - 2))
     far.haze(mist, 92, 130, 0.6)
     for k, (tall, tones) in enumerate((("26", "#5d7089 #74879e #92a4b6 #b4c2ce"), ("16", "#4b5d76 #62768e #8092a8 #a4b4c4"))):  # The sea of cloud they stand in.
         g = np.random.default_rng(k + 5)
@@ -1019,7 +1045,19 @@ def emberhold():
         far.haze(ramp("#8c361d")[0], 100, 134, 0.3)
     for x, w, tall, t, win in ((24, 13, 66, "teeth", (12, 28, 44)), (44, 10, 50, "broken", (16, 30)), (272, 14, 78, "teeth", (12, 30, 50)), (292, 10, 56, "cone", (18, 32))):
         far.tower(x, w, tall, rock, top=t, windows=win, lamp=ramp("#ffb050")[0], seed=x)
-    far.hills(17 + 10 * far.wave(44, 5), ramp("#241011 #341818 #4c2420 #6e3626"), 0.6)
+    plain = 17 + 10 * far.wave(44, 5)
+    far.hills(plain, ramp("#241011 #341818 #4c2420 #6e3626"), 0.6)
+    skirts = np.maximum(plain, 25 + 11 * far.wave(24, 21) + 3 * far.wave(6, 22))
+    for k, (x, to, late) in enumerate(((150, 104, 0), (187, 216, 0), (133, 150, 0.45))):  # The mountain's rivers come down over its skirts and wind to the road, wider the nearer. The last parts from the first.
+        y0 = H - skirts[x] - 2
+        y0 += (H - y0) * late
+        for y in range(int(y0), H):
+            t = max(y - y0, 0) / max(H - y0, 1)
+            cx, w = x + (to - x) * t ** 1.2 + 5 * math.sin(t * 6 + k) * t, 1.0 + 4.2 * t ** 1.3
+            far.lit(cx, y, w * 3 + 3, lava, 0.1)
+            for q in range(-int(w) - 1, int(w) + 2):
+                if abs(q) <= w:
+                    far.dot(cx + q, y, ramp("#a8381a #e06a24 #ffb04a")[int(np.clip(2.6 - 2.2 * abs(q) / w, 0, 2))])
     far.haze(ramp("#a03e1c")[0], 108, 137, 0.4)
 
     mid = Layer(seed=113)
@@ -1032,8 +1070,6 @@ def emberhold():
     anvil = piece("anvil")
     mid.glow(306, H - 8, 30, glow, 0.3)
     mid.put(anvil, 306, H - 1, ramp("#0d0708 #1c0f0f #331a17 #5a2c20 #96502c"), 0.3)
-    for x0, x1, s in ((66, 92, 1), (184, 202, 2), (150, 166, 3)):  # Basalt, in columns.
-        mid.cliff(x0, x1, 18 + 5 * (s % 2), dark, s * 3, columns=4, strata=40, lean=0, broken=13)
     mid.hills(4 + 4 * mid.wave(18, 3), dark[:4], 0.6)
     for x in (30, 108, 238, 280):  # Lava between the rocks.
         mid.glow(x, H - 1, 18, glow, 0.4, 0.6)
@@ -1097,6 +1133,7 @@ def library():
     inks = [ramp(t)[0] for t in ("#6a3434", "#3a5c80", "#8a7440", "#54406c", "#3c6a50", "#7a5236")]
     wall = ramp("#0d2026 #173239 #234a50 #35686a #4f8a88 #78b0a6")
     far.tone(far.y >= 40, 0.22 + 0 * far.x, wall)
+    far.tone((far.y >= 34) & (far.y < 40), 0.9 - 0.16 * (far.y - 34) - 0.25 * (far.y == 36), wall)  # The beam the vault stands on.
     for x in range(0, 320, 40):
         for y in range(52, H - 8, 11):
             if 84 < y < 96:
@@ -1140,7 +1177,6 @@ def library():
             mid.tone(mid.box(x - im.width / 2 + 3, H - im.height + 2, x + im.width / 2 - 1, H - im.height + 3), 0.95 - 0.3 * (mid.y - H + im.height - 2), dark)
 
     case(38, 36, 86)
-    case(92, 26, 60, 0.4)
     case(302, 30, 73, 0.3)
     case(154, 32, 72, 0.3, True)
     for x, h in ((214, 36), (268, 42)):  # Lamps of glowing water.
@@ -1149,7 +1185,7 @@ def library():
         mid.tone(np.hypot(mid.dx(x), mid.y - H + h) < 4.6, 0.85 - 0.09 * (mid.dx(x) + mid.y - H + h), ramp("#2a9c94 #58d4c4 #a4f8e8 #f0fffa"))
         mid.paint(mid.box(x - 2, H - h - 6, x + 2, H - h - 5) | mid.box(x - 3, H - h + 4, x + 3, H - h + 4), dark[1])
     r = np.random.default_rng(3)
-    for x in (66, 118, 160, 198, 246):  # Heaps of ruined ones.
+    for x in (70, 160, 238):  # Heaps of ruined ones.
         for row in range(4):
             for q in range(4 - row):
                 bx = x + (q - (3 - row) / 2) * 8 + r.uniform(-1.5, 1.5)
