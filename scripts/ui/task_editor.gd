@@ -17,6 +17,7 @@ var _name := LineEdit.new()
 var _category := "personal"
 var _tier := 0
 var _shown := 0
+var _shown_before := 0 ## As the task was, for telling whether it was changed.
 var _guessing := false ## The category follows the name until one is tapped.
 var _category_tiles := {}
 var _tier_tiles: Array[ChoiceTile] = []
@@ -99,6 +100,7 @@ func _setup(prefill_name: String) -> void:
 		_category = t["category"]
 		_tier = t["tier"]
 		_shown = 2 if t["hidden"] else 1 if t["pinned"] else 0 # a hidden one stays away even if it's pinned
+		_shown_before = _shown
 		_archive.text = "Archive task (keeps its history)"
 		_archive.theme_type_variation = "QuietButton"
 		_archive.custom_minimum_size = Vector2(0, 60)
@@ -157,15 +159,17 @@ func _refresh() -> void:
 func _save() -> void:
 	var j := Game.journal
 	var task_name := _name.text.strip_edges()
-	if task_id == "":
+	var new := task_id == ""
+	if new:
 		var existing := j.find_by_name(task_name)
 		task_id = existing if existing != "" else j.add_task(task_name, _category, _tier, DayKey.today())
 	var t: Dictionary = j.tasks[task_id]
 	t["name"] = task_name
 	t["category"] = _category
 	t["tier"] = _tier
-	t["pinned"] = SHOWN[_shown][2]
-	t["hidden"] = SHOWN[_shown][3]
+	if new or _shown != _shown_before: # an older task can be both pinned and hidden: left as it was unless it's changed
+		t["pinned"] = SHOWN[_shown][2]
+		t["hidden"] = SHOWN[_shown][3]
 	Game.save_journal()
 	Game.journal_changed.emit()
 	queue_free()

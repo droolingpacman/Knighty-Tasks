@@ -173,6 +173,8 @@ func _on_events(events: Array) -> void:
 			_requested = false
 			refresh()
 			return
+		if e["type"] in ["boss_spawned", "boss_failed"]: # no Trial can start during a boss fight
+			refresh()
 
 
 func refresh() -> void:

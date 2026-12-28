@@ -117,6 +117,19 @@ func test_the_promotion_page_gives_no_odds_or_advice() -> void:
 	_teardown()
 
 
+func test_no_trial_can_start_once_a_boss_is_there() -> void:
+	var s := _setup()
+	var p := _panel("res://scripts/ui/promotion_panel.gd")
+	assert_false(p._trial_button.disabled)
+	_game.combat.boss_active = true
+	_game.combat_events.emit([{"type": "boss_spawned", "enemy": 0}])
+	assert_true(p._trial_button.disabled)
+	_game.combat.boss_active = false
+	_game.combat_events.emit([{"type": "boss_failed", "reason": "time"}])
+	assert_false(p._trial_button.disabled, "at rank %d" % s.rank)
+	_teardown()
+
+
 func test_a_trial_monster_is_a_dark_shape_until_its_stage() -> void:
 	var s := _setup()
 	var p := _panel("res://scripts/ui/promotion_panel.gd")
@@ -863,6 +876,35 @@ func test_past_pages_stop_at_this_month() -> void:
 	assert_true(pages._next.disabled)
 	pages._shift_month(-1)
 	assert_false(pages._next.disabled)
+	_teardown()
+
+
+func test_past_pages_left_open_go_on_to_the_new_day() -> void:
+	_setup()
+	var pages: Control = _panel("res://scripts/ui/journal_panel.gd")
+	pages._today = DayKey.shift(DayKey.today(), -1)
+	var cell: Button = pages._day_cell(DayKey.today(), 1, pages._today)
+	assert_true(cell.disabled, "a day to come, by the old date")
+	cell.free()
+	pages._process(0.0)
+	assert_eq(pages._today, DayKey.today())
+	_teardown()
+
+
+## A phone's clock that was once ahead leaves tasks on days to come.
+func test_a_task_logged_ahead_can_be_reached() -> void:
+	_setup()
+	var journal: Journal = _game.journal
+	_game.journal = Journal.new()
+	var day := DayKey.shift(DayKey.today(), 40)
+	var id: String = _game.journal.add_task("Dishes", "chores", 0, DayKey.today())
+	_game.journal.logs[day] = [id]
+	var pages: Control = _panel("res://scripts/ui/journal_panel.gd")
+	assert_false(pages._next.disabled)
+	var cell: Button = pages._day_cell(day, 1, DayKey.today())
+	assert_false(cell.disabled)
+	cell.free()
+	_game.journal = journal
 	_teardown()
 
 

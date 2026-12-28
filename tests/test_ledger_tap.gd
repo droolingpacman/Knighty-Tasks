@@ -89,7 +89,7 @@ func test_editing_a_task_keeps_what_it_was() -> void:
 	game.journal = Journal.new()
 	var id: String = game.journal.add_task("Fed the dogs", "personal", 2, DayKey.today())
 	var t: Dictionary = game.journal.tasks[id]
-	for shown in [[false, false], [true, false], [false, true]]:
+	for shown in [[false, false], [true, false], [false, true], [true, true]]:
 		t["pinned"] = shown[0]
 		t["hidden"] = shown[1]
 		var before := t.duplicate()

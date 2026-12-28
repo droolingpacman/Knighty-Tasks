@@ -22,7 +22,6 @@ const INK := Color("0b0c10")
 ## Smallest text size anywhere. The 720 px wide canvas is about 1.75 px per dp on a phone,
 ## so 22 px is about 12.5sp: the floor for text people need to read.
 const MIN_FONT := 22
-const SLIM_HEIGHT := 56 ## Height of a slim_accent button standing on its own (Begin Trial).
 const UI_DIR := "res://assets/sprites/ui/%s.png"
 const PAGE_SIDE := 20.0 ## A menu page's side margins.
 const DIALOG_PAD := 26.0 ## A pop-up's inner margin, frame included.
@@ -472,7 +471,7 @@ static func accent(b: Button) -> Button:
 	return b
 
 
-## A compact main-action button (the boss Challenge, the promotion trial): the accent plate with slim
+## A compact main-action button (the boss Challenge): the accent plate with slim
 ## padding, 22 px text and a 32 px icon, so it sits in a bar or over the battle without crowding it.
 ## icon_scale and pad shrink it further (the boss button in the stage bar).
 static func slim_accent(text: String, icon_name := "", icon_scale := 2, pad := 6) -> Button:

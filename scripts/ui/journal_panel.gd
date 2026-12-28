@@ -10,6 +10,7 @@ const NOTCHES := 52.0 ## The width of a day's row of them.
 var _year := 0
 var _month := 0
 var _selected := ""
+var _today := ""
 var _title: Label
 var _sum: Label ## The month in a line.
 var _next: Button
@@ -111,6 +112,12 @@ func _ready() -> void:
 	refresh()
 
 
+## Rolls over to the new day if Past pages stays open past midnight, or today would be a day to come.
+func _process(_delta: float) -> void:
+	if DayKey.today() != _today:
+		refresh()
+
+
 func _shift_month(dir: int) -> void:
 	_month += dir
 	if _month < 1:
@@ -133,16 +140,20 @@ func refresh() -> void:
 	var first := "%04d-%02d-01" % [_year, _month]
 	for i in DayKey.weekday(first):
 		_grid.add_child(Control.new())
-	var today := DayKey.today()
+	_today = DayKey.today()
 	var tasks := 0
 	var full := 0
 	for day in DayKey.days_in_month(_year, _month):
 		var key := "%04d-%02d-%02d" % [_year, _month, day + 1]
-		_grid.add_child(_day_cell(key, day + 1, today))
+		_grid.add_child(_day_cell(key, day + 1, _today))
 		tasks += Game.journal.count_on(key)
 		full += int(Game.journal.count_on(key) >= Journal.DAILY_GOAL)
 	_sum.text = "Nothing logged" if tasks == 0 else "%s · %s" % [_count(tasks, "task"), _count(full, "full day")]
-	_next.disabled = first.left(7) >= today.left(7)
+	var last := _today
+	for day: String in Game.journal.logs: # one logged while the phone's clock was wrong can still be reached
+		if day > last and Game.journal.count_on(day) > 0:
+			last = day
+	_next.disabled = first.left(7) >= last.left(7)
 	_next.modulate.a = 0.25 if _next.disabled else 1.0
 	_refresh_day()
 
@@ -166,7 +177,7 @@ func _day_cell(key: String, day: int, today: String) -> Button:
 	var b := Button.new()
 	b.custom_minimum_size = CELL
 	b.focus_mode = Control.FOCUS_NONE
-	b.disabled = key > today
+	b.disabled = key > today and count == 0
 	# Only the day on show and today have a frame.
 	var framed := key == _selected or key == today
 	var tint := UITheme.GOLD if full else Color.WHITE
