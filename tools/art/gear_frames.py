@@ -1,11 +1,11 @@
-"""Samples of a border for each gear grade, in three directions. Not in the game: nothing here writes to assets/.
+"""Samples of a border for each gear grade, in four directions. Not in the game: nothing here writes to assets/.
 
 Run from the project root:
     python3 tools/art/gear_frames.py OUT_DIR
 
 Writes OUT_DIR/<direction>_<grade>.png (60x62, the 40x42 tile at (10, 10)) and a board of each direction:
-band (the whole border is the grade's material), corners (a thin rail and an ornament at each corner)
-and crown (a piece of its own outline, with a crest on top).
+band (the whole border is the grade's material), corners (a thin rail and an ornament at each corner),
+crown (a piece of its own outline, with a crest on top) and mix (a calm band with one small crest).
 """
 
 import math
@@ -551,7 +551,117 @@ def crown(g):
 	return f
 
 
-DIRECTIONS = {"band": band, "corners": corners, "crown": crown}
+# --- Mix: the band's material, kept calm, with one small crest from the crown ---
+
+def mix(g):
+	f = Frame(g)
+	both = lambda s, ramp: (f.part(s, ramp), f.part(mx(s), ramp))
+	caps = lambda ramp, n=3: [f.part(c, ramp) for c in four(rect(-2, -2, n, 1) | rect(-2, -2, 1, n))]
+	if g == 0:  # scrap with two rusted patches; a riveted plate
+		b = BAND - {(9, -2), (10, -2), (41, 14), (41, 15), (-2, 27), (-2, 28), (23, 43), (24, 43)}
+		f.part(b, "scrap")
+		f.grit(b, "rust", 1, 0.04)
+		for p in (rect(-2, 32, 1, 43), rect(38, 20, 41, 28)):
+			f.part(p, "rust")
+		p = poly((14, -4), (25, -3), (25, 2), (13, 2))
+		f.part(p, "rust")
+		f.rivet(15, -1, "scrap")
+		f.rivet(23, -1, "scrap")
+	elif g == 1:  # an iron strap with green let in; a green stone
+		f.part(BAND, "iron")
+		f.dots(ring(-1, 0), "green", 1)
+		f.dots(ring(-1, -1), "green", 2)
+		caps("iron")
+		f.part(poly((14, 1), (16, -4), (23, -4), (25, 1)), "iron")
+		f.gem(19.5, -1.5, "green", 2)
+	elif g == 2:  # steel and blue; a small shield
+		f.part(BAND, "steel")
+		f.dots(ring(-1, 0), "blue", 2)
+		f.dots(ring(0, 0), "blue", 1)
+		caps("steel", 2)
+		f.part(poly((15, -5), (24, -5), (24, 0), (19.5, 4), (15, 0)), "steel")
+		f.part(poly((17, -3), (22, -3), (22, 0), (19.5, 2), (17, 0)), "blue", ink=False)
+	elif g == 3:  # pale metal lined in violet; a crescent round a stone
+		f.part(BAND, "moon")
+		f.dots(ring(0, 1), "violet", 1)
+		for x in (-0.5, 39.5):
+			for y in (-0.5, 41.5):
+				f.part(disc(x, y, 2.3), "moon")
+		f.part(disc(19.5, -1.5, 5.4) - disc(19.5, -4, 4.4), "moon")
+		f.gem(19.5, -2.5, "violet", 1.6)
+	elif g == 4:  # charred beams, a few live cracks; a small sun
+		f.part(BAND, "char")
+		for x, y in ((6, -1), (31, 0), (39, 9), (40, 27), (28, 41), (9, 42), (-1, 31), (0, 13)):
+			dx, dy = (1, 0) if y < 2 or y > 39 else (0, 1)
+			f.dots([(x, y), (x + dx * 3, y + dy * 3)], "ember", 0)
+			f.dots([(x + dx, y + dy), (x + dx * 2, y + dy * 2)], "ember", 2)
+		f.dots(ring(1, 1), "ember", 1)
+		caps("gold", 2)
+		sun = disc(19.5, -1.5, 3)
+		for i in range(8):
+			a = i * math.pi / 4
+			sun |= horn((19.5, -1.5), (19.5 + 2 * math.cos(a), -1.5 + 2 * math.sin(a)), (19.5 + 5 * math.cos(a), -1.5 + 5 * math.sin(a)), 1.8)
+		f.part(sun, "gold")
+		f.gem(19.5, -1.5, "ember", 1.6)
+	elif g == 5:  # black glass, one red line; a small horned skull
+		f.part(BAND, "glass")
+		f.dots(ring(1, 1), "blood", 2)
+		f.dots(ring(0, 0), "blood", 0)
+		for s in four(poly((-5, -5), (3, -2), (1, 1), (-2, 3))):
+			f.part(s, "thorn")
+		both(horn((17, -2), (12, -1), (11, -5), 1.6, 0.5), "thorn")
+		f.part(rect(16, -5, 23, -1) | rect(17, -6, 22, -6) | rect(17, 0, 22, 0) | rect(18, 1, 21, 2), "bone", flat=2)
+		f.dots(rect(17, -6, 20, -6) | {(16, -5)}, "bone", 3)
+		f.dots({(23, y) for y in range(-5, 0)} | {(22, 0), (18, 1), (21, 1)}, "bone", 1)
+		f.dots(rect(17, -3, 18, -1) | rect(21, -3, 22, -1) | {(19, 0), (20, 0), (19, 2), (20, 2)}, "glass", 0)
+		f.dots({(18, -2), (21, -2)}, "blood", 2)
+	elif g == 6:  # white and gold; a halo between two short wings
+		f.part(BAND, "halo")
+		f.dots(ring(-1, 0), "white", 1)
+		f.dots(ring(-1, -1), "white", 2)
+		caps("halo", 2)
+		wing = rect(12, -1, 17, 1) | rect(10, -2, 15, -1) | rect(8, -4, 13, -3) | {(7, -5), (8, -5), (9, -5), (10, -5)}
+		both(wing, "white")
+		f.dots({c for w in (wing, mx(wing)) for c in w if c[1] in (-3, -1)}, "white", 1)
+		f.part(disc(19.5, -1.5, 4) - disc(19.5, -1.5, 2), "halo")
+		f.dots(rect(19, -2, 20, -1), "white", 3)
+	elif g == 7:  # black steel, a thin line of light; the eclipse
+		f.part(BAND, "black")
+		f.dots(ring(0, 0), "teal", 1)
+		for s in four(poly((-5, -5), (3, -2), (1, 1), (-2, 3))):
+			f.part(s, "black")
+		for i in range(8):
+			a = i * math.pi / 4
+			f.part(horn((19.5, -1.5), (19.5 + 3 * math.cos(a), -1.5 + 3 * math.sin(a)), (19.5 + 6 * math.cos(a), -1.5 + 6 * math.sin(a)), 1.2), "teal", ink=False)
+		f.part(disc(19.5, -1.5, 4), "teal", flat=2)
+		f.dots(disc(19.5, -1.5, 3), "black", 0)
+	elif g == 8:  # smooth shell with a bright seam; three crystals
+		f.part(BAND, "shell")
+		f.dots(ring(0, 0), "pink", 2)
+		for s in four(poly((-5, -5), (0, -3), (2, 1), (1, 2), (-3, 0))):
+			f.part(s, "shell")
+		both(poly((14, 1), (12, -3), (14, -4), (18, 1)), "shell")
+		f.part(poly((17, 1), (16, -3), (19.5, -7), (23, -3), (22, 1)), "pink")
+		f.dots({(19, y) for y in range(-4, 0)}, "pink", 3)
+	elif g == 9:  # scales; a dragon's eye, and short horns at the top
+		f.part(BAND, "scale")
+		for i, (x, y) in enumerate(around(-1)):
+			if i % 4 == 0:
+				f.dots([(x, y), (x + 1, y + 1)], "scale", 3)
+				f.dots([(x + 1, y)], "scale", 0)
+		f.dots(ring(1, 1), "lime", 1)
+		both(horn((3, 0), (-4, 1), (-4, -6), 2, 0.5), "bone")
+		for s in four(rect(-2, -2, 1, 1))[2:]:
+			f.part(s, "bone")
+		f.part(poly((12, 1), (15, -4), (24, -4), (27, 1), (19.5, 4)), "scale")
+		f.part(rect(16, -2, 23, -1) | rect(17, -3, 22, 0), "lime", flat=2)
+		f.dots(rect(17, 0, 22, 0), "lime", 1)
+		f.dots({(18, -2)}, "lime", 3)
+		f.dots(rect(19, -3, 20, 0), "scale", 0)
+	return f
+
+
+DIRECTIONS = {"band": band, "corners": corners, "crown": crown, "mix": mix}
 
 
 def main():
