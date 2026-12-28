@@ -3,7 +3,7 @@
 `tools/art/forge.py` draws pixel art in the game's look from code: free, offline, and the same every time. `/forge` is the recipe for using it; this is how it should draw, and what has been learned.
 When to use it and when [PixelLab](ART_DIRECTION.md#with-pixellab): [Which tool first](ART_DIRECTION.md#which-tool-first). What's next for it: the [roadmap](ROADMAP.md#the-forge-put-it-to-work).
 
-What it draws is kept in `tools/art/forged/` and is a **sample** until the user picks that very piece for the game. The fourteen [lands](ART_DIRECTION.md#biomes) are in it; the rest wait. Some of them:
+What it draws is kept in `tools/art/forged/` and is a **sample** until the user picks that very piece for the game. The fourteen [lands](ART_DIRECTION.md#biomes) and the crests of the [gear borders](MENUS.md#collection-tiles) are in it; the rest wait. Some of them:
 
 ![Forged pieces](screenshots/forge.png)
 
@@ -125,6 +125,7 @@ the forge's: cleaner and more regular than the rest. Its fourteen lands were eac
 | Gravestone | The worn, leaning cross, on dark stone (`gravestone`) and pale (`gravestone_pale`) | A cross with straight edges |
 | Cooking spit | The kettle as it is | A thin hoop from the chain to the rim, with the far rim in shade; reviewers had preferred it |
 | Straw dummy | Black stitches | |
+| Gear border crests | The pencil's, for nine grades, small enough to stay clear of the item (`gear_crests.py`) | The pencil's bent plate for Rusted: the plain one with two bolts reads better |
 | Signpost | PixelLab's finish of it, `candidates/forged/sign_101.png`: the guide for the forge's wood, light and chipped edges | The forge's own, also with its grain made calmer |
 | Cauldron | The pot in `cast_iron`, over its first, low fire | Tall flames licking the pot, and their hotter light on it |
 | Stove | Large calm stones, a worktop that juts out, and a warm arch (`hearth_stone`) | An arch as grey as the wall |

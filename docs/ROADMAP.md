@@ -19,8 +19,6 @@ each with a picture of its own.
 ### Gear borders: check on the phone
 In: [a border for each grade that grows with the stars](MENUS.md#collection-tiles), on the Gear tab, in the item's pop-up and among the Shop's results.
 - **Check on the phone:** whether ★1 to ★4 can be told apart at a glance, whether a pull of 30 (its tiles are at 2×) still reads, and whether ten in rows of four look right (their borders need the room; it was five).
-- **Waiting for the user's pick:** new crests for all ten grades, drawn with the forge's pencil at the user's wish, not in the game yet (`python3 tools/art/gear_crests.py OUT_DIR` shows them beside the game's). Once
-  picked, `gear_frames.py` takes its crests from there in place of its own; Rusted's may stay as it is.
 - **Maybe later:** the same on the Look page's armor tiles, and borders of their own for skills, which keep the plain frame.
 - **Done when** the user is happy with them on the phone.
 

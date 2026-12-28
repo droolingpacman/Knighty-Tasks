@@ -21,7 +21,7 @@ The bar is `docs/screenshots/gear-lineup.png`. Look at it before anything else, 
    | `hero_look.gd` | `BLADE_BY_GRADE` (the slash's glow), `ARMOR_BY_GRADE`, `OWN_COLLARS` |
    | `tools/art/capes.py` | `OWN`: its [scarf and cape](../../../docs/KNIGHT.md#drawing-an-armor) (step 6 there) |
    | `weapon_motes.gd` | `KINDS`: the four star weapon's particles |
-   | `tools/art/gear_frames.py` | `COLORS`, and its border in `border()`: frame, corners, crest and the rest of it, by [the rule](../../../docs/MENUS.md#collection-tiles) |
+   | `tools/art/gear_frames.py` | `COLORS`, and its border in `border()`: frame, corners and foot; its crest in `crest()` of `gear_crests.py`, by [the rule](../../../docs/MENUS.md#collection-tiles) |
    | `vesper_lines.gd` | `grade_<n>`: two lines in [her voice](../../../docs/VESPER.md) |
 
    Then put four rough shapes at the end of `weapon_shapes.py`, with their ranks in `THRUSTS`, `STANCES` and `SLIDE` where [they belong](../../../docs/WEAPONS.md#making-or-changing-a-weapon), and stand-ins for the drawings, or the art scripts and previews stop at the first missing one. With `10` as the new grade and `9` as the last (move both on for the next one):
