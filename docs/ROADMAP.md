@@ -19,7 +19,7 @@ each with a picture of its own.
 ### Gear borders: pick a direction
 Each grade's gear tile gets a border of its own, in its color and [material](ART_DIRECTION.md#the-grades), in place of the thin colored line. Only samples so far, not in the game:
 `python3 tools/art/gear_frames.py OUT_DIR` draws all ten grades in four directions, **band** (the whole border is the material), **corners** (a thin rail and an ornament at each corner) and **crown** (its own outline, with a crest on top).
-- **The user asked for** a blend of band and crown, toned down to about 7 out of 10: **mix**, the band's material kept calm, with one small crest on top. It waits for their word.
+- **The user asked for** a blend of band and crown, toned down to about 7 out of 10: **mix**, the band's material kept calm, with one small crest on top. The frame is neutral metal, stone or bone, and the grade's color only an accent (a thin line, the crest, a point at each corner). It waits for their word.
 - **Next:** refine it, drop the others from the script, and have it write to `assets/`.
 - **In the game** (tried in a copy): `ItemCell` draws the picture 30 px past the tile on every side, the copies bar moves about 10 px down, and the rows need about 10 px more between them. Decide whether the item's pop-up, the Shop's
   results, the Look page's armor and the skills get them too.
