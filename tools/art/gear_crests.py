@@ -1,33 +1,60 @@
-"""New crests for the gear borders, drawn with the forge's pencil. Samples: the game still has gear_frames.py's own.
+"""The crests on top of the gear borders, from 3 stars, drawn with the forge's pencil. gear_frames.py puts them on its frames.
 
-Run from the project root:
-    python3 tools/art/gear_crests.py OUT_DIR
-
-Writes OUT_DIR/crests.png (each grade at 3 and 4 stars, the game's beside the new one) and OUT_DIR/gear_borders.png, the whole
-sheet as the game would have it. Coordinates are a border's own 60x62: the tile starts at (10, 10), the frame's top is rows 8 to
-11, and the item's picture starts at row 14, so a crest ends by about row 13.
+Coordinates are a border's own 60x62: the tile starts at (10, 10), the frame's top is rows 8 to 11, and the item's picture
+starts at row 14, so a crest ends by about row 13.
 """
 
 import math
-import sys
-from pathlib import Path
 from types import SimpleNamespace
 
 from PIL import Image
 
-import gear_frames as gf
 from forge import MATERIALS
 from forge_draw import Sheet, outlined
 
 SIZE = (60, 62)
+INK = "#0b0c10"
 MID = 30
+
+# Ramps: dark, middle, light, glint.
+R = {
+	"dull_steel": ["#363e4a", "#58626f", "#7e8997", "#b0bac6"],
+	"dull_moon": ["#383444", "#5a5468", "#827c92", "#b8b2c8"],
+	"ivory": ["#4a443a", "#79705f", "#a59b86", "#d4cbb4"],
+	"dusk": ["#261e28", "#42353f", "#64525f", "#94808e"],
+	"scrap": ["#45474d", "#737880", "#9aa0a8", "#c8ccd2"],
+	"rust": ["#4e2a1a", "#7c4426", "#a86236", "#d08a50"],
+	"iron": ["#33363d", "#555a64", "#7d838e", "#aab0ba"],
+	"green": ["#245a2c", "#3c8c40", "#5fbf5a", "#b0f09a"],
+	"blue": ["#1c3c7c", "#2c62b4", "#4a8fe0", "#a8d8ff"],
+	"moon": ["#5c5080", "#9084b8", "#c4b8e4", "#f6f0ff"],
+	"violet": ["#44207a", "#7838b4", "#a95fe0", "#e0b0ff"],
+	"char": ["#1e1c20", "#38343a", "#544e54", "#7a7074"],
+	"ember": ["#8c2c10", "#d8601c", "#f0a040", "#ffe8a0"],
+	"gold": ["#6c4418", "#a87428", "#dca840", "#fff0a8"],
+	"glass": ["#140c12", "#2a1820", "#4a2430", "#90384a"],
+	"blood": ["#5c1018", "#a01c24", "#e03a3a", "#ff9080"],
+	"bone": ["#6c5c50", "#a89880", "#d8ccac", "#fff8e0"],
+	"white": ["#8c8474", "#c8c0ac", "#f0ead8", "#ffffff"],
+	"halo": ["#8c6828", "#c89c44", "#f0dc8c", "#fffce0"],
+	"black": ["#14181c", "#262e34", "#3e4a52", "#687a82"],
+	"teal": ["#0c5c54", "#1c9c88", "#2fd6b0", "#c0fff0"],
+	"shell": ["#4c1444", "#8c2474", "#c83ca4", "#ff8ce0"],
+	"pink": ["#a02484", "#e03cb4", "#ff5ad2", "#ffe0fa"],
+	"scale": ["#14241a", "#24402a", "#3c6438", "#64904c"],
+	"lime": ["#3c6c10", "#74b41c", "#b4ff28", "#f0ffb0"],
+}
+
+
+def rgb(h):
+	return tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)) + (255,)
 
 
 def paint(ramp):
 	"""One of the borders' four-tone colors as a material for the pencil, in six."""
 	name = "gear_" + ramp
 	if name not in MATERIALS:
-		d, m, l, g = (gf.rgb(c)[:3] for c in gf.R[ramp])
+		d, m, l, g = (rgb(c)[:3] for c in R[ramp])
 		mix = lambda a, b, t: tuple(round(x + (y - x) * t) for x, y in zip(a, b))
 		MATERIALS[name] = SimpleNamespace(tones=[mix((11, 12, 16), d, 0.6), d, m, l, mix(l, g, 0.5), g])
 	return name
@@ -72,17 +99,9 @@ def rays(c, ramp, tone):
 
 
 def crest(g, stars):
+	"""The crest of a grade's item with 3 stars, or all of it with 4. Rusted has none here (gear_frames.border)."""
 	c, full = Crest(), stars == 4
-	if g == 0:  # a torn plate, bolted over a strap
-		if full:
-			c.part("scrap", (2, [(19, 8), (41, 7), (41, 11), (19, 12)]), [(3, [(19, 8), (41, 7), (41, 8), (19, 9)])], dots=[(0, [(21, 10), (38, 9)]), (5, [(20, 9), (37, 8)])])
-		c.part("rust", (2, [(24, 5), (35, 6), (36, 9), (35, 12), (24, 12)]), [(3, [(24, 5), (35, 6), (35, 8), (29, 7), (24, 8)]), (1, [(24, 11), (36, 11), (36, 13), (24, 13)])],
-			dots=[(4, [(24, 5), (25, 5), (26, 5), (31, 6)]), (1, [(29, 9), (30, 9), (30, 10), (28, 7)])])
-		for x in (25, 33):
-			c.dots("scrap", 4, [(x, 8)])
-			c.dots("scrap", 2, [(x + 1, 8), (x, 9)])
-			c.dots("scrap", 0, [(x + 1, 9)])
-	elif g == 1:  # a cut stone, then its iron setting
+	if g == 1:  # a cut stone, then its iron setting
 		if full:
 			c.part("iron", (2, [(20, 12), (21, 9), (24, 8), (25, 5), (28, 7), (28, 12)]), [(4, [(21, 10), (21, 9), (24, 8), (25, 5), (26, 6), (25, 9)]), (1, [(20, 11), (28, 11), (28, 12), (20, 12)])], sides=True)
 		c.part("green", (2, [(28, 5), (32, 5), (34, 8), (31, 12), (29, 12), (26, 8)]),
@@ -146,34 +165,3 @@ def crest(g, stars):
 		c.dots("lime", 5, [(25, 9), (34, 9)])
 		c.dots("lime", 1, [(25, 10), (34, 10), (27, 10), (32, 10)])
 	return c.im
-
-
-def border(g, stars):
-	"""The border with the new crest: the frame and corners, and below the crest all that the stars add."""
-	im = gf.border(g, min(stars, 2)).image(g)
-	if stars >= 3:
-		im.paste(gf.border(g, stars).image(g).crop((0, 20, *SIZE)), (0, 20))
-		im.alpha_composite(crest(g, stars))
-	return im
-
-
-def main():
-	out = Path(sys.argv[1])
-	w, h = SIZE
-	n = len(gf.COLORS)
-	sheet = Image.new("RGBA", (w * 4, h * n))
-	board = Image.new("RGBA", (w * 8 + 24, h * 5), (22, 24, 30, 255))
-	for g in range(n):
-		for t in range(4):
-			sheet.paste(border(g, t + 1), (t * w, g * h))
-			if t >= 2:
-				icon = Image.open(gf.ROOT / f"assets/sprites/icons/gear/weapon_{g * 4 + t}.png").convert("RGBA")
-				for new, im in enumerate((gf.border(g, t + 1).image(g), border(g, t + 1))):
-					im.alpha_composite(icon, (14, 14))
-					board.alpha_composite(im, ((new * 2 + t - 2) * w + new * 4 + g % 2 * (w * 4 + 16), g // 2 * h))
-	sheet.save(out / "gear_borders.png")
-	board.resize((board.width * 4, board.height * 4), 0).save(out / "crests.png")
-
-
-if __name__ == "__main__":
-	main()

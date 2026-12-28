@@ -8,52 +8,18 @@ Writes assets/sprites/ui/gear_borders.png: a row per grade, a column per star, e
 corner and the crest. More stars, more of it: 1 is the bare frame, 2 has the corners, 3 the crest, 4 all of it.
 """
 
-import math
 import random
 import sys
 from pathlib import Path
 
 from PIL import Image, ImageDraw
 
+from gear_crests import INK, R, crest, rgb
+
 ROOT = Path(__file__).resolve().parents[2]
 COLORS = ["9aa0a8", "5fbf5a", "4a8fe0", "a95fe0", "f0a040", "e03a3a", "f0dc8c", "2fd6b0", "ff5ad2", "b4ff28"]  # Balance.GRADE_COLORS
 W, H = 40, 42  # the tile, in art pixels
 PAD = 10
-INK = "#0b0c10"
-
-# Ramps: dark, middle, light, glint.
-R = {
-	"dull_steel": ["#363e4a", "#58626f", "#7e8997", "#b0bac6"],
-	"dull_moon": ["#383444", "#5a5468", "#827c92", "#b8b2c8"],
-	"ivory": ["#4a443a", "#79705f", "#a59b86", "#d4cbb4"],
-	"dusk": ["#261e28", "#42353f", "#64525f", "#94808e"],
-	"scrap": ["#45474d", "#737880", "#9aa0a8", "#c8ccd2"],
-	"rust": ["#4e2a1a", "#7c4426", "#a86236", "#d08a50"],
-	"thorn": ["#3c1018", "#6c1a26", "#a82c3a", "#f07070"],
-	"iron": ["#33363d", "#555a64", "#7d838e", "#aab0ba"],
-	"green": ["#245a2c", "#3c8c40", "#5fbf5a", "#b0f09a"],
-	"blue": ["#1c3c7c", "#2c62b4", "#4a8fe0", "#a8d8ff"],
-	"moon": ["#5c5080", "#9084b8", "#c4b8e4", "#f6f0ff"],
-	"violet": ["#44207a", "#7838b4", "#a95fe0", "#e0b0ff"],
-	"char": ["#1e1c20", "#38343a", "#544e54", "#7a7074"],
-	"ember": ["#8c2c10", "#d8601c", "#f0a040", "#ffe8a0"],
-	"gold": ["#6c4418", "#a87428", "#dca840", "#fff0a8"],
-	"glass": ["#140c12", "#2a1820", "#4a2430", "#90384a"],
-	"blood": ["#5c1018", "#a01c24", "#e03a3a", "#ff9080"],
-	"bone": ["#6c5c50", "#a89880", "#d8ccac", "#fff8e0"],
-	"white": ["#8c8474", "#c8c0ac", "#f0ead8", "#ffffff"],
-	"halo": ["#8c6828", "#c89c44", "#f0dc8c", "#fffce0"],
-	"black": ["#14181c", "#262e34", "#3e4a52", "#687a82"],
-	"teal": ["#0c5c54", "#1c9c88", "#2fd6b0", "#c0fff0"],
-	"shell": ["#4c1444", "#8c2474", "#c83ca4", "#ff8ce0"],
-	"pink": ["#a02484", "#e03cb4", "#ff5ad2", "#ffe0fa"],
-	"scale": ["#14241a", "#24402a", "#3c6438", "#64904c"],
-	"lime": ["#3c6c10", "#74b41c", "#b4ff28", "#f0ffb0"],
-}
-
-
-def rgb(h):
-	return tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)) + (255,)
 
 
 # --- Shapes: each is a set of (x, y) in tile pixels; negative is outside the tile ---
@@ -76,18 +42,6 @@ def poly(*pts):
 	im = Image.new("1", (240, 240))
 	ImageDraw.Draw(im).polygon([((x + 30) * 3 + 1, (y + 30) * 3 + 1) for x, y in pts], fill=1)
 	return {(x - 30, y - 30) for x in range(80) for y in range(80) if im.getpixel((x * 3 + 1, y * 3 + 1))}
-
-
-def horn(p0, p1, p2, a, b=0.5):
-	"""A bend through three points, tapering from radius a to b."""
-	out = set()
-	for i in range(61):
-		t = i / 60
-		x = (1 - t) ** 2 * p0[0] + 2 * t * (1 - t) * p1[0] + t * t * p2[0]
-		y = (1 - t) ** 2 * p0[1] + 2 * t * (1 - t) * p1[1] + t * t * p2[1]
-		r = a + (b - a) * t
-		out |= disc(x, y, r) if r > 0.75 else {(round(x), round(y))}
-	return out
 
 
 def mx(s):
@@ -126,10 +80,6 @@ class Frame:
 		for c in cells:
 			self.px[c] = rgb(R[ramp][tone])
 
-	def gem(self, cx, cy, ramp, r=1.5):
-		self.part(disc(cx, cy, r), ramp)
-		self.dots([(math.floor(cx - 0.5), math.floor(cy - 0.5))], ramp, 3)
-
 	def rivet(self, x, y, ramp):
 		self.part(rect(x, y, x + 1, y + 1), ramp, flat=2)
 		self.dots([(x, y)], ramp, 3)
@@ -161,9 +111,9 @@ def around(d=0):
 
 
 def border(g, stars):
-	"""The border of a grade's item: 1 star is the bare frame, 2 adds the corners, 3 the crest, 4 the rest of it and a foot."""
+	"""The border of a grade's item: 1 star is the bare frame, 2 adds the corners, 3 the crest, 4 the rest of it and a foot.
+	The crests are drawn in gear_crests.py, all but Rusted's: the user kept its plain bolted plate."""
 	f = Frame(g)
-	both = lambda s, ramp: (f.part(s, ramp), f.part(mx(s), ramp))
 	caps = lambda ramp, n=3: [f.part(c, ramp) for c in four(rect(-2, -2, n, 1) | rect(-2, -2, 1, n))]
 	# A point of color on each corner.
 	points = lambda ramp: [f.dots(s, ramp, 2) for s in four({(-1, -1), (0, -1), (-1, 0), (0, 0)})] + [f.dots([(x, y)], ramp, 3) for x in (-1, 39) for y in (-1, 41)]
@@ -187,30 +137,23 @@ def border(g, stars):
 			for p in (rect(-2, 30, 1, 38), rect(38, 18, 41, 26)):
 				f.part(p, "rust")
 			foot("rust", "scrap")
-	elif g == 1:  # an iron strap with green let in; a green stone
+	elif g == 1:  # an iron strap with green let in
 		f.part(BAND, "iron")
 		f.dots(ring(0, 0), "green", 1)
 		if stars >= 2:
 			caps("iron")
 			points("green")
 		if stars == 4:
-			f.part(poly((14, 1), (16, -4), (23, -4), (25, 1)), "iron")
 			foot("iron", "green")
-		if stars >= 3:
-			f.gem(19.5, -1.5, "green", 2)
-	elif g == 2:  # steel and blue; a small shield
+	elif g == 2:  # steel and blue
 		f.part(BAND, "dull_steel")
 		f.dots(ring(0, 0), "blue", 1)
 		if stars >= 2:
 			caps("dull_steel", 3)
 			points("blue")
 		if stars == 4:
-			both(poly((9, 0), (12, -4), (16, -3), (16, 1)), "dull_steel")
 			foot("dull_steel", "blue")
-		if stars >= 3:
-			f.part(poly((15, -5), (24, -5), (24, 0), (19.5, 4), (15, 0)), "dull_steel")
-			f.part(poly((17, -3), (22, -3), (22, 0), (19.5, 2), (17, 0)), "blue", ink=False)
-	elif g == 3:  # pale metal lined in violet; a crescent round a stone
+	elif g == 3:  # pale metal lined in violet
 		f.part(BAND, "dull_moon")
 		f.dots(ring(0, 0), "violet", 1)
 		if stars >= 2:
@@ -218,13 +161,9 @@ def border(g, stars):
 				for y in (-0.5, 41.5):
 					f.part(disc(x, y, 2.3), "dull_moon")
 			points("violet")
-		if stars >= 3:
-			f.part(disc(19.5, -1.5, 5.4) - disc(19.5, -4, 4.4), "moon")
 		if stars == 4:
-			f.gem(19.5, -2.5, "violet", 1.6)
-			both(disc(10.5, -0.5, 1.6), "moon")
 			foot("dull_moon", "violet")
-	elif g == 4:  # charred beams, a few live cracks; a small sun
+	elif g == 4:  # charred beams, a few live cracks
 		f.part(BAND, "char")
 		for x, y in ((6, -1), (31, 0), (39, 9), (40, 27), (28, 41), (9, 42), (-1, 31), (0, 13))[::3 - min(stars, 2)]:
 			dx, dy = (1, 0) if y < 2 or y > 39 else (0, 1)
@@ -233,16 +172,9 @@ def border(g, stars):
 		if stars >= 2:
 			caps("char", 3)
 			points("ember")
-		if stars >= 3:
-			sun = disc(19.5, -1.5, 3)
-			for i in range(8 if stars == 4 else 0):
-				a = i * math.pi / 4
-				sun |= horn((19.5, -1.5), (19.5 + 2 * math.cos(a), -1.5 + 2 * math.sin(a)), (19.5 + 5 * math.cos(a), -1.5 + 5 * math.sin(a)), 1.8)
-			f.part(sun, "gold")
-			f.gem(19.5, -1.5, "ember", 1.6)
 		if stars == 4:
 			foot("char", "ember")
-	elif g == 5:  # black glass, one red line; a small horned skull
+	elif g == 5:  # black glass, one red line
 		f.part(BAND, "glass")
 		f.dots(ring(0, 0), "blood", 1)
 		if stars >= 2:
@@ -250,29 +182,16 @@ def border(g, stars):
 				f.part(s, "glass")
 			points("blood")
 		if stars == 4:
-			both(horn((17, -2), (12, -1), (11, -5), 1.6, 0.5), "thorn")
 			foot("glass", "blood")
-		if stars >= 3:
-			f.part(rect(16, -5, 23, -1) | rect(17, -6, 22, -6) | rect(17, 0, 22, 0) | rect(18, 1, 21, 2), "bone", flat=2)
-			f.dots(rect(17, -6, 20, -6) | {(16, -5)}, "bone", 3)
-			f.dots({(23, y) for y in range(-5, 0)} | {(22, 0), (18, 1), (21, 1)}, "bone", 1)
-			f.dots(rect(17, -3, 18, -1) | rect(21, -3, 22, -1) | {(19, 0), (20, 0), (19, 2), (20, 2)}, "glass", 0)
-			f.dots({(18, -2), (21, -2)}, "blood", 2)
-	elif g == 6:  # white and gold; a halo between two short wings
+	elif g == 6:  # white and gold
 		f.part(BAND, "ivory")
 		f.dots(ring(0, 0), "gold", 1)
 		if stars >= 2:
 			caps("ivory", 3)
 			points("halo")
 		if stars == 4:
-			wing = rect(12, -1, 17, 1) | rect(10, -2, 15, -1) | rect(8, -4, 13, -3) | {(7, -5), (8, -5), (9, -5), (10, -5)}
-			both(wing, "white")
-			f.dots({c for w in (wing, mx(wing)) for c in w if c[1] in (-3, -1)}, "white", 1)
 			foot("ivory", "halo")
-		if stars >= 3:
-			f.part(disc(19.5, -1.5, 4) - disc(19.5, -1.5, 2), "halo")
-			f.dots(rect(19, -2, 20, -1), "white", 3)
-	elif g == 7:  # black steel, a thin line of light; the eclipse
+	elif g == 7:  # black steel, a thin line of light
 		f.part(BAND, "black")
 		f.dots(ring(0, 0), "teal", 1)
 		if stars >= 2:
@@ -280,14 +199,8 @@ def border(g, stars):
 				f.part(s, "black")
 			points("teal")
 		if stars == 4:
-			for i in range(8):
-				a = i * math.pi / 4
-				f.part(horn((19.5, -1.5), (19.5 + 3 * math.cos(a), -1.5 + 3 * math.sin(a)), (19.5 + 6 * math.cos(a), -1.5 + 6 * math.sin(a)), 1.2), "teal", ink=False)
 			foot("black", "teal")
-		if stars >= 3:
-			f.part(disc(19.5, -1.5, 4), "teal", flat=2)
-			f.dots(disc(19.5, -1.5, 3), "black", 0)
-	elif g == 8:  # smooth shell with a bright seam; three crystals
+	elif g == 8:  # smooth shell with a bright seam
 		f.part(BAND, "dusk")
 		f.dots(ring(0, 0), "pink", 0)
 		if stars >= 2:
@@ -295,12 +208,8 @@ def border(g, stars):
 				f.part(s, "dusk")
 			points("pink")
 		if stars == 4:
-			both(poly((14, 1), (12, -3), (14, -4), (18, 1)), "shell")
 			foot("dusk", "pink")
-		if stars >= 3:
-			f.part(poly((17, 1), (16, -3), (19.5, -7), (23, -3), (22, 1)), "pink")
-			f.dots({(19, y) for y in range(-4, 0)}, "pink", 3)
-	elif g == 9:  # scales; a dragon's eye, and short horns at the top
+	elif g == 9:  # scales, with bone at the corners
 		f.part(BAND, "scale")
 		for i, (x, y) in enumerate(around(-1)):
 			if i % 4 == 0:
@@ -311,15 +220,11 @@ def border(g, stars):
 			for s in four(rect(-2, -2, 1, 1)):
 				f.part(s, "bone")
 		if stars == 4:
-			both(horn((3, 0), (-4, 1), (-4, -6), 2, 0.5), "bone")
 			foot("scale", "lime")
-		if stars >= 3:
-			f.part(poly((12, 1), (15, -4), (24, -4), (27, 1), (19.5, 4)), "scale")
-			f.part(rect(16, -2, 23, -1) | rect(17, -3, 22, 0), "lime", flat=2)
-			f.dots(rect(17, 0, 22, 0), "lime", 1)
-			f.dots({(18, -2)}, "lime", 3)
-			f.dots(rect(19, -3, 20, 0), "scale", 0)
-	return f
+	im = f.image(g)
+	if stars >= 3 and g > 0:
+		im.alpha_composite(crest(g, stars))
+	return im
 
 
 def main():
@@ -327,7 +232,7 @@ def main():
 	sheet = Image.new("RGBA", (w * 4, h * len(COLORS)))
 	for g in range(len(COLORS)):
 		for t in range(4):
-			sheet.paste(border(g, t + 1).image(g), (t * w, g * h))
+			sheet.paste(border(g, t + 1), (t * w, g * h))
 	out = ROOT / "assets/sprites/ui/gear_borders.png"
 	sheet.save(out)
 	print("wrote", out)
