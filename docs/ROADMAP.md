@@ -198,8 +198,8 @@ Settings › Cheats opens every stage, so any land can be visited.
 - **Size:** are the enemies right beside the knight? The wraith is the smallest, and kept its old look.
 - **The lands' new look:** do the Kingswood's trees hold still as he walks, now that art pixels are drawn all one width? The fighters aren't drawn that way; if it helps, they could be. Is a fight as easy to follow, and do the library's flying books distract?
   The shader that does it reads each picture four times a pixel: watch for heat and dropped frames.
-- **Known weak in it:** the scree at the foot of Emberhold's volcano is hard to make out at phone size, the library's passages are flat dark shapes with nothing inside, the Stormspire's crags share the same slanting stripes, and the Plague
-  Quarter's church joins its tower awkwardly. The camp's views of the Hollow Cathedral and the Sunken Library from outside (`camp.py`) are still the old, plainer ones. A flying book's wing tips are cut off by a pixel in its last frame (`flying_book`).
+- **Known weak in it:** Emberhold's rocks are a little round and take no light from the lava beside them, the light in the camp's broken library dome has a flat top edge like water, the Stormspire's tallest snowcap ends in a straight line,
+  and the Kingswood's crowns all share one leaf texture.
 - **Pace:** do the lands change often enough? The Plague Quarter, the Bone Wastes and the Sunken Library have one chapter each.
 - **Done when** the user has checked these, and fixes are in.
 

@@ -86,6 +86,10 @@ Good for any art made here. The name in brackets is what does it in the code.
 - A lamp's light lies behind the post that holds it, so the post stands dark on it. A landmark far off keeps a color of its own at its top, a roof or a sail, or it melts into the hills.
 - A landmark shows whole, down to the ground, in a tone of its own, with nothing before its door and the mist thinner round it. A pole or a bolt has open sky behind it.
 - What runs over flat ground (lava, a stream, a road) wanders and widens toward the viewer. Straight, it looks like a beam of light, and in steps, like a stair.
+- Rubble is a few heaps of large, flat-faced rocks where a slope runs out, each with a dark edge. Many small blocks look like bushes.
+- Neighboring crags each have a grain of their own (`massif`'s `folds`): the same slant on all of them is wallpaper.
+- An arch leads somewhere (`passage`): the thickness of its wall, a floor, and a stair, shelves or a barred window at the end. Plain black is a hole, and a plain patch of light a tombstone.
+- A roof meets a tower in one straight seam, with a narrow, even strip of shade.
 - Few things in front, with room between them, and what matters stands against open sky or a much lighter hill.
 - What should move is left out of the still layers and drawn as a piece of its own, in frames (`flying_book`).
 - What's far takes on the color of the air. The higher contrast is kept for the fighters: only they have a black outline, so a forged piece loses its own when it's set in (`Layer.put`).
