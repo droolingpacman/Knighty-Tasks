@@ -138,7 +138,7 @@ edge, today a cyan one. Days to come are only a number. Crimson stays out of it,
 
 ## The Promotion page
 One card is about the next rank (`PromotionPanel`): the two crests, the Trial's monster in the land its Trial opens in (`TrialPicture`), what the rank gives, then the stage to reach and the hero level advised.
-It doesn't say how the fight would go or what his own level is: the user wants the menus free of such helpers.
+It doesn't say how the fight would go, what his own level is or what to work on: the user wants the menus free of such helpers.
 - **The monster** is at 3× where it fits and 2× where it doesn't, and one too tall for that shows its head and shoulders. Until its stage is reached it's a dark shape.
 - **The ranks under it** go on from there: those still to come, then the earned ones, the latest first. Begin Trial stays under the list.
 

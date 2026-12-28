@@ -387,7 +387,7 @@ The user likes both and keeps them for later; nothing of them is in the game.
   the next fight and the like, so the small helper lines can leave the menus.
   - **Settle with the user first:** the story (who it is, which time it's from), its name and look, where it's met, what fighting it is for, and how it shares the teaching with Vesper, whose Favors are
     [the tutorial](DESIGN.md#the-tutorial).
-  - **What it takes over:** the line on what's holding him back (`Advice.next`) and the odds of a Trial (`Promotion.forecast`). Look for others through the menus.
+  - **What it says:** what's holding him back (`Advice.next`) and the odds of a Trial (`Promotion.forecast`) are worked out already, and no menu shows them any more. Look for other helper lines through the menus.
   - **Done when** it gives that advice in its own words and no menu does.
 - Progression pass, after items 6–11, roughly in the order they open:
   - **Land relics** (from Templar–Warden): each land's boss drops blueprints for that land's relic, a passive
