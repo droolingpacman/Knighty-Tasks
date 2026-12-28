@@ -17,5 +17,6 @@ func _setup() -> void:
 	canceled.connect(queue_free)
 	var frame := UITheme.frame_dialog(self, "Past pages")
 	var panel := JournalPanel.new()
-	panel.custom_minimum_size = Vector2(640, 990)
+	# As tall as the screen has room for, up to a full day's list.
+	panel.custom_minimum_size = Vector2(640, clampf(get_parent().get_viewport().get_visible_rect().size.y - 290.0, 990.0, 1090.0))
 	frame.add_child(panel)

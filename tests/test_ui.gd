@@ -787,6 +787,45 @@ func test_tapping_a_day_leaves_past_pages_its_size() -> void:
 	_teardown()
 
 
+func test_a_day_of_past_pages_is_read_first_and_edited_with_the_quill() -> void:
+	_setup()
+	var journal: Journal = _game.journal
+	_game.journal = Journal.new()
+	var day := DayKey.shift(DayKey.today(), -3)
+	var dishes: String = _game.journal.add_task("Dishes", "chores", 0, day)
+	var walk: String = _game.journal.add_task("Walk", "health", 0, day)
+	_game.journal.set_done(dishes, day, true, DayKey.today())
+	var pages: Control = _panel("res://scripts/ui/journal_panel.gd")
+	pages._selected = day
+	pages.refresh()
+	var remove := func() -> Array:
+		return pages.find_children("*", "Button", true, false).filter(func(b): return b.tooltip_text == "Remove" and not b.is_queued_for_deletion())
+	assert_eq(remove.call().size(), 0, "nothing to take out by accident")
+	pages._add.get_popup().id_pressed.emit(0)
+	assert_true(_game.journal.is_done(walk, day), "one tap in the list adds it")
+	assert_true(pages._add.disabled, "nothing left to add")
+	pages._edit.pressed.emit()
+	var crosses: Array = remove.call()
+	assert_eq(crosses.size(), 2)
+	crosses[0].pressed.emit()
+	assert_false(_game.journal.is_done(dishes, day))
+	assert_true(pages._editing, "still open for the next one")
+	_game.log_task(walk, day, false)
+	assert_false(pages._edit.visible or pages._editing, "an empty day has nothing to edit")
+	_game.journal = journal
+	_game.save_journal()
+	_teardown()
+
+
+func test_past_pages_stop_at_this_month() -> void:
+	_setup()
+	var pages: Control = _panel("res://scripts/ui/journal_panel.gd")
+	assert_true(pages._next.disabled)
+	pages._shift_month(-1)
+	assert_false(pages._next.disabled)
+	_teardown()
+
+
 func test_the_ledger_goes_to_a_file_and_back() -> void:
 	_setup()
 	var journal: Journal = _game.journal

@@ -194,6 +194,11 @@ func test_declining_a_restore_changes_nothing() -> void:
 	past.find_children("*", "JournalPanel", true, false)[0].confirm_restore(_backup(), "")
 	_closes(_root.get_embedded_subwindows().back(), "the restore's question")
 	assert_eq(_game.journal.tasks.size(), 1)
+	_game.journal.add_task("Dishes", "chores", 0, DayKey.today())
+	var pages := past.find_children("*", "JournalPanel", true, false)[0] as JournalPanel
+	pages.refresh()
+	pages._add.show_popup()
+	_closes(pages._add.get_popup(), "the list to add a task from")
 	_closes(past, "Past pages")
 	_teardown()
 
