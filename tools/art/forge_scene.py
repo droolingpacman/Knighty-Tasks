@@ -260,9 +260,9 @@ class Layer:
             high = t + (small - 0.5) * 0.75 + (self.noise(7, 6, seed + 6) - 0.5) * 0.25 + np.where(left, 0, 0.1)
             self.tone(on & (high < snowline), v + 0.12, snow, 0.35)
 
-    def massif(self, cx, ridge, rock, snow=None, snowline=0.6, seed=0, foot=None, rough=1.0):
+    def massif(self, cx, ridge, rock, snow=None, snowline=0.6, seed=0, foot=None, rough=1.0, grain=0.6):
         """A mountain with a real skyline: `ridge` is [(x from its middle, height), ...] from left to right. From every summit on it a crest wanders down, light on
-        its left and shade on its right, and from every saddle a gully; the snow lies by height, so all its summits share one line of it."""
+        its left and shade on its right, and from every saddle a gully; the snow lies by height, so all its summits share one line of it. `grain`: how strong the folds in its sides are."""
         foot = self.h if foot is None else foot
         xs, hs = np.array(ridge, float).T
         dx = self.dx(cx)
@@ -282,7 +282,7 @@ class Layer:
         lit = passed % 2 < 1
         run = np.where(lit, dx + self.y * 0.8, dx - self.y * 0.7)
         small = self._along(run, 8, seed + 4) * 0.6 + self._along(run + self.y * 0.35, 3.6, seed + 5) * 0.4
-        v = np.where(lit, 0.68, 0.22) + (small - 0.5) * 0.6 + 0.12 * (near < 1.1) - 0.1 * fall
+        v = np.where(lit, 0.68, 0.22) + (small - 0.5) * grain + 0.12 * (near < 1.1) - 0.1 * fall
         on = (down >= 0) & (self.y < foot) & (dx >= xs[0]) & (dx <= xs[-1])
         self.tone(on, v, rock, 0.3)
         if snow is not None:
