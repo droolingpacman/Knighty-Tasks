@@ -91,6 +91,8 @@ Good for any art made here. The name in brackets is what does it in the code.
 - What's far takes on the color of the air. The higher contrast is kept for the fighters: only they have a black outline, so a forged piece loses its own when it's set in (`Layer.put`).
 - Repeated things differ in what they are, not only in their seed: each floating island carries something else, each house has its own width, door and mark, and peaks come in uneven groups. Trees stand old
   beside young, some near one another and some far apart: three of a size at even gaps look like an orchard.
+- Each treetop has an outline of its own (`treetop`: a few masses run together under one light), but stays full and heavy on a straight, sturdy trunk with short boughs. The user turned down separate pads of leaves on long,
+  bending boughs, though reviewers had picked them every time.
 - A thick tree is one piece, roots to boughs (`oak`). A trunk laid over boughs drawn apart jumps sideways where they meet. A mountain has several summits on one skyline (`massif`), never one triangle; on a narrow crag its crests hardly wander (`stray`), or its sides break up into blotches.
 - Where a mountain meets a plain, its slopes run out into it and break up into scree. A straight line there cuts it off, a smooth fade is a smear, round lobes are a curtain's hem, and little peaks in front of it look like tents.
 - What stands far belongs to the far layer whole: the layers scroll at their own speeds, so a chain hung in the near one comes off its island, and an arch in the sky slides off the columns that should hold it.
@@ -120,7 +122,7 @@ the forge's: cleaner and more regular than the rest. Its fourteen lands were eac
 | Stove | Large calm stones, a worktop that juts out, and a warm arch (`hearth_stone`) | An arch as grey as the wall |
 | Antlered, Rimeguard and the Wreckers' Coast | All three, kept for [later](ROADMAP.md#15-the-wreckers-coast-a-new-land) | |
 | The knight's tent | The same tent grown cozy (`cozy_tent`) | A flag on top; another tent in its place |
-| Lands | All fourteen, now the game's; the Hollow Cathedral from the start | Blurred bark and clouds; a wagon that seems pasted on; mushrooms cut off straight; slanted bookcases; the same castle, door or red X again and again; a crowded foreground; a flat-topped volcano with a thin plume; trees whose trunks shift sideways, or that stand evenly spaced |
+| Lands | All fourteen, now the game's; the Hollow Cathedral from the start | Blurred bark and clouds; a wagon that seems pasted on; mushrooms cut off straight; slanted bookcases; the same castle, door or red X again and again; a crowded foreground; a flat-topped volcano with a thin plume; trees whose trunks shift sideways, or that stand evenly spaced; treetops all of one shape; bendy trunks and spindly boughs |
 | Bosses | | A bell for a boss; a sculpted face, which looks like a toy |
 
 ## What building it taught
