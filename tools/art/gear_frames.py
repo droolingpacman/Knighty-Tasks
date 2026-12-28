@@ -24,6 +24,8 @@ INK = "#0b0c10"
 
 # Ramps: dark, middle, light, glint.
 R = {
+	"dull_steel": ["#363e4a", "#58626f", "#7e8997", "#b0bac6"], "dull_moon": ["#383444", "#5a5468", "#827c92", "#b8b2c8"],
+	"ivory": ["#4a443a", "#79705f", "#a59b86", "#d4cbb4"], "dusk": ["#261e28", "#42353f", "#64525f", "#94808e"],
 	"scrap": ["#45474d", "#737880", "#9aa0a8", "#c8ccd2"], "rust": ["#4e2a1a", "#7c4426", "#a86236", "#d08a50"],
 	"wood": ["#3a2820", "#5e4030", "#80583c", "#a87a50"], "grey_wood": ["#3a3838", "#62605e", "#8e8e8c", "#b8b8b4"], "thorn": ["#3c1018", "#6c1a26", "#a82c3a", "#f07070"],
 	"rope": ["#6a5438", "#94784c", "#bca068", "#dcc48c"],
@@ -127,10 +129,10 @@ class Frame:
 	def grit(self, cells, ramp, tone, share):
 		self.dots([c for c in sorted(cells) if self.rnd.random() < share], ramp, tone)
 
-	def image(self, grade):
+	def image(self, grade, tint=0.16):
 		im = Image.new("RGBA", (W + PAD * 2, H + PAD * 2))
 		c = COLORS[grade]
-		back = tuple(int(int(c[i:i + 2], 16) * 0.16 + 6) for i in (0, 2, 4)) + (255,)
+		back = tuple(int(int(c[i:i + 2], 16) * tint + 6 + (0.16 - tint) * 90) for i in (0, 2, 4)) + (255,)
 		for x, y in rect(0, 0, W - 1, H - 1):
 			im.putpixel((x + PAD, y + PAD), back)
 		for (x, y), v in self.px.items():
@@ -551,12 +553,14 @@ def crown(g):
 	return f
 
 
-# --- Mix: the band's material, kept calm, with one small crest from the crown ---
+# --- Mix: the band's material, kept calm and neutral, with one small crest from the crown.
+# The grade's color is an accent: a thin line, the crest and a point at each corner ---
 
 def mix(g):
 	f = Frame(g)
 	both = lambda s, ramp: (f.part(s, ramp), f.part(mx(s), ramp))
 	caps = lambda ramp, n=3: [f.part(c, ramp) for c in four(rect(-2, -2, n, 1) | rect(-2, -2, 1, n))]
+	points = lambda ramp: [f.dots(s, ramp, 2) for s in four({(-1, -1), (0, -1), (-1, 0), (0, 0)})] + [f.dots([(x, y)], ramp, 3) for x in (-1, 39) for y in (-1, 41)]
 	if g == 0:  # scrap with two rusted patches; a riveted plate
 		b = BAND - {(9, -2), (10, -2), (41, 14), (41, 15), (-2, 27), (-2, 28), (23, 43), (24, 43)}
 		f.part(b, "scrap")
@@ -569,24 +573,25 @@ def mix(g):
 		f.rivet(23, -1, "scrap")
 	elif g == 1:  # an iron strap with green let in; a green stone
 		f.part(BAND, "iron")
-		f.dots(ring(-1, 0), "green", 1)
-		f.dots(ring(-1, -1), "green", 2)
+		f.dots(ring(0, 0), "green", 1)
 		caps("iron")
+		points("green")
 		f.part(poly((14, 1), (16, -4), (23, -4), (25, 1)), "iron")
 		f.gem(19.5, -1.5, "green", 2)
 	elif g == 2:  # steel and blue; a small shield
-		f.part(BAND, "steel")
-		f.dots(ring(-1, 0), "blue", 2)
+		f.part(BAND, "dull_steel")
 		f.dots(ring(0, 0), "blue", 1)
-		caps("steel", 2)
-		f.part(poly((15, -5), (24, -5), (24, 0), (19.5, 4), (15, 0)), "steel")
+		caps("dull_steel", 3)
+		points("blue")
+		f.part(poly((15, -5), (24, -5), (24, 0), (19.5, 4), (15, 0)), "dull_steel")
 		f.part(poly((17, -3), (22, -3), (22, 0), (19.5, 2), (17, 0)), "blue", ink=False)
 	elif g == 3:  # pale metal lined in violet; a crescent round a stone
-		f.part(BAND, "moon")
-		f.dots(ring(0, 1), "violet", 1)
+		f.part(BAND, "dull_moon")
+		f.dots(ring(0, 0), "violet", 1)
 		for x in (-0.5, 39.5):
 			for y in (-0.5, 41.5):
-				f.part(disc(x, y, 2.3), "moon")
+				f.part(disc(x, y, 2.3), "dull_moon")
+		points("violet")
 		f.part(disc(19.5, -1.5, 5.4) - disc(19.5, -4, 4.4), "moon")
 		f.gem(19.5, -2.5, "violet", 1.6)
 	elif g == 4:  # charred beams, a few live cracks; a small sun
@@ -595,8 +600,8 @@ def mix(g):
 			dx, dy = (1, 0) if y < 2 or y > 39 else (0, 1)
 			f.dots([(x, y), (x + dx * 3, y + dy * 3)], "ember", 0)
 			f.dots([(x + dx, y + dy), (x + dx * 2, y + dy * 2)], "ember", 2)
-		f.dots(ring(1, 1), "ember", 1)
-		caps("gold", 2)
+		caps("char", 3)
+		points("ember")
 		sun = disc(19.5, -1.5, 3)
 		for i in range(8):
 			a = i * math.pi / 4
@@ -605,10 +610,10 @@ def mix(g):
 		f.gem(19.5, -1.5, "ember", 1.6)
 	elif g == 5:  # black glass, one red line; a small horned skull
 		f.part(BAND, "glass")
-		f.dots(ring(1, 1), "blood", 2)
-		f.dots(ring(0, 0), "blood", 0)
+		f.dots(ring(0, 0), "blood", 1)
 		for s in four(poly((-5, -5), (3, -2), (1, 1), (-2, 3))):
-			f.part(s, "thorn")
+			f.part(s, "glass")
+		points("blood")
 		both(horn((17, -2), (12, -1), (11, -5), 1.6, 0.5), "thorn")
 		f.part(rect(16, -5, 23, -1) | rect(17, -6, 22, -6) | rect(17, 0, 22, 0) | rect(18, 1, 21, 2), "bone", flat=2)
 		f.dots(rect(17, -6, 20, -6) | {(16, -5)}, "bone", 3)
@@ -616,10 +621,10 @@ def mix(g):
 		f.dots(rect(17, -3, 18, -1) | rect(21, -3, 22, -1) | {(19, 0), (20, 0), (19, 2), (20, 2)}, "glass", 0)
 		f.dots({(18, -2), (21, -2)}, "blood", 2)
 	elif g == 6:  # white and gold; a halo between two short wings
-		f.part(BAND, "halo")
-		f.dots(ring(-1, 0), "white", 1)
-		f.dots(ring(-1, -1), "white", 2)
-		caps("halo", 2)
+		f.part(BAND, "ivory")
+		f.dots(ring(0, 0), "gold", 1)
+		caps("ivory", 3)
+		points("halo")
 		wing = rect(12, -1, 17, 1) | rect(10, -2, 15, -1) | rect(8, -4, 13, -3) | {(7, -5), (8, -5), (9, -5), (10, -5)}
 		both(wing, "white")
 		f.dots({c for w in (wing, mx(wing)) for c in w if c[1] in (-3, -1)}, "white", 1)
@@ -630,16 +635,18 @@ def mix(g):
 		f.dots(ring(0, 0), "teal", 1)
 		for s in four(poly((-5, -5), (3, -2), (1, 1), (-2, 3))):
 			f.part(s, "black")
+		points("teal")
 		for i in range(8):
 			a = i * math.pi / 4
 			f.part(horn((19.5, -1.5), (19.5 + 3 * math.cos(a), -1.5 + 3 * math.sin(a)), (19.5 + 6 * math.cos(a), -1.5 + 6 * math.sin(a)), 1.2), "teal", ink=False)
 		f.part(disc(19.5, -1.5, 4), "teal", flat=2)
 		f.dots(disc(19.5, -1.5, 3), "black", 0)
 	elif g == 8:  # smooth shell with a bright seam; three crystals
-		f.part(BAND, "shell")
-		f.dots(ring(0, 0), "pink", 2)
+		f.part(BAND, "dusk")
+		f.dots(ring(0, 0), "pink", 0)
 		for s in four(poly((-5, -5), (0, -3), (2, 1), (1, 2), (-3, 0))):
-			f.part(s, "shell")
+			f.part(s, "dusk")
+		points("pink")
 		both(poly((14, 1), (12, -3), (14, -4), (18, 1)), "shell")
 		f.part(poly((17, 1), (16, -3), (19.5, -7), (23, -3), (22, 1)), "pink")
 		f.dots({(19, y) for y in range(-4, 0)}, "pink", 3)
@@ -649,7 +656,7 @@ def mix(g):
 			if i % 4 == 0:
 				f.dots([(x, y), (x + 1, y + 1)], "scale", 3)
 				f.dots([(x + 1, y)], "scale", 0)
-		f.dots(ring(1, 1), "lime", 1)
+		f.dots(ring(1, 1), "lime", 0)
 		both(horn((3, 0), (-4, 1), (-4, -6), 2, 0.5), "bone")
 		for s in four(rect(-2, -2, 1, 1))[2:]:
 			f.part(s, "bone")
@@ -671,7 +678,7 @@ def main():
 	for name, draw in DIRECTIONS.items():
 		board = Image.new("RGBA", (5 * 62, 2 * 64), (22, 24, 30, 255))
 		for g in range(10):
-			im = draw(g).image(g)
+			im = draw(g).image(g, 0.09 if name == "mix" else 0.16)
 			im.save(out / f"{name}_{g}.png")
 			what = f"weapon_{g * 4 + [0, 3, 0, 2, 0, 1, 0, 3, 1, 0][g]}" if g % 2 == 0 or g in (7, 3) else f"armor_{g}"
 			icon = Image.open(icons / f"{what}.png").convert("RGBA")
