@@ -160,16 +160,24 @@ def road():
     far.line((206, H - 121), (206, H - 105), stone[0])
     for y in range(6):  # The robbers' flag.
         far.line((207, H - 121 + y), (217 - abs(y - 3) + y % 2, H - 121 + y + 1), ramp("#a03a30" if y < 3 else "#74262a")[0])
-    rope = ramp("#2e2628")[0]
-    for i in range(45):  # What's left of the bridge.
-        y = H - 52 + 12 * math.sin(i / 44 * math.pi)
-        if not 19 < i < 27:
-            far.line((59 + i, y), (59 + i, y + 1), rope if i % 3 else stone[2])
-            far.dot(59 + i, y - 7, rope)
-            if i % 5 == 0:
-                far.line((59 + i, y - 7), (59 + i, y), rope)
-        elif i < 22:
-            far.line((59 + i, y), (59 + i + 1, y + 9), rope)
+    # The bridge from the tower's rock to the next: it still hangs from both, with planks gone and its hand rope snapped.
+    rope, plank = ramp("#2e2628")[0], ramp("#a88a64")[0]
+    left, right = 226, 274
+    ends = [int(np.argmax(far.a[:, x] > 0)) for x in (left, right)]  # Where each rock's top is.
+    for x, top in zip((left, right), ends):
+        far.tone(far.box(x - 1, top - 9, x, top + 1), 0.7 - 0.5 * (far.x >= x), ramp("#2e2628 #5c4838"), 0)
+    for x in range(left + 1, right - 1):
+        t = (x - left) / (right - left)
+        y = round(ends[0] + (ends[1] - ends[0]) * t + 9 * math.sin(t * math.pi))
+        far.dot(x, y, rope)
+        if (x - left) % 4 != 3 and not (19 < x - left < 24 or 31 < x - left < 36):
+            far.dot(x, y - 1, plank)
+        if not 0.42 < t < 0.7:
+            far.dot(x, y - 7, rope)
+            if (x - left) % 6 == 0:
+                far.line((x, y - 7), (x, y), rope)
+        elif x in (left + 21, left + 33):  # The snapped ends, hanging.
+            far.line((x, y - 7), (x, y + 4), rope)
     far.hills(13 + 9 * far.wave(50, 9), ramp("#41373a #524543 #65544b #7c6654"), 0.5)
     far.haze(ramp("#a07a5a")[0], 112, 137, 0.35)
 
