@@ -26,7 +26,8 @@ var _stalled := 0.0 ## Seconds since the last byte.
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_http = HTTPRequest.new()
-	_http.use_threads = true
+	_http.use_threads = false # cancelling a silent request would wait for its thread and freeze the game
+	_http.download_chunk_size = 1 << 20 # read per frame at most; the default would hold a fast connection back
 	_http.max_redirects = 8 # release downloads redirect to GitHub's file host
 	_http.request_completed.connect(_on_completed)
 	add_child(_http)

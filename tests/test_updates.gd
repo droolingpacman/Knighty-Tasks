@@ -409,6 +409,7 @@ func test_only_a_silent_download_gives_up() -> void:
 	Engine.get_main_loop().root.add_child(client)
 	var ends := []
 	client.done.connect(func(ok: bool, _text: String): ends.append(ok))
+	assert_false(client._http.use_threads, "(giving up on a threaded request freezes the game)")
 	client._job = "pack"
 	client._process(600.0)
 	assert_true(client.downloading(), "(the phone slept)")

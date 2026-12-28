@@ -214,8 +214,10 @@ func _check_for_update() -> void:
 	var client := UpdateClient.new()
 	add_child(client)
 	client.checked.connect(func(plan: Dictionary):
-		update_plan = plan
 		client.queue_free()
+		if plan["manifest"].is_empty() and not update_plan.is_empty():
+			return # couldn't check, but Settings has meanwhile
+		update_plan = plan
 		if plan["action"] != "none" and not plan.get("retry", false):
 			toast.emit("Update ready: see ⚙ Settings › Updates", UITheme.CYAN))
 	client.check(state.settings.get("update_channel", "stable"))
