@@ -192,7 +192,7 @@ def road():
     far.limb([[(213, top + 2, 0.9), (212, top - 20, 0.8), (213, top - 36, 0.6)]], wood, 0.3, 6)
     for y in range(8):
         far.line((214, top - 36 + y), (226 - abs(y - 4) + y % 2, top - 36 + y + 1), ramp("#a03a30" if y < 4 else "#74262a")[0])
-    # The bridge from the tower's rock to the next: it still hangs from both, with planks gone and its hand rope snapped.
+    # The bridge from the hideout's rock to the next: it still hangs from both, with planks gone and its hand rope snapped.
     rope, plank = ramp("#2e2628")[0], ramp("#a88a64")[0]
     for x, top in zip((left, right), ends):
         far.tone(far.box(x - 1, top - 9, x, top + 1), 0.7 - 0.5 * (far.x >= x), ramp("#2e2628 #5c4838"), 0)
