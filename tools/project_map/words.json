@@ -1,0 +1,118 @@
+{
+	"days": {
+		"2026-12-15": "The plan, before any code. The first build came the same day",
+		"2026-12-16": "The heart of it: tasks, combat, gear, skills, ranks, sound, updates",
+		"2026-12-17": "CLAUDE.md, the roadmap and the first helpers. Region map, cats",
+		"2026-12-18": "Hero levels, the tutorial and the treasure chest",
+		"2026-12-19": "Skills made over, with effects and sounds of their own",
+		"2026-12-20": "The home screen, half-screen menus and the AUTO switch",
+		"2026-12-22": "The busiest day. Vesper's Shop, 36 weapons, the camp",
+		"2026-12-23": "Alistair, 14 lands, 17 Trial monsters, the app icon, holiday outfits",
+		"2026-12-24": "Combat rework: each skill gets its own reach and motion",
+		"2026-12-25": "Ten-wave stages, new boss fights and the redrawn knight, over two days",
+		"2026-12-26": "The tenth gear grade",
+		"2026-12-27": "Training and Techniques pages, Alistair's sack, and the forge",
+		"2026-12-28": "Lands repainted in the forge, gear borders, three menus redone",
+		"2026-12-29": "Clean-up of the documents, your phone checks, stable build 411"
+	},
+	"who": [
+		["You", "Set the direction, pick between options, play the builds on your phone and say what's off"],
+		["Claude, main session", "Plans, decides the small things, writes the code and puts everything together"],
+		["Reviewer", "A second Claude that reads the changes before stable. It can report problems but not change files"],
+		["Balance tester", "Another Claude that plays out simulated years and reports when each rank and land is reached"],
+		["PixelLab", "An AI that draws the characters, monsters and most icons"],
+		["The forge and other scripts", "Draw the lands, menus, weapons' effects and the rest, and make all the sound"],
+		["GitHub", "Runs the tests again on every push, then builds the app your phone downloads"]
+	],
+	"shortcuts": [
+		["/ship", "Publish to stable"],
+		["/forge", "Draw something new"],
+		["/screenshots", "See the game as it is now"],
+		["/capture", "See a change in motion"],
+		["/sim-year", "Check the pace of a whole year"],
+		["/new-grade", "Add a gear grade"],
+		["/briefing", "Make a page to send to someone"],
+		["/project-map", "Bring this page up to date"],
+		["/retro", "Improve how we work"]
+	],
+	"documents": {
+		"Plan and process": {
+			"docs/ROADMAP.md": "What to do next, and what was done",
+			"docs/WORKFLOW.md": "Sessions, shortcuts, builds",
+			"README.md": "The front page: what it is, how to build it"
+		},
+		"How the game works": {
+			"docs/DESIGN.md": "The overview: tasks, rewards, saves, updates",
+			"docs/SKILLS_AND_PROMOTIONS.md": "Skills, ranks, the one-year pace",
+			"docs/GEAR_AND_CUSTOMIZATION.md": "Gear, currencies, battles, outfits"
+		},
+		"How it looks": {
+			"docs/ART_DIRECTION.md": "The style, the lands, sound, how art is made",
+			"docs/FORGE.md": "Our own free art tool, and its rules",
+			"docs/MENUS.md": "Pages, buttons, fonts, phone sizes"
+		},
+		"Who and where": {
+			"docs/KNIGHT.md": "His armors, capes and outfits",
+			"docs/WEAPONS.md": "Weapons and how he attacks",
+			"docs/VESPER.md": "The shopkeeper: character and lines",
+			"docs/ALISTAIR.md": "The owl of Last Light",
+			"docs/CAMP.md": "The camp, and adding to it"
+		}
+	},
+	"folders": {
+		"tools/": "Scripts that draw the art, make the sound and take screenshots",
+		"tests/": "{{tests}} tests, saves from older builds, and the year simulation",
+		"scripts/ui/": "Menu pages, pop-ups and the look of every button",
+		"scripts/systems/": "The rules: tasks, rewards, gear, skills, combat, balance",
+		"scripts/battle/": "What the battle draws: knight, enemies, effects, lands",
+		"scripts/state/": "Your save, start-up and sound",
+		"native/": "The Android part: reminders and installing updates",
+		"assets/": "The finished art, sound and fonts. Made by tools/, never edited by hand",
+		"docs/": "The documents above, and the screenshots in them",
+		".claude/": "Shortcuts, skills and the two helpers: reviewer and balance tester"
+	},
+	"roadmap_groups": ["Progression path"],
+	"done": [
+		["Thirteen features approved", "The knight, lands, Shop, camp, Trials, Wyrmforged and more"],
+		["Three menus redone", "Past pages, New and Edit task, Promotion"],
+		["Drawn gear borders", "They grow with every star"]
+	],
+	"roadmap": {
+		"Check on the phone": {
+			"Skills and boss fights": ["Boss fights", "Time to break a special, and being thrown back"],
+			"Level flow: ten waves to a stage": ["Level flow", "Running, waves and lap length, early to late"],
+			"Smart Ledger and Last Light": ["The Ledger", "Its order, and backing up to a file"],
+			"Skill loadouts and the balance pass": ["Skill sets and balance", "Still fun to farm? Are late bosses a race?"]
+		},
+		"Next up": {
+			"The older menus: bring them up to the rest": ["Older menus", "Growth and Level first, then Skills and Settings", "Ready to start"],
+			"The forge: put it to work": ["The forge", "Its samples: which go in the game?", "Needs you: pick the samples"],
+			"Screen sizes: finish the Fold8 Ultra and check other phones": ["Screen sizes", "The Fold8 Ultra, then other phones", "Needs you: check both Fold screens"],
+			"Skills and combat rework": ["Skills and combat", "Fights that build to a burst", "Needs you: choose for each skill"],
+			"Leaner screen: what's left": ["Leaner screen", "Fewer red dots", "Ready to start"],
+			"Tasks rework": ["Tasks rework", "A lighter edit button on each row", "Ready to start"],
+			"The player character: built to grow": ["The player character", "Landing, dyes, new slots", "Needs you: his name"],
+			"Pictures to redraw with PixelLab": ["Pictures to redraw", "13 icons and Thunderlid's face", "Waits for PixelLab's monthly refill"],
+			"Rename the main character, and maybe the game": ["Rename him", "And maybe the game too", "Needs you: the names"]
+		},
+		"Planned": {
+			"The camp: Last Light as a place of its own": ["The camp", "A place of your own to add to"],
+			"Companions": ["Companions", "A pet or squire who fights beside him"],
+			"Adventure (daily dungeons)": ["Adventure", "Daily dungeons"],
+			"Rally and deepest-stage rewards": ["Rally", "A Big task starts an hour of double Gold and EXP"],
+			"Six more ranks, and the stages to hold them": ["Six more ranks", "And the stages to hold them"],
+			"Stage rewards: per-kill materials, gear drops": ["Stage rewards", "Materials and low-grade gear from kills"],
+			"Orders (the class ladder)": ["Orders", "A second ladder of permanent power, from Templar"],
+			"Home-screen widget": ["Home-screen widget", "Check off tasks without opening the app"],
+			"The Wreckers' Coast: a new land": ["The Wreckers' Coast", "A new land, already drawn"],
+			"Two new armors: Antlered and Rimeguard": ["Two new armors", "Antlered and Rimeguard"]
+		},
+		"Later": {
+			"A second guide, his own shade": ["A second guide", "An undead double of him to talk to and fight"],
+			"Starting over (new game plus)": ["Starting over", "So the game never runs out"],
+			"The late systems": ["Late systems", "Land relics and more"],
+			"A store release": ["Store release", "A signed build and a listing"],
+			"A town of his own": ["A town of his own", "The camp grows into a town"]
+		}
+	}
+}

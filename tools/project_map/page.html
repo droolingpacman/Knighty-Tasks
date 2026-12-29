@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Knightly Tasks project map</title>
+<meta name="claude:search" content="A map of the Knightly Tasks game project: how real tasks power the game, which document holds what, what each folder contains, how Claude has been building it day by day, the roadmap drawn as the game's region map, and how work reaches the phone. Dark pixel-art look. Also: project overview, docs map, roadmap.">
+<style>
+@font-face{font-family:Dot;src:url({{font}})}
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{background:#0b0c10}
+body{margin:0;background:#111317 url({{ui stone}}) 0 0/80px 48px;color:#d8d4c8;font:17px/1.5 Dot,ui-monospace,monospace;overflow-x:clip;-webkit-text-size-adjust:100%}
+img{display:block;image-rendering:pixelated;max-width:100%}
+h1,h2,h3,p,ul,ol{margin:0;padding:0;font-weight:400}ul,ol{list-style:none}
+h1{font-size:clamp(36px,6vw,52px);line-height:1.05;color:#f4ecd8;text-wrap:balance}
+h2{font-size:26px;line-height:1.2;color:#e0b84a}h3{font-size:20px;line-height:1.25;color:#f4ecd8}
+a{color:#7fdce8;text-underline-offset:3px;text-decoration-thickness:1px}a:focus-visible{outline:2px solid #e0b84a;outline-offset:2px}
+.w{max-width:1160px;margin:auto;padding-inline:18px}
+.dim{color:#aaa595;font-size:15px}.gold{color:#e0b84a}
+header{background:#0b0c10;border-bottom:4px solid #7d6a34}
+header .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:32px;align-items:center;max-width:1240px;padding-right:0}
+header p{margin-top:16px;max-width:32em}header img{width:100%;height:clamp(250px,42vw,460px);object-fit:cover;object-position:50% 72%}
+nav{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:18px}nav a{padding:10px 0}
+.band{border:12px solid;border-width:6px 0 12px;border-image:url({{ui band}}) 24 fill/12px/0 round;margin-top:44px}
+.band .w{display:flex;align-items:center;gap:14px;padding-block:6px}.band img{width:44px;flex:none}
+section>.w{padding-top:18px;display:grid;gap:18px}section>.w>p{max-width:62ch}
+.row{background:#1b1d21;border-top:2px solid #2d3036;border-bottom:2px solid #0b0c10}
+.pay{display:grid;gap:6px}
+.pay li{display:grid;grid-template-columns:minmax(0,1.1fr) 24px 150px 24px minmax(0,1.6fr);gap:12px;align-items:center;padding:8px 16px}
+.pay b{font-weight:400;color:#f4ecd8;display:block}.pay .c{display:flex;gap:10px;align-items:center;color:#e0b84a}.pay img{width:40px;height:40px}
+.ar{color:#e0b84a;text-align:center}
+.loop{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px}
+.loop li{position:relative;padding:12px 14px;background:#2a1216;border:2px solid #7c2630}
+.loop li:not(:last-child)::after{content:">";position:absolute;right:-20px;top:50%;translate:0 -50%;color:#e0b84a}
+.loop b{display:block;font-weight:400;color:#f4ecd8}
+.root{justify-self:center;text-align:center;max-width:520px;padding:12px 22px;background:#14161a;border:2px solid #e0b84a;position:relative}
+.root::after{content:"";position:absolute;left:50%;top:100%;height:20px;border-left:2px solid #7d6a34}
+.tree{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;border-top:2px solid #7d6a34;padding-top:18px;margin-top:0}
+.grp{background:#14161a;border:2px solid #3a3f4a;padding:12px 14px 14px;position:relative}
+.grp::before{content:"";position:absolute;left:50%;bottom:100%;height:20px;border-left:2px solid #7d6a34}
+.grp ul{display:grid;gap:14px;margin-top:12px}.grp li p{font-size:15px;line-height:1.4}
+.bar{height:8px;background:#0b0c10;border:1px solid #3a3f4a;margin:5px 0 4px}.bar i{display:block;height:100%;background:#e0b84a}
+.fold{display:grid;gap:6px}
+.fold li{display:grid;grid-template-columns:190px minmax(0,1fr) 250px;gap:4px 18px;align-items:center;padding:9px 16px}
+.fold code{font:inherit;color:#7fdce8;overflow-wrap:anywhere}.fold .bar i{background:#46b3c0}.fold span{font-size:15px;color:#aaa595}
+.chap{background:#14161a;border:2px solid #7d6a34;padding:0 0 16px}
+.chap>div{height:180px;background-size:cover;background-position:50% 78%;image-rendering:pixelated;border-bottom:2px solid #3a3f4a;display:flex;flex-direction:column;justify-content:flex-end}
+.chap>div h3{background:#0b0c10d9;padding:6px 16px;font-size:22px;color:#e0b84a;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 16px;align-items:baseline}
+.chap ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:14px 16px 0}
+.chap li{background:#1b1d21;border:2px solid #3a3f4a;padding:10px 12px}.chap li p{font-size:15px;line-height:1.4;margin-top:3px}
+.chap li b{font-weight:400;color:#f4ecd8}.chap li small{display:block;font-size:15px;margin-top:6px}
+.go{color:#6fd08c}.you{color:#ff8b85}.wait{color:#aaa595}
+.here{border-color:#c33a3f!important;background:#321318!important}
+.flow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;counter-reset:n}
+.flow li{background:#14161a;border:2px solid #3a3f4a;padding:12px;position:relative}
+.flow li:not(:last-child)::after{content:">";position:absolute;right:-13px;top:14px;color:#e0b84a}
+.flow b{display:block;font-weight:400;color:#f4ecd8;font-size:19px}.flow p{font-size:15px;line-height:1.4;margin-top:4px}.flow .hot{border-color:#c33a3f;background:#321318}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.two>div{padding:12px 16px}.two ul{display:grid;gap:6px;margin-top:8px}
+footer{margin-top:48px;padding:20px 0 32px;background:#0b0c10;border-top:4px solid #7d6a34}
+.w>h3{margin-top:14px;color:#e0b84a}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.nums li{padding:10px 16px 12px;font-size:15px}.nums b{display:block;font-weight:400;font-size:44px;line-height:1.1;color:#e0b84a}
+.days{display:grid;gap:4px}.days li{display:grid;grid-template-columns:64px minmax(0,1fr) minmax(0,1.5fr);gap:4px 16px;align-items:center;padding:6px 16px}.days span{white-space:nowrap}.days div{display:flex;align-items:center;gap:8px;font-size:15px;color:#aaa595}.days i{height:14px;background:#c33a3f;flex:none}
+.chest{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.chest li{padding:14px 16px;display:grid;grid-template-rows:150px auto;gap:10px}.chest img{height:144px;width:auto;margin:auto auto 0;object-fit:contain}
+.chest b,.learn b{font-weight:400;color:#f4ecd8;font-size:19px;line-height:1.3;display:block}.chest p,.learn p{font-size:15px;line-height:1.4;margin-top:4px}
+.learn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.learn li{padding:12px 16px}
+.who li{grid-template-columns:190px minmax(0,1fr)}.who b{font-weight:400;color:#f4ecd8}
+@media(min-width:961px){.chap{display:grid;grid-template-columns:320px minmax(0,1fr);padding:0}.chap>div{height:auto;min-height:210px;border-bottom:0;border-right:2px solid #3a3f4a;background-position:50% 100%}.chap ul{padding:14px;align-content:center}}
+@media(max-width:960px){.tree,.chap ul{grid-template-columns:repeat(2,minmax(0,1fr))}.flow{grid-template-columns:repeat(3,minmax(0,1fr))}.flow li:nth-child(3)::after{content:none}}
+@media(max-width:640px){header .w{grid-template-columns:minmax(0,1fr);padding:0;gap:0}header .t{padding:20px 18px 14px;order:2}header img{height:300px}
+.loop,.tree,.chap ul,.flow,.two,.chest,.learn{grid-template-columns:minmax(0,1fr)}.loop{gap:24px}.loop li::after{right:50%!important;top:auto!important;bottom:-25px;translate:50% 0!important;rotate:90deg}
+.flow li::after{content:none!important}.grp::before,.root::after{content:none}
+.pay li{grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}.pay .ar{display:none}.pay li>:last-child{grid-column:1/-1}
+.fold li{grid-template-columns:minmax(0,1fr)}.nums{grid-template-columns:repeat(2,minmax(0,1fr))}.chest li{grid-template-columns:110px minmax(0,1fr);grid-template-rows:auto;align-items:center}.chest img{height:auto;width:100px;margin:auto}.days li{grid-template-columns:60px minmax(0,1fr);padding:8px 14px}.days p{grid-column:1/-1}}
+</style></head><body>
+<header><div class="w"><div class="t"><h1>Knightly Tasks project map</h1>
+<p>Your real tasks power the knight. This is how the game, its documents, its folders and its plans fit together, and how Claude has been building it with you, as of stable build {{build}}.</p>
+<nav><a href="#game">The game</a><a href="#docs">Documents</a><a href="#folders">Folders</a><a href="#work">How it's made</a><a href="#roadmap">Roadmap</a><a href="#phone">To your phone</a></nav></div>
+<img src="{{camp}}" alt="The camp at night: Vesper's shop, the knight by the fire, and Alistair the owl"></div></header>
+
+<section id="game"><div class="band"><div class="w"><img src="{{nav ledger}}" alt=""><h2>What you do decides what he gains</h2></div></div><div class="w">
+<p>The kind of task picks the reward. Its size picks how much: a Medium task pays 3 times a Small one, a Big task 8 times.</p>
+<ul class="pay" id="pay"></ul>
+<p>Every task also gives EXP. Together those rewards feed a loop that keeps running while you're away:</p>
+<ol class="loop"><li><b>Stronger knight</b>Gear, skills, Techniques and Training</li><li><b>Deeper stages</b>Waves, chests, bosses and rank Trials</li><li><b>Gold and EXP</b>From every kill, even offline</li><li><b>Growth and levels</b>Which make him stronger again</li></ol>
+</div></section>
+
+<section id="docs"><div class="band"><div class="w"><img src="{{nav journal}}" alt=""><h2>{{documents}} documents, each fact in one of them</h2></div></div><div class="w">
+<p class="root"><a href="{{gh}}CLAUDE.md">CLAUDE.md</a><br>Read first in every session. It holds the always-on rules and points to the rest.</p>
+<div class="tree" id="tree"></div><p class="dim">Bars compare length in words. Names open the document on GitHub.</p></div></section>
+
+<section id="folders"><div class="band"><div class="w"><img src="{{nav gear}}" alt=""><h2>What lives in which folder</h2></div></div><div class="w">
+<ul class="fold" id="fold"></ul><p class="dim">Bars compare lines of code. The scripts that draw the art and make the sound are the largest part, because every picture can be made again from them.</p></div></section>
+
+<section id="work"><div class="band"><div class="w"><img src="{{nav skills}}" alt=""><h2>How Claude has been working on the game</h2></div></div><div class="w">
+<p>You decide and play. Claude plans, writes the code, draws, tests and keeps the documents. Each session starts with no memory of the last one, so everything worth knowing is written down in the project.</p>
+<ul class="nums"><li class="row"><b>{{sessions}}</b>sessions with Claude</li><li class="row"><b>{{commits}}</b>saved changes (commits)</li><li class="row"><b>{{workdays}}</b>days with work, since {{first}}</li><li class="row"><b>{{tests}}</b>tests, run before every push</li></ul>
+<h3>Day by day</h3><ol class="days" id="days"></ol><p class="dim">Bars compare commits per day, counted in UTC.{{gaps}}</p>
+<h3>What happens inside one session</h3>
+<ol class="flow in"><li><b>Catch up</b><p>Take the latest stable, read CLAUDE.md, then only the documents this job needs.</p></li><li><b>Ask</b><p>Only about style, direction or scope: about three short questions, each with a recommended answer.</p></li><li><b>Build</b><p>Write the code and its tests in small steps, each one saved with its reason.</p></li><li><b>Look</b><p>Check screenshots of every screen that changed, and recordings of anything that moves.</p></li><li><b>Prove</b><p>Run every test. After a balance change, play a simulated year to see that the pace holds.</p></li><li><b>Write down</b><p>Update the documents and the roadmap, so the next session can carry on.</p></li></ol>
+<h3>Who does what</h3><ul class="fold who" id="who"></ul>
+<h3>How a picture gets into the game: the treasure chest</h3>
+<ol class="chest"><li class="row"><img src="{{chest 0cf5193 0,0,40,36}}" alt="A flat wooden chest"><div><b>First try</b><p>Drawn in code, from the side. It fell from the sky, and you didn't like that.</p></div></li><li class="row"><img src="{{chest ef8f62d 0,0,44,44}}" alt="The same chest at an angle"><div><b>Second</b><p>Turned at an angle and set on the road. One corner seemed to float.</p></div></li><li class="row"><img src="{{chest 8de3163 0,0,64,72}}" alt="A detailed dark red chest"><div><b>Third</b><p>Redrawn with PixelLab and sunk into the road, so it sits on the ground.</p></div></li></ol>
+<p>Pictures still go back and forth like this. Since December 27 new art starts in the forge, which is free. Two reviewers compare old and new without knowing which is which, and then you pick.</p>
+<h3>What went wrong, and what changed because of it</h3>
+<ul class="learn"><li class="row"><b>The knight drawn by a script looked wrong</b><p>It was undone the same day. Characters have come from PixelLab since.</p></li><li class="row"><b>Good updates were rolled back</b><p>Closing the game within 10 seconds counted as a crash. Now a normal close counts as a good start.</p></li><li class="row"><b>Reviewers and you disagreed</b><p>Twice, the version called the best yet was the one you sent back. Your pick decides, and it's written down so it stays settled.</p></li></ul>
+</div></section>
+
+<section id="roadmap"><div class="band"><div class="w"><img src="{{nav camp}}" alt=""><h2>The roadmap, as a region map</h2></div></div><div class="w" id="road"></div></section>
+
+<section id="phone"><div class="band"><div class="w"><img src="{{nav settings}}" alt=""><h2>How an idea reaches your phone</h2></div></div><div class="w">
+<ol class="flow"><li><b>Idea or bug</b><p>You say it in chat. It's written into the roadmap.</p></li><li><b>One session</b><p>Takes one item and works on its own branch.</p></li><li><b>Checks</b><p>{{tests}} tests, plus screenshots for anything you can see.</p></li><li><b>Test build</b><p>Every push replaces the one shared test build.</p></li><li class="hot"><b>You play it</b><p>Your verdict: fix it, or take it off the list.</p></li><li><b>Stable build</b><p>You type /ship. A reviewer reads the changes first.</p></li></ol>
+<div class="two"><div class="row"><h3>Shortcuts you can type</h3><ul id="cuts"></ul></div><div class="row"><h3>What protects your save</h3><ul><li>Saves from older builds are kept as tests, and must still load whole.</li><li>An update that breaks at start-up is rolled back by itself.</li><li>The journal has its own file, apart from the game's save.</li><li>Past pages can back the journal up to a file, and restore it.</li></ul></div></div>
+</div></section>
+<footer><div class="w dim">A snapshot from {{date}}. The living version of the plan is <a href="{{gh}}docs/ROADMAP.md">docs/ROADMAP.md</a>.</div></footer>
+<script>{
+const $=i=>document.getElementById(i),gh='{{gh}}';
+$('pay').innerHTML=[['Care','Pets, family, kids','Hearts','{{icon heart}}','Training: health, healing and boss damage'],['Chores','Dishes, laundry, trash','Ingots','{{icon ingot}}','Enhancing gear'],['Work','Your job, being productive','Scrolls','{{icon scroll}}','Skill summons and Techniques'],['Health','Workouts, walks, water','Crystals','{{icon crystal}}','Training: attack, crit damage, Gold and EXP'],['Personal','Reading, hobbies, learning','Stars','{{icon star}}','Gear summons']].map(r=>`<li class="row"><div><b>${r[0]}</b><span class="dim">${r[1]}</span></div><span class="ar">&gt;</span><div class="c"><img src="${r[3]}" alt="">${r[2]}</div><span class="ar">&gt;</span><div>${r[4]}</div></li>`).join('');
+const D={{data}},most=(l,k)=>Math.max(...l.map(x=>x[k]));
+$('tree').innerHTML=D.documents.map(g=>`<div class="grp"><h3>${g[0]}</h3><ul>${g[1].map(d=>`<li><a href="${gh}${d[0]}">${d[0].replace(/.*\/|\.md/g,'').replaceAll('_','_<wbr>')}</a><div class="bar"><i style="width:${d[2]/D.longest*100}%"></i></div><p>${d[1]}</p></li>`).join('')}</ul></div>`).join('');
+$('fold').innerHTML=D.folders.map(f=>`<li class="row"><code>${f[0]}</code><div>${f[1]}</div>${f[2]?`<div><div class="bar"><i style="width:${f[2]/most(D.folders,2)*100}%"></i></div><span>${f[2].toLocaleString('en-US')} lines</span></div>`:'<span>No game code</span>'}</li>`).join('');
+$('days').innerHTML=D.days.map(d=>`<li class="row"><span class="gold">${d[0]}</span><div><i style="width:${d[1]/most(D.days,1)*82}%"></i>${d[1]}</div><p>${d[2]}</p></li>`).join('');
+$('who').innerHTML=D.who.map(r=>`<li class="row"><b>${r[0]}</b><div>${r[1]}</div></li>`).join('');
+const tone=s=>s.startsWith('Ready')?'go':s.startsWith('Needs you')?'you':'wait',lands=['{{land 0}}','{{land 1}}','{{land 2}}','{{land 3}}','{{land 4}}'];
+$('road').innerHTML=D.road.map((c,n)=>`<div class="chap"><div style="background-image:url(${lands[n]})"><h3>${c[0]}<span class="dim">${c[1]}</span></h3></div><ul>${c[2].map(i=>`<li${n==1?' class="here"':''}><b>${i[0]}</b><p>${i[1]}</p>${i[2]?`<small class="${tone(i[2])}">${i[2]}</small>`:''}</li>`).join('')}</ul></div>`).join('')+'<p class="dim">Beside the map, the roadmap also keeps {{ideas}} loose ideas and {{bugs}} known bugs.</p>';
+$('cuts').innerHTML=D.shortcuts.map(c=>`<li><span class="gold">${c[0]}</span> ${c[1]}</li>`).join('');
+}</script></body></html>
