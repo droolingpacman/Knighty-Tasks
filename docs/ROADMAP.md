@@ -103,7 +103,7 @@ Best settled before the PixelLab skill effects, more outfits and armor looks for
 - **Done when** he has his name and holds up beside the bosses in captures of every animation.
 
 ### Pictures to redraw with PixelLab
-Both wait for the monthly generations to refill. Everything else about Training, Techniques and the Trial monsters is settled.
+Both wait for the monthly generations to refill. The rest of the Training and Techniques pages and the Trial monsters' looks are settled; how the monsters fight is still [to check](#skills-and-boss-fights).
 - **Come back to 13 pictures and try again:** Precision, Vitality, Iron Hide, Sharpened Edge, Battle Rhythm, Butcher, Follow-Through, Flowing Blade, Open Wounds, Killing Blow, Long Breath, Kindled and Echo. The user picked
   the ones in now from six ideas each (`candidates/icon_options/`) as good enough, not as final. Next time bring new ideas, drawn as a [batch](../.claude/skills/art-batch/SKILL.md), once the monthly generations have refilled. Vitality's heart looks much like the Hearts that pay for it, and Steel is mostly blades.
 - **Thunderlid's face needs work**: he should have one eye, but the brow and sockets of two ordinary eyes still show below it, with flat grey lids laid over them. His picture is an edit that covered
@@ -156,6 +156,8 @@ Farming should flow more as it does in Slayer Legend (inspiration, not a copy): 
    - Does the view follow him well (`BattleView.RUSH_LEAD`), and is it right that Cinder Step hides him in the fire?
    - Breakthrough reaches three enemies, so it gets back 1.5s at most, and the full 2.5s only when Black Sun has bunched them up. Is that worth it, or should each kill give back more?
    - The new sounds: Breakthrough, Cinder Step and its burst.
+- **Late laps** last about 40 s on average, but 30 to 35 s where waves are small (6 to 9 enemies) and 50 to 60 s where they're big. If the short ones feel hurried on the phone, give small
+  late waves more health and as much more pay (`Balance.WAVE_HP`, `WAVE_PAY`).
 - **What Slayer Legend does,** measured from clips: ten waves fill the bar, a chest ends the lap, monsters never move, a wave of 10 takes about 8.7 s with skills off. He runs 1.07 screens a second on any
   stage, about 1.8 with its speed buff (10 s of every 20), 2.5 to 3 in its short charge (every 0.5 s) and 3.7 in its long one (every 5 s). He stands still 53% of the time without skills and 20% with them.
   Its monsters' health doesn't depend on wave size; ours does on purpose. In the year sim he stands still nearly 80% of the time in the first weeks and about a third late.
@@ -174,6 +176,8 @@ In: [two sets of skills and a smarter Equip best](SKILLS_AND_PROMOTIONS.md#1-ski
 - **Check:** whether the change to the Bosses set is noticed and felt, whether the two tabs above the slots are clear, and whether Equip best takes a noticeable moment.
 - **Check the balance:** whether late bosses feel like a race against the clock, and whether enemies on the stage the player's save is at now are still fun to farm. Since Training and Techniques multiply, enemies have 1.3 times the health at stage 60, 4 times at 120 and 11 times
   at 188, so a save from before may have to [travel back](SKILLS_AND_PROMOTIONS.md#after-changing-the-pace) until its drills and Techniques are learned again.
+- **Early Challenges:** with Challenge open at any time, the year sim's player beats early bosses as soon as its power allows and reaches stages whose regular enemies it can't yet clear well: in one of three years
+  the knight fell twice around day 10 and again around day 30, which it didn't when each boss waited for ten kills. Watch whether players hit this.
 - **Check the start:** whether the first two weeks still go too fast, and whether the first month is tense or only frustrating: in the year sim he falls to regular enemies then in about one year of three.
   [What the knobs do](SKILLS_AND_PROMOTIONS.md#what-the-knobs-do-measured) has the numbers for going further or back.
 - **Done when** the user has checked these, and fixes are in.
