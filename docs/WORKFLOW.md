@@ -66,6 +66,16 @@ Sessions also load skills written elsewhere, kept as copies in `.claude/skills/`
 them. `skills-lock.json` records where each came from; `npx skills update` refreshes them (read the changes
 before committing).
 
+Two are on in every session. Turn one off for the rest of a session with "stop ponytail" or "stop caveman", or set how far it goes, such as
+`/ponytail lite` or `/ponytail ultra`.
+
+| Always on | What it does |
+| --- | --- |
+| `ponytail` | The smallest change that does the whole job: reuse what the game has before writing anything new, and say what was left out |
+| `caveman` | Short chat replies, answer first. Docs, commits, the game's words and questions to you stay in full sentences |
+
+The rest load when the work calls for them:
+
 | Skill | Used for |
 | --- | --- |
 | `game-feel` | Screen shake, hit-stop, squash and other juice on hits and effects |

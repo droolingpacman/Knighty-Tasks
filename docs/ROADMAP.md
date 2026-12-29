@@ -469,6 +469,7 @@ Rare, found in review:
 
 ## Recently done
 Newest first. How each works is in the other docs, and the whole story in git. When this passes about 15 entries, the oldest go into the summary under them.
+- **Ponytail and caveman are on in every session:** smaller changes, and shorter replies in chat ([how](WORKFLOW.md#skills-from-other-projects)).
 - **`/design`:** settles a feature with the user before it's built, and writes down what was picked and turned down. For the items here that say to settle something first.
 - **The project map:** `/project-map` draws the documents, folders, history and roadmap on one page in the game's look, and won't build while it lacks a document, a day of work or a roadmap item.
 - **Thirteen features settled by the user on the phone:** the three redone menus, Training and Techniques, the knight's look, the back button, the app icon, the Shop and crests, the icons over the battle, Vesper's Favors,
