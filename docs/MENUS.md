@@ -42,7 +42,8 @@ Pages leave room. Structure is drawn with space and tone rather than frames:
 - Icons that act on a row (edit, arrows) stand without a plate (`UITheme.flat_icon_button`).
 - Help text shows only when it has something to say, such as which slot to tap.
 - A pop-up dims what it opened from (`Scrim`). Its OK button is crimson only when it does something; one
-  that just closes ("Done", "Close") is plain iron.
+  that just closes ("Done", "Close") is plain iron. The update button in Settings follows the same rule: plain while it only checks, crimson once
+  there's an update to download, install or restart into.
 - Controls over the battle are plain icons floating there, without a plate: Vesper's lantern at the bottom left, AUTO at the bottom right, both staying there as a menu slides open (gold and turning when on,
   grey and still when off), lasting buffs in a row at the top right (`BattleView.buffs`; a new one joins as a child, short skill buffs don't). They get an ink outline
   to read over every land (`UITheme.floating_icon`, the `FloatingButton` type). Only the stage has a see-through plate (`UITheme.overlay`). Keep them small: the battle is
