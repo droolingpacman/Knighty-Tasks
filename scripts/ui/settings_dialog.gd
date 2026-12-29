@@ -101,7 +101,8 @@ func _add_developer(box: VBoxContainer) -> void:
 	_section(box, "Developer")
 	box.add_child(_toggle("Developer mode", "dev_mode", false))
 	_cheats = UITheme.button("Cheats", 22)
-	_cheats.custom_minimum_size = Vector2(0, 64)
+	_cheats.custom_minimum_size = Vector2(300, 64)
+	_cheats.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_cheats.pressed.connect(func(): CheatsDialog.open(self))
 	box.add_child(_cheats)
 
@@ -134,8 +135,9 @@ func _add_updates(box: VBoxContainer) -> void:
 	_update_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_update_note.custom_minimum_size = Vector2(560, 0)
 	box.add_child(_update_note)
-	_update_button = UITheme.accent(UITheme.button("Check for updates", 22))
-	_update_button.custom_minimum_size = Vector2(0, 60)
+	_update_button = UITheme.button("", 22)
+	_update_button.custom_minimum_size = Vector2(300, 64)
+	_update_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_update_button.pressed.connect(_on_update_pressed)
 	box.add_child(_update_button)
 	var known: Dictionary = Game.update_plan
@@ -144,13 +146,20 @@ func _add_updates(box: VBoxContainer) -> void:
 		_show_busy()
 
 
+## What the update button does next. It's crimson only when there's an update to act on.
+func _set_stage(stage: String, text: String) -> void:
+	_stage = stage
+	_update_button.text = text
+	_update_button.theme_type_variation = "" if stage in ["check", "busy"] else "AccentButton"
+
+
 func _set_plan(plan: Dictionary) -> void:
 	_plan = plan
-	var text := "Stable: finished builds from the main branch. Test: the newest work in progress, which may be rough."
+	var test: bool = Game.state.settings.get("update_channel", "stable") == "test"
+	var text := "Test: the newest work, which may be rough." if test else "Stable: finished builds."
 	if Boot.pack_status == "rolled_back":
-		text = "The last update didn't start, so the game went back to the version before it. Your progress is safe."
-	_stage = "check"
-	_update_button.text = "Check for updates"
+		text = "The last update didn't start, so the version before it is back. Your progress is safe."
+	_set_stage("check", "Check for updates")
 	_update_button.disabled = false
 	_channel.disabled = false
 	if not plan.is_empty():
@@ -159,11 +168,9 @@ func _set_plan(plan: Dictionary) -> void:
 		if plan["action"] != "none" and notes != "":
 			text += "\n" + notes
 		if plan["action"] == "pack":
-			_stage = "download"
-			_update_button.text = "Try it again" if plan.get("retry", false) else "Download update"
+			_set_stage("download", "Try it again" if plan.get("retry", false) else "Download update")
 		elif plan["action"] == "apk":
-			_stage = "download"
-			_update_button.text = "Download app update"
+			_set_stage("download", "Download app update")
 	_update_note.text = text
 	if UpdateClient.is_downloaded(plan.get("manifest", {}), Boot.apk, plan.get("action", "none")):
 		if plan["action"] == "pack":
@@ -190,14 +197,12 @@ func _on_update_pressed() -> void:
 
 ## A check or a download is under way. The channel stays put until it's done.
 func _show_busy() -> void:
-	_stage = "busy"
+	_set_stage("busy", "Checking…")
 	_update_button.disabled = true
 	_channel.disabled = true
 	if _client.downloading():
 		_on_progress(_client.fraction)
-		_update_note.text = "You can close Settings and play on: the download continues while the game is open."
-	else:
-		_update_button.text = "Checking…"
+		_update_note.text = "You can play on. It downloads while the game is open."
 
 
 func _on_progress(fraction: float) -> void:
@@ -212,8 +217,7 @@ func _on_downloaded(ok: bool, text: String) -> void:
 	_update_button.disabled = false
 	_channel.disabled = false
 	if not ok:
-		_stage = "check" # not straight to the download: a newer build may have replaced the one it knew
-		_update_button.text = "Check again"
+		_set_stage("check", "Check again") # not straight to the download: a newer build may have replaced the one it knew
 		_update_note.text = text
 	elif text == "restart":
 		_offer_restart()
@@ -222,14 +226,12 @@ func _on_downloaded(ok: bool, text: String) -> void:
 
 
 func _offer_restart() -> void:
-	_stage = "restart"
-	_update_button.text = "Restart now"
-	_update_note.text = "Update downloaded. Restart to play it. (If the game just closes, open it again.)"
+	_set_stage("restart", "Restart now")
+	_update_note.text = "Downloaded. If the game only closes, open it again."
 
 
 func _offer_install(text: String) -> void:
-	_stage = "install"
-	_update_button.text = "Install"
+	_set_stage("install", "Install")
 	_update_note.text = text
 
 
@@ -289,13 +291,13 @@ func _refresh() -> void:
 	if _cheats != null:
 		_cheats.visible = bool(s.get("dev_mode", false))
 	if not Notifier.available():
-		_note.text = "Reminders are phone notifications from the Android app. The evening one is skipped once the daily chest is earned."
+		_note.text = "Reminders need the Android app."
 		_allow.visible = false
 	elif not Notifier.has_permission():
-		_note.text = "Notifications are off for Knightly Tasks. Allow them to get reminders."
+		_note.text = "Notifications are off. Allow them to get reminders."
 		_allow.visible = true
 	else:
-		_note.text = "Tonight's reminder is skipped once the daily chest is earned."
+		_note.text = "No evening reminder once the daily chest is earned."
 		_allow.visible = false
 
 
