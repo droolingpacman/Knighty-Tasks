@@ -14,7 +14,7 @@ What's left to do and what was done lately. The design behind each system is in 
 ## Next up
 
 ### The older menus: bring them up to the rest
-Past pages, Promotion and New/Edit task are redone, and are the bar for the rest.
+Past pages, Promotion and New/Edit task are redone, the user is happy with them, and they are the bar for the rest.
 - **Next, weakest first:**
   - Growth and Level still have small bare icons and no bars, beside Training's framed rows (`UpgradeRow`). On a 16:9 phone Level's tabs scroll away with the page.
   - Skills has two pairs of equal buttons, over and under the slots. Level all and Equip best belong at the bottom, as on Gear, which gives the collection more room.
@@ -25,7 +25,7 @@ Past pages, Promotion and New/Edit task are redone, and are the bar for the rest
 ### The forge: put it to work
 In: [the forge](FORGE.md) and `/forge`, our own art tool, now [the first stop for new art](ART_DIRECTION.md#which-tool-first), with PixelLab to finish what needs it. Its samples: twelve icons, two armors' icons (antlered, rimeguard), three
 skills' (chain hook, frost nova, thunder maul), a tent, thirteen camp props, a cauldron, a barrel, two gravestones, a land (the Wreckers' Coast), a grade of armor past Wyrmforged on the knight with its sword (Starfallen), a mimic, a greater
-demon that breathes, and the knight's own tent grown cozy. None of these is in the game; the fourteen lands it painted [are](#lands-enemies-and-bosses).
+demon that breathes, and the knight's own tent grown cozy. None of these is in the game; the fourteen lands it painted [are](ART_DIRECTION.md#biomes).
 - **Make it better,** a round at a time with `/forge`: change, review blind, show the user before and after. Known weak:
   - the cooking spit: the stew is a jumble. Its kettle stays [as it is](FORGE.md#is-it-better);
   - the chain hook: its chain is a grey lump, not links;
@@ -102,6 +102,14 @@ weapons, three [blows](WEAPONS.md#how-he-attacks) that take turns for each kind 
 Best settled before the PixelLab skill effects, more outfits and armor looks for each star: all of them are drawn to fit his poses.
 - **Done when** he has his name and holds up beside the bosses in captures of every animation.
 
+### Pictures to redraw with PixelLab
+Both wait for the monthly generations to refill. Everything else about Training, Techniques and the Trial monsters is settled.
+- **Come back to 13 pictures and try again:** Precision, Vitality, Iron Hide, Sharpened Edge, Battle Rhythm, Butcher, Follow-Through, Flowing Blade, Open Wounds, Killing Blow, Long Breath, Kindled and Echo. The user picked
+  the ones in now from six ideas each (`candidates/icon_options/`) as good enough, not as final. Next time bring new ideas, drawn as a [batch](../.claude/skills/art-batch/SKILL.md), once the monthly generations have refilled. Vitality's heart looks much like the Hearts that pay for it, and Steel is mostly blades.
+- **Thunderlid's face needs work**: he should have one eye, but the brow and sockets of two ordinary eyes still show below it, with flat grey lids laid over them. His picture is an edit that covered
+  the small eyes (`trials/storm_cyclops` in `images.json`). Redraw the face with smooth skin and one brow over the one eye, and no sockets beside the nose. Then make his four animations again from it, and let the user pick from a few tries.
+- **Done when** the user has picked new ones for both.
+
 ### Rename the main character, and maybe the game
 The user doesn't want him called "hero" or "knight" any more, and moving away from the knight theme may call for a new name for the game too.
 - **Choose with the user first:** what he's called, whether the game gets a new name, and how far the theme moves: several ranks are knightly
@@ -116,22 +124,6 @@ The user doesn't want him called "hero" or "knight" any more, and moving away fr
 
 ## Check on the phone
 In no order that matters: whatever comes up while playing.
-
-### The redone menus
-In: [Past pages](MENUS.md#past-pages), [the Promotion page](MENUS.md#the-promotion-page) and [New and Edit task](MENUS.md#picking-one-of-a-few).
-- Whether a day's five notches are clear at their size, whether the task editor's tiles are easy to hit with the on-screen keyboard up, and whether the monster's picture earns its room.
-- **Done when** the user has checked these, and fixes are in.
-
-### Training and Techniques
-In: [six drills](GEAR_AND_CUSTOMIZATION.md#training-self--training) on a page of their own, and [Techniques on three paths with Forms](SKILLS_AND_PROMOTIONS.md#2-techniques-skills--techniques),
-each with a picture of its own.
-- **Come back to 13 pictures and try again:** Precision, Vitality, Iron Hide, Sharpened Edge, Battle Rhythm, Butcher, Follow-Through, Flowing Blade, Open Wounds, Killing Blow, Long Breath, Kindled and Echo. The user picked
-  the ones in now from six ideas each (`candidates/icon_options/`) as good enough, not as final. Next time bring new ideas, drawn as a [batch](../.claude/skills/art-batch/SKILL.md), once the monthly generations have refilled. Vitality's heart looks much like the Hearts that pay for it, and Steel is mostly blades.
-- **Check on the phone:** the pictures at their size, whether the four slots and the
-  switch between Farming and Bosses explain themselves, and whether a Form is felt in a fight: Echo's second numbers, Follow-Through's carried blow, Last Stand's gold flash.
-- **Forms to watch:** for bosses the year sim picks change from row to row through the year, but for farming it nearly always takes Follow-Through, Flowing Blade, Breaker and Killing Blow. If the user
-  does too, give the Ember Forms something for a farming lap.
-- **Done when** the user is happy with both pages and no Form is the only sensible pick of its row.
 
 ### Skills and boss fights
 In: every grade's [skills](SKILLS_AND_PROMOTIONS.md#1-skills), and [boss fights](GEAR_AND_CUSTOMIZATION.md#boss-fights) with layers, a timer bar, specials to break, the throw and health that climbs. Trial monsters have
@@ -169,56 +161,6 @@ Farming should flow more as it does in Slayer Legend (inspiration, not a copy): 
   Its monsters' health doesn't depend on wave size; ours does on purpose. In the year sim he stands still nearly 80% of the time in the first weeks and about a third late.
 - **Done when** the user likes the flow on the phone early, in the middle and late.
 
-### The knight's new look
-[The redrawn knight](KNIGHT.md) is the only one now, and the weapons, thrust and particles are settled ([Weapons](WEAPONS.md)). Left to judge by eye on the phone:
-- The rebuilt [Look page](MENUS.md#the-look-page): are the tiles and swatches easy to hit, and does it open and scroll smoothly with so many knights on it?
-- Does any armor, cape or outfit still flicker or leave a stray pixel?
-- The [scarf and cape of each armor](KNIGHT.md#the-armors) (Look › Cape › Armor's own): does each fit its armor?
-- Are the new skill, resource, stat, bottom tab and top bar menu icons clear at their size?
-- His size beside the enemies, spears in two hands, whether the three blows of each kind read apart at full speed and the heavy ones hit hard enough without shaking too much, whether a heavy weapon sits well on his shoulder with every armor, whether he slides along in the crouch of a heavy smash after a kill, whether his arms swing the right amount and the shoulder plate sits right on them, the stroll into camp, whether the hit reaction comes too often when he's surrounded, how long he lies there when he falls, and [the armors](KNIGHT.md#the-armors): does each read at a glance, and are the tall shoulders (Moonsteel, Hallowed, Primordial, Wyrmforged) too much?
-- **Done when** the user has checked these, and fixes are in.
-
-### Android's back button
-In: it goes back [one step at a time](MENUS.md#the-back-button) and leaves the app only from the battle.
-- **Check on the phone,** with the button and with the edge swipe: every page and pop-up closes one at a time, and with the on-screen
-  keyboard up (the task editor, Last Light's note) the first press only hides the keyboard.
-- **Done when** the user has tried it on the phone.
-
-### The app icon
-In: [Vesper's lantern](ART_DIRECTION.md#the-app-icon) on a night sky's glow, picked by the user. It comes with a new APK.
-- **Check on the phone:** the home screen and the app list, tinted (themed icons on), the start-up screen, where the lantern shouldn't jump or change size and the
-  background should be dark from the first moment (Android's own part of it comes before the game's and may not take the glow for its background), and
-  the small white one in a reminder. If the dark iron is lost on a dark wallpaper, brighten the glow (`GLOW`).
-- **Done when** it looks right in all of them.
-
-### The Shop and crests
-- **Check on the phone:** the full-screen Shop on both Fold screens, whether its fade from the camp feels right, and whether the expand button
-  in the other pages' headers is easy to hit.
-- **Vesper's lines:** whether she reacts often enough when tapped (`Vesper.EVENT_SHARE`), whether any line sounds
-  wrong for her, and whether a long save's first few greetings catch up on old news too eagerly.
-- **Holiday outfits** for [Vesper](VESPER.md#her-outfits) and [Alistair](ALISTAIR.md#its-outfits) are in, seven each. Look through them with Settings › Cheats › Outfits: which don't suit them,
-  whether the days are right, and whether their lines about them sound like them.
-- **Maybe:** daily deals between task currencies, and a sound of her own for Vesper. The [Orders](#orders-the-class-ladder) banner becomes a fifth section: it needs about 190 px, which
-  a 16:9 phone doesn't have.
-- **Done when** the user has checked these on the phone.
-
-### Floating icons over the battle
-In: [plain icons without plates](MENUS.md#pages), with Vesper's lantern at the bottom left (the user's pick, for now) and lasting buffs in a row at the top right.
-- **Check on the phone:** whether the lantern is easy to hit and in nobody's way, whether AUTO on and off tell apart at a glance and it stays in the corner with a menu open, and whether a claimable
-  favor's glow is noticed. Short skill buffs (Battle Cry, Frenzy) have no icons, as they'd flicker in and out.
-- **The sack of time-away loot:** whether it's noticed and clear without being in the way, whether the amounts stay long enough to read, and whether Alistair
-  bringing every one stays welcome when the game is opened often.
-- **Done when** the user has tried it on the phone.
-
-### Vesper's Favors
-The tutorial is in ([how it works](DESIGN.md#the-tutorial)). Left to judge while playing:
-- Whether her bubble is up too long, and whether 20 seconds of her light is right for the later favors, and easy to notice.
-- Any line that sounds wrong for her, now that each favor has a story and thanks in the menu.
-- **Maybe:** a favor for visiting Past pages (today she only mentions it), and her light on Enhance inside the gear pop-up: it stops at
-  the item's tile. New favors go at the end of the chain, so these would come late.
-- Later chains for systems opening after Banneret (Orders, Adventure, relics) reuse the same goal kinds.
-- **Done when** the user has played through the first favors on the phone, and fixes are in.
-
 ### Smart Ledger and Last Light
 Both are in ([time of day](DESIGN.md#4-learning-which-tasks-to-suggest), [Last Light](DESIGN.md#last-light)). Left to judge while playing:
 - **Files:** Past pages › Back up › Save to a file, then Restore from it. It uses Android's file picker, which can't be tried on a computer.
@@ -226,43 +168,6 @@ Both are in ([time of day](DESIGN.md#4-learning-which-tasks-to-suggest), [Last L
 - Whether Last Light's pay feels worth it. It's small so the ranks keep their days: twice as much brought them about a tenth sooner in the year sim.
 - **Maybe:** a look back over the answers (mood by week, what goes with a good day), and an evening reminder for Last Light alone once the chest is earned.
 - **Done when** the user has checked these, and fixes are in.
-
-### The camp and Alistair
-[The camp](CAMP.md):
-- Whether Vesper passes behind her counter too often or too seldom (`VESPER_AGAIN` in `CampScene`).
-- The camp's music and fire on real speakers, and how loud they are beside the battle's.
-
-[Alistair](ALISTAIR.md), who holds Last Light as a talk:
-- Whether its lines read well over a week or two, and which don't sound like it. Do the replies suit the answers given?
-- Whether the panel leaves enough of the camp in sight. On a short phone it covers the knight and the fire.
-- The pace: six questions with a tap between each. If it drags, a reply could go on by itself.
-- Whether the owl over the battle is easy to tap and nice to have there, or in the way.
-- The hoot and the wings on real speakers.
-- Whether the note stays clear of the on-screen keyboard.
-- **Done when** the user has checked these, and fixes are in.
-
-### The tenth gear grade
-In: [Wyrmforged](ART_DIRECTION.md#the-grades), past Primordial. It arrives about day 350. Settings › Cheats › Unlock all gear shows it at once.
-- **Check:** whether the dragon's skull reads as one on his shoulder at real size, whether its near-black body stands out in the darkest lands, and whether the Dragonbreath is too big beside his face.
-- **Done when** the user is happy with it.
-
-### Lands, enemies and bosses
-In: fourteen lands, each with two regular enemies and a boss of its own ([Enemies](ART_DIRECTION.md#enemies), [Biomes](ART_DIRECTION.md#biomes)).
-Settings › Cheats opens every stage, so any land can be visited.
-- **Size:** are the enemies right beside the knight? The wraith is the smallest, and kept its old look.
-- **The lands' new look:** does the Robbers' Road hideout still read when the dead trees pass in front of it? Do the Kingswood's trees hold still as he walks, now that art pixels are drawn all one width? The fighters aren't drawn that way; if it helps, they could be. Is a fight as easy to follow, and do the library's flying books distract?
-  The shader that does it reads each picture four times a pixel: watch for heat and dropped frames.
-- **Known weak in it:** the Kingswood's crowns differ in outline but share one leaf texture (two ways of varying it were no better in blind reviews), and the shaded side of each is dark. The glowing rim of the camp library's broken dome has no thickness.
-- **Pace:** do the lands change often enough? The Plague Quarter, the Bone Wastes and the Sunken Library have one chapter each.
-- **Done when** the user has checked these, and fixes are in.
-
-### Trial monsters
-In: all [seventeen](ART_DIRECTION.md#trial-monsters), in place of the recolored knight. Settings › Cheats fights any of them at any rank.
-- **Check:** the sizes, whether the shaking road under the heavy ones is too much (`BattleView.ENTRANCES`), and whether their specials read as one.
-- **Thunderlid's face needs work** (it waits for the monthly PixelLab generations to refill): he should have one eye, but the brow and sockets of two ordinary eyes still show below it, with flat grey lids laid over them. His picture is an edit that covered
-  the small eyes (`trials/storm_cyclops` in `images.json`). Redraw the face with smooth skin and one brow over the one eye, and no sockets beside the nose. Then make his four animations again from it, and let the user pick from a few tries.
-- **Maybe:** land bosses have the same feet drawn from above, but only 2 to 5 rows of it. If one seems to float, give it a `depth` too.
-- **Done when** the user is happy with them.
 
 ### Skill loadouts and the balance pass
 In: [two sets of skills and a smarter Equip best](SKILLS_AND_PROMOTIONS.md#1-skills), and [a year in a new shape](SKILLS_AND_PROMOTIONS.md#5-the-1-year-pace).
@@ -272,17 +177,6 @@ In: [two sets of skills and a smarter Equip best](SKILLS_AND_PROMOTIONS.md#1-ski
 - **Check the start:** whether the first two weeks still go too fast, and whether the first month is tense or only frustrating: in the year sim he falls to regular enemies then in about one year of three.
   [What the knobs do](SKILLS_AND_PROMOTIONS.md#what-the-knobs-do-measured) has the numbers for going further or back.
 - **Done when** the user has checked these, and fixes are in.
-
-### Smaller things
-- **Gear borders:** whether ★3 and ★4 Iron can be told apart, whether a pull of 30 still reads, and whether ten in rows of four look right (their borders need the room; it was five).
-- The boss button in the stage plate is 42 px tall (about 24 dp), well under the 48 dp touch target; check
-  on the phone whether it's easy enough to hit.
-- Late laps last about 40 s on average, but 30 to 35 s where waves are small (6 to 9 enemies) and 50 to 60 s where they're big. If the short ones feel hurried on the phone, give small
-  late waves more health and as much more pay (`Balance.WAVE_HP`, `WAVE_PAY`).
-- Tapping Challenge while a lap's chest is out waits for the knight to open it and the fade (about 3 s);
-  if that feels slow, the chest could be skipped (or opened at once) when a fight is asked for.
-- With Challenge open at any time, the year sim's player beats early bosses as soon as its power allows and
-  reaches stages whose regular enemies it can't yet clear well: in one of three years the knight fell twice around day 10 and again around day 30, which it didn't when each boss waited for ten kills. Watch whether players hit this.
 
 ## Planned
 
@@ -391,7 +285,8 @@ Gold and EXP per wave are in [Level flow](#level-flow-ten-waves-to-a-stage).
 ### Orders (the class ladder)
 The genre's first big goal: a second permanent ATK/HP multiplier on top of promotions.
 - Opens at Templar (days 28–51), starting the mid game. An Orders banner paid with **Stars** (shared with
-  gear summons, so the player chooses), with summon levels and pity like the other banners.
+  gear summons, so the player chooses), with summon levels and pity like the other banners. It becomes the
+  Shop's fifth section, which needs about 190 px that a 16:9 phone doesn't have.
 - About 12–15 Order ranks with original names. Merge 5 → 1 of the next rank, enhance with Ingots. The
   equipped Order multiplies ATK and HP; owned ones add a little, like gear.
 - A crest for each Order on the Self tab; maybe a tabard color on the knight.
@@ -547,6 +442,14 @@ the second guide in the graveyard. That would keep a long game from getting too 
 - Vesper and Alistair could also have outfits that are earned or picked rather than dated; what's owned and picked would be new save data.
 - More outfits for the knight: seasonal ones and new milestones ([recipe](KNIGHT.md#adding-to-him)).
 - Traveling on the region map jumps to the new stage at once; it could use the laps' fade.
+- **Forms to watch:** for bosses the year sim picks change from row to row through the year, but for farming it nearly always takes Follow-Through, Flowing Blade, Breaker and Killing Blow. If the user
+  does too, give the Ember Forms something for a farming lap.
+- For the Shop: daily deals between task currencies, and a sound of her own for Vesper.
+- More favors: one for visiting Past pages (today she only mentions it), and her light on Enhance inside the gear pop-up: it stops at
+  the item's tile. New favors go at the end of the chain, so these would come late.
+- Later chains of favors for systems opening after Banneret (Orders, Adventure, relics) reuse the same goal kinds.
+- Weak spots in the lands' art: the Kingswood's crowns differ in outline but share one leaf texture (two ways of varying it were no better in blind reviews), and the shaded side of each is dark. The glowing rim of the camp library's broken dome has no thickness.
+- Land bosses have their feet drawn a little from above, as the Trial monsters do, but only by 2 to 5 rows. If one seems to float, give it a `depth` too.
 
 ## Bugs
 Rare, found in review:
@@ -559,6 +462,8 @@ Rare, found in review:
 
 ## Recently done
 Newest first. How each works is in the other docs, and the whole story in git. When this passes about 15 entries, the oldest go into the summary under them.
+- **Thirteen features settled by the user on the phone:** the three redone menus, Training and Techniques, the knight's look, the back button, the app icon, the Shop and crests, the icons over the battle, Vesper's Favors,
+  the camp with Alistair, Wyrmforged, the lands, the Trial monsters and the gear borders with a few smaller things.
 - **Three older menus redone:** [Past pages](MENUS.md#past-pages) is a calendar with a notch for each task, read first and edited with the quill. [New task and Edit task](MENUS.md#picking-one-of-a-few) are tiles that show what each size pays,
   and guess the category from the name. [The Promotion page](MENUS.md#the-promotion-page) shows the Trial's monster and the ranks to come, and no longer says how a fight would go or what to work on.
 - **Update downloads go on when Settings is closed,** aren't fetched twice, and no longer fail for taking over 30 seconds ([how](DESIGN.md#updates)).
