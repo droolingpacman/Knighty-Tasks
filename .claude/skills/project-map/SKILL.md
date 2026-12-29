@@ -11,7 +11,7 @@ The map is `page.html` (the look, and text that rarely changes) and `words.json`
    - **roadmap:** the key is the item's exact heading; the value is a short name, a line on what it is, and in Next up a status: `Ready to start`, `Needs you: ...` or `Waits for ...`.
    - **done:** the three newest things worth a tile, from the roadmap's "Recently done".
    - **documents, folders, shortcuts:** a line each.
-3. **Read what the build can't check,** against the project as it is now: the statuses in Next up, "the busiest day", `who`, and in `page.html` the rewards, the steps of a session, the way to the phone, what protects the save, and what went wrong.
+3. **Read what the build can't check,** against the project as it is now: folders and shortcuts that are new, the statuses in Next up, "the busiest day", `who`, and in `page.html` the rewards, the steps of a session, the way to the phone, what protects the save, and what went wrong.
    Add what the user asked for this time.
    *Done when* every line on the page is still true.
 4. **Look.** Read the `wide_` and `phone_` pictures for cut-off art, odd wraps and gaps.

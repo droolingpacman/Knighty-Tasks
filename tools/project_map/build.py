@@ -19,6 +19,7 @@ import base64
 import datetime
 import io
 import json
+import os
 import re
 import subprocess
 import sys
@@ -42,7 +43,7 @@ CODE = {".gd", ".py", ".java"}
 
 
 def git(*args):
-	return subprocess.run(["git", *args], cwd=ROOT, stdout=subprocess.PIPE, check=True).stdout
+	return subprocess.run(["git", *args], cwd=ROOT, stdout=subprocess.PIPE, check=True, env=os.environ | {"TZ": "UTC"}).stdout
 
 
 def uri(img, kind="PNG", **options):
