@@ -3,7 +3,7 @@
 How the two halves of the game fit together: a real-life task journal and an idle side-scrolling
 auto-battler. Deeper dives: [Gear & customization](GEAR_AND_CUSTOMIZATION.md),
 [Skills & promotions](SKILLS_AND_PROMOTIONS.md), [Art & sound](ART_DIRECTION.md), [The knight](KNIGHT.md),
-[Weapons](WEAPONS.md), [Vesper](VESPER.md), [Alistair](ALISTAIR.md), [The camp](CAMP.md), [Menus](MENUS.md), [The forge](FORGE.md).
+[Weapons](WEAPONS.md), [Vesper](VESPER.md), [Alistair](ALISTAIR.md), [The Shade](SHADE.md), [The camp](CAMP.md), [Menus](MENUS.md), [The forge](FORGE.md).
 
 ---
 

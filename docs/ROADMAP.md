@@ -113,11 +113,24 @@ Both wait for the monthly generations to refill. The rest of the Training and Te
 The user doesn't want him called "hero" or "knight" any more, and moving away from the knight theme may call for a new name for the game too.
 - **Choose with the user first:** what he's called, whether the game gets a new name, and how far the theme moves: several ranks are knightly
   (Squire, Knight, Knight-Errant, Templar, Paladin, Ashen Knight...).
-- **What the user wants from the name:** a lone, stoic wanderer on a journey of his own, moody and medieval but not grim or too anime. It fits the game's name, hints at a habit tracker in disguise,
-  and works with [the shade](#a-second-guide-his-own-shade) and [starting over](#starting-over-new-game-plus). Unusual rather than generic.
-- **Names, none chosen yet:** pairs for him and his shade: Morrow and Yore (tomorrow and the past; the game *Lone Morrow* or *Good Morrow*), Wend and Went, Tallis and Foil (the halves of a split tally stick;
-  *The Long Tally*). A quick search found games called *Morrow* and *Wend* already. Check the app stores and trademarks before settling on any.
-- **Turned down:** fire and ember names (too close to Dark Souls), and plain titles such as Wanderer, Pilgrim, Oathbound, Errant, Journeyman and Dayfarer (too generic).
+- **What the user wants from the name:** a lone, stoic wanderer on a personal journey, in the vein of Kirito or Spike Spiegel but not too anime. Moody and medieval, without being grim or depressing for the player.
+  It fits the game's name and hints at tasks, a habit tracker in disguise. It works with [the Shade](SHADE.md) and [starting over](#starting-over-new-game-plus). Unusual rather than generic.
+- **Where it's heading: a hidden meaning.** The user likes this best: a name that sounds ordinary at first and turns out to have said the truth all along, once the Shade tells it. A name for the Shade that
+  completes it is a plus. No name so far feels quite right, so bring new ones of this kind:
+
+  | Name | What it hides | The game's name |
+  |---|---|---|
+  | Stead, with the Shade as Page | He fights in the player's stead. The Shade seems to mean a servant boy, but he's a page of the Ledger, and starting over turns it. The user liked this story, not yet the names | *In Your Stead* |
+  | Page | The same page, as his own name; the first Shade is Page One, and each round is the next | *Lone Page*, *The Next Page* |
+  | Ward | A guard, but also someone in another's care | |
+  | Sumner | From "summoner": who summoned whom? | |
+  | Proctor | From a word for one who acts for another | |
+
+- **Other tricks tried, which drew less interest:** pairs (Morrow and Yore, for tomorrow and the past, with *Lone Morrow*; Wend and Went; Tallis and Foil, the halves of a split tally stick), a sound-alike (Hew, for "you"), a
+  glitched letter (Morrow and Marrow), and Thole, Vicary and Wont.
+- **Turned down:** fire and ember names (too close to Dark Souls); plain titles such as Wanderer, Pilgrim, Oathbound, Errant, Journeyman and Dayfarer (too generic). Plain first names (Rook, Corvin, Bram) and calling him by his
+  rank didn't catch on either.
+- **Before settling on one,** check the app stores and trademarks. Quick searches found games called *Morrow*, *Wend*, *Page One*, *Errant* and *Journeyman*.
 - **The level loses "hero" either way:** "Hero Level" on Self › Level (`level_panel.gd`), and the same words on the Promotion page, the portrait's tooltip and Vesper's
   Favors (`vesper_favors.gd`).
 - **Then every line the player reads:** Vesper's and Alistair's lines and tales, reminders, the Ledger, the ranks (`Promotion.RANKS`; crest files are named after them), README and docs.
@@ -329,27 +342,15 @@ The user likes both and keeps them for later; nothing of them is in the game.
 ## Later
 
 ### A second guide, his own shade
-The user's idea. An undead double of him, a shade or a skeleton, perhaps from another time, that the player can talk to and fight. It tells what to work on next, how to win
-the next fight and the like, so the small helper lines can leave the menus.
-- **The user's idea of its story:** it knows it's a character and that all this is a game. It has realized that it is the player, and that the player's real tasks drove it all along: a break in the fourth wall,
-  with something of an isekai RPG. It's drawn slightly glitchy.
-- **Suggested on top of that, not settled:**
-  - It's the player's own past self, and the only one who sees the cyan menus and the numbers, which is why it can give advice.
-  - It knows who fills the daily chest, which [Vesper doesn't](VESPER.md#who-she-is): the player does.
-  - The twist is a hopeful one: the sword is made up, the tasks done aren't. It's wry, never cruel, and causes no guilt about missed days.
-  - The player finds out slowly: at first it only knows too much, later it names a real task, and at the last rank it says it outright. Vesper and Alistair never learn it.
-  - Its look is his double drained of color, with thin slices slipping sideways and cyan in the gaps, worse when it says what it shouldn't know. Mostly an effect over the art there is.
-  - Only it glitches: no pretended crash or lost save, and no hard flashing. It never quotes a Health task (`Vesper.quotable`).
-- **Settle with the user first:** which of these to keep, its name, where it's met, what fighting it is for, and how it shares the teaching with Vesper, whose Favors are
-  [the tutorial](DESIGN.md#the-tutorial).
-- **What it says:** what's holding him back (`Advice.next`) and the odds of a Trial (`Promotion.forecast`) are worked out already, and no menu shows them any more. Look for other helper lines through the menus.
-- **Done when** it gives that advice in its own words and no menu does.
+[The Shade](SHADE.md), the user's idea: a glitching double of the main character, who knows it's all a game and says what to work on next. His story, voice and look are written down there, with what the user asked for told apart from what's only suggested.
+- **Settle with the user first:** [what's still open](SHADE.md#still-open), starting with `/design`.
+- Look for other helper lines in the menus that he could say instead.
+- **Done when** he gives that advice in his own words and no menu does.
 
 ### Starting over (new game plus)
 The user's idea, so the game never runs out. It lasts about a year now. More lands, enemies and systems make it longer, but in the end they'd make it too much, and a habit tracker shouldn't have
 a point where nothing moves forward any more.
-- **The idea:** [the second guide](#a-second-guide-his-own-shade) is an earlier version of him. He gives himself up, becomes that character, and the timeline starts again.
-  With the story suggested there, learning what the shade knows is what turns him into it, and the Ledger stays because it's the one part that was real.
+- **The idea:** [the Shade](SHADE.md) is an earlier version of him. He gives himself up, becomes that character, and the timeline starts again ([how it unfolds](SHADE.md#how-it-unfolds)).
 - **Kept:** the whole Ledger: tasks, past pages, streaks and Last Light. The journal has [a file of its own](DESIGN.md#6-data-model), so a reset of the game save leaves it alone, and the outfits earned by logging with it.
 - **Reset:** everything else, unless the choices below say otherwise.
 - **What a new round could bring (ideas, none settled):** cosmetic rewards, a harder start, and story that only a second time round can tell.
@@ -357,7 +358,7 @@ a point where nothing moves forward any more.
   - when it opens (after the last rank, or earlier for who wants it), and that it's always a choice, never forced;
   - whether outfits, gear, currencies or a small lasting bonus carry over, and what a harder start means for someone who only logs a few tasks a day;
   - how many rounds there can be, and what tells one from the next;
-  - who the guide is in a round where he has become it;
+  - whether the guide of each new round is the character played in the last one, as the Shade's story suggests;
   - what Vesper and Alistair remember. What they've said and told is in the game save, so it resets unless it's moved.
 - **Before it's built:** a question that says what goes and what stays, a backup of the game save as it was, and a year sim of a second round.
 - **Done when** a player past the last rank can start again with every past page in place, and has a reason to.
@@ -484,6 +485,7 @@ Rare, found in review:
 
 ## Recently done
 Newest first. How each works is in the other docs, and the whole story in git. When this passes about 15 entries, the oldest go into the summary under them.
+- **[The Shade](SHADE.md) has a document:** the story of the second guide, his voice, look and limits, for when he's built.
 - **Ponytail and caveman are on in every session:** smaller changes, and shorter replies in chat ([how](WORKFLOW.md#skills-from-other-projects)).
 - **`/design`:** settles a feature with the user before it's built, and writes down what was picked and turned down. For the items here that say to settle something first.
 - **The project map:** `/project-map` draws the documents, folders, history and roadmap on one page in the game's look, and won't build while it lacks a document, a day of work or a roadmap item.
