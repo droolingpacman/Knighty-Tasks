@@ -13,6 +13,6 @@ Ship the current branch to stable:
    test, and push the branch again.
 5. Wait for the main CI run and confirm the stable release shows the new build number:
    `gh api repos/droolingpacman/Knighty-Tasks/releases --jq '.[] | [.tag_name, .name] | @tsv'`.
-6. Move the shipped items to "Recently done" in docs/ROADMAP.md.
+6. Move the shipped items to "Recently done" in docs/ROADMAP.md, or to "Check on the phone" if the user still has to judge them there.
 
 Tell the user the new stable build number.

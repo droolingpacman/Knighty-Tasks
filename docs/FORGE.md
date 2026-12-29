@@ -129,7 +129,7 @@ the forge's: cleaner and more regular than the rest. Its fourteen lands were eac
 | Signpost | PixelLab's finish of it, `candidates/forged/sign_101.png`: the guide for the forge's wood, light and chipped edges | The forge's own, also with its grain made calmer |
 | Cauldron | The pot in `cast_iron`, over its first, low fire | Tall flames licking the pot, and their hotter light on it |
 | Stove | Large calm stones, a worktop that juts out, and a warm arch (`hearth_stone`) | An arch as grey as the wall |
-| Antlered, Rimeguard and the Wreckers' Coast | All three, kept for [later](ROADMAP.md#15-the-wreckers-coast-a-new-land) | |
+| Antlered, Rimeguard and the Wreckers' Coast | All three, kept for [later](ROADMAP.md#the-wreckers-coast-a-new-land) | |
 | The knight's tent | The same tent grown cozy (`cozy_tent`) | A flag on top; another tent in its place |
 | Lands | All fourteen, now the game's; the Hollow Cathedral from the start | Blurred bark and clouds; a wagon that seems pasted on; mushrooms cut off straight; slanted bookcases; the same castle, door or red X again and again; a crowded foreground; a flat-topped volcano with a thin plume; trees whose trunks shift sideways, or that stand evenly spaced; treetops all of one shape; bendy trunks and spindly boughs |
 | Bosses | | A bell for a boss; a sculpted face, which looks like a toy |

@@ -236,7 +236,7 @@ it. It has twice the health of [that stage's boss](GEAR_AND_CUSTOMIZATION.md#bos
 try again when you're stronger. [The Promotion page](MENUS.md#the-promotion-page) shows a recommended hero level: the level a typical player
 has when winning that rank in the year sim (`Promotion.RECOMMENDED_LEVEL`). It's a hint, never a gate.
 
-**What's holding you back:** `Advice.next` names one thing to do, the first of these that's true. No menu shows it: it waits for [the second guide](ROADMAP.md#later).
+**What's holding you back:** `Advice.next` names one thing to do, the first of these that's true. No menu shows it: it waits for [the second guide](ROADMAP.md#a-second-guide-his-own-shade).
 1. A Trial you should win is waiting. `Promotion.forecast` works out the odds from your damage and toughness with the Bosses set. Late in the year a crit is worth hundreds of blows,
    so a win that takes lucky crits doesn't count.
 2. A set of skills has an empty slot, or Equip best would make it a good deal stronger.

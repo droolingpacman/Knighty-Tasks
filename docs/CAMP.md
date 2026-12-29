@@ -1,7 +1,7 @@
 # The camp
 
 Everything about the knight's camp: what happens there, how it looks, and how to add to it. Its look is settled. Change it only for what's in the
-[roadmap](ROADMAP.md#14-the-camp-last-light-as-a-place-of-its-own) or what the user asks for.
+[roadmap](ROADMAP.md#the-camp-last-light-as-a-place-of-its-own) or what the user asks for.
 
 ![The camp at night](screenshots/camp.png)
 

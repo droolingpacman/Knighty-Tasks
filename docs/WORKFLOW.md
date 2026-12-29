@@ -12,7 +12,7 @@ and its own `claude/...` branch. `CLAUDE.md` is the briefing every session reads
 
 1. Start a new Claude Code session on this repository.
 2. Give it one roadmap item, for example:
-   > Read the roadmap and start on "A monster for each promotion trial".
+   > Read the roadmap and start on "Tasks rework".
 3. The session works on its own, and asks short multiple-choice questions when a choice is yours
    (style, direction, scope).
 4. Every push publishes to the **test** channel, so you can try the work on the phone right away.
@@ -28,6 +28,7 @@ Anything that comes up mid-chat goes into [ROADMAP.md](ROADMAP.md):
 - **Ideas**: features or tweaks for later.
 - **Bugs**: anything broken, with where it was seen.
 - **Next up**: the ordered list sessions work from. Reorder it to change priorities.
+- **Check on the phone**: what's built and waits for your verdict. Say what you found and it gets fixed, or say it's fine and it comes off the list.
 
 A small fix can be done on the spot. Anything bigger is written down so a later session picks it up.
 Before a session ends, it ticks off what's done and notes anything half-finished.
@@ -110,7 +111,7 @@ Sessions also use general helpers on their own for research, art drawn in parall
 | Path | What's there |
 | --- | --- |
 | `CLAUDE.md` | The session briefing: the always-on rules, and where to find everything else. |
-| `docs/ROADMAP.md` | Next up, later, ideas, bugs, recently done. |
+| `docs/ROADMAP.md` | Next up, what to check on the phone, planned, later, ideas, bugs, recently done. |
 | `docs/DESIGN.md`, `GEAR_AND_CUSTOMIZATION.md`, `SKILLS_AND_PROMOTIONS.md` | How the game's systems work. |
 | `docs/ART_DIRECTION.md`, `FORGE.md`, `KNIGHT.md`, `WEAPONS.md`, `VESPER.md`, `ALISTAIR.md`, `CAMP.md`, `MENUS.md` | How everything looks, and the recipes for adding more. |
 | `.claude/skills/` | The chat shortcuts and skills above. |
