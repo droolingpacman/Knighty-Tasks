@@ -26,6 +26,7 @@
 	],
 	"shortcuts": [
 		["/ship", "Publish to stable"],
+		["/design", "Settle an idea before it's built"],
 		["/forge", "Draw something new"],
 		["/screenshots", "See the game as it is now"],
 		["/capture", "See a change in motion"],

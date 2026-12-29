@@ -39,6 +39,7 @@ Type these in a Claude Code chat on this repository.
 
 | Shortcut | What it does |
 | --- | --- |
+| `/design` | Settles a feature with you before it's built: says back what you want, offers two or three ways it could go, asks the rest a few questions at a time, and writes down what you picked as steps for later sessions. Name an idea or a roadmap item. |
 | `/screenshots` | Takes screenshots of the game to check UI or art changes, or refreshes the screenshots in the docs. |
 | `/capture` | Records a few seconds of play as a GIF, plus a sheet of its frames, to check animation and effects or to show a change in motion. |
 | `/new-grade` | Adds a gear grade: four weapons, an armor, a ring and an amulet, their art, odds and pacing. Also the place to start for a single new armor or weapon. |
