@@ -105,6 +105,7 @@ build.json           Build number, channel and APK "base" (CI fills it in)
 tools/art/           Python scripts that draw all the pixel art
 tools/audio/         Python scripts that make all the sound effects and music
 tools/dev/           Screenshot and capture tooling
+tools/project_map/   The project map: a page that shows how it all fits together, and what builds it
 tools/briefing/      Briefings: pages about the project told by Vesper, and what builds them
 tests/               Headless tests and the year simulation
 docs/                Design documents and screenshots

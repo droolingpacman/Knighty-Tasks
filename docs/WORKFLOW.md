@@ -49,6 +49,7 @@ Type these in a Claude Code chat on this repository.
 | `/skill-table` | Prints every skill's damage worth against its grade's budget. Use after changing a skill's numbers or adding one. |
 | `/sim-year` | Runs the year-long pacing simulation on a few seeds and reports when ranks, gear grades and lands are reached. Use it after balance changes. |
 | `/briefing` | Makes a page about the project to send to someone: a progress report or an explainer in the game's look, told by Vesper, as a PDF and a web page. Say who it's for and what it should cover. |
+| `/project-map` | Updates the project map, a private web page in the game's look: how the game works, the documents, the folders, how it has been built day by day, the roadmap, and the way to the phone. |
 | `/ship` | Publishes the current work to **stable**: runs the tests, has the reviewer check the changes, checks CI, updates `main`, confirms the new stable build and updates the roadmap. It only runs when you type it. |
 
 Built-in commands that help:
@@ -117,4 +118,4 @@ Sessions also use general helpers on their own for research, art drawn in parall
 | `.claude/skills/` | The chat shortcuts and skills above. |
 | `skills-lock.json` | Where each skill from another project came from. |
 | `.claude/agents/` | The helpers above. |
-| `tools/` | Scripts that draw the art, make the sound, take screenshots and captures, and build the briefings. |
+| `tools/` | Scripts that draw the art, make the sound, take screenshots and captures, and build the briefings and the project map. |

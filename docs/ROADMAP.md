@@ -466,6 +466,7 @@ Rare, found in review:
 
 ## Recently done
 Newest first. How each works is in the other docs, and the whole story in git. When this passes about 15 entries, the oldest go into the summary under them.
+- **The project map:** `/project-map` draws the documents, folders, history and roadmap on one page in the game's look, and won't build while it lacks something new.
 - **Thirteen features settled by the user on the phone:** the three redone menus, Training and Techniques, the knight's look, the back button, the app icon, the Shop and crests, the icons over the battle, Vesper's Favors,
   the camp with Alistair, Wyrmforged, the lands, the Trial monsters and the gear borders with a few smaller things.
 - **Three older menus redone:** [Past pages](MENUS.md#past-pages) is a calendar with a notch for each task, read first and edited with the quill. [New task and Edit task](MENUS.md#picking-one-of-a-few) are tiles that show what each size pays,
