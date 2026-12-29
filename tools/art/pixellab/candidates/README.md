@@ -22,4 +22,5 @@ The old knight's are with the rest of him, in [`tools/art/archive/old_knight/`](
 | `forged/` | `<piece>_<seed>` | Pieces of [the forge](../../../../docs/FORGE.md#from-the-forge-to-pixellab) finished by PixelLab. The user likes `sign_101`, the camp's signpost |
 | `sample/` | `<name>_<seed>` | The first icon sample: Cleave and Ember Wave as painted scenes, the coin, the Gear and Self tabs at 16 and 24 px |
 | `player/` | `<look>_<seed>`, `sitting_<seed>` | The knight: the three looks he was chosen from, "coat", "wanderer" and "ember" (words in `words.json`), other tries of his body (`body_*`) and other ways to sit. `clothes/` and `heads/` hold other seeds of his wardrobe |
+| `enemies/` | `<enemy>_<seed>` | Regular enemies and bosses of the lands |
 | `trials/` | `<monster>_<seed>` | Monsters of the promotion Trials |

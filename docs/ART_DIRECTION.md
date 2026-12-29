@@ -10,6 +10,7 @@ The style everything shares, how art and sound are made, and the lands, shop and
 | [Alistair](ALISTAIR.md) | The owl at the camp: its character, voice and looks |
 | [The camp](CAMP.md) | The clearing by the shop: what happens there, its look, and how to add to it |
 | [Menus](MENUS.md) | The UI kit, pages, fonts and sizes |
+| [The forge](FORGE.md) | Our own tool that draws pixel art from code, and its rules |
 
 **One-line pitch:** gritty, dark-fantasy pixel art with an anime edge. A lone swordsman climbs a ruined world
 floor by floor, framed by cold, glowing "system" menus, like being trapped inside a game that's trying to

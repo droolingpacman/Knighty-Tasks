@@ -11,7 +11,7 @@ saying why.
    added, renamed, removed or reshaped, and every stored id renamed. The journal is real-life history:
    the change there must lose nothing.
 2. **Keep save keys and ids stable.** Rename the variable, not the key (`hero_exp` is saved as `"exp"`).
-   Renaming a stored id is a data change. `from_dict` silently drops skill, technique, skill-slot and
+   Renaming a stored id is a data change. `from_dict` sets aside (`unknown`, step 4) skill, technique, skill-slot and
    `outfits_seen` ids it doesn't know, and keys of the fixed dicts it doesn't already have (currencies,
    growth, training, equipped, attributes, appearance, settings, summons). Gear `items` ids and
    `appearance["outfit"]` are kept unchecked, so a renamed one stays in the save pointing at nothing.

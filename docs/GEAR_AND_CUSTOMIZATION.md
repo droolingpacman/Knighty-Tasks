@@ -66,7 +66,7 @@ is in [Weapons](WEAPONS.md) and [The knight](KNIGHT.md#the-armors). A grade is a
   any other, and comes back at midnight.
 - Pay **1 Star per pull** (×1, ×10 or ×30 at once). Each slot type has its own banner: Weapons, Armor,
   Accessories.
-- **Summon level** (1–11) goes up as you pull on a banner (50, 150, 300 … 2,720 pulls). Each level has its own
+- **Summon level** (1–11) goes up as you pull on a banner (50, 150, 300 … 2,490 pulls). Each level has its own
   odds table (`Balance.GRADE_ODDS`), and the late grades only appear at higher levels:
 
 | Level | Rusted | Iron | Steel | Moonsteel | Ashen | Abyssal | Hallowed | Eclipsed | Primordial | Wyrmforged |
