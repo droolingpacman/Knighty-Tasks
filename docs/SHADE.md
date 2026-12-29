@@ -19,7 +19,7 @@ The user likes the storyline below as a whole. Its details are suggestions, open
 ## His story
 He was a fighter who grew stronger and couldn't find out why. Then he saw that every bit of it came from someone in another world who did the dishes, went for a walk or paid a bill. That someone was the
 player, and so was he: he's **the player's own past self**.
-- **He alone sees the cyan menus and the numbers.** That's why he can give advice, and nobody else in the world knows there are any.
+- **He alone knows the menus and the numbers for what they are.** That's why he can give advice. Vesper speaks of levels and pages as if they were ordinary things.
 - **He knows who fills the daily chest.** [Vesper doesn't](VESPER.md#who-she-is). The player does, with their tasks.
 - **The Ledger is the one part that's real,** which is why it's what stays when all else starts over.
 - **The twist is a hopeful one:** the sword is made up, the things the player did aren't.
@@ -33,14 +33,14 @@ player, and so was he: he's **the player's own past self**.
 | The last rank | He says it outright, and opens the player's own Ledger, with every day in it |
 | Starting over | The main character understands, and that's what turns him into the next Shade. A new one sets out |
 
-- **From the second round on** the guide is the character the player played the round before, glitching, in the look he finished in. He remembers that round, because it's in the Ledger. Each round leaves another behind.
+- **From the second round on** the guide is the character the player played the round before, glitching, in the look he finished in. He remembers that round's days, because they're in the Ledger. Each round leaves another behind.
 - **The first Shade** needs an answer of his own, as nobody was played before him. Suggested: he's the player from before they wrote anything down. His days weren't empty, only nobody wrote them down.
 - **Vesper and Alistair never learn it.** Vesper may suspect something.
 
 ## How he talks
 Wry, and tired in a friendly way. Lines to find his voice by, none of them final:
 - "You did the laundry. He hit harder after that. You never wondered?"
-- About the chest: "You do. Every day. She's been wondering for years."
+- About the chest: "You do. She's been wondering for years."
 - "The sword's made up. The four hundred things you did aren't."
 - As the first Shade: "My pages are blank. Not empty days. Just nobody wrote them down."
 
