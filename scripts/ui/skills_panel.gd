@@ -392,14 +392,6 @@ func _refresh_hint() -> void:
 		_hint.visible = false
 
 
-## "7.0s cooldown" (cut by cooldown reduction `cdr`), or "passive" / "no cooldown" for skills without one.
-static func cooldown_text(id: String, cdr: float) -> String:
-	var cd: float = SkillDB.info(id)["cooldown"] * (1.0 - cdr)
-	if cd <= 0.0:
-		return "passive" if SkillDB.info(id)["kind"] == "passive" else "no cooldown"
-	return "%.1fs" % cd
-
-
 static func _num(v: float) -> String:
 	return ("%.1f" % v) if fmod(v, 1.0) != 0.0 else "%d" % roundi(v)
 

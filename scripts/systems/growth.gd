@@ -30,18 +30,6 @@ static func buy(state: PlayerState, stat: String, times := 1) -> int:
 	return bought
 
 
-## Text for what one level gives, e.g. "+4 ATK".
-static func per_level_text(stat: String) -> String:
-	match stat:
-		"atk": return "+%d ATK" % Balance.ATK_PER_LEVEL
-		"hp": return "+%d HP" % Balance.HP_PER_LEVEL
-		"regen": return "+%d HP/s" % Balance.REGEN_PER_LEVEL
-		"crit_rate": return "+%.1f%% crit chance" % (Balance.CRIT_RATE_PER_LEVEL * 100)
-		"crit_dmg": return "+%d%% crit damage" % (Balance.CRIT_DMG_PER_LEVEL * 100)
-		"atk_speed": return "+%.1f%% attack speed" % (Balance.ATK_SPEED_PER_LEVEL * 100)
-	return ""
-
-
 ## A stat's value now and after `levels` more levels of growth[key] or attributes[key] (field "growth" or "attributes"),
 ## as [before, after]. For upgrade previews.
 static func preview(state: PlayerState, field: String, key: String, levels: int, stat: String) -> Array:

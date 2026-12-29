@@ -42,12 +42,6 @@ static func item_id(slot: String, rank: int) -> String:
 	return "%s_%d" % [slot, rank]
 
 
-## Splits "weapon_7" into ["weapon", 7].
-static func parse_id(id: String) -> Array:
-	var cut := id.rfind("_")
-	return [id.substr(0, cut), id.substr(cut + 1).to_int()]
-
-
 ## The grade name doubles as the item's material, e.g. "Moonsteel Katana".
 static func item_name(slot: String, rank: int) -> String:
 	return "%s %s" % [grade_name(rank), NAMES[slot][look_of(slot, rank)]]

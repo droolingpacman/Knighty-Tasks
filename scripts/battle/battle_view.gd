@@ -23,7 +23,6 @@ const SKILL_WINDUP := 0.05 ## The swing shown for a skill, whose damage is insta
 
 const BIOME_FADE := 1.5 ## Seconds to cross-fade into a new biome.
 const CHEST_TEX := preload("res://assets/sprites/props/chest.png") ## tools/art/chest.py: closed, then open in a burst of light.
-const CHEST_FRAME := 64
 const CHEST_ANCHOR := 12 ## The column of the chest's frame at its place on the road: the near part of its front.
 const CHEST_FLOOR := 58 ## Rows from the chest frame's top to the road.
 const CHEST_COINS := 6
