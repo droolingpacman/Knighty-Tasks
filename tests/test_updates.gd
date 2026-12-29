@@ -347,6 +347,9 @@ func test_settings_offers_the_restart_again_after_closing() -> void:
 	game.update_plan = {"action": "pack", "text": "Build 61 is ready.", "manifest": manifest, "channel": "test"}
 	var d := SettingsDialog.open(Engine.get_main_loop().root)
 	assert_eq(d._stage, "download")
+	assert_eq(d._update_button.theme_type_variation, &"AccentButton", "(crimson: there's an update to act on)")
+	d._set_plan({})
+	assert_eq(d._update_button.theme_type_variation, &"", "(plain while there's nothing but a check)")
 	d.free()
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(Boot.DIR))
 	var f := FileAccess.open(Boot.NEXT_PACK + ".part", FileAccess.WRITE)

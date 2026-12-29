@@ -18,7 +18,6 @@ Past pages, Promotion and New/Edit task are redone, the user is happy with them,
 - **Next, weakest first:**
   - Growth and Level still have small bare icons and no bars, beside Training's framed rows (`UpgradeRow`). On a 16:9 phone Level's tabs scroll away with the page.
   - Skills has two pairs of equal buttons, over and under the slots. Level all and Equip best belong at the bottom, as on Gear, which gives the collection more room.
-  - Settings: "Check for updates" is crimson and as wide as the page, and its help texts are long.
   - Phone emoji among the pixel art: the flame and pin on the Ledger's rows, and the locks on the region map and Techniques.
 - **Done when** the menus above are redone and the user is happy with them on the phone.
 
@@ -129,6 +128,10 @@ The user doesn't want him called "hero" or "knight" any more, and moving away fr
 
 ## Check on the phone
 In no order that matters: whatever comes up while playing.
+
+### Settings, tidied
+In: a plain "Check for updates" button that turns crimson when there's an update to act on, and short help texts.
+- **Done when** the user is happy with it on the phone, both checking and with an update waiting.
 
 ### Skills and boss fights
 In: every grade's [skills](SKILLS_AND_PROMOTIONS.md#1-skills), and [boss fights](GEAR_AND_CUSTOMIZATION.md#boss-fights) with layers, a timer bar, specials to break, the throw and health that climbs. Trial monsters have
@@ -481,6 +484,7 @@ Rare, found in review:
 
 ## Recently done
 Newest first. How each works is in the other docs, and the whole story in git. When this passes about 15 entries, the oldest go into the summary under them.
+- **Ponytail and caveman are on in every session:** smaller changes, and shorter replies in chat ([how](WORKFLOW.md#skills-from-other-projects)).
 - **`/design`:** settles a feature with the user before it's built, and writes down what was picked and turned down. For the items here that say to settle something first.
 - **The project map:** `/project-map` draws the documents, folders, history and roadmap on one page in the game's look, and won't build while it lacks a document, a day of work or a roadmap item.
 - **Thirteen features settled by the user on the phone:** the three redone menus, Training and Techniques, the knight's look, the back button, the app icon, the Shop and crests, the icons over the battle, Vesper's Favors,
