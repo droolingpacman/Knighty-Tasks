@@ -114,6 +114,11 @@ Both wait for the monthly generations to refill. The rest of the Training and Te
 The user doesn't want him called "hero" or "knight" any more, and moving away from the knight theme may call for a new name for the game too.
 - **Choose with the user first:** what he's called, whether the game gets a new name, and how far the theme moves: several ranks are knightly
   (Squire, Knight, Knight-Errant, Templar, Paladin, Ashen Knight...).
+- **What the user wants from the name:** a lone, stoic wanderer on a journey of his own, moody and medieval but not grim or too anime. It fits the game's name, hints at a habit tracker in disguise,
+  and works with [the shade](#a-second-guide-his-own-shade) and [starting over](#starting-over-new-game-plus). Unusual rather than generic.
+- **Names, none chosen yet:** pairs for him and his shade: Morrow and Yore (tomorrow and the past; the game *Lone Morrow* or *Good Morrow*), Wend and Went, Tallis and Foil (the halves of a split tally stick;
+  *The Long Tally*). A quick search found games called *Morrow* and *Wend* already. Check the app stores and trademarks before settling on any.
+- **Turned down:** fire and ember names (too close to Dark Souls), and plain titles such as Wanderer, Pilgrim, Oathbound, Errant, Journeyman and Dayfarer (too generic).
 - **The level loses "hero" either way:** "Hero Level" on Self › Level (`level_panel.gd`), and the same words on the Promotion page, the portrait's tooltip and Vesper's
   Favors (`vesper_favors.gd`).
 - **Then every line the player reads:** Vesper's and Alistair's lines and tales, reminders, the Ledger, the ranks (`Promotion.RANKS`; crest files are named after them), README and docs.
@@ -323,7 +328,16 @@ The user likes both and keeps them for later; nothing of them is in the game.
 ### A second guide, his own shade
 The user's idea. An undead double of him, a shade or a skeleton, perhaps from another time, that the player can talk to and fight. It tells what to work on next, how to win
 the next fight and the like, so the small helper lines can leave the menus.
-- **Settle with the user first:** the story (who it is, which time it's from), its name and look, where it's met, what fighting it is for, and how it shares the teaching with Vesper, whose Favors are
+- **The user's idea of its story:** it knows it's a character and that all this is a game. It has realized that it is the player, and that the player's real tasks drove it all along: a break in the fourth wall,
+  with something of an isekai RPG. It's drawn slightly glitchy.
+- **Suggested on top of that, not settled:**
+  - It's the player's own past self, and the only one who sees the cyan menus and the numbers, which is why it can give advice.
+  - It knows who fills the daily chest, which [Vesper doesn't](VESPER.md#who-she-is): the player does.
+  - The twist is a hopeful one: the sword is made up, the tasks done aren't. It's wry, never cruel, and causes no guilt about missed days.
+  - The player finds out slowly: at first it only knows too much, later it names a real task, and at the last rank it says it outright. Vesper and Alistair never learn it.
+  - Its look is his double drained of color, with thin slices slipping sideways and cyan in the gaps, worse when it says what it shouldn't know. Mostly an effect over the art there is.
+  - Only it glitches: no pretended crash or lost save, and no hard flashing. It never quotes a Health task (`Vesper.quotable`).
+- **Settle with the user first:** which of these to keep, its name, where it's met, what fighting it is for, and how it shares the teaching with Vesper, whose Favors are
   [the tutorial](DESIGN.md#the-tutorial).
 - **What it says:** what's holding him back (`Advice.next`) and the odds of a Trial (`Promotion.forecast`) are worked out already, and no menu shows them any more. Look for other helper lines through the menus.
 - **Done when** it gives that advice in its own words and no menu does.
@@ -332,6 +346,7 @@ the next fight and the like, so the small helper lines can leave the menus.
 The user's idea, so the game never runs out. It lasts about a year now. More lands, enemies and systems make it longer, but in the end they'd make it too much, and a habit tracker shouldn't have
 a point where nothing moves forward any more.
 - **The idea:** [the second guide](#a-second-guide-his-own-shade) is an earlier version of him. He gives himself up, becomes that character, and the timeline starts again.
+  With the story suggested there, learning what the shade knows is what turns him into it, and the Ledger stays because it's the one part that was real.
 - **Kept:** the whole Ledger: tasks, past pages, streaks and Last Light. The journal has [a file of its own](DESIGN.md#6-data-model), so a reset of the game save leaves it alone, and the outfits earned by logging with it.
 - **Reset:** everything else, unless the choices below say otherwise.
 - **What a new round could bring (ideas, none settled):** cosmetic rewards, a harder start, and story that only a second time round can tell.
