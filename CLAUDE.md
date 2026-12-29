@@ -4,9 +4,10 @@ An idle pixel-art auto-battler for Android (Godot 4.8, GDScript) where real-life
 Each fact lives in one document; this file holds only the always-on rules and points to the rest.
 
 ## Always
-- Load the `ponytail` and `caveman` skills at the start of every session, before the first reply, and keep to both until
+- Load the `ponytail` and `caveman` skills at the start of every session (helpers skip this), before the first reply, and keep to both until
   the user says "stop ponytail" or "stop caveman". Ponytail shapes the code: the smallest change that does the whole job. Caveman
-  shapes chat only: docs, commits, code comments, the game's words and questions to the user stay in full sentences. Where
+  shapes chat only: docs, commits, code comments, the game's words and questions to the user stay in full sentences,
+  and Ponytail's closing line on what was skipped or not checked is always kept. Where
   either differs from this file, this file wins: neither is a reason to skip a test, a screenshot or a doc.
 - Tests pass before every push: `godot --headless --script res://tests/run_tests.gd` (run
   `godot --headless --import` first after asset changes). New tests: `tests/test_*.gd` extending `TestCase`.

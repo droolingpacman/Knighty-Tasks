@@ -66,8 +66,8 @@ Sessions also load skills written elsewhere, kept as copies in `.claude/skills/`
 them. `skills-lock.json` records where each came from; `npx skills update` refreshes them (read the changes
 before committing).
 
-Two are on in every session. Turn one off for the rest of a session with "stop ponytail" or "stop caveman", or set how far it goes, such as
-`/ponytail lite` or `/ponytail ultra`.
+Two are on in every session. Turn one off for the rest of a session with "stop ponytail" or "stop caveman", or set how far
+ponytail goes with `/ponytail lite` or `/ponytail ultra` (caveman has one level here).
 
 | Always on | What it does |
 | --- | --- |
