@@ -66,7 +66,7 @@ func _ready() -> void:
 	var hero := SubTabs.new()
 	hero.add_page("Growth", GrowthPanel.new())
 	hero.add_page("Training", TrainingPanel.new(), "training")
-	hero.add_page("Level", LevelPanel.new(), "level")
+	hero.add_page("Stats", LevelPanel.new(), "level")
 	hero.add_page("Promotion", PromotionPanel.new(), "promotion")
 	hero.add_page("Look", LookPanel.new())
 	tabs.add_child(_padded("Self", hero))
@@ -110,7 +110,7 @@ func _ready() -> void:
 
 	get_viewport().size_changed.connect(_fit_menus)
 	_fit_menus()
-	# In the top bar, the hero's portrait opens Self › Level and the rank crest Self › Promotion.
+	# In the top bar, the hero's portrait opens Self › Stats and the rank crest Self › Promotion.
 	top.portrait_pressed.connect(func():
 		nav.open(1)
 		hero.show_page(2))

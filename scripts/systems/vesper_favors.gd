@@ -229,7 +229,7 @@ const HINTS := {
 	"stage": "Tap Challenge, up top. If the boss wins, buy upgrades and go again.",
 	"rank": "Self, then Promotion, then Begin Trial. If it goes badly, it can wait.",
 	"rank_locked": "That Trial opens further down the road. Tap Challenge, up top.",
-	"points": "Self, then Level. Tap +1 beside whichever you like.",
+	"points": "Self, then Stats. Tap +1 beside whichever you like.",
 	"gear_pulls": "The Camp, then my shop. Any shelf but the last. Personal tasks earn Stars.",
 	"skill_pulls": "The Camp, then my shop, last shelf. Work tasks earn Scrolls.",
 	"skills": "The Skills page. Equip best picks for you. I won't tell anyone.",

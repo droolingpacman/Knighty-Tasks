@@ -1092,7 +1092,7 @@ func test_top_bar_shows_the_hero_level() -> void:
 	tap.button_index = MOUSE_BUTTON_LEFT
 	tap.pressed = true
 	bar.portrait._gui_input(tap)
-	assert_true(opened[0], "tapping the portrait asks for Self › Level")
+	assert_true(opened[0], "tapping the portrait asks for Self › Stats")
 	_teardown()
 
 

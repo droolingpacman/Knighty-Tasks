@@ -1,6 +1,6 @@
 class_name LevelPanel
 extends VBoxContainer
-## Self › Level: the hero level and EXP bar, the points each level gives and the three
+## Self › Stats: the hero level and EXP bar, the points each level gives and the three
 ## attributes they go into (Might, Fortitude, Fortune), and a free reset.
 
 ## Attribute -> the Stats.compute key its preview shows.

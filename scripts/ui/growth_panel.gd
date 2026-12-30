@@ -53,7 +53,7 @@ func _ready() -> void:
 	list.add_child(stats)
 	for stat in STAT_ORDER:
 		stats.add_child(_make_row(stat))
-	list.add_child(UITheme.title("Stats", 26))
+	list.add_child(UITheme.title("Totals", 26))
 	list.add_child(_build_summary())
 
 	Game.changed.connect(refresh)
