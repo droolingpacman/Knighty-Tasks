@@ -1,6 +1,6 @@
 """What the forge can draw: one function per piece, its name the piece's. See forge.py for the shapes and materials.
 
-The camp's are in forge_camp.py and forge_tent.py, a grade of armor in forge_starfallen.py, a demon in forge_demon.py, a land in forge_land.py. Only the Ledger's flame and pin and the padlock
+The camp's are in forge_camp.py and forge_tent.py, a grade of armor in forge_starfallen.py, a demon in forge_demon.py, a land in forge_land.py. Only the Ledger's flame and pin, the padlock and the holidays
 (nav_icons.py) are in the game: the rest are samples to judge the forge by. The game's own lands (forge_lands.py) are listed too, so that they can be compared like the rest."""
 
 import math

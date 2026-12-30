@@ -20,7 +20,6 @@ Writes to assets/sprites/icons/nav/:
                   hero level points: might (war hammer), fortitude (kite shield),
                   fortune (coin pouch)
     alert.png     the red dot on tabs and tiles with something waiting (8x8)
-    event.png     a violet pennant on a pole   (Past pages: a day with an event, 8x8, shown at 2x)
     expand.png    a double chevron up          (give the menu the battle's space)
     collapse.png  a double chevron down        (bring the battle back)
     previous.png, next.png
@@ -32,6 +31,7 @@ Writes to assets/sprites/icons/nav/:
                   crossed swords (Combat Power, bosses) and a gold fleur-de-lis (trials)
     streak.png, pin.png
                   the Ledger's marks: a flame and a push pin, from the forge (forged/), shown at 2x
+    day_*.png     the holidays in Past pages, from the forge too (forge_holidays.py), shown at 2x
     lock.png      the padlock on what isn't open yet, from the forge too; 2x in a line or a button, 3x in a Form's slot
 
 Drawn 16x16 so that shown at 3x they share the menus' pixel size (tools/art/ui.py SCALE), except PixelLab's, shown
@@ -45,6 +45,7 @@ from pathlib import Path
 
 from PIL import Image
 
+from forge_holidays import HOLIDAYS
 from gear_icons import RAW, centered
 from pixel import Canvas, preview
 
@@ -57,7 +58,6 @@ PALETTE = {
     "r": "#b3242a", "R": "#e0484a",                                   # crimson
     "y": "#e0b84a", "Y": "#a07a30",                                   # gold
     "k": "#4fd1e0", "K": "#c8f7fc", "l": "#16707f",                   # rune cyan
-    "v": "#7a5fd0", "V": "#a890ff",                                   # violet
     "w": "#6a4022", "W": "#9a6436",                                   # wood
 }
 
@@ -114,21 +114,6 @@ def alert():
         "ORRRRRrO",
         ".OrrrrO.",
         "..OOOO..",
-    ], 0, 0)
-    return cv.image()
-
-
-def event():
-    cv = Canvas(8, 8, PALETTE)
-    cv.blit([
-        "OOOO....",
-        "OPVVOO..",
-        "OPVVVVO.",
-        "OPvvvvvO",
-        "OPvvvOO.",
-        "OPOOO...",
-        "OPO.....",
-        "OOO.....",
     ], 0, 0)
     return cv.image()
 
@@ -294,10 +279,10 @@ STATS = ("stat_atk", "stat_hp", "stat_regen", "stat_crit_rate", "stat_crit_dmg",
          "stat_fortitude", "stat_fortune")
 TABS = ("ledger", "self", "gear", "skills", "camp")
 ICONS = {**{name: partial(tab, name) for name in TABS}, "chest_ready": chest_ready,
-         **{name: partial(drawn, name, "nav") for name in ("journal", "settings", "fireside", "spoils")}, "favors": lantern, "auto": auto, "menu": menu, "alert": alert, "event": event, "expand": expand,
+         **{name: partial(drawn, name, "nav") for name in ("journal", "settings", "fireside", "spoils")}, "favors": lantern, "auto": auto, "menu": menu, "alert": alert, "expand": expand,
          "collapse": collapse, "previous": previous, "next": following, "edit": edit, "remove": remove, "check": check, "power": power, "trial": trial,
          **{name: partial(drawn, name) for name in STATS},
-         **{name: partial(forged, name) for name in ("streak", "pin", "lock")},
+         **{name: partial(forged, name) for name in ("streak", "pin", "lock", *HOLIDAYS)},
          "stat_power": partial(trained, "stat_atk"), "stat_vitality": partial(trained, "stat_hp")}
 
 

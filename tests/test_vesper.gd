@@ -366,6 +366,7 @@ func test_dates_and_hours() -> void:
 		assert_eq(Talk.holiday(d[0]), d[1], d[0])
 	for id in Talk.HOLIDAYS.values() + ["easter", "thanksgiving", "friday_13"]:
 		assert_true(Talk.HOLIDAY_NAMES.has(id), "Past pages can name " + id)
+		assert_true(ResourceLoader.exists("res://assets/sprites/icons/nav/day_%s.png" % id), "and has a picture of " + id)
 	var s := _regular()
 	assert_true("night" in _topics(s, Journal.new(), {"day": DAY, "hour": 2})[2])
 	assert_true("morning" in _topics(s, Journal.new(), {"day": DAY, "hour": 8})[2])

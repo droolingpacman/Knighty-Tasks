@@ -1001,22 +1001,22 @@ func test_past_pages_mark_the_holidays() -> void:
 		var found := cell.find_children("*", "TextureRect", true, false).size()
 		cell.free()
 		return found
-	assert_eq(marks.call("2025-12-25", "2026-01-01"), 2, "a border and a pennant")
+	assert_eq(marks.call("2025-12-25", "2026-01-01"), 2, "a border and its picture")
 	assert_eq(marks.call("2025-12-26", "2026-01-01"), 1, "a border around it")
 	assert_eq(marks.call("2025-12-11", "2026-01-01"), 0)
 	assert_eq(marks.call("2025-04-01", "2026-01-01"), 2, "nobody dresses for this one")
 	assert_eq(marks.call("2025-12-25", "2025-12-01"), 2, "one to come too")
 	pages._selected = "2025-10-31"
 	pages.refresh()
-	assert_true(pages._event.visible and pages._event_flag.visible)
+	assert_true(pages._event.visible and pages._event_icon.visible)
 	assert_eq(pages._event.text, "Halloween")
 	pages._selected = "2025-10-30"
 	pages.refresh()
 	assert_eq(pages._event.text, "Around Halloween")
-	assert_false(pages._event_flag.visible)
+	assert_false(pages._event_icon.visible)
 	pages._selected = "2025-10-20"
 	pages.refresh()
-	assert_false(pages._event.visible or pages._event_flag.visible)
+	assert_false(pages._event.visible or pages._event_icon.visible)
 	var journal: Journal = _game.journal
 	_game.journal = Journal.new()
 	_game.journal.add_task("Dishes", "chores", 0, DayKey.today())

@@ -17,7 +17,7 @@ var _next: Button
 var _grid: GridContainer
 var _day_title: Label
 var _event: Label ## The name of the day's event, in front of its count...
-var _event_flag: TextureRect ## ...after the pennant the calendar marks it with.
+var _event_icon: TextureRect ## ...after its picture, on the holiday itself.
 var _day_sum: Label
 var _chest: TextureRect ## Beside the day's count once its chest was opened.
 var _fireside: Button ## The scroll beside the day's title, when it has a Fireside to read.
@@ -80,9 +80,9 @@ func _ready() -> void:
 	var sum_row := HBoxContainer.new()
 	sum_row.add_theme_constant_override("separation", 8)
 	day_names.add_child(sum_row)
-	_event_flag = _pennant()
-	_event_flag.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
-	sum_row.add_child(_event_flag)
+	_event_icon = TextureRect.new()
+	_event_icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	sum_row.add_child(_event_icon)
 	_event = UITheme.label("", 22, UITheme.EXP)
 	sum_row.add_child(_event)
 	_day_sum = UITheme.label("", 22, UITheme.DIM)
@@ -178,7 +178,7 @@ static func _clear(box: Node) -> void:
 
 
 ## A day: its number over a notch for each task toward the chest, all gold once it's full. A day to come is only its number, and
-## can be tapped only to read what its event is. The days around a holiday have its border, and the holiday itself a pennant too.
+## can be tapped only to read what its event is. The days around a holiday have its border, and the holiday itself its picture too.
 func _day_cell(key: String, day: int, today: String) -> Button:
 	var count := Game.journal.count_on(key)
 	var full := count >= Journal.DAILY_GOAL
@@ -226,21 +226,17 @@ func _day_cell(key: String, day: int, today: String) -> Button:
 		notches.size = Vector2(NOTCHES, 11.0)
 		b.add_child(notches)
 	if Talk.holiday(key) != "":
-		var flag := _pennant()
-		flag.position = Vector2(CELL.x - 26.0, 12.0)
-		b.add_child(flag)
+		var icon := TextureRect.new()
+		icon.texture = UITheme.nav_icon("day_" + Talk.holiday(key), 2)
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		icon.position = Vector2(CELL.x - 38.0, 10.0)
+		number.position.x = -13.0 # beside it
+		b.add_child(icon)
 	b.pressed.connect(func():
 		_selected = key
 		_editing = false
 		refresh())
 	return b
-
-
-static func _pennant() -> TextureRect:
-	var flag := TextureRect.new()
-	flag.texture = UITheme.nav_icon("event", 2)
-	flag.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return flag
 
 
 func _refresh_day() -> void:
@@ -252,7 +248,9 @@ func _refresh_day() -> void:
 	var to_come := d > _today and ids.is_empty()
 	_event.text = Wardrobe.event_name(d)
 	_event.visible = _event.text != ""
-	_event_flag.visible = Talk.holiday(d) != ""
+	_event_icon.visible = Talk.holiday(d) != ""
+	if _event_icon.visible:
+		_event_icon.texture = UITheme.nav_icon("day_" + Talk.holiday(d), 2)
 	_day_sum.text = "Still to come" if to_come else "Nothing logged" if ids.is_empty() else _count(ids.size(), "task")
 	_chest.visible = j.chests.has(d)
 	_fireside.visible = j.firesides.has(d)

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bq0tv2ahc5h0l"
-path="res://.godot/imported/event.png-10376493e81714f2f02d42281485381a.ctex"
+uid="uid://c6mmpwvusmvqq"
+path="res://.godot/imported/day_solstice_winter.png-258d9ff51e5caeb37eb7afa351d60ec4.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/icons/nav/event.png"
-dest_files=["res://.godot/imported/event.png-10376493e81714f2f02d42281485381a.ctex"]
+source_file="res://assets/sprites/icons/nav/day_solstice_winter.png"
+dest_files=["res://.godot/imported/day_solstice_winter.png-258d9ff51e5caeb37eb7afa351d60ec4.ctex"]
 
 [params]
 
