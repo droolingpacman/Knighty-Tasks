@@ -1,8 +1,8 @@
-# Skills, Techniques, Promotions & Hero Level (and the 1-year pace)
+# Skills, Techniques, Promotions & Level (and the 1-year pace)
 
 Four power sources on top of gear and growth stats, all paced for a **~1 year** slow burn. Skills (summoned,
 auto-cast in battle) and Techniques (three paths, with Forms to pick from) are paid with **Scrolls** from *Work* tasks. Promotions
-are earned in battle. The hero level grows from EXP, which kills and every logged task give. All numbers
+are earned in battle. The knight's level grows from EXP, which kills and every logged task give. All numbers
 live in `scripts/systems/skill_db.gd`, `techniques.gd`, `forms.gd`, `promotion.gd`, `hero_level.gd`,
 `vesper_favors.gd` and `balance.gd`.
 
@@ -233,7 +233,7 @@ In battle an echo and a carried-over blow show as numbers in their path's color,
 Reach a rank's stage, then tap **Begin Trial** on the Self tab's Promotion page (a red dot on the tab shows
 when one is open). The menu closes, the rank's own [monster](ART_DIRECTION.md#trial-monsters) comes, bigger with every rank, and you have **45 seconds** to beat
 it. It has twice the health of [that stage's boss](GEAR_AND_CUSTOMIZATION.md#boss-fights) and hits 1.25× as hard. Losing costs nothing;
-try again when you're stronger. [The Promotion page](MENUS.md#the-promotion-page) shows a recommended hero level: the level a typical player
+try again when you're stronger. [The Promotion page](MENUS.md#the-promotion-page) shows a recommended level: the level a typical player
 has when winning that rank in the year sim (`Promotion.RECOMMENDED_LEVEL`). It's a hint, never a gate.
 
 **What's holding you back:** `Advice.next` names one thing to do, the first of these that's true. No menu shows it: it waits for [the Shade](SHADE.md).
@@ -288,7 +288,7 @@ Every rank multiplies ATK and HP **for good**:
 | Voidbound | 27-1 | ×2.0 | ×142K | |
 | Legend | 29-1 | ×2.3 | ×320K | |
 
-## 4. Hero level and Vesper's Favors
+## 4. Level and Vesper's Favors
 
 The genre's third progression track, beside stage and rank. Like there, the level adds a little power
 directly; it mostly marks progress and, later, opens content (Adventure is planned to be gated by it).
@@ -372,7 +372,7 @@ The deepest stage reached, over the same seeds (and the median):
 | 14 | 7-4 to 8-9 (8-4) | 240 | 21-7 to 22-8 (22-5) |
 | 30 | 9-5 to 11-10 (10-6) | 365 | 26-4 to 28-1 (26-10) |
 
-The hero level reaches 30–35 on day 1, 63–72 in week 1, 98–113 on day 30, 148–161 on day 90, 197–214 on
+The knight's level reaches 30–35 on day 1, 63–72 in week 1, 98–113 on day 30, 148–161 on day 90, 197–214 on
 day 180 and 266–280 on day 365. Tasks and the daily chest give 53–64% of the EXP.
 
 The weapon reaches a new gear grade along the way too (days in
@@ -404,7 +404,7 @@ the gaps between them, so visible upgrades never dry up.
 | Easier trials alone | `Promotion.TRIAL_HP_MULT`, `TRIAL_ATK_MULT`, `TRIAL_TIME` |
 | More skill copies | `SkillBook.SUMMON_COST`, `SkillDB.level_cost()`, `SkillBook.FUSE_COST` |
 | Stronger skills per grade | `SkillDB.BUDGET_BASE`, `GRADE_STEP` (then fit each skill with `/skill-table`) |
-| Faster/slower hero levels | `Balance.KILLS_PER_LEVEL_BASE`, `KILLS_PER_LEVEL_SQ` |
+| Faster/slower levels | `Balance.KILLS_PER_LEVEL_BASE`, `KILLS_PER_LEVEL_SQ` |
 | More or less EXP from tasks | `Balance.TASK_EXP_KILLS`, `CHEST_EXP_KILLS` |
 | Stronger level points | `Balance.ATTRIBUTE_PCT` |
 | What counts as behind for a rank | `Advice.TYPICAL`, from the "typical at promotion" lines of the year sim |
@@ -426,12 +426,12 @@ Each result is from 20 seeds of the year sim where it says nothing else, as a st
 - **Health and Care tasks are worth about a rank a year each.** Without the Crystals of Health tasks (`skip=crystals`, 4 seeds) Lord Commander comes 27 days later, Ashen Knight 40 and Grave Knight 49;
   without the Hearts of Care tasks 30, 43 and 35.
 - **EXP from tasks barely moves the ranks,** because a level adds little power. 2.4 times as much took tasks and the daily chest from 40% to 60% of
-  the EXP and the hero level about 5 higher at each promotion, and no rank's median moved by more than 10 days.
+  the EXP and the knight's level about 5 higher at each promotion, and no rank's median moved by more than 10 days.
 
 ### After changing the pace
 These come from the sim, so bring them along in the same push:
 1. The tables and figures in [Simulated year](#simulated-year), and the table above if the curve changed.
-2. `Promotion.RECOMMENDED_LEVEL`: the median hero level at each promotion, rounded, each higher than the last (a test holds that).
+2. `Promotion.RECOMMENDED_LEVEL`: the median level at each promotion, rounded, each higher than the last (a test holds that).
 3. `Advice.TYPICAL`, from the "typical at promotion" lines.
 4. The multipliers in [the table of ranks](#3-promotions-self--promotion), from `Promotion`.
 5. The days of the [gear grades](GEAR_AND_CUSTOMIZATION.md#grades-and-tiers) and of the [lands](ART_DIRECTION.md#biomes).

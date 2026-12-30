@@ -36,7 +36,7 @@ Pages leave room. Structure is drawn with space and tone rather than frames:
   the expand button. The tabs' plates are drawn small, but each takes taps over the band's full height.
   A page holds five tabs at most: past four they get narrower, and a sixth would push the page off a phone's right edge (a test checks the width).
 - List rows are slate slabs set in the wall, with a lit upper edge but no border (`UITheme.row`), tinted only to mean something
-  (violet for the hero level, gold for the next rank). Never put a frame inside a frame.
+  (violet for the knight's level, gold for the next rank). Never put a frame inside a frame.
 - Side margins are 20 px (`UITheme.PAGE_SIDE`), rows sit 8–14 px apart, tiles in a grid 18 px or more.
 - A page's main buttons sit centered at the bottom at their own width, not stretched wall to wall.
 - Icons that act on a row (edit, arrows) stand without a plate (`UITheme.flat_icon_button`).
@@ -138,7 +138,7 @@ edge, today a cyan one. Days to come are only a number. Crimson stays out of it,
 - The day under it is for reading. The quill brings out a red cross on each task; without it nothing can be taken out. "+ Add a task" opens the list of tasks, and a tap there adds one.
 
 ## The Promotion page
-One card is about the next rank (`PromotionPanel`): the two crests, the Trial's monster in the land its Trial opens in (`TrialPicture`), what the rank gives, then the stage to reach and the hero level advised.
+One card is about the next rank (`PromotionPanel`): the two crests, the Trial's monster in the land its Trial opens in (`TrialPicture`), what the rank gives, then the stage to reach and the level advised.
 It doesn't say how the fight would go, what his own level is or what to work on: the user wants the menus free of such helpers.
 - **The monster** is at 3× where it fits and 2× where it doesn't, and one too tall for that shows its head and shoulders. Until its stage is reached it's a dark shape.
 - **The ranks under it** go on from there: those still to come, then the earned ones, the latest first. Begin Trial stays under the list.

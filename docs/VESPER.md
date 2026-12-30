@@ -62,7 +62,7 @@ Outside the game she tells the project's briefings, pages for people who ask abo
 
 In the Shop she greets the player and answers a tap (`scripts/systems/vesper.gd`):
 1. **Big news**, each told once: a new rank, land or first of a grade, a boss that fell after 3 or more losses, and
-   marks in the day streak, tasks logged and hero level.
+   marks in the day streak, tasks logged and the knight's level.
 2. **Today's events**, each once a day, some of the taps: time away, holidays, the daily goal, tasks and streaks, a boss
    or Trial that keeps winning, luck at the shelves, the free pull, the hour and the day of the week.
 3. **Small talk**: her wares, the skulls, the shop, the land the knight is in.

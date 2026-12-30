@@ -224,13 +224,13 @@ The last "depth" feature: a pet or squire that fights beside the knight and grow
 - **Done when** the design is in a doc, the companion shows in battle, and the year sim still paces to ~1 year.
 
 ### Progression path
-The items from Adventure to Orders are the first batch of a progression pass modelled on the genre (the hero level, done, came
+The items from Adventure to Orders are the first batch of a progression pass modelled on the genre (the knight's level, done, came
 first): a level track beside stage and rank, a new system opening at most ranks, multipliers over small
 increments, and dailies that add up (here, real tasks are the dailies). The later systems of the pass are under [Later](#the-late-systems). Every item keeps the
 ranks on the days in the year sim: new multipliers mean re-tuning the enemy curve, not a faster year.
 
 ### Adventure (daily dungeons)
-- An Adventure page opening around Sergeant, with dungeons gated by hero level (`Promotion.RECOMMENDED_LEVEL`
+- An Adventure page opening around Sergeant, with dungeons gated by level (`Promotion.RECOMMENDED_LEVEL`
   shows what level a player has at each rank): Ingot Mine (Ingots) first,
   then a Scroll Archive (Scrolls) and a Boss Rush (Stars). Each has floors that get harder; the deepest
   floor cleared sets the payout.
@@ -454,7 +454,7 @@ Rare, found in review:
 
 ## Recently done
 Newest first. How each works is in the other docs, and the whole story in git. When this passes about 15 entries, the oldest go into the summary under them.
-- **The rename is dropped:** after a long search the user keeps the knight and *Knightly Tasks*. He gets no personal name. The names and titles that were tried are in git.
+- **The rename is dropped:** after a long search the user keeps the knight and *Knightly Tasks*. He gets no personal name, and no screen says "hero" any more: his level is just "Level". The names and titles that were tried are in git.
 - **[The Shade](SHADE.md) has a document:** the story of the second guide, his voice, look and limits, for when he's built.
 - **Ponytail and caveman are on in every session:** smaller changes, and shorter replies in chat ([how](WORKFLOW.md#skills-from-other-projects)).
 - **`/design`:** settles a feature with the user before it's built, and writes down what was picked and turned down. For the items here that say to settle something first.
