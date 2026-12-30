@@ -19,7 +19,7 @@ var _level := 1
 func _init() -> void:
 	name = "Portrait"
 	custom_minimum_size = SIZE
-	tooltip_text = "Hero level: kills and tasks give EXP"
+	tooltip_text = "Level: kills and tasks give EXP"
 	add_child(_layer(true))
 	var face := Control.new()
 	face.position = Vector2(BORDER, BORDER)

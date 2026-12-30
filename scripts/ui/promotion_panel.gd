@@ -217,7 +217,7 @@ func _refresh_next(s: PlayerState) -> void:
 	_stage["now"].visible = not reached
 	_stage["check"].visible = reached
 	# A hint, not a gate: the level a typical player has when winning this rank.
-	_level.text = "Hero level %d advised" % Promotion.recommended_level(next)
+	_level.text = "Level %d advised" % Promotion.recommended_level(next)
 
 
 ## The ranks past the next one in order, then the earned ones from the latest down. The next one is the card.

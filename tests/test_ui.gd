@@ -111,7 +111,7 @@ func test_the_promotion_page_gives_no_odds_or_advice() -> void:
 		for l in p.find_children("*", "Label", true, false):
 			if l.is_visible_in_tree():
 				said += l.text + "\n"
-		assert_true(said.contains("Hero level %d advised" % Promotion.recommended_level(s.rank + 1)))
+		assert_true(said.contains("Level %d advised" % Promotion.recommended_level(s.rank + 1)))
 		for odds in ["Yours", "winnable", "Not yet", "close fight", "Winning takes", Advice.next(s)["text"]]:
 			assert_false(said.contains(odds), odds)
 	_teardown()

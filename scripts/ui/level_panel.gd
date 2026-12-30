@@ -126,7 +126,7 @@ func refresh() -> void:
 	if _rows.is_empty() or (not is_visible_in_tree() and _level.text != ""):
 		return
 	var s := Game.state
-	_level.text = "Hero Level %d" % s.hero_level
+	_level.text = "Level %d" % s.hero_level
 	_exp_text.text = "%s / %s EXP" % [Stats.short(s.hero_exp), Stats.short(Balance.exp_to_next(s.hero_level))]
 	_bar.value = HeroLevel.progress(s)
 	var free := HeroLevel.points_free(s)
