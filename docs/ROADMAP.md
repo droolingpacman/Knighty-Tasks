@@ -13,6 +13,31 @@ What's left to do and what was done lately. The design behind each system is in 
 
 ## Next up
 
+### Promotions: pace them
+The user finds the first promotions badly spaced: Squire is advised at level 24 and Man-at-Arms at 25, so the second comes right on top of the first.
+- **What the year sim shows:** Squire and Man-at-Arms are both won on day 1 at the same level, 25 (four seeds). They show as 24 and 25 only because each advised level has to be higher than the last. After those two the
+  steps are 15 to 25 levels each. Sergeant follows on day 2 and Knight about day 6 ([all the days](SKILLS_AND_PROMOTIONS.md#simulated-year)).
+- **Likely why:** their stages are only ten apart (2-1 and 3-1), which a new player crosses in one sitting. And the level leaps early: a task pays 6,000 kills' worth of EXP or more, so a single Small one at stage 2-1 takes him from
+  level 1 to about 15.
+- **Settle with the user first:** when the first four promotions should come, in days and levels, and whether the later waits, up to about two months each, feel right too. Suggested: Squire within the first sitting, since it's the first
+  reward, and Man-at-Arms on day 2.
+- **What can be moved:** the stages ranks need (`Promotion.RANKS`), how hard their Trials are, and the EXP that levels and tasks take and give early on ([the knobs](SKILLS_AND_PROMOTIONS.md#6-tuning-knobs)). Changing only the advised levels would hide it, not mend it.
+- **Watch for:** saves keep the ranks they've won. Vesper's Favors go through these ranks in order, and each opens something (a skill slot, a row of Techniques), so those come later too.
+- **Done when** the user is happy with the first week on the phone, the advised levels climb in clear steps, `/sim-year` holds for the rest of the year, and [everything that comes from the sim](SKILLS_AND_PROMOTIONS.md#after-changing-the-pace) is brought along.
+
+### Levels: more to spend points on
+The user wants the level system expanded: Self › Stats has three things to put points in, while Growth has six to put Gold in.
+- **Today:** a point a level, for Might (ATK), Fortitude (HP) or Fortune (Gold and EXP), each +1% ([Points](SKILLS_AND_PROMOTIONS.md#4-level-and-vespers-favors)). With so few, there's little to choose.
+- **Settle with the user first,** with `/design`. Ideas, none settled:
+  - more stats to put points in, best ones Growth doesn't sell, such as damage to bosses, shorter cooldowns or stronger skills, so the two pages don't do the same job;
+  - a bonus at every so many points in one stat, so that it matters where they go;
+  - stats that open as he levels, so a new level can bring something new.
+- **Keep:** taking points back is free, so there's never a wrong choice.
+- **Watch for:** a level adds little power on purpose, as more of it made the first ranks come days early. So settle this together with [the pace of the promotions](#promotions-pace-them) and tune once for both. New stats are new save data (`/save-change`),
+  and what holds the player back (`Advice.next`) and the odds of a Trial should know about them.
+- The page's own look is part of [the older menus](#the-older-menus-bring-them-up-to-the-rest): do it after this, so it's drawn once.
+- **Done when** the new choices are in with tests, older saves keep their level and points, the page is checked in screenshots, and the year sim holds.
+
 ### The older menus: bring them up to the rest
 Past pages, Promotion and New/Edit task are redone, the user is happy with them, and they are the bar for the rest.
 - **Next, weakest first:**
@@ -98,7 +123,7 @@ His look is chosen: the wanderer's face and scarf with the ember look's armor (`
 - New slots the system has room for: off-hand, something on his back, dyes for each part, mixing pieces of different armors on the Look page, body types.
 
 Best settled before the PixelLab skill effects, more outfits and armor looks for each star: all of them are drawn to fit his poses.
-- **Done when** he has his name and holds up beside the bosses in captures of every animation.
+- **Done when** he holds up beside the bosses in captures of every animation.
 
 ### Pictures to redraw with PixelLab
 Both wait for the monthly generations to refill. The rest of the Training and Techniques pages and the Trial monsters' looks are settled; how the monsters fight is still [to check](#skills-and-boss-fights).
