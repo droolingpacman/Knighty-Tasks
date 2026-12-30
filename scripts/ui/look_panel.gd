@@ -122,7 +122,7 @@ func _build_preview() -> Control:
 ## A button of a row of which one is on, kept in `into`.
 func _toggle(text: String, action: Callable, into: Dictionary, key: String) -> Button:
 	var b := UITheme.button(text, 22)
-	b.toggle_mode = true
+	UITheme.pick(b)
 	b.custom_minimum_size = Vector2(0, 56)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.pressed.connect(action)
@@ -359,7 +359,7 @@ func _refresh_outfits(look: Dictionary, armor: int) -> void:
 		var mine: bool = id == "" or id in have
 		tile.dress(_with(look, {"outfit": id}), armor, not mine)
 		tile.selected = id == on
-		tile.set_frame(Color("101216"), UITheme.GOLD.darkened(0.3) if mine and id != "" else UITheme.BORDER)
+		tile.set_frame(Color("101216"), UITheme.BORDER.lightened(0.15) if mine else UITheme.BORDER)
 		tile.custom_minimum_size.y = LookTile.SIDE + (0.0 if mine else CollectionTile.BAR_H + 4.0)
 		if mine:
 			tile.set_bar(-1.0)

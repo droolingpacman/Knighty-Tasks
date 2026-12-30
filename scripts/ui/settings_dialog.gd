@@ -59,7 +59,7 @@ func _setup() -> void:
 		_hour.add_item(_hour_text(h))
 	_hour.selected = maxi(Reminders.HOURS.find(int(s.get("remind_hour", 20))), 0)
 	_hour.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_hour.custom_minimum_size = Vector2(0, 64)
+	_hour.custom_minimum_size = Vector2(0, 84)
 	_hour.item_selected.connect(func(i): _store("remind_hour", Reminders.HOURS[i]))
 	hour_row.add_child(_hour)
 	box.add_child(hour_row)
@@ -123,7 +123,7 @@ func _add_updates(box: VBoxContainer) -> void:
 		_channel.add_item(Updates.CHANNEL_NAMES[c])
 	_channel.selected = maxi(Updates.CHANNELS.find(s.get("update_channel", "stable")), 0)
 	_channel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_channel.custom_minimum_size = Vector2(0, 64)
+	_channel.custom_minimum_size = Vector2(0, 84)
 	_channel.item_selected.connect(func(i):
 		_store("update_channel", Updates.CHANNELS[i])
 		_set_plan({}))
@@ -272,6 +272,7 @@ func _toggle(text: String, key: String, default := true) -> CheckButton:
 	var t := CheckButton.new()
 	t.text = text
 	t.add_theme_font_size_override("font_size", 22)
+	t.custom_minimum_size.y = 84
 	t.button_pressed = bool(Game.state.settings.get(key, default))
 	t.toggled.connect(func(on: bool):
 		_store(key, on)

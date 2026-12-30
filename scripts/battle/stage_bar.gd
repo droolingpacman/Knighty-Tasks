@@ -53,7 +53,11 @@ func _init() -> void:
 
 	# Slimmer still than other slim buttons, and a small icon, so it sits lightly in the bar.
 	boss_button = UITheme.slim_accent("", "power", 1, 2)
-	boss_button.size = BOSS_SIZE
+	boss_button.size = Vector2(BOSS_SIZE.x, HEIGHT) # takes taps over the bar's full height; the plate is drawn BOSS_SIZE tall
+	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+		var sb: StyleBoxTexture = boss_button.get_theme_stylebox(state)
+		sb.expand_margin_top = (BOSS_SIZE.y - HEIGHT) / 2.0
+		sb.expand_margin_bottom = (BOSS_SIZE.y - HEIGHT) / 2.0
 	add_child(boss_button)
 
 
@@ -64,7 +68,7 @@ func show_progress(state: PlayerState, c: Combat) -> void:
 		_place.text = place
 		_land.text = "STAGE " + Balance.stage_name(state.stage)
 		_map.position = Vector2(_land.position.x + _land.get_minimum_size().x + 6, 4)
-	boss_button.position = Vector2(size.x - BOSS_SIZE.x - 10, (HEIGHT - BOSS_SIZE.y) / 2.0)
+	boss_button.position = Vector2(size.x - BOSS_SIZE.x - 10, 0)
 	_show_waves(Balance.WAVES if c.lap_over else state.waves, c.lap_over)
 
 	var text := "Challenge"

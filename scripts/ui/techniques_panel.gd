@@ -62,7 +62,7 @@ func _build_forms() -> Control:
 	head.add_child(title)
 	for set_name in ["Farming", "Bosses"]:
 		var b := UITheme.button(set_name, 22)
-		b.toggle_mode = true
+		UITheme.pick(b)
 		b.custom_minimum_size = Vector2(150, 56)
 		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		b.pressed.connect(show_set.bind(set_name == "Bosses"))
@@ -98,7 +98,12 @@ func _slot(row: int) -> Control:
 	box.add_child(frame)
 	var picture := UpgradeRow.pixel_picture(null, SLOT)
 	frame.add_child(picture)
-	var sign := UITheme.label("", 34, UITheme.DIM) # a lock, or a plus
+	var lock := TextureRect.new()
+	lock.texture = UITheme.nav_icon("lock")
+	lock.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	lock.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.add_child(lock)
+	var sign := UITheme.label("", 34, UITheme.DIM) # a plus
 	sign.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sign.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	frame.add_child(sign)
@@ -114,13 +119,13 @@ func _slot(row: int) -> Control:
 	box.add_child(title)
 	b.custom_minimum_size = box.get_combined_minimum_size()
 	b.custom_minimum_size.y = 114
-	_slots.append({"button": b, "frame": frame, "picture": picture, "sign": sign, "name": title, "dot": dot})
+	_slots.append({"button": b, "frame": frame, "picture": picture, "sign": sign, "lock": lock, "name": title, "dot": dot})
 	return b
 
 
 func _path_tab(path: String) -> Button:
 	var b := UITheme.button("", 24)
-	b.toggle_mode = true
+	UITheme.pick(b)
 	b.icon = Techniques.icon(Techniques.EMBLEMS[path])
 	b.add_theme_constant_override("icon_max_width", 32)
 	b.custom_minimum_size = Vector2(0, 64)
@@ -237,7 +242,8 @@ func _refresh_slot(row: int, s: PlayerState) -> void:
 	var id := Forms.picked(s, row, _boss) if open else ""
 	slot["picture"].texture = Techniques.icon(id) if id != "" else null
 	slot["frame"].add_theme_stylebox_override("panel", UpgradeRow.framed(UITheme.GOLD, id != ""))
-	slot["sign"].text = "" if id != "" else "+" if open else "🔒"
+	slot["sign"].text = "+" if open and id == "" else ""
+	slot["lock"].visible = not open
 	slot["name"].text = Forms.LIST[id]["name"] if id != "" else "Pick one" if open else \
 		"At %s" % (Promotion.name_of(Techniques.ROWS[row]["rank"]) if s.rank < Techniques.ROWS[row]["rank"] else "%d levels" % Techniques.ROWS[row]["levels"])
 	slot["name"].add_theme_color_override("font_color", UITheme.GOLD if id != "" else UITheme.TEXT if open else UITheme.DIM)

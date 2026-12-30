@@ -186,7 +186,7 @@ func _draw() -> void:
 func _draw_empty(i: int, r: Rect2) -> void:
 	var locked := i >= _open
 	var c := r.get_center().round()
-	var ink := Color(UITheme.DIM, 0.35 if locked else 0.7)
+	var ink := Color(UITheme.DIM, 0.55 if locked else 0.7)
 	if locked: # drawn on the art's 3 px grid
 		draw_rect(Rect2(c + Vector2(-9, -15), Vector2(18, 3)), ink)
 		draw_rect(Rect2(c + Vector2(-12, -12), Vector2(3, 12)), ink)
@@ -206,7 +206,7 @@ func _draw_name(i: int, r: Rect2) -> void:
 		color = SkillDB.grade_color(_ids[i]).lightened(0.35)
 	elif i >= _open:
 		text = Promotion.name_of(rank_for_slot(i))
-		color = UITheme.DIM.darkened(0.3)
+		color = UITheme.DIM
 	_centered(Vector2(r.get_center().x, r.end.y + RING + BAR + 24), text, UITheme.MIN_FONT, color)
 
 

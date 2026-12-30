@@ -265,7 +265,7 @@ static func build() -> Theme:
 		bare.content_margin_right = bare.content_margin_left
 		for state in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
 			t.set_stylebox(state, type, bare)
-	t.set_color("font_color", "PageTab", DIM.darkened(0.15))
+	t.set_color("font_color", "PageTab", DIM)
 	t.set_color("font_hover_color", "PageTab", TEXT)
 	t.set_color("font_pressed_color", "PageTab", GOLD.lightened(0.35))
 	t.set_color("font_hover_pressed_color", "PageTab", GOLD.lightened(0.35))

@@ -16,6 +16,8 @@ var _dialog: DetailDialog
 var _d_effect: Label
 var _d_owned: Label
 var _d_awaken: Label
+var _merge_all_button: Button
+var _best_button: Button
 var _equip: Button
 var _enhance: Button
 var _merge: Button
@@ -81,10 +83,12 @@ func _ready() -> void:
 	footer.add_theme_constant_override("separation", 16)
 	add_child(footer)
 	var merge_all := UITheme.button("Merge All", 22)
+	_merge_all_button = merge_all
 	merge_all.custom_minimum_size = Vector2(220, 60)
 	merge_all.pressed.connect(_merge_all)
 	footer.add_child(merge_all)
 	var best := UITheme.accent(UITheme.button("Equip Best", 24))
+	_best_button = best
 	best.custom_minimum_size = Vector2(240, 60)
 	best.pressed.connect(_equip_best)
 	footer.add_child(best)
@@ -178,6 +182,9 @@ func refresh() -> void:
 	for slot in GearDB.SLOTS:
 		var b: Button = _slot_buttons[slot]
 		b.set_pressed_no_signal(slot == _slot)
+	_merge_all_button.disabled = not GearDB.SLOTS.any(func(slot):
+		return range(Balance.RANKS).any(func(rank): return Armory.can_merge(s, slot, rank)))
+	_best_button.disabled = Armory.best_set(s) == s.equipped
 	for i in _cells.size():
 		_cells[i].show_item(s, _slot, i)
 		_cells[i].selected = _dialog.visible and i == _rank
@@ -218,7 +225,7 @@ func _refresh_dialog() -> void:
 		"%s%s · Lv %d/%d%s" % [grade, (" ✦%d" % aw) if aw > 0 else "", lvl, max_lvl,
 		" · Equipped" if equipped else ""], UITheme.gear_border(_rank))
 	var effect := Armory.effect_of(s, _slot, _rank)
-	_d_effect.text = "Equipped: +%s%% %s" % [_pct(effect), _stat_label()]
+	_d_effect.text = "%s: +%s%% %s" % ["Equipped" if equipped else "When equipped", _pct(effect), _stat_label()]
 	_d_owned.text = "Owned: +%s%% %s (always on)" % [_pct(effect * Balance.OWNED_EFFECT_RATIO), _stat_label()]
 	var count: int = it["count"]
 	var last := _rank >= Balance.RANKS - 1
@@ -237,8 +244,7 @@ func _refresh_dialog() -> void:
 	if lvl >= max_lvl:
 		_enhance.text = "Max level"
 	else:
-		_enhance.text = "Enhance %s/%d" % [Stats.short(s.currencies["ingots"]),
-			Balance.enhance_cost(_rank, lvl)]
+		_enhance.text = "Enhance for %d" % Balance.enhance_cost(_rank, lvl)
 	_enhance.disabled = not Armory.can_enhance(s, _slot, _rank)
 	_merge.disabled = not Armory.can_merge(s, _slot, _rank)
 	_merge.visible = not last

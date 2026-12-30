@@ -18,11 +18,19 @@ var _rows := {}
 func _ready() -> void:
 	name = "Level"
 	add_theme_constant_override("separation", 12)
-	add_child(_build_header())
+	var scroll := ScrollContainer.new() # so the page's tabs stay put on a short screen
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	add_child(scroll)
+	var list := VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", 12)
+	scroll.add_child(list)
+	list.add_child(_build_header())
 
 	var points_row := HBoxContainer.new()
 	points_row.add_theme_constant_override("separation", 10)
-	add_child(points_row)
+	list.add_child(points_row)
 	_points = UITheme.label("", 24, UITheme.GOLD)
 	_points.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_points.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -33,7 +41,7 @@ func _ready() -> void:
 	points_row.add_child(_reset)
 
 	for id in HeroLevel.ORDER:
-		add_child(_make_row(id))
+		list.add_child(_make_row(id))
 
 	Game.changed.connect(refresh)
 	refresh()
@@ -78,8 +86,12 @@ func _make_row(id: String) -> Control:
 	var icon := TextureRect.new()
 	icon.texture = UITheme.nav_icon("stat_" + HeroLevel.ATTRIBUTES[id][1])
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
-	icon.custom_minimum_size = Vector2(52, 0)
-	row.add_child(icon)
+	icon.custom_minimum_size = Vector2(UpgradeRow.PICTURE, UpgradeRow.PICTURE)
+	var frame := PanelContainer.new()
+	frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	frame.add_theme_stylebox_override("panel", UpgradeRow.framed(UITheme.EXP))
+	frame.add_child(icon)
+	row.add_child(frame)
 	var text := VBoxContainer.new()
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	text.add_theme_constant_override("separation", 4)
@@ -96,7 +108,7 @@ func _make_row(id: String) -> Control:
 	preview.clip_text = true
 	text.add_child(preview)
 	var add := UITheme.button("+1", 26)
-	add.custom_minimum_size = Vector2(120, 64)
+	add.custom_minimum_size = Vector2(100, 84)
 	add.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	UITheme.hold_repeat(add, _spend.bind(id))
 	row.add_child(add)

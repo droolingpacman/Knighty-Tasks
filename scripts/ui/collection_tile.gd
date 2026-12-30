@@ -101,7 +101,7 @@ func set_bar(fraction: float, text := "", color := UITheme.GOOD) -> void:
 func _draw() -> void:
 	var r := Rect2(Vector2.ZERO, frame_size)
 	if selected:
-		draw_style_box(UITheme.box(Color(0, 0, 0, 0), UITheme.GOLD, 3, 10, 0), r.grow(12 if frame_art else 3))
+		draw_style_box(UITheme.box(Color(0, 0, 0, 0), UITheme.GOLD, 3, 10, 0), r.grow(12 if frame_art else 6))
 	draw_style_box(frame_art if frame_art else UITheme.box(frame_bg, frame_border, frame_width, 8, 0), r)
 	if badge.text != "":
 		draw_rect(Rect2(Vector2(3, 3), Vector2(badge.get_minimum_size().x + 6, 24)), Color(UITheme.INK, 0.85))

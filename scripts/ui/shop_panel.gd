@@ -201,8 +201,7 @@ func _price(b: Button, banner: String, count: int, prefix := "") -> void:
 	row.get_node("Pay/Price").text = str(Shop.cost(banner, count))
 	var can := free or Shop.missing(Game.state, banner, count) == 0
 	b.modulate = Color.WHITE if can else Color(0.55, 0.55, 0.55)
-	if b != _again:
-		b.theme_type_variation = "AccentButton" if can and count == AMOUNTS[-1] else ""
+	b.theme_type_variation = "AccentButton" if can and (b == _again or count == AMOUNTS[-1]) else ""
 
 
 func _build_results() -> void:
@@ -236,7 +235,6 @@ func _build_results() -> void:
 	actions.add_child(done)
 	_again = _pull_button("weapon", 1)
 	_again.name = "Again"
-	UITheme.accent(_again)
 	_again.pressed.connect(func(): _buy(_last_pull[0], _last_pull[1]))
 	actions.add_child(_again)
 

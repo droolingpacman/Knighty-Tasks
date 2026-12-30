@@ -59,12 +59,14 @@ func _setup() -> void:
 
 ## Shows or hides a land's stages under its banner.
 func _toggle(land: int) -> void:
+	var banner: LandBanner = _list.get_child(_banner_index(land))
 	if _stages.has(land):
 		_stages[land].visible = not _stages[land].visible
+		banner.opened = _stages[land].visible
 		return
 	var panel := _stage_panel(land)
 	_stages[land] = panel
-	var banner: Control = _list.get_child(_banner_index(land))
+	banner.opened = true
 	_list.add_child(panel)
 	_list.move_child(panel, banner.get_index() + 1)
 
@@ -110,20 +112,18 @@ func _stage_button(st: int) -> Button:
 	var s := Game.state
 	var zone := Biomes.zone(st)
 	var b := UITheme.button(zone, 22)
-	b.custom_minimum_size = Vector2(112, 56)
+	b.custom_minimum_size = Vector2(112, 84)
 	b.theme_type_variation = "QuietButton"
 	b.tooltip_text = "%s (stage %s)" % [Biomes.place_name(st), Balance.stage_name(st)]
 	if st > s.best_stage:
-		b.text = "🔒 " + zone
+		b.icon = UITheme.nav_icon("lock", 2)
 		b.disabled = true
 	elif st == s.stage:
-		b.text = "● " + zone
-		UITheme.accent(b)
+		UITheme.pick(b).button_pressed = true
+		b.add_theme_stylebox_override("disabled", b.get_theme_stylebox("pressed")) # marked during a Trial too
 	elif st == s.best_stage: # the next boss to beat
 		b.icon = UITheme.nav_icon("power", 2)
 		b.add_theme_color_override("font_color", UITheme.GOLD)
-	else:
-		b.text = "✔ " + zone
 	if Game.combat.trial_active:
 		b.disabled = true
 	b.pressed.connect(func(): _go(st))

@@ -9,6 +9,12 @@ const GROUND_ROW := 137 ## Art row where the road starts, as in BattleView.
 var land := 0
 var locked := false
 var current := false ## The knight is in this land now.
+var opened := false: ## Its stages show under it.
+	set(v):
+		opened = v
+		_arrow.texture = UITheme.nav_icon("expand" if v else "collapse", 2)
+
+var _arrow := TextureRect.new()
 
 
 func setup(index: int) -> LandBanner:
@@ -40,16 +46,29 @@ func setup(index: int) -> LandBanner:
 	var status := ""
 	var color := UITheme.DIM.lightened(0.3)
 	if locked:
-		status = "🔒 Opens at stage %s" % Balance.stage_name(first)
+		status = "Opens at stage %s" % Balance.stage_name(first)
 	elif current:
 		status = "You are here: %s" % Biomes.place_name(s.stage)
 		color = UITheme.GOLD
 	elif end >= 0 and s.best_stage >= end:
-		status = "✔ Cleared"
+		status = "Cleared"
 		color = UITheme.GOOD
 	else:
 		status = "Deepest: %s" % Biomes.place_name(s.best_stage)
-	text.add_child(UITheme.outlined_label(status, 20, color))
+	var line := HBoxContainer.new()
+	line.add_theme_constant_override("separation", 8)
+	text.add_child(line)
+	if locked:
+		var lock := TextureRect.new()
+		lock.texture = UITheme.nav_icon("lock", 2)
+		lock.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+		line.add_child(lock)
+	line.add_child(UITheme.outlined_label(status, 20, color))
+	if not locked:
+		opened = false
+		_arrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_arrow.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT, Control.PRESET_MODE_MINSIZE, 18)
+		add_child(_arrow)
 	for c in text.get_children():
 		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return self

@@ -143,6 +143,12 @@ static func best_unlocked(state: PlayerState, banner: String) -> Array:
 
 ## Equips the item with the highest equipped effect in each slot.
 static func equip_best(state: PlayerState) -> void:
+	state.equipped = best_set(state)
+
+
+## Slot -> the rank of its strongest item, -1 with none.
+static func best_set(state: PlayerState) -> Dictionary:
+	var out := {}
 	for slot in GearDB.SLOTS:
 		var best := -1
 		var best_value := -1.0
@@ -150,4 +156,5 @@ static func equip_best(state: PlayerState) -> void:
 			if state.items.has(GearDB.item_id(slot, rank)) and effect_of(state, slot, rank) > best_value:
 				best = rank
 				best_value = effect_of(state, slot, rank)
-		state.equipped[slot] = best
+		out[slot] = best
+	return out

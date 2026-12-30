@@ -4,7 +4,7 @@ extends PanelContainer
 ## level, what it gives, a bar of notches, an optional line below and the button that buys a level.
 
 const PICTURE := 64
-const BUY := Vector2(100, 64)
+const BUY := Vector2(100, 84)
 
 var color := Color.WHITE
 var level: Label
