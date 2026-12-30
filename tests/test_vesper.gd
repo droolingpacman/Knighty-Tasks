@@ -96,7 +96,7 @@ func test_words_only_where_they_are_filled() -> void:
 
 
 func test_every_topic_she_can_pick_has_lines() -> void:
-	var topics: Array = Vesper.SMALL_TALK + Talk.HOLIDAYS.values() + ["easter", "thanksgiving", "friday_13"]
+	var topics: Array = Vesper.SMALL_TALK + Talk.HOLIDAYS.values() + ["easter", "thanksgiving"]
 	for b in Biomes.LIST:
 		topics.append("at_" + b["id"])
 	for i in range(1, Biomes.LIST.size()):
@@ -361,10 +361,10 @@ func test_missing_currency_counts_one_star() -> void:
 
 func test_dates_and_hours() -> void:
 	for d in [["2026-04-05", "easter"], ["2027-03-28", "easter"], ["2024-03-31", "easter"], ["2026-11-26", "thanksgiving"],
-			["2027-11-25", "thanksgiving"], ["2026-11-13", "friday_13"], ["2026-10-31", "halloween"],
+			["2027-11-25", "thanksgiving"], ["2026-11-13", ""], ["2026-10-31", "halloween"],
 			["2026-12-25", "christmas"], ["2027-01-01", "new_year"], [DAY, ""]]:
 		assert_eq(Talk.holiday(d[0]), d[1], d[0])
-	for id in Talk.HOLIDAYS.values() + ["easter", "thanksgiving", "friday_13"]:
+	for id in Talk.HOLIDAYS.values() + ["easter", "thanksgiving"]:
 		assert_true(Talk.HOLIDAY_NAMES.has(id), "Past pages can name " + id)
 		assert_true(ResourceLoader.exists("res://assets/sprites/icons/nav/day_%s.png" % id), "and has a picture of " + id)
 	var s := _regular()

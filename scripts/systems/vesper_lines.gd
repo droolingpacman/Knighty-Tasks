@@ -98,8 +98,6 @@ const LINES := {
 		"Things rise on days like this. I keep the cellar shut."],
 	"solstice_summer": ["Longest day of the year. I've closed the curtains.", "The sun won't leave today. I've had guests like that.",
 		"Midsummer. The night's so short I may stay up for it."],
-	"friday_13": ["Friday the thirteenth. Our busiest day. You can tell.", "Friday the thirteenth. The ladder's up. Walk where you like.",
-		"The thirteenth, a Friday. I slept wonderfully."],
 	# What she has on (Wardrobe).
 	"wears_new_year": ["The watch stopped at midnight, years ago. Tonight it's nearly right.", "The stars were my grandmother's. I only wear them when it's late.",
 		"Blue. I know. It's a very dark blue."],

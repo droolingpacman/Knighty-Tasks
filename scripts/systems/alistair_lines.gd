@@ -59,7 +59,6 @@ const LINES := {
 	"new_year_eve": ["The year's nearly used up. What a lot of evenings it had in it.", "It's the last night of the year. I'm glad this is where I am for it."],
 	"easter": ["Someone's hidden eggs in the grass. I didn't touch them. I was very worried, though.", "It's Easter. The rabbits are being mysterious again."],
 	"thanksgiving": ["The whole valley smells of supper tonight. I'm thankful for this branch. And you.", "It's a day for saying thank you. So. Thank you for the fire."],
-	"friday_13": ["It's Friday the thirteenth. A black cat crossed my path. I said sorry to it.", "They say it's an unlucky day. But I found you, so I don't think it's working."],
 	# What it has on (Wardrobe).
 	"wears_new_year": ["It's a party hat. I made it from a gold wrapper I'd been keeping. Is it straight?",
 		"I wore a pointed hat, so the new year can see where I am.", "I've never been to a party. I think this might be one. There's a hat."],

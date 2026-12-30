@@ -56,7 +56,7 @@ func test_there_are_lines_for_everything() -> void:
 			assert_true(AlistairLines.LINES["%s_%s" % [q[0], mood]].size() >= 8)
 	for land in Biomes.LIST:
 		need.append("at_" + land["id"])
-	need.append_array(Talk.HOLIDAYS.values() + ["easter", "thanksgiving", "friday_13"] + Alistair.CHAT + BROUGHT)
+	need.append_array(Talk.HOLIDAYS.values() + ["easter", "thanksgiving"] + Alistair.CHAT + BROUGHT)
 	for topic in need:
 		assert_true(AlistairLines.LINES.has(topic), topic)
 

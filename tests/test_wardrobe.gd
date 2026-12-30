@@ -40,11 +40,8 @@ func test_they_are_dressed_on_the_holidays_they_speak_of() -> void:
 
 
 func test_every_theme_of_the_calendar_has_a_border() -> void:
-	for id in Wardrobe.OCCASIONS.map(func(o): return o["id"]) + ["april_fools", "friday_13"]:
+	for id in Wardrobe.OCCASIONS.map(func(o): return o["id"]) + ["april_fools"]:
 		assert_true(ResourceLoader.exists("res://assets/sprites/ui/day_%s.png" % id), id)
-	assert_eq(Wardrobe.theme("2026-02-13"), "valentine", "a Friday the 13th before Valentine's")
-	assert_eq(Wardrobe.event_name("2026-02-13"), "Friday the 13th")
-	assert_eq(Wardrobe.theme("2026-11-13"), "friday_13")
 	assert_eq(Wardrobe.theme("2025-04-01"), "april_fools")
 
 

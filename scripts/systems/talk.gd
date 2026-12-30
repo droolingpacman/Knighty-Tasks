@@ -5,13 +5,13 @@ extends RefCounted
 
 const NUMBERS := ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven",
 	"twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"]
-## Dates worth noticing, by month and day. Easter, Thanksgiving and Friday the 13th move: see holiday().
+## Dates worth noticing, by month and day. Easter and Thanksgiving move: see holiday().
 const HOLIDAYS := {"01-01": "new_year", "02-14": "valentine", "04-01": "april_fools", "06-21": "solstice_summer",
 	"10-31": "halloween", "12-21": "solstice_winter", "12-24": "christmas_eve", "12-25": "christmas",
 	"12-31": "new_year_eve"}
 const HOLIDAY_NAMES := {"new_year": "New Year's Day", "valentine": "Valentine's Day", "april_fools": "April Fools' Day", "easter": "Easter",
 	"solstice_summer": "Midsummer", "halloween": "Halloween", "thanksgiving": "Thanksgiving", "solstice_winter": "Midwinter",
-	"christmas_eve": "Christmas Eve", "christmas": "Christmas", "new_year_eve": "New Year's Eve", "friday_13": "Friday the 13th"}
+	"christmas_eve": "Christmas Eve", "christmas": "Christmas", "new_year_eve": "New Year's Eve"}
 
 
 # --- Picking the words --------------------------------------------------------
@@ -81,15 +81,12 @@ static func highest(marks: Array, value: int) -> int:
 ## The topic of a date worth noticing, or "".
 static func holiday(day: String) -> String:
 	var year := day.substr(0, 4).to_int()
-	var date := day.substr(8, 2).to_int()
 	if day == easter(year):
 		return "easter"
 	if HOLIDAYS.has(day.substr(5)):
 		return HOLIDAYS[day.substr(5)]
 	if day == thanksgiving(year):
 		return "thanksgiving"
-	if date == 13 and DayKey.weekday(day) == 5:
-		return "friday_13"
 	return ""
 
 

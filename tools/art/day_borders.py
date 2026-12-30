@@ -2,7 +2,7 @@
 
     python3 tools/art/day_borders.py [--preview OUT.png]
 
-Writes assets/sprites/ui/day_<occasion>.png, one for each of Wardrobe's occasions and for the holidays that are only a day.
+Writes assets/sprites/ui/day_<occasion>.png, one for each of Wardrobe's occasions and for April Fools', which is only a day.
 Each is a whole 42x32 frame round a day's cell, shown at 2x: a band two pixels wide between lines of ink, in the holiday's
 stuff (fir, vine, ribbon...), with something of it at the corners. They stay calm, since Christmas has nineteen of them.
 """
@@ -44,9 +44,6 @@ THEMES = {
     "april_fools": ({"1": "#7a4aa0", "2": "#c09038", "3": "#e8c860"},
         ("111222", "111222"),
         [("lt rt lb rb", (".3.", "333", ".2."))]),
-    "friday_13": ({"1": "#5c5e6c", "2": "#3a3b48", "3": "#0b0c10", "4": "#7c8090"},
-        ("111411131", "222222232"),
-        [("lt rb", ("44.4", "4433", ".34.", "43.."))]),
 }
 
 

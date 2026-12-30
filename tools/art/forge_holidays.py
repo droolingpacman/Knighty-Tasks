@@ -161,18 +161,6 @@ ROWS = {
         ".zZzzyY.",
         ".yYYYYy.",
         "yYzZzYYy"),
-    "friday_13": (  # a black cat
-        ".e.......e.",
-        ".KK.....KK.",
-        ".KvK...KvK.",
-        ".KKKeeeKKK.",
-        "eKKKKKKKKKk",
-        "eZZKKKKKZZk",
-        "KZkZKKKZkZk",
-        "eKZKKPKKZKk",
-        ".KKKkKkKKk.",
-        "..KKKKKkk..",
-        "...kkkkk..."),
 }
 
 
