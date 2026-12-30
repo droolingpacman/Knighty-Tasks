@@ -1,6 +1,6 @@
 class_name LookPanel
 extends HBoxContainer
-## Self › Look: the knight as he looks now, always in view, and everything he can change into beside him: the outfits earned by
+## Self › Look: the knight as he looks now, always in view, and everything he can change into beside him: the regalia earned by
 ## logging tasks (Outfits), his clothes, and his face. Each choice is a tile that shows him in it (LookTile) or a color
 ## (Swatch). A phone shows one of the three groups at a time, picked with the tabs; a wide screen all of them.
 ## The weapon in his hands and the armor's grade are the equipped ones.
@@ -12,7 +12,7 @@ const PREVIEW_CARRIED := -5 ## The same with a heavy weapon, which sticks out be
 const PREVIEW_LOW := 7 ## Pixels of his under his frame, for the head of a hammer as it lands.
 const FLOOR := 44.0 ## How high the ground he stands on is.
 const POSES := {"idle": "Stand", "run": "Run", "attack": "Attack"}
-const GROUPS := {"outfits": "Outfits", "clothes": "Clothes", "face": "Face"}
+const GROUPS := {"outfits": "Regalia", "clothes": "Clothes", "face": "Face"}
 const COLUMNS := 3
 const GAP := 10
 const PAD := 12
@@ -35,7 +35,7 @@ var _picks := {} ## choice -> its tiles or swatches, in the order of HeroLook.op
 var _worn := {} ## what look["worn"] can hold -> LookTile
 var _outfits := {} ## outfit id, or "" for none -> LookTile
 var _shoulders: CheckButton
-var _asked := "" ## The locked outfit tapped last: the goal shown is its own.
+var _asked := "" ## The locked piece tapped last, or "": the slab on top is about it, or else about what he has on.
 var _goal_name: Label
 var _goal_needs: Label
 var _goal_bar: ProgressBar
@@ -131,7 +131,7 @@ func _toggle(text: String, action: Callable, into: Dictionary, key: String) -> B
 
 
 func _build_outfits(column: Control) -> void:
-	var grid := _grid(_slab(column, "outfit", "Outfit"))
+	var grid := _grid(_slab(column, "outfit", "Regalia"))
 	for id in [""] + Outfits.LIST.map(func(o): return o["id"]):
 		var tile := LookTile.new(LookTile.FIGURE)
 		tile.name = id if id != "" else "none"
@@ -367,18 +367,17 @@ func _refresh_outfits(look: Dictionary, armor: int) -> void:
 			var o := Outfits.find(id)
 			var done := Outfits.progress(Game.journal, o)
 			tile.set_bar(float(done) / o["goal"], "%d/%d" % [done, o["goal"]], UITheme.GOLD)
-	var goal := Outfits.next_locked(Game.journal) if _asked == "" or _asked in have else Outfits.find(_asked)
-	_goal_bar.visible = not goal.is_empty()
-	_goal_count.visible = not goal.is_empty()
-	if goal.is_empty():
-		_goal_name.text = "Every outfit earned"
-		_goal_needs.text = "Legendary."
+	var shown := Outfits.find(on if _asked == "" else _asked)
+	_goal_name.text = shown.get("name", "None")
+	_goal_bar.modulate.a = 0.0 if shown.is_empty() else 1.0 # keeps its room, so the tiles don't move under his thumb
+	if shown.is_empty():
+		_goal_needs.text = "Nothing extra"
+		_goal_count.text = ""
 		return
-	var done := Outfits.progress(Game.journal, goal)
-	_goal_name.text = goal["name"] if goal["id"] == _asked else "Next: %s" % goal["name"]
-	_goal_needs.text = Outfits.requirement(goal)
-	_goal_count.text = "%d/%d" % [done, goal["goal"]]
-	_goal_bar.value = float(done) / goal["goal"]
+	var progress := Outfits.progress(Game.journal, shown)
+	_goal_needs.text = Outfits.requirement(shown)
+	_goal_count.text = "Earned" if shown["id"] in have else "%d/%d" % [progress, shown["goal"]]
+	_goal_bar.value = float(progress) / shown["goal"]
 
 
 func _refresh_clothes(look: Dictionary, armor: int) -> void:

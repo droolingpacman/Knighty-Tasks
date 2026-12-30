@@ -237,7 +237,7 @@ func check_outfits() -> void:
 	for id in Outfits.unlocked(journal):
 		if not id in state.outfits_seen:
 			state.outfits_seen.append(id)
-			toast.emit("Outfit unlocked: %s!" % Outfits.find(id)["name"], UITheme.CYAN)
+			toast.emit("Regalia unlocked: %s!" % Outfits.find(id)["name"], UITheme.CYAN)
 			Sound.play("unlock")
 			save_game()
 

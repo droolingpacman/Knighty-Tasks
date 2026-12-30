@@ -39,7 +39,6 @@ func test_total_logged() -> void:
 func test_unlocks_follow_progress() -> void:
 	var fresh := _journal_with_streak(0)
 	assert_eq(Outfits.unlocked(fresh), [])
-	assert_eq(Outfits.next_locked(fresh)["id"], "wayfarer")
 	var j := _journal_with_streak(3)
 	assert_true(Outfits.is_unlocked(j, "wayfarer"))
 	assert_false(Outfits.is_unlocked(j, "ashen_hood"))

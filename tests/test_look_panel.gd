@@ -44,14 +44,22 @@ func test_every_choice_shows_a_color_or_a_word() -> void:
 			assert_true(not HeroLook.shades(opt[0], i).is_empty() or LookPanel.WORDS.has(opt[2][i]), "%s: %s" % [opt[0], opt[2][i]])
 
 
-func test_a_locked_outfit_shows_its_goal_and_stays_off() -> void:
+func test_the_slab_is_about_the_piece_tapped() -> void:
 	_setup()
+	assert_eq(_panel._goal_name.text, "None")
 	_panel._outfits["grave_crown"].pressed.emit()
 	assert_eq(_game.state.appearance["outfit"], "")
 	assert_eq(_panel._goal_name.text, "Grave Crown")
 	assert_eq(_panel._goal_count.text, "0/1000")
 	_panel._outfits[""].pressed.emit()
-	assert_eq(_panel._goal_name.text, "Next: Wayfarer's Hood")
+	assert_eq(_panel._goal_name.text, "None", "not the next one to earn")
+	assert_eq(_panel._goal_count.text, "")
+	_game.journal = SampleTasks.journal("2026-01-01")
+	for day in ["2026-01-01", "2026-01-02", "2026-01-03"]:
+		_game.journal.set_done(_game.journal.tasks.keys()[0], day, true, day)
+	_panel._outfits["wayfarer"].pressed.emit()
+	assert_eq(_panel._goal_name.text, "Wayfarer's Hood")
+	assert_eq(_panel._goal_count.text, "Earned")
 	_teardown()
 
 

@@ -1,6 +1,6 @@
 class_name Outfits
 extends RefCounted
-## Outfits: headgear and capes earned by logging tasks, never bought. Two
+## Regalia, as the game calls it: headgear and capes earned by logging tasks, never bought. Two
 ## tracks: your best logging streak (days in a row with at least one task) and
 ## the total number of tasks you've ever logged. Pick one on Self › Look.
 ##
@@ -55,12 +55,3 @@ static func requirement(outfit: Dictionary) -> String:
 	if outfit["track"] == "streak":
 		return "%d-day logging streak" % outfit["goal"]
 	return "%d tasks logged" % outfit["goal"]
-
-
-## The first outfit (in list order) still locked, or {}.
-static func next_locked(journal: Journal) -> Dictionary:
-	var have := unlocked(journal)
-	for o in LIST:
-		if not o["id"] in have:
-			return o
-	return {}
