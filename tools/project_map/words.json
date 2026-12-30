@@ -89,6 +89,7 @@
 		"Next up": {
 			"Promotions: pace them": ["Promotions", "The first two come at once", "Needs you: when should each come?"],
 			"Levels: more to spend points on": ["Levels", "More than three stats to put points in", "Needs you: choose what's new"],
+			"Past pages: a book Alistair found": ["The found book", "Alistair gives you your past days", "Needs you: a few choices"],
 			"The older menus: bring them up to the rest": ["Older menus", "Growth and Stats first, then Skills and Settings", "Ready to start"],
 			"The forge: put it to work": ["The forge", "Its samples: which go in the game?", "Needs you: pick the samples"],
 			"Screen sizes: finish the Fold8 Ultra and check other phones": ["Screen sizes", "The Fold8 Ultra, then other phones", "Needs you: check both Fold screens"],
@@ -100,6 +101,7 @@
 		},
 		"Planned": {
 			"The camp: Last Light as a place of its own": ["The camp", "A place of your own to add to"],
+			"Nothing shown before its time": ["Nothing before its time", "Each system hidden until it matters"],
 			"Companions": ["Companions", "A pet or squire who fights beside him"],
 			"Adventure (daily dungeons)": ["Adventure", "Daily dungeons"],
 			"Rally and deepest-stage rewards": ["Rally", "A Big task starts an hour of double Gold and EXP"],

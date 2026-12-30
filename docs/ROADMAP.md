@@ -38,6 +38,20 @@ The user wants the level system expanded: Self › Stats has three things to put
 - The page's own look is part of [the older menus](#the-older-menus-bring-them-up-to-the-rest): do it after this, so it's drawn once.
 - **Done when** the new choices are in with tests, older saves keep their level and points, the page is checked in screenshots, and the year sim holds.
 
+### Past pages: a book Alistair found
+The user's idea, and the first of [the systems hidden until they matter](#nothing-shown-before-its-time). Past pages isn't in the menu at first. After three check-ins with Alistair, or once a week has gone by, Alistair gives the player
+a book it found by its tree, in which it has been writing down all the tasks and check-ins. From then on Past pages is there, with every day since the start already in it.
+- **Who left it:** maybe [the Shade](SHADE.md); the user wonders too. It fits his story: his own pages are blank because nobody wrote them down, so he'd leave an empty book for someone who will. Alistair only wonders whose it was, and nobody
+  says. It also gives the name Page something to stand on.
+- **First, move what can't be hidden.** Backing up and restoring the Ledger are inside Past pages today, and someone with a new phone needs Restore on the first day. They'd suit Settings. Until the book comes, a task checked off on the
+  wrong day can't be mended there either: decide whether yesterday stays within reach some other way.
+- **Settle with the user first:** what "a week" counts from (the first day played is suggested), whether the book also comes by day to someone who never opens Last Light, whether a book left by the Shade is ever explained, and how Past pages looks as that book.
+- **Keep the stories straight:** Vesper already keeps [the ledger](VESPER.md#who-she-is), and many of her lines call it "the book". Alistair's has to be plainly another one: hers is the day's list, its is the days gone by. Her favor
+  "Five tasks for the ledger" names Past pages and needs new words. Alistair [never counts or praises tasks](ALISTAIR.md#how-it-talks), so it only says that it wrote them down.
+- **For saves already past that point** the book is simply there, or Alistair hands it over once: nobody loses sight of their days. The check-ins and days can be read from the journal; that it was given is new save data (`/save-change`).
+- **Needs:** the book as a small picture that Alistair carries or sets down ([the forge](FORGE.md) first), its lines, and Past pages missing from the menu until then.
+- **Done when** the gift is checked in a capture, tests cover both ways to it and an older save, Restore works on a new install before the book, and the documents of Alistair and the menus tell it.
+
 ### The older menus: bring them up to the rest
 Past pages, Promotion and New/Edit task are redone, the user is happy with them, and they are the bar for the rest.
 - **Next, weakest first:**
@@ -242,6 +256,30 @@ they're for. Later Alistair has noticed, and explains. Build it in three steps, 
 
 - **Done when** the check-in happens in the camp with its new character, the camp follows the current land and has its cats, cosmetics can be unlocked
   and placed, all of it is checked in screenshots and captures on both Fold screens, and the docs describe it.
+
+### Nothing shown before its time
+The user's idea: hide each system until it matters, so the player never knows what's coming next, and be creative about how it turns up. [The book](#past-pages-a-book-alistair-found) is the first.
+- **Today little is hidden.** Every tab and page is there from the first minute. What does open later says so beforehand: skill slots and rows of Techniques name the rank they open at, the Promotion page lists all the ranks to come,
+  and the map names every land and its stage. Only the next Trial's monster and the outfits not yet earned stand in the dark.
+- **Two parts to it:**
+  1. *Pages that aren't there yet:* a tab, page or button is missing, with no gap or lock, until its moment.
+  2. *Things to come that don't give themselves away:* ranks, lands and unlocks still ahead are dark shapes, or aren't listed.
+- **Each one arrives as a small event, never a pop-up that says "unlocked":** someone gives it, finds it or mentions it, and it ties into the story. Ideas for the moments, none settled:
+
+  | What | When it matters | How it could turn up |
+  |---|---|---|
+  | Training | The first Crystals or Hearts are earned | Vesper mentions the yard behind the shop, which isn't hers |
+  | Techniques | Man-at-Arms, when their first row opens | One of her grandmother's receipts, with a lesson on the back |
+  | Promotion | The first Trial's stage is reached | Something large is heard further down the road |
+  | The second set of skills | A boss has won a few times | Vesper has seen how that fight goes |
+  | Look | The first outfit is earned | It lies folded at the camp |
+  | The camp | The first evening | Alistair leads him there |
+
+- **Settle with the user first,** with `/design`: which systems, when and by whom, one at a time. Also how secret it is. Seeing the next reward can be what makes someone log one more task, so the suggestion is to show the next step and hide the rest.
+- **Never hidden:** the Ledger and adding tasks, Settings, backups and updates, and anything a save already uses. An update may not take away what a player has.
+- **Goes together with:** [the pace of the promotions](#promotions-pace-them), as most moments hang on ranks; Vesper's Favors, which send the player to pages that would have to be there by then; the red dots, which may not point at something hidden; and
+  [Alistair's feathers](#the-camp-last-light-as-a-place-of-its-own) and [the Shade](#a-second-guide-his-own-shade), which already work this way. Systems built from now on get their moment in their design.
+- **Done when** each system the user picked arrives in its own moment, tests walk a new save through all of them and an older save finds everything it had, and the tutorial still leads the whole way.
 
 ### Companions
 The last "depth" feature: a pet or squire that fights beside the knight and grows from logged tasks.
