@@ -151,7 +151,7 @@ In no order that matters: whatever comes up while playing.
 
 ### The menus, touched up
 In: the `ui-ux-pro-max` skill's advice, fitted to [the menus' look](MENUS.md): a picked button is raised and gold, taps have more room, one crimson button at a time, a button with nothing to do is dark, a locked slot says what opens it, and the Ledger's flame and pin and the padlock come from the forge. Every page is done.
-- **Check on the phone:** Challenge, tapped above and below its plate; the region map and Settings, which scroll more for their bigger buttons; the Look page's gold edge.
+- **Check on the phone:** Challenge, tapped above and below its plate; the region map and Settings, which scroll more for their bigger buttons; the Look page's gold edge, and Regalia as the name for what were outfits.
 - **Done when** the user is happy with them on the phone, the flame, pin and padlock included.
 
 ### Settings, tidied
@@ -276,7 +276,7 @@ The user's idea: hide each system until it matters, so the player never knows wh
   | Techniques | Man-at-Arms, when their first row opens | One of her grandmother's receipts, with a lesson on the back |
   | Promotion | The first Trial's stage is reached | Something large is heard further down the road |
   | The second set of skills | A boss has won a few times | Vesper has seen how that fight goes |
-  | Look | The first outfit is earned | It lies folded at the camp |
+  | Look | The first regalia is earned | It lies folded at the camp |
   | The camp | The first evening | Alistair leads him there |
 
 - **Settle with the user first,** with `/design`: which systems, when and by whom, one at a time. Also how secret it is: the user leans towards at least hinting at the next thing and hiding the rest, since seeing
@@ -371,7 +371,7 @@ A drowned shore under a low moon, where a lighthouse was lit to lure ships in. T
 ### Two new armors: Antlered and Rimeguard
 The user likes both and keeps them for later; nothing of them is in the game.
 - **Drawn:** only their icons, `antlered` (green old bronze, a stag's antlers, leaves for a skirt) and `rimeguard` (frosted steel, white fur, ice on the shoulders), in `forge_pieces.py` and `forged/`.
-- **Settle with the user first:** what they are. Every grade has its armor already, so they could be looks earned like the [outfits](GEAR_AND_CUSTOMIZATION.md#outfits-earned-by-logging-never-bought), looks for an armor's higher stars, or the armors of new
+- **Settle with the user first:** what they are. Every grade has its armor already, so they could be looks earned like the [regalia](GEAR_AND_CUSTOMIZATION.md#regalia-earned-by-logging-never-bought), looks for an armor's higher stars, or the armors of new
   grades. A new grade also needs its weapons, ring, amulet and pacing (`/new-grade`), a look needs a way to earn it.
 - **To put them in:** each drawn on the knight ([how an armor is drawn](KNIGHT.md#drawing-an-armor)), which takes PixelLab generations, with its icon as the guide, and `icons.py` reading the icon from `forged/`. What's owned or picked may be new save data (`/save-change`).
 - **Done when** both can be had and worn, and hold up in captures of every animation with every cape and hair style.
@@ -500,7 +500,7 @@ the second guide in the graveyard. That would keep a long game from getting too 
 - A look of its own for each star of a grade for armor, rings and amulets too, as weapons have. Armor is the big job: 30 more
   drawings ([recipe](KNIGHT.md#drawing-an-armor)), about 10 generations each.
 - Vesper and Alistair could also have outfits that are earned or picked rather than dated; what's owned and picked would be new save data.
-- More outfits for the knight: seasonal ones and new milestones ([recipe](KNIGHT.md#adding-to-him)).
+- More regalia for the knight: seasonal ones and new milestones ([recipe](KNIGHT.md#adding-to-him)).
 - Traveling on the region map jumps to the new stage at once; it could use the laps' fade.
 - **Forms to watch:** for bosses the year sim picks change from row to row through the year, but for farming it nearly always takes Follow-Through, Flowing Blade, Breaker and Killing Blow. If the user
   does too, give the Ember Forms something for a farming lap.
@@ -536,7 +536,7 @@ Newest first. How each works is in the other docs, and the whole story in git. W
 - **Every gear grade has a drawn border that grows with its stars,** in place of a thin colored line: the bare frame, then its corners, a crest (a skull, a halo, a dragon's face) and at four stars the rest of it, on the Gear tab, in
   the item's pop-up and among the Shop's results ([how](MENUS.md#collection-tiles)).
 - **Every land has a landmark of its own,** in place of one stone tower in seven of them: a timber lookout, a robbers' hideout cut into the rock, a post mill, a square ruined castle, a church with a crooked spire, a giants' foundry, a crown of claws. The bridge on the Robbers' Road hangs between two rocks.
-- **The Look page shows instead of naming:** tiles of the knight in each outfit, armor and hair, swatches for colors, and what a locked outfit takes ([how](MENUS.md#the-look-page)).
+- **The Look page shows instead of naming:** tiles of the knight in each piece of regalia, armor and hair, swatches for colors, and what a locked one takes ([how](MENUS.md#the-look-page)).
 - **All fourteen lands painted anew by the forge:** old oaks, broken cliffs, a volcano that smokes, a library whose books fly, on the road, the region map and the camp's horizon. They slide by smoothly, with every art pixel one width.
 - **The forge, our own art tool:** it draws pixel art in the game's look from code, for free: wood, metal, carved and mossy stone, walls and arches, cloth, fire, pots, and bodies with a pencil. With it came `/forge`, a blind way to judge
   each change, a handoff to PixelLab, and some thirty samples. [How it draws, and what it taught](FORGE.md).

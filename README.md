@@ -24,7 +24,7 @@ becomes a journal of your days.
   Fortune, and Vesper's Favors guide a new knight through each system up to Banneret.
 - **A slow burn:** paced (and simulated) to last about a year, with a new tier or upgrade always within
   reach.
-- **Make the knight yours:** hair styles, colors for hair, skin, eyes, coat and cape, any armor you own, plus 8 outfits earned by logging tasks.
+- **Make the knight yours:** hair styles, colors for hair, skin, eyes, coat and cape, any armor you own, plus 8 pieces of regalia (hoods, helms, a crown) earned by logging tasks.
 - **14 lands to cross:** from the boars of the Kingswood to the Abyssal Spire, each with its own background and ambient
   particles.
 - **Evening reminders:** a notification that knows how close you are to today's chest.
@@ -34,7 +34,7 @@ becomes a journal of your days.
 
 <img src="docs/screenshots/home.png" width="240" alt="Home pane: the six skill slots to tap and the AUTO switch"> <img src="docs/screenshots/ledger.png" width="240" alt="Ledger tab: daily checklist with rewards and streaks"> <img src="docs/screenshots/journal.png" width="240" alt="Past pages: month calendar with a notch for each task done"> <img src="docs/screenshots/gear.png" width="240" alt="Gear tab: the equipped weapon and a grid of weapons sorted by grade">
 <img src="docs/screenshots/skills.png" width="240" alt="Skills tab: equipped skill slots and the collection"> <img src="docs/screenshots/techniques.png" width="240" alt="Techniques page: the four Forms he fights with, and the Steel path below"> <img src="docs/screenshots/training.png" width="240" alt="Training page: the drills paid with Crystals from Health tasks"> <img src="docs/screenshots/level.png" width="240" alt="Stats page: the knight's level and EXP bar, and the Might, Fortitude and Fortune points"> <img src="docs/screenshots/promotion.png" width="240" alt="Promotion page: the next rank, the monster of its Trial and what it takes"> <img src="docs/screenshots/shop.png" width="240" alt="The Shop: Vesper the shopkeeper at her counter, with the four banners listed below"> <img src="docs/screenshots/camp.png" width="240" alt="The camp: the knight by the fire outside Vesper's shop at night">
-<img src="docs/screenshots/outfits.png" width="240" alt="Look page: the knight's preview beside the outfits he has earned"> <img src="docs/screenshots/trial.png" width="240" alt="A promotion trial: the knight faces the Ash Dragon in Emberhold"> <img src="docs/screenshots/settings.png" width="240" alt="Settings: sound, battle and reminder options">
+<img src="docs/screenshots/outfits.png" width="240" alt="Look page: the knight's preview beside the regalia he has earned"> <img src="docs/screenshots/trial.png" width="240" alt="A promotion trial: the knight faces the Ash Dragon in Emberhold"> <img src="docs/screenshots/settings.png" width="240" alt="Settings: sound, battle and reminder options">
 <img src="docs/screenshots/region_map.png" width="240" alt="Region map: a banner for each land and the stages of the Robbers' Road, cleared, current and locked">
 
 ## Install
