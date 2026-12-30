@@ -64,11 +64,11 @@ func setup(index: int) -> LandBanner:
 		lock.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 		line.add_child(lock)
 	line.add_child(UITheme.outlined_label(status, 20, color))
-	if not locked:
-		opened = false
-		_arrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_arrow.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT, Control.PRESET_MODE_MINSIZE, 18)
-		add_child(_arrow)
+	opened = false
+	_arrow.visible = not locked
+	_arrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_arrow.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT, Control.PRESET_MODE_MINSIZE, 18)
+	add_child(_arrow)
 	for c in text.get_children():
 		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return self

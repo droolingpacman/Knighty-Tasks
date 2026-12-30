@@ -979,6 +979,9 @@ func test_region_map_moves_the_knight() -> void:
 	assert_eq(_buttons(d, Biomes.zone(80)).filter(func(b): return b.button_pressed).size(), 1, "(current stage marked)")
 	for b in _buttons(d, "X"):
 		assert_eq(b.icon != null, b.disabled, "(only what's locked has a padlock)")
+	for b: LandBanner in banners:
+		assert_true(b._arrow.is_inside_tree(), "(freed with its banner)")
+		assert_eq(b._arrow.visible, not b.locked)
 	assert_false(banners[0].opened)
 	banners[0].pressed.emit()
 	assert_true(banners[0].opened, "(its arrow turns)")
@@ -1174,6 +1177,7 @@ func test_gear_details_pop_up_when_an_item_is_tapped() -> void:
 	assert_false(p._dialog.visible, "equipping closes the pop-up")
 	p._cells[2].pressed.emit()
 	assert_false(p._equip.visible, "a locked item has no actions")
+	assert_true(p._d_effect.text.begins_with("When equipped: "), p._d_effect.text)
 	p._dialog.hide()
 	_teardown()
 

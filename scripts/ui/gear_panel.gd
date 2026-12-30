@@ -207,7 +207,7 @@ func _refresh_dialog() -> void:
 		_dialog.set_head(_icon_of(_slot, _rank), GearDB.item_name(_slot, _rank), GearDB.grade_color(_rank),
 			grade + " · Not found yet", UITheme.gear_border(_rank))
 		_dialog.icon.modulate = Color(0, 0, 0, 0.7)
-		_d_effect.text = "Equipped: +%s%% %s" % [_pct(Balance.item_effect(_rank, 0)), _stat_label()]
+		_d_effect.text = "When equipped: +%s%% %s" % [_pct(Balance.item_effect(_rank, 0)), _stat_label()]
 		_d_owned.text = "Summon it in the Shop, or merge copies of the tier below."
 		_dialog.set_bar(0, 0, "")
 		_d_awaken.visible = false
