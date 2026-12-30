@@ -113,10 +113,15 @@ Both wait for the monthly generations to refill. The rest of the Training and Te
 The user doesn't want him called "hero" or "knight" any more, and moving away from the knight theme may call for a new name for the game too.
 - **Choose with the user first:** what he's called, whether the game gets a new name, and how far the theme moves: several ranks are knightly
   (Squire, Knight, Knight-Errant, Templar, Paladin, Ashen Knight...).
-- **What the user wants from the name:** a lone, stoic wanderer on a personal journey, in the vein of Kirito or Spike Spiegel but not too anime. Moody and medieval, without being grim or depressing for the player.
+- **Read this first: no personal name.** The user doesn't want him to have a name of his own. "Knight" works because it's a title or a type, and because *Knightly Tasks* plays on "nightly tasks" and says what the
+  game is for. Anything new stays near that: a type of person, in a title with a play on words about tasks, days or habits. The searches for a personal name below are closed.
+- **Offered in that vein, not yet judged:** *Knight Errand* (a knight-errant who runs the player's errands; Steam has a *Knight's Errand*), *Day and Knight* (the player has the day, he has the night; a fitness app has
+  the name) and *Creature of Habit* (a habit is also a monk's robe, so he'd be a warrior monk; not checked in the stores).
+- **Still open:** whether the word "knight" itself stays.
+- **What the user wants from him:** a lone, stoic wanderer on a personal journey, in the vein of Kirito or Spike Spiegel but not too anime. Moody and medieval, without being grim or depressing for the player.
   It fits the game's name and hints at tasks, a habit tracker in disguise. It works with [the Shade](SHADE.md) and [starting over](#starting-over-new-game-plus). Unusual rather than generic.
-- **Where it's heading: a hidden meaning.** The user likes this best: a name that sounds ordinary at first and turns out to have said the truth all along, once the Shade tells it. A name for the Shade that
-  completes it is a plus. No name for him feels right yet.
+- **A hidden meaning is still welcome.** In the search for a name the user liked this best: one that sounds ordinary at first and turns out to have said the truth all along, once the Shade tells it. A name for the Shade that
+  completes it is a plus.
 - **Page, for the Shade, is the one name with some legs:** he seems to be a servant boy and turns out to be a page of the Ledger. It isn't settled.
 - **For now the current names stay.** The user leans towards keeping them until something better turns up, but does want a change.
 - **Names tried for the hidden meaning:**
@@ -149,7 +154,7 @@ The user doesn't want him called "hero" or "knight" any more, and moving away fr
 - **A new game name** also goes in `project.godot`, `export_presets.cfg`, Settings, reminders and the README, and needs a new base. **Keep** the package
   `com.knightlytasks.app` and the ids that saves store: a new package would install as a second app, without the save.
 - Names in the code (`hero_level`, `HeroSprite`) can stay: the player never sees them.
-- **Done when** no screen, line or reminder says "hero", or "knight" for him, and the user has settled the game's name.
+- **Done when** no screen, line or reminder says "hero", the user has settled what type he is and the game's name, and every line says so.
 
 ## Check on the phone
 In no order that matters: whatever comes up while playing.
