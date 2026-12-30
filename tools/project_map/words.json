@@ -93,9 +93,8 @@
 			"Skills and combat rework": ["Skills and combat", "Fights that build to a burst", "Needs you: choose for each skill"],
 			"Leaner screen: what's left": ["Leaner screen", "Fewer red dots", "Ready to start"],
 			"Tasks rework": ["Tasks rework", "A lighter edit button on each row", "Ready to start"],
-			"The player character: built to grow": ["The player character", "Landing, dyes, new slots", "Needs you: his name"],
-			"Pictures to redraw with PixelLab": ["Pictures to redraw", "13 icons and Thunderlid's face", "Waits for PixelLab's monthly refill"],
-			"Rename the main character, and maybe the game": ["Rename him", "And maybe the game too", "Needs you: the names"]
+			"The player character: built to grow": ["The player character", "Landing, dyes, new slots", "Ready to start"],
+			"Pictures to redraw with PixelLab": ["Pictures to redraw", "13 icons and Thunderlid's face", "Waits for PixelLab's monthly refill"]
 		},
 		"Planned": {
 			"The camp: Last Light as a place of its own": ["The camp", "A place of your own to add to"],
