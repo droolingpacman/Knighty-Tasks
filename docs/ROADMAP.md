@@ -55,9 +55,8 @@ a book it found by its tree, in which it has been writing down all the tasks and
 ### The older menus: bring them up to the rest
 Past pages, Promotion and New/Edit task are redone, the user is happy with them, and they are the bar for the rest.
 - **Next, weakest first:**
-  - Growth and Stats still have small bare icons and no bars, beside Training's framed rows (`UpgradeRow`). On a 16:9 phone Stats' tabs scroll away with the page.
+  - Growth still has small bare icons, and neither it nor Stats has bars, beside Training's framed rows (`UpgradeRow`).
   - Skills has two pairs of equal buttons, over and under the slots. Level all and Equip best belong at the bottom, as on Gear, which gives the collection more room.
-  - Phone emoji among the pixel art: the locks on the region map and Techniques.
 - **Done when** the menus above are redone and the user is happy with them on the phone.
 
 ### The forge: put it to work
@@ -150,9 +149,10 @@ Both wait for the monthly generations to refill. The rest of the Training and Te
 ## Check on the phone
 In no order that matters: whatever comes up while playing.
 
-### Ledger, Growth and Skills, touched up
-In: the `ui-ux-pro-max` skill's advice, fitted to [the menus' look](MENUS.md): a picked button is raised and gold, taps have more room, one crimson button at a time, a locked slot says what opens it, and the Ledger's flame and pin come from the forge.
-- **Done when** the user is happy with them on the phone, the flame and pin included.
+### The menus, touched up
+In: the `ui-ux-pro-max` skill's advice, fitted to [the menus' look](MENUS.md): a picked button is raised and gold, taps have more room, one crimson button at a time, a button with nothing to do is dark, a locked slot says what opens it, and the Ledger's flame and pin and the padlock come from the forge. Every page is done.
+- **Check on the phone:** Challenge, tapped above and below its plate; the region map and Settings, which scroll more for their bigger buttons; the Look page's gold edge.
+- **Done when** the user is happy with them on the phone, the flame, pin and padlock included.
 
 ### Settings, tidied
 In: a plain "Check for updates" button that turns crimson when there's an update to act on, and short help texts.

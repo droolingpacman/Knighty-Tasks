@@ -3,7 +3,7 @@
 `tools/art/forge.py` draws pixel art in the game's look from code: free, offline, and the same every time. `/forge` is the recipe for using it; this is how it should draw, and what has been learned.
 When to use it and when [PixelLab](ART_DIRECTION.md#with-pixellab): [Which tool first](ART_DIRECTION.md#which-tool-first). What's next for it: the [roadmap](ROADMAP.md#the-forge-put-it-to-work).
 
-What it draws is kept in `tools/art/forged/` and is a **sample** until the user picks that very piece for the game. The fourteen [lands](ART_DIRECTION.md#biomes) and the crests of the [gear borders](MENUS.md#collection-tiles) are in it, each drawn by a script of its own, and so are the Ledger's flame and pin; the rest wait. Some of them:
+What it draws is kept in `tools/art/forged/` and is a **sample** until the user picks that very piece for the game. The fourteen [lands](ART_DIRECTION.md#biomes) and the crests of the [gear borders](MENUS.md#collection-tiles) are in it, each drawn by a script of its own, and so are the Ledger's flame and pin and the menus' padlock; the rest wait. Some of them:
 
 ![Forged pieces](screenshots/forge.png)
 
@@ -173,7 +173,7 @@ PixelLab is best at finishing a picture that's already right, so a forged piece 
 | `forge.py` | The materials, the shapes, and how a piece is lit and inked. All its commands are listed at its top (also needs numpy) |
 | `forge_draw.py` | The pencil |
 | `forge_tools.py` | The commands: drawing, boards, pairs, measuring |
-| `forge_pieces.py` | Icons, two armors, three skills, the Ledger's flame and pin, small things and a mimic, and the list of every piece (`PIECES`) |
+| `forge_pieces.py` | Icons, two armors, three skills, the Ledger's flame and pin, the padlock, small things and a mimic, and the list of every piece (`PIECES`) |
 | `forge_camp.py` | A tent and the camp's props |
 | `forge_tent.py` | The knight's own tent grown cozy |
 | `forge_land.py` | A land kept for later, the Wreckers' Coast: its five layers, and the whole of it in one picture. Older than the kit, and drawn without it |

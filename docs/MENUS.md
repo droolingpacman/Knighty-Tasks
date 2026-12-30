@@ -13,12 +13,12 @@ so pieces stretch to any size without blurring.
 | Piece | Look | Used for |
 |---|---|---|
 | `button` | Dark iron plate with a light top edge and small dull rivets | Every ordinary button |
-| `accent` | Crimson plate with gold rivets and trim | The one main action on a screen: Open chest, + New task, Challenge (the boss), Begin Trial, Equip Best, an x30 summon once it can be paid for, dialog OK. `UITheme.slim_accent` is the compact form, for Challenge in the stage plate: slim padding, 22 px text and a 16 px icon |
+| `accent` | Crimson plate with gold rivets and trim | The one main action on a screen: Open chest, + New task, Challenge (the boss), Begin Trial, Equip Best, an x30 summon and Again, once they can be paid for, dialog OK. `UITheme.slim_accent` is the compact form, for Challenge in the stage plate: slim padding, 22 px text and a 16 px icon |
 | `panel` | Slate frame with an iron border and gold-riveted corner brackets | Plain framed panels |
 | `dialog` | The stone wall in an iron frame with a gold stud in each corner | Every pop-up and menu, the title in a `band` across its top (`UITheme.frame_dialog`) |
 | `stone` | Courses of dark dressed stone, faint enough to read over | The wall behind every page |
 | `band` | An iron band with gold rivets along its lower edge | The top of every page and of the home pane |
-| `page_tab`, `page_tab_on` | A small sunken plate; the open page's is raised with gold trim | Page tabs in the band; the sunken one also for pick lists and lesser actions (`QuietButton`). The raised one is also the answer picked in Last Light, and the pick among a few `button` plates (`UITheme.pick`: Growth's x1, x10 and x100, Skills' Farming and Bosses) |
+| `page_tab`, `page_tab_on` | A small sunken plate; the open page's is raised with gold trim | Page tabs in the band; the sunken one also for pick lists and lesser actions (`QuietButton`). The raised one is also the answer picked in Last Light, and the pick among a few `button` plates (`UITheme.pick`: Growth's x1, x10 and x100, Skills' and Techniques' Farming and Bosses, the Techniques' paths, the Look page's groups and poses, and the stage he's in on the region map) |
 | `socket` | An iron ring with a gold stud in each corner | Skill slots on the home pane, empty ones on the Skills page, and the icon in a detail pop-up |
 | `overlay` | See-through, a thin iron edge with gold corner brackets | The stage plate over the battle |
 | `lit` | Only light: bright gold trim and warmth fading in from the edges | Laid over any plate above by `Lamplight` |
@@ -34,7 +34,7 @@ any colors at run time, for tiles colored by grade. Results are cached.
 Pages leave room. Structure is drawn with space and tone rather than frames:
 - A page starts with the iron band (`PageHeader`) holding its small page tabs, or its title, and at the right
   the expand button. The tabs' plates are drawn small, but each takes taps over the band's full height.
-  A page holds five tabs at most: past four they get narrower, and a sixth would push the page off a phone's right edge (a test checks the width).
+  They stay put while the page under them scrolls. A page holds five tabs at most: past four they get narrower, and a sixth would push the page off a phone's right edge (a test checks the width).
 - List rows are slate slabs set in the wall, with a lit upper edge but no border (`UITheme.row`), tinted only to mean something
   (violet for the knight's level, gold for the next rank). Never put a frame inside a frame.
 - Side margins are 20 px (`UITheme.PAGE_SIDE`), rows sit 8–14 px apart, tiles in a grid 18 px or more.
@@ -42,8 +42,8 @@ Pages leave room. Structure is drawn with space and tone rather than frames:
 - Icons that act on a row (edit, arrows) stand without a plate (`UITheme.flat_icon_button`).
 - Only one button on a page is crimson at a time: the Ledger's New task is plain while the day's chest waits to be opened.
 - Help text shows only when it has something to say, such as which slot to tap, or which rank opens the locked one just tapped.
-- A button that would do nothing is dark, as Level all is with nothing to level.
-- No phone emoji: a small mark in a line of text is a pixel icon at 2× (the Ledger's flame and pin).
+- A button that would do nothing is dark, as Level all is with nothing to level, Merge All with nothing to merge, and Equip Best while he wears the best.
+- No phone emoji: a small mark in a line of text is a pixel icon at 2× (the Ledger's flame and pin). What isn't open yet has the padlock (`lock`): stages and lands on the region map, a Form's slot.
 - A pop-up dims what it opened from (`Scrim`). Its OK button is crimson only when it does something; one
   that just closes ("Done", "Close") is plain iron. The update button in Settings follows the same rule: plain while it only checks, crimson once
   there's an update to download, install or restart into.
@@ -125,7 +125,7 @@ are three groups, Outfits, Clothes and Face: one at a time behind tabs on a phon
   grade's color for a frame, and what's equipped has the cyan **E**.
 - **A color** is a swatch of that color with its second shade along one edge (`Swatch`). A choice that isn't a color is a word on a dark plate.
 - The tiles keep only the one frame he stands in of each sheet, and are first filled one a frame. A `HeroSprite` in each would hold every owned armor in memory.
-- The pick has a gold edge. Three to a row, always.
+- The pick has a gold edge, and nothing else does: what's only owned is grey-edged and lit. Three to a row, always.
 - **A locked outfit** stands in the dark with its progress under it. A tap doesn't put it on: it shows what it takes in the gold slab on top, which otherwise shows the next one.
 - When an outfit hides his hair or cape, that slab says so.
 
@@ -145,6 +145,10 @@ One card is about the next rank (`PromotionPanel`): the two crests, the Trial's 
 It doesn't say how the fight would go, what his own level is or what to work on: the user wants the menus free of such helpers.
 - **The monster** is at 3× where it fits and 2× where it doesn't, and one too tall for that shows its head and shoulders. Until its stage is reached it's a dark shape.
 - **The ranks under it** go on from there: those still to come, then the earned ones, the latest first. Begin Trial stays under the list.
+
+## The region map
+A banner for each land (`RegionMap`, `LandBanner`), and under an open one its stages. An arrow at a banner's right says that a tap opens or closes it. A stage he can go to is only its number, the
+one he's in stands on a gold plate, the next boss has crossed swords, and what's locked is dark with a padlock. To the front is the one crimson button.
 
 ## Red dots and held buttons
 **Red dots** mark where something can be done: a ready chest, a drill to train, unspent level points, a
@@ -174,7 +178,7 @@ typical phone. So:
   uses `DIM`, which still has 6:1 contrast on panels; a shade darker (`DIM.darkened(0.15)`) falls under the 4.5:1 that text needs there. Text over the battle or on tiles gets an ink outline.
 - Lists scroll by dragging anywhere on them, buttons and tiles included; a drag never taps what it started
   on (`TouchScroll`).
-- Anything tapped aims for 48dp (about 84 px) of touch area: Growth's price buttons fill their row at 84 px, Training's and the Techniques' are 64 px tall, a page's footer buttons
+- Anything tapped aims for 48dp (about 84 px) of touch area: the price buttons of Growth, Training and the Techniques, Stats' +1, the region map's stages and the switches and pick lists of Settings are 84 px tall, Challenge is a slim plate that takes taps over the stage plate's full height, a page's footer buttons
   56–60 px with space around them, task rows 84 px, with the check box taking taps over the row's full height, and the bottom tabs 96 px.
 - Screens of any size get the same physical size of art and text (`ScreenFit`): the canvas is at least
   720 × 1280 and grows to about 280 canvas px per inch of glass when that adds at least 20% (`MIN_GAIN`),
