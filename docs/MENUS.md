@@ -139,7 +139,7 @@ more than that, or for a list that grows.
 ## Past pages
 The calendar (`JournalPanel`) is slate, and gold is what he earned: a day has five notches, one for each task toward its chest, and turns gold when they're all lit. The day on show has a bone-white
 edge, today a cyan one. Days to come are only a number. Crimson stays out of it, as it's the main button's.
-- **Holidays:** every day Vesper and Alistair dress for one has its border (`Wardrobe.theme`): fir and berries, a vine of sunflowers, a cobweb and pumpkins. So have April Fools' and a Friday the 13th, which are only a day. The
+- **Holidays:** every day Vesper and Alistair dress for one has its border (`Wardrobe.theme`): fir and berries, a vine of sunflowers, a cobweb and pumpkins. So has April Fools', which is only a day. The
   holiday itself has a small picture beside its number too: a carved pumpkin, a fir, a painted egg. The border stands inside the day on show's edge and today's, and is faint on a day to come. A tap on any of these days names it above its log ("Christmas", "Around Christmas").
 - The day under it is for reading. The quill brings out a red cross on each task; without it nothing can be taken out. "+ Add a task" opens the list of tasks, and a tap there adds one.
 
