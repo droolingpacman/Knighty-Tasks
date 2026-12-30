@@ -16,6 +16,8 @@ var _sum: Label ## The month in a line.
 var _next: Button
 var _grid: GridContainer
 var _day_title: Label
+var _event: Label ## The name of the day's event, in front of its count...
+var _event_flag: TextureRect ## ...after the pennant the calendar marks it with.
 var _day_sum: Label
 var _chest: TextureRect ## Beside the day's count once its chest was opened.
 var _fireside: Button ## The scroll beside the day's title, when it has a Fireside to read.
@@ -78,6 +80,11 @@ func _ready() -> void:
 	var sum_row := HBoxContainer.new()
 	sum_row.add_theme_constant_override("separation", 8)
 	day_names.add_child(sum_row)
+	_event_flag = _pennant()
+	_event_flag.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	sum_row.add_child(_event_flag)
+	_event = UITheme.label("", 22, UITheme.EXP)
+	sum_row.add_child(_event)
 	_day_sum = UITheme.label("", 22, UITheme.DIM)
 	sum_row.add_child(_day_sum)
 	_chest = TextureRect.new()
@@ -170,14 +177,17 @@ static func _clear(box: Node) -> void:
 		c.queue_free()
 
 
-## A day: its number over a notch for each task toward the chest, all gold once it's full. A day to come is only its number.
+## A day: its number over a notch for each task toward the chest, all gold once it's full. A day to come is only its number, and
+## can be tapped only to read what its event is. A pennant in the corner marks an event.
 func _day_cell(key: String, day: int, today: String) -> Button:
 	var count := Game.journal.count_on(key)
 	var full := count >= Journal.DAILY_GOAL
 	var b := Button.new()
 	b.custom_minimum_size = CELL
 	b.focus_mode = Control.FOCUS_NONE
-	b.disabled = key > today and count == 0
+	var to_come := key > today and count == 0
+	var event := Talk.event_name(key) != ""
+	b.disabled = to_come and not event
 	# Only the day on show and today have a frame.
 	var framed := key == _selected or key == today
 	var tint := UITheme.GOLD if full else Color.WHITE
@@ -190,10 +200,10 @@ func _day_cell(key: String, day: int, today: String) -> Button:
 	var number := UITheme.label(str(day), 24, UITheme.GOLD.lightened(0.2) if full else UITheme.TEXT if count > 0 else UITheme.DIM.darkened(0.25))
 	number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	number.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	number.size = Vector2(CELL.x, CELL.y - (0.0 if b.disabled else 16.0))
+	number.size = Vector2(CELL.x, CELL.y - (0.0 if to_come else 16.0))
 	number.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(number)
-	if b.disabled:
+	if to_come:
 		number.modulate.a = 0.5
 	else:
 		var notches := NotchBar.new(Journal.DAILY_GOAL, UITheme.GOLD)
@@ -202,11 +212,22 @@ func _day_cell(key: String, day: int, today: String) -> Button:
 		notches.position = Vector2((CELL.x - NOTCHES) / 2.0, CELL.y - 21.0)
 		notches.size = Vector2(NOTCHES, 11.0)
 		b.add_child(notches)
+	if event:
+		var flag := _pennant()
+		flag.position = Vector2(CELL.x - 22.0, 6.0)
+		b.add_child(flag)
 	b.pressed.connect(func():
 		_selected = key
 		_editing = false
 		refresh())
 	return b
+
+
+static func _pennant() -> TextureRect:
+	var flag := TextureRect.new()
+	flag.texture = UITheme.nav_icon("event", 2)
+	flag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return flag
 
 
 func _refresh_day() -> void:
@@ -215,7 +236,11 @@ func _refresh_day() -> void:
 	var d := _selected
 	_day_title.text = "%s, %s %d" % [LedgerPanel._weekday_name(DayKey.weekday(d)),
 		LedgerPanel._month_name(d.substr(5, 2).to_int()), d.substr(8, 2).to_int()]
-	_day_sum.text = "Nothing logged" if ids.is_empty() else _count(ids.size(), "task")
+	var to_come := d > _today and ids.is_empty()
+	_event.text = Talk.event_name(d)
+	_event.visible = _event.text != ""
+	_event_flag.visible = _event.visible
+	_day_sum.text = "Still to come" if to_come else "Nothing logged" if ids.is_empty() else _count(ids.size(), "task")
 	_chest.visible = j.chests.has(d)
 	_fireside.visible = j.firesides.has(d)
 	_editing = _editing and not ids.is_empty()
@@ -242,7 +267,7 @@ func _refresh_day() -> void:
 	for i in _add_ids.size():
 		var task := j.task_name(_add_ids[i])
 		menu.add_icon_item(_icon_of(_add_ids[i]), task if task.length() <= NAME_MAX else task.left(NAME_MAX - 1) + "…", i)
-	_add.disabled = _add_ids.is_empty()
+	_add.disabled = _add_ids.is_empty() or to_come
 
 
 func _icon_of(id: String) -> Texture2D:

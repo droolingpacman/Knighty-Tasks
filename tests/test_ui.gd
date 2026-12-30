@@ -986,10 +986,38 @@ func test_past_pages_left_open_go_on_to_the_new_day() -> void:
 	var pages: Control = _panel("res://scripts/ui/journal_panel.gd")
 	pages._today = DayKey.shift(DayKey.today(), -1)
 	var cell: Button = pages._day_cell(DayKey.today(), 1, pages._today)
-	assert_true(cell.disabled, "a day to come, by the old date")
+	assert_eq(cell.disabled, Talk.event_name(DayKey.today()) == "", "a day to come, by the old date")
 	cell.free()
 	pages._process(0.0)
 	assert_eq(pages._today, DayKey.today())
+	_teardown()
+
+
+func test_past_pages_mark_the_holidays() -> void:
+	_setup()
+	var pages: Control = _panel("res://scripts/ui/journal_panel.gd")
+	var pennants := func(day: String, today: String) -> int:
+		var cell: Button = pages._day_cell(day, 1, today)
+		var found := cell.find_children("*", "TextureRect", true, false).size()
+		cell.free()
+		return found
+	assert_eq(pennants.call("2025-12-25", "2026-01-01"), 1)
+	assert_eq(pennants.call("2025-12-26", "2026-01-01"), 0)
+	assert_eq(pennants.call("2025-12-25", "2025-12-01"), 1, "one to come too")
+	pages._selected = "2025-10-31"
+	pages.refresh()
+	assert_true(pages._event.visible and pages._event_flag.visible)
+	assert_eq(pages._event.text, "Halloween")
+	pages._selected = "2025-10-30"
+	pages.refresh()
+	assert_false(pages._event.visible or pages._event_flag.visible)
+	var journal: Journal = _game.journal
+	_game.journal = Journal.new()
+	_game.journal.add_task("Dishes", "chores", 0, DayKey.today())
+	pages._selected = "2199-12-25"
+	pages.refresh()
+	assert_true(pages._add.disabled, "nothing can be logged on a day to come")
+	_game.journal = journal
 	_teardown()
 
 

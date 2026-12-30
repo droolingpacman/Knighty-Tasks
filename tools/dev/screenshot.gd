@@ -42,6 +42,7 @@ extends SceneTree
 ##   settings      open the Settings dialog (settings_end: scrolled to the bottom)
 ##   bottom        the open page scrolled to its end
 ##   journal       open Past pages (the journal)
+##   journal=DAY   the same with a day picked, e.g. 2026-12-25
 ##   owl=STEP      with tab 4 (and clock=, in the evening): the talk with Alistair at hello, a question (mood, energy...), its
 ##                 reply (mood:1 to mood:5), note, or chat (small talk, the evening done)
 ##   fireside_done Last Light is done, so the scroll shows the rest left; fireside_past: read it in Past pages
@@ -285,6 +286,12 @@ func _process(_d) -> bool:
 		root.find_children("*", "ShopDoor", true, false)[0].pressed.emit()
 	if frames == 4 and OS.get_cmdline_user_args().has("expanded"):
 		root.get_child(root.get_child_count() - 1).set_expanded(true)
+	for a in OS.get_cmdline_user_args():
+		if frames == 6 and a.begins_with("journal="):
+			load("res://scripts/ui/journal_dialog.gd").open(root.find_children("*", "TopBar", true, false)[0])
+			var pages: Control = root.find_children("*", "JournalPanel", true, false)[0]
+			pages._selected = a.substr(8)
+			pages.refresh()
 	if frames == 4 and OS.get_cmdline_user_args().has("journal"):
 		load("res://scripts/ui/journal_dialog.gd").open(root.find_children("*", "TopBar", true, false)[0])
 	for a in OS.get_cmdline_user_args():

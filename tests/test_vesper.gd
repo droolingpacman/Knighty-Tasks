@@ -364,6 +364,8 @@ func test_dates_and_hours() -> void:
 			["2027-11-25", "thanksgiving"], ["2026-11-13", "friday_13"], ["2026-10-31", "halloween"],
 			["2026-12-25", "christmas"], ["2027-01-01", "new_year"], [DAY, ""]]:
 		assert_eq(Talk.holiday(d[0]), d[1], d[0])
+	for id in Talk.HOLIDAYS.values() + ["easter", "thanksgiving", "friday_13"]:
+		assert_true(Talk.HOLIDAY_NAMES.has(id), "Past pages can name " + id)
 	var s := _regular()
 	assert_true("night" in _topics(s, Journal.new(), {"day": DAY, "hour": 2})[2])
 	assert_true("morning" in _topics(s, Journal.new(), {"day": DAY, "hour": 8})[2])

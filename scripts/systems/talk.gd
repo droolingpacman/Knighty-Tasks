@@ -9,6 +9,9 @@ const NUMBERS := ["zero", "one", "two", "three", "four", "five", "six", "seven",
 const HOLIDAYS := {"01-01": "new_year", "02-14": "valentine", "04-01": "april_fools", "06-21": "solstice_summer",
 	"10-31": "halloween", "12-21": "solstice_winter", "12-24": "christmas_eve", "12-25": "christmas",
 	"12-31": "new_year_eve"}
+const HOLIDAY_NAMES := {"new_year": "New Year's Day", "valentine": "Valentine's Day", "april_fools": "April Fools' Day", "easter": "Easter",
+	"solstice_summer": "Midsummer", "halloween": "Halloween", "thanksgiving": "Thanksgiving", "solstice_winter": "Midwinter",
+	"christmas_eve": "Christmas Eve", "christmas": "Christmas", "new_year_eve": "New Year's Eve", "friday_13": "Friday the 13th"}
 
 
 # --- Picking the words --------------------------------------------------------
@@ -88,6 +91,11 @@ static func holiday(day: String) -> String:
 	if date == 13 and DayKey.weekday(day) == 5:
 		return "friday_13"
 	return ""
+
+
+## What the calendar calls the event on a day, or "".
+static func event_name(day: String) -> String:
+	return HOLIDAY_NAMES.get(holiday(day), "")
 
 
 ## Thanksgiving's day key: the fourth Thursday of November.
