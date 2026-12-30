@@ -12,6 +12,7 @@ signal toast(text: String, color: Color) ## Short message shown over the battle.
 const SAVE_PATH := "user://save.json"
 const JOURNAL_PATH := "user://journal.json" ## Real-life history: kept apart from game progress.
 const AUTOSAVE_SECONDS := 20.0
+const SAVER_FPS := 60 ## Most frames a second with Settings › Battery saver on.
 const MAX_STEP := 0.25 ## Longest frame the battle plays; a longer gap earns as offline time.
 
 var state := PlayerState.new_game()
@@ -34,6 +35,7 @@ func _ready() -> void:
 	updater.checked.connect(func(plan: Dictionary): update_plan = plan)
 	updater.done.connect(_on_update_downloaded)
 	load_game()
+	apply_frame_rate()
 	load_journal()
 	combat = Combat.new(current_stats())
 	# Once the screens are up, announce any outfit earned while away.
@@ -86,6 +88,11 @@ func _catch_up() -> void:
 	if Offline.gather(state, _offline.gap(now), now):
 		changed.emit()
 		save_game()
+
+
+## Caps the frames drawn while Settings › Battery saver is on; otherwise the phone's screen sets the pace.
+func apply_frame_rate() -> void:
+	Engine.max_fps = SAVER_FPS if state.settings["battery_saver"] else 0
 
 
 ## Pays what was earned while away, and saves at once so it can't be paid twice. Returns it (Offline.collect).
@@ -348,6 +355,7 @@ func reset_to_fresh_install() -> void:
 	var fresh := Cheats.fresh_install(state)
 	state = fresh["state"]
 	Sound.apply_volumes() # the volumes go back to their defaults with the settings
+	apply_frame_rate()
 	journal = fresh["journal"]
 	combat = Combat.new(current_stats())
 	_autosave_timer = 0.0

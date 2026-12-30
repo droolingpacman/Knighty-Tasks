@@ -50,6 +50,13 @@ func _setup() -> void:
 	box.add_child(_toggle("Auto-equip better gear", "auto_equip"))
 	box.add_child(_toggle("Challenge bosses automatically", "auto_boss"))
 
+	_section(box, "Display")
+	box.add_child(_toggle("Battery saver", "battery_saver", false))
+	var saver := UITheme.label("Draws at most %d frames a second. On a faster screen it saves power, but scrolling is less smooth." % Game.SAVER_FPS, 18, UITheme.DIM)
+	saver.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	saver.custom_minimum_size = Vector2(560, 0)
+	box.add_child(saver)
+
 	_section(box, "Reminders")
 	box.add_child(_toggle("Evening reminder", "remind_evening"))
 	var hour_row := HBoxContainer.new()
@@ -276,6 +283,8 @@ func _toggle(text: String, key: String, default := true) -> CheckButton:
 	t.button_pressed = bool(Game.state.settings.get(key, default))
 	t.toggled.connect(func(on: bool):
 		_store(key, on)
+		if key == "battery_saver":
+			Game.apply_frame_rate()
 		if on and key.begins_with("remind_"):
 			Notifier.request_permission())
 	return t

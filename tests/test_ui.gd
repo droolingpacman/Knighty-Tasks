@@ -795,6 +795,25 @@ func test_settings_dialog_changes_reminders() -> void:
 	_teardown()
 
 
+func test_battery_saver_caps_the_frame_rate() -> void:
+	var s := _setup()
+	var before := Engine.max_fps
+	var d: AcceptDialog = load("res://scripts/ui/settings_dialog.gd").open(_panel("res://scripts/ui/sub_tabs.gd"))
+	var saver: CheckButton = d.find_children("*", "CheckButton", true, false).filter(func(t): return t.text == "Battery saver")[0]
+	assert_false(saver.button_pressed, "off until asked for")
+	saver.button_pressed = true
+	assert_eq(Engine.max_fps, 60)
+	var back := PlayerState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	assert_true(back.settings["battery_saver"], "saved")
+	saver.button_pressed = false
+	assert_eq(Engine.max_fps, 0, "the screen's own pace again")
+	var old := s.to_dict()
+	old["settings"].erase("battery_saver")
+	assert_false(PlayerState.from_dict(old).settings["battery_saver"], "a save from before the switch")
+	Engine.max_fps = before
+	_teardown()
+
+
 ## Last Light from the talk to the battle's scroll and Past pages, paid once.
 func test_last_light_is_answered_once_and_read_later() -> void:
 	var s := _setup()
