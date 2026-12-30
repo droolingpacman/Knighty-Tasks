@@ -76,7 +76,7 @@ After that the game updates itself from **Settings › Updates** (in the top bar
 - [Roadmap](docs/ROADMAP.md): what's next
 - [Development workflow](docs/WORKFLOW.md): sessions, chat shortcuts, test and stable channels
 - [Gear & customization](docs/GEAR_AND_CUSTOMIZATION.md): currencies, grades, summon, merge, enhance,
-  awakening, outfits
+  awakening, keepsakes
 - [Skills & promotions](docs/SKILLS_AND_PROMOTIONS.md): skills, Techniques, ranks, the 1-year pace
 - [Vesper](docs/VESPER.md): the shopkeeper: her character, voice, looks and how to draw her outfits
 - [Alistair](docs/ALISTAIR.md): the owl who asks about the day: its character, voice and looks
@@ -85,7 +85,7 @@ After that the game updates itself from **Settings › Updates** (in the top bar
 - [Art & sound direction](docs/ART_DIRECTION.md): style, palette, grades, lands, how art and sound are made
   ([hear the effects](docs/audio/sfx-demo.ogg))
 - [The forge](docs/FORGE.md): our own tool that draws pixel art from code, and its rules
-- [The knight](docs/KNIGHT.md): his layers, armor, capes, hair and outfits, and how to draw more
+- [The knight](docs/KNIGHT.md): his layers, armor, capes, hair and keepsakes, and how to draw more
 - [Weapons](docs/WEAPONS.md): all 40, how he fights with each kind, particles, and how to make more
 - [Menus](docs/MENUS.md): the UI kit, pages, fonts and sizes for a phone
 

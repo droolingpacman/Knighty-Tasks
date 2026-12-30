@@ -4,7 +4,7 @@ The style everything shares, how art and sound are made, and the lands, shop and
 
 | Document | Holds |
 |---|---|
-| [The knight](KNIGHT.md) | His layers, armor, capes, hair and outfits, and how to draw more |
+| [The knight](KNIGHT.md) | His layers, armor, capes, hair and keepsakes, and how to draw more |
 | [Weapons](WEAPONS.md) | His weapons, his attacks, the four star particles, and how to make more |
 | [Vesper](VESPER.md) | The shopkeeper, and how to draw her outfits |
 | [Alistair](ALISTAIR.md) | The owl at the camp: its character, voice and looks |

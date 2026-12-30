@@ -126,7 +126,7 @@ Settled: no mana (cooldowns and stacks set the rhythm); second phases for Trial 
 - **Done when** the new edit control is checked in screenshots and DESIGN describes it.
 
 ### The player character: built to grow
-In: [the redrawn knight](KNIGHT.md#who-he-is-on-screen), with an armor for every grade, his coat, 4 hair styles, 8 outfits, capes and all the
+In: [the redrawn knight](KNIGHT.md#who-he-is-on-screen), with an armor for every grade, his coat, 4 hair styles, 8 keepsakes, capes and all the
 weapons, three [blows](WEAPONS.md#how-he-attacks) that take turns for each kind of weapon, one-handed, two-handed and heavy stances, and the system that lets a piece or an animation be added without touching the rest. The one he replaced is in [an archive](../tools/art/archive/old_knight/README.md), out of the game.
 
 His look is chosen: the wanderer's face and scarf with the ember look's armor (`candidates/player/`).
@@ -135,7 +135,7 @@ His look is chosen: the wanderer's face and scarf with the ember look's armor (`
 - Being thrown back, and landing.
 - New slots the system has room for: off-hand, something on his back, dyes for each part, mixing pieces of different armors on the Look page, body types.
 
-Best settled before the PixelLab skill effects, more outfits and armor looks for each star: all of them are drawn to fit his poses.
+Best settled before the PixelLab skill effects, more keepsakes and armor looks for each star: all of them are drawn to fit his poses.
 - **Done when** he holds up beside the bosses in captures of every animation.
 
 ### Pictures to redraw with PixelLab
@@ -224,7 +224,10 @@ The check-in is a talk at [the camp](CAMP.md), which is to become the player's o
 
 **b. The one who asks** is in: [Alistair](ALISTAIR.md), an owl, holds Last Light as a talk.
 
-**c. Making it yours.** Cosmetics for the camp (tent, fire, banner, seat, lights, things lying about), unlocked and picked like the knight's outfits.
+**c. Making it yours.** Cosmetics for the camp (tent, fire, banner, seat, lights, things lying about), earned like [the knight's keepsakes](GEAR_AND_CUSTOMIZATION.md#keepsakes-earned-by-logging-never-bought) and called keepsakes too, with the same message when one is earned.
+- Picked at the camp, not on Self › Look: a Keepsakes button there, with the Look page's tiles, progress bars and gold slab, and each pick showing in the scene at once. Look is built around the knight and is full on a phone,
+  and he wears one keepsake at a time while the camp has a pick for each spot.
+- Once there are about 20 in all, a page of every keepsake, earned and still to come, may be worth it. It would send the player to Look or the camp to put one on.
 - Only for looks at first. Upgrades that help the knight may come later, so leave room for them.
 - Unlocked by the total of evenings checked in, and a few by reaching new lands; never by streaks, so a missed night costs nothing.
 - What's owned and picked is new save data (`/save-change`).
@@ -264,7 +267,7 @@ they're for. Later Alistair has noticed, and explains. Build it in three steps, 
 ### Nothing shown before its time
 The user's idea: hide each system until it matters, so the player never knows what's coming next, and be creative about how it turns up. [The book](#past-pages-a-book-alistair-found) is the first.
 - **Today little is hidden.** Every tab and page is there from the first minute. What does open later says so beforehand: skill slots and rows of Techniques name the rank they open at, the Promotion page lists all the ranks to come,
-  and the map names every land and its stage. Only the next Trial's monster, gear not found yet and outfits not earned yet stand in the dark.
+  and the map names every land and its stage. Only the next Trial's monster, gear not found yet and keepsakes not earned yet stand in the dark.
 - **Two parts to it:**
   1. *Pages that aren't there yet:* a tab, page or button is missing, with no gap or lock, until its moment.
   2. *Things to come that don't give themselves away:* ranks, lands and unlocks still ahead are dark shapes, or aren't listed.
@@ -388,12 +391,12 @@ The user likes both and keeps them for later; nothing of them is in the game.
 The user's idea, so the game never runs out. It lasts about a year now. More lands, enemies and systems make it longer, but in the end they'd make it too much, and a habit tracker shouldn't have
 a point where nothing moves forward any more.
 - **The idea:** [the Shade](SHADE.md) is an earlier version of him. He gives himself up, becomes that character, and the timeline starts again ([how it unfolds](SHADE.md#how-it-unfolds)).
-- **Kept:** the whole Ledger: tasks, past pages, streaks and Last Light. The journal has [a file of its own](DESIGN.md#6-data-model), so a reset of the game save leaves it alone, and the outfits earned by logging with it.
+- **Kept:** the whole Ledger: tasks, past pages, streaks and Last Light. The journal has [a file of its own](DESIGN.md#6-data-model), so a reset of the game save leaves it alone, and the keepsakes earned by logging with it.
 - **Reset:** everything else, unless the choices below say otherwise.
 - **What a new round could bring (ideas, none settled):** cosmetic rewards, a harder start, and story that only a second time round can tell.
 - **Settle with the user first:**
   - when it opens (after the last rank, or earlier for who wants it), and that it's always a choice, never forced;
-  - whether outfits, gear, currencies or a small lasting bonus carry over, and what a harder start means for someone who only logs a few tasks a day;
+  - whether keepsakes, gear, currencies or a small lasting bonus carry over, and what a harder start means for someone who only logs a few tasks a day;
   - how many rounds there can be, and what tells one from the next;
   - whether the guide of each new round is the character played in the last one, as the Shade's story suggests;
   - what Vesper and Alistair remember. What they've said and told is in the game save, so it resets unless it's moved.
@@ -447,7 +450,7 @@ task helps a little anywhere, so a player who logs no Work tasks isn't stuck. Af
 
 **What it could give back**
 - **Looks and stories only:** safe for the balance, but it may feel like it doesn't matter.
-- **Comforts** (suggested): longer time away, a little more Gold, outfits and camp pieces, a daily gift from a building. Felt, without making him hit harder.
+- **Comforts** (suggested): longer time away, a little more Gold, keepsakes for him and the camp, a daily gift from a building. Felt, without making him hit harder.
 - **Strength:** ATK and HP from buildings. The strongest pull, but then it's one more thing that has to be kept up, and the year has to be tuned again.
 
 **A home for other systems, not one more pile.** Several plans could be a building instead of another menu: the War Table in the hall, relics in a museum, [dungeons](#adventure-daily-dungeons) through the gate, [companions](#companions) in the stable,
@@ -552,7 +555,7 @@ Newest first. How each works is in the other docs, and the whole story in git. W
 - **Briefings:** `/briefing` makes a page about the project in the game's look, told by Vesper, to send to someone. The first tells how the game was built.
 
 **Before that, in short**
-- **The knight:** redrawn in layers that all combine: an armor with a scarf and cape for each of ten grades, hair, capes, eight earned outfits, and 40 weapons with three blows for each kind.
+- **The knight:** redrawn in layers that all combine: an armor with a scarf and cape for each of ten grades, hair, capes, eight earned keepsakes, and 40 weapons with three blows for each kind.
 - **The fight:** laps of ten waves with a chest, 26 skills with a reach and motion of their own, charges down the line, sets for Farming and Bosses, bosses with layers and specials to break, and a monster for every Trial.
 - **The world:** fourteen lands with their own enemies and bosses, a region map with free travel, cats by the road, and the camp with its fire, weather and holidays.
 - **Vesper and Alistair:** the Shop and its banners, the Favors that teach the game, holiday outfits for both, and an owl who asks about the day.

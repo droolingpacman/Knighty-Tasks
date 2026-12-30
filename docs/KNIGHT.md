@@ -1,7 +1,7 @@
 # The knight
 
-How he looks and is put together: his body, armor, capes, hair and outfits, and how to draw more. What he holds is in
-[Weapons](WEAPONS.md). What the player can pick, and how outfits are earned, is in
+How he looks and is put together: his body, armor, capes, hair and keepsakes, and how to draw more. What he holds is in
+[Weapons](WEAPONS.md). What the player can pick, and how keepsakes (`Outfits` in the code) are earned, is in
 [Customization](GEAR_AND_CUSTOMIZATION.md#5-character-customization).
 
 ![Idle, run, his blows with a sword, a naginata, a greataxe and a partisan, cast, raise, ram, hit and death](screenshots/knight.gif)
@@ -13,7 +13,7 @@ What the game knows about his art is data: `rig.json` beside his sheets, read by
 Everything that shows him follows it: battle, portrait, Look page and camp.
 - **A slot is a folder of sheets.** `slots` gives their order, bottom to top.
 - **A piece fills every slot that has a sheet of its name** (`<slot>/<piece>.png`), over what an earlier piece put there: the plain body, plain cape, hair,
-  clothes, then the outfit (`HeroLook.worn_pieces`). So a piece covers as little or as much of him as it was drawn for, and what it leaves out falls back to the
+  clothes, then the keepsake (`HeroLook.worn_pieces`). So a piece covers as little or as much of him as it was drawn for, and what it leaves out falls back to the
   plain one. No code lists which piece goes where.
 - **An animation is a list of cells**, with where his weapon is in each.
 - **A stance is how he holds what's in his hands.** `stances` names one for a weapon, and an animation called `idle/two_hands` is the one he does in it. What a stance
@@ -61,7 +61,7 @@ Each drawing costs 1 generation. Its words go in `images.json`: try seeds with `
 - **Clothes:** `player/clothes`, named in `CLOTHES` in `player.py` (an armor per grade is there by itself). [How an armor is drawn](#drawing-an-armor), step by step.
 - **Hair, hood or helm:** `player/heads`, then `HAIR_STYLES` in `HeroLook` (at the end, since saves hold its number) or `HOODS`. A mask or crown goes in `OVER_HAIR`. Ask for a helm with "no hair showing", or his hair sticks out of it.
 - **Mantle:** a line in `CAPES`: four tones and a hem. The scarf that goes with it follows, and nothing is drawn. An armor's own scarf and cape: [step 6](#drawing-an-armor).
-- **Outfit:** its headgear, mantle or both under one name, then a line in `Outfits.LIST`: `hides_hair`, `over` (it has a `gear/` sheet) and `mantle`
+- **Keepsake:** its headgear, mantle or both under one name, then a line in `Outfits.LIST`: `hides_hair`, `over` (it has a `gear/` sheet) and `mantle`
   (his collar's color). `tests/test_hero_look.gd` checks that each shows.
 - **Animation:** `anims` of `player`. Call his limbs by color ("the red fist on the yellow arm"), or PixelLab moves the wrong one. Never mention a weapon, or it
   draws one: say the magenta fist is empty. Ask for small, calm movements, or for a blow a firm and clear one. Then list its good frames in `ANIMS`
@@ -152,6 +152,6 @@ This picture is the bar for a new one. It's made by `player_preview.py --gear do
 
 A cape color picked instead shows on every armor. Either way his collar, his trim and the red cloth on his armor follow it; only Abyssal and Primordial keep their own.
 
-## The outfits
+## The keepsakes
 Fabric and metal look used, colors stay muted, and one detail glows at most. Hoods and helms replace his hair; the mask and the crown go over
 it; a mantle replaces his cape. The armor always stays.
