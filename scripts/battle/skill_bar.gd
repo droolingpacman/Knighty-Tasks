@@ -14,6 +14,7 @@ extends Control
 ## which edits either). Skills of the set at rest show their cooldowns but can't be cast.
 
 signal empty_slot_pressed ## An open slot with no skill was tapped.
+signal locked_slot_pressed(index: int) ## A slot no rank has opened yet was tapped.
 signal slot_chosen(index: int) ## `choosing`: an open slot was tapped.
 
 const SLOT_COUNT := 6
@@ -135,6 +136,7 @@ func _gui_input(event: InputEvent) -> void:
 	accept_event()
 	if i >= _open:
 		Sound.play("deny")
+		locked_slot_pressed.emit(i)
 	elif choosing:
 		slot_chosen.emit(i)
 	elif _ids[i] != "":

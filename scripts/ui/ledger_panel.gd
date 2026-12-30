@@ -4,9 +4,9 @@ extends VBoxContainer
 ## and the daily-goal chest.
 
 const TASK_COLUMN := 600.0 ## Narrowest a column of task rows gets before the list goes back to fewer columns.
-const ROW := 80.0
+const ROW := 84.0 ## 48dp: a full tap.
 var _date: Label
-var _goal_bar: ProgressBar
+var _goal_bar: NotchBar
 var _goal_label: Label
 var _chest: Button
 var _list: ReflowGrid ## One column on a phone, two on a wide screen.
@@ -41,11 +41,7 @@ func _ready() -> void:
 	header.add_child(bar_side)
 	_goal_label = UITheme.label("", 22, UITheme.DIM)
 	bar_side.add_child(_goal_label)
-	_goal_bar = ProgressBar.new()
-	_goal_bar.custom_minimum_size = Vector2(0, 12)
-	_goal_bar.show_percentage = false
-	_goal_bar.max_value = Journal.DAILY_GOAL
-	_goal_bar.add_theme_stylebox_override("fill", UITheme.bar_fill(UITheme.GOLD))
+	_goal_bar = NotchBar.new(Journal.DAILY_GOAL, UITheme.GOLD)
 	bar_side.add_child(_goal_bar)
 	_chest = UITheme.accent(UITheme.button("Open chest", 22))
 	_chest.name = "Chest"
@@ -136,10 +132,12 @@ func refresh() -> void:
 	var d := Time.get_datetime_dict_from_system()
 	_date.text = " %s, %s %d" % [_weekday_name(d["weekday"]), _month_name(d["month"]), d["day"]]
 	var count := j.count_on(_today)
-	_goal_bar.value = mini(count, Journal.DAILY_GOAL)
+	_goal_bar.filled = mini(count, Journal.DAILY_GOAL)
 	# The chest's button is there only when there's a chest to open.
 	var claimed: bool = j.chests.has(_today)
 	_chest.visible = not claimed and count >= Journal.DAILY_GOAL
+	# One crimson button at a time: while the chest waits, New task steps back.
+	_footer.get_child(-1).theme_type_variation = &"" if _chest.visible else &"AccentButton"
 	if claimed:
 		_goal_label.text = "%d done today · chest claimed ✓" % count
 	elif _chest.visible:
@@ -205,23 +203,25 @@ func _task_row(id: String) -> Control:
 
 	var h := HBoxContainer.new()
 	h.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	h.offset_left = 12
+	h.offset_left = 0
 	h.offset_right = 0
-	h.add_theme_constant_override("separation", 14)
+	h.add_theme_constant_override("separation", 8)
 	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(h)
 
 	# The check box is its own touch target: the only place a done task can be unchecked.
 	var check_box := Button.new()
 	check_box.focus_mode = Control.FOCUS_NONE
-	check_box.custom_minimum_size = Vector2(52, 52)
+	check_box.custom_minimum_size = Vector2(84, ROW) # the drawn box is 52 px, the tap the row's full height
 	check_box.icon = UITheme.nav_icon("check", 2) if done else null
 	check_box.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	check_box.expand_icon = false
 	var box_border: Color = UITheme.GOOD.darkened(0.4) if done else UITheme.DIM.darkened(0.3)
 	var box_bg := Color("0b0c10")
 	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
-		check_box.add_theme_stylebox_override(state, UITheme.box(box_bg.lightened(0.08) if state.ends_with("pressed") else box_bg, box_border, 2, 6, 0))
+		var plate: StyleBoxTexture = UITheme.box(box_bg.lightened(0.08) if state.ends_with("pressed") else box_bg, box_border, 2, 6, 0).duplicate()
+		plate.set_expand_margin_all(-16)
+		check_box.add_theme_stylebox_override(state, plate)
 	check_box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	check_box.pressed.connect(func(): Game.log_task(id, _today, tap_result(done, true)))
 	h.add_child(check_box)
@@ -234,11 +234,17 @@ func _task_row(id: String) -> Control:
 	var title := UITheme.label(t["name"], 24, UITheme.DIM if done else UITheme.TEXT)
 	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	text.add_child(title)
-	var sub_parts := ["%s · %s" % [info[0], Journal.TIERS[t["tier"]]]]
+	var facts := HBoxContainer.new()
+	facts.add_theme_constant_override("separation", 6)
+	text.add_child(facts)
+	facts.add_child(UITheme.label("%s · %s" % [info[0], Journal.TIERS[t["tier"]]], 22, UITheme.DIM))
 	var streak := j.streak(id, _today)
 	if streak >= 2:
-		sub_parts.append("🔥 %d days" % streak)
-	text.add_child(UITheme.label(" · ".join(sub_parts) + (" 📌" if t["pinned"] else ""), 22, UITheme.DIM.darkened(0.15)))
+		facts.add_child(UITheme.label("·", 22, UITheme.DIM))
+		facts.add_child(_mark("streak"))
+		facts.add_child(UITheme.label("%d days" % streak, 22, UITheme.DIM))
+	if t["pinned"]:
+		facts.add_child(_mark("pin"))
 
 	var reward := j.reward_for(id, _today)
 	var amount: int = reward.values()[0]
@@ -260,6 +266,14 @@ func _task_row(id: String) -> Control:
 	edit.mouse_filter = Control.MOUSE_FILTER_STOP
 	h.add_child(edit)
 	return row
+
+
+static func _mark(icon_name: String) -> TextureRect:
+	var m := TextureRect.new()
+	m.texture = UITheme.nav_icon(icon_name, 2)
+	m.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	m.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return m
 
 
 static func _weekday_name(i: int) -> String:

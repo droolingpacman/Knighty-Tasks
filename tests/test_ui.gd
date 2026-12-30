@@ -56,6 +56,35 @@ func test_skills_panel_equips_and_levels() -> void:
 	_teardown()
 
 
+func test_level_all_is_dark_with_nothing_to_level() -> void:
+	var s := _setup()
+	var p := _panel("res://scripts/ui/skills_panel.gd")
+	assert_true(_buttons(p, "Level all")[0].disabled)
+	for i in 5:
+		SkillBook.add_skill(s, "lunge")
+	p.refresh()
+	assert_false(_buttons(p, "Level all")[0].disabled)
+	_teardown()
+
+
+func test_a_locked_slot_says_which_rank_opens_it() -> void:
+	var s := _setup()
+	s.rank = 0
+	var p: SkillsPanel = _panel("res://scripts/ui/skills_panel.gd")
+	p._slots._process(0.0)
+	var tap := InputEventMouseButton.new()
+	tap.button_index = MOUSE_BUTTON_LEFT
+	tap.pressed = true
+	tap.position = p._slots.rect_of(2).get_center()
+	p._slots._gui_input(tap)
+	assert_true(p._hint.visible and p._hint.text.contains("Sergeant"), p._hint.text)
+	p._choosing_slot = true
+	p._news = ""
+	p._slots._gui_input(tap)
+	assert_eq(p._news, "", "it says nothing while a slot is being chosen")
+	_teardown()
+
+
 func test_the_skills_page_edits_the_set_on_show() -> void:
 	var s := _setup()
 	SkillBook.add_skill(s, "rend")

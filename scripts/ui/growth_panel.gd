@@ -7,8 +7,8 @@ extends VBoxContainer
 const STAT_ORDER := ["atk", "hp", "regen", "crit_rate", "crit_dmg", "atk_speed"]
 const AMOUNTS := [1, 10, 100]
 ## The stat summary: [label, Stats.compute key], laid out two per line.
-const SUMMARY := [["ATK", "atk"], ["HP", "hp"], ["Regen", "regen"], ["Speed", "atk_speed"],
-	["Crit", "crit_rate"], ["Crit DMG", "crit_dmg"], ["Gold", "gold_find"], ["Damage/s", "dps"]]
+const SUMMARY := [["ATK", "atk"], ["HP", "hp"], ["HP Regen", "regen"], ["Attack Speed", "atk_speed"],
+	["Crit Rate", "crit_rate"], ["Crit DMG", "crit_dmg"], ["Gold", "gold_find"], ["Damage/s", "dps"]]
 
 var _amount := 1
 var _rows := {}
@@ -27,15 +27,18 @@ func _ready() -> void:
 	var swords := TextureRect.new()
 	swords.texture = UITheme.nav_icon("power", 2)
 	swords.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
-	swords.tooltip_text = "Combat Power"
 	header.add_child(swords)
+	var power := VBoxContainer.new()
+	power.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	power.add_theme_constant_override("separation", -4)
+	header.add_child(power)
+	power.add_child(UITheme.label("Combat Power", 22, UITheme.DIM))
 	_power = UITheme.label("", 32, UITheme.CYAN)
-	_power.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	header.add_child(_power)
+	power.add_child(_power)
 	for a in AMOUNTS:
-		var b := UITheme.button("x%d" % a, 22)
-		b.custom_minimum_size = Vector2(84, 52)
-		b.toggle_mode = true
+		var b := UITheme.pick(UITheme.button("x%d" % a, 22))
+		b.custom_minimum_size = Vector2(84, 64)
+		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		b.pressed.connect(_set_amount.bind(a))
 		header.add_child(b)
 		_amount_buttons.append(b)
@@ -101,7 +104,10 @@ func _build_summary() -> Control:
 func _make_row(stat: String) -> Control:
 	var panel := PanelContainer.new()
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	panel.add_theme_stylebox_override("panel", UITheme.row(12))
+	var slab: StyleBoxTexture = UITheme.row(12).duplicate()
+	slab.content_margin_top = 4 # the price button fills the row
+	slab.content_margin_bottom = 4
+	panel.add_theme_stylebox_override("panel", slab)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 14)
 	panel.add_child(row)
@@ -114,6 +120,7 @@ func _make_row(stat: String) -> Control:
 
 	var text := VBoxContainer.new()
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text.alignment = BoxContainer.ALIGNMENT_CENTER
 	text.add_theme_constant_override("separation", 4)
 	row.add_child(text)
 	var top := HBoxContainer.new()
@@ -129,7 +136,7 @@ func _make_row(stat: String) -> Control:
 	text.add_child(preview)
 
 	var buy := UITheme.button("", 24)
-	buy.custom_minimum_size = Vector2(168, 64)
+	buy.custom_minimum_size = Vector2(168, 84) # 48dp
 	buy.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	buy.icon = CurrencyChip.icon_of("gold")
 	buy.expand_icon = false

@@ -393,6 +393,14 @@ static func _tab_pad(sb: StyleBoxTexture) -> StyleBoxTexture:
 	return sb
 
 
+## A button that picks one of a few: the pick gets the raised gold-trimmed plate, as the page tabs do.
+static func pick(b: Button) -> Button:
+	b.toggle_mode = true
+	for state in ["pressed", "hover_pressed"]:
+		b.add_theme_stylebox_override(state, _plate("page_tab_on"))
+	return b
+
+
 ## An icon that is a button by itself, with no plate; `size` is its touch area.
 static func flat_icon_button(icon_name: String, tip: String, size: Vector2, action: Callable, scale := PX) -> Button:
 	var b := Button.new()

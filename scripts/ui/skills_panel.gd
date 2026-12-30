@@ -28,6 +28,7 @@ var _level_up: Button
 var _fuse: Button
 var _fuse_all: Button
 var _best: Button
+var _level_all: Button
 var _hint: Label
 var _news := "" ## Last fusion result, shown in the hint until the next action.
 
@@ -40,8 +41,7 @@ func _ready() -> void:
 	sets.add_theme_constant_override("separation", 12)
 	add_child(sets)
 	for title in ["Farming", "Bosses"]:
-		var b := UITheme.button(title, 22)
-		b.toggle_mode = true
+		var b := UITheme.pick(UITheme.button(title, 22))
 		b.custom_minimum_size = Vector2(190, 56)
 		b.pressed.connect(show_set.bind(title == "Bosses"))
 		sets.add_child(b)
@@ -53,6 +53,11 @@ func _ready() -> void:
 	_slots.slot_chosen.connect(_on_slot)
 	_slots.empty_slot_pressed.connect(func():
 		_news = "Tap a skill below to equip it."
+		refresh())
+	_slots.locked_slot_pressed.connect(func(i: int):
+		if _choosing_slot:
+			return # the line already asks for a slot
+		_news = "This slot opens at the rank of %s." % Promotion.name_of(SkillBar.rank_for_slot(i))
 		refresh())
 	add_child(_slots)
 
@@ -66,6 +71,7 @@ func _ready() -> void:
 	actions.add_theme_constant_override("separation", 12)
 	add_child(actions)
 	var level_all := UITheme.button("Level all", 22)
+	_level_all = level_all
 	level_all.custom_minimum_size = Vector2(190, 56)
 	level_all.pressed.connect(_on_level_all)
 	actions.add_child(level_all)
@@ -253,6 +259,7 @@ func refresh() -> void:
 		return
 	var s := Game.state
 	_fuse_all.visible = SkillBook.can_fuse_any(s)
+	_level_all.disabled = not s.skills.keys().any(func(id): return SkillBook.can_level(s, id))
 	_slots.choosing = _choosing_slot
 	_slots.boss = _boss
 	for i in _sets.size():
@@ -264,7 +271,7 @@ func refresh() -> void:
 		var color := SkillDB.grade_color(id)
 		t.selected = id == _selected
 		t.icon_rect.modulate = Color.WHITE if owned else Color(0.25, 0.25, 0.28)
-		t.name_label.add_theme_color_override("font_color", UITheme.TEXT if owned else UITheme.DIM.darkened(0.3))
+		t.name_label.add_theme_color_override("font_color", UITheme.TEXT if owned else UITheme.DIM.darkened(0.12))
 		if owned:
 			t.set_frame(color.darkened(0.8), color, 0)
 			var sk: Dictionary = s.skills[id]

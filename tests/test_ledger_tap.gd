@@ -45,6 +45,29 @@ func test_an_empty_ledger_invites_the_first_task() -> void:
 	game.journal = saved
 
 
+func test_new_task_steps_back_while_the_chest_waits() -> void:
+	var root: Window = Engine.get_main_loop().root
+	var game: Node = root.get_node("Game")
+	var saved: Journal = game.journal
+	game.journal = Journal.new()
+	var today := DayKey.today()
+	for i in Journal.DAILY_GOAL:
+		game.journal.add_task("Task %d" % i, "chores", 0, today)
+	var p: Control = load("res://scripts/ui/ledger_panel.gd").new()
+	root.add_child(p)
+	assert_eq(p._new_task.theme_type_variation, &"AccentButton", "the main button")
+	for id in game.journal.tasks:
+		game.journal.set_done(id, today, true, today)
+	p.refresh()
+	assert_true(p._chest.visible)
+	assert_eq(p._new_task.theme_type_variation, &"", "plain beside the chest")
+	game.journal.chests[today] = true
+	p.refresh()
+	assert_eq(p._new_task.theme_type_variation, &"AccentButton", "back once it's opened")
+	p.free()
+	game.journal = saved
+
+
 func test_a_new_task_is_added_but_not_checked_off() -> void:
 	var root: Window = Engine.get_main_loop().root
 	var game: Node = root.get_node("Game")
