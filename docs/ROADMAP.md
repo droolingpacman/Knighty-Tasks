@@ -260,7 +260,7 @@ they're for. Later Alistair has noticed, and explains. Build it in three steps, 
 ### Nothing shown before its time
 The user's idea: hide each system until it matters, so the player never knows what's coming next, and be creative about how it turns up. [The book](#past-pages-a-book-alistair-found) is the first.
 - **Today little is hidden.** Every tab and page is there from the first minute. What does open later says so beforehand: skill slots and rows of Techniques name the rank they open at, the Promotion page lists all the ranks to come,
-  and the map names every land and its stage. Only the next Trial's monster and the outfits not yet earned stand in the dark.
+  and the map names every land and its stage. Only the next Trial's monster, gear not found yet and outfits not earned yet stand in the dark.
 - **Two parts to it:**
   1. *Pages that aren't there yet:* a tab, page or button is missing, with no gap or lock, until its moment.
   2. *Things to come that don't give themselves away:* ranks, lands and unlocks still ahead are dark shapes, or aren't listed.
