@@ -200,8 +200,11 @@ typical phone. So:
   Vesper stands beside them (`ShopPanel.WIDE`).
 
 ## Changing the menus
-1. Use the pieces above before drawing a new one. A new piece goes in `ui.py` and in the table. A new page's icon follows
+1. For a new page or pop-up, a change to how a page works, or a page that feels off, look up the rules that apply with the `ui-ux-pro-max` skill. It finds usability problems; this document decides the look.
+   Not needed for wording, colors, small fixes or art. A rule from it that the user approves is written down here.
+2. Before a visible redesign goes in, show the user the page before and after, side by side, made in a copy of the project, and wait for their pick. A small fix they asked for goes straight in.
+3. Use the pieces above before drawing a new one. A new piece goes in `ui.py` and in the table. A new page's icon follows
    [the menu icon look](ART_DIRECTION.md#the-menu-icon-look).
-2. Take screenshots of the page on a phone and opened wide (`tools/dev/screenshots.sh one`, options `device=` and `expanded`), with a rich save (`rich`) and an empty one.
-3. Check that text is at least 22 px, taps have room, and nothing is cut off with long names or big numbers.
-4. Check that [the back button](#the-back-button) closes whatever is new, one step at a time, and add it to `tests/test_back.gd`.
+4. Take screenshots of the page on a phone and opened wide (`tools/dev/screenshots.sh one`, options `device=` and `expanded`), with a rich save (`rich`) and an empty one.
+5. Check that text is at least 22 px, taps have room, and nothing is cut off with long names or big numbers.
+6. Check that [the back button](#the-back-button) closes whatever is new, one step at a time, and add it to `tests/test_back.gd`.
