@@ -1,6 +1,6 @@
 class_name Outfits
 extends RefCounted
-## Regalia, as the game calls it: headgear and capes earned by logging tasks, never bought. Two
+## Keepsakes, as the game calls it: headgear and capes earned by logging tasks, never bought. Two
 ## tracks: your best logging streak (days in a row with at least one task) and
 ## the total number of tasks you've ever logged. Pick one on Self › Look.
 ##

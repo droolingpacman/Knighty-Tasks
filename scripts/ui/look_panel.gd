@@ -1,6 +1,6 @@
 class_name LookPanel
 extends HBoxContainer
-## Self › Look: the knight as he looks now, always in view, and everything he can change into beside him: the regalia earned by
+## Self › Look: the knight as he looks now, always in view, and everything he can change into beside him: the keepsakes earned by
 ## logging tasks (Outfits), his clothes, and his face. Each choice is a tile that shows him in it (LookTile) or a color
 ## (Swatch). A phone shows one of the three groups at a time, picked with the tabs; a wide screen all of them.
 ## The weapon in his hands and the armor's grade are the equipped ones.
@@ -12,7 +12,7 @@ const PREVIEW_CARRIED := -5 ## The same with a heavy weapon, which sticks out be
 const PREVIEW_LOW := 7 ## Pixels of his under his frame, for the head of a hammer as it lands.
 const FLOOR := 44.0 ## How high the ground he stands on is.
 const POSES := {"idle": "Stand", "run": "Run", "attack": "Attack"}
-const GROUPS := {"outfits": "Regalia", "clothes": "Clothes", "face": "Face"}
+const GROUPS := {"outfits": "Keepsakes", "clothes": "Clothes", "face": "Face"}
 const COLUMNS := 3
 const GAP := 10
 const PAD := 12
@@ -131,7 +131,7 @@ func _toggle(text: String, action: Callable, into: Dictionary, key: String) -> B
 
 
 func _build_outfits(column: Control) -> void:
-	var grid := _grid(_slab(column, "outfit", "Regalia"))
+	var grid := _grid(_slab(column, "outfit", "Keepsake"))
 	for id in [""] + Outfits.LIST.map(func(o): return o["id"]):
 		var tile := LookTile.new(LookTile.FIGURE)
 		tile.name = id if id != "" else "none"
