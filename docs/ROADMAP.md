@@ -275,7 +275,8 @@ The user's idea: hide each system until it matters, so the player never knows wh
   | Look | The first outfit is earned | It lies folded at the camp |
   | The camp | The first evening | Alistair leads him there |
 
-- **Settle with the user first,** with `/design`: which systems, when and by whom, one at a time. Also how secret it is. Seeing the next reward can be what makes someone log one more task, so the suggestion is to show the next step and hide the rest.
+- **Settle with the user first,** with `/design`: which systems, when and by whom, one at a time. Also how secret it is: the user leans towards at least hinting at the next thing and hiding the rest, since seeing
+  the next reward can be what makes someone log one more task. What such a hint looks like is explored when this is built.
 - **Never hidden:** the Ledger and adding tasks, Settings, backups and updates, and anything a save already uses. An update may not take away what a player has.
 - **Goes together with:** [the pace of the promotions](#promotions-pace-them), as most moments hang on ranks; Vesper's Favors, which send the player to pages that would have to be there by then; the red dots, which may not point at something hidden; and
   [Alistair's feathers](#the-camp-last-light-as-a-place-of-its-own) and [the Shade](#a-second-guide-his-own-shade), which already work this way. Systems built from now on get their moment in their design.
