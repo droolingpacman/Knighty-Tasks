@@ -116,7 +116,10 @@ The user doesn't want him called "hero" or "knight" any more, and moving away fr
 - **What the user wants from the name:** a lone, stoic wanderer on a personal journey, in the vein of Kirito or Spike Spiegel but not too anime. Moody and medieval, without being grim or depressing for the player.
   It fits the game's name and hints at tasks, a habit tracker in disguise. It works with [the Shade](SHADE.md) and [starting over](#starting-over-new-game-plus). Unusual rather than generic.
 - **Where it's heading: a hidden meaning.** The user likes this best: a name that sounds ordinary at first and turns out to have said the truth all along, once the Shade tells it. A name for the Shade that
-  completes it is a plus. No name so far feels quite right, so bring new ones of this kind:
+  completes it is a plus. No name for him feels right yet.
+- **Page, for the Shade, is the one name with some legs:** he seems to be a servant boy and turns out to be a page of the Ledger. It isn't settled.
+- **For now the current names stay.** The user leans towards keeping them until something better turns up, but does want a change.
+- **Names tried for the hidden meaning:**
 
   | Name | What it hides | The game's name |
   |---|---|---|
@@ -125,12 +128,21 @@ The user doesn't want him called "hero" or "knight" any more, and moving away fr
   | Ward | A guard, but also someone in another's care | |
   | Sumner | From "summoner": who summoned whom? | |
   | Proctor | From a word for one who acts for another | |
+  | Reeve, with the Shade as Page | A reeve ran an estate in his lord's stead, and the lord is the player | *In Your Stead* |
+  | Halstead, with the Shade as Page | "Stead" at the end of a real surname | *In Your Stead* |
+  | Carthew | Ends in "thew", an old word for a habit that came to mean strength | *Carthew* |
+  | Wake | The player goes first, and he's what follows | *In Your Wake* |
+
+- **Turned down by the user:** Reeve, Halstead, Carthew and Wake; none feels right.
+- **Dropped without being offered,** for how they sound or because the meaning needs a lecture: Pell (a sword-practice post, and a parchment roll of receipts), Ledgard, Alday, Latimer, Lakin, Journet, Mainprize,
+  Hest, Stedman, Armistead, Beck, Glover, Pace, Hand, Will, Eyre, Tennant, Munday, Gisli, Emery, Renat, Ewart, Trulove, Anyon, Daly, Daysman, Dargie, Boone, Arle and Lodeman.
 
 - **Other tricks tried, which drew less interest:** pairs (Morrow and Yore, for tomorrow and the past, with *Lone Morrow*; Wend and Went; Tallis and Foil, the halves of a split tally stick), a sound-alike (Hew, for "you"), a
   glitched letter (Morrow and Marrow), and Thole, Vicary and Wont.
 - **Turned down:** fire and ember names (too close to Dark Souls); plain titles such as Wanderer, Pilgrim, Oathbound, Errant, Journeyman and Dayfarer (too generic). Plain first names (Rook, Corvin, Bram) and calling him by his
   rank didn't catch on either.
-- **Before settling on one,** check the app stores and trademarks. Quick searches found games called *Morrow*, *Wend*, *Page One*, *Errant* and *Journeyman*.
+- **Before settling on one,** check the app stores and trademarks. Quick searches found games called *Morrow*, *Wend*, *Page One*, *Errant*, *Journeyman* and *Reeve*,
+  and nothing called *In Your Stead* on Steam, Google Play or the App Store.
 - **The level loses "hero" either way:** "Hero Level" on Self › Level (`level_panel.gd`), and the same words on the Promotion page, the portrait's tooltip and Vesper's
   Favors (`vesper_favors.gd`).
 - **Then every line the player reads:** Vesper's and Alistair's lines and tales, reminders, the Ledger, the ranks (`Promotion.RANKS`; crest files are named after them), README and docs.
