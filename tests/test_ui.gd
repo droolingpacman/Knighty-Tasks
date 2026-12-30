@@ -398,6 +398,33 @@ func test_vesper_stands_above_her_wares_or_beside_them_on_a_wide_screen() -> voi
 	_teardown()
 
 
+## On the Fold's inner screen she used to grow whenever a pull's results, narrower than the wares, took their place.
+func test_a_pull_leaves_vesper_where_she_stands() -> void:
+	var s := _setup()
+	s.currencies["stars"] = 999
+	var p := ShopPanel.new()
+	p.theme = UITheme.build()
+	Engine.get_main_loop().root.add_child(p)
+	_nodes.append(p)
+	for width in [ShopPanel.WIDE, 1240.0, 1480.0]:
+		p.size = Vector2(width, 1000)
+		p._arrange()
+		var seen := {}
+		for pulls in [0, 2454]: # the shortest and the longest line under a bar
+			for banner in Shop.BANNERS:
+				s.summons[banner]["pulls"] = pulls
+			p.refresh()
+			for count in [0, 1, 10, 30]: # 0: the wares
+				p.close_results()
+				if count > 0:
+					p._show_results("weapon", Shop.pull(s, "weapon", count, _game.rng))
+				for box in [p, p._body]:
+					box.notification(Container.NOTIFICATION_SORT_CHILDREN)
+				seen[p.keeper.size] = true
+		assert_eq(seen.size(), 1, "one size at %d px, not %s" % [width, seen.keys()])
+	_teardown()
+
+
 func test_shop_icons_follow_the_best_item_unlocked() -> void:
 	var s := _setup()
 	var p := _shop()

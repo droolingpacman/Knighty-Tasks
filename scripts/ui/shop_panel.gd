@@ -11,6 +11,7 @@ const RARE_GRADE := Vesper.RARE_GRADE ## Ashen: pulls this good or better ring a
 const AMOUNTS := [1, 10, 30]
 const SKILL_ICON := preload("res://assets/sprites/icons/skills/moon_flurry.png") ## Gear banners show the player's best item.
 const WIDE := 1000.0 ## From this width she stands beside her wares.
+const WARES_WIDTH := 684.0 ## The room beside her for the wares' longest line, held for a pull's results too, so she never moves.
 const BOTTOM := 12.0 ## The page's margin under the wares (main.gd).
 ## Result tiles by how many were pulled: [up to this many, tile size, tiles a row].
 const TILES := [[1, 160.0, 1], [10, 112.0, 5], [30, 92.0, 6]]
@@ -261,6 +262,7 @@ func _arrange() -> void:
 	var wide := size.x >= WIDE
 	_body.vertical = not wide
 	_side.size_flags_vertical = Control.SIZE_EXPAND_FILL if wide else Control.SIZE_FILL
+	_side.custom_minimum_size.x = WARES_WIDTH if wide else 0.0
 	for banner in _cards:
 		_cards[banner]["icon"].custom_minimum_size = Vector2(96, 96) if wide else Vector2(64, 64)
 
