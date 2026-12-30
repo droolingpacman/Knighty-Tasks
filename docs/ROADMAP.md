@@ -155,6 +155,11 @@ In: the `ui-ux-pro-max` skill's advice, fitted to [the menus' look](MENUS.md): a
 - **Check on the phone:** Challenge, tapped above and below its plate; the region map and Settings, which scroll more for their bigger buttons; the Look page's gold edge, and Keepsakes as the name for what were outfits.
 - **Done when** the user is happy with them on the phone, the flame, pin and padlock included.
 
+### Vesper stands still in the Shop
+In: she keeps her size and place when a pull's results come up, beside her on the opened Fold and under her on a phone, also right after folding ([how](MENUS.md#readability-on-a-phone)).
+- **Check on the phone:** pull on the inner screen, tap Done, fold, and pull again on the cover. She shouldn't move at any point.
+- **Done when** the user has seen her stay put on both screens.
+
 ### Deep sounds on the phone's speaker, and Battery saver
 In: 17 effects were mostly bass, which a phone's own speaker can't play, so each got a part it can ([the rule](ART_DIRECTION.md#sound-and-music)): Void Heart, Battle Tempo, Heavy Blow, Abyssal Pact, Frenzy, Battle Cry, Black Sun and its fall,
 Void Rend's close, the knight hit and fallen, a boss's horn, growl and throw, a boss or Trial lost, and the "can't do that" knock. Settings › Battery saver, off by default, draws at most 60 frames a second.
