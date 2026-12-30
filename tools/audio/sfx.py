@@ -4,6 +4,8 @@ Gritty dark fantasy, not chiptune: filtered noise for steel and impacts,
 plucked strings (Karplus-Strong) for the lute-like task sounds, inharmonic
 bells and metal rings, breathy horns, and a little reverb for the ruined-city
 mood. Short and quiet at the edges so they can repeat many times a second.
+A phone's speaker plays little below 400 Hz, so a deep sound needs a part above it
+too (`smack`, a ring, a brighter horn): check.py says which ones a phone loses.
 
     python3 tools/audio/sfx.py            # write every effect
     python3 tools/audio/sfx.py hit crit   # just these
@@ -91,6 +93,13 @@ def drum(dur=0.4, f=60, amp=1.0):
                lowpass(osc("noise", 0, 0.12), 900) * decay(0.12, 30) * 0.5 * amp)
 
 
+def smack(f=650, dur=0.1, amp=0.5):
+    """The middle of a blow, the part of a thud or drum that a phone's speaker can play: struck hide and wood."""
+    body = osc("sine", freq_curve(f * 1.25, f, dur), dur) + 0.5 * osc("sine", f * 1.59, dur)
+    skin = highpass(lowpass(osc("noise", 0, dur), 2600), 500)
+    return (body * 0.5 + skin) * decay(dur, 4 / dur) * amp
+
+
 # --- Battle --------------------------------------------------------------------
 
 def hit():
@@ -113,26 +122,27 @@ def kill():
 
 def hero_hit():
     grunt = lowpass(osc("noise", 0, 0.14), freq_curve(900, 250, 0.14)) * decay(0.14, 18) * 0.5
-    return mix(thud(70, 0.2, 1.0), grunt, (ring(420, 0.15, 25, 0.12), 0.01))
+    return mix(thud(70, 0.2, 0.9), smack(560, 0.13, 0.7), grunt, (ring(840, 0.18, 20, 0.2), 0.01))
 
 
 def hero_died():
     d = 1.4
     fall = lowpass(osc("noise", 0, d), freq_curve(700, 80, d)) * env(d, 0.01, 0.2, 0.7, 0.8) * 0.6
     fall += osc("sine", freq_curve(98, 41, d), d) * env(d, 0.01, 0.2, 0.6, 0.8) * 0.4
-    return reverb(mix(thud(55, 0.5, 1.0), fall), 0.7, 0.4)
+    armor = mix(smack(480, 0.2, 0.7), (ring(610, 0.5, 9, 0.16), 0.02), (smack(620, 0.12, 0.35), 0.3), (ring(830, 0.35, 12, 0.1), 0.31))
+    return reverb(mix(thud(55, 0.5, 1.0), fall, armor), 0.7, 0.4)
 
 
 def boss():
-    """Boss approaches: war drum and a low horn."""
-    return reverb(mix(drum(0.5, 55), (drum(0.5, 55), 0.28), (horn("D2", 1.3, 0.6, 900), 0.3),
-                      (horn("A2", 1.0, 0.35, 1100), 0.45)), 0.8, 0.35)
+    """Boss approaches: war drum and low horns."""
+    return reverb(mix(drum(0.5, 55, 0.85), (drum(0.5, 55, 0.85), 0.28), (horn("D2", 1.3, 0.6, 1900), 0.3),
+                      (horn("A2", 1.0, 0.4, 2400), 0.45), (horn("A3", 1.0, 0.32, 2400), 0.45), smack(420, 0.16, 0.6), (smack(420, 0.16, 0.6), 0.28)), 0.8, 0.35)
 
 
 def boss_windup():
     """A boss draws itself up for its special: a low growl that swells and climbs."""
     d = 0.95
-    growl = lowpass(osc("saw", freq_curve(48, 78, d), d) * (0.7 + 0.3 * osc("sine", 27, d)), freq_curve(260, 900, d)) * env(d, 0.6, 0.05, 0.9, 0.2) * 0.5
+    growl = lowpass(osc("saw", freq_curve(48, 78, d), d) * (0.7 + 0.3 * osc("sine", 27, d)), freq_curve(420, 1700, d)) * env(d, 0.6, 0.05, 0.9, 0.2) * 0.5
     air = lowpass(osc("noise", 0, d), freq_curve(300, 1800, d)) * env(d, 0.7, 0.02, 0.9, 0.15) * 0.16
     return reverb(mix(growl, air), 0.35, 0.2)
 
@@ -156,11 +166,12 @@ def boss_break():
 def boss_throw():
     """The knight is thrown: a deep blow, a rush of air and armor hitting the road."""
     air = lowpass(osc("noise", 0, 0.3), freq_curve(2400, 400, 0.3)) * env(0.3, 0.02, 0.1, 0.5, 0.16) * 0.3
-    return reverb(mix(thud(48, 0.34, 1.0), air, (thud(130, 0.1, 0.4), 0.24), (ring(520, 0.14, 22, 0.1), 0.25)), 0.35, 0.22)
+    return reverb(mix(thud(48, 0.34, 1.0), smack(520, 0.16, 0.6), air, (thud(130, 0.1, 0.4), 0.24), (ring(520, 0.14, 22, 0.1), 0.25)), 0.35, 0.22)
 
 
 def boss_failed():
-    return reverb(mix(horn("A2", 0.5, 0.45, 800), (horn("F2", 0.9, 0.45, 700), 0.35)), 0.7, 0.35)
+    return reverb(mix(horn("A2", 0.5, 0.45, 1900), horn("A3", 0.5, 0.2, 1900), (horn("F2", 0.9, 0.45, 1700), 0.35),
+                      (horn("F3", 0.9, 0.2, 1700), 0.35)), 0.7, 0.35)
 
 
 def trial():
@@ -194,9 +205,10 @@ def skill_lunge():
 
 
 def skill_heavy_blow():
-    """A ground-shaking smash: deep thud and rumble."""
+    """A ground-shaking smash: a deep thud, the crack of the ground, rumble and a few stones."""
     rumble = lowpass(osc("noise", 0, 0.5), freq_curve(600, 80, 0.5)) * decay(0.5, 7) * 0.6
-    return reverb(mix(thud(55, 0.35, 1.0), rumble, (thud(110, 0.1, 0.5), 0.01)), 0.4, 0.3)
+    stones = mix(*[(smack(f, 0.07, a), at) for f, a, at in ((900, 0.3, 0.09), (700, 0.24, 0.16), (1050, 0.16, 0.24))])
+    return reverb(mix(thud(55, 0.35, 0.9), smack(430, 0.2, 0.9), rumble, stones), 0.4, 0.3)
 
 
 def skill_thrown_dagger():
@@ -230,9 +242,9 @@ def skill_vigil():
 def skill_battle_cry():
     """A roar: a growling horn blast with a drum hit."""
     d = 0.6
-    growl = lowpass(osc("saw", 110 * (1 + 0.03 * np.sin(2 * np.pi * 30 * t_axis(d))), d), 900) \
+    growl = lowpass(osc("saw", 110 * (1 + 0.03 * np.sin(2 * np.pi * 30 * t_axis(d))), d), 1900) \
         * env(d, 0.03, 0.1, 0.8, 0.3) * 0.35
-    return reverb(mix(drum(0.4, 60, 0.8), growl, (horn("A2", 0.6, 0.4, 1200), 0.02)), 0.6, 0.35)
+    return reverb(mix(drum(0.4, 60, 0.7), smack(480, 0.14, 0.5), growl, (horn("A2", 0.6, 0.4, 2200), 0.02), (horn("A3", 0.6, 0.2, 2200), 0.02)), 0.6, 0.35)
 
 
 def skill_rend():
@@ -251,8 +263,8 @@ def skill_riposte():
 
 
 def skill_battle_tempo():
-    """A beat of the war drum: two quick low taps."""
-    return reverb(mix(drum(0.18, 95, 0.5), (drum(0.22, 75, 0.7), 0.11)), 0.25, 0.15)
+    """A beat of the war drum: two quick low taps, the sticks heard on the hide."""
+    return reverb(mix(drum(0.18, 95, 0.4), smack(720, 0.08, 0.5), (drum(0.22, 75, 0.5), 0.11), (smack(560, 0.11, 0.7), 0.11)), 0.25, 0.15)
 
 
 def skill_breakthrough():
@@ -273,10 +285,10 @@ def skill_moon_flurry():
 
 def skill_frenzy():
     """Fury let loose: two heavy heartbeats under a rough, rising growl."""
-    beats = mix(thud(62, 0.2, 0.9), (thud(74, 0.22, 1.0), 0.17))
+    beats = mix(thud(62, 0.2, 0.9), smack(430, 0.12, 0.5), (thud(74, 0.22, 1.0), 0.17), (smack(500, 0.13, 0.6), 0.17))
     d = 0.5
-    growl = lowpass(osc("saw", freq_curve(85, 150, d) * (1 + 0.04 * np.sin(2 * np.pi * 27 * t_axis(d))), d), 1000) \
-        * env(d, 0.06, 0.1, 0.8, 0.2) * 0.25
+    growl = lowpass(osc("saw", freq_curve(85, 150, d) * (1 + 0.04 * np.sin(2 * np.pi * 27 * t_axis(d))), d), 2100) \
+        * env(d, 0.06, 0.1, 0.8, 0.2) * 0.3
     return reverb(mix(beats, growl), 0.4, 0.25)
 
 
@@ -357,15 +369,15 @@ def void_close():
     d = 0.16
     suck = lowpass(osc("noise", 0, d), freq_curve(500, 5000, d)) * np.linspace(0, 1, int(d * RATE)) ** 2 * 0.4
     sub = osc("sine", freq_curve(85, 32, 0.6), 0.6) * decay(0.6, 5) * 0.8
-    return reverb(mix(suck, (thud(48, 0.4, 1.0), 0.14), (sub, 0.14), (ring(415, 0.4, 9, 0.12), 0.14)), 0.6, 0.35)
+    return reverb(mix(suck, (thud(48, 0.4, 1.0), 0.14), (sub, 0.14), (smack(520, 0.18, 0.9), 0.14), (ring(830, 0.45, 8, 0.2), 0.14)), 0.6, 0.35)
 
 
 def skill_black_sun():
     """A black sun opens: a low chord that sinks and swells while everything is drawn toward it."""
     d = 2.0
     drone = sum(osc("sine", note_hz(nn) * freq_curve(1.0, 0.89, d) * (1 + 0.004 * np.sin(2 * np.pi * 4 * t_axis(d) + i)), d)
-                for i, nn in enumerate(("D2", "A2", "D#3")))
-    drone = drone * env(d, 0.5, 0.2, 0.9, 0.3) * 0.22
+                for i, nn in enumerate(("D2", "A2", "D#3", "D4", "A4", "D#5")))
+    drone = drone * env(d, 0.5, 0.2, 0.9, 0.3) * 0.16
     wind = lowpass(osc("noise", 0, d), freq_curve(250, 1600, d)) * np.linspace(0.1, 1, int(d * RATE)) ** 2 * 0.3
     return reverb(mix((thud(50, 0.3, 0.6), 0.0), drone, wind), 0.6, 0.3)
 
@@ -375,21 +387,22 @@ def sun_fall():
     sub = osc("sine", freq_curve(75, 26, 0.9), 0.9) * decay(0.9, 4) * 0.9
     d = 0.4
     crack = lowpass(osc("noise", 0, d), freq_curve(4000, 250, d)) * env(d, 0.005, 0.08, 0.4, 0.28) * 0.5
-    return reverb(mix(thud(42, 0.5, 1.0), sub, crack, (ring(233, 0.7, 6, 0.1), 0.05)), 0.8, 0.4)
+    return reverb(mix(thud(42, 0.5, 1.0), sub, crack, smack(440, 0.25, 0.8), (ring(466, 0.8, 5, 0.22), 0.05)), 0.8, 0.4)
 
 
 def skill_abyssal_pact():
     """A pact sealed: a dark descending choir of tones and a heavy pulse."""
     d = 1.0
     choir = sum(osc("sine", note_hz(nn) * (1 + 0.006 * np.sin(2 * np.pi * 5 * t_axis(d) + i)), d)
-                for i, nn in enumerate(("D3", "F3", "G#3", "C4")))
-    choir = lowpass(choir * freq_curve(1, 0.85, d), 1200) * env(d, 0.15, 0.2, 0.7, 0.4) * 0.2
-    return reverb(mix(choir, thud(48, 0.4, 0.9), (thud(48, 0.4, 0.6), 0.45)), 0.8, 0.4)
+                for i, nn in enumerate(("D3", "F3", "G#3", "C4", "F4", "G#4", "C5")))
+    choir = lowpass(choir * freq_curve(1, 0.85, d), 2400) * env(d, 0.15, 0.2, 0.7, 0.4) * 0.2
+    return reverb(mix(choir, thud(48, 0.4, 0.8), smack(420, 0.16, 0.4), (thud(48, 0.4, 0.5), 0.45), (smack(420, 0.16, 0.3), 0.45)), 0.8, 0.4)
 
 
 def skill_void_heart():
-    """The void heart beats once under a big hit: a soft, low double thump."""
-    return lowpass(mix(thud(44, 0.18, 0.7), (thud(38, 0.2, 0.5), 0.17)), 240)
+    """The void heart beats once under a big hit: a soft, low double thump with a dull knock in it."""
+    deep = lowpass(mix(thud(44, 0.18, 0.7), (thud(38, 0.2, 0.5), 0.17)), 240)
+    return reverb(mix(deep, lowpass(mix(smack(460, 0.12, 0.6), (smack(410, 0.14, 0.45), 0.17)), 1300)), 0.3, 0.2)
 
 
 def heal():
@@ -484,8 +497,8 @@ def unlock():
 
 
 def deny():
-    """Can't do that: a dull double knock."""
-    return mix(knock(140, 0.1, 0.7), (knock(120, 0.12, 0.6), 0.09))
+    """Can't do that: a dull double knock on wood."""
+    return mix(knock(140, 0.1, 0.5), smack(520, 0.07, 0.5), (knock(120, 0.12, 0.45), 0.09), (smack(430, 0.09, 0.5), 0.09))
 
 
 def _voice(points, dur, bright=2400, purr=0.0):
@@ -553,7 +566,7 @@ def campfire():
 LOOPS = ("campfire",)  # These run on without a gap: no fades at the ends, nothing trimmed.
 SOUNDS = {name: fn for name, fn in list(globals().items())
           if callable(fn) and fn.__module__ == __name__ and name not in
-          ("swish", "thud", "ring", "chime", "horn", "drum", "main", "string", "bell", "knock", "_voice", "_noise")}
+          ("swish", "thud", "ring", "chime", "horn", "drum", "main", "string", "bell", "knock", "smack", "_voice", "_noise")}
 
 
 def main():
