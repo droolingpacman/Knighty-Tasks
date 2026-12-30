@@ -1,6 +1,6 @@
 """What the forge can draw: one function per piece, its name the piece's. See forge.py for the shapes and materials.
 
-The camp's are in forge_camp.py and forge_tent.py, a grade of armor in forge_starfallen.py, a demon in forge_demon.py, a land in forge_land.py. Only the Ledger's flame and pin
+The camp's are in forge_camp.py and forge_tent.py, a grade of armor in forge_starfallen.py, a demon in forge_demon.py, a land in forge_land.py. Only the Ledger's flame and pin and the padlock
 (nav_icons.py) are in the game: the rest are samples to judge the forge by. The game's own lands (forge_lands.py) are listed too, so that they can be compared like the rest."""
 
 import math
@@ -325,6 +325,32 @@ def streak():
     return outlined(im)
 
 
+LOCK = (
+    "..sSSSss..",
+    ".sS....sm.",
+    ".sS....sm.",
+    ".sS....sm.",
+    "GggggggggG",
+    "gbbbbbbbbn",
+    "gbbbkkbbbn",
+    "gbbbkkbbbn",
+    "gbbbkkbbnn",
+    "gbbbbbbbnn",
+    "bnnnnnnnnd")
+
+
+def lock():
+    """The padlock on what isn't open yet. Set pixel by pixel, as the flame is."""
+    inks = {"s": ("steel", 2), "S": ("steel", 4), "m": ("steel", 1), "G": ("old_gold", 5), "g": ("old_gold", 4), "b": ("old_gold", 3), "n": ("old_gold", 2), "d": ("old_gold", 1), "k": ("iron", 0)}
+    im = Image.new("RGBA", (12, 13))
+    for y, row in enumerate(LOCK, 1):
+        for x, ink in enumerate(row, 1):
+            if ink != ".":
+                material, tone = inks[ink]
+                im.putpixel((x, y), (*map(int, MATERIALS[material].tones[tone]), 255))
+    return outlined(im)
+
+
 def pin():
     """The push pin beside a pinned task, stuck in at a slant."""
     p = Piece(16)
@@ -435,6 +461,6 @@ TECHNIQUES = (sharpen, iron_hide, plunder, keen_eye, focus, butcher, quick_mind,
 ARMORS = (antlered, rimeguard)
 SKILLS = (chain_hook, frost_nova, thunder_maul)
 
-PIECES = {f.__name__: f for f in (*TECHNIQUES, *ARMORS, *SKILLS, streak, pin, barrel, gravestone, gravestone_pale, cauldron, mimic, *CAMP, cozy_tent, coast, starfallen, suit, stride, demon, flying_book)}
+PIECES = {f.__name__: f for f in (*TECHNIQUES, *ARMORS, *SKILLS, streak, pin, lock, barrel, gravestone, gravestone_pale, cauldron, mimic, *CAMP, cozy_tent, coast, starfallen, suit, stride, demon, flying_book)}
 PIECES |= {f"land_{land}": lambda paint=paint: whole(paint()) for land, paint in LANDS.items()}
-DRAWN = {**{f"land_{land}": "lands" for land in LANDS}, "coast": "lands", "tent": "props", "cozy_tent": "props", "starfallen": "icons", "streak": "icons", "suit": "creatures", "stride": "creatures", "demon": "creatures", "flying_book": "props"}  # Those that come as a finished picture, and their kind.
+DRAWN = {**{f"land_{land}": "lands" for land in LANDS}, "coast": "lands", "tent": "props", "cozy_tent": "props", "starfallen": "icons", "streak": "icons", "lock": "icons", "suit": "creatures", "stride": "creatures", "demon": "creatures", "flying_book": "props"}  # Those that come as a finished picture, and their kind.

@@ -31,6 +31,7 @@ Writes to assets/sprites/icons/nav/:
                   crossed swords (Combat Power, bosses) and a gold fleur-de-lis (trials)
     streak.png, pin.png
                   the Ledger's marks: a flame and a push pin, from the forge (forged/), shown at 2x
+    lock.png      the padlock on what isn't open yet, from the forge too; 2x in a line or a button, 3x in a Form's slot
 
 Drawn 16x16 so that shown at 3x they share the menus' pixel size (tools/art/ui.py SCALE), except PixelLab's, shown
 at 2x: the bottom tabs, Past pages and Settings, 32x32 (images.json "nav"), and the stats, 24x24 ("stats").
@@ -279,7 +280,7 @@ ICONS = {**{name: partial(tab, name) for name in TABS}, "chest_ready": chest_rea
          **{name: partial(drawn, name, "nav") for name in ("journal", "settings", "fireside", "spoils")}, "favors": lantern, "auto": auto, "menu": menu, "alert": alert, "expand": expand,
          "collapse": collapse, "previous": previous, "next": following, "edit": edit, "remove": remove, "check": check, "power": power, "trial": trial,
          **{name: partial(drawn, name) for name in STATS},
-         **{name: partial(forged, name) for name in ("streak", "pin")},
+         **{name: partial(forged, name) for name in ("streak", "pin", "lock")},
          "stat_power": partial(trained, "stat_atk"), "stat_vitality": partial(trained, "stat_hp")}
 
 
