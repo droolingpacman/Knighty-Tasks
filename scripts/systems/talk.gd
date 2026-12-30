@@ -93,11 +93,6 @@ static func holiday(day: String) -> String:
 	return ""
 
 
-## What the calendar calls the event on a day, or "".
-static func event_name(day: String) -> String:
-	return HOLIDAY_NAMES.get(holiday(day), "")
-
-
 ## Thanksgiving's day key: the fourth Thursday of November.
 static func thanksgiving(year: int) -> String:
 	var first := "%04d-11-01" % year

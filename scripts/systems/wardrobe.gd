@@ -30,6 +30,23 @@ static func occasion(day: String) -> String:
 	return ""
 
 
+## The look of a day in the calendar: its occasion, or a holiday nobody dresses for, or "".
+static func theme(day: String) -> String:
+	var id := occasion(day)
+	return id if id != "" else Talk.holiday(day)
+
+
+## What the calendar calls a day: its holiday, the occasion it's near, or "".
+static func event_name(day: String) -> String:
+	var holiday := Talk.holiday(day)
+	if holiday != "":
+		return Talk.HOLIDAY_NAMES[holiday]
+	for o in OCCASIONS:
+		if _is_during(o, day):
+			return "Around " + o["name"]
+	return ""
+
+
 ## The outfit worn on a day (today, if none is given) in the pictures at `art` (VESPER, ALISTAIR...), or "" for the everyday look.
 static func worn(art: String, day := "") -> String:
 	var id := preview if preview != "" else occasion(day if day != "" else Vesper.now()["day"])

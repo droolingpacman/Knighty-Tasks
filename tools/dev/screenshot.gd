@@ -291,6 +291,8 @@ func _process(_d) -> bool:
 			load("res://scripts/ui/journal_dialog.gd").open(root.find_children("*", "TopBar", true, false)[0])
 			var pages: Control = root.find_children("*", "JournalPanel", true, false)[0]
 			pages._selected = a.substr(8)
+			pages._year = a.substr(8, 4).to_int()
+			pages._month = a.substr(13, 2).to_int()
 			pages.refresh()
 	if frames == 4 and OS.get_cmdline_user_args().has("journal"):
 		load("res://scripts/ui/journal_dialog.gd").open(root.find_children("*", "TopBar", true, false)[0])

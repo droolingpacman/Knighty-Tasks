@@ -178,7 +178,7 @@ static func _clear(box: Node) -> void:
 
 
 ## A day: its number over a notch for each task toward the chest, all gold once it's full. A day to come is only its number, and
-## can be tapped only to read what its event is. A pennant in the corner marks an event.
+## can be tapped only to read what its event is. The days around a holiday have its border, and the holiday itself a pennant too.
 func _day_cell(key: String, day: int, today: String) -> Button:
 	var count := Game.journal.count_on(key)
 	var full := count >= Journal.DAILY_GOAL
@@ -186,17 +186,30 @@ func _day_cell(key: String, day: int, today: String) -> Button:
 	b.custom_minimum_size = CELL
 	b.focus_mode = Control.FOCUS_NONE
 	var to_come := key > today and count == 0
-	var event := Talk.event_name(key) != ""
-	b.disabled = to_come and not event
+	var theme := Wardrobe.theme(key)
+	b.disabled = to_come and theme == ""
 	# Only the day on show and today have a frame.
 	var framed := key == _selected or key == today
 	var tint := UITheme.GOLD if full else Color.WHITE
 	var strength := 0.14 if full else 0.055 if count > 0 else 0.015
 	for state in [["normal", 0.0], ["hover", 0.04], ["pressed", 0.08]]:
 		var face := Color("16181c").lerp(tint, strength + state[1])
-		b.add_theme_stylebox_override(state[0], UITheme.box(face, Color("f4ecd8") if key == _selected else UITheme.CYAN, 2, 4, 0) if framed
-			else UITheme.row(0, tint, strength + state[1]))
+		var style := UITheme.row(0, tint, strength + state[1])
+		if framed:
+			style = UITheme.box(face, Color("f4ecd8") if key == _selected else UITheme.CYAN, 2, 4, 0)
+			if theme != "": # round the holiday's border, in the gap between two days
+				style = style.duplicate()
+				style.set_expand_margin_all(6)
+		b.add_theme_stylebox_override(state[0], style)
 	b.add_theme_stylebox_override("disabled", StyleBoxEmpty.new())
+	if theme != "":
+		var border := TextureRect.new()
+		border.texture = load("res://assets/sprites/ui/day_%s.png" % theme)
+		border.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		border.size = CELL
+		border.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		border.modulate.a = 0.5 if to_come else 1.0
+		b.add_child(border)
 	var number := UITheme.label(str(day), 24, UITheme.GOLD.lightened(0.2) if full else UITheme.TEXT if count > 0 else UITheme.DIM.darkened(0.25))
 	number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	number.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -212,9 +225,9 @@ func _day_cell(key: String, day: int, today: String) -> Button:
 		notches.position = Vector2((CELL.x - NOTCHES) / 2.0, CELL.y - 21.0)
 		notches.size = Vector2(NOTCHES, 11.0)
 		b.add_child(notches)
-	if event:
+	if Talk.holiday(key) != "":
 		var flag := _pennant()
-		flag.position = Vector2(CELL.x - 22.0, 6.0)
+		flag.position = Vector2(CELL.x - 26.0, 12.0)
 		b.add_child(flag)
 	b.pressed.connect(func():
 		_selected = key
@@ -237,9 +250,9 @@ func _refresh_day() -> void:
 	_day_title.text = "%s, %s %d" % [LedgerPanel._weekday_name(DayKey.weekday(d)),
 		LedgerPanel._month_name(d.substr(5, 2).to_int()), d.substr(8, 2).to_int()]
 	var to_come := d > _today and ids.is_empty()
-	_event.text = Talk.event_name(d)
+	_event.text = Wardrobe.event_name(d)
 	_event.visible = _event.text != ""
-	_event_flag.visible = _event.visible
+	_event_flag.visible = Talk.holiday(d) != ""
 	_day_sum.text = "Still to come" if to_come else "Nothing logged" if ids.is_empty() else _count(ids.size(), "task")
 	_chest.visible = j.chests.has(d)
 	_fireside.visible = j.firesides.has(d)
