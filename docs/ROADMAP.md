@@ -91,8 +91,7 @@ Settled: no mana (cooldowns and stacks set the rhythm); second phases for Trial 
 In: [the redrawn knight](KNIGHT.md#who-he-is-on-screen), with an armor for every grade, his coat, 4 hair styles, 8 outfits, capes and all the
 weapons, three [blows](WEAPONS.md#how-he-attacks) that take turns for each kind of weapon, one-handed, two-handed and heavy stances, and the system that lets a piece or an animation be added without touching the rest. The one he replaced is in [an archive](../tools/art/archive/old_knight/README.md), out of the game.
 
-**The user decides:**
-- **[His new name](#rename-the-main-character-and-maybe-the-game).** His look is chosen: the wanderer's face and scarf with the ember look's armor (`candidates/player/`).
+His look is chosen: the wanderer's face and scarf with the ember look's armor (`candidates/player/`).
 
 **Still to do:**
 - Being thrown back, and landing.
@@ -108,61 +107,6 @@ Both wait for the monthly generations to refill. The rest of the Training and Te
 - **Thunderlid's face needs work**: he should have one eye, but the brow and sockets of two ordinary eyes still show below it, with flat grey lids laid over them. His picture is an edit that covered
   the small eyes (`trials/storm_cyclops` in `images.json`). Redraw the face with smooth skin and one brow over the one eye, and no sockets beside the nose. Then make his four animations again from it, and let the user pick from a few tries.
 - **Done when** the user has picked new ones for both.
-
-### Rename the main character, and maybe the game
-The user doesn't want him called "hero" or "knight" any more, and moving away from the knight theme may call for a new name for the game too.
-- **Choose with the user first:** what he's called, whether the game gets a new name, and how far the theme moves: several ranks are knightly
-  (Squire, Knight, Knight-Errant, Templar, Paladin, Ashen Knight...).
-- **Read this first: no personal name.** The user doesn't want him to have a name of his own. "Knight" works because it's a title or a type, and because *Knightly Tasks* plays on "nightly tasks" and says what the
-  game is for. Anything new stays near that: a type of person, in a title with a play on words about tasks, days or habits. The searches for a personal name below are closed.
-- **He may become another type than a knight;** the user is open to it. Offered, not yet judged:
-
-  | Type | The game's name | The play on words | Against it |
-  |---|---|---|---|
-  | Duelist | *The Daily Duelist* | "Daily due list". The Shade is his double, and the last duel is with himself | Plain *Duelist* is crowded, with *Yu-Gi-Oh!* and an idle game; the British spelling, "duellist", hides it less well |
-  | Warrior monk | *Old Habits* | A habit is a monk's robe. The Shade is the player's old self, and old habits die hard | Sounds like bad habits; the furthest from his armor |
-  | Free lance | *The Free Lance* | An unsworn sword for hire, whom the player's tasks pay | Reads as an app for finding work |
-  | Slayer | *Slay the Day* | Seize the day | Close to *Slay the Spire*, and cheerful rather than moody |
-  | Knight-errant | *Knight Errand* | He runs the player's errands | Steam has a *Knight's Errand* |
-  | Knight | *Day and Knight* | The player has the day, he has the night | A fitness app has the name |
-
-- **What the user wants from him:** a lone, stoic wanderer on a personal journey, in the vein of Kirito or Spike Spiegel but not too anime. Moody and medieval, without being grim or depressing for the player.
-  It fits the game's name and hints at tasks, a habit tracker in disguise. It works with [the Shade](SHADE.md) and [starting over](#starting-over-new-game-plus). Unusual rather than generic.
-- **A hidden meaning is still welcome.** In the search for a name the user liked this best: one that sounds ordinary at first and turns out to have said the truth all along, once the Shade tells it. A name for the Shade that
-  completes it is a plus.
-- **Page, for the Shade, is the one name with some legs:** he seems to be a servant boy and turns out to be a page of the Ledger. It isn't settled.
-- **For now the current names stay.** The user leans towards keeping them until something better turns up, but does want a change.
-- **Names tried for the hidden meaning:**
-
-  | Name | What it hides | The game's name |
-  |---|---|---|
-  | Stead, with the Shade as Page | He fights in the player's stead. The Shade seems to mean a servant boy, but he's a page of the Ledger, and starting over turns it. The user liked this story, not yet the names | *In Your Stead* |
-  | Page | The same page, as his own name; the first Shade is Page One, and each round is the next | *Lone Page*, *The Next Page* |
-  | Ward | A guard, but also someone in another's care | |
-  | Sumner | From "summoner": who summoned whom? | |
-  | Proctor | From a word for one who acts for another | |
-  | Reeve, with the Shade as Page | A reeve ran an estate in his lord's stead, and the lord is the player | *In Your Stead* |
-  | Halstead, with the Shade as Page | "Stead" at the end of a real surname | *In Your Stead* |
-  | Carthew | Ends in "thew", an old word for a habit that came to mean strength | *Carthew* |
-  | Wake | The player goes first, and he's what follows | *In Your Wake* |
-
-- **Turned down by the user:** Reeve, Halstead, Carthew and Wake; none feels right.
-- **Dropped without being offered,** for how they sound or because the meaning needs a lecture: Pell (a sword-practice post, and a parchment roll of receipts), Ledgard, Alday, Latimer, Lakin, Journet, Mainprize,
-  Hest, Stedman, Armistead, Beck, Glover, Pace, Hand, Will, Eyre, Tennant, Munday, Gisli, Emery, Renat, Ewart, Trulove, Anyon, Daly, Daysman, Dargie, Boone, Arle and Lodeman.
-
-- **Other tricks tried, which drew less interest:** pairs (Morrow and Yore, for tomorrow and the past, with *Lone Morrow*; Wend and Went; Tallis and Foil, the halves of a split tally stick), a sound-alike (Hew, for "you"), a
-  glitched letter (Morrow and Marrow), and Thole, Vicary and Wont.
-- **Turned down:** fire and ember names (too close to Dark Souls); plain titles such as Wanderer, Pilgrim, Oathbound, Errant, Journeyman and Dayfarer (too generic). Plain first names (Rook, Corvin, Bram) and calling him by his
-  rank didn't catch on either.
-- **Before settling on one,** check the app stores and trademarks. Quick searches found games called *Morrow*, *Wend*, *Page One*, *Errant*, *Journeyman* and *Reeve*,
-  and nothing called *In Your Stead* on Steam, Google Play or the App Store.
-- **The level loses "hero" either way:** "Hero Level" on Self › Level (`level_panel.gd`), and the same words on the Promotion page, the portrait's tooltip and Vesper's
-  Favors (`vesper_favors.gd`).
-- **Then every line the player reads:** Vesper's and Alistair's lines and tales, reminders, the Ledger, the ranks (`Promotion.RANKS`; crest files are named after them), README and docs.
-- **A new game name** also goes in `project.godot`, `export_presets.cfg`, Settings, reminders and the README, and needs a new base. **Keep** the package
-  `com.knightlytasks.app` and the ids that saves store: a new package would install as a second app, without the save.
-- Names in the code (`hero_level`, `HeroSprite`) can stay: the player never sees them.
-- **Done when** no screen, line or reminder says "hero", the user has settled what type he is and the game's name, and every line says so.
 
 ## Check on the phone
 In no order that matters: whatever comes up while playing.
@@ -510,6 +454,7 @@ Rare, found in review:
 
 ## Recently done
 Newest first. How each works is in the other docs, and the whole story in git. When this passes about 15 entries, the oldest go into the summary under them.
+- **The rename is dropped:** after a long search the user keeps the knight and *Knightly Tasks*. He gets no personal name. The names and titles that were tried are in git.
 - **[The Shade](SHADE.md) has a document:** the story of the second guide, his voice, look and limits, for when he's built.
 - **Ponytail and caveman are on in every session:** smaller changes, and shorter replies in chat ([how](WORKFLOW.md#skills-from-other-projects)).
 - **`/design`:** settles a feature with the user before it's built, and writes down what was picked and turned down. For the items here that say to settle something first.

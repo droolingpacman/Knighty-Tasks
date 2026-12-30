@@ -3,7 +3,8 @@
 **Not in the game yet.** The glitching double of the main character who knows it's all a game: his story, voice and look as far as they've been thought out. What's left to do is in the
 [roadmap](ROADMAP.md#a-second-guide-his-own-shade).
 
-"The Shade" is a working name. The real one is chosen together with [the main character's](ROADMAP.md#rename-the-main-character-and-maybe-the-game).
+"The Shade" is a working name. **Page** is the one the user sees something in: he seems to be a servant boy, and turns out to be a page of the Ledger. The main character has no name of his own and stays the knight,
+and the game stays *Knightly Tasks*, a play on "nightly tasks".
 
 ## What the user wants
 - An undead double of the main character, an earlier version of him, whom the player can talk to and fight.
