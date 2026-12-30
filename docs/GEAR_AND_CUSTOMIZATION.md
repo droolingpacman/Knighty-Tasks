@@ -194,7 +194,7 @@ Bosses and [Trial monsters](SKILLS_AND_PROMOTIONS.md#3-promotions-self--promotio
 
 ## 5. Character customization
 
-Hair, armor, cape and regalia combine freely, and each can change color ([how he's built](KNIGHT.md#the-rig)). Picked on
+Hair, armor, cape and keepsake combine freely, and each can change color ([how he's built](KNIGHT.md#the-rig)). Picked on
 Self › Look ([the page](MENUS.md#the-look-page)).
 
 | Option | Choices |
@@ -208,7 +208,7 @@ Self › Look ([the page](MENUS.md#the-look-page)).
 | Cape | Crimson, Ash, Royal blue, Gold, None (no cape), Armor's own (the default in a new game). "Armor's own" shows the [scarf and cape each armor comes with](KNIGHT.md#the-armors); his own coat has none and shows Crimson |
 | Show shoulder armor | On / Off (on his own coat; its color follows your Armor grade; off, it takes the coat's color) |
 
-### Regalia (earned by logging, never bought)
+### Keepsakes (earned by logging, never bought)
 Headgear and capes unlocked by your **best logging streak** (days in a row with at least one task logged)
 or by **tasks logged overall**. Pick one on Self › Look (`Outfits` in the code). They are single pieces worn with everything else, not whole outfits, so the game
 doesn't call them that. A banner announces each new one, and each shows its own progress on the Look page. Hoods and helms replace the hair, the mask and the crown go over it, and mantles take the
