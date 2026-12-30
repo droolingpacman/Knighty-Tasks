@@ -18,7 +18,7 @@ so pieces stretch to any size without blurring.
 | `dialog` | The stone wall in an iron frame with a gold stud in each corner | Every pop-up and menu, the title in a `band` across its top (`UITheme.frame_dialog`) |
 | `stone` | Courses of dark dressed stone, faint enough to read over | The wall behind every page |
 | `band` | An iron band with gold rivets along its lower edge | The top of every page and of the home pane |
-| `page_tab`, `page_tab_on` | A small sunken plate; the open page's is raised with gold trim | Page tabs in the band; the sunken one also for pick lists and lesser actions (`QuietButton`). The raised one is also the answer picked in Last Light |
+| `page_tab`, `page_tab_on` | A small sunken plate; the open page's is raised with gold trim | Page tabs in the band; the sunken one also for pick lists and lesser actions (`QuietButton`). The raised one is also the answer picked in Last Light, and the pick among a few `button` plates (`UITheme.pick`: Growth's x1, x10 and x100, Skills' Farming and Bosses) |
 | `socket` | An iron ring with a gold stud in each corner | Skill slots on the home pane, empty ones on the Skills page, and the icon in a detail pop-up |
 | `overlay` | See-through, a thin iron edge with gold corner brackets | The stage plate over the battle |
 | `lit` | Only light: bright gold trim and warmth fading in from the edges | Laid over any plate above by `Lamplight` |
@@ -40,7 +40,10 @@ Pages leave room. Structure is drawn with space and tone rather than frames:
 - Side margins are 20 px (`UITheme.PAGE_SIDE`), rows sit 8–14 px apart, tiles in a grid 18 px or more.
 - A page's main buttons sit centered at the bottom at their own width, not stretched wall to wall.
 - Icons that act on a row (edit, arrows) stand without a plate (`UITheme.flat_icon_button`).
-- Help text shows only when it has something to say, such as which slot to tap.
+- Only one button on a page is crimson at a time: the Ledger's New task is plain while the day's chest waits to be opened.
+- Help text shows only when it has something to say, such as which slot to tap, or which rank opens the locked one just tapped.
+- A button that would do nothing is dark, as Level all is with nothing to level.
+- No phone emoji: a small mark in a line of text is a pixel icon at 2× (the Ledger's flame and pin).
 - A pop-up dims what it opened from (`Scrim`). Its OK button is crimson only when it does something; one
   that just closes ("Done", "Close") is plain iron. The update button in Settings follows the same rule: plain while it only checks, crimson once
   there's an update to download, install or restart into.
@@ -168,11 +171,11 @@ outline; a blackletter display font was tried for them and was too hard to read 
 The game is laid out on a 720 px wide canvas, which is about 1.75 px per dp on a
 typical phone. So:
 - Text is never smaller than 22 px (`UITheme.MIN_FONT`, about 12.5sp); body text is 24–26 px. Secondary text
-  uses `DIM`, which still has 6:1 contrast on panels. Text over the battle or on tiles gets an ink outline.
+  uses `DIM`, which still has 6:1 contrast on panels; a shade darker (`DIM.darkened(0.15)`) falls under the 4.5:1 that text needs there. Text over the battle or on tiles gets an ink outline.
 - Lists scroll by dragging anywhere on them, buttons and tiles included; a drag never taps what it started
   on (`TouchScroll`).
-- Anything tapped aims for 48dp (about 84 px) of touch area: upgrade buttons are 64 px tall, a page's footer buttons
-  56–60 px with space around them, task rows 80 px and the bottom tabs 96 px.
+- Anything tapped aims for 48dp (about 84 px) of touch area: Growth's price buttons fill their row at 84 px, Training's and the Techniques' are 64 px tall, a page's footer buttons
+  56–60 px with space around them, task rows 84 px, with the check box taking taps over the row's full height, and the bottom tabs 96 px.
 - Screens of any size get the same physical size of art and text (`ScreenFit`): the canvas is at least
   720 × 1280 and grows to about 280 canvas px per inch of glass when that adds at least 20% (`MIN_GAIN`),
   so a much bigger screen (a foldable opened up) gets more room instead of bigger pixels, while ordinary

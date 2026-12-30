@@ -57,7 +57,7 @@ Past pages, Promotion and New/Edit task are redone, the user is happy with them,
 - **Next, weakest first:**
   - Growth and Stats still have small bare icons and no bars, beside Training's framed rows (`UpgradeRow`). On a 16:9 phone Stats' tabs scroll away with the page.
   - Skills has two pairs of equal buttons, over and under the slots. Level all and Equip best belong at the bottom, as on Gear, which gives the collection more room.
-  - Phone emoji among the pixel art: the flame and pin on the Ledger's rows, and the locks on the region map and Techniques.
+  - Phone emoji among the pixel art: the locks on the region map and Techniques.
 - **Done when** the menus above are redone and the user is happy with them on the phone.
 
 ### The forge: put it to work
@@ -149,6 +149,10 @@ Both wait for the monthly generations to refill. The rest of the Training and Te
 
 ## Check on the phone
 In no order that matters: whatever comes up while playing.
+
+### Ledger, Growth and Skills, touched up
+In: the `ui-ux-pro-max` skill's advice, fitted to [the menus' look](MENUS.md): a picked button is raised and gold, taps have more room, one crimson button at a time, a locked slot says what opens it, and the Ledger's flame and pin come from the forge.
+- **Done when** the user is happy with them on the phone, the flame and pin included.
 
 ### Settings, tidied
 In: a plain "Check for updates" button that turns crimson when there's an update to act on, and short help texts.
@@ -518,6 +522,7 @@ Rare, found in review:
 
 ## Recently done
 Newest first. How each works is in the other docs, and the whole story in git. When this passes about 15 entries, the oldest go into the summary under them.
+- **Ledger, Growth and Skills read and tap better:** clear picks, bigger touch areas, lighter small text and pixel marks in place of emoji ([how](MENUS.md#pages)).
 - **The rename is dropped:** after a long search the user keeps the knight and *Knightly Tasks*. He gets no personal name, and no screen says "hero" any more: his level is just "Level", on a tab called Stats. The names and titles that were tried are in git.
 - **[The Shade](SHADE.md) has a document:** the story of the second guide, his voice, look and limits, for when he's built.
 - **Ponytail and caveman are on in every session:** smaller changes, and shorter replies in chat ([how](WORKFLOW.md#skills-from-other-projects)).
