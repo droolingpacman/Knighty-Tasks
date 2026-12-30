@@ -115,9 +115,17 @@ The user doesn't want him called "hero" or "knight" any more, and moving away fr
   (Squire, Knight, Knight-Errant, Templar, Paladin, Ashen Knight...).
 - **Read this first: no personal name.** The user doesn't want him to have a name of his own. "Knight" works because it's a title or a type, and because *Knightly Tasks* plays on "nightly tasks" and says what the
   game is for. Anything new stays near that: a type of person, in a title with a play on words about tasks, days or habits. The searches for a personal name below are closed.
-- **Offered in that vein, not yet judged:** *Knight Errand* (a knight-errant who runs the player's errands; Steam has a *Knight's Errand*), *Day and Knight* (the player has the day, he has the night; a fitness app has
-  the name) and *Creature of Habit* (a habit is also a monk's robe, so he'd be a warrior monk; not checked in the stores).
-- **Still open:** whether the word "knight" itself stays.
+- **He may become another type than a knight;** the user is open to it. Offered, not yet judged:
+
+  | Type | The game's name | The play on words | Against it |
+  |---|---|---|---|
+  | Duelist | *The Daily Duelist* | "Daily due list". The Shade is his double, and the last duel is with himself | Plain *Duelist* is crowded, with *Yu-Gi-Oh!* and an idle game; the British spelling, "duellist", hides it less well |
+  | Warrior monk | *Old Habits* | A habit is a monk's robe. The Shade is the player's old self, and old habits die hard | Sounds like bad habits; the furthest from his armor |
+  | Free lance | *The Free Lance* | An unsworn sword for hire, whom the player's tasks pay | Reads as an app for finding work |
+  | Slayer | *Slay the Day* | Seize the day | Close to *Slay the Spire*, and cheerful rather than moody |
+  | Knight-errant | *Knight Errand* | He runs the player's errands | Steam has a *Knight's Errand* |
+  | Knight | *Day and Knight* | The player has the day, he has the night | A fitness app has the name |
+
 - **What the user wants from him:** a lone, stoic wanderer on a personal journey, in the vein of Kirito or Spike Spiegel but not too anime. Moody and medieval, without being grim or depressing for the player.
   It fits the game's name and hints at tasks, a habit tracker in disguise. It works with [the Shade](SHADE.md) and [starting over](#starting-over-new-game-plus). Unusual rather than generic.
 - **A hidden meaning is still welcome.** In the search for a name the user liked this best: one that sounds ordinary at first and turns out to have said the truth all along, once the Shade tells it. A name for the Shade that
