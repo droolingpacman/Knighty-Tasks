@@ -425,6 +425,29 @@ func test_a_pull_leaves_vesper_where_she_stands() -> void:
 	_teardown()
 
 
+## The first pull after folding the phone used to move her: the wares' height was still the opened screen's.
+func test_folding_the_phone_leaves_nothing_for_a_pull_to_move() -> void:
+	var s := _setup()
+	s.currencies["stars"] = 999
+	var p := ShopPanel.new()
+	p.theme = UITheme.build()
+	Engine.get_main_loop().root.add_child(p)
+	_nodes.append(p)
+	for out in [false, true]: # folded with the wares out, and with a pull's results out
+		p.size = Vector2(1240, 1070)
+		p._show_results("weapon", Shop.pull(s, "weapon", 1, _game.rng))
+		if not out:
+			p.close_results()
+		p.size = Vector2(680, 1470)
+		var held := p._side.custom_minimum_size
+		assert_eq(held.y, p._wares.get_combined_minimum_size().y, "the wares' height on this screen")
+		p._show_results("weapon", Shop.pull(s, "weapon", 1, _game.rng))
+		assert_eq(p._side.custom_minimum_size, held, "a pull changes nothing")
+		p.close_results()
+		assert_eq(p._side.custom_minimum_size, held, "nor does putting it away")
+	_teardown()
+
+
 func test_shop_icons_follow_the_best_item_unlocked() -> void:
 	var s := _setup()
 	var p := _shop()

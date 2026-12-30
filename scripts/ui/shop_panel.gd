@@ -249,10 +249,9 @@ func close_results() -> bool:
 	return true
 
 
-## Shows the wares, or hides them while a pull's results are out, which take exactly their room.
+## Shows the wares, or hides them while a pull's results are out, which take exactly their room (_arrange).
 func _show_wares() -> void:
 	var out := _results.visible
-	_side.custom_minimum_size.y = _wares.get_combined_minimum_size().y
 	_wares.visible = not out
 	refresh()
 
@@ -262,9 +261,9 @@ func _arrange() -> void:
 	var wide := size.x >= WIDE
 	_body.vertical = not wide
 	_side.size_flags_vertical = Control.SIZE_EXPAND_FILL if wide else Control.SIZE_FILL
-	_side.custom_minimum_size.x = WARES_WIDTH if wide else 0.0
 	for banner in _cards:
 		_cards[banner]["icon"].custom_minimum_size = Vector2(96, 96) if wide else Vector2(64, 64)
+	_side.custom_minimum_size = Vector2(WARES_WIDTH if wide else 0.0, _wares.get_combined_minimum_size().y) # after the icons, which set the height
 
 
 ## Vesper's words as the player walks in. Not while the page is hidden, or her news would go unheard.
