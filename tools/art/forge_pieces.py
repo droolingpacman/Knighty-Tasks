@@ -1,14 +1,17 @@
 """What the forge can draw: one function per piece, its name the piece's. See forge.py for the shapes and materials.
 
-The camp's are in forge_camp.py and forge_tent.py, a grade of armor in forge_starfallen.py, a demon in forge_demon.py, a land in forge_land.py. None of these is in the game: they're samples to
-judge the forge by. The game's own lands (forge_lands.py) are listed too, so that they can be compared like the rest."""
+The camp's are in forge_camp.py and forge_tent.py, a grade of armor in forge_starfallen.py, a demon in forge_demon.py, a land in forge_land.py. Only the Ledger's flame and pin
+(nav_icons.py) are in the game: the rest are samples to judge the forge by. The game's own lands (forge_lands.py) are listed too, so that they can be compared like the rest."""
 
 import math
 
-from forge import Piece, ball, box, cone, fibers, folds, gem, horn, plate, ring, rod, shard, smooth, tube, turned
+from PIL import Image
+
+from forge import MATERIALS, Piece, ball, box, cone, fibers, folds, gem, horn, plate, ring, rod, shard, smooth, tube, turned
 from forge_camp import CAMP
 from forge_demon import demon
 from forge_land import coast
+from forge_draw import outlined
 from forge_lands import BEATS, LANDS, flying_book
 from forge_scene import whole
 from forge_starfallen import starfallen, stride, suit
@@ -295,6 +298,45 @@ def thunder_maul():
     return p
 
 
+# --- Marks -------------------------------------------------------------------------------------------------------------
+
+FLAME = (
+    ".....1....",
+    "....11....",
+    "....121...",
+    "...1221..1",
+    "1..12221.1",
+    "11.2232111",
+    "1212332221",
+    "1222343221",
+    "1224344321",
+    "0224354320",
+    ".02345420.",
+    "..002200..")
+
+
+def streak():
+    """The flame beside a task's streak. So small that it's set pixel by pixel, in tones of ember: sculpted, its foot is cut off flat and it goes pale."""
+    im = Image.new("RGBA", (12, 14))
+    for y, row in enumerate(FLAME, 1):
+        for x, tone in enumerate(row, 1):
+            if tone != ".":
+                im.putpixel((x, y), (*map(int, MATERIALS["ember"].tones[int(tone)]), 255))
+    return outlined(im)
+
+
+def pin():
+    """The push pin beside a pinned task, stuck in at a slant."""
+    p = Piece(16)
+    for shape, material, tone in (
+            (rod((0, 4, 0), (0, 15, 0), 1.5, 1), "steel", 0.2),
+            (ball(8.4, 2.7, 8.4).at(0, 3, 0), "red", 0),
+            (rod((0, 2, 0), (0, -7, 0), 4.2, 4.6), "red", 0),
+            (ball(7, 2.6, 7).at(0, -8, 0), "red", 0.1)):
+        p.add(shape.turn(z=35), material, tone=tone)
+    return p
+
+
 # --- Scenery ----------------------------------------------------------------------------------------------------------
 
 def barrel():
@@ -393,6 +435,6 @@ TECHNIQUES = (sharpen, iron_hide, plunder, keen_eye, focus, butcher, quick_mind,
 ARMORS = (antlered, rimeguard)
 SKILLS = (chain_hook, frost_nova, thunder_maul)
 
-PIECES = {f.__name__: f for f in (*TECHNIQUES, *ARMORS, *SKILLS, barrel, gravestone, gravestone_pale, cauldron, mimic, *CAMP, cozy_tent, coast, starfallen, suit, stride, demon, flying_book)}
+PIECES = {f.__name__: f for f in (*TECHNIQUES, *ARMORS, *SKILLS, streak, pin, barrel, gravestone, gravestone_pale, cauldron, mimic, *CAMP, cozy_tent, coast, starfallen, suit, stride, demon, flying_book)}
 PIECES |= {f"land_{land}": lambda paint=paint: whole(paint()) for land, paint in LANDS.items()}
-DRAWN = {**{f"land_{land}": "lands" for land in LANDS}, "coast": "lands", "tent": "props", "cozy_tent": "props", "starfallen": "icons", "suit": "creatures", "stride": "creatures", "demon": "creatures", "flying_book": "props"}  # Those that come as a finished picture, and their kind.
+DRAWN = {**{f"land_{land}": "lands" for land in LANDS}, "coast": "lands", "tent": "props", "cozy_tent": "props", "starfallen": "icons", "streak": "icons", "suit": "creatures", "stride": "creatures", "demon": "creatures", "flying_book": "props"}  # Those that come as a finished picture, and their kind.

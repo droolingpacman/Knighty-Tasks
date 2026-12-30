@@ -29,6 +29,8 @@ Writes to assets/sprites/icons/nav/:
     edit.png, remove.png, check.png, power.png, trial.png
                   symbols the body font lacks: a quill, a red cross, a green check,
                   crossed swords (Combat Power, bosses) and a gold fleur-de-lis (trials)
+    streak.png, pin.png
+                  the Ledger's marks: a flame and a push pin, from the forge (forged/), shown at 2x
 
 Drawn 16x16 so that shown at 3x they share the menus' pixel size (tools/art/ui.py SCALE), except PixelLab's, shown
 at 2x: the bottom tabs, Past pages and Settings, 32x32 (images.json "nav"), and the stats, 24x24 ("stats").
@@ -238,6 +240,11 @@ def drawn(name, folder="stats"):
     return centered(Image.open(RAW / folder / f"{name}.png").convert("RGBA"))
 
 
+def forged(name):
+    """The forge's drawing (forge_pieces.py)."""
+    return Image.open(RAW.parent / "forged" / f"{name}.png").convert("RGBA")
+
+
 def lantern():
     """Vesper's lantern, for her Favors. The drawing's blue iron turns the near-black grey of the one she holds."""
     im = drawn("favors", "nav")
@@ -272,6 +279,7 @@ ICONS = {**{name: partial(tab, name) for name in TABS}, "chest_ready": chest_rea
          **{name: partial(drawn, name, "nav") for name in ("journal", "settings", "fireside", "spoils")}, "favors": lantern, "auto": auto, "menu": menu, "alert": alert, "expand": expand,
          "collapse": collapse, "previous": previous, "next": following, "edit": edit, "remove": remove, "check": check, "power": power, "trial": trial,
          **{name: partial(drawn, name) for name in STATS},
+         **{name: partial(forged, name) for name in ("streak", "pin")},
          "stat_power": partial(trained, "stat_atk"), "stat_vitality": partial(trained, "stat_hp")}
 
 
