@@ -80,6 +80,7 @@ The rest load when the work calls for them:
 | --- | --- |
 | `game-feel` | Screen shake, hit-stop, squash and other juice on hits and effects |
 | `game-ui-ux`, `godot-ui-control` | Layout that holds at phone sizes, containers, themes |
+| `ui-ux-pro-max` | A searchable set of general interface rules: touch targets, contrast, forms, navigation, motion. It has nothing for Godot, and the game's own look in [Menus](MENUS.md) wins over its styles, palettes and fonts |
 | `save-systems` | General save patterns behind `/save-change` |
 | `godot-gdscript` | Typed GDScript, and a check that every script compiles |
 | `systematic-debugging` | Finding a bug's root cause before fixing it |
