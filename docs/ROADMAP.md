@@ -155,6 +155,11 @@ In: the `ui-ux-pro-max` skill's advice, fitted to [the menus' look](MENUS.md): a
 - **Check on the phone:** Challenge, tapped above and below its plate; the region map and Settings, which scroll more for their bigger buttons; the Look page's gold edge, and Keepsakes as the name for what were outfits.
 - **Done when** the user is happy with them on the phone, the flame, pin and padlock included.
 
+### Holidays in Past pages
+In: every day of a holiday has its border, the day itself a small forged picture, and a tap names it ([how](MENUS.md#past-pages)).
+- **Check on the phone:** is December too busy, with nineteen bordered days? Does the fool's cap (April 1) read as a cap or a crown? Do the sunflower (June 21) and the drumstick (Thanksgiving) read?
+- **Done when** the user is happy with the borders and all eleven pictures.
+
 ### Vesper stands still in the Shop
 In: she keeps her size and place when a pull's results come up, beside her on the opened Fold and under her on a phone, also right after folding ([how](MENUS.md#readability-on-a-phone)).
 - **Check on the phone:** pull on the inner screen, tap Done, fold, and pull again on the cover. She shouldn't move at any point.
@@ -538,7 +543,6 @@ Rare, found in review:
 
 ## Recently done
 Newest first. How each works is in the other docs, and the whole story in git. When this passes about 15 entries, the oldest go into the summary under them.
-- **Past pages marks the holidays:** a border in each one's stuff on all its days, a small forged picture on the day itself, and its name on a tap ([how](MENUS.md#past-pages)). To look at on the phone: whether December is too busy, and whether the fool's cap reads.
 - **Ledger, Growth and Skills read and tap better:** clear picks, bigger touch areas, lighter small text and pixel marks in place of emoji ([how](MENUS.md#pages)).
 - **The rename is dropped:** after a long search the user keeps the knight and *Knightly Tasks*. He gets no personal name, and no screen says "hero" any more: his level is just "Level", on a tab called Stats. The names and titles that were tried are in git.
 - **[The Shade](SHADE.md) has a document:** the story of the second guide, his voice, look and limits, for when he's built.
