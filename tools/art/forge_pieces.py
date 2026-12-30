@@ -12,6 +12,7 @@ from forge_camp import CAMP
 from forge_demon import demon
 from forge_land import coast
 from forge_draw import outlined
+from forge_holidays import HOLIDAYS
 from forge_lands import BEATS, LANDS, flying_book
 from forge_scene import whole
 from forge_starfallen import starfallen, stride, suit
@@ -462,5 +463,6 @@ ARMORS = (antlered, rimeguard)
 SKILLS = (chain_hook, frost_nova, thunder_maul)
 
 PIECES = {f.__name__: f for f in (*TECHNIQUES, *ARMORS, *SKILLS, streak, pin, lock, barrel, gravestone, gravestone_pale, cauldron, mimic, *CAMP, cozy_tent, coast, starfallen, suit, stride, demon, flying_book)}
+PIECES |= HOLIDAYS
 PIECES |= {f"land_{land}": lambda paint=paint: whole(paint()) for land, paint in LANDS.items()}
-DRAWN = {**{f"land_{land}": "lands" for land in LANDS}, "coast": "lands", "tent": "props", "cozy_tent": "props", "starfallen": "icons", "streak": "icons", "lock": "icons", "suit": "creatures", "stride": "creatures", "demon": "creatures", "flying_book": "props"}  # Those that come as a finished picture, and their kind.
+DRAWN = {**{name: "icons" for name in HOLIDAYS}, **{f"land_{land}": "lands" for land in LANDS}, "coast": "lands", "tent": "props", "cozy_tent": "props", "starfallen": "icons", "streak": "icons", "lock": "icons", "suit": "creatures", "stride": "creatures", "demon": "creatures", "flying_book": "props"}  # Those that come as a finished picture, and their kind.
