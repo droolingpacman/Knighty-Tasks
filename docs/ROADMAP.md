@@ -538,7 +538,7 @@ Rare, found in review:
 
 ## Recently done
 Newest first. How each works is in the other docs, and the whole story in git. When this passes about 15 entries, the oldest go into the summary under them.
-- **Past pages marks the holidays:** a violet pennant on the day, and its name on a tap ([how](MENUS.md#past-pages)). Other events of the game can join them there.
+- **Past pages marks the holidays:** a border in each one's stuff on all its days, a pennant on the day itself, and its name on a tap ([how](MENUS.md#past-pages)). Other events of the game can join them there. Half done: the forge's twelve small icons (`forge_holidays.py`) wait for the user's pick to take the pennant's place.
 - **Ledger, Growth and Skills read and tap better:** clear picks, bigger touch areas, lighter small text and pixel marks in place of emoji ([how](MENUS.md#pages)).
 - **The rename is dropped:** after a long search the user keeps the knight and *Knightly Tasks*. He gets no personal name, and no screen says "hero" any more: his level is just "Level", on a tab called Stats. The names and titles that were tried are in git.
 - **[The Shade](SHADE.md) has a document:** the story of the second guide, his voice, look and limits, for when he's built.

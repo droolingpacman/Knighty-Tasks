@@ -174,6 +174,7 @@ PixelLab is best at finishing a picture that's already right, so a forged piece 
 | `forge_draw.py` | The pencil |
 | `forge_tools.py` | The commands: drawing, boards, pairs, measuring |
 | `forge_pieces.py` | Icons, two armors, three skills, the Ledger's flame and pin, the padlock, small things and a mimic, and the list of every piece (`PIECES`) |
+| `forge_holidays.py` | The twelve holidays at 14×14, for their days in [Past pages](MENUS.md#past-pages) (`day_...`) |
 | `forge_camp.py` | A tent and the camp's props |
 | `forge_tent.py` | The knight's own tent grown cozy |
 | `forge_land.py` | A land kept for later, the Wreckers' Coast: its five layers, and the whole of it in one picture. Older than the kit, and drawn without it |
