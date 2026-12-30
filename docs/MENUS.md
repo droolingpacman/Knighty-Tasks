@@ -197,7 +197,7 @@ typical phone. So:
   stage; the same button brings the battle back.
 - [The camp](CAMP.md) is a picture, laid out for a phone and going on past it on other screens.
 - The Shop has the camp's space too, so its header has no expand button. Its four banners fit without scrolling from a 16:9 phone up; from 1000 px wide
-  Vesper stands beside them (`ShopPanel.WIDE`).
+  Vesper stands beside them (`ShopPanel.WIDE`). The wares and a pull's results take the same room there (`WARES_WIDTH`), so she never moves or changes size.
 
 ## Changing the menus
 1. For a new page or pop-up, a change to how a page works, or a page that feels off, look up the rules that apply with the `ui-ux-pro-max` skill. It finds usability problems; this document decides the look.

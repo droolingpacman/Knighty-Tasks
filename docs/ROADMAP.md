@@ -81,7 +81,8 @@ In: `ScreenFit` keeps art and text the same size on any screen (the Fold8 Ultra'
 720 × 1680, the opened inner screen in about 1500 × 1670), the battle takes the top on any screen, and the menus add columns on a wide screen (`ReflowGrid`). The user chose "battle on top,
 wider menus" for the opened Fold.
 - **Confirm on the phone:** Settings › Cheats shows the screen size and density folded and opened. If the
-  density isn't about 420, fix `ScreenFit.DEVICES`; check that unfolding mid-game re-lays out without a
+  density isn't about 420, fix `ScreenFit.DEVICES` (a recording of the opened screen suggests about 495, a canvas
+  about 1280 wide, so screenshots with `fold8u_open` show more room than the phone has); check that unfolding mid-game re-lays out without a
   restart (it does in `unfold=`).
 - **Left to tidy when opened:** the knight stands about two thirds across a wide battle (enemies must
   still enter at the edge; maybe let them fade in nearer instead), and banners shown before a resize keep their
