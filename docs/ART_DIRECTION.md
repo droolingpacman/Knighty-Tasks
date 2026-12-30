@@ -347,16 +347,22 @@ Filtered noise is used for steel and impacts, breathy horns and war drums for bi
 rewards, and a plucked lute for the real-life side (checking off a task should feel good). No square-wave
 beeps: the effects should sound forged, not 8-bit.
 
+**Every effect must be heard on a phone's own speaker,** which plays little below about 400 Hz. A deep sound keeps its bass for headphones and gets a
+part above it: `smack` for a blow or a drum, a ring, a horn an octave up. More volume doesn't help. Run `check.py` after changing or adding an
+effect: it lists what a phone takes from each and must say that none loses more than 10 dB.
+
 | Script | Makes |
 |---|---|
 | `synth.py` | The tiny synthesizer: oscillators, envelopes, filters, echo, reverb, WAV/OGG output |
-| `sfx.py` helpers | `string` (plucked lute, Karplus-Strong), `bell`, `ring` (metal), `knock` (wood/leather), `horn`, `drum` |
+| `sfx.py` helpers | `string` (plucked lute, Karplus-Strong), `bell`, `ring` (metal), `knock` (wood/leather), `horn`, `drum`, `smack` (the middle of a blow) |
 | `sfx.py` | 65 effects → `assets/audio/sfx/*.wav`: hits, crits, kills, one per skill (`skill_<id>`: swishes and chops, a thrust, a smash, a gust, a roar, tearing steel, a parry clang, a charge into a crash, moonlit chimes, a fire roar, a streak of fire and its burst, heartbeats, a void tear and its slam, a dark choir and a sinking drone), boss horn, a boss's growl as it winds up, its special breaking and the knight being thrown, a Trial monster's roar, Trial call, promotion fanfare, level up, task check, chest, summons, upgrades, unlock, a cat's mew and startled trill, the owl's hoot and wings, and the camp's fire (a loop)… |
+| `check.py` | Nothing: it measures the effects as a phone plays them, at the volumes in `sound.gd` |
 | `music.py` | Three seamless loops → `assets/audio/music/*.ogg`: **march** (everyday battle, D minor, 96 BPM, 80 s), **boss** (bosses and Trials, D Phrygian, 126 BPM, 30 s) and **camp** (a quiet lute, no drums, 60 BPM, 80 s) |
 
 ```
 python3 tools/audio/sfx.py        # or: sfx.py hit crit  (just those)
 python3 tools/audio/music.py      # or: music.py boss
+python3 tools/audio/check.py      # or: check.py hit crit
 ```
 
 In the game, `scripts/state/sound.gd` (the `Sound` autoload) balances loudness per effect, limits how often

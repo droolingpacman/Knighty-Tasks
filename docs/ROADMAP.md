@@ -154,6 +154,13 @@ In: the `ui-ux-pro-max` skill's advice, fitted to [the menus' look](MENUS.md): a
 - **Check on the phone:** Challenge, tapped above and below its plate; the region map and Settings, which scroll more for their bigger buttons; the Look page's gold edge, and Keepsakes as the name for what were outfits.
 - **Done when** the user is happy with them on the phone, the flame, pin and padlock included.
 
+### Deep sounds on the phone's speaker, and Battery saver
+In: 17 effects were mostly bass, which a phone's own speaker can't play, so each got a part it can ([the rule](ART_DIRECTION.md#sound-and-music)): Void Heart, Battle Tempo, Heavy Blow, Abyssal Pact, Frenzy, Battle Cry, Black Sun and its fall,
+Void Rend's close, the knight hit and fallen, a boss's horn, growl and throw, a boss or Trial lost, and the "can't do that" knock. Settings › Battery saver, off by default, draws at most 60 frames a second.
+- **Listen for:** each one heard over the music on the speaker, none too loud there or on headphones. The knight being hit and Heavy Blow come often: do they wear?
+- **Battery saver:** does the phone run cooler with it, and is the scrolling still fine? If so, it could be on by default. On a 90 Hz screen 60 frames don't divide evenly, so motion may look uneven.
+- **Done when** the user is happy with the sounds, and has picked the default for Battery saver.
+
 ### Settings, tidied
 In: a plain "Check for updates" button that turns crimson when there's an update to act on, and short help texts.
 - **Done when** the user is happy with it on the phone, both checking and with an update waiting.
