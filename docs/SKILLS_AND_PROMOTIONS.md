@@ -304,7 +304,7 @@ level, more of them each level. Because EXP follows the stage you're on, the lev
 on its own and trails it a little; an old save starts at Lv 1 and quickly climbs to where its stage puts it.
 There's no cap. A level up glows on the knight with a sound and a banner.
 
-**Points.** Each level gives one point for Self › Level:
+**Points.** Each level gives one point for Self › Stats:
 
 | Attribute | Per point | Adds to |
 |---|---|---|
@@ -312,7 +312,7 @@ There's no cap. A level up glows on the knight with a sound and a banner.
 | Fortitude | +1% HP | the same % pool as armor |
 | Fortune | +1% Gold and +1% EXP | Gold found (with the amulet), and EXP from every source |
 
-Reset points is free, so there's no wrong choice. A red dot on Self › Level shows unspent points.
+Reset points is free, so there's no wrong choice. A red dot on Self › Stats shows unspent points.
 
 **Vesper's Favors** (`VesperFavors`) is a one-time chain of 34 small goals, from "Buy ATK 5 times" and
 "Check off a task" through each trial to "Become a Banneret". Each pays a Star and a Scroll (a trial 3 and
