@@ -341,8 +341,9 @@ ranks on the days in the year sim: new multipliers mean re-tuning the enemy curv
 Proposed and drafted, waiting for the user's picks. Nothing in the game has changed.
 - **Names, in order:** Nameless, Squire, Sellsword, Vanguard, Knight, Griffonheart, Banneret, Oathsworn, Nightwarden, Dawnbringer, Champion, Dragonsbane, Stormcrown, Cinderborn, Deathless, Doomseer, Voidbreaker, Legend.
   Ashen and Abyssal went because they're also gear grades, and "Knight" was in five names.
-- **Crests:** all 18 are in `tools/art/forge_crests.py` (`crest_...`), drawn by [the crests' rules](FORGE.md#the-rules-it-draws-by) and picked by blind reviewers. The user chose Deathless's crown and hasn't yet judged the latest
-  versions of the rest. Closest calls: Squire (practice sword up or down) and Legend (a wide crown or a narrow one).
+- **Crests:** all 18 are in `tools/art/forge_crests.py` (`crest_...`), drawn by [the crests' rules](FORGE.md#the-rules-it-draws-by). The user likes Doomseer, Stormcrown, Champion, Squire and Sellsword as they are, and Deathless's crown.
+  Vanguard, Oathsworn, Nightwarden, Dawnbringer, Cinderborn, Voidbreaker and Legend got shapes of their own, neither face nor shield, and wait for the user. So do a phoenix for Cinderborn and a little polish on Champion and
+  Sellsword (`VERSIONS`).
 - **To settle:** the names, whether any crest needs another go, and their size. The drafts are 56×56 with their halo and the game's are 32×32, so the top bar and the Promotion page need room for them, or the crests a smaller cut.
 - **To put them in:** `Promotion.RANKS`, the crest files (named after the ranks), Vesper's lines, tales and favors that name a rank, tests and docs. Saves keep a rank's number, so none change.
 

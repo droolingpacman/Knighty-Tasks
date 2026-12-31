@@ -73,9 +73,13 @@ Good for any art made here. The name in brackets is what does it in the code.
 - Blood hides a point: a hook with a red tip was taken for a lipstick.
 - Lightning is hand-placed, beside the thing and never across it: white against pale metal, it breaks both.
 
-**A rank's crest** (`forge_crests.py`; settled over five rounds with two blind reviewers each)
-- One subject, facing us, that a stranger names at 1x: a helm, a skull, a shield. It fills at least half the width, and all else frames it. A head seen from the side on a shield came last.
-- A face is a mask: a near-black socket under a slanted brow with a slit of light in it (`socket`). Dots and squares look startled, a closed line looks asleep. Nostrils and a full grid of teeth turn it into a cartoon.
+**A rank's crest** (`forge_crests.py`; the user's picks first, then what blind reviewers agreed on)
+- **A shape of its own beats a face or a shield.** Left alone, every crest drifts into a helm that faces us with pointy bits at its sides, and reviewers like each one: the user turned that whole set down. Ask what thing the rank's name is
+  (a lantern in a moon, a coal on fire, a ring in pieces, an eye in a horned diamond), and give it an outline no other crest has. Of 18, a third at most are faces.
+- Closed, rounded outlines beat loose ones: Champion's wreath was better whole than as separate leaves.
+- **What the user likes keeps its outline.** Better it inside only, and show that beside the old one: a test that the two have the same alpha is one line.
+- One subject that a stranger names at 1x. It fills at least half the width, and all else frames it. A head seen from the side on a shield came last.
+- Where it is a face, it's a mask: a near-black socket under a slanted brow with a slit of light in it (`socket`). Dots and squares look startled, a closed line looks asleep. Nostrils and a full grid of teeth turn it into a cartoon.
 - One brightest spot on the middle line, a cut stone or the eyes. A blank bright disc there is a hole.
 - What stands before something differs from it in brightness, not only in color. The first Dawnbringer was gold on gold, and its face was mud.
 - Big planes in light, middle and shade inside each plate (`shade`), not only a lit edge round it.
@@ -83,8 +87,7 @@ Good for any art made here. The name in brackets is what does it in the code.
 - Wings, horns and rays are few, longest at the top, and grow from behind the subject (`wing`, `rays`). Small even ones make a cog, a comb or fuzz.
 - The edge light stays on edges that face up. The halo's color drawn round every plate looked like wire, and lost each time.
 - The halo starts at Griffonheart and reaches further with rank. Low ranks are plain: iron, wood and leather, no gold hilts or red grips on a sellsword.
-- Look at the whole set at once. Neighbors differ in halo color (Doomseer's is bluer than Deathless's), and no two share a build: Knight took the green winged shield, so Vanguard went red, with spears. Many of the late ranks
-  are dark helms already, so a new crest should be something else.
+- Look at the whole set at once. Neighbors differ in halo color (Doomseer's is bluer than Deathless's), and no two share a build: Knight took the green winged shield, so Vanguard is three spears.
 - Weapons are whole: a blade, a guard, a grip, a shaft that comes out on the other side. Cut off by a shield, they're scraps.
 - Small cracks, scratches and teeth turn to noise at 2x: two long gouges beat many short ones, and a skull won without its cracks.
 
@@ -127,6 +130,7 @@ Good for any art made here. The name in brackets is what does it in the code.
 - **The user decides,** and doesn't always agree with reviewers: show every changed piece beside the old one, and put the old one back when it's preferred.
 - **Reviewers who don't know which is new** come before that. `--pairs` puts each piece as it was last kept beside the new one, left or right by chance. What wins is kept exactly as they saw it: any later change, however
   small, is compared again. Reviewers lean toward one side: a close win counts once it holds with the sides swapped.
+- **Tell reviewers what the user likes and has turned down,** in the user's words. Without it they reward what's tidy and alike, and five of the user's favorites were lost that way for a round.
 - **Several ideas for one thing** go in a row with `--choice OUT SEED NAME,NAME`, lettered and shuffled, the turned-down one among them. Give the second reviewer another seed. Draw three ideas that differ in kind before bettering any: the
   first idea bettered seldom beats a new one.
 - **`--check` measures** a piece against the library (dark enough, enough contrast, not too bare, no stray pixels and so on). One fault is common in the library itself, three are rare. The icons drawn in code before
@@ -148,7 +152,7 @@ the forge's: cleaner and more regular than the rest. Its fourteen lands were eac
 | Stove | Large calm stones, a worktop that juts out, and a warm arch (`hearth_stone`) | An arch as grey as the wall |
 | Antlered, Rimeguard and the Wreckers' Coast | All three, kept for [later](ROADMAP.md#the-wreckers-coast-a-new-land) | |
 | The knight's tent | The same tent grown cozy (`cozy_tent`) | A flag on top; another tent in its place |
-| Rank crests | The halo, and the dark faceted masks of Slayer Legend's Mithril, Orichalcum and Blue Abyss, with some crests staying shields; Deathless under a crown | Deathless under a hood; the first drafts of Knight (a helm with a plume), Dawnbringer (an all-gold mask), Deathless (a boxy skull) and Griffonheart (a beak with no face). The second versions of all but Dragonsbane wait for the user |
+| Rank crests | The halo and the cut stones of Slayer Legend's Mithril, Orichalcum and Blue Abyss. Doomseer's eye in a diamond that's neither shield nor face, Stormcrown, Champion's round wreath, Squire's one chevron and Sellsword's buckler, all as in their first drafts; Deathless under a crown | Later versions of those five, though reviewers preferred them: Doomseer and Stormcrown as helms with jagged sides, loose laurel leaves. A set that's nearly all faces and shields. The first Knight (a helm with a plume), Dawnbringer (an all-gold mask), Deathless (a boxy skull) and Griffonheart (a beak with no face) |
 | Lands | All fourteen, now the game's; the Hollow Cathedral from the start | Blurred bark and clouds; a wagon that seems pasted on; mushrooms cut off straight; slanted bookcases; the same castle, door or red X again and again; a crowded foreground; a flat-topped volcano with a thin plume; trees whose trunks shift sideways, or that stand evenly spaced; treetops all of one shape; bendy trunks and spindly boughs |
 | Bosses | | A bell for a boss; a sculpted face, which looks like a toy |
 
