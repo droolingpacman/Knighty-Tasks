@@ -338,14 +338,18 @@ ranks on the days in the year sim: new multipliers mean re-tuning the enemy curv
 - **Done when** both are in with tests and the year sim still paces to ~1 year.
 
 ### New rank names and crests
-Proposed and drafted, waiting for the user's picks. Nothing in the game has changed.
+All 18 crests are drawn, and the user wants them in the test build with their names. "Fine for now": they'll be worked on more later. Nothing in the game has changed yet.
 - **Names, in order:** Nameless, Squire, Sellsword, Vanguard, Knight, Griffonheart, Banneret, Oathsworn, Nightwarden, Dawnbringer, Champion, Dragonsbane, Stormcrown, Cinderborn, Deathless, Doomseer, Voidbreaker, Legend.
   Ashen and Abyssal went because they're also gear grades, and "Knight" was in five names.
-- **Crests:** all 18 are in `tools/art/forge_crests.py` (`crest_...`), drawn by [the crests' rules](FORGE.md#the-rules-it-draws-by). The user likes Doomseer, Stormcrown, Champion, Squire and Sellsword as they are, and Deathless's crown.
-  Vanguard, Oathsworn, Nightwarden, Dawnbringer, Cinderborn, Voidbreaker and Legend got shapes of their own, neither face nor shield, and wait for the user. So do a phoenix for Cinderborn and a little polish on Champion and
-  Sellsword (`VERSIONS`).
-- **To settle:** the names, whether any crest needs another go, and their size. The drafts are 56×56 with their halo and the game's are 32×32, so the top bar and the Promotion page need room for them, or the crests a smaller cut.
-- **To put them in:** `Promotion.RANKS`, the crest files (named after the ranks), Vesper's lines, tales and favors that name a rank, tests and docs. Saves keep a rank's number, so none change.
+- **Crests:** `tools/art/forge_crests.py` draws them into `tools/art/forged/crest_<rank>.png`, by [the crests' rules](FORGE.md#the-rules-it-draws-by).
+- **To put them in:**
+  - `Promotion.RANKS` and the comments that name ranks. A crest's file is named after its rank (`Promotion.crest`). Saves keep a rank's number, so none change.
+  - `crests.py` writes them from `forged/` in place of PixelLab's; the old files and the old words in `images.json` go. `technique_icons.py` uses its `centered`.
+  - Room for them: they're 56×56 with their halo, 48×48 without, and today's are 32×32 at 2x. The top bar (`TopBar.CREST`) and the Promotion page need it (suggested), at whole multiples only, and with the touch area no smaller.
+  - Vesper's lines, tales and favors that name a rank or speak of its crest (Griffonheart's wings, Nightwarden's tower, Champion's laurel), and any of Alistair's; the tests and docs that name one, and the project map's words.
+- **Done when** every rank shows its new name and crest in the top bar and down the Promotion page on small and tall phones, an old save opens at the rank it had, no old name is left, and tests and docs are in step.
+- **Later, more work on the crests:** try them again once they've been seen on the phone. Known weak spots: Nameless, Squire and Knight are all plain shields; five or so are round with a stone in the middle; Doomseer sits near Deathless in color.
+  Those the user likes keep their outline.
 
 ### Six more ranks, and the stages to hold them
 Agreed with the user. The artwork waits for more PixelLab generations; the design, the unlocks and the curve don't.

@@ -75,7 +75,7 @@ Good for any art made here. The name in brackets is what does it in the code.
 
 **A rank's crest** (`forge_crests.py`; the user's picks first, then what blind reviewers agreed on)
 - **A shape of its own beats a face or a shield.** Left alone, every crest drifts into a helm that faces us with pointy bits at its sides, and reviewers like each one: the user turned that whole set down. Ask what thing the rank's name is
-  (a lantern in a moon, a coal on fire, a ring in pieces, an eye in a horned diamond), and give it an outline no other crest has. Of 18, a third at most are faces.
+  (a lantern in a moon, a phoenix, a ring in pieces, an eye in a horned diamond), and give it an outline no other crest has. Of 18, a third at most are faces.
 - Closed, rounded outlines beat loose ones: Champion's wreath was better whole than as separate leaves.
 - **What the user likes keeps its outline.** Better it inside only, and show that beside the old one: a test that the two have the same alpha is one line.
 - One subject that a stranger names at 1x. It fills at least half the width, and all else frames it. A head seen from the side on a shield came last.
@@ -152,7 +152,7 @@ the forge's: cleaner and more regular than the rest. Its fourteen lands were eac
 | Stove | Large calm stones, a worktop that juts out, and a warm arch (`hearth_stone`) | An arch as grey as the wall |
 | Antlered, Rimeguard and the Wreckers' Coast | All three, kept for [later](ROADMAP.md#the-wreckers-coast-a-new-land) | |
 | The knight's tent | The same tent grown cozy (`cozy_tent`) | A flag on top; another tent in its place |
-| Rank crests | The halo and the cut stones of Slayer Legend's Mithril, Orichalcum and Blue Abyss. Doomseer's eye in a diamond that's neither shield nor face, Stormcrown, Champion's round wreath, Squire's one chevron and Sellsword's buckler, all as in their first drafts; Deathless under a crown | Later versions of those five, though reviewers preferred them: Doomseer and Stormcrown as helms with jagged sides, loose laurel leaves. A set that's nearly all faces and shields. The first Knight (a helm with a plume), Dawnbringer (an all-gold mask), Deathless (a boxy skull) and Griffonheart (a beak with no face) |
+| Rank crests | The halo and the cut stones of Slayer Legend's Mithril, Orichalcum and Blue Abyss. Doomseer's eye in a diamond that's neither shield nor face, Stormcrown, Champion's round wreath, Squire's one chevron and Sellsword's buckler, all with the outlines of their first drafts; Deathless under a crown; Cinderborn's phoenix, over a coal on fire | Later versions of those five, though reviewers preferred them: Doomseer and Stormcrown as helms with jagged sides, loose laurel leaves. A set that's nearly all faces and shields. The first Knight (a helm with a plume), Dawnbringer (an all-gold mask), Deathless (a boxy skull) and Griffonheart (a beak with no face) |
 | Lands | All fourteen, now the game's; the Hollow Cathedral from the start | Blurred bark and clouds; a wagon that seems pasted on; mushrooms cut off straight; slanted bookcases; the same castle, door or red X again and again; a crowded foreground; a flat-topped volcano with a thin plume; trees whose trunks shift sideways, or that stand evenly spaced; treetops all of one shape; bendy trunks and spindly boughs |
 | Bosses | | A bell for a boss; a sculpted face, which looks like a toy |
 
