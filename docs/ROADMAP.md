@@ -337,6 +337,14 @@ ranks on the days in the year sim: new multipliers mean re-tuning the enemy curv
   steps up every 10 stages, so pushing deeper pays even when you farm lower.
 - **Done when** both are in with tests and the year sim still paces to ~1 year.
 
+### New rank names and crests
+Proposed and drafted, waiting for the user's picks. Nothing in the game has changed.
+- **Names, in order:** Nameless, Squire, Sellsword, Vanguard, Knight, Griffonheart, Banneret, Oathsworn, Nightwarden, Dawnbringer, Champion, Dragonsbane, Stormcrown, Cinderborn, Deathless, Doomseer, Voidbreaker, Legend.
+  Ashen and Abyssal went because they're also gear grades, and "Knight" was in five names.
+- **Crests:** drafts in `tools/art/forge_crests.py`. The user likes the halo and the faceted, near-black masks of Slayer Legend's later ranks, some crests staying shields.
+- **To settle:** the names, which crests to redo, and their size. The drafts are 56×56 with their halo and the game's are 32×32, so the top bar and the Promotion page need room for them, or the crests a smaller cut.
+- **To put them in:** `Promotion.RANKS`, the crest files (named after the ranks), Vesper's lines, tales and favors that name a rank, tests and docs. Saves keep a rank's number, so none change.
+
 ### Six more ranks, and the stages to hold them
 Agreed with the user. The artwork waits for more PixelLab generations; the design, the unlocks and the curve don't.
 - **Settle with the user first:** the six names, what each rank unlocks, and where they go. After Legend is the simplest: every rank already won stays as it is. Squeezed in between the late

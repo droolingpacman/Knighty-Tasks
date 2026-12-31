@@ -180,6 +180,7 @@ PixelLab is best at finishing a picture that's already right, so a forged piece 
 | `forge_land.py` | A land kept for later, the Wreckers' Coast: its five layers, and the whole of it in one picture. Older than the kit, and drawn without it |
 | `forge_scene.py` | The kit for lands: their sizes, a layer that wraps, and what's painted in one |
 | `forge_lands.py` | The game's fourteen lands, five layers each (`land_...`), and the library's flying book, written to `assets/sprites/world/`. `--preview OUT.png` shows each with a fight in it, `OUT.gif` the library with its books on the wing |
+| `forge_crests.py` | Ideas for the 18 rank crests under new names, with halos: samples, on one board beside the game's own (`forge_crests.py OUT.png`) |
 | `forge_starfallen.py` | A grade of armor past Wyrmforged, and its sword |
 | `forge_demon.py` | A greater demon |
 | `forged/` | What they draw, never edited by hand |
