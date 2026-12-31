@@ -506,9 +506,70 @@ def legend():
 	return c.image("#ffe48a", 5)
 
 
+def runeblade():
+	"""A broad black sword, its runes alight, between two crescents of blue steel."""
+	c = Crest()
+	c.pair([(15, 6), (6, 11), (1, 21), (3, 32), (11, 41), (19, 44), (12, 36), (9, 27), (10, 17)], "blue", 3)
+	c.pair([(8, 12), (1, 6), (3, 17)], "steel", 4)
+	c.pair([(4, 31), (0, 38), (10, 41)], "steel", 3)
+	c.mid([(24, 32), (21.5, 32), (21.5, 43), (24, 43)], "black_storm", 3, 1)
+	c.mid([(24, 41), (20, 44), (24, 48)], "steel", 5)
+	c.mid([(24, -1), (17.5, 7), (17.5, 30), (24, 30)], "steel", 4)
+	c.mid([(24, 4), (20.5, 9), (20.5, 30), (24, 30)], "black_storm", 2, 0)
+	for rune in ([(24, 9), (22, 11), (24, 13), (25, 11)], [(22, 16), (25, 18), (22, 20)], [(25, 23), (22, 23), (25, 26)]):
+		c.line(rune, "black_storm", 6, False)
+	c.mid([(24, 28), (15, 27), (10, 23), (12, 31), (18, 34), (24, 35)], "steel", 4)
+	c.shade([(24, 28), (38, 23), (36, 31), (24, 35)], -1, False)
+	c.gem(31, 3.5, 5, "blue")
+	return c.image("#3c78e8", 3)
+
+
+def duskwolf():
+	"""A wolf's helm of black steel with eyes alight, a stone on its brow."""
+	c = Crest()
+	c.pair([(15, 22), (6, 16), (1, 20), (6, 25), (2, 29), (8, 32), (5, 37), (14, 37), (17, 42)], "black_storm", 3)
+	c.pair([(20, 14), (13, 10), (6, -0.5), (6, 14), (10, 22), (17, 20)], "steel", 3)
+	c.pair([(15, 14), (9, 5), (9, 14), (12, 19)], "black_storm", 1, 0, False)
+	c.mid([(24, 10), (17, 12), (11, 20), (11, 27), (16, 33), (19, 42), (24, 47)], "steel", 2)
+	c.mid([(24, 11), (19, 14), (20, 27), (19, 37), (21, 41), (24, 42)], "steel", 4, 1)
+	c.shade([(24, 11), (24, 42), (29, 37), (28, 27), (29, 14)], -1, False)
+	c.shade([(12, 27), (16, 30), (19, 41), (16, 34)], -1)
+	c.pair([(21, 24), (12, 17), (11, 20), (13, 23), (20, 27)], "black_storm", 3, 1)
+	c.socket(20, 27, "black_storm", 7, 3, 3.5)
+	c.mid([(24, 36), (20.5, 36), (22, 39.5), (24, 40.5)], "black_storm", 1, 1)
+	c.gem(17, 3.5, 6.5, "blue")
+	return c.image("#3c78e8", 3)
+
+
+def frostbound():
+	"""A star of ice: six shards round a great cut stone, chained by a black ring."""
+	c = Crest()
+	c.rays(24, 6, [(30, 21), (90, 21), (150, 21)], "blue", 3, 3.4)
+	c.disc(24, 15, "black_storm", 3)
+	c.disc(24, 10.5, "black_storm", 1, 0)
+	c.rays(24, 5, [(0, 25), (60, 24.5), (120, 24.5), (180, 24)], "mithril", 4, 4.6)
+	c.mid([(24, 13), (15, 19), (15, 29), (24, 35)], "steel", 4)
+	c.gem(24, 7.5, 9, "blue")
+	return c.image("#3c78e8", 3)
+
+
+def bladedancer():
+	"""Two curved swords that close into a ring about a stone."""
+	c = Crest()
+	c.pair([(21, 2), (10, 5), (3, 14), (2, 25), (6, 35), (14, 41), (10, 32), (9, 23), (11, 14), (16, 7)], "steel", 4)
+	c.shade([(9, 23), (10, 32), (14, 41), (9, 37), (5, 28), (6, 16), (16, 6), (11, 14)], -2)
+	c.plate([(9, 41), (12, 36), (33, 46), (31, 49)], "black_storm", 3, 1)
+	c.plate([(39, 41), (36, 36), (15, 46), (17, 49)], "black_storm", 3, 1)
+	c.pair([(6, 36), (16, 33), (18, 36), (9, 42)], "gold", 4)
+	c.mid([(24, 6), (17, 20), (14, 24), (17, 28), (24, 37)], "gold", 3)
+	c.mid([(24, 11), (18, 22), (24, 33)], "black_storm", 1, 0)
+	c.gem(22, 5, 9, "blue")
+	return c.image("#3c78e8", 3)
+
+
 CRESTS = {f.__name__: f for f in (nameless, squire, sellsword, vanguard, knight, griffonheart, banneret, oathsworn, nightwarden, dawnbringer,
 	champion, dragonsbane, stormcrown, cinderborn, deathless, doomseer, voidbreaker, legend)}
-VERSIONS = {}  # Other ideas for a crest, name -> how it's drawn, until the user picks.
+VERSIONS = {f.__name__: f for f in (runeblade, duskwolf, frostbound, bladedancer)}  # Other ideas for a crest, name -> how it's drawn, until the user picks.
 
 
 def board(path):
