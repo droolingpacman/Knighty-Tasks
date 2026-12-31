@@ -7,23 +7,23 @@ extends RefCounted
 ## [name, best stage needed (index, 0 = 1-1), unlock text]. The ATK/HP multiplier
 ## each rank grants is derived from enemy growth (see rank_multiplier()).
 const RANKS := [
-	["Recruit", 0, ""],
+	["Nameless", 0, ""],
 	["Squire", 10, "2nd skill slot"],
-	["Man-at-Arms", 20, "Techniques row 1"],
-	["Sergeant", 32, "3rd skill slot"],
+	["Sellsword", 20, "Techniques row 1"],
+	["Vanguard", 32, "3rd skill slot"],
 	["Knight", 46, "Techniques row 2"],
-	["Knight-Errant", 62, "4th skill slot"],
+	["Griffonheart", 62, "4th skill slot"],
 	["Banneret", 80, "Techniques row 3"],
-	["Templar", 98, "5th skill slot"],
-	["Warden", 116, "Offline time +2h"],
-	["Paladin", 134, "Techniques row 4"],
+	["Oathsworn", 98, "5th skill slot"],
+	["Nightwarden", 116, "Offline time +2h"],
+	["Dawnbringer", 134, "Techniques row 4"],
 	["Champion", 152, "Offline time +2h"],
-	["Warlord", 170, "6th skill slot"],
-	["Lord Commander", 188, ""],
-	["Ashen Knight", 206, ""],
-	["Grave Knight", 224, ""],
-	["Abyssal Knight", 242, ""],
-	["Voidbound", 260, ""],
+	["Dragonsbane", 170, "6th skill slot"],
+	["Stormcrown", 188, ""],
+	["Cinderborn", 206, ""],
+	["Deathless", 224, ""],
+	["Doomseer", 242, ""],
+	["Voidbreaker", 260, ""],
 	["Legend", 280, ""],
 ]
 ## Hero level a typical player has when winning each rank (from the year sim, rounded down;
@@ -56,7 +56,7 @@ const MONSTERS := [
 	["world_eater", "The End of Roads", "loom"],
 ]
 
-## What a furious Trial monster adds to the fight, by kind: from Templar on, each something of its own. Combat.twist says
+## What a furious Trial monster adds to the fight, by kind: from Oathsworn on, each something of its own. Combat.twist says
 ## when it's on; `text` stands under its bar. A broken special takes it away for a while (Combat.TWIST_LIFTED).
 const TWISTS := {
 	"elder_treant": {"kind": "regrow", "pct": 1.0, "text": "The rot heals it: break its special to stop it"}, # of its health, a second
@@ -81,9 +81,9 @@ static func name_of(rank: int) -> String:
 	return RANKS[rank][0]
 
 
-## The rank's crest (32x32, tools/art/crests.py), its file named after the rank: "man_at_arms".
+## The rank's crest (56x56 with its halo, tools/art/crests.py), its file named after the rank.
 static func crest(rank: int) -> Texture2D:
-	return load("res://assets/sprites/icons/crests/%s.png" % name_of(rank).to_lower().replace(" ", "_").replace("-", "_"))
+	return load("res://assets/sprites/icons/crests/%s.png" % name_of(rank).to_lower())
 
 
 ## The kind of monster in the Trial for `rank`, and its name.

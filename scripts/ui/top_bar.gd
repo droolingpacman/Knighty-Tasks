@@ -1,7 +1,7 @@
 class_name TopBar
 extends PanelContainer
 ## The strip above the battle, laid out as in most idle games: the hero's portrait with their
-## level and rank crest at the left, the COUNTERS with a thin EXP bar under them, and a menu button
+## level and rank crest at the left, the COUNTERS in two rows with a thin EXP bar under them, and a menu button
 ## at the right that holds Past pages and Settings. Hearts and Crystals show beside the training that spends
 ## them (CurrencyChip), and Combat Power on the Self tab.
 
@@ -10,8 +10,7 @@ signal crest_pressed
 
 const BUTTON := Vector2(76, 76) ## About 43dp drawn; the bar's padding brings the touch area to 48dp.
 const COUNTERS := ["gold", "stars", "ingots", "scrolls"]
-const GAP := [8.0, 32.0] ## Least and most between two counters: four with long amounts just fit on a phone.
-const CREST := Vector2(64, 76) ## The crest is 32x32 art at 2x, in a taller touch area.
+const CREST := Vector2(112, 112) ## The crest is 56x56 art at 2x, halo included.
 const EXP_BAR := 10.0 ## Height of the EXP bar.
 ## The menu's entries: [id, icon, text].
 const MENU := [[0, "journal", "Past pages"], [1, "settings", "Settings"]]
@@ -26,7 +25,7 @@ var _menu_was_open := false
 const REOPEN_GUARD_MS := 300
 var _row: HBoxContainer
 var _crest: TextureButton
-var _chips := HBoxContainer.new()
+var _chips := GridContainer.new()
 var _strip := Control.new() ## What the counters have room in. Not a container, so they never push the bar wider than the screen.
 var _crest_rank := -1
 var _exp_bar: ProgressBar
@@ -58,14 +57,18 @@ func _ready() -> void:
 	middle.add_theme_constant_override("separation", 2)
 	_row.add_child(middle)
 	middle.add_child(_strip)
+	_chips.columns = 2
+	_chips.add_theme_constant_override("h_separation", 8)
+	_chips.add_theme_constant_override("v_separation", 0)
 	_strip.add_child(_chips)
+	_chips.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	for key in COUNTERS:
 		var chip := CurrencyChip.new(key, 26)
 		chip.name = key
+		chip.size_flags_horizontal = Control.SIZE_EXPAND_FILL # Two even columns, still while amounts grow.
 		_chips.add_child(chip)
-	_strip.resized.connect(_space_out)
-	_chips.minimum_size_changed.connect(_space_out)
-	_space_out()
+	_chips.minimum_size_changed.connect(_make_room)
+	_make_room()
 	middle.add_child(_build_exp())
 
 	var menu_button := UITheme.flat_icon_button("menu", "Menu", BUTTON, _open_menu)
@@ -91,14 +94,8 @@ func counter(key: String) -> CurrencyChip:
 	return _chips.get_child(COUNTERS.find(key))
 
 
-## The counters share out the room their amounts leave.
-func _space_out() -> void:
-	var taken := 0.0
-	for chip in _chips.get_children():
-		taken += chip.get_combined_minimum_size().x
-	var gap := int(clampf((_strip.size.x - taken) / (COUNTERS.size() - 1), GAP[0], GAP[1]))
-	if gap != _chips.get_theme_constant("separation"):
-		_chips.add_theme_constant_override("separation", gap)
+## The strip is as tall as the counters, but never as wide as they ask.
+func _make_room() -> void:
 	_strip.custom_minimum_size.y = _chips.get_combined_minimum_size().y
 
 

@@ -39,7 +39,7 @@ var techniques := {}
 ## The Forms each set fights with (Forms): Form id -> 1, one of each row.
 var forms := {}
 var boss_forms := {}
-var rank := 0 ## Promotion rank (0 = Recruit).
+var rank := 0 ## Promotion rank (0 = Nameless).
 var hero_level := 1
 var hero_exp := 0.0 ## EXP toward the next hero level (saved as "exp").
 ## Hero level points spent per attribute (HeroLevel). Unspent points = level - 1 - these.

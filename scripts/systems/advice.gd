@@ -5,7 +5,7 @@ extends RefCounted
 
 const BETTER_SET := 1.1 ## A set is worth changing for one worth this many times as much.
 const SETS := {true: "Bosses", false: "Farming"} ## The Bosses set first: it's the one that wins Trials.
-## What the year sim's knights usually have as they win each rank, from Recruit on (its "typical" line, the middle one of its seeds): the
+## What the year sim's knights usually have as they win each rank, from Nameless on (its "typical" line, the middle one of its seeds): the
 ## ranks of the weapon, armor and ring, levels of training paid with Crystals (body) and with Hearts (heart), and of Techniques.
 const TYPICAL := {
 	"weapon": [0, 5, 5, 7, 9, 13, 14, 17, 18, 21, 21, 24, 26, 27, 30, 34, 37, 39],

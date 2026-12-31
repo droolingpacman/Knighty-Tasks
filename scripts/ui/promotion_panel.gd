@@ -115,9 +115,9 @@ func _need(box: Control) -> Dictionary:
 	return {"row": row, "what": what, "now": now, "check": check}
 
 
-## A crest at 2x its 32 px art.
+## A crest at 2x its 56 px art.
 static func _crest_rect() -> TextureRect:
-	var t := UpgradeRow.pixel_picture(null, 64)
+	var t := UpgradeRow.pixel_picture(null, 112)
 	t.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	return t
 

@@ -77,7 +77,7 @@ func test_a_locked_slot_says_which_rank_opens_it() -> void:
 	tap.pressed = true
 	tap.position = p._slots.rect_of(2).get_center()
 	p._slots._gui_input(tap)
-	assert_true(p._hint.visible and p._hint.text.contains("Sergeant"), p._hint.text)
+	assert_true(p._hint.visible and p._hint.text.contains("Vanguard"), p._hint.text)
 	p._choosing_slot = true
 	p._news = ""
 	p._slots._gui_input(tap)
@@ -552,7 +552,7 @@ func test_every_rank_has_a_crest() -> void:
 	for r in Promotion.RANKS.size():
 		var crest := Promotion.crest(r)
 		assert_true(crest != null, Promotion.name_of(r))
-		assert_eq(crest.get_size(), Vector2(32, 32))
+		assert_eq(crest.get_size(), Vector2(56, 56))
 
 
 func test_top_bar_crest_follows_the_rank() -> void:
@@ -562,6 +562,7 @@ func test_top_bar_crest_follows_the_rank() -> void:
 	s.rank += 1
 	bar._process(0.0)
 	assert_eq(bar._crest.texture_normal, Promotion.crest(s.rank))
+	assert_eq(TopBar.CREST, Promotion.crest(s.rank).get_size() * 2.0, "a whole multiple, so its pixels stay sharp")
 	var opened := [false]
 	bar.crest_pressed.connect(func(): opened[0] = true)
 	bar._crest.pressed.emit()
@@ -1494,7 +1495,7 @@ func test_the_floating_icons_keep_their_corners() -> void:
 	Engine.get_main_loop().root.add_child(view)
 	_nodes.append(view)
 	view.favor_button.refresh()
-	for at in [Vector2(720, 440), Vector2(720, 900), Vector2(1500, 900)]:
+	for at in [Vector2(720, 424), Vector2(720, 900), Vector2(1500, 900)]:
 		view.size = at
 		view._process(0.0)
 		var lantern := view.favor_button.get_rect()
@@ -1510,7 +1511,7 @@ func test_the_floating_icons_keep_their_corners() -> void:
 		assert_true(absf(sack.get_center().x - at.x / 2.0) <= 1.0, "the sack in the middle")
 		assert_true(sack.position.y >= view._stage_bar.get_rect().end.y and sack.end.y <= view._ground_y() - BattleView.HEADS, "in the open sky")
 		assert_false(sack.intersects(auto) or sack.intersects(buffs) or sack.intersects(lantern))
-		assert_eq(view.spoils.roomy, at.y > 440, "smaller with a menu open")
+		assert_eq(view.spoils.roomy, at.y > 424, "smaller with a menu open")
 		assert_true(lantern.end.x < view._hero_x() - 24.0 * BattleView.PIXEL_SCALE * 0.5, "not on the knight")
 	_game.journal = journal
 	_teardown()
@@ -1591,7 +1592,7 @@ func test_alistair_brings_the_sack() -> void:
 	_game = Engine.get_main_loop().root.get_node("Game")
 	var journal: Journal = _game.journal
 	_game.journal = Journal.new() # Last Light still waits at 8 PM
-	for case in [[7, 700, false], [14, 700, false], [14, 440, false], [20, 700, false], [20, 440, false], [2, 700, false], [7, 700, true], [20, 700, true]]:
+	for case in [[7, 700, false], [14, 700, false], [14, 424, false], [20, 700, false], [20, 424, false], [2, 700, false], [7, 700, true], [20, 700, true]]:
 		var s := _setup()
 		var combat: Combat = _game.combat
 		_game.combat = Combat.new(Stats.compute(s))
@@ -1650,7 +1651,7 @@ func test_alistairs_words_make_way_for_the_sack() -> void:
 	for i in 35:
 		view._sync_spoils(0.1)
 	assert_true(view.courier.says.visible)
-	view.size = Vector2(720, 440)
+	view.size = Vector2(720, 424)
 	view._sync_spoils(0.1)
 	assert_false(view.spoils.roomy or view.courier.says.visible)
 	assert_true(view.spoils.visible and not view.spoils.disabled)
@@ -1708,11 +1709,9 @@ func test_the_counters_fit_the_top_bar() -> void:
 		for width in [720.0, 1500.0]:
 			bar.custom_minimum_size.x = width
 			_settle(bar) # as wide as it has to be
-			bar._space_out()
 			var need: float = bar._chips.get_combined_minimum_size().x
 			assert_eq(bar.size.x, width, "the bar stays as wide as the screen")
 			assert_true(need <= bar._strip.size.x, "%s: %d px of counters, room for %d" % [amounts, need, bar._strip.size.x])
-			assert_true(bar._chips.get_theme_constant("separation") >= TopBar.GAP[0])
 	_teardown()
 
 

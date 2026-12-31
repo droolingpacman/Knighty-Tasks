@@ -1,5 +1,5 @@
 extends TestCase
-## A Trial monster's entrance, its fury at half health and the twist each one has from Templar on.
+## A Trial monster's entrance, its fury at half health and the twist each one has from Oathsworn on.
 
 const RANK := {"regrow": 7, "heads": 8, "hide": 9, "triple": 10, "rise": 11, "storm": 12, "burn": 13, "tide": 14, "ward": 15,
 	"drain": 16, "devour": 17}

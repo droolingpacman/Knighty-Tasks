@@ -8,7 +8,7 @@ extends Control
 ## button brings the battle back. The camp takes that space too, and so does
 ## the Shop inside it.
 
-const BATTLE_HEIGHT := 440.0 ## The least the battle gets.
+const BATTLE_HEIGHT := 424.0 ## The least the battle gets.
 const MENU_SHARE := 0.57 ## Of the canvas height: an open menu with the tab bar.
 const HOME_SHARE := 0.38 ## The same for the home pane.
 const FADE := 0.35 ## Seconds the camp or its shop takes to come out of the dark.

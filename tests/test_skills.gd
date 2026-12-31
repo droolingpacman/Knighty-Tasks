@@ -49,7 +49,7 @@ func test_new_skills_fill_only_unlocked_slots() -> void:
 	var s := PlayerState.new()
 	SkillBook.add_skill(s, "cleave")
 	SkillBook.add_skill(s, "lunge")
-	assert_eq(SkillBook.active(s), ["cleave"], "Recruit has one slot")
+	assert_eq(SkillBook.active(s), ["cleave"], "Nameless has one slot")
 	s.rank = 1
 	assert_true(SkillBook.equip(s, 1, "lunge"))
 	assert_eq(SkillBook.active(s), ["cleave", "lunge"])

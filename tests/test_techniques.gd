@@ -20,7 +20,7 @@ func test_each_path_has_one_in_each_row() -> void:
 func test_locked_until_rank() -> void:
 	var s := _state(1)
 	assert_false(Techniques.buy(s, "sharpen"))
-	assert_eq(Techniques.row_needs(s, 0), "Opens at Man-at-Arms")
+	assert_eq(Techniques.row_needs(s, 0), "Opens at Sellsword")
 	s.rank = 2
 	assert_true(Techniques.buy(s, "sharpen"))
 	assert_eq(Techniques.level(s, "sharpen"), 1)

@@ -66,7 +66,7 @@ static func row_open(state: PlayerState, row: int) -> bool:
 	return state.rank >= ROWS[row]["rank"] and total_levels(state) >= ROWS[row]["levels"]
 
 
-## What a closed row waits for, the rank first: "Opens at Paladin", "Opens at 80 levels (62)".
+## What a closed row waits for, the rank first: "Opens at Dawnbringer", "Opens at 80 levels (62)".
 static func row_needs(state: PlayerState, row: int) -> String:
 	if state.rank < ROWS[row]["rank"]:
 		return "Opens at %s" % Promotion.name_of(ROWS[row]["rank"])

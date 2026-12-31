@@ -93,7 +93,11 @@ func test_menus_open_past_half_and_home_stays_under_it() -> void:
 		assert_near(menu, main.MENU_SHARE, 0.001)
 		assert_near(home, main.HOME_SHARE, 0.001)
 		assert_true(home < 0.5 and menu > 0.5, "the battle leads at home, an open page gets more room")
-	var left: float = 1280.0 - main.menu_height(1280.0) - NavBar.HEIGHT - 100.0
+	var bar := TopBar.new()
+	bar.theme = UITheme.build()
+	Engine.get_main_loop().root.add_child(bar)
+	var left: float = 1280.0 - main.menu_height(1280.0) - NavBar.HEIGHT - bar.get_combined_minimum_size().y
+	bar.free()
 	assert_true(left >= main.BATTLE_HEIGHT, "under the top bar the battle keeps its least height: %s" % left)
 
 

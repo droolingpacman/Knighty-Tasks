@@ -33,7 +33,7 @@ func test_unlock_all_skills_adds_every_skill_once() -> void:
 func test_all_skill_slots_opens_them_at_any_rank_and_closes_them_again() -> void:
 	var s := PlayerState.new_game()
 	Cheats.unlock_all_skills(s)
-	assert_false(SkillBook.equip(s, 5, "rend"), "(a Recruit has one slot)")
+	assert_false(SkillBook.equip(s, 5, "rend"), "(Nameless has one slot)")
 	s.settings["dev_slots"] = true
 	assert_eq(SkillBook.open_slots(s), 6)
 	assert_true(SkillBook.equip(s, 5, "rend"))
