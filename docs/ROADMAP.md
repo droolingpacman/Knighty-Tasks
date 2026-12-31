@@ -153,6 +153,8 @@ In no order that matters: whatever comes up while playing.
 ### Rank names, their crests and the top bar
 In: 18 new rank names with the forge's crests ([how they look](ART_DIRECTION.md#rank-crests)), shown at 2x in the top bar and down [the Promotion page](MENUS.md#the-promotion-page). To make room, the top bar is taller and its counters stand in two rows.
 - **Check on the phone:** the taller top bar and its two rows; the crests at that size; Vesper's new lines for each rank. The user is trying this top bar for now. If it doesn't hold up, the next choice is the crest at 1x in the old bar, with nothing else moved; hung over the battle under the portrait, with the counters in one row, was the third idea.
+- **A new name and crest for Banneret:** the user doesn't like it, and the new one mustn't have to do with the basilisk of its Trial. Four drafts wait for the user's pick, in `VERSIONS` of `forge_crests.py`: Runeblade, Duskwolf, Frostbound and Bladedancer.
+  The one picked takes Banneret's place in `CRESTS` and `Promotion.RANKS`, in Vesper's lines, tales and favors (her last favor asks to see the flag), and in the docs and tests. The other drafts go.
 - **Later, more work on the crests:** try them again once they've been seen on the phone. Known weak spots: Nameless, Squire and Knight are all plain shields; five or so are round with a stone in the middle; Doomseer sits near Deathless in color.
   Those the user likes keep their outline.
 - **Done when** the user is happy with the top bar, and with the crests after that second pass.
