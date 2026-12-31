@@ -10,11 +10,25 @@ follow Training.DRILLS, Techniques.LIST and Forms.LIST. The game frames them its
 
 import json
 import sys
+from pathlib import Path
 
-from crests import HERE, centered
+from PIL import Image
+
 from pixel import preview
 
+HERE = Path(__file__).resolve().parent
+SIZE = 32
 FOLDERS = ("training", "techniques")
+
+
+def centered(folder, name):
+    im = Image.open(HERE / "pixellab" / folder / f"{name}.png").convert("RGBA")
+    # Hard edges only: a pixel is there or it isn't.
+    im.putalpha(im.getchannel("A").point(lambda a: 255 if a >= 128 else 0))
+    drawn = im.crop(im.getbbox())
+    out = Image.new("RGBA", (SIZE, SIZE))
+    out.paste(drawn, ((SIZE - drawn.width) // 2, (SIZE - drawn.height) // 2))
+    return out
 
 
 def main():

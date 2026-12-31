@@ -12,7 +12,7 @@ from pixel import sheet
 
 # The art each kind of piece has to stand beside: what's in the game, or its drawing where the game's is in layers.
 LIBRARY = {
-    "icons": ["assets/sprites/icons/*.png", "assets/sprites/icons/nav/*.png", "assets/sprites/icons/crests/*.png",
+    "icons": ["assets/sprites/icons/*.png", "assets/sprites/icons/nav/*.png",
         "assets/sprites/icons/gear/a*.png", "assets/sprites/icons/gear/ring*.png"],
     "props": ["tools/art/pixellab/camp/*.png", "tools/art/pixellab/chest/*.png"],
     "creatures": ["tools/art/pixellab/enemies/*.png", "tools/art/pixellab/trials/*.png"],

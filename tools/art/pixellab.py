@@ -26,9 +26,9 @@ A prop is drawn as a map object, one image per state (closed, open...), each cos
 states after the first take their colors from the first so they match. They go to
 tools/art/pixellab/<name>/<state>.png, and chest.py and the like build sheets from them.
 
-images.json holds folders of single images (the shopkeeper, the shop's shelves, the rank crests), 1
+images.json holds folders of single images (the shopkeeper, the shop's shelves, the icons), 1
 generation each, and animations made from them. They go to tools/art/pixellab/<folder>/<image>.png and
-<folder>/<animation>/NN.png; shop.py and crests.py turn them into game art. A folder's outfits are edits of
+<folder>/<animation>/NN.png; shop.py and technique_icons.py turn them into game art. A folder's outfits are edits of
 its locked images (`outfit_from`), so the face stays the same: see docs/VESPER.md and docs/ALISTAIR.md.
 
 The API key is never stored here: requests carry a placeholder that the session's network proxy

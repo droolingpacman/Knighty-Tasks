@@ -1,8 +1,8 @@
-"""Ideas for the 18 rank crests under their proposed names: 56x56, drawn from beveled plates, with a halo that grows with the rank.
+"""The 18 rank crests: 56x56, drawn from beveled plates, with a halo that grows with the rank.
 
-    python3 tools/art/forge_crests.py OUT.png      each beside the game's own crest
+    python3 tools/art/forge_crests.py OUT.png      each beside the crest now in the game
 
-Samples only (docs/FORGE.md): the game's crests are still crests.py's. In forge.py each is a piece called crest_NAME. Coordinates are pixels. Everything mirrors across x = 24,
+In forge.py each is a piece called crest_NAME, kept in forged/, and crests.py puts those in the game. Coordinates are pixels. Everything mirrors across x = 24,
 so a shape is given by its left half.
 """
 
@@ -512,19 +512,17 @@ VERSIONS = {}  # Other ideas for a crest, name -> how it's drawn, until the user
 
 
 def board(path):
-	"""Each beside the game's crest of today, at one scale, then the row of them at 1x."""
-	old = ("recruit squire man_at_arms sergeant knight knight_errant banneret templar warden paladin champion warlord lord_commander "
-		"ashen_knight grave_knight abyssal_knight voidbound legend").split()
+	"""Each beside the crest now in the game, at one scale, then the row of them at 1x."""
 	w, h, across = 340, 214, 3
 	out = Image.new("RGBA", (w * across, h * 6 + 70), (30, 27, 36, 255))
 	pen = ImageDraw.Draw(out)
-	for i, (draw, was) in enumerate(zip(CRESTS.values(), old)):
+	for i, (name, draw) in enumerate(CRESTS.items()):
 		im, x, y = draw(), i % across * w, i // across * h
-		before = Image.open(ROOT / f"assets/sprites/icons/crests/{was}.png").convert("RGBA")
-		out.alpha_composite(before.resize((96, 96), 0), (x + 22, y + 40))
+		before = Image.open(ROOT / f"assets/sprites/icons/crests/{name}.png").convert("RGBA")
+		out.alpha_composite(before.resize((112, 112), 0), (x + 14, y + 34))
 		out.alpha_composite(im.resize((168, 168), 0), (x + 146, y + 6))
-		pen.text((x + 70, y + 190), was.replace("_", " ").title(), "#8c8494", anchor="mm", font_size=15)
-		pen.text((x + 230, y + 190), f"{i + 1}  {draw.__name__.capitalize()}", "#f0dca0", anchor="mm", font_size=19)
+		pen.text((x + 70, y + 190), "In the game", "#8c8494", anchor="mm", font_size=15)
+		pen.text((x + 230, y + 190), f"{i + 1}  {name.capitalize()}", "#f0dca0", anchor="mm", font_size=19)
 		out.alpha_composite(im, (i * 56 + 6, h * 6 + 6))
 	out.save(path)
 
