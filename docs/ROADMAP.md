@@ -425,7 +425,7 @@ a point where nothing moves forward any more.
 The user's idea: something is always coming for him, the passing of time itself, and it's why he [starts over](#starting-over-new-game-plus). It can't take what the player has done, and nobody can know what that was worth without having done it
 themselves. "Entropy" is a working name. The user has read what follows and wants it kept; its details are suggestions.
 - **What it is:** the wearing-out of everything made up: swords, ranks, roads. It isn't evil or angry, and nobody beats it for good. The Ledger is real, so it can't touch it, nor who the player became by filling it.
-- **Its name:** only [the Shade](SHADE.md) calls it Entropy, as he knows the player's world. To Vesper it's "Closing Time", to Alistair "the Quiet".
+- **Its name:** only [the Shade](SHADE.md) calls it Entropy, as he knows the player's world. To Vesper it's "Closing Time", to Alistair "the Quiet": they sense it coming, but still never learn what the Shade knows.
 - **Signs of it that are in the game already:** the World-Eater of Legend's Trial, "The End of Roads", holds a black sun and steals time ("That was its dog," says the Shade). The Abyssal Spire has a black sun and ends in "The Final Dark".
   Vesper's clock stopped years ago, which may be why it never found her shop. The Shade's glitches may be where it bit him.
 - **How it could unfold:** an odd line from the Shade early on; by the middle of the year he looks at the road behind; in the last land the black sun grows and he names it; after that it's there, and waits until the player turns to face it.
@@ -447,7 +447,7 @@ themselves. "Entropy" is a working name. The user has read what follows and want
   - Nobody can do the player's growing for them, but no line may say they should be alone or not ask for help.
 - **Settle with the user first,** when it's time to build it:
   - which ending;
-  - when it can first be faced: after Legend, with the [six more ranks](#six-more-ranks-and-the-stages-to-hold-them) as a road for those who stay (suggested), around day 345, or after the very last rank, which the six would push well past a year;
+  - when it can first be faced: after Legend, already past the first year, with the [six more ranks](#six-more-ranks-and-the-stages-to-hold-them) as a road for those who stay (suggested); on reaching the Abyssal Spire, around day 345, the closest to a year; or after the very last of the six, later still;
   - what comes through besides the Ledger: one item the player picks, as a look only (suggested), nothing, or a small lasting bonus.
 - **Done when** the ending the user picked leads into starting over, a player who isn't ready can leave it waiting, and its motion is checked in captures.
 
