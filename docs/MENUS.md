@@ -71,8 +71,8 @@ Pages leave room. Structure is drawn with space and tone rather than frames:
 
 - A currency shows in one place at a time: Gold, Stars, Ingots and Scrolls are always in the top bar, so a page never repeats them. Hearts and
   Crystals show on the Training page that spends them (`CurrencyChip`).
-- The top bar's four counters just fit a phone at 26 px with amounts like "44.4K". The gaps between them give way first, from 32 px down to 8 (`TopBar.GAP`), so a fifth
-  counter wouldn't fit.
+- The top bar's four counters stand in two rows of two, which leaves the rank's crest its full 2× (`TopBar.CREST`) and the counters room for any amount. The two columns are even, so nothing moves while Gold counts up.
+  The bar is 125 px tall, and over an open menu on a 16:9 phone that leaves the battle its least height (`BATTLE_HEIGHT` in `main.gd`): a taller bar would push the tab bar off the screen.
 
 ## The back button
 Android's back button and edge swipe go back one step, whatever is on top first (`go_back` in `main.gd`):

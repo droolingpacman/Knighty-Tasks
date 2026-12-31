@@ -81,6 +81,7 @@
 	],
 	"roadmap": {
 		"Check on the phone": {
+			"Rank names, their crests and the top bar": ["Ranks and crests", "New names, new crests, a taller top bar"],
 			"Skills and boss fights": ["Boss fights", "Time to break a special, and being thrown back"],
 			"Level flow: ten waves to a stage": ["Level flow", "Running, waves and lap length, early to late"],
 			"Smart Ledger and Last Light": ["The Ledger", "Its order, and backing up to a file"],
@@ -107,7 +108,7 @@
 			"Rally and deepest-stage rewards": ["Rally", "A Big task starts an hour of double Gold and EXP"],
 			"Six more ranks, and the stages to hold them": ["Six more ranks", "And the stages to hold them"],
 			"Stage rewards: per-kill materials, gear drops": ["Stage rewards", "Materials and low-grade gear from kills"],
-			"Orders (the class ladder)": ["Orders", "A second ladder of permanent power, from Templar"],
+			"Orders (the class ladder)": ["Orders", "A second ladder of permanent power, from Oathsworn"],
 			"Home-screen widget": ["Home-screen widget", "Check off tasks without opening the app"],
 			"The Wreckers' Coast: a new land": ["The Wreckers' Coast", "A new land, already drawn"],
 			"Two new armors: Antlered and Rimeguard": ["Two new armors", "Antlered and Rimeguard"]

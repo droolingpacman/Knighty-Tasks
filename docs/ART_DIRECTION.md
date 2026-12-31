@@ -77,7 +77,7 @@ Gear, skills, crests and glows all use the grade's color (`Balance.GRADE_COLORS`
 - Godot is already set to "nearest" filtering, so pixels stay sharp when scaled up.
 
 ## How the art is made
-Characters, the treasure chest, the Shop, the rank crests and most icons are drawn by [PixelLab](https://www.pixellab.ai) (AI pixel art) through
+Characters, the treasure chest, the Shop and most icons are drawn by [PixelLab](https://www.pixellab.ai) (AI pixel art) through
 its API; everything else is drawn by code. All of it lives in `tools/art/` (requires Python 3 + Pillow). Change a script and run
 `tools/art/build_all.sh` to regenerate everything; every frame updates together. That never calls PixelLab:
 its raw frames are kept in `tools/art/pixellab/`.
@@ -111,8 +111,8 @@ PixelLab draws them looking slightly down, so a box's base is a V; asking for a 
 doesn't change that, and an edit that shut the open chest's lid levelled the base but lost the lock and
 detail. So the art script sinks each prop into the road instead (see `chest.py`).
 
-**Single images:** `images.json` describes pictures drawn in one go (the shopkeeper, the shop's shelves, the
-crests, the icons), 1 generation each, the animations made from one, and edits of one picture. PixelLab's *pixen* model
+**Single images:** `images.json` describes pictures drawn in one go (the shopkeeper, the shop's shelves,
+the icons), 1 generation each, the animations made from one, and edits of one picture. PixelLab's *pixen* model
 drew the clearest faces and emblems at these sizes; its Pro Flash model came out darker and muddier at five times the
 price. Icons that name one object and say "no people" come out plainest.
 
@@ -201,7 +201,7 @@ lantern in `nav_icons.py`, needs [a new base](DESIGN.md#updates).
 | `app_icon.py` | [The app icon](#the-app-icon) in all its forms, the start-up screen's lantern and the reminders' small white one |
 | `owl.py` | [Alistair](ALISTAIR.md) sitting and flying, and its perch, plain and under snow |
 | `camp.py` | [The camp](CAMP.md) in layers, plain and under snow: woods, clearing, shop front with its board and doorway, Vesper passing in it, tent, fire, the knight's weapons standing in the ground, holiday pieces, skies, and the Hollow Cathedral and the Sunken Library from outside |
-| `crests.py` | The 18 rank crests (32×32), centered and with hard edges |
+| `crests.py` | The 18 [rank crests](#rank-crests) (56×56), copied from what the forge drew |
 | `fx.py` | In white, tinted in game: the burst ring of a level up and the aura that loops under the knight while a buff lasts (in the buff's grade color); a white star spark for blows that don't kill; and, in full color, the death burst (a flash, spark streaks, red bits that arc and fall) |
 | `skill_fx.py` | One effect sheet per skill (48×48 frames, 64×64 for Rend, the rolling Ember Wave, Heartfire's burst, Void Rend, Abyssal Pact and the hanging Black Sun, 96×96 for Cleave, the two charges on their way, Cinder Step's burst and Black Sun's fall, 128×128 for Battle Cry, 136×136 for Whirlwind, 112×112 for the draw before Moonlit Flurry, 80×80 for a Frenzy swing and 24×24 for the dagger, Full Moon's moon and Heartfire's ember, 32×32 for Void Heart), wilder with each grade ([the slow build-up](DESIGN.md#1-the-vision-in-one-paragraph)), in full color on the skill's grade color: a plain steel arc two enemies long, a thrust, a ground smash with dust, a dagger turning in flight, green gusts and rising motes, steel arcs whirling round him, Vigil's ring with its two sentry lights, a blunt burst for the shoulder, sound waves, an armor-tearing X, a parry spark and counter, a bow of air pushed ahead of his shoulder with speed lines and dust, one long draw of moonlight and the slim crescent cuts that follow it, fury streaks and wide violet swings, a small moon waxing and the ring of light when it's full, a moon pouring into a pool, a low bank of flames rolling along the road, a blood sigil, a small flare of cinders, a streak of fire with a ragged tail and the low fan of flames it ends in, a hot line driven home with the ember it leaves and its burst, a line of light that parts into a narrow black tear and slams shut, a pact sigil with tendrils, a black sun in a thin crimson rim that swells as it falls, and one small beat of a dark heart; and the 8×8 status markers over enemies (blood drop, flame, star, cracked shield) |
 | `ui.py` | The [menu kit](MENUS.md): iron and crimson buttons, riveted frames, tabs, bars, lever toggles, the shield slider grip |
@@ -248,21 +248,21 @@ the knight's height to about 4 (he is 41 art pixels tall, a land's boss about 90
 | Trial for | Monster | Called | Comes in | Attack, special |
 |---|---|---|---|---|
 | Squire | Dire Badger | Old Gnasher | walks | a bite, a roar and a drop onto all fours |
-| Man-at-Arms | Dire Bear | Mother Thornhide | stomps | a swipe, a rearing slam |
-| Sergeant | Ogre, a chain on his wrist | Grubb the Toll-Keeper | stomps | a swing of his club, an overhead smash |
+| Sellsword | Dire Bear | Mother Thornhide | stomps | a swipe, a rearing slam |
+| Vanguard | Ogre, a chain on his wrist | Grubb the Toll-Keeper | stomps | a swing of his club, an overhead smash |
 | Knight | Burrow Wyrm | Undermaw | rises out of the road | a bite, a slam of its whole head |
-| Knight-Errant | Griffon | Skarnwing | swoops in | its beak, both talons |
+| Griffonheart | Griffon | Skarnwing | swoops in | its beak, both talons |
 | Banneret | Basilisk | Stonegaze | walks | a bite, venom |
-| Templar | Elder Treant | Grandfather Rot | stomps | a swipe, both fists down |
-| Warden | Hydra | The Quarrel | stomps | one head's bite, all of them |
-| Paladin | Frozen Mammoth, a skull for a face | Winterback | stomps | its tusks, a rearing slam that throws up ice |
+| Oathsworn | Elder Treant | Grandfather Rot | stomps | a swipe, both fists down |
+| Nightwarden | Hydra | The Quarrel | stomps | one head's bite, all of them |
+| Dawnbringer | Frozen Mammoth, a skull for a face | Winterback | stomps | its tusks, a rearing slam that throws up ice |
 | Champion | Chimera, lion and goat | Threefold | stomps | a swipe, fire |
-| Warlord | Bone Dragon, green fire in its ribs | Cairnwing | rises out of the road | a bite, ghost fire |
-| Lord Commander | Storm Cyclops | Thunderlid | stomps | a swing of his hammer, an overhead one in lightning |
-| Ashen Knight | Ash Dragon | Cindermaw | swoops in | a bite, fire |
-| Grave Knight | Leviathan in its pool | The Drowned King | rises | a bite, a burst of water |
-| Abyssal Knight | Fallen Seraph, black wings and a gold mask | Ashen Grace | swoops in | a thrust of its burning sword, an overhead blow |
-| Voidbound | Void Titan, a star in its chest | Hollowheart | looms | a punch, both fists down in a burst of light |
+| Dragonsbane | Bone Dragon, green fire in its ribs | Cairnwing | rises out of the road | a bite, ghost fire |
+| Stormcrown | Storm Cyclops | Thunderlid | stomps | a swing of his hammer, an overhead one in lightning |
+| Cinderborn | Ash Dragon | Cindermaw | swoops in | a bite, fire |
+| Deathless | Leviathan in its pool | The Drowned King | rises | a bite, a burst of water |
+| Doomseer | Fallen Seraph, black wings and a gold mask | Ashen Grace | swoops in | a thrust of its burning sword, an overhead blow |
+| Voidbreaker | Void Titan, a star in its chest | Hollowheart | looms | a punch, both fists down in a burst of light |
 | Legend | World-Eater, a black sun in its jaws | The End of Roads | looms | a claw, a flare of the sun |
 
 The recipe is the enemies', with these differences:
@@ -334,12 +334,16 @@ The four banners are listed below her (beside her on a wide screen), each gear b
 the list's place as a grid of tiles, rare ones in a pulsing glow, with Done and Again under them.
 
 ### Rank crests
-One per rank, shown in the top bar and down the Promotion page (ranks still to come are dimmed). Colors follow
-the gear grades and trim grows with rank: a rusted blank shield (Recruit), iron with one mark, then two (Squire,
-Man-at-Arms), green (Sergeant, Knight with a sword), blue (Knight-Errant winged, Banneret with a banner, Templar with a
-cross), violet (Warden's tower, Paladin's sun, Champion's laurel), crimson (Warlord's axes, Lord Commander's
-crown), then the dark ones: Ashen Knight's horned embers, Grave Knight's skull, Abyssal Knight's eye, Voidbound's void, and
-Legend's white wings, crown and gem.
+One per rank, 56×56 with its halo, shown at 2× in the top bar and down the Promotion page (ranks still to come are dimmed).
+[The forge](FORGE.md) draws them (`forge_crests.py`, by [its rules](FORGE.md#the-rules-it-draws-by)), and `crests.py` puts them in the game under their rank's name. Trim grows with rank, and from
+Griffonheart on a halo does too:
+- **Plain, no halo:** Nameless (a rusted shield, its emblem scraped off), Squire (iron, one chevron), Sellsword (a buckler over two swords), Vanguard (three spears bound in red), Knight (a sword on a winged green shield).
+- **A faint halo:** Griffonheart (a griffon's face, wings raised), Banneret (his own blue banner), Oathsworn (a silver cross on a gold ring).
+- **Brighter:** Nightwarden (a lantern in a crescent moon), Dawnbringer (a sun), Champion (a laurel round a violet stone), Dragonsbane (a dragon's skull with the sword still in it).
+- **Full:** Stormcrown (a black helm crowned with lightning), Cinderborn (a phoenix), Deathless (a crowned skull in green light), Doomseer (an eye in a black diamond), Voidbreaker (a black ring in pieces round a rift),
+  Legend (a crowned star borne up by white wings).
+
+To change one: draw it with `/forge`, then run `forge.py crest_<rank>` and `crests.py`.
 
 ## Sound and music
 Like the art, every sound is **made by code** (`tools/audio/`, Python + numpy, ffmpeg for the music files),

@@ -3,7 +3,7 @@
 `tools/art/forge.py` draws pixel art in the game's look from code: free, offline, and the same every time. `/forge` is the recipe for using it; this is how it should draw, and what has been learned.
 When to use it and when [PixelLab](ART_DIRECTION.md#with-pixellab): [Which tool first](ART_DIRECTION.md#which-tool-first). What's next for it: the [roadmap](ROADMAP.md#the-forge-put-it-to-work).
 
-What it draws is kept in `tools/art/forged/` and is a **sample** until the user picks that very piece for the game. The fourteen [lands](ART_DIRECTION.md#biomes) and the crests of the [gear borders](MENUS.md#collection-tiles) are in it, each drawn by a script of its own, and so are the Ledger's flame and pin, the menus' padlock and the holidays of Past pages; the rest wait. Some of them:
+What it draws is kept in `tools/art/forged/` and is a **sample** until the user picks that very piece for the game. The fourteen [lands](ART_DIRECTION.md#biomes), the [rank crests](ART_DIRECTION.md#rank-crests) and the crests of the [gear borders](MENUS.md#collection-tiles) are in it, each drawn by a script of its own, and so are the Ledger's flame and pin, the menus' padlock and the holidays of Past pages; the rest wait. Some of them:
 
 ![Forged pieces](screenshots/forge.png)
 
@@ -202,7 +202,7 @@ PixelLab is best at finishing a picture that's already right, so a forged piece 
 | `forge_land.py` | A land kept for later, the Wreckers' Coast: its five layers, and the whole of it in one picture. Older than the kit, and drawn without it |
 | `forge_scene.py` | The kit for lands: their sizes, a layer that wraps, and what's painted in one |
 | `forge_lands.py` | The game's fourteen lands, five layers each (`land_...`), and the library's flying book, written to `assets/sprites/world/`. `--preview OUT.png` shows each with a fight in it, `OUT.gif` the library with its books on the wing |
-| `forge_crests.py` | The rank crests' own kit (`Crest`: beveled plates that mirror, planes, wings, rays, sockets, stones, a halo) and ideas for all 18 under new names (`crest_...`). `forge_crests.py OUT.png` shows them beside the game's |
+| `forge_crests.py` | The rank crests' own kit (`Crest`: beveled plates that mirror, planes, wings, rays, sockets, stones, a halo) and the game's 18 crests (`crest_...`), which `crests.py` puts in the game. `forge_crests.py OUT.png` shows them beside those in the game now |
 | `forge_starfallen.py` | A grade of armor past Wyrmforged, and its sword |
 | `forge_demon.py` | A greater demon |
 | `forged/` | What they draw, never edited by hand |

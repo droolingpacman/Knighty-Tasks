@@ -14,13 +14,13 @@ What's left to do and what was done lately. The design behind each system is in 
 ## Next up
 
 ### Promotions: pace them
-The user finds the first promotions badly spaced: Squire is advised at level 24 and Man-at-Arms at 25, so the second comes right on top of the first.
-- **What the year sim shows:** Squire and Man-at-Arms are both won on day 1 at the same level, 25 (four seeds). They show as 24 and 25 only because each advised level has to be higher than the last. After those two the
-  steps are 15 to 25 levels each. Sergeant follows on day 2 and Knight about day 6 ([all the days](SKILLS_AND_PROMOTIONS.md#simulated-year)).
+The user finds the first promotions badly spaced: Squire is advised at level 24 and Sellsword at 25, so the second comes right on top of the first.
+- **What the year sim shows:** Squire and Sellsword are both won on day 1 at the same level, 25 (four seeds). They show as 24 and 25 only because each advised level has to be higher than the last. After those two the
+  steps are 15 to 25 levels each. Vanguard follows on day 2 and Knight about day 6 ([all the days](SKILLS_AND_PROMOTIONS.md#simulated-year)).
 - **Likely why:** their stages are only ten apart (2-1 and 3-1), which a new player crosses in one sitting. And the level leaps early: a task pays 6,000 kills' worth of EXP or more, so a single Small one at stage 2-1 takes him from
   level 1 to about 15.
 - **Settle with the user first:** when the first four promotions should come, in days and levels, and whether the later waits, up to about two months each, feel right too. Suggested: Squire within the first sitting, since it's the first
-  reward, and Man-at-Arms on day 2.
+  reward, and Sellsword on day 2.
 - **What can be moved:** the stages ranks need (`Promotion.RANKS`), how hard their Trials are, and the EXP that levels and tasks take and give early on ([the knobs](SKILLS_AND_PROMOTIONS.md#6-tuning-knobs)). Changing only the advised levels would hide it, not mend it.
 - **Watch for:** saves keep the ranks they've won. Vesper's Favors go through these ranks in order, and each opens something (a skill slot, a row of Techniques), so those come later too.
 - **Done when** the user is happy with the first week on the phone, the advised levels climb in clear steps, `/sim-year` holds for the rest of the year, and [everything that comes from the sim](SKILLS_AND_PROMOTIONS.md#after-changing-the-pace) is brought along.
@@ -150,6 +150,13 @@ Both wait for the monthly generations to refill. The rest of the Training and Te
 ## Check on the phone
 In no order that matters: whatever comes up while playing.
 
+### Rank names, their crests and the top bar
+In: 18 new rank names with the forge's crests ([how they look](ART_DIRECTION.md#rank-crests)), shown at 2x in the top bar and down [the Promotion page](MENUS.md#the-promotion-page). To make room, the top bar is taller and its counters stand in two rows.
+- **Check on the phone:** the taller top bar and its two rows; the crests at that size; Vesper's new lines for each rank. Two other ways to fit the crest were tried in pictures: hung over the battle under the portrait with the counters in one row, or at 1x with nothing moved.
+- **Later, more work on the crests:** try them again once they've been seen on the phone. Known weak spots: Nameless, Squire and Knight are all plain shields; five or so are round with a stone in the middle; Doomseer sits near Deathless in color.
+  Those the user likes keep their outline.
+- **Done when** the user is happy with the top bar, and with the crests after that second pass.
+
 ### The menus, touched up
 In: the `ui-ux-pro-max` skill's advice, fitted to [the menus' look](MENUS.md): a picked button is raised and gold, taps have more room, one crimson button at a time, a button with nothing to do is dark, a locked slot says what opens it, and the Ledger's flame and pin and the padlock come from the forge. Every page is done.
 - **Check on the phone:** Challenge, tapped above and below its plate; the region map and Settings, which scroll more for their bigger buttons; the Look page's gold edge, and Keepsakes as the name for what were outfits.
@@ -264,8 +271,8 @@ they're for. Later Alistair has noticed, and explains. Build it in three steps, 
 3. **What they're for.** Once the activity is ready and the player has picked up about 10, Alistair brings it up itself, as news in its evening hello: "You've been keeping my feathers. I wondered where they went."
    Owls fly without a sound, so whoever carries one can slip in where he'd be heard. That's why a feather opens the way to [a dungeon](#adventure-daily-dungeons), or whatever the activity becomes.
    Everything picked up before then counts, and it's told only once.
-- **Settle with the user before step 3:** what feathers open (recommended: the dungeons, in place of the free daily key), what one try costs, and when it opens. Sergeant, where Adventure
-  is planned, comes on day 1 or 2, too soon for a mystery; Knight-Errant (about day 13) would leave time for one. Tasks must stay the fast lane, so the daily chest should give feathers too.
+- **Settle with the user before step 3:** what feathers open (recommended: the dungeons, in place of the free daily key), what one try costs, and when it opens. Vanguard, where Adventure
+  is planned, comes on day 1 or 2, too soon for a mystery; Griffonheart (about day 13) would leave time for one. Tasks must stay the fast lane, so the daily chest should give feathers too.
 - **New save data** (`/save-change`): how many he has, how many wait, when the next comes loose, and whether Alistair has told him. A changed clock may bring no more than the 8 that can wait.
 - **This part is done when** the oak is checked in screenshots and the fall in a capture, tests cover the random times, the 8 that wait and a visit after days away, Alistair's lines pass its
   tests, and the camp's and Alistair's documents describe it.
@@ -294,7 +301,7 @@ The user's idea: hide each system until it matters, so the player never knows wh
   | What | When it matters | How it could turn up |
   |---|---|---|
   | Training | The first Crystals or Hearts are earned | Vesper mentions the yard behind the shop, which isn't hers |
-  | Techniques | Man-at-Arms, when their first row opens | One of her grandmother's receipts, with a lesson on the back |
+  | Techniques | Sellsword, when their first row opens | One of her grandmother's receipts, with a lesson on the back |
   | Promotion | The first Trial's stage is reached | Something large is heard further down the road |
   | The second set of skills | A boss has won a few times | Vesper has seen how that fight goes |
   | Look | The first keepsake is earned | It lies folded at the camp |
@@ -319,12 +326,12 @@ increments, and dailies that add up (here, real tasks are the dailies). The late
 ranks on the days in the year sim: new multipliers mean re-tuning the enemy curve, not a faster year.
 
 ### Adventure (daily dungeons)
-- An Adventure page opening around Sergeant, with dungeons gated by level (`Promotion.RECOMMENDED_LEVEL`
+- An Adventure page opening around Vanguard, with dungeons gated by level (`Promotion.RECOMMENDED_LEVEL`
   shows what level a player has at each rank): Ingot Mine (Ingots) first,
   then a Scroll Archive (Scrolls) and a Boss Rush (Stars). Each has floors that get harder; the deepest
   floor cleared sets the payout.
 - One free key per dungeon a day; the daily goal chest gives extra keys, so tasks stay the fast lane. Alistair's [feathers](#the-camp-last-light-as-a-place-of-its-own) (part d) may take
-  the free key's place, and Alistair would then introduce the page. That would also move its opening past Sergeant.
+  the free key's place, and Alistair would then introduce the page. That would also move its opening past Vanguard.
 - Short timed runs in the battle view.
 - **Done when** each dungeon is playable with a screenshot, keys and floors are saved and tested, and the
   year sim runs dungeons daily and still paces to ~1 year.
@@ -337,25 +344,11 @@ ranks on the days in the year sim: new multipliers mean re-tuning the enemy curv
   steps up every 10 stages, so pushing deeper pays even when you farm lower.
 - **Done when** both are in with tests and the year sim still paces to ~1 year.
 
-### New rank names and crests
-All 18 crests are drawn, and the user wants them in the test build with their names. "Fine for now": they'll be worked on more later. Nothing in the game has changed yet.
-- **Names, in order:** Nameless, Squire, Sellsword, Vanguard, Knight, Griffonheart, Banneret, Oathsworn, Nightwarden, Dawnbringer, Champion, Dragonsbane, Stormcrown, Cinderborn, Deathless, Doomseer, Voidbreaker, Legend.
-  Ashen and Abyssal went because they're also gear grades, and "Knight" was in five names.
-- **Crests:** `tools/art/forge_crests.py` draws them into `tools/art/forged/crest_<rank>.png`, by [the crests' rules](FORGE.md#the-rules-it-draws-by).
-- **To put them in:**
-  - `Promotion.RANKS` and the comments that name ranks. A crest's file is named after its rank (`Promotion.crest`). Saves keep a rank's number, so none change.
-  - `crests.py` writes them from `forged/` in place of PixelLab's; the old files and the old words in `images.json` go. `technique_icons.py` uses its `centered`.
-  - Room for them: they're 56×56 with their halo, 48×48 without, and today's are 32×32 at 2x. The top bar (`TopBar.CREST`) and the Promotion page need it (suggested), at whole multiples only, and with the touch area no smaller.
-  - Vesper's lines, tales and favors that name a rank or speak of its crest (Griffonheart's wings, Nightwarden's tower, Champion's laurel), and any of Alistair's; the tests and docs that name one, and the project map's words.
-- **Done when** every rank shows its new name and crest in the top bar and down the Promotion page on small and tall phones, an old save opens at the rank it had, no old name is left, and tests and docs are in step.
-- **Later, more work on the crests:** try them again once they've been seen on the phone. Known weak spots: Nameless, Squire and Knight are all plain shields; five or so are round with a stone in the middle; Doomseer sits near Deathless in color.
-  Those the user likes keep their outline.
-
 ### Six more ranks, and the stages to hold them
 Agreed with the user. The artwork waits for more PixelLab generations; the design, the unlocks and the curve don't.
 - **Settle with the user first:** the six names, what each rank unlocks, and where they go. After Legend is the simplest: every rank already won stays as it is. Squeezed in between the late
   ranks, they'd bring a promotion every 2 to 4 weeks, but would move the ranks saves already hold.
-- **Unlocks for the late ranks:** nothing opens after Warlord today, so Lord Commander to Legend need something too, not only the new six. The systems under [Later](#later) are made for this.
+- **Unlocks for the late ranks:** nothing opens after Dragonsbane today, so Stormcrown to Legend need something too, not only the new six. The systems under [Later](#later) are made for this.
 - **For each rank:**
   - its crest ([recipe](ART_DIRECTION.md#rank-crests)),
   - its Trial monster with its name, entrance, attacks, death and bar frame ([recipe](ART_DIRECTION.md#trial-monsters)), and a twist of its own (`Promotion.TWISTS`),
@@ -381,7 +374,7 @@ Gold and EXP per wave are in [Level flow](#level-flow-ten-waves-to-a-stage).
 
 ### Orders (the class ladder)
 The genre's first big goal: a second permanent ATK/HP multiplier on top of promotions.
-- Opens at Templar (days 28–51), starting the mid game. An Orders banner paid with **Stars** (shared with
+- Opens at Oathsworn (days 28–51), starting the mid game. An Orders banner paid with **Stars** (shared with
   gear summons, so the player chooses), with summon levels and pity like the other banners. It becomes the
   Shop's fifth section, which needs about 190 px that a 16:9 phone doesn't have.
 - About 12–15 Order ranks with original names. Merge 5 → 1 of the next rank, enhance with Ingots. The
@@ -477,13 +470,13 @@ The user's idea, for once the game is out for other people to play: after someon
 
 ### The late systems
 The rest of the [progression pass](#progression-path), roughly in the order they open:
-- **Land relics** (from Templar–Warden): each land's boss drops blueprints for that land's relic, a passive
+- **Land relics** (from Oathsworn–Nightwarden): each land's boss drops blueprints for that land's relic, a passive
   stat crafted and levelled without failure odds.
-- **Skill mastery** (from Warden): levels past Lv 30 for skills you use, fed by spare copies.
-- **Stat rows** (from Champion): pages of rolled stats, rerolled with a scarce currency; from Abyssal Knight
+- **Skill mastery** (from Nightwarden): levels past Lv 30 for skills you use, fed by spare copies.
+- **Stat rows** (from Champion): pages of rolled stats, rerolled with a scarce currency; from Doomseer
   they awaken, with a safe upgrade or a gamble.
-- **Order awakenings** (from Ashen Knight): spend spare top Orders to awaken and raise the enhance cap.
-- **War Table** (from Grave Knight): essence every few stages unlocks timed nodes that raise resource
+- **Order awakenings** (from Cinderborn): spend spare top Orders to awaken and raise the enhance cap.
+- **War Table** (from Deathless): essence every few stages unlocks timed nodes that raise resource
   gains; breakthroughs boost the promotion multipliers. One of these late systems also raises the crit and
   attack speed caps.
 
@@ -493,7 +486,7 @@ A release build signed with a private key, and a store listing.
 ### A town of his own
 The user's idea, for much later: past a certain rank the camp grows into a town or a city. Less a mini game than a game within the game. How it ties in is open, so what follows is options and suggestions; nothing is settled.
 
-**Why it fits.** Nothing opens after Warlord (about day 157), so the last six ranks only add to his strength: the town could be what they open. It also shows what the player's own days have built, which a number can't.
+**Why it fits.** Nothing opens after Dragonsbane (about day 157), so the last six ranks only add to his strength: the town could be what they open. It also shows what the player's own days have built, which a number can't.
 
 **How it could be played**
 | Way | What it is | For | Against |
@@ -529,7 +522,7 @@ task helps a little anywhere, so a player who logs no Work tasks isn't stuck. Af
 the second guide in the graveyard. That would keep a long game from getting too full.
 
 **When it opens**
-- **Lord Commander** (suggested, about day 183): fills the empty ranks, a quarter for each of the next five. A signpost at the camp could hint at it long before.
+- **Stormcrown** (suggested, about day 183): fills the empty ranks, a quarter for each of the next five. A signpost at the camp could hint at it long before.
 - **Banneret** (about day 25), when the tutorial ends: more players see it, but the early game is full already.
 
 **If he starts over** (new game plus, above): the town could reset with the rest, stay as it is, or be found again as the ruins of an older one, to rebuild on. The last suits the story best, and a layer from each round shows how long the player has been here.
@@ -597,6 +590,7 @@ Rare, found in review:
 
 ## Recently done
 Newest first. How each works is in the other docs, and the whole story in git. When this passes about 15 entries, the oldest go into the summary under them.
+- **New rank names and crests:** from Nameless to Legend, no rank named after a gear grade and only one called Knight, each with a crest of its own from the forge. Ranks already won stay as they were ([what's left](#rank-names-their-crests-and-the-top-bar)).
 - **Ledger, Growth and Skills read and tap better:** clear picks, bigger touch areas, lighter small text and pixel marks in place of emoji ([how](MENUS.md#pages)).
 - **The rename is dropped:** after a long search the user keeps the knight and *Knightly Tasks*. He gets no personal name, and no screen says "hero" any more: his level is just "Level", on a tab called Stats. The names and titles that were tried are in git.
 - **[The Shade](SHADE.md) has a document:** the story of the second guide, his voice, look and limits, for when he's built.

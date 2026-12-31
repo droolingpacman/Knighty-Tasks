@@ -155,7 +155,7 @@ In live fights the two sides of the budget come apart, as they should: against a
 their blow on one weak enemy. There Frenzy, the charges and whatever makes swings better earn their slots, the charges and Frenzy more the longer the line, the swings more the smaller it is. Run `godot --headless --script res://tools/dev/skill_table.gd`
 (the `/skill-table` skill) to print the table.
 
-**Slots:** 1 to start, then more with promotions (Squire, Sergeant, Knight-Errant, Templar, Warlord: 6 max).
+**Slots:** 1 to start, then more with promotions (Squire, Vanguard, Griffonheart, Oathsworn, Dragonsbane: 6 max).
 
 **Two sets fill them:** Farming for the laps, and Bosses for boss fights, Trials and sparring. The fight changes sets on its own: to Bosses as the boss
 or Trial monster comes, and back while the screen is black after it (`Combat._use_set`). Cooldowns of both sets run all the time and carry over, so
@@ -205,10 +205,10 @@ home). Each row holds one Technique of each path and opens with rank and levels 
 
 | Row | Opens at | Also needs | Steel | Ember | Oak | First cost |
 |---|---|---|---|---|---|---|
-| 1 | Man-at-Arms | – | Sharpened Edge +1% ATK | Focus +2% skill damage | Iron Hide +1% HP | 3 |
+| 1 | Sellsword | – | Sharpened Edge +1% ATK | Focus +2% skill damage | Iron Hide +1% HP | 3 |
 | 2 | Knight | 15 levels | Keen Eye +0.4% crit chance | Quickened Mind −1% cooldowns (20) | Plunder +2% Gold | 8 |
 | 3 | Banneret | 40 levels | Battle Rhythm +1% attack speed (20) | Long Breath +1% buff time | Tenacity +8% HP regen | 20 |
-| 4 | Paladin | 80 levels | Butcher +2% crit damage | Ashen Arcana +3% big hits | Fortune +2% EXP | 50 |
+| 4 | Dawnbringer | 80 levels | Butcher +2% crit damage | Ashen Arcana +3% big hits | Fortune +2% EXP | 50 |
 
 Each goes to level 25, or 20 where it says so. All but Keen Eye and Quickened Mind **multiply** what he has from everything else, so a level is worth the same early and
 late. Scrolls are shared with skill summons, so the player chooses how to split them.
@@ -249,7 +249,7 @@ has when winning that rank in the year sim (`Promotion.RECOMMENDED_LEVEL`). It's
 (`Combat.INTRO_TIME`, `BattleView._sync_camera`).
 
 **The second phase** starts at half health, which no blow takes it past: it roars, throws the knight back and turns furious. From then on every second blow is its special instead of every third,
-with the same wind-up and the same damage over time, so there's more to break. From Templar on, each monster also has a twist of its own, written under its bar while it's furious (`Promotion.TWISTS`). Breaking a special
+with the same wind-up and the same damage over time, so there's more to break. From Oathsworn on, each monster also has a twist of its own, written under its bar while it's furious (`Promotion.TWISTS`). Breaking a special
 takes the twist away for 6 seconds, along with what it has built up.
 
 | Monster | Its twist |
@@ -271,21 +271,21 @@ Every rank multiplies ATK and HP **for good**:
 | Rank | Stage needed | ATK & HP | Total | Unlocks |
 |---|---|---|---|---|
 | Squire | 2-1 | ×2.4 | ×2.4 | 2nd skill slot |
-| Man-at-Arms | 3-1 | ×2.1 | ×5 | Techniques row 1, 1st Form |
-| Sergeant | 4-3 | ×2.2 | ×11 | 3rd skill slot |
+| Sellsword | 3-1 | ×2.1 | ×5 | Techniques row 1, 1st Form |
+| Vanguard | 4-3 | ×2.2 | ×11 | 3rd skill slot |
 | Knight | 5-7 | ×2.2 | ×25 | Techniques row 2, 2nd Form |
-| Knight-Errant | 7-3 | ×2.2 | ×57 | 4th skill slot |
+| Griffonheart | 7-3 | ×2.2 | ×57 | 4th skill slot |
 | Banneret | 9-1 | ×2.2 | ×127 | Techniques row 3, 3rd Form |
-| Templar | 10-9 | ×2.1 | ×266 | 5th skill slot |
-| Warden | 12-7 | ×2.0 | ×536 | Offline time +2h |
-| Paladin | 14-5 | ×2.0 | ×1.07K | Techniques row 4, 4th Form |
+| Oathsworn | 10-9 | ×2.1 | ×266 | 5th skill slot |
+| Nightwarden | 12-7 | ×2.0 | ×536 | Offline time +2h |
+| Dawnbringer | 14-5 | ×2.0 | ×1.07K | Techniques row 4, 4th Form |
 | Champion | 16-3 | ×2.0 | ×2.15K | Offline time +2h |
-| Warlord | 18-1 | ×2.0 | ×4.29K | 6th skill slot |
-| Lord Commander | 19-9 | ×2.0 | ×8.58K | |
-| Ashen Knight | 21-7 | ×2.0 | ×17.2K | |
-| Grave Knight | 23-5 | ×2.0 | ×34.3K | |
-| Abyssal Knight | 25-3 | ×2.0 | ×69.2K | |
-| Voidbound | 27-1 | ×2.0 | ×142K | |
+| Dragonsbane | 18-1 | ×2.0 | ×4.29K | 6th skill slot |
+| Stormcrown | 19-9 | ×2.0 | ×8.58K | |
+| Cinderborn | 21-7 | ×2.0 | ×17.2K | |
+| Deathless | 23-5 | ×2.0 | ×34.3K | |
+| Doomseer | 25-3 | ×2.0 | ×69.2K | |
+| Voidbreaker | 27-1 | ×2.0 | ×142K | |
 | Legend | 29-1 | ×2.3 | ×320K | |
 
 ## 4. Level and Vesper's Favors
@@ -350,14 +350,14 @@ one Fortitude, Crystals and Hearts spent on the lowest drill, the best Form of e
 
 | Rank | Day | Rank | Day |
 |---|---|---|---|
-| Squire, Man-at-Arms | 1 | Champion | 99–128 (116) |
-| Sergeant | 1–2 (2) | Warlord | 145–183 (157) |
-| Knight | 3–8 (6) | Lord Commander | 164–208 (183) |
-| Knight-Errant | 9–17 (13) | Ashen Knight | 219–274 (238) |
-| Banneret | 19–31 (25) | Grave Knight | 275–321 (297) |
-| Templar | 28–51 (39) | Abyssal Knight | 321–364 (345) |
-| Warden | 53–82 (61) | Voidbound | 360–396 (375) |
-| Paladin | 79–101 (87) | | |
+| Squire, Sellsword | 1 | Champion | 99–128 (116) |
+| Vanguard | 1–2 (2) | Dragonsbane | 145–183 (157) |
+| Knight | 3–8 (6) | Stormcrown | 164–208 (183) |
+| Griffonheart | 9–17 (13) | Cinderborn | 219–274 (238) |
+| Banneret | 19–31 (25) | Deathless | 275–321 (297) |
+| Oathsworn | 28–51 (39) | Doomseer | 321–364 (345) |
+| Nightwarden | 53–82 (61) | Voidbreaker | 360–396 (375) |
+| Dawnbringer | 79–101 (87) | | |
 
 Much of the spread comes from summon luck, so compare twenty seeds before tuning for a few days. The option `no_fireside` runs the year without Last Light, `skip=crystals` or `skip=hearts` without Health or Care tasks, and `quick` leaves out the live laps.
 The sim also reports how long won fights last (about 10 seconds early, 20 to 25 from stage 50 on) and whether the others are lost to the clock or to blows: up to stage 50 most lost bosses are lost to blows, from stage 100 on 5 in 6 to the clock, while Trials are lost about as often to blows.
@@ -378,8 +378,8 @@ day 180 and 266–280 on day 365. Tasks and the daily chest give 53–64% of the
 The weapon reaches a new gear grade along the way too (days in
 [GEAR_AND_CUSTOMIZATION.md](GEAR_AND_CUSTOMIZATION.md#grades-and-tiers)).
 
-Voidbound and Legend are past the first year on purpose: a long tail for dedicated players.
-From Champion on, a new rank usually takes 4 to 8 weeks. The longest waits are for Ashen Knight and Grave Knight, with a median of 55 days each; the worst any of the 20 seeds had was 102 days, for Grave Knight.
+Voidbreaker and Legend are past the first year on purpose: a long tail for dedicated players.
+From Champion on, a new rank usually takes 4 to 8 weeks. The longest waits are for Cinderborn and Deathless, with a median of 55 days each; the worst any of the 20 seeds had was 102 days, for Deathless.
 
 Run it yourself (takes about a minute):
 ```
@@ -415,15 +415,15 @@ Each result is from 20 seeds of the year sim where it says nothing else, as a st
 
 - **The three `ENEMY_HP_RATE` numbers go together.** Median days with other curves:
 
-  | Early, late, falloff | Banneret | Templar | Paladin | Warlord | Ashen Knight | Abyssal Knight |
+  | Early, late, falloff | Banneret | Oathsworn | Dawnbringer | Dragonsbane | Cinderborn | Doomseer |
   |---|---|---|---|---|---|---|
   | 0.35, 0.115, 28 (4 seeds) | 22 | 33 | 75 | 152 | 233 | 339 |
   | 0.332, 0.107, 37 (8 seeds) | 27 | 41 | 86 | 152 | 223 | 331 |
   | **0.315, 0.107, 42** (in use) | 25 | 39 | 87 | 157 | 238 | 345 |
 
-- **What multiplies his strength moves the ranks a lot.** Training and Techniques went from sharing a pool with the gear to multipliers of their own, and the ranks from Warlord on came 70 to 140
+- **What multiplies his strength moves the ranks a lot.** Training and Techniques went from sharing a pool with the gear to multipliers of their own, and the ranks from Dragonsbane on came 70 to 140
   days early until the enemies had 11 times the health at stage 188 and 48 times at 260.
-- **Health and Care tasks are worth about a rank a year each.** Without the Crystals of Health tasks (`skip=crystals`, 4 seeds) Lord Commander comes 27 days later, Ashen Knight 40 and Grave Knight 49;
+- **Health and Care tasks are worth about a rank a year each.** Without the Crystals of Health tasks (`skip=crystals`, 4 seeds) Stormcrown comes 27 days later, Cinderborn 40 and Deathless 49;
   without the Hearts of Care tasks 30, 43 and 35.
 - **EXP from tasks barely moves the ranks,** because a level adds little power. 2.4 times as much took tasks and the daily chest from 40% to 60% of
   the EXP and the knight's level about 5 higher at each promotion, and no rank's median moved by more than 10 days.

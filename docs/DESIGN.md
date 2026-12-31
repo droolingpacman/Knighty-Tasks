@@ -136,7 +136,7 @@ The code and the saves call it `Fireside`, its first name. Questions and answers
   when tapped) sits in the battle's bottom right corner, over any menu. Opening a tab slides the menu up a little past
   half; tapping its button again closes it back to the home pane, where the game starts. The top bar, as in
   most idle games, has the hero's portrait with their level at the left (tap it for Self › Stats), the rank's
-  crest (tap it for Self › Promotion), Gold, Stars, Ingots and Scrolls with a thin EXP bar under them, and a menu button at the
+  crest (tap it for Self › Promotion), Gold, Stars, Ingots and Scrolls in two rows with a thin EXP bar under them, and a menu button at the
   right holding Past pages and Settings. The other two currencies, Hearts and Crystals, show
   on the Training page that spends them (`CurrencyChip`). Combat
   Power heads Self › Growth. Android's [back button](MENUS.md#the-back-button) goes back one step from anywhere, and every new screen takes part in it.
