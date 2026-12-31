@@ -21,6 +21,7 @@ HALO = [150, 105, 66, 36, 16]  # The halo's strength, step by step outward: clea
 
 # Seven tones each, darkest to glint. The black_ ones stay near black until an edge catches the color.
 RAMPS = {
+	"wood": "#1f0e0a #44251a #6b3f26 #96602f #c78d45 #e8bf74 #fbe6b0",
 	"rust": "#1f0f0b #3c1c12 #5e2f1c #82482a #a5673c #c98f5c #e6bd8a",
 	"iron": "#17171d #2c2d35 #474a54 #686d78 #9096a1 #bcc2ca #eef1f4",
 	"steel": "#161b28 #2b3546 #4a586e #7486a0 #a3b4c9 #d2dee9 #ffffff",
@@ -152,12 +153,6 @@ class Crest:
 		self.mid([(24, y - h), (24 - w, y), (24, y)], ramp, 5, bevel=0, ink=False)
 		self.plate([(24, y - h + 1), (24 - w + 1, y), (24, y + 1)], ramp, 6, bevel=0, ink=False)
 
-	def eyes(self, x, y, ramp, long=4, rise=2):
-		"""Lit slits that slant down to the middle; `x` is the inner end."""
-		self.line([(x - long, y - rise - 1), (x + 1, y)], ramp, "ink")
-		self.line([(x - long, y - rise), (x, y)], ramp, 5)
-		self.line([(x - 1, y), (x, y)], ramp, 6)
-
 	def socket(self, x, y, ramp, long=6, rise=3, deep=3.5):
 		"""An eye that glares: a near-black hollow under the brow with a slanted slit of light in it. `x`, `y` is its inner end."""
 		self.pair([(x + 1, y + 1), (x - long, y - rise - 1.5), (x - long - 0.5, y - rise + 1.5), (x - long * 0.55, y + deep - 1), (x, y + deep)], ramp, 0, 0, ink=False)
@@ -189,58 +184,76 @@ def inset(points, k, cy=24):
 
 
 def nameless():
-	"""A blank, rusted shield with a bite out of its rim."""
+	"""A rusted shield with a bite out of its rim, its emblem scraped off."""
 	c = Crest()
-	c.mid(SHIELD, "rust", 2)
-	c.mid(inset(SHIELD, 0.78), "rust", 3, 1)
-	c.line([(27, 13), (25, 17), (28, 21), (26, 25)], "rust", "ink", False)
-	c.line([(28, 14), (26, 18), (29, 22)], "rust", 5, False)
-	c.line([(17, 27), (20, 30)], "rust", 1, False)
-	c.line([(17, 28), (20, 31)], "rust", 5, False)
-	c.line([(30, 30), (31, 32)], "rust", 1, False)
-	for x, y in ((12, 13), (35, 13), (14, 31), (33, 31)):
-		c.line([(x, y)], "iron", 5, False)
-	for y, x in ((10, 32), (10, 33), (9, 32), (9, 33), (11, 33), (9, 31), (8, 32)):
+	c.mid(SHIELD, "iron", 1)
+	c.mid(inset(SHIELD, 0.82), "rust", 3, 1)
+	c.shade([(24, 8), (8, 8), (8, 30), (24, 24)], 1, False)
+	c.shade([(24, 26), (40, 20), (40, 34), (24, 44)], -1, False)
+	c.shade([(24, 15), (18, 20), (19, 29), (24, 35), (29, 29), (30, 20)], 1, False)
+	for a, b in (((17, 19), (27, 31)), ((25, 18), (30, 24))):
+		c.line([a, b], "rust", 0, False)
+		c.line([(a[0], a[1] + 1), (b[0], b[1] + 1)], "rust", 5, False)
+	c.line([(33, 9), (31, 14), (33, 18), (30, 23)], "rust", "ink", False)
+	c.line([(34, 12), (32, 16), (34, 19)], "rust", 5, False)
+	for y, x in ((9, 32), (9, 33), (10, 32), (10, 33), (10, 34), (11, 33), (11, 34), (12, 33), (9, 34), (8, 33), (8, 32), (8, 34), (8, 31), (9, 31), (10, 31), (11, 32), (12, 34), (13, 33), (13, 34), (10, 35), (9, 35), (11, 35)):
 		c.on[y, x] = False
+	for x, y in ((12, 13), (14, 32), (34, 31)):
+		c.line([(x, y)], "iron", 5, False)
 	return c.image()
 
 
 def squire():
-	"""Plain iron, one chevron."""
+	"""A wooden practice sword, point down, on a plain shield: Knight's is steel and points up."""
 	c = Crest()
-	c.mid(SHIELD, "iron", 3)
-	c.mid(inset(SHIELD, 0.78), "steel", 1, 1)
-	c.mid([(24, 17), (14, 26), (14, 31), (24, 22)], "steel", 4)
-	c.line([(12, 13)], "steel", 6)
-	c.line([(14, 31)], "steel", 6)
+	c.mid([(24, 9), (17, 11), (10, 11), (10, 26), (13, 34), (18, 40), (24, 45)], "iron", 3)
+	c.mid([(24, 13), (18, 15), (13.5, 15), (13.5, 26), (16, 32), (20, 37), (24, 40.5)], "blue", 1, 1)
+	c.shade([(24, 12), (12, 12), (12, 26), (24, 26)], 1, False)
+	c.mid([(24, 16), (21, 16), (21, 35), (22, 37.5), (24, 37.5)], "wood", 4, 1)
+	c.shade([(24, 16), (24, 39), (28, 39), (28, 16)], -1, False)
+	c.line([(25, 22), (25, 26)], "wood", 1, False)
+	c.line([(22, 28), (22, 31)], "wood", 2, False)
+	c.mid([(24, 6), (22, 6), (22, 15), (24, 15)], "rust", 3, 1)
+	c.line([(22, 9), (25, 9)], "rust", 1, False)
+	c.line([(22, 12), (25, 12)], "rust", 1, False)
+	c.mid([(24, 14.5), (15.5, 14.5), (15.5, 18.5), (24, 18.5)], "wood", 4, 1)
+	c.mid([(24, 2), (21, 4.5), (24, 7)], "wood", 4, 1)
 	return c.image()
 
 
 def sellsword():
-	"""A bronze buckler over two crossed swords."""
+	"""Two plain blades crossed before a buckler."""
 	c = Crest()
-	c.pair([(6, 6), (10, 7), (36, 36), (33, 38), (7, 11)], "steel", 4)
-	c.pair([(29, 38), (38, 29), (40, 31), (31, 40)], "bronze", 4)
-	c.pair([(35, 37), (37, 35), (42, 40), (40, 42)], "rust", 3)
-	r = lambda k: [(24 - k * np.sin(a), 24 - k * np.cos(a)) for a in np.linspace(0, np.pi, 13)]
-	c.mid(r(13), "bronze", 3)
-	c.mid(r(9.5), "rust", 2, 1)
-	c.mid(r(4.5), "bronze", 4)
-	for p in ((24 - 7, 17), (17, 30)):
-		c.line([p], "bronze", 5)
+	c.disc(23, 17, "bronze", 3)
+	c.disc(23, 13.5, "rust", 2, 1)
+	c.shade([(24, 23), (8, 30), (6, 10), (24, 6), (32, 8)], 1, False)
+	for a in range(0, 360, 45):
+		x, y = (24 + 15.2 * np.sin(np.radians(a + 22)), 23 - 15.2 * np.cos(np.radians(a + 22)))
+		c.line([(int(x), int(y))], "bronze", 6, False)
+	for f in (mirrored, list):
+		c.plate(f([(5, 3), (10, 5), (33, 29), (30, 32), (7, 8)]), "steel", 5, 1)
+		c.plate(f([(5, 3), (7, 8), (30, 32), (31.5, 30.5)]), "steel", 3, 0, False)
+		c.plate(f([(33, 32), (36, 30), (42, 37), (39, 40)]), "wood", 2, 1)
+		c.plate(f([(27, 35), (36, 26), (39, 28), (29, 38)]), "iron", 4, 1)
+		c.plate(f([(40, 38), (43, 38), (44, 41), (41, 43), (38, 41)]), "iron", 5, 1)
 	return c.image()
 
 
 def vanguard():
-	"""A green shield that comes to a spear's point, up front."""
+	"""A spear before a red shield and two behind it, with chevrons that point forward."""
 	c = Crest()
-	c.pair([(15, 14), (6, 10), (8, 20), (15, 26)], "steel", 3)
-	c.pair([(15, 24), (8, 22), (11, 32), (17, 34)], "steel", 2)
-	c.mid([(24, 9), (13, 15), (13, 28), (17, 36), (24, 42)], "steel", 4)
-	c.mid([(24, 13), (16, 17), (16, 28), (19, 34), (24, 38)], "green", 3)
-	c.mid([(24, 26), (17, 31), (19, 34), (24, 30)], "green", 5, 1)
-	c.mid([(24, 4), (19, 14), (21, 18), (21, 24), (24, 26)], "steel", 4)
-	c.line([(24, 7), (24, 23)], "steel", 2, False)
+	for f in (list, mirrored):
+		c.plate(f([(9, 11), (11.5, 9.5), (40, 43), (38, 45)]), "wood", 3, 1)
+		c.plate(f([(3, 1), (11, 5), (14, 12), (10, 14), (4, 9)]), "steel", 4, 1)
+		c.plate(f([(3, 1), (4, 9), (10, 14), (12, 13)]), "steel", 2, 0, False)
+	c.mid([(24, 14), (17, 15), (10, 18), (10, 31), (14, 39), (24, 46)], "steel", 4)
+	c.mid([(24, 18), (18, 18.5), (13.5, 20.5), (13.5, 31), (17, 37), (24, 42)], "crimson", 3, 1)
+	c.shade([(24, 16), (12, 18), (12, 31), (24, 30)], 1, False)
+	c.mid([(24, 22), (15.5, 30), (15.5, 35), (24, 27.5)], "gold", 4, 1)
+	c.mid([(24, 30), (17, 36), (18.5, 39), (24, 35)], "gold", 3, 1)
+	c.mid([(24, -0.5), (18.5, 9), (21.5, 16), (24, 17)], "steel", 5)
+	c.shade([(24, 0), (24, 17), (27, 16), (30, 9)], -2, False)
+	c.mid([(24, 15), (20.5, 15), (21.5, 19.5), (24, 19.5)], "gold", 4, 1)
 	return c.image()
 
 
@@ -284,46 +297,58 @@ def griffonheart():
 
 
 def banneret():
-	"""His own banner, hung from a gilded bar."""
+	"""His own banner, hung from a gilded bar and hemmed in gold."""
 	c = Crest()
-	c.mid([(24, 9), (11, 9), (11, 42), (18, 36), (24, 40)], "blue", 3)
-	c.pair([(12, 11), (14, 11), (14, 38), (12, 40)], "gold", 3, 1, False)
-	c.line([(17, 13), (17, 34)], "blue", 2)
-	c.line([(19, 13), (18, 35)], "blue", 5)
-	c.mid([(24, 7), (7, 7), (7, 10), (24, 10)], "gold", 4)
-	c.pair([(8, 5), (4, 8.5), (8, 12)], "gold", 4)
-	c.mid([(24, 2), (20, 7), (24, 12)], "steel", 5)
-	c.mid([(24, 16), (22, 21), (16, 23), (22, 25), (24, 34)], "white", 4)
-	c.gem(23, 2.5, 3, "blue")
-	return c.image("#3c78e8", 2)
+	c.mid([(24, 8), (10, 8), (10, 45), (17, 38), (24, 43)], "blue", 3)
+	c.shade([(13, 8), (17, 8), (16, 40), (13, 43)], 1)
+	c.shade([(18, 8), (20, 8), (19, 40), (17, 40)], -1)
+	c.shade([(24, 8), (38, 8), (38, 45), (24, 43)], -1, False)
+	c.pair([(10.5, 10), (12.5, 10), (12.5, 41), (10.5, 43)], "gold", 3, 1, False)
+	c.pair([(10, 41), (17, 34.5), (24, 39.5), (24, 43), (17, 38), (10, 45)], "gold", 4, 1)
+	c.mid([(24, 5), (5, 5), (5, 9), (24, 9)], "gold", 4)
+	c.pair([(6, 2), (1, 7), (6, 12)], "gold", 4)
+	c.mid([(24, -0.5), (19.5, 6), (24, 12)], "steel", 5, 0)
+	c.shade([(24, 0), (29, 6), (24, 12)], -2, False)
+	c.shade([(24, 6), (19, 6), (24, 12)], -1, False)
+	c.mid([(24, 12), (21.5, 20), (15, 24), (21.5, 28), (24, 36)], "white", 5, 1)
+	c.shade([(24, 12), (24, 36), (27, 28), (34, 24), (27, 20)], -1, False)
+	c.gem(24, 3, 4, "blue")
+	return c.image("#3c78e8", 3)
 
 
 def oathsworn():
-	"""A silver cross for a shield, sealed with a stone."""
+	"""A silver cross over a rimmed shield, sealed with a stone."""
 	c = Crest()
-	c.pair([(19, 13), (9, 9), (11, 18), (18, 20)], "blue", 3)
-	c.pair([(19, 28), (10, 29), (15, 37), (20, 38)], "blue", 2)
-	c.mid([(24, 16), (12, 17), (5, 14), (5, 32), (12, 29), (24, 30)], "white", 3)
-	c.mid([(24, 4), (16, 5), (19, 14), (19, 33), (17, 38), (24, 45)], "white", 4)
-	c.mid([(24, 8), (21, 9), (22, 17), (22, 32), (21, 37), (24, 40)], "blue", 3, 1)
-	c.mid([(24, 21.5), (9, 21), (9, 25), (24, 24.5)], "blue", 3, 1)
-	c.mid([(24, 15), (16, 23), (24, 31)], "gold", 4)
-	c.gem(23, 5, 5.5, "blue")
+	c.mid([(24, 6), (16, 9), (8, 8), (7, 26), (13, 38), (24, 46)], "steel", 3)
+	c.mid([(24, 9), (17, 12), (11, 11.5), (10.5, 26), (15, 35), (24, 42)], "blue", 1, 1)
+	c.mid([(24, 17.5), (13, 18.5), (3, 15), (3, 31), (13, 27.5), (24, 28.5)], "white", 4)
+	c.shade([(24, 24), (3, 24), (3, 32), (13, 28), (24, 29)], -1)
+	c.mid([(24, -0.5), (15, 3), (18.5, 13), (18.5, 33), (16, 39), (24, 47)], "white", 4)
+	c.shade([(24, 0), (24, 47), (33, 40), (30, 33), (30, 13), (33, 3)], -1, False)
+	c.mid([(24, 4), (21.5, 6), (22.5, 14), (22.5, 33), (21, 39), (24, 43)], "blue", 3, 1)
+	c.pair([(18, 21.5), (6, 20), (6, 26), (18, 24.5)], "blue", 3, 1)
+	c.mid([(24, 12), (14, 23), (24, 34)], "gold", 4)
+	c.shade([(24, 23), (34, 23), (24, 34), (14, 23)], -1, False)
+	c.gem(23, 6, 7.5, "blue")
 	return c.image("#6cb4ff", 3)
 
 
 def nightwarden():
-	"""A watcher's helm under a crescent moon, both eyes open."""
+	"""A watcher's hooded helm under a crescent moon, both eyes open."""
 	c = Crest()
-	c.pair([(15, 20), (8, 18), (4, 26), (7, 36), (12, 41), (13, 32)], "black_moon", 2)
-	c.mid([(24, 13), (15, 15), (10, 24), (12, 34), (18, 40), (24, 44)], "black_moon", 2)
-	c.pair([(22, 27), (13, 21), (12, 28), (16, 34), (22, 31)], "violet", 2)
-	c.pair([(21, 33), (15, 36), (19, 40), (22, 42)], "violet", 1)
-	c.mid([(24, 24), (21, 28), (22, 38), (24, 43)], "violet", 3)
-	c.mid([(24, 18), (17, 16), (13, 10), (13, 3), (8, 9), (9, 17), (15, 23), (24, 25)], "white", 4)
-	c.eyes(20, 31, "violet", 5, 3)
-	c.gem(16, 3.5, 6, "violet")
-	return c.image("#7c3cf0", 4)
+	c.pair([(15, 18), (8, 16), (2, 25), (4, 37), (10, 46), (14, 40)], "black_moon", 2)
+	c.line([(11, 22), (9, 40)], "black_moon", "ink")
+	c.line([(7, 24), (6, 37)], "black_moon", "ink")
+	c.shade([(8, 17), (3, 25), (5, 36), (8, 30)], 1)
+	c.mid([(24, 13), (15, 15), (10, 23), (12, 34), (18, 42), (24, 47)], "black_moon", 2)
+	c.pair([(22.5, 27), (12, 21), (12, 29), (17, 35), (22.5, 32)], "violet", 3)
+	c.socket(21, 31, "violet", 7, 4, 3)
+	c.pair([(22, 36), (14, 34), (16, 40), (22, 44)], "violet", 2, 1)
+	c.mid([(24, 23), (21.5, 27), (22, 38), (24, 44)], "violet", 4, 1)
+	c.mid([(24, 19), (17, 17), (11.5, 11), (15, 1), (6, 7), (7.5, 18), (15, 24), (24, 26)], "white", 4)
+	c.shade([(24, 22.5), (15, 20), (9, 13), (6, 8), (7, 18), (15, 24), (24, 27)], -1)
+	c.gem(16, 4.2, 8, "violet")
+	return c.image("#5c48f8", 4)
 
 
 def dawnbringer():
@@ -347,18 +372,23 @@ def dawnbringer():
 
 
 def champion():
-	"""A laurel round a stone cut like a shield."""
+	"""A laurel and a star round a stone cut like a shield."""
 	c = Crest()
-	c.mid([(24, 42), (15, 38), (14, 40), (24, 45)], "leaf", 3)
-	for i, (x, y, dx, dy) in enumerate([(15, 38, -5, -3), (11, 34, -6, -4), (8, 28, -5, -6), (7, 22, -3, -7), (8, 16, -1, -8), (11, 11, 2, -7)]):
-		c.pair([(x, y), (x + dx * 0.6 - dy * 0.32, y + dy * 0.6 + dx * 0.32), (x + dx, y + dy), (x + dx * 0.4 + dy * 0.32, y + dy * 0.4 - dx * 0.32)], "leaf", 3)
-		c.pair([(x + 1, y), (x + 5, y - 3), (x + 5, y - 7), (x + 1, y - 4)], "leaf", 3)
-	c.mid([(24, 9), (16, 13), (16, 26), (24, 38)], "gold", 4)
-	c.mid([(24, 12), (18, 15), (18, 25), (24, 34)], "violet", 3)
-	c.plate([(24, 12), (18, 15), (21, 19), (24, 18)], "violet", 5, 0, False)
-	c.plate([(18, 15), (18, 25), (21, 23), (21, 19)], "violet", 4, 0, False)
-	c.plate([(24, 18), (21, 19), (21, 23), (24, 27), (27, 23), (27, 19)], "violet", 5, 1, False)
-	c.mid([(24, 3), (22, 7), (18, 7), (21, 10), (24, 11)], "gold", 5)
+	c.mid([(24, 41), (17, 38), (15, 42), (24, 47)], "leaf", 3)
+	leaf = lambda x, y, dx, dy, w: [(x, y), (x + dx * 0.35 - dy * w, y + dy * 0.35 + dx * w), (x + dx, y + dy), (x + dx * 0.35 + dy * w, y + dy * 0.35 - dx * w)]
+	for x, y, dx, dy in ((17, 41, -11, -2), (12, 35, -10, -6), (9, 28, -7, -9), (8, 20, -3, -11), (10, 12, 2, -11)):
+		c.pair(leaf(x, y, dx, dy, 0.28), "leaf", 4, 1)
+	for x, y, dx, dy in ((16, 37, 2, -8), (12, 30, 4, -8), (10, 22, 5, -7)):
+		c.pair(leaf(x, y, dx, dy, 0.28), "leaf", 3, 1)
+	c.mid([(24, 10), (15, 13), (15, 26), (24, 39)], "gold", 4)
+	c.mid([(24, 13), (17.5, 15.5), (17.5, 25), (24, 35)], "violet", 3, 0)
+	c.plate([(24, 13), (17.5, 15.5), (21, 19), (24, 18)], "violet", 6, 0, False)
+	c.plate([(24, 13), (30.5, 15.5), (27, 19), (24, 18)], "violet", 4, 0, False)
+	c.plate([(17.5, 15.5), (17.5, 25), (21, 24), (21, 19)], "violet", 4, 0, False)
+	c.plate([(30.5, 15.5), (30.5, 25), (27, 24), (27, 19)], "violet", 2, 0, False)
+	c.mid([(24, 18), (21, 19), (21, 24), (24, 28)], "violet", 5, 0, False)
+	c.plate([(24, 28), (27, 24), (30.5, 25), (24, 35)], "violet", 1, 0, False)
+	c.mid([(24, -0.5), (22, 4), (17, 4.5), (21, 8), (19.5, 13), (24, 10.5)], "gold", 5, 1)
 	return c.image("#c878ff", 3)
 
 
@@ -384,38 +414,40 @@ def dragonsbane():
 
 
 def stormcrown():
-	"""Blue Abyss's cousin: a black helm whose crown is lightning."""
+	"""Blue Abyss's cousin: a black helm in a gold crown, with lightning at its sides."""
 	c = Crest()
-	c.pair([(13, 24), (6, 22), (4, 32), (8, 44), (14, 42), (12, 34)], "black_storm", 2)
-	c.pair([(14, 21), (6, 19), (7, 11), (4, 3), (11, 9), (12, 14)], "black_storm", 2)
-	c.mid([(24, 14), (13, 18), (11, 27), (14, 36), (20, 41), (24, 41)], "black_storm", 1)
-	c.pair([(22, 32), (13, 27), (14, 35), (20, 40), (22, 40)], "black_storm", 2)
-	c.mid([(24, 24), (11, 20), (12, 25), (24, 31)], "gold", 3)
-	c.pair([(17, 21), (12, 19), (14, 12), (12, 4), (18, 12)], "gold", 4)
-	c.mid([(24, 2), (20, 10), (18, 21), (24, 24)], "gold", 4)
-	c.eyes(20, 33, "black_storm", 6, 3)
-	c.line([(8, 24), (6, 29), (9, 31), (7, 37), (10, 39)], "black_storm", 5)
-	c.line([(8, 10), (9, 14), (8, 16), (10, 19)], "black_storm", 5)
-	c.gem(18, 4, 8, "black_storm")
+	c.pair([(15, 30), (8, 30), (9, 25), (1, 29), (5, 20), (1, 18), (9, 11), (8, 18), (14, 19)], "black_storm", 4, 1)
+	c.pair([(15, 40), (9, 45), (10, 39), (3, 41), (8, 33), (15, 31)], "black_storm", 4, 1)
+	c.line([(13, 21), (8, 21), (5, 24)], "black_storm", 6)
+	c.line([(13, 34), (9, 37), (7, 39)], "black_storm", 6)
+	c.mid([(24, 14), (14, 18), (11, 26), (14, 37), (19, 43), (24, 46)], "black_storm", 2)
+	c.pair([(22.5, 32), (13, 26), (13, 33), (18, 39), (22.5, 38)], "black_storm", 2, 1)
+	c.socket(21, 33, "black_storm", 7, 4, 3)
+	c.mid([(24, 28), (22, 31), (22.5, 40), (24, 45)], "black_storm", 3, 1)
+	c.pair([(16, 22), (10, 20), (7, 3), (14, 11), (18, 17)], "gold", 4)
+	c.mid([(24, -0.5), (18, 9), (17, 20), (24, 24)], "gold", 4)
+	c.shade([(24, 0), (24, 24), (31, 20), (30, 9)], -1, False)
+	c.mid([(24, 22), (10, 18.5), (11.5, 24), (24, 29)], "gold", 3)
+	c.gem(16, 4.5, 9, "black_storm")
 	return c.image("#2870ff", 5)
 
 
 def cinderborn():
 	"""A horned helm of coal, still burning inside."""
 	c = Crest()
-	c.pair([(16, 19), (8, 19), (3, 12), (5, 2), (8, 10), (12, 13), (18, 14)], "black_ember", 2)
-	c.pair([(14, 24), (6, 23), (5, 30), (10, 38), (15, 34)], "black_ember", 2)
-	c.mid([(24, 9), (17, 13), (12, 21), (12, 31), (17, 39), (24, 44)], "black_ember", 1)
-	c.pair([(22, 15), (17, 15), (13, 22), (21, 26)], "black_ember", 2)
-	c.pair([(21, 32), (13, 28), (14, 33), (18, 39), (22, 41)], "black_ember", 2)
-	c.mid([(24, 5), (21, 12), (22, 28), (24, 32)], "black_ember", 3)
-	c.eyes(20, 30, "black_ember", 6, 3)
-	c.line([(17, 17), (18, 20), (16, 22), (18, 24)], "black_ember", 5)
-	c.line([(16, 34), (18, 35), (18, 38)], "black_ember", 5)
-	c.line([(8, 26), (10, 28), (9, 32)], "black_ember", 4)
-	for y in (34, 37, 40):
-		c.line([(21, y), (26, y)], "black_ember", 5 if y < 40 else 4, False)
-	c.gem(16, 3, 6, "black_ember")
+	c.pair([(17, 20), (8, 21), (1, 13), (3, -0.5), (8, 9), (13, 12), (19, 12)], "black_ember", 2)
+	c.shade([(3, 1), (3, 12), (8, 18), (12, 17), (7, 11)], 1)
+	c.pair([(14, 26), (5, 25), (5, 33), (11, 41), (16, 36)], "black_ember", 2)
+	c.mid([(24, 8), (16, 12), (11, 21), (12, 32), (17, 41), (24, 47)], "black_ember", 2)
+	c.pair([(22, 13), (17, 14), (13, 21), (21, 26)], "black_ember", 2)
+	c.socket(21, 30, "black_ember", 8, 4, 3)
+	c.pair([(22, 34), (13, 31), (15, 37), (19, 42), (22, 44)], "black_ember", 2, 1)
+	c.mid([(24, 24), (22, 27), (22, 35), (24, 37)], "black_ember", 3, 1)
+	c.line([(23, 37), (21, 39), (25, 41), (23, 44)], "black_ember", 5, False)
+	c.line([(24, 38), (22, 39)], "black_ember", 6, False)
+	c.line([(16, 17), (17, 20), (15, 22)], "black_ember", 5)
+	c.line([(8, 28), (10, 31), (9, 35)], "black_ember", 5)
+	c.gem(15, 4, 9, "black_ember")
 	return c.image("#ff5a14", 5)
 
 
@@ -446,85 +478,68 @@ def deathless():
 	return c.image("#28d880", 5)
 
 
-def deathless_hood():
-	"""The same skull under a hood instead of a crown: the reviewers split between the two."""
-	c = Crest()
-	c.mid([(24, -2), (17, 4), (8, 13), (3, 28), (2, 39), (8, 46), (15, 42), (14, 30), (24, 24)], "black_grave", 2)
-	c.shade([(17, 5), (8, 14), (4, 28), (4, 38), (9, 28), (13, 16), (22, 4)], 1)
-	c.mid([(24, 8), (17, 10), (12, 17), (11, 28), (15, 38), (24, 46)], "black_grave", 0, 0)
-	c.mid([(24, 11), (17, 12), (12.5, 17), (12, 23), (14, 28), (13, 32), (17, 35), (19, 41), (21, 44), (24, 44.5)], "cold_bone", 3, 1)
-	c.shade([(18, 36), (19, 41), (21, 45), (24, 45), (24, 37)], -1)
-	c.shade([(24, 12), (17, 13), (14, 18), (15, 22), (24, 25)], 1, False)
-	c.pair([(22.5, 28), (21, 25), (14, 21.5), (13.5, 25), (16, 30), (20, 31)], "black_grave", 0, 0)
-	c.pair([(20, 31), (14, 29), (14, 32), (18, 35), (21.5, 35)], "cold_bone", 4, 1, ink=False)
-	c.mid([(24, 29), (22.2, 32.5), (22.2, 35), (24, 34)], "black_grave", 0, 0, False)
-	c.mid([(24, 37), (19, 36), (20.5, 42), (24, 43)], "black_grave", 0, 0, False)
-	for x in (20, 22):
-		c.line([(x, 37), (x, 39)], "cold_bone", 4)
-	c.line([(23, 37), (23, 38)], "cold_bone", 4)
-	c.line([(16, 24), (20, 27)], "black_grave", 5)
-	c.line([(17, 25), (19, 27)], "black_grave", 6)
-	c.pair([(12, 13), (9, 24), (10, 35), (14, 46), (6, 44), (3, 35), (5, 24)], "black_grave", 2)
-	c.mid([(24, 2), (18, 8), (13, 15), (18, 14), (24, 18)], "black_grave", 3)
-	c.gem(12, 3.5, 6.5, "black_grave")
-	return c.image("#28d880", 5)
-
-
 def doomseer():
-	"""One great eye in a black diamond, after Ether."""
+	"""One great eye under angry lids, in a horned helm."""
 	c = Crest()
-	c.pair([(17, 13), (10, 13), (7, 8), (11, 2), (12, 7), (20, 8)], "black_teal", 2)
-	c.pair([(13, 18), (7, 17), (2, 24), (7, 31), (13, 30)], "black_teal", 2)
-	c.pair([(18, 35), (11, 33), (12, 40), (17, 44), (17, 40)], "black_teal", 2)
-	c.mid([(24, 5), (14, 13), (8, 24), (14, 35), (24, 44)], "black_teal", 1)
-	c.mid([(24, 7), (17, 13), (20, 16), (24, 15)], "black_teal", 2)
-	c.pair([(19, 16), (15, 15), (10, 23), (13, 23)], "black_teal", 2)
-	c.pair([(13, 26), (10, 26), (15, 34), (20, 34)], "black_teal", 2)
-	c.mid([(24, 34), (20, 36), (24, 42)], "black_teal", 3)
-	c.mid([(24, 16), (17, 19), (12, 24.5), (17, 30), (24, 33)], "bone", 4, 1)
-	r = lambda k: [(24 - k * np.sin(a), 24.5 - k * np.cos(a)) for a in np.linspace(0, np.pi, 13)]
-	c.mid(r(6.5), "black_teal", 3, 1)
-	c.mid(r(4.6), "black_teal", 5, 0, False)
-	c.mid([(24, 18.5), (22.5, 24.5), (24, 30.5)], "black_teal", 0, 0, False)
-	c.plate([(20, 20), (22, 20), (22, 22), (20, 22)], "white", 6, 0, False)
-	return c.image("#18d0c8", 5)
+	c.pair([(18, 14), (10, 15), (4, 9), (6, -0.5), (9, 7), (20, 7)], "black_teal", 2)
+	c.shade([(6, 2), (5, 9), (10, 14), (9, 9)], 1)
+	c.pair([(12, 22), (5, 20), (1, 27), (5, 36), (14, 34)], "black_teal", 2)
+	c.mid([(24, 4), (15, 10), (9, 21), (10, 31), (16, 40), (24, 47)], "black_teal", 2)
+	c.mid([(24, 17), (12, 17), (9, 24), (14, 32), (24, 35)], "black_teal", 0, 0)
+	c.mid([(24, 17.5), (16.8, 19.5), (12, 26.5), (17.4, 31.9), (24, 33.5)], "black_teal", 3, 0)
+	c.disc(25.5, 7.36, "black_teal", 4, 1)
+	c.disc(25.5, 4.8, "black_teal", 5, 0, ink=False)
+	c.mid([(24, 18.3), (21.76, 25.5), (24, 32.7)], "black_teal", 0, 0, False)
+	c.plate([(20, 21.5), (22, 21.5), (22, 23.5), (20, 23.5)], "white", 6, 0, False)
+	c.pair([(24, 20), (18, 18.5), (8, 15), (9, 21), (13, 23), (19, 21.5), (24, 24)], "black_teal", 3)
+	c.pair([(24, 35), (17, 33), (10, 27), (12, 34), (18, 41), (24, 43)], "black_teal", 2)
+	c.mid([(24, 4), (20, 10), (20, 18), (24, 22)], "black_teal", 3)
+	c.mid([(24, 34), (21, 37), (24, 46)], "black_teal", 4, 1)
+	c.gem(11, 2.5, 4.5, "black_teal")
+	c.shade([(20, 5), (28, 5), (28, 16), (20, 16)], -1, False)
+	c.line([(13, 35), (18, 41)], "black_teal", 4)
+	c.line([(14, 35), (18, 40)], "black_teal", 5)
+	return c.image("#10b8e0", 5)
 
 
 def voidbreaker():
 	"""A black mask broken in two, with the void burning between the halves."""
 	c = Crest()
-	c.mid([(24, 2), (20, 10), (18, 26), (21, 38), (24, 46)], "black_void", 4, 0)
-	c.mid([(24, 5), (22, 12), (21, 26), (22.5, 36), (24, 42)], "black_void", 5, 0, False)
-	c.mid([(24, 10), (23, 16), (22.5, 26), (24, 36)], "black_void", 6, 0, False)
-	c.pair([(18, 15), (10, 14), (4, 7), (7, 0), (10, 8), (19, 8)], "black_void", 2)
-	c.pair([(20, 14), (12, 15), (6, 23), (8, 33), (14, 40), (19, 44), (20, 36), (17, 32), (19, 26), (17, 21)], "black_void", 1)
-	c.pair([(17, 17), (13, 17), (9, 23), (17, 26), (15, 21)], "black_void", 2)
-	c.pair([(15, 32), (9, 29), (10, 33), (17, 40), (18, 36)], "black_void", 2)
-	c.pair([(5, 26), (1, 23), (2, 31), (6, 34)], "black_void", 3)
-	c.pair([(8, 37), (5, 38), (9, 43), (11, 41)], "black_void", 3)
-	c.eyes(16, 29, "black_void", 6, 3)
-	return c.image("#b030ff", 5)
+	c.mid([(24, -0.5), (19, 9), (17, 26), (20, 39), (24, 47)], "black_void", 4, 0)
+	c.mid([(24, 3), (21.5, 12), (20.5, 26), (22, 37), (24, 43)], "black_void", 5, 0, False)
+	c.mid([(24, 8), (23, 16), (22.2, 26), (24, 37)], "black_void", 6, 0, False)
+	c.pair([(18, 14), (9, 15), (2, 8), (5, -0.5), (9, 7), (19, 6)], "black_void", 2)
+	c.shade([(5, 1), (3, 8), (9, 14), (9, 9)], 1)
+	c.pair([(19, 13), (12, 15), (6, 24), (8, 34), (14, 42), (19, 46), (19, 37), (16, 30), (19, 25), (16, 20)], "black_void", 2)
+	c.pair([(16.5, 17), (12, 17), (7, 24), (17, 27.5), (15, 21)], "black_void", 3, 1)
+	c.pair([(15, 33), (8, 29), (10, 35), (14, 41), (18, 44), (18, 38)], "black_void", 2, 1)
+	c.socket(17, 30, "black_void", 9, 5, 3)
+	c.line([(10, 27), (14, 30)], "black_void", 6)
+	c.pair([(4, 25), (0, 19), (0, 31), (5, 37)], "black_void", 3, 1)
+	c.pair([(9, 38), (2, 38), (6, 46), (12, 46)], "black_void", 3, 1)
+	return c.image("#d030f0", 5)
 
 
 def legend():
 	"""White wings, a gold crown and the brightest stone of all."""
 	c = Crest()
-	c.pair([(18, 19), (9, 15), (4, 1), (11, 6), (19, 13)], "white", 4)
-	c.pair([(18, 24), (7, 22), (2, 9), (9, 15), (18, 19)], "white", 4)
-	c.pair([(18, 29), (8, 29), (2, 18), (8, 22), (18, 24)], "white", 3)
-	c.pair([(19, 34), (11, 35), (5, 27), (10, 29), (19, 29)], "white", 3)
-	c.pair([(20, 39), (14, 40), (10, 34), (19, 34)], "gold", 3)
-	c.mid([(24, 13), (16, 16), (15, 27), (19, 37), (24, 45)], "gold", 4)
-	c.mid([(24, 17), (18, 19), (18, 27), (21, 34), (24, 39)], "white", 4)
-	c.mid([(24, 2), (21, 9), (16, 4), (17, 15), (24, 17)], "gold", 4)
-	c.line([(24, 7), (24, 9)], "crimson", 5, False)
-	c.gem(26, 5.5, 8, "mithril")
+	c.wing([(17, 22), (17, 27), (17, 32), (18, 37)], [(4, 1), (3, 13), (5, 24), (9, 34)], "white", 4, 7)
+	c.pair([(20, 42), (13, 43), (9, 37), (19, 36)], "gold", 3)
+	c.mid([(24, 14), (15, 17), (14, 28), (18, 39), (24, 47)], "gold", 4)
+	c.shade([(24, 14), (24, 47), (31, 39), (35, 17)], -1, False)
+	c.mid([(24, 18), (17.5, 20), (17, 28), (20, 36), (24, 42)], "white", 3, 1)
+	c.shade([(24, 18), (17, 20), (17, 28), (24, 28)], 1, False)
+	c.mid([(24, -0.5), (20, 8), (16, 2), (14.5, 9), (9, 4), (12.5, 17), (24, 20.5)], "gold", 4)
+	c.shade([(12, 14), (36, 14), (35, 18), (24, 21), (13, 18)], -1, False)
+	c.line([(14, 15), (23, 17)], "gold", 6)
+	c.gem(28, 6, 10, "mithril")
+	c.gem(10, 2, 3, "crimson")
 	return c.image("#ffe48a", 5)
 
 
 CRESTS = {f.__name__: f for f in (nameless, squire, sellsword, vanguard, knight, griffonheart, banneret, oathsworn, nightwarden, dawnbringer,
 	champion, dragonsbane, stormcrown, cinderborn, deathless, doomseer, voidbreaker, legend)}
-VERSIONS = {f.__name__: f for f in (deathless_hood,)}  # Second ideas, until the user picks.
+VERSIONS = {}  # Other ideas for a crest, name -> how it's drawn, until one of them is picked.
 
 
 def board(path):
