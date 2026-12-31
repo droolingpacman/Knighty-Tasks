@@ -73,6 +73,17 @@ Good for any art made here. The name in brackets is what does it in the code.
 - Blood hides a point: a hook with a red tip was taken for a lipstick.
 - Lightning is hand-placed, beside the thing and never across it: white against pale metal, it breaks both.
 
+**A rank's crest** (`forge_crests.py`; settled over three rounds with two blind reviewers each)
+- One subject, facing us, that a stranger names at 1x: a helm, a skull, a shield. It fills at least half the width, and all else frames it. A head seen from the side on a shield came last.
+- A face is a mask: a near-black socket under a slanted brow with a slit of light in it (`socket`). Dots and squares look startled, a closed line looks asleep. Nostrils and a full grid of teeth turn it into a cartoon.
+- One brightest spot on the middle line, a cut stone or the eyes. A blank bright disc there is a hole.
+- What stands before something differs from it in brightness, not only in color. The first Dawnbringer was gold on gold, and its face was mud.
+- Big planes in light, middle and shade inside each plate (`shade`), not only a lit edge round it.
+- Bone and metal lean toward the halo's color. A tan skull in a green glow looked pasted in, and the same skull in green bone (`cold_bone`) won.
+- Wings, horns and rays are few, longest at the top, and grow from behind the subject (`wing`, `rays`). Small even ones make a cog, a comb or fuzz.
+- The edge light stays on edges that face up. The halo's color drawn round every plate looked like wire, and lost each time.
+- The halo starts at Griffonheart and reaches further with rank.
+
 **A land**
 - Every glow, haze and sky steps from tone to tone in clean bands, with only a little dither where two meet (`SOFT`). Much of it looks like a net, and makes bark, moss and cloud look blurred and smeared.
 - Bark, rock and cloud are drawn as what they are, never as soft noise: plates with cracks between them (`trunk`), broken faces (`cliff`, `broken`), banks with a flat foot and a heaped top (`clouds`), round heaps that run into one another (`billows`, whose `blend` is small: a hard crease between two makes stones of them, and too much makes a smear).
@@ -112,6 +123,8 @@ Good for any art made here. The name in brackets is what does it in the code.
 - **The user decides,** and doesn't always agree with reviewers: show every changed piece beside the old one, and put the old one back when it's preferred.
 - **Reviewers who don't know which is new** come before that. `--pairs` puts each piece as it was last kept beside the new one, left or right by chance. What wins is kept exactly as they saw it: any later change, however
   small, is compared again. Reviewers lean toward one side: a close win counts once it holds with the sides swapped.
+- **Several ideas for one thing** go in a row with `--choice OUT SEED NAME,NAME`, lettered and shuffled, the turned-down one among them. Give the second reviewer another seed. Draw three ideas that differ in kind before bettering any: the
+  first idea bettered seldom beats a new one.
 - **`--check` measures** a piece against the library (dark enough, enough contrast, not too bare, no stray pixels and so on). One fault is common in the library itself, three are rare. The icons drawn in code before
   PixelLab have three to six each. Numbers closer to the library's don't mean it looks better, and it can't tell whether a thing is recognizable or handsome.
 
@@ -131,6 +144,7 @@ the forge's: cleaner and more regular than the rest. Its fourteen lands were eac
 | Stove | Large calm stones, a worktop that juts out, and a warm arch (`hearth_stone`) | An arch as grey as the wall |
 | Antlered, Rimeguard and the Wreckers' Coast | All three, kept for [later](ROADMAP.md#the-wreckers-coast-a-new-land) | |
 | The knight's tent | The same tent grown cozy (`cozy_tent`) | A flag on top; another tent in its place |
+| Rank crests | The halo, and the dark faceted masks of Slayer Legend's Mithril, Orichalcum and Blue Abyss, with some crests staying shields | The first drafts of Knight (a helm with a plume), Dawnbringer (an all-gold mask), Deathless (a boxy skull) and Griffonheart (a beak with no face); their second versions wait for the user |
 | Lands | All fourteen, now the game's; the Hollow Cathedral from the start | Blurred bark and clouds; a wagon that seems pasted on; mushrooms cut off straight; slanted bookcases; the same castle, door or red X again and again; a crowded foreground; a flat-topped volcano with a thin plume; trees whose trunks shift sideways, or that stand evenly spaced; treetops all of one shape; bendy trunks and spindly boughs |
 | Bosses | | A bell for a boss; a sculpted face, which looks like a toy |
 
@@ -180,7 +194,7 @@ PixelLab is best at finishing a picture that's already right, so a forged piece 
 | `forge_land.py` | A land kept for later, the Wreckers' Coast: its five layers, and the whole of it in one picture. Older than the kit, and drawn without it |
 | `forge_scene.py` | The kit for lands: their sizes, a layer that wraps, and what's painted in one |
 | `forge_lands.py` | The game's fourteen lands, five layers each (`land_...`), and the library's flying book, written to `assets/sprites/world/`. `--preview OUT.png` shows each with a fight in it, `OUT.gif` the library with its books on the wing |
-| `forge_crests.py` | Ideas for the 18 rank crests under new names, with halos: samples, on one board beside the game's own (`forge_crests.py OUT.png`) |
+| `forge_crests.py` | The rank crests' own kit (`Crest`: beveled plates that mirror, planes, wings, rays, sockets, stones, a halo) and ideas for all 18 under new names (`crest_...`). `forge_crests.py OUT.png` shows them beside the game's |
 | `forge_starfallen.py` | A grade of armor past Wyrmforged, and its sword |
 | `forge_demon.py` | A greater demon |
 | `forged/` | What they draw, never edited by hand |

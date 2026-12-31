@@ -341,7 +341,9 @@ ranks on the days in the year sim: new multipliers mean re-tuning the enemy curv
 Proposed and drafted, waiting for the user's picks. Nothing in the game has changed.
 - **Names, in order:** Nameless, Squire, Sellsword, Vanguard, Knight, Griffonheart, Banneret, Oathsworn, Nightwarden, Dawnbringer, Champion, Dragonsbane, Stormcrown, Cinderborn, Deathless, Doomseer, Voidbreaker, Legend.
   Ashen and Abyssal went because they're also gear grades, and "Knight" was in five names.
-- **Crests:** drafts in `tools/art/forge_crests.py`. The user likes the halo and the faceted, near-black masks of Slayer Legend's later ranks, some crests staying shields.
+- **Crests:** drafts in `tools/art/forge_crests.py`, drawn by [the crests' rules](FORGE.md#the-rules-it-draws-by). Knight, Griffonheart, Dawnbringer and Deathless have been drawn anew after the user turned down the first ones, and
+  wait for a second look. Deathless has two versions, under a crown and under a hood (`crest_deathless_hood`).
+- **Weakest of the rest, say the reviewers:** Doomseer (its eye looks pasted on, its plates melt together) and Squire (plain). The user hasn't said.
 - **To settle:** the names, which crests to redo, and their size. The drafts are 56×56 with their halo and the game's are 32×32, so the top bar and the Promotion page need room for them, or the crests a smaller cut.
 - **To put them in:** `Promotion.RANKS`, the crest files (named after the ranks), Vesper's lines, tales and favors that name a rank, tests and docs. Saves keep a rank's number, so none change.
 

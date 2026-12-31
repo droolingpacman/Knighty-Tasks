@@ -26,6 +26,10 @@ and offer the nearest thing with a clear build (a helmet for a person), or [Pixe
    **Draw it** with `forge_draw.py`'s `Sheet`, for anything soft or alive; `forge_demon.py` is the example. One `Sheet` to a body part, each inked with `outlined` and laid over the last. In each: the whole
    shape in a dark tone, the big planes a step lighter, a few small lights, then `line` only at overlaps. Draw the hard parts (face, hands) first and alone, at the size they'll have, since they decide whether the rest is worth doing.
 
+   **Build a rank's crest** from plates with `forge_crests.py`'s `Crest`, by [its rules](../../../docs/FORGE.md#the-rules-it-draws-by). Write three ideas that differ in kind as functions in its `VERSIONS`, look at them with
+   `--show`, then `--choice OUT SEED crest_A,crest_B,crest_C` for two reviewers with a seed each. Ask for a score, what each reads as with no title, and the best one's worst fault with a fix. Two or three rounds settle it:
+   what both pick goes in `CRESTS`, what they split on goes to the user.
+
    **Paint a land** in five layers with `forge_scene.py`'s `Layer`, as `forge_lands.py` does ([its rules](../../../docs/FORGE.md#the-rules-it-draws-by)), and look at each with the knight in it (`forge_lands.py --preview OUT.png`).
    - `--check` can't measure one. In step 4, stack the old and the new picture, one above the other, for two subagents, the second with the two swapped. What doesn't win both ways gets another idea or goes back.
    - Then see it in the game, still and moving: `/screenshots` and `/capture` with `stage=N`.
