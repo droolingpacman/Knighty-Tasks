@@ -237,6 +237,9 @@ def sellsword():
 	c.mid(r(4.5), "bronze", 4)
 	for p in ((24 - 7, 17), (17, 30)):
 		c.line([p], "bronze", 5)
+	c.shade([(24, 10), (12, 14), (10, 26), (24, 24)], 1, False)
+	c.shade([(24, 24), (38, 22), (34, 34), (24, 38)], -1, False)
+	c.gem(24, 3, 3.5, "bronze")
 	return c.image()
 
 
@@ -364,11 +367,13 @@ def champion():
 		c.pair([(x, y), (x + dx * 0.6 - dy * 0.32, y + dy * 0.6 + dx * 0.32), (x + dx, y + dy), (x + dx * 0.4 + dy * 0.32, y + dy * 0.4 - dx * 0.32)], "leaf", 3)
 		c.pair([(x + 1, y), (x + 5, y - 3), (x + 5, y - 7), (x + 1, y - 4)], "leaf", 3)
 	c.mid([(24, 9), (16, 13), (16, 26), (24, 38)], "gold", 4)
-	c.mid([(24, 12), (18, 15), (18, 25), (24, 34)], "violet", 3)
-	c.plate([(24, 12), (18, 15), (21, 19), (24, 18)], "violet", 5, 0, False)
-	c.plate([(18, 15), (18, 25), (21, 23), (21, 19)], "violet", 4, 0, False)
-	c.plate([(24, 18), (21, 19), (21, 23), (24, 27), (27, 23), (27, 19)], "violet", 5, 1, False)
 	c.mid([(24, 3), (22, 7), (18, 7), (21, 10), (24, 11)], "gold", 5)
+	c.mid([(24, 12), (18, 15), (18, 25), (24, 34)], "violet", 3, 0)
+	c.plate([(24, 12), (18, 15), (21, 19), (24, 18)], "violet", 6, 0, False)
+	c.plate([(24, 12), (30, 15), (27, 19), (24, 18)], "violet", 4, 0, False)
+	c.plate([(18, 15), (18, 25), (21, 24), (21, 19)], "violet", 4, 0, False)
+	c.plate([(30, 15), (30, 25), (27, 24), (27, 19)], "violet", 2, 0, False)
+	c.mid([(24, 18), (21, 19), (21, 24), (24, 28)], "violet", 5, 0, False)
 	return c.image("#c878ff", 3)
 
 
@@ -411,18 +416,17 @@ def stormcrown():
 
 
 def cinderborn():
-	"""A coal with fire breaking out of it."""
+	"""A phoenix, wings up, a stone in its breast."""
 	c = Crest()
-	c.mid([(24, -0.5), (20, 7), (15, 2), (13.5, 12), (7, 7), (7.5, 18), (2, 17), (5, 31), (11, 41), (24, 47)], "black_ember", 4, 1)
-	c.mid([(24, 5), (21, 13), (16.5, 9), (15, 18), (9.5, 14), (10.5, 23), (7, 24), (10, 34), (24, 40)], "gold", 4, 0, False)
-	c.mid([(24, 17), (16, 18.5), (9.5, 26), (11, 37), (18, 44), (24, 46)], "black_ember", 1)
-	c.shade([(24, 17), (16, 18.5), (12, 24), (18, 28), (24, 24)], 1)
-	c.shade([(10, 27), (17, 30), (15, 38), (11, 36)], 1, False)
-	c.line([(19, 28), (16, 26), (14, 28), (11, 26)], "black_ember", 5, False)
-	c.line([(30, 34), (33, 36), (32, 39), (34, 41)], "black_ember", 5, False)
-	c.line([(20, 37), (18, 39), (19, 42)], "black_ember", 4, False)
-	c.line([(28, 25), (31, 23), (33, 25)], "black_ember", 4, False)
-	c.gem(31, 6, 9.5, "black_ember")
+	c.wing([(20, 25), (19, 29), (19, 33), (20, 37)], [(4, 1), (2, 13), (5, 25), (9, 36)], "black_ember", 4, 7)
+	c.pair([(22, 34), (17, 38), (12, 46), (18, 43), (20, 47), (23, 41)], "black_ember", 3)
+	c.mid([(24, 34), (21, 40), (24, 47.5)], "gold", 4, 1)
+	c.pair([(22, 9), (17, 6), (15, 1), (20, 3), (23, 7)], "gold", 4, 1)
+	c.mid([(24, 17), (18, 20), (17, 28), (20, 36), (24, 41)], "black_ember", 2)
+	c.mid([(24, 3), (20.5, 7), (20, 13), (21, 18), (24, 20)], "black_ember", 3)
+	c.mid([(24, 10), (22, 12), (24, 18)], "gold", 5, 1)
+	c.line([(21, 10), (22, 11)], "black_ember", 6)
+	c.gem(27, 5, 8, "black_ember")
 	return c.image("#ff5a14", 5)
 
 
@@ -502,64 +506,9 @@ def legend():
 	return c.image("#ffe48a", 5)
 
 
-def cinderborn_phoenix():
-	"""A phoenix, wings up, a stone in its breast."""
-	c = Crest()
-	c.wing([(20, 25), (19, 29), (19, 33), (20, 37)], [(4, 1), (2, 13), (5, 25), (9, 36)], "black_ember", 4, 7)
-	c.pair([(22, 34), (17, 38), (12, 46), (18, 43), (20, 47), (23, 41)], "black_ember", 3)
-	c.mid([(24, 34), (21, 40), (24, 47.5)], "gold", 4, 1)
-	c.pair([(22, 9), (17, 6), (15, 1), (20, 3), (23, 7)], "gold", 4, 1)
-	c.mid([(24, 17), (18, 20), (17, 28), (20, 36), (24, 41)], "black_ember", 2)
-	c.mid([(24, 3), (20.5, 7), (20, 13), (21, 18), (24, 20)], "black_ember", 3)
-	c.mid([(24, 10), (22, 12), (24, 18)], "gold", 5, 1)
-	c.line([(21, 10), (22, 11)], "black_ember", 6)
-	c.gem(27, 5, 8, "black_ember")
-	return c.image("#ff5a14", 5)
-
-
-def champion_polished():
-	"""The same outline, its stone cut in facets."""
-	c = Crest()
-	c.mid([(24, 42), (15, 38), (14, 40), (24, 45)], "leaf", 3)
-	for i, (x, y, dx, dy) in enumerate([(15, 38, -5, -3), (11, 34, -6, -4), (8, 28, -5, -6), (7, 22, -3, -7), (8, 16, -1, -8), (11, 11, 2, -7)]):
-		c.pair([(x, y), (x + dx * 0.6 - dy * 0.32, y + dy * 0.6 + dx * 0.32), (x + dx, y + dy), (x + dx * 0.4 + dy * 0.32, y + dy * 0.4 - dx * 0.32)], "leaf", 3)
-		c.pair([(x + 1, y), (x + 5, y - 3), (x + 5, y - 7), (x + 1, y - 4)], "leaf", 3)
-	c.mid([(24, 9), (16, 13), (16, 26), (24, 38)], "gold", 4)
-	c.mid([(24, 12), (18, 15), (18, 25), (24, 34)], "violet", 3)
-	c.plate([(24, 12), (18, 15), (21, 19), (24, 18)], "violet", 5, 0, False)
-	c.plate([(18, 15), (18, 25), (21, 23), (21, 19)], "violet", 4, 0, False)
-	c.plate([(24, 18), (21, 19), (21, 23), (24, 27), (27, 23), (27, 19)], "violet", 5, 1, False)
-	c.mid([(24, 3), (22, 7), (18, 7), (21, 10), (24, 11)], "gold", 5)
-	c.mid([(24, 12), (18, 15), (18, 25), (24, 34)], "violet", 3, 0)
-	c.plate([(24, 12), (18, 15), (21, 19), (24, 18)], "violet", 6, 0, False)
-	c.plate([(24, 12), (30, 15), (27, 19), (24, 18)], "violet", 4, 0, False)
-	c.plate([(18, 15), (18, 25), (21, 24), (21, 19)], "violet", 4, 0, False)
-	c.plate([(30, 15), (30, 25), (27, 24), (27, 19)], "violet", 2, 0, False)
-	c.mid([(24, 18), (21, 19), (21, 24), (24, 28)], "violet", 5, 0, False)
-	return c.image("#c878ff", 3)
-
-
-def sellsword_polished():
-	"""The same outline, with light and shade on the buckler."""
-	c = Crest()
-	c.pair([(6, 6), (10, 7), (36, 36), (33, 38), (7, 11)], "steel", 4)
-	c.pair([(29, 38), (38, 29), (40, 31), (31, 40)], "bronze", 4)
-	c.pair([(35, 37), (37, 35), (42, 40), (40, 42)], "rust", 3)
-	r = lambda k: [(24 - k * np.sin(a), 24 - k * np.cos(a)) for a in np.linspace(0, np.pi, 13)]
-	c.mid(r(13), "bronze", 3)
-	c.mid(r(9.5), "rust", 2, 1)
-	c.mid(r(4.5), "bronze", 4)
-	for p in ((24 - 7, 17), (17, 30)):
-		c.line([p], "bronze", 5)
-	c.shade([(24, 10), (12, 14), (10, 26), (24, 24)], 1, False)
-	c.shade([(24, 24), (38, 22), (34, 34), (24, 38)], -1, False)
-	c.gem(24, 3, 3.5, "bronze")
-	return c.image()
-
-
 CRESTS = {f.__name__: f for f in (nameless, squire, sellsword, vanguard, knight, griffonheart, banneret, oathsworn, nightwarden, dawnbringer,
 	champion, dragonsbane, stormcrown, cinderborn, deathless, doomseer, voidbreaker, legend)}
-VERSIONS = {f.__name__: f for f in (cinderborn_phoenix, champion_polished, sellsword_polished)}  # Other ideas for a crest, until the user picks.
+VERSIONS = {}  # Other ideas for a crest, name -> how it's drawn, until the user picks.
 
 
 def board(path):
