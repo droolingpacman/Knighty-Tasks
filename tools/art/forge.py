@@ -8,6 +8,7 @@ puts the dark outline round it: the rules the rest of the art follows (docs/FORG
     python3 tools/art/forge.py --show OUT [NAME ...]    the pieces large, every frame of those that move
     python3 tools/art/forge.py --board OUT [NAME ...]   the pieces shuffled in with library art, large and at phone size
     python3 tools/art/forge.py --pairs OUT [NAME ...]   each piece as last kept beside what the code draws now, shuffled
+    python3 tools/art/forge.py --choice OUT SEED NAME,NAME ...   versions of one thing in a row, lettered and shuffled; another seed for each reviewer
     python3 tools/art/forge.py --before OUT [NAME ...]  the same not shuffled, for the user: before above, now below
     python3 tools/art/forge.py --screenshot             the picture in docs/FORGE.md
     python3 tools/art/forge.py --check [NAME ...]       measures the pieces, or any .png given, against the library

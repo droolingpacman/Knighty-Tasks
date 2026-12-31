@@ -4,7 +4,7 @@ from concurrent.futures import ProcessPoolExecutor
 from functools import lru_cache
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 
 from forge import HERE, MATERIALS, OUT, ROOT, Piece, ball, box
 from forge_pieces import DRAWN, FRAMES, PIECES
@@ -16,9 +16,10 @@ LIBRARY = {
         "assets/sprites/icons/gear/a*.png", "assets/sprites/icons/gear/ring*.png"],
     "props": ["tools/art/pixellab/camp/*.png", "tools/art/pixellab/chest/*.png"],
     "creatures": ["tools/art/pixellab/enemies/*.png", "tools/art/pixellab/trials/*.png"],
+    "crests": ["assets/sprites/icons/crests/*.png"],
     "lands": [],  # Whole scenes: nothing to measure them by, so they're held beside docs/screenshots/biomes.png by eye.
 }
-SMALLEST = {"icons": 32, "props": 32, "creatures": 48}  # Smaller pictures are another kind of drawing.
+SMALLEST = {"icons": 32, "crests": 32, "props": 32, "creatures": 48}  # Smaller pictures are another kind of drawing.
 BACK = (42, 37, 48, 255)
 # What docs/FORGE.md shows: the pieces of each row, and where they stand.
 SHOWN = (
@@ -78,7 +79,7 @@ MEASURES = {
 
 def measure(im):
     a = np.array(im).astype(float)
-    solid = a[..., 3] > 127
+    solid = a[..., 3] > 200  # A crest's halo isn't part of it.
     rgb = a[..., :3]
     light = rgb @ [0.299, 0.587, 0.114]
     pad = np.pad(solid, 1)
@@ -229,6 +230,27 @@ def pairs(path, names, seed=1):
     print("pairs A B along the rows; the new one is:", ", ".join(key))
 
 
+def choice(path, seed, rows):
+    """Versions of one thing side by side, lettered and shuffled, a row for each "NAME,NAME,..." and each also at 2x. Prints the key.
+    Another seed shuffles the versions and the rows again, for a second reviewer."""
+    chance = np.random.default_rng(seed)
+    rows = [rows[i].split(",") for i in chance.permutation(len(rows))]
+    ours = {name: frames[0] for name, (_, frames) in draw_all([n for row in rows for n in row]).items()}
+    side = max(max(im.size) for im in ours.values())
+    w, h = side * 7 + 12, side * 5 + 36
+    out = Image.new("RGBA", (w * max(map(len, rows)), h * len(rows)), BACK)
+    pen = ImageDraw.Draw(out)
+    for j, row in enumerate(rows):
+        row = [row[i] for i in chance.permutation(len(row))]
+        for i, name in enumerate(row):
+            im = ours[name]
+            for scale, x in ((5, 0), (2, side * 5)):
+                out.alpha_composite(im.resize((im.width * scale, im.height * scale), Image.NEAREST), (i * w + x, j * h + (side * 5 - im.height * scale)))
+            pen.text((i * w + side * 5 // 2, h * (j + 1) - 18), f"{j + 1}{'ABCDEFGH'[i]}", "white", anchor="mm", font_size=22)
+        print(f"row {j + 1}:", ", ".join(f"{'ABCDEFGH'[i]} {name}" for i, name in enumerate(row)))
+    out.save(path)
+
+
 def materials(path):
     tiles = []
     for name in MATERIALS:
@@ -248,6 +270,8 @@ def main(args):
         board(args[1], args[2:])
     elif args[:1] == ["--pairs"]:
         pairs(args[1], args[2:])
+    elif args[:1] == ["--choice"]:
+        choice(args[1], int(args[2]), args[3:])
     elif args[:1] == ["--before"]:
         before(args[1], args[2:])
     elif args[:1] == ["--screenshot"]:
