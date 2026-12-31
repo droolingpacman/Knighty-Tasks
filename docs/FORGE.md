@@ -73,7 +73,7 @@ Good for any art made here. The name in brackets is what does it in the code.
 - Blood hides a point: a hook with a red tip was taken for a lipstick.
 - Lightning is hand-placed, beside the thing and never across it: white against pale metal, it breaks both.
 
-**A rank's crest** (`forge_crests.py`; settled over three rounds with two blind reviewers each)
+**A rank's crest** (`forge_crests.py`; settled over five rounds with two blind reviewers each)
 - One subject, facing us, that a stranger names at 1x: a helm, a skull, a shield. It fills at least half the width, and all else frames it. A head seen from the side on a shield came last.
 - A face is a mask: a near-black socket under a slanted brow with a slit of light in it (`socket`). Dots and squares look startled, a closed line looks asleep. Nostrils and a full grid of teeth turn it into a cartoon.
 - One brightest spot on the middle line, a cut stone or the eyes. A blank bright disc there is a hole.
@@ -82,7 +82,11 @@ Good for any art made here. The name in brackets is what does it in the code.
 - Bone and metal lean toward the halo's color. A tan skull in a green glow looked pasted in, and the same skull in green bone (`cold_bone`) won.
 - Wings, horns and rays are few, longest at the top, and grow from behind the subject (`wing`, `rays`). Small even ones make a cog, a comb or fuzz.
 - The edge light stays on edges that face up. The halo's color drawn round every plate looked like wire, and lost each time.
-- The halo starts at Griffonheart and reaches further with rank.
+- The halo starts at Griffonheart and reaches further with rank. Low ranks are plain: iron, wood and leather, no gold hilts or red grips on a sellsword.
+- Look at the whole set at once. Neighbors differ in halo color (Doomseer's is bluer than Deathless's), and no two share a build: Knight took the green winged shield, so Vanguard went red, with spears. Many of the late ranks
+  are dark helms already, so a new crest should be something else.
+- Weapons are whole: a blade, a guard, a grip, a shaft that comes out on the other side. Cut off by a shield, they're scraps.
+- Small cracks, scratches and teeth turn to noise at 2x: two long gouges beat many short ones, and a skull won without its cracks.
 
 **A land**
 - Every glow, haze and sky steps from tone to tone in clean bands, with only a little dither where two meet (`SOFT`). Much of it looks like a net, and makes bark, moss and cloud look blurred and smeared.
@@ -144,7 +148,7 @@ the forge's: cleaner and more regular than the rest. Its fourteen lands were eac
 | Stove | Large calm stones, a worktop that juts out, and a warm arch (`hearth_stone`) | An arch as grey as the wall |
 | Antlered, Rimeguard and the Wreckers' Coast | All three, kept for [later](ROADMAP.md#the-wreckers-coast-a-new-land) | |
 | The knight's tent | The same tent grown cozy (`cozy_tent`) | A flag on top; another tent in its place |
-| Rank crests | The halo, and the dark faceted masks of Slayer Legend's Mithril, Orichalcum and Blue Abyss, with some crests staying shields | The first drafts of Knight (a helm with a plume), Dawnbringer (an all-gold mask), Deathless (a boxy skull) and Griffonheart (a beak with no face); their second versions wait for the user |
+| Rank crests | The halo, and the dark faceted masks of Slayer Legend's Mithril, Orichalcum and Blue Abyss, with some crests staying shields; Deathless under a crown | Deathless under a hood; the first drafts of Knight (a helm with a plume), Dawnbringer (an all-gold mask), Deathless (a boxy skull) and Griffonheart (a beak with no face). The second versions of all but Dragonsbane wait for the user |
 | Lands | All fourteen, now the game's; the Hollow Cathedral from the start | Blurred bark and clouds; a wagon that seems pasted on; mushrooms cut off straight; slanted bookcases; the same castle, door or red X again and again; a crowded foreground; a flat-topped volcano with a thin plume; trees whose trunks shift sideways, or that stand evenly spaced; treetops all of one shape; bendy trunks and spindly boughs |
 | Bosses | | A bell for a boss; a sculpted face, which looks like a toy |
 
