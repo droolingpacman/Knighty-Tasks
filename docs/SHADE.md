@@ -14,6 +14,7 @@ and the game stays *Knightly Tasks*, a play on "nightly tasks".
 - His art is slightly glitchy.
 - He's the second guide: he says what to work on next and how to win the next fight, so the small helper lines can leave the menus.
 - He's part of [starting over](ROADMAP.md#starting-over-new-game-plus): the main character becomes him, and the timeline starts again.
+- He warns of what's always coming, [Entropy](ROADMAP.md#entropy-the-reason-to-start-over), and knows what it can't take.
 
 The user likes the storyline below as a whole. Its details are suggestions, open to change until he's built.
 

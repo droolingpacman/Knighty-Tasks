@@ -421,6 +421,46 @@ a point where nothing moves forward any more.
 - **Before it's built:** a question that says what goes and what stays, a backup of the game save as it was, and a year sim of a second round.
 - **Done when** a player past the last rank can start again with every past page in place, and has a reason to.
 
+### Entropy, the reason to start over
+The user's idea: something is always coming for him, the passing of time itself, and it's why he [starts over](#starting-over-new-game-plus). It can't take what the player has done, and nobody can know what that was worth without having done it
+themselves. "Entropy" is a working name. The user has read what follows and wants it kept; its details are suggestions.
+- **What it is:** the wearing-out of everything made up: swords, ranks, roads. It isn't evil or angry, and nobody beats it for good. The Ledger is real, so it can't touch it, nor who the player became by filling it.
+- **Its name:** only [the Shade](SHADE.md) calls it Entropy, as he knows the player's world. To Vesper it's "Closing Time", to Alistair "the Quiet".
+- **Signs of it that are in the game already:** the World-Eater of Legend's Trial, "The End of Roads", holds a black sun and steals time ("That was its dog," says the Shade). The Abyssal Spire has a black sun and ends in "The Final Dark".
+  Vesper's clock stopped years ago, which may be why it never found her shop. The Shade's glitches may be where it bit him.
+- **How it could unfold:** an odd line from the Shade early on; by the middle of the year he looks at the road behind; in the last land the black sun grows and he names it; after that it's there, and waits until the player turns to face it.
+- **The ending, three ways:**
+  - **The Last Stand** (suggested): it can't be won, only stood. Vesper's lantern goes out, Alistair can't follow and the Shade steps back. It strips his gear, his rank and his level, reaches for the Ledger, and stops. The player's days light up page by page behind him.
+    He stays to hold it off and becomes the next Shade, and a new knight sets out from that light.
+  - **A boss that can be beaten,** which drives it off for another year. Satisfying, but no longer inevitable.
+  - **Never fought:** a growing sky and the Shade's words, then the choice to go. The smallest, without a big finish.
+- **Lines to find the Shade's voice by:**
+  - "It's always coming. It isn't personal. It does this to mountains."
+  - "It'll have the sword. It'll have the armor. It can't have the Tuesday you did all that laundry."
+  - "I could've told you all this on day one. You'd have nodded. You wouldn't have known it."
+  - "Nobody could do it for you. That's why it's yours."
+  - As the player leaves: "Go on. I've got the door."
+- **Limits,** on top of [the Shade's](SHADE.md#how-he-talks):
+  - It never comes because of missed days, nor feeds on them. No countdown and no forced reset.
+  - It never looks like a crash or a lost save. What goes and what stays is said plainly before anything does.
+  - The ending works as well with few logged days as with many.
+  - Nobody can do the player's growing for them, but no line may say they should be alone or not ask for help.
+- **Settle with the user first,** when it's time to build it:
+  - which ending;
+  - when it can first be faced: after Legend, with the [six more ranks](#six-more-ranks-and-the-stages-to-hold-them) as a road for those who stay (suggested), around day 345, or after the very last rank, which the six would push well past a year;
+  - what comes through besides the Ledger: one item the player picks, as a look only (suggested), nothing, or a small lasting bonus.
+- **Done when** the ending the user picked leads into starting over, a player who isn't ready can leave it waiting, and its motion is checked in captures.
+
+### A letter from the maker
+The user's idea, for once the game is out for other people to play: after someone starts over for the first time, a message from the user about how the game came to be, the journey there and what went into it, with an email address where players can share their own story.
+- **The user writes it.** It's a true story in their own voice, so none of it is made up for them, and neither Vesper nor the Shade tells it.
+- **Suggested:** it comes once, after the new round has begun, so it doesn't break into the ending. It can be skipped, and read again from Settings.
+- **The email button** opens the player's own mail app with an empty message. Nothing from the Ledger or the save is put in it.
+- **To remember:** that it was shown has to be saved where starting over doesn't clear it (`/save-change`).
+- **Settle with the user first:** the text, and the address. It will be public, so one made for the game is suggested over a private one.
+- **Needs first:** [starting over](#starting-over-new-game-plus), and a release for other people.
+- **Done when** it comes once after the first time starting over, can be read again, closes with the back button, and its email button works on a phone.
+
 ### The late systems
 The rest of the [progression pass](#progression-path), roughly in the order they open:
 - **Land relics** (from Templar–Warden): each land's boss drops blueprints for that land's relic, a passive
