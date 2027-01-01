@@ -26,20 +26,6 @@ The user wants the level system expanded: Self › Stats has three things to put
 - The page's own look is part of [the older menus](#the-older-menus-bring-them-up-to-the-rest): do it after this, so it's drawn once.
 - **Done when** the new choices are in with tests, older saves keep their level and points, the page is checked in screenshots, and the year sim holds.
 
-### Past pages: a book Alistair found
-The user's idea, and the first of [the systems hidden until they matter](#nothing-shown-before-its-time). Past pages isn't in the menu at first. After three check-ins with Alistair, or once a week has gone by, Alistair gives the player
-a book it found by its tree, in which it has been writing down all the tasks and check-ins. From then on Past pages is there, with every day since the start already in it.
-- **Who left it:** maybe [the Shade](SHADE.md); the user wonders too. It fits his story: his own pages are blank because nobody wrote them down, so he'd leave an empty book for someone who will. Alistair only wonders whose it was, and nobody
-  says. It also gives the name Page something to stand on.
-- **First, what can't be hidden.** Backups are out of the way already, in [Settings](DESIGN.md#backups). But until the book comes, a task checked off on the
-  wrong day can't be mended in Past pages either: decide whether yesterday stays within reach some other way.
-- **Settle with the user first:** what "a week" counts from (the first day played is suggested), whether the book also comes by day to someone who never opens Last Light, whether a book left by the Shade is ever explained, and how Past pages looks as that book.
-- **Keep the stories straight:** Vesper already keeps [the ledger](VESPER.md#who-she-is), and many of her lines call it "the book". Alistair's has to be plainly another one: hers is the day's list, its is the days gone by. Her favor
-  "Five tasks for the ledger" names Past pages and needs new words. Alistair [never counts or praises tasks](ALISTAIR.md#how-it-talks), so it only says that it wrote them down.
-- **For saves already past that point** the book is simply there, or Alistair hands it over once: nobody loses sight of their days. The check-ins and days can be read from the journal; that it was given is new save data (`/save-change`).
-- **Needs:** the book as a small picture that Alistair carries or sets down ([the forge](FORGE.md) first), its lines, and Past pages missing from the menu until then.
-- **Done when** the gift is checked in a capture, tests cover both ways to it and an older save, and the documents of Alistair and the menus tell it.
-
 ### The older menus: bring them up to the rest
 Past pages, Promotion and New/Edit task are redone, the user is happy with them, and they are the bar for the rest.
 - **Next, weakest first:**
@@ -137,6 +123,12 @@ Both wait for the monthly generations to refill. The rest of the Training and Te
 
 ## Check on the phone
 In no order that matters: whatever comes up while playing.
+
+### Alistair brings the book
+[How it goes](ALISTAIR.md#the-book). In a save that has Past pages already: Settings › Developer › Cheats › **Bring the book**, then open the camp.
+- Does the book read as the one in the menu, and is the flight long enough to see it?
+- Do the two lines and the calendar opening after them feel like a gift?
+- Still open: whether Past pages itself should look more like that book, and whether it's ever told who left it.
 
 ### The first promotions, spaced out
 In: Sellsword, Vanguard and Knight need later stages (3-9, 4-10 and 5-9), so in the year sim Squire comes ten minutes in, Sellsword on day 2, Vanguard about day 4 and Knight about day 6, at levels 25, 40, 50 and 60
@@ -295,8 +287,8 @@ they're for. Later Alistair has noticed, and explains. Build it in three steps, 
   and placed, all of it is checked in screenshots and captures on both Fold screens, and the docs describe it.
 
 ### Nothing shown before its time
-The user's idea: hide each system until it matters, so the player never knows what's coming next, and be creative about how it turns up. [The book](#past-pages-a-book-alistair-found) is the first.
-- **The plan is drafted in [Arrivals](ARRIVALS.md)** and waits for the user's answers to its [decisions](ARRIVALS.md#decisions-for-the-user). Nothing is built.
+The user's idea: hide each system until it matters, so the player never knows what's coming next, and be creative about how it turns up. [The book](ALISTAIR.md#the-book) is the first, and built.
+- **The plan is drafted in [Arrivals](ARRIVALS.md)** and waits for the user's answers to the rest of its [decisions](ARRIVALS.md#decisions-for-the-user). Only the book is built.
 - **Today little is hidden.** Every tab and page is there from the first minute. What does open later says so beforehand: skill slots and rows of Techniques name the rank they open at, the Promotion page lists all the ranks to come,
   and the map names every land and its stage. Only the next Trial's monster, gear not found yet and keepsakes not earned yet stand in the dark.
 - **Two parts to it:**
@@ -326,11 +318,8 @@ The user's idea: hide each system until it matters, so the player never knows wh
   5. Something down the road, and the map.
   6. The first days: Training, Techniques, Look.
   7. The second set of skills.
-  8. Yesterday in the Ledger.
-  9. Alistair's first evening.
-  10. The book, as its [own item](#past-pages-a-book-alistair-found).
-  11. Retellings for older saves.
-  12. A favor that can wait. Useful by itself: in the simulation a player who never logs five tasks in one day stays on Vesper's daily chest favor for good.
+  8. Alistair's first evening.
+  9. A favor that can wait. Useful by itself: in the simulation a player who never logs five tasks in one day stays on Vesper's daily chest favor for good.
 - **Done when** each system the user picked arrives in its own moment, tests walk a new save through all of them and an older save finds everything it had, and the tutorial still leads the whole way.
 
 ### Companions
@@ -614,6 +603,7 @@ Rare, found in review:
 
 ## Recently done
 Newest first. How each works is in the other docs, and the whole story in git. When this passes about 15 entries, the oldest go into the summary under them.
+- **Alistair brings Past pages as a book** in a new game, after three Last Lights or a week ([how](ALISTAIR.md#the-book), [what to check](#alistair-brings-the-book)).
 - **The first promotions come days apart,** not two in the first sitting ([what to check](#the-first-promotions-spaced-out)).
 - **A backup holds the whole game,** not only the Ledger, and moved from Past pages to Settings ([how](DESIGN.md#backups)).
 - **New rank names and crests:** from Nameless to Legend, no rank named after a gear grade and only one called Knight, each with a crest of its own from the forge. Ranks already won stay as they were ([what's left](#rank-names-their-crests-and-the-top-bar)).

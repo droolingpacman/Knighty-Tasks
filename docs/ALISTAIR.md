@@ -82,6 +82,17 @@ Lines it said lately stay away until the rest of their topic has been used, as w
 | `scripts/battle/owl_escort.gd` (`OwlEscort`) | Alistair over the battle in the evening |
 | `scripts/battle/owl_courier.gd` (`OwlCourier`) | Alistair bringing the loot (`Alistair.hand_over`; lines under `brought_...`, two rows at most) |
 
+## The book
+A new game has no Past pages: nothing in the top bar's menu hints at it. After three Last Lights, or once seven days have gone by since the first, Alistair brings the player a book it found by its tree and has been writing the days in
+(`Alistair.brings_book`, `give_book`).
+- **At the camp, whatever the hour,** the next time the player is there, since some never play in the evening. A red dot on Camp leads there. Last Light goes first if he came for it.
+- It flies in with the book in its claws (or flies off for it first), drops it before its perch and says whose days are in it, and its own name first if they haven't met. Then Past pages opens, with every day since the start in it. A tap ends the
+  flight, and the back button the words. The player has the book from its first word.
+- **Nobody knows whose it was.** Alistair only wonders. It never counts the days or remarks on empty ones, and hers, [Vesper's ledger](VESPER.md#who-she-is), stays another book: the day's list.
+- **Until then a task forgotten yesterday can't be added.** The user chose that over a switch for yesterday in the Ledger.
+- **Older saves have Past pages as always,** and no scene, as the user wants it only for new games. So does a new game that meets a Ledger from before it began. Cheats can play the scene in any save.
+- The book is Past pages' own picture from the menu.
+
 ## How it looks
 **The masters are `tools/art/pixellab/owl/alistair.png`** (sitting, 40×40) **and `fly.png`** (flying, 48×48). When this table and a master disagree, the master is right.
 

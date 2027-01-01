@@ -33,7 +33,7 @@ where in the year the player meets them.
 |---|---|
 | **The Ledger** | The first tab. Each day opens to a checklist of suggested tasks. One tap anywhere on a row checks it off; only the check box unchecks it. A new game has no tasks: the page invites the player to add the first one. Adding a task doesn't check it off. |
 | **Task library** | Every task you've entered (Ledger › All tasks), with its category and tier; edit it, choose when the Ledger shows it (when likely, every day or never) or archive it from its row. A new task's category is guessed from its name until one is picked. Typing the name of a task there is already offers to edit that one instead. |
-| **Past pages** | The journal, in the top bar's menu. Month view, where each day has [a notch for every task](MENUS.md#past-pages) toward its chest and the days around a holiday have its border. Tap a day to see its log. You can also add tasks you forgot to a past day, and read the day's Last Light from the scroll beside its title. |
+| **Past pages** | The journal, in the top bar's menu once [Alistair has brought it](ALISTAIR.md#the-book). Month view, where each day has [a notch for every task](MENUS.md#past-pages) toward its chest and the days around a holiday have its border. Tap a day to see its log. You can also add tasks you forgot to a past day, and read the day's Last Light from the scroll beside its title. |
 | **Smart suggestions** | The app learns what you usually do, and when, and puts those tasks in the Ledger with what's due now first (see §4). |
 | **Last Light** | A short look back at the day, once each evening ([below](#last-light)). |
 | **Streaks** | "Fed the dogs 30 days in a row" earns bonus rewards and a little flame icon. |
@@ -219,7 +219,7 @@ journal     tasks   id -> name, category, tier, pinned, hidden, archived, create
             firesides  day -> question id -> answer 1 to 5, and the note
 game save   gold, currencies, growth, training, items, equipped, summons, free_pull_day, skills,
             skill_slots (the Farming set), boss_slots (the Bosses set), techniques, forms and boss_forms (the Form each set has picked in each row), rank, hero_level, exp, attributes, errand, stage, best_stage,
-            waves (cleared in the lap under way), lap_done (its chest opened since the last boss), appearance, settings, outfits_seen, last_seen, spoils (earned while away and not collected yet: gold, exp, seconds), rested_until, cat_day (the last cat met), vesper (what the shopkeeper said and has told),
+            waves (cleared in the lap under way), lap_done (its chest opened since the last boss), appearance, settings, outfits_seen, last_seen, spoils (earned while away and not collected yet: gold, exp, seconds), rested_until, cat_day (the last cat met), hidden (what hasn't turned up yet, only ever filled by a new game), began (a new game's first day), vesper (what the shopkeeper said and has told),
             alistair (the same for the owl, the last morning it brought the night's loot, and the last evening it flew down to the camp)
 ```
 

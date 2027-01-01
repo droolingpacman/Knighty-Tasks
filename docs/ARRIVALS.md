@@ -1,7 +1,7 @@
 # Arrivals
 
-**Not in the game yet.** A plan for the roadmap's [Nothing shown before its time](ROADMAP.md#nothing-shown-before-its-time): every system stays out of sight until it matters, and then somebody brings it. What the user wants is under
-[The idea](#the-idea). Everything else is a suggestion until the user has answered the [decisions](#decisions-for-the-user).
+**Not in the game yet, but for [the book](ALISTAIR.md#the-book).** A plan for the roadmap's [Nothing shown before its time](ROADMAP.md#nothing-shown-before-its-time): every system stays out of sight until it matters, and then somebody brings it. What the user wants is under
+[The idea](#the-idea). Everything else is a suggestion until the user has answered what's still open of the [decisions](#decisions-for-the-user).
 
 An **arrival** is the moment something turns up for the first time. The **current favor** is the task Vesper is asking for now ([the tutorial](DESIGN.md#the-tutorial)).
 
@@ -10,7 +10,7 @@ An **arrival** is the moment something turns up for the first time. The **curren
 *A new game today, and a mock-up of the same minute with this plan.*
 
 ## Decisions for the user
-The most important first. Each has a recommendation, and the rest of the document is written as if it had been taken.
+The most important first. Each that's still open has a recommendation, and the rest of the document is written as if it had been taken.
 
 1. **How much should the game say about what's still ahead?** Today the Promotion page lists all 18 ranks, the map names all 14 lands, and the Skills page shows every skill.
    - **A. Keep a hint of what's next and leave out the rest (recommended).** The rank he's working towards keeps its name and gift, and only the one after it is a dark crest. The next land, skill slot and row of Techniques are dark shapes without a name. There is always one thing to work for and one to wonder about, and nobody can tell how long the list is.
@@ -28,23 +28,10 @@ The most important first. Each has a recommendation, and the rest of the documen
    - B. Alistair leads him there on the first evening, as in the table. The Shop then needs a door somewhere else until the evening, and Vesper's first favors need a new order, which saves can't easily take.
 
    *What it changes:* B costs two more sessions and puts off the first gear for someone who starts in the morning.
-4. **What should a save that has already seen everything get, such as one started on build 482?**
-   - A. Nothing for the old systems. Only what's new from then on arrives this way.
-   - **B. Retellings (recommended).** Nothing is hidden. Over the next days each giver tells the moment once, one a day, as something that already happened: Vesper mentions where the map's paper came from, and Alistair brings the book.
-   - C. A list in Settings from which any moment can be played, whenever the player likes.
-
-   *What it changes:* one session of work for B or C. Hiding things again in such a save isn't offered, as it would take away what the player has. The real thing can only be played in a new game, and a phone holds one game at a time: [How it treats saves](#how-it-treats-saves).
-5. **Until Past pages arrives, how does a player log something they forgot yesterday?** Past pages is the only place for it today, and a task logged for yesterday still pays.
-   - **A. A small "Yesterday" switch in the Ledger, there from the first day and kept for good (recommended).** It's handier than the calendar even afterwards.
-   - B. Past pages comes on the second day, so the gap is never more than one evening. Then it can't wait for three check-ins.
-   - C. Leave it out. The first week's forgotten tasks can only be added once the book has come, and by then most of them no longer pay.
-
-   *What it changes:* A is one session, and has to be built before the book.
-6. **When does Alistair bring the book?** The user's idea is after three check-ins or a week.
-   - A. As it stands. Someone who checks in every evening gets it on day 4.
-   - **B. After three check-ins but not before day 5, or on day 8 (recommended).** Day 4 already brings a new rank, and days 5 to 8 bring hardly anything.
-
-   *What it changes:* only the day. Someone who never opens Last Light finds it lying by the fire on day 8 in both.
+4. **Decided: a save that has already seen everything** keeps all it has and gets nothing for the old systems. Only what's new from then on arrives this way. The user asked for no scene in older saves when the book was built, and the rest of this plan
+   follows that. A cheat plays a moment in any save.
+5. **Decided: until the book comes, a forgotten task from yesterday can't be added.** The user chose to go without a switch for it in the Ledger.
+6. **Decided: Alistair brings the book after three check-ins, or once a week has gone by.** [Built](ALISTAIR.md#the-book).
 7. **When can the player change how the knight looks?** The roadmap's table ties the Look page to the first keepsake.
    - **A. With the first keepsake or on the third day, whichever comes first (recommended).** Someone who logs every day gets both together, and nobody waits weeks to change the hair.
    - B. Only with the first keepsake. In the simulation a player who logs a task every third day has none for weeks.
@@ -76,7 +63,7 @@ The most important first. Each has a recommendation, and the rest of the documen
 - The user leans towards hinting at the next thing and hiding the rest.
 - The Ledger and adding tasks, Settings, backups and updates, and whatever a save already uses are never hidden. An update may not take away what a player has.
 - No moment makes the player feel bad about missed days or time away.
-- Alistair gives the book that becomes [Past pages](ROADMAP.md#past-pages-a-book-alistair-found).
+- Alistair gives the book that becomes [Past pages](ALISTAIR.md#the-book).
 
 The roadmap's table of moments was a list of ideas, none of them settled. Where this plan leaves it: the camp (decision 3), the second set of skills ([below](#parts-of-the-idea-that-dont-work-as-written)) and Look (decision 7).
 
@@ -107,7 +94,7 @@ From the year simulation's player, run on 12 seeds for 32 days and, for the slow
 | Day 2–3 | 9 | 8 | | The second set of skills | |
 | Day 3 | 3 | 3 | | Look, with the first keepsake | |
 | Day 4 | 16 | 23 | Vanguard | | 27 |
-| Day 5 | 8 | 8 | | **The book** (Past pages) | 27 |
+| Day 4, evening | 4 | 8 | | **The book** (Past pages) | 27 |
 | Day 6 | about 40 | – | Knight | | 31 |
 | Day 9 | – | – | The Robbers' Road | | |
 | Day 13 | – | – | Griffonheart | | 33 |
@@ -116,13 +103,13 @@ From the year simulation's player, run on 12 seeds for 32 days and, for the slow
 
 **Too much at once:**
 - **Minutes 4 to 16 of day 1** bring nine arrivals. The 90 seconds between them stretch that to about 20 minutes. Training is held back to after Squire for the same reason, though its first Hearts or Crystals may come in minute 1.
-- **Favors bunch up:** 16 of the 34 are done within 12 minutes on day 1, and seven together on day 4, because they wait behind "Vitality 3". Nothing here changes their order, as saves store the position. Arrivals are kept off those moments instead: day 4 has none.
+- **Favors bunch up:** 16 of the 34 are done within 12 minutes on day 1, and seven together on day 4, because they wait behind "Vitality 3". Nothing here changes their order, as saves store the position. Arrivals are kept off those moments instead: day 4 has only the book, in the evening.
 - **Day 2** has a rank, a land, Techniques and Alistair. That holds, because Alistair waits for the evening.
 
 **Too little:**
 - **Days 7–12 and 14–25** bring a land or a rank each and nothing new to open. That's where systems still to be built belong, rather than stretching the ones there are: [the camp growing](ROADMAP.md#the-camp-last-light-as-a-place-of-its-own) and Alistair's feathers in the first stretch, and
   [Adventure](ROADMAP.md#adventure-daily-dungeons) in the second.
-- **Someone with hardly any tasks** has nothing new on days 4 to 7, then the second set and the book. The book keeps its day to itself: whatever else is due then waits for the next one.
+- **Someone with hardly any tasks** has nothing new on days 4 to 7, then the second set and the book. Whatever else is due on the book's day waits for the next one.
 - **Someone who plays a little** gets the last arrival on day 9 and then a rank only every two to three weeks. The third land comes after day 40. Keepsakes and small talk carry those weeks today, and the feathers would help them the most.
 
 **Does hiding slow anyone down?** No. With the second set copying the first until it arrives, and Forms waiting for the first Technique, Squire to Griffonheart fell on the same days and Runeblade on day 27 instead of 26, well within the spread between seeds.
@@ -154,7 +141,7 @@ From the year simulation's player, run on 12 seeds for 32 days and, for the slow
 | Self › Look | Hide | The first keepsake, or day 3 | With a keepsake, it lies folded by the fire, and Vesper says it isn't hers. Without one, her mirror stands there, and the page opens on his clothes | Small touch | S |
 | Last Light and Alistair | Hide | An evening (5 PM to midnight) from the second day on | [He comes to the fire](#2-alistairs-first-evening) | **Scene** | M |
 | The evening reminder | Hide | After the first Last Light is done | Alistair asks whether it may call. Settings keeps its switch all along, off in a new game until the player says yes or turns it on. Older saves keep what they have | Line | S |
-| Past pages | Hide | Three check-ins and day 5, or day 8, counted from the first day played | [The book](#3-the-book) | **Scene** | M |
+| Past pages | Built | Three check-ins, or day 8, counted from the first day played | [The book](#3-the-book) | **Scene** | M |
 
 ### In the Shop
 | What | Plan | When, exactly | Who and how | Size |
@@ -222,14 +209,7 @@ It's too shy to have said a word until now. The first evening from the second da
 - **Sound:** `hoot` and `wings`.
 
 ### 3. The book
-Past pages, as [settled with the user](ROADMAP.md#past-pages-a-book-alistair-found) in its main lines: Alistair found an empty book by its tree and has written the days into it.
-- **On screen, about 5 seconds:** in the camp, after the evening's talk. It flies off and comes back low, with a book nearly as big as itself in its claws. It drops the book by the fire, and the book falls open.
-  "I found this by my tree. It was empty, so I've been writing in it. I hope that's all right." Then: "It's the days. The ones since you came. I don't know whose book it was." The pages turn and the calendar opens, with every day since the start in it.
-- **On day 8 without three check-ins** the book lies by the fire the next time the camp opens, with a feather in it. If Alistair hasn't been met, nothing is said at all, and it tells the story the first evening they do talk.
-- **Empty days are plain paper.** Nobody mentions them, and Alistair doesn't count.
-- **Vesper's ledger stays another book:** hers is the day's list, this one is the days gone by. Her favor "Five tasks for the ledger" names Past pages today and needs new words.
-- **Art:** the book closed and open, about 24 pixels wide. It has a clear build, so the forge can draw it to the end. Alistair already flies with things in its claws (`OwlCourier`), so it needs no new frames. Nothing in this plan needs PixelLab.
-- **Sound:** one new page-turning sound, made like the others.
+Past pages, [built](ALISTAIR.md#the-book): Alistair flies in with a book in its claws and drops it by its perch, and the calendar opens.
 
 ### 4. The receipt (a small one)
 Techniques, at Sellsword. It isn't a scene, only Vesper's bubble with a picture in it.
@@ -254,7 +234,6 @@ Samples to find the tone by, none final. Each has to fit the bubble on the road,
 - Training: "There's a yard behind the shop. It isn't mine. Nobody's asked me to stop using it, either."
 - The second set: "That boss is particular. Keep a second set of skills for it, by the door. I do, with umbrellas."
 - Look: "Somebody left this folded by your fire. It isn't mine. I'd have charged for it." Without a keepsake: "I've put a mirror by your fire. The good one's staying with me."
-- A retelling, in an older save: "You've had that map a while. I never said where the paper came from. A receipt, mostly."
 - A favor put aside: "Leave that one. It keeps. I've had favors wait for years."
 
 **Alistair** ([how it talks](ALISTAIR.md#how-it-talks)) is glad to bring something and a little afraid that it's wrong: see its two scenes. It never says that a page is useful.
@@ -289,27 +268,21 @@ Samples to find the tone by, none final. Each has to fit the bubble on the road,
 | A reminder in the evening | It names neither Last Light nor the chest before they've been met |
 
 ## How it treats saves
-Suggested, and to be built with `/save-change`. One new key, `arrivals`, a small memory like `vesper` and `alistair` have:
+Suggested, and to be built with `/save-change`. Two keys are in the save already, for the book: `hidden` and `began`. The others come with the step that needs them:
 - **`hidden`:** the names of today's systems that haven't arrived yet, such as `["camp", "gear", "map"]`. `new_game()` fills it, and each arrival takes its name out. **A save without it has nothing hidden,** so every older save keeps all it has.
 - **`told`:** the names of the moments already told.
 - **`due`:** what has met its condition and is waiting for its turn, in order. Saved, because some conditions pass again: `vesper.boss_losses` goes back to 0 once the boss falls.
 - **`began`:** the day a new game was first played. "Day 5" and "the second day" are calendar days counted from it, the first being day 1, whether the game was opened in between or not. Empty in older saves, which count as long past it.
-- **`retold`:** the day of the last retelling, so that there's one a day.
 
 What follows from that:
 - **Later builds can't hide today's systems in a running game:** only `new_game()` puts a name in `hidden`.
 - **Systems built later arrive in every save, old ones too.** Nobody has them yet, so their row in the table is marked as new, and they stay out of sight until their name is in `told`.
-- **A rollback loses nothing.** An older build keeps the key and shows everything. Back on the newer one, whatever the save used meanwhile is there without a moment.
-- **A backup** brings its own `arrivals` with it, so a restored game is as far along as it was. **If only the journal comes back,** or a new game meets a journal with days from before `began`, Past pages is there at once: nobody loses sight of their days.
+- **A rollback loses nothing.** An older build keeps the keys and shows everything. Back on the newer one, whatever the save used meanwhile is there without a moment.
+- **A backup** brings them with it, so a restored game is as far along as it was. **If only the journal comes back,** or a new game meets a journal with days from before `began`, Past pages is there at once: nobody loses sight of their days.
 - **Nothing here pays anything,** so nothing can pay twice. Putting a favor aside is the exception: it needs the day the favor became the current one, a list of favors still open, and a test that each pays once.
 - **Something that's hidden still runs.** Resources are earned and counted, points wait, and until the second set arrives the Bosses set and its Forms are copies of the Farming ones. If the two differ when a save loads, somebody has set them: the second set is then there at once and nothing is copied over it.
 
-**For a save from build 482,** with the recommended answers:
-- All tabs, pages and buttons stay. Only the lists of things still ahead get shorter, and those aren't things the player has.
-- Once a day, at the first quiet moment, somebody tells one of the moments it missed, in this order: the map, the yard, the receipt, the folded clothes, and the book in the evening with its full scene. Five days, and only those five: the rest would be odd to hear late.
-- **Seeing the real ones** in that save, as often as wanted: a cheat that plays any moment and changes nothing (step 2).
-- **Living through them from the start** takes a new game, and the phone holds one at a time, since Test and Stable are two channels of the same app. Backing up, resetting, playing for a while and restoring the backup brings the 482 save back whole, but not the
-  tasks logged in the meantime, and of those only yesterday's still pay when added again. So either on another phone, or for an evening with a backup made just before.
+**An older save** keeps all its tabs, pages and buttons, and hears nothing about them. Only the lists of things still ahead get shorter, and those aren't things the player has. Living through the real moments takes a new game, and a phone holds one at a time.
 
 ## Parts of the idea that don't work as written
 - **"Nobody knows what comes next" can work against the tasks.** Seeing the next reward is a reason to log one more. So the next rank keeps its name, its gift and its stage, and only what lies behind it goes dark.
@@ -339,14 +312,9 @@ builds on.
    **Done when** each has arrived in a test by all of its ways.
 7. **The second set of skills.**
    **Done when** the Bosses set is a copy until it arrives, and a set somebody has changed is never written over.
-8. **Yesterday in the Ledger.** Independent of the rest. *Needs decision 5.*
-   **Done when** a task can be added to and taken out of yesterday there with the same pay as in Past pages, and a test crosses midnight with it open.
-9. **Alistair's first evening,** and its question about the reminder.
-   **Done when** a capture shows it from the signpost to the first hello, the camp has no trace of it before, and the reminder names nothing that hasn't arrived.
-10. **The book.** The roadmap's [own item](ROADMAP.md#past-pages-a-book-alistair-found), after 8 and 9, with the gravestone by the road as a second trace. *Needs decisions 5, 6 and 8.*
-11. **The retellings.** *Needs decision 4.*
-    **Done when** a save from before all this hears five of them on five days, each once, and a new game hears none.
-12. **A favor that can wait.** Independent of the rest, and useful today. *Needs decision 10.*
-    **Done when** a favor put aside can still be done and pays once, and an older save keeps its place.
+8. **Alistair's first evening,** and its question about the reminder.
+   **Done when** a capture shows it from the signpost to the first hello, the camp has no trace of it before, and the reminder names nothing that hasn't arrived. The gravestone by the road, the Shade's second trace, comes with it if decision 8 stays as suggested.
+9. **A favor that can wait.** Independent of the rest, and useful today. *Needs decision 10.*
+   **Done when** a favor put aside can still be done and pays once, and an older save keeps its place.
 
 Steps 2 to 7 are best released to Stable together: a new game in between would have some things arrive and others simply there.

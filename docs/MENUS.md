@@ -137,6 +137,8 @@ more than that, or for a list that grows.
   at the left, and a few dim words about the pick stand at the right.
 
 ## Past pages
+In a new game it isn't in the menu until [Alistair brings it](ALISTAIR.md#the-book).
+
 The calendar (`JournalPanel`) is slate, and gold is what he earned: a day has five notches, one for each task toward its chest, and turns gold when they're all lit. The day on show has a bone-white
 edge, today a cyan one. Days to come are only a number, unless a holiday marks them. Crimson stays out of it, as it's the main button's.
 - **Holidays:** every day Vesper and Alistair dress for one has its border (`Wardrobe.theme`): fir and berries, a vine of sunflowers, a cobweb and pumpkins. So has April Fools', which is only a day. The
