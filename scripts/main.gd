@@ -28,6 +28,7 @@ var _lift: Tween
 var _page := HOME ## The page last on show.
 var _slide: Tween
 var _flight := SpoilsFlight.new() ## What the sack over the battle held, on its way to the top bar.
+var promotion := PromotionScreen.new()
 var _strip: PanelContainer
 var _strip_stage: Label
 
@@ -106,7 +107,9 @@ func _ready() -> void:
 	_curtain.modulate.a = 0.0
 	_curtain.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_curtain)
-	add_child(Guide.new(self, _battle, top, nav)) # over everything else
+	add_child(Guide.new(self, _battle, top, nav)) # over everything else...
+	add_child(promotion) # ...but this
+	Game.promoted.connect(promotion.play)
 
 	get_viewport().size_changed.connect(_fit_menus)
 	_fit_menus()
@@ -136,6 +139,8 @@ func go_back() -> bool:
 		var top: Window = popups.back()
 		top.notification(NOTIFICATION_WM_CLOSE_REQUEST) # as if declined
 		top.hide() # at once: it would wait for the frame's end, and a second press could find it still open
+	elif promotion.visible:
+		promotion.next()
 	elif _camp.is_visible_in_tree() and _camp.talk.is_talking():
 		_camp.talk.step_back()
 	elif _tabs.current_tab == SHOP:
@@ -150,6 +155,7 @@ func go_back() -> bool:
 
 ## Closes every pop-up and the menu, for a fight worth the whole view.
 func go_home() -> void:
+	promotion.close()
 	while go_back():
 		pass
 

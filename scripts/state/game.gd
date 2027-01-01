@@ -7,6 +7,7 @@ signal look_changed ## Appearance or equipped gear look changed: rebuild hero pa
 signal combat_events(events: Array) ## Fired every frame with Combat events.
 signal journal_changed ## A task was added, edited or logged.
 signal favor_claimed(reward: Dictionary) ## One of Vesper's Favors paid out: {"stars", "scrolls"}.
+signal promoted(rank: int) ## Won a rank that has a screen of its own (PromotionScreen).
 signal toast(text: String, color: Color) ## Short message shown over the battle.
 
 const SAVE_PATH := "user://save.json"
@@ -58,7 +59,10 @@ func _process(delta: float) -> void:
 				stats_changed()
 				look_changed.emit()
 				save_game()
-				toast.emit("Promoted to %s!" % Promotion.name_of(e["rank"]), UITheme.GOLD)
+				if PromotionScreen.has(e["rank"]):
+					promoted.emit(e["rank"])
+				else:
+					toast.emit("Promoted to %s!" % Promotion.name_of(e["rank"]), UITheme.GOLD)
 			elif e["type"] == "level_up":
 				announce_level(e["from"], e["level"])
 		for e in events:

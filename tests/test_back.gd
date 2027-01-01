@@ -220,3 +220,33 @@ func test_coming_back_opens_nothing() -> void:
 	assert_false(_main.go_back(), "only the battle is left")
 	_game.combat = combat
 	_teardown()
+
+
+func test_a_won_trial_opens_its_screen_and_back_closes_it() -> void:
+	var s := _setup()
+	s.rank = PromotionScreen.RANK - 1
+	s.best_stage = Promotion.required_stage(PromotionScreen.RANK)
+	s.stage = s.best_stage
+	var old: Combat = _game.combat
+	_game.combat = Combat.new(_game.current_stats())
+	_game.combat.request_trial()
+	for i in 400:
+		_game._process(0.05)
+		for e in _game.combat.enemies:
+			if e["trial"]:
+				e["hp"] = minf(e["hp"], 0.01)
+				e["atk"] = 0.0
+		if s.rank == PromotionScreen.RANK:
+			break
+	assert_eq(s.rank, PromotionScreen.RANK, "the trial is won")
+	var screen: PromotionScreen = _main.promotion
+	screen._process(PromotionScreen.WAIT + 0.1)
+	assert_true(screen.visible, "its screen is up")
+	_back()
+	screen._process(0.05)
+	assert_eq(screen._gains.modulate.a, 1.0, "back skips to the end")
+	assert_true(_nav.at_home(), "and leaves the rest alone")
+	_back()
+	assert_true(screen._closing != null, "then closes it")
+	_game.combat = old
+	_teardown()

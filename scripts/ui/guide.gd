@@ -117,7 +117,7 @@ func _follow(delta: float) -> void:
 
 ## From behind her counter, or over a quiet stretch of road: not with a pop-up open, the battle hidden, a boss's HP bar up or Alistair about.
 func _room_to_speak() -> bool:
-	if not get_viewport().get_embedded_subwindows().is_empty():
+	if _main.promotion.visible or not get_viewport().get_embedded_subwindows().is_empty():
 		return false
 	return _main.shopkeeper().is_visible_in_tree() \
 		or _battle.is_visible_in_tree() and not Game.combat.boss_active and not Game.combat.trial_active \

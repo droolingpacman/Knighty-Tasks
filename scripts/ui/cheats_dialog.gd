@@ -61,6 +61,13 @@ func _setup() -> void:
 	fair.custom_minimum_size = Vector2(520, 0)
 	box.add_child(fair)
 
+	var promotion := UITheme.button("Watch the promotion to %s" % Promotion.name_of(PromotionScreen.RANK), 24)
+	promotion.custom_minimum_size = Vector2(0, 64)
+	promotion.pressed.connect(func():
+		get_tree().call_group("menu_host", "go_home")
+		Game.promoted.emit(PromotionScreen.RANK))
+	box.add_child(promotion)
+
 	box.add_child(_wardrobe())
 	var dressed := UITheme.label("Vesper and Alistair dress for the holidays by the date. Pick an outfit to see it now, until the game closes. Alistair is out after 5 PM.", 20, UITheme.DIM)
 	dressed.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

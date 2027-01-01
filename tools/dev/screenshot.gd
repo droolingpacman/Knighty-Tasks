@@ -67,6 +67,7 @@ extends SceneTree
 ##   editor        open the task editor
 ##   trial         start a promotion trial
 ##   trial=N       spar with the monster of rank N's trial (1 to 17), whatever the rank
+##   promoted=N    the screen of the promotion to rank N, its clock at 0 on frame 60 (only ranks that have one)
 ##   trialwait     the Promotion page's trial button waiting for its monster ("Starting…"; it stays waiting)
 ##   stage=N       jump to stage index N (picks the biome)
 ##   best=N        deepest stage reached (default: the stage= value)
@@ -442,6 +443,8 @@ func _process(_d) -> bool:
 		for a in OS.get_cmdline_user_args():
 			if a.begins_with("trial="):
 				root.get_node("Game").combat.request_sparring(int(a.substr(6)))
+			if a.begins_with("promoted="):
+				root.get_node("Game").promoted.emit(int(a.substr(9)))
 	if frames == 5 and OS.get_cmdline_user_args().has("trialwait"):
 		# The monster usually comes on the next frame, and the page closes; this only shows the wait.
 		var page = root.find_children("*", "PromotionPanel", true, false)[0]
