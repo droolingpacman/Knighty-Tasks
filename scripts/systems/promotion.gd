@@ -9,9 +9,9 @@ extends RefCounted
 const RANKS := [
 	["Nameless", 0, ""],
 	["Squire", 10, "2nd skill slot"],
-	["Sellsword", 20, "Techniques row 1"],
-	["Vanguard", 32, "3rd skill slot"],
-	["Knight", 46, "Techniques row 2"],
+	["Sellsword", 28, "Techniques row 1"],
+	["Vanguard", 39, "3rd skill slot"],
+	["Knight", 48, "Techniques row 2"],
 	["Griffonheart", 62, "4th skill slot"],
 	["Runeblade", 80, "Techniques row 3"],
 	["Oathsworn", 98, "5th skill slot"],
@@ -28,7 +28,7 @@ const RANKS := [
 ]
 ## Hero level a typical player has when winning each rank (from the year sim, rounded down;
 ## the last is extrapolated). Shown on the Promotion page as a hint, never a gate.
-const RECOMMENDED_LEVEL := [1, 24, 25, 40, 60, 75, 95, 115, 135, 150, 170, 190, 205, 230, 245, 265, 280, 300]
+const RECOMMENDED_LEVEL := [1, 25, 40, 50, 60, 75, 95, 115, 135, 150, 170, 190, 205, 230, 245, 265, 280, 300]
 ## Rank that unlocks each skill slot (slot 1 is free).
 const SLOT_RANKS := [0, 1, 3, 5, 7, 11]
 const OFFLINE_RANKS := [8, 10] ## Each adds 2 hours of offline earnings.
@@ -112,6 +112,7 @@ static func is_max(rank: int) -> bool:
 const COVER_EARLY := 0.30
 const COVER_LATE := 0.38
 const LEAST_JUMP := 2.0 ## Every promotion at least doubles his ATK and HP.
+const MOST_JUMP := 2.95 ## Holds Sellsword back: the many stages before it would give more, and he'd be stronger for good.
 const COVER_CURVE := 2.0 ## >1 keeps cover low through mid-game and rises late.
 
 
@@ -124,7 +125,7 @@ static func rank_multiplier(rank: int) -> float:
 	if rank <= 0:
 		return 1.0
 	var grown := Balance.enemy_hp_log(required_stage(rank)) - Balance.enemy_hp_log(required_stage(rank - 1))
-	return maxf(exp(cover(rank) * grown), LEAST_JUMP)
+	return clampf(exp(cover(rank) * grown), LEAST_JUMP, MOST_JUMP)
 
 
 ## Total ATK/HP multiplier from all ranks up to `rank`.

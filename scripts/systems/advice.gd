@@ -8,12 +8,12 @@ const SETS := {true: "Bosses", false: "Farming"} ## The Bosses set first: it's t
 ## What the year sim's knights usually have as they win each rank, from Nameless on (its "typical" line, the middle one of its seeds): the
 ## ranks of the weapon, armor and ring, levels of training paid with Crystals (body) and with Hearts (heart), and of Techniques.
 const TYPICAL := {
-	"weapon": [0, 5, 5, 7, 9, 13, 14, 17, 18, 21, 21, 24, 26, 27, 30, 34, 37, 39],
-	"armor": [0, 6, 8, 8, 9, 13, 16, 17, 18, 21, 22, 24, 26, 27, 29, 33, 37, 39],
-	"ring": [0, 4, 5, 6, 8, 12, 13, 16, 17, 21, 21, 22, 25, 26, 29, 33, 36, 39],
-	"body": [0, 1, 1, 2, 6, 14, 27, 41, 60, 79, 98, 121, 135, 165, 197, 223, 239, 260],
-	"heart": [0, 1, 1, 2, 6, 14, 28, 42, 62, 82, 101, 126, 141, 173, 207, 236, 253, 275],
-	"techniques": [0, 0, 0, 7, 13, 23, 36, 48, 62, 77, 89, 104, 112, 126, 140, 149, 155, 163],
+	"weapon": [0, 5, 5, 8, 9, 13, 15, 17, 18, 21, 22, 24, 25, 26, 30, 34, 37, 39],
+	"armor": [0, 6, 8, 9, 10, 12, 14, 16, 18, 21, 22, 24, 26, 26, 29, 34, 38, 39],
+	"ring": [0, 4, 6, 8, 8, 11, 12, 16, 17, 21, 21, 23, 25, 25, 29, 33, 37, 39],
+	"body": [0, 1, 2, 4, 6, 14, 27, 41, 63, 79, 96, 120, 135, 159, 194, 219, 238, 260],
+	"heart": [0, 1, 2, 4, 6, 14, 28, 42, 65, 82, 99, 124, 140, 167, 204, 231, 252, 275],
+	"techniques": [0, 0, 0, 7, 11, 23, 36, 48, 65, 77, 87, 102, 111, 124, 139, 148, 155, 163],
 }
 const WAYS := {
 	"weapon": "Your weapon is behind. Summon more at the Shop, then merge and enhance.",
