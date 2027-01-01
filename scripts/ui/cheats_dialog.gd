@@ -55,18 +55,13 @@ func _setup() -> void:
 			Balance.stage_name(Game.state.best_stage)] if n > 0 else "Every region is already open.")
 	box.add_child(stages)
 	box.add_child(note)
-	box.add_child(_sparring())
+	box.add_child(_rank_picker(func(r): return "Fight %s" % Promotion.monster_card(r)[0], func(r): Game.combat.request_sparring(r)))
 	var fair := UITheme.label("A practice fight: the monster is always about as strong as you. For its real strength, take the Trial.", 20, UITheme.DIM)
 	fair.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	fair.custom_minimum_size = Vector2(520, 0)
 	box.add_child(fair)
 
-	var promotion := UITheme.button("Watch the promotion to %s" % Promotion.name_of(PromotionScreen.RANK), 24)
-	promotion.custom_minimum_size = Vector2(0, 64)
-	promotion.pressed.connect(func():
-		get_tree().call_group("menu_host", "go_home")
-		Game.promoted.emit(PromotionScreen.RANK))
-	box.add_child(promotion)
+	box.add_child(_rank_picker(func(r): return "Promotion to %s" % Promotion.name_of(r), func(r): Game.promoted.emit(r)))
 
 	box.add_child(_wardrobe())
 	var dressed := UITheme.label("Vesper and Alistair dress for the holidays by the date. Pick an outfit to see it now, until the game closes. Alistair is out after 5 PM.", 20, UITheme.DIM)
@@ -118,16 +113,15 @@ func _setup() -> void:
 	box.add_child(warn)
 
 
-## Picks the monster of any Trial and fights it, whatever the knight's rank.
-func _sparring() -> Control:
+## Picks a rank from Squire up and does something with it, whatever the knight's own. `words` says what, by the rank.
+func _rank_picker(words: Callable, action: Callable) -> Control:
 	var row := HBoxContainer.new()
-	var fight := UITheme.button("", 24)
-	fight.name = "Spar"
-	fight.custom_minimum_size = Vector2(0, 64)
-	fight.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var last := Promotion.MONSTERS.size() - 1
+	var go := UITheme.button("", 24)
+	go.custom_minimum_size = Vector2(0, 64)
+	go.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var last := Promotion.RANKS.size() - 1
 	var pick := [clampi(Game.state.rank + 1, 1, last)]
-	var show_pick := func(): fight.text = "Fight %s" % Promotion.monster_card(pick[0])[0]
+	var show_pick := func(): go.text = words.call(pick[0])
 	for step in [-1, 1]:
 		var turn := UITheme.button("<" if step < 0 else ">", 24)
 		turn.custom_minimum_size = Vector2(64, 64)
@@ -136,10 +130,10 @@ func _sparring() -> Control:
 			show_pick.call())
 		row.add_child(turn)
 		if step < 0:
-			row.add_child(fight)
-	fight.pressed.connect(func():
-		Game.combat.request_sparring(pick[0])
-		get_tree().call_group("menu_host", "go_home"))
+			row.add_child(go)
+	go.pressed.connect(func():
+		get_tree().call_group("menu_host", "go_home")
+		action.call(pick[0]))
 	show_pick.call()
 	return row
 

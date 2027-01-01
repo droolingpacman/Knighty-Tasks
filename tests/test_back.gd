@@ -224,8 +224,9 @@ func test_coming_back_opens_nothing() -> void:
 
 func test_a_won_trial_opens_its_screen_and_back_closes_it() -> void:
 	var s := _setup()
-	s.rank = PromotionScreen.RANK - 1
-	s.best_stage = Promotion.required_stage(PromotionScreen.RANK)
+	var rank := 13
+	s.rank = rank - 1
+	s.best_stage = Promotion.required_stage(rank)
 	s.stage = s.best_stage
 	var old: Combat = _game.combat
 	_game.combat = Combat.new(_game.current_stats())
@@ -236,9 +237,9 @@ func test_a_won_trial_opens_its_screen_and_back_closes_it() -> void:
 			if e["trial"]:
 				e["hp"] = minf(e["hp"], 0.01)
 				e["atk"] = 0.0
-		if s.rank == PromotionScreen.RANK:
+		if s.rank == rank:
 			break
-	assert_eq(s.rank, PromotionScreen.RANK, "the trial is won")
+	assert_eq(s.rank, rank, "the trial is won")
 	var screen: PromotionScreen = _main.promotion
 	screen._process(PromotionScreen.WAIT + 0.1)
 	assert_true(screen.visible, "its screen is up")

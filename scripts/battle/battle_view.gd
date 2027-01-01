@@ -1328,9 +1328,6 @@ func _on_events(events: Array) -> void:
 			"trial_failed":
 				Sound.play_battle("trial_failed")
 				_banner("Trial lost: out of time" if e["reason"] == "time" else "Trial lost", Color("ff8a80"))
-			"promoted":
-				if not PromotionScreen.has(e["rank"]): # it plays its own
-					Sound.play_battle("promoted")
 			"level_up":
 				# A violet glow on the knight; the game shows the "Level N!" banner and plays the sound.
 				create_tween().tween_method(func(v): hero.flash(UITheme.EXP.lightened(0.3), v), 0.9, 0.0, 0.6)
