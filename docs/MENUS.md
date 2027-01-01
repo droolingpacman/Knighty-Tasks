@@ -151,7 +151,8 @@ It doesn't say how the fight would go, what his own level is or what to work on:
 
 ## The promotion screen
 A won Trial opens a screen of its own over everything (`PromotionScreen`), a beat after the monster falls. It's laid out as Slayer Legend's is: the game goes nearly black but stays visible,
-"Congratulations!" and the rank's name above, the crest in the middle with light behind it, what it gives below, and "Tap to continue" low down. The first tap (or back) skips to the end, the next closes it.
+"Congratulations!" and the rank's name above, the crest in the middle with light behind it, what it gives below, and "Tap to continue" low down. The first tap (or back) skips to the end, the next closes it;
+a tap in its first half second does nothing, as it was meant for what's under it. It waits for an open pop-up to close.
 - **The old crest burns away, then the new one makes an entrance of its own,** about what the rank's name means, and its particles go on for as long as the screen is open. The crest's own parts move
   (`crests/parts/`, drawn by [the forge](ART_DIRECTION.md#rank-crests)) and come together into the very crest the game shows, never a picture that only grows.
 - **They grow with the ranks,** as the crests do: a plain shield and sparks for Squire, no rays before Griffonheart, and fire, lightning or a falling star at the top.
@@ -177,6 +178,7 @@ A won Trial opens a screen of its own over everything (`PromotionScreen`), a bea
 | Legend | A star falls, white wings take it up, and it's crowned |
 
 - Crest, particles, fire and light share one grid of 6 screen pixels per art pixel. The fire, light and burning are shaders; the particles are drawn as whole pixels, as the weapons' are.
+- The entrances are laid out for 720×1280. On a taller screen, what comes from past its edge starts farther out (`_from_afar`).
 - Each entrance is data in `PromotionEntrances`, which says what every field does; `PromotionScreen` plays it. [`/new-promotion`](WORKFLOW.md#chat-shortcuts) makes or changes one. At most three flashes a second, and only soft ones close together.
 - Settings › Cheats plays any of them, and so does the screenshot option `promoted=N`.
 
