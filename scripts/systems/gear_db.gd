@@ -23,7 +23,7 @@ const NAMES := {
 		"Arming Sword", "Mace", "War Axe", "Halberd",
 		"Longsword", "Rapier", "Warhammer", "Partisan",
 		"Katana", "Naginata", "Crescent Axe", "Ringblade",
-		"Runeblade", "Censer", "Greataxe", "Flamberge",
+		"Emberblade", "Censer", "Greataxe", "Flamberge",
 		"Voidglass Edge", "Trident", "Thornmaul", "Twinfang",
 		"Greatsword", "Morningstar", "Crozier", "Lance",
 		"Reaver", "Kris", "Orbstaff", "Harvester",
