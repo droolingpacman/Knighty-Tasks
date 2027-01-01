@@ -296,12 +296,13 @@ they're for. Later Alistair has noticed, and explains. Build it in three steps, 
 
 ### Nothing shown before its time
 The user's idea: hide each system until it matters, so the player never knows what's coming next, and be creative about how it turns up. [The book](#past-pages-a-book-alistair-found) is the first.
+- **The plan is drafted in [Arrivals](ARRIVALS.md)** and waits for the user's answers to its [decisions](ARRIVALS.md#decisions-for-the-user). Nothing is built.
 - **Today little is hidden.** Every tab and page is there from the first minute. What does open later says so beforehand: skill slots and rows of Techniques name the rank they open at, the Promotion page lists all the ranks to come,
   and the map names every land and its stage. Only the next Trial's monster, gear not found yet and keepsakes not earned yet stand in the dark.
 - **Two parts to it:**
   1. *Pages that aren't there yet:* a tab, page or button is missing, with no gap or lock, until its moment.
   2. *Things to come that don't give themselves away:* ranks, lands and unlocks still ahead are dark shapes, or aren't listed.
-- **Each one arrives as a small event, never a pop-up that says "unlocked":** someone gives it, finds it or mentions it, and it ties into the story. Ideas for the moments, none settled:
+- **Each one arrives as a small event, never a pop-up that says "unlocked":** someone gives it, finds it or mentions it, and it ties into the story. The first ideas for the moments, none settled (the plan moves three of them, and says why):
 
   | What | When it matters | How it could turn up |
   |---|---|---|
@@ -312,11 +313,24 @@ The user's idea: hide each system until it matters, so the player never knows wh
   | Look | The first keepsake is earned | It lies folded at the camp |
   | The camp | The first evening | Alistair leads him there |
 
-- **Settle with the user first,** with `/design`: which systems, when and by whom, one at a time. Also how secret it is: the user leans towards at least hinting at the next thing and hiding the rest, since seeing
-  the next reward can be what makes someone log one more task. What such a hint looks like is explored when this is built.
+- **Settle with the user first:** the decisions in the plan. The one that matters most is how secret it is: the user leans towards at least hinting at the next thing and hiding the rest, since seeing
+  the next reward can be what makes someone log one more task. The plan has mock-ups of such a hint.
 - **Never hidden:** the Ledger and adding tasks, Settings, backups and updates, and anything a save already uses. An update may not take away what a player has.
 - **Goes together with:** [the days of the ranks](SKILLS_AND_PROMOTIONS.md#simulated-year), as most moments hang on ranks; Vesper's Favors, which send the player to pages that would have to be there by then; the red dots, which may not point at something hidden; and
   [Alistair's feathers](#the-camp-last-light-as-a-place-of-its-own) and [the Shade](#a-second-guide-his-own-shade), which already work this way. Systems built from now on get their moment in their design.
+- **The steps,** each about one session, with their "Done when" in [the plan](ARRIVALS.md#the-steps):
+  1. What's still ahead goes dark: ranks, lands, slots, grades, skills. The best first step, as it touches no save.
+  2. The machinery with its save keys, used for the counters and Stats.
+  3. The first tabs: the camp, the Shop, Gear, Skills.
+  4. The Shop's covered shelves, and AUTO.
+  5. Something down the road, and the map.
+  6. The first days: Training, Techniques, Look.
+  7. The second set of skills.
+  8. Yesterday in the Ledger.
+  9. Alistair's first evening.
+  10. The book, as its [own item](#past-pages-a-book-alistair-found).
+  11. Retellings for older saves.
+  12. A favor that can wait. Useful by itself: in the simulation a player who never logs five tasks in one day stays on Vesper's daily chest favor for good.
 - **Done when** each system the user picked arrives in its own moment, tests walk a new save through all of them and an older save finds everything it had, and the tutorial still leads the whole way.
 
 ### Companions

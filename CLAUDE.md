@@ -56,6 +56,7 @@ Each fact lives in one document; this file holds only the always-on rules and po
 - Alistair, the owl of Last Light (character, lines, looks): `docs/ALISTAIR.md`
 - The Shade, the second guide, not built yet (story, voice, look): `docs/SHADE.md`
 - The camp (how it works, its look, adding pieces): `docs/CAMP.md`
+- When each system turns up and who brings it, not built yet: `docs/ARRIVALS.md`
 - New art starts in the forge (`/forge`), before PixelLab's generations are spent: `docs/ART_DIRECTION.md` (Which tool first);
   the forge's rules, and what the user liked and didn't: `docs/FORGE.md`
 - Style, grades, how art is made, lands, shop, crests, sound: `docs/ART_DIRECTION.md`

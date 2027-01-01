@@ -46,7 +46,8 @@
 		"How the game works": {
 			"docs/DESIGN.md": "The overview: tasks, rewards, saves, updates",
 			"docs/SKILLS_AND_PROMOTIONS.md": "Skills, ranks, the one-year pace",
-			"docs/GEAR_AND_CUSTOMIZATION.md": "Gear, currencies, battles, outfits"
+			"docs/GEAR_AND_CUSTOMIZATION.md": "Gear, currencies, battles, outfits",
+			"docs/ARRIVALS.md": "The plan for what stays hidden until it matters"
 		},
 		"How it looks": {
 			"docs/ART_DIRECTION.md": "The style, the lands, sound, how art is made",
