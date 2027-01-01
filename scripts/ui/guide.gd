@@ -172,7 +172,7 @@ func _on_claimed(reward: Dictionary) -> void:
 	for currency in ["stars", "scrolls"]:
 		if reward.get(currency, 0) > 0:
 			for i in mini(reward[currency], 3):
-				_fly(CurrencyChip.icon_of(currency), from, _top.counter(currency), n * 0.08)
+				_fly(CurrencyChip.icon_of(currency), from, _top.counter(currency).icon, n * 0.08)
 				n += 1
 	_fly(CurrencyChip.icon_of("exp"), from, _top.portrait, n * 0.08)
 

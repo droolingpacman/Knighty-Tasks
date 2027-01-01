@@ -14,22 +14,22 @@ var held := 0.0: ## Already paid but still flying here (SpoilsFlight), so not sh
 	set(value):
 		held = maxf(value, 0.0)
 		refresh()
-var _icon: TextureRect
+var icon: TextureRect
 
 
 func _init(currency := "gold", font_size := 24) -> void:
 	add_theme_constant_override("separation", 4)
 	size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_icon = TextureRect.new()
-	_icon.custom_minimum_size = Vector2(ICON, ICON)
-	_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	add_child(_icon)
+	icon = TextureRect.new()
+	icon.custom_minimum_size = Vector2(ICON, ICON)
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	add_child(icon)
 	amount = UITheme.outlined_label("0", font_size)
 	amount.add_theme_constant_override("outline_size", 6)
 	add_child(amount)
 	key = currency
-	_icon.texture = icon_of(currency)
+	icon.texture = icon_of(currency)
 	tooltip_text = "Gold" if currency == "gold" else Journal.CURRENCY_NAMES[currency]
 
 

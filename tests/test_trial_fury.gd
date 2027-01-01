@@ -120,7 +120,7 @@ func test_fury_brings_specials_sooner_and_the_same_damage() -> void:
 	assert_near(Combat._blow_interval(e), Combat.SPECIAL_GAP, 0.001, "(still time to see it coming)")
 
 
-func test_twists_start_at_templar_and_each_is_its_own() -> void:
+func test_twists_start_at_oathsworn_and_each_is_its_own() -> void:
 	var seen := []
 	for rank in range(1, Promotion.RANKS.size()):
 		var has: bool = Promotion.TWISTS.has(Promotion.monster(rank))
