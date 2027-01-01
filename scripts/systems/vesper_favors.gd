@@ -1,7 +1,7 @@
 class_name VesperFavors
 extends RefCounted
 ## Vesper's Favors, the tutorial: a one-time chain of small goals, asked by Vesper, that walks a new knight through each
-## system as it opens, from the first ATK upgrade to becoming a Banneret. Each step pays a
+## system as it opens, from the first ATK upgrade to becoming a Runeblade. Each step pays a
 ## Star and a Scroll (trials more) and a little EXP when claimed; then the next one shows.
 ## Kept small on purpose: bigger rewards made the first ranks come days early in the year sim.
 ##
@@ -82,7 +82,7 @@ const STEPS := [
 	["level", "", 70, 1, 1,
 		"Level 70. You'll need the good mirror by then. I'll find it."],
 	["rank", "", 6, 6, 4,
-		"One last favor. Become a Banneret. I'd like to see the flag."],
+		"One last favor. Become a Runeblade. I'd like to see the runes lit."],
 ]
 
 const EXP_KILLS := 500.0 ## Each claim's EXP, in kills' worth at the deepest stage reached.

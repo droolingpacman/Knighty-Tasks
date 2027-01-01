@@ -13,7 +13,7 @@ const RANKS := [
 	["Vanguard", 32, "3rd skill slot"],
 	["Knight", 46, "Techniques row 2"],
 	["Griffonheart", 62, "4th skill slot"],
-	["Banneret", 80, "Techniques row 3"],
+	["Runeblade", 80, "Techniques row 3"],
 	["Oathsworn", 98, "5th skill slot"],
 	["Nightwarden", 116, "Offline time +2h"],
 	["Dawnbringer", 134, "Techniques row 4"],

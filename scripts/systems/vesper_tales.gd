@@ -71,8 +71,8 @@ const TALES := [
 		"Griffonheart. So there is more out there. I'd suspected. Tell me about it, when you're passing."],
 	["The good mirror's in the cellar, behind the harpsichord. It only shows people as they are, so nobody's ever bought it. I think you'd be all right in front of it.",
 		"There. Have a look. No, that's you. I checked behind it."],
-	["All these favors, and you never asked what they were for. I wanted to see what it looks like when someone keeps going. That's all. Bring the flag, if it fits through the door.",
-		"It fits. Just. Hold it a little higher. There. I believe that settles my account."],
+	["All these favors, and you never asked what they were for. I wanted to see what it looks like when someone keeps going. That's all. Bring the sword, when it's lit. I'll put out a candle.",
+		"So that's what they look like, lit. Hold it a little higher. There. I believe that settles my account."],
 ]
 
 

@@ -17,7 +17,7 @@ const LINES := {
 	"rank_3": ["Vanguard, is it? First through every door. Mind mine. It sticks.", "Vanguard. Three spears on the crest. Leave them in the umbrella stand."],
 	"rank_4": ["A Knight, officially. I'd been calling you that anyway.", "Knight. The paperwork finally caught up with you."],
 	"rank_5": ["Griffonheart. I hope the griffon wasn't using it.", "Griffonheart. The wings on the crest suit you. The beak, less so."],
-	"rank_6": ["Banneret. You get your own flag. Mine was moth-eaten.", "Banneret. Mind the candles with that banner."],
+	"rank_6": ["Runeblade. Don't read the sword aloud in here. The skulls repeat things.", "Runeblade. What do the runes say? My grandmother's only ever said \"again.\""],
 	"rank_7": ["Oathsworn. Very solemn. You'll fit in here.", "Oathsworn. I promised someone something once. I've kept the receipt."],
 	"rank_8": ["Nightwarden. So we keep the same hours now.", "Nightwarden. A lantern on your crest. My grandmother would approve."],
 	"rank_9": ["Dawnbringer. Bring it slowly, please. I've only just closed.", "Dawnbringer. If you start to glow, stand by the back shelf."],
