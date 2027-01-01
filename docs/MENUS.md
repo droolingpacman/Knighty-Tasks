@@ -177,7 +177,7 @@ A won Trial opens a screen of its own over everything (`PromotionScreen`), a bea
 | Legend | A star falls, white wings take it up, and it's crowned |
 
 - Crest, particles, fire and light share one grid of 6 screen pixels per art pixel. The fire, light and burning are shaders; the particles are drawn as whole pixels, as the weapons' are.
-- Each entrance is data in `PromotionEntrances`, which says what every field does; `PromotionScreen` plays it. A new rank needs an entry there and a crest drawn in parts. At most three flashes a second, and only soft ones close together.
+- Each entrance is data in `PromotionEntrances`, which says what every field does; `PromotionScreen` plays it. [`/new-promotion`](WORKFLOW.md#chat-shortcuts) makes or changes one. At most three flashes a second, and only soft ones close together.
 - Settings › Cheats plays any of them, and so does the screenshot option `promoted=N`.
 
 ## The region map

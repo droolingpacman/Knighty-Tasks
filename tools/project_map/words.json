@@ -32,6 +32,7 @@
 		["/capture", "See a change in motion"],
 		["/sim-year", "Check the pace of a whole year"],
 		["/new-grade", "Add a gear grade"],
+		["/new-promotion", "Give a rank its entrance"],
 		["/briefing", "Make a page to send to someone"],
 		["/project-map", "Bring this page up to date"],
 		["/retro", "Improve how we work"]

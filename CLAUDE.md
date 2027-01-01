@@ -51,6 +51,7 @@ Each fact lives in one document; this file holds only the always-on rules and po
 - How the systems work, updates and builds: `docs/DESIGN.md`; gear: `docs/GEAR_AND_CUSTOMIZATION.md`;
   skills, ranks and pacing: `docs/SKILLS_AND_PROMOTIONS.md`
 - A new gear grade, armor or weapon: start with `/new-grade`
+- A rank's crest or its promotion, or another full-screen moment like it: start with `/new-promotion`
 - Vesper (character, lines, looks, drawing outfits): `docs/VESPER.md`
 - Alistair, the owl of Last Light (character, lines, looks): `docs/ALISTAIR.md`
 - The Shade, the second guide, not built yet (story, voice, look): `docs/SHADE.md`
