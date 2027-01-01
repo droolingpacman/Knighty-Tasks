@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://diwbg7esijk1k"
-path="res://.godot/imported/banneret.png-d98196145cf3d1024d44da5624b6cb35.ctex"
+uid="uid://1sjojh5ee38q"
+path="res://.godot/imported/runeblade.png-ca18138f6ff0f6bff251577893c3cf63.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/icons/crests/banneret.png"
-dest_files=["res://.godot/imported/banneret.png-d98196145cf3d1024d44da5624b6cb35.ctex"]
+source_file="res://assets/sprites/icons/crests/runeblade.png"
+dest_files=["res://.godot/imported/runeblade.png-ca18138f6ff0f6bff251577893c3cf63.ctex"]
 
 [params]
 
