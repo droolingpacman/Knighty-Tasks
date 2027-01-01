@@ -158,11 +158,9 @@ In: 18 new rank names with the forge's crests ([how they look](ART_DIRECTION.md#
 - **Done when** the user is happy with the top bar, and with the crests after that second pass.
 
 ### The promotion screen
-In, for Cinderborn only: [a screen of its own](MENUS.md#the-promotion-screen), with the crest's entrance. Settings › Cheats plays it.
-- **Check on the phone:** the length (5 seconds, a tap skips), whether it runs smoothly, and the sounds: fire for the burning and the pillar, the promotion's fanfare as the wings open.
-- **Next, once the user likes it:** an entrance and particles for each of the other 16 ranks, such as lightning for Stormcrown or the sun's rays for Dawnbringer, plainer for the low ranks.
-  `PromotionScreen` holds one rank's entrance now and has to be split by rank first.
-- **Done when** every promotion has its screen and the line over the battle is gone.
+In: [a screen for every promotion](MENUS.md#the-promotion-screen), each with its crest's own entrance and particles. The user is happy with Cinderborn's. Settings › Cheats plays them all.
+- **Check on the phone:** whether they run smoothly, the length (4 to 6 seconds, a tap skips), and the sounds, all of them borrowed from skills and the battle.
+- **Done when** the user has seen all 17 on the phone.
 
 ### The menus, touched up
 In: the `ui-ux-pro-max` skill's advice, fitted to [the menus' look](MENUS.md): a picked button is raised and gold, taps have more room, one crimson button at a time, a button with nothing to do is dark, a locked slot says what opens it, and the Ledger's flame and pin and the padlock come from the forge. Every page is done.
@@ -358,7 +356,7 @@ Agreed with the user. The artwork waits for more PixelLab generations; the desig
   ranks, they'd bring a promotion every 2 to 4 weeks, but would move the ranks saves already hold.
 - **Unlocks for the late ranks:** nothing opens after Dragonsbane today, so Stormcrown to Legend need something too, not only the new six. The systems under [Later](#later) are made for this.
 - **For each rank:**
-  - its crest ([recipe](ART_DIRECTION.md#rank-crests)),
+  - its crest ([recipe](ART_DIRECTION.md#rank-crests)) and its entrance on [the promotion screen](MENUS.md#the-promotion-screen),
   - its Trial monster with its name, entrance, attacks, death and bar frame ([recipe](ART_DIRECTION.md#trial-monsters)), and a twist of its own (`Promotion.TWISTS`),
   - its entry in `Promotion.RANKS`, a recommended level, and what players usually have by then (`Advice.TYPICAL`), all from the year sim run on past the year,
   - lines for Vesper and Alistair where they speak of ranks.

@@ -152,11 +152,33 @@ It doesn't say how the fight would go, what his own level is or what to work on:
 ## The promotion screen
 A won Trial opens a screen of its own over everything (`PromotionScreen`), a beat after the monster falls. It's laid out as Slayer Legend's is: the game goes nearly black but stays visible,
 "Congratulations!" and the rank's name above, the crest in the middle with light behind it, what it gives below, and "Tap to continue" low down. The first tap (or back) skips to the end, the next closes it.
-- **The old crest goes, then the new one makes an entrance of its own,** about what the rank's name means. The crest's own parts move, drawn by [the forge](ART_DIRECTION.md#rank-crests), not a picture that only grows.
-- **Cinderborn:** the old crest burns to ash from its foot up, embers gather into a coal, a pillar of fire goes up, and the phoenix rises in it as a black shape, throws its wings open white with heat and cools into its colors.
-  After that the wings beat slowly, the feathers burn and embers rise.
+- **The old crest burns away, then the new one makes an entrance of its own,** about what the rank's name means, and its particles go on for as long as the screen is open. The crest's own parts move
+  (`crests/parts/`, drawn by [the forge](ART_DIRECTION.md#rank-crests)) and come together into the very crest the game shows, never a picture that only grows.
+- **They grow with the ranks,** as the crests do: a plain shield and sparks for Squire, no rays before Griffonheart, and fire, lightning or a falling star at the top.
+
+| Rank | Its entrance |
+|---|---|
+| Squire | A plain shield drops, two hammer blows put the chevron on it |
+| Sellsword | Two swords clash, the buckler lands on them, coins fall |
+| Vanguard | Three spears go up one by one, the red cloth is tied round them |
+| Knight | Light falls on the shield, the sword comes down it, the shield takes wing |
+| Griffonheart | It stoops out of the wind on folded wings and throws them open; feathers fall |
+| Runeblade | Two crescents close on the falling sword, its runes light one by one |
+| Oathsworn | A gold ring is drawn, the cross closes on it, a stone seals it |
+| Nightwarden | Stars come out, the moon fills, a lantern is let down and lit; fireflies |
+| Dawnbringer | The sun comes up, its rays break out |
+| Champion | The laurel grows leaf by leaf, the stone is set, leaves rain down |
+| Dragonsbane | Eyes open in the dark, the dragon rears up, the sword comes down on it |
+| Stormcrown | Rain; lightning finds the helm, and the last bolt is the crown |
+| Cinderborn | Embers gather into a coal, a pillar of fire, and the phoenix in it throws its wings open |
+| Deathless | Two lights in the dark, a grave fire with the skull in it, and its crown comes down |
+| Doomseer | Eyes blink in the dark, plates close into a diamond, the great eye opens, looks round and blinks |
+| Voidbreaker | The dark cracks, a rift tears open, the pieces of the ring are dragged round it |
+| Legend | A star falls, white wings take it up, and it's crowned |
+
 - Crest, particles, fire and light share one grid of 6 screen pixels per art pixel. The fire, light and burning are shaders; the particles are drawn as whole pixels, as the weapons' are.
-- Ranks without an entrance yet (`PromotionScreen.has`) keep the line over the battle. Settings › Cheats plays the ones that have one.
+- Each entrance is data in `PromotionEntrances`, which says what every field does; `PromotionScreen` plays it. A new rank needs an entry there and a crest drawn in parts. At most three flashes a second, and only soft ones close together.
+- Settings › Cheats plays any of them, and so does the screenshot option `promoted=N`.
 
 ## The region map
 A banner for each land (`RegionMap`, `LandBanner`), and under an open one its stages. An arrow at a banner's right says that a tap opens or closes it. A stage he can go to is only its number, the
