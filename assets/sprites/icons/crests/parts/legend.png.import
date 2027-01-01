@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b16fh0ggccp72"
-path="res://.godot/imported/cinderborn.png-a44b138bdce6ea2b061acf89b50c010d.ctex"
+uid="uid://dmx3vy8msjxtg"
+path="res://.godot/imported/legend.png-d03f45c9f6775b09735af57c0327abf0.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/icons/crests/rising/cinderborn.png"
-dest_files=["res://.godot/imported/cinderborn.png-a44b138bdce6ea2b061acf89b50c010d.ctex"]
+source_file="res://assets/sprites/icons/crests/parts/legend.png"
+dest_files=["res://.godot/imported/legend.png-d03f45c9f6775b09735af57c0327abf0.ctex"]
 
 [params]
 

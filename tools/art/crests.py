@@ -4,7 +4,8 @@ Run from the project root:
     python3 tools/art/crests.py
 
 Copies forged/crest_<rank>.png to assets/sprites/icons/crests/<rank>.png, 56x56 each with its halo. A crest's name is its
-rank's in Promotion.RANKS. Those that open up at their promotion (RISING) also get crests/rising/<rank>.png, their frames in a row.
+rank's in Promotion.RANKS. Each but the first also gets crests/parts/<rank>.png for the promotion screen: a row for its halo and one for each of
+its parts, back to front, and a column for each frame it opens up in (RISING; the last is the crest itself).
 """
 
 import shutil
@@ -22,12 +23,14 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     for name in CRESTS:
         shutil.copyfile(HERE / "forged" / f"crest_{name}.png", out / f"{name}.png")
-    (out / "rising").mkdir(exist_ok=True)
-    for name, frames in RISING.items():
-        sheet = Image.new("RGBA", (56 * len(frames), 56))
-        for i, frame in enumerate(frames):
-            sheet.paste(frame, (i * 56, 0))
-        sheet.save(out / "rising" / f"{name}.png")
+    (out / "parts").mkdir(exist_ok=True)
+    for name, draw in list(CRESTS.items())[1:]:
+        frames = [draw(**how).info["layers"] for how in RISING.get(name, [{}])]
+        sheet = Image.new("RGBA", (56 * len(frames), 56 * len(frames[0])))
+        for x, layers in enumerate(frames):
+            for y, layer in enumerate(layers):
+                sheet.paste(layer, (x * 56, y * 56))
+        sheet.save(out / "parts" / f"{name}.png")
     print("wrote", ", ".join(CRESTS), "to", out)
 
 
