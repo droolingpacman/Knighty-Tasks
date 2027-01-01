@@ -34,7 +34,7 @@ capture() {
   tmp=$(mktemp -d)
   trap 'rm -rf "$tmp"' EXIT
   GODOT_FLAGS="--fixed-fps 60" SHOT_TIMEOUT=$((90 + count)) \
-    shot "$tmp/f.png" "$start" "$tab" burst="$count" every="$every" "$@"
+    shot "$tmp/f.png" "$start" "$tab" burst="$count" every="$every" fixed "$@"
   local got
   got=$(find "$tmp" -name 'f_*.png' | wc -l)
   if [ "$got" -eq 0 ]; then

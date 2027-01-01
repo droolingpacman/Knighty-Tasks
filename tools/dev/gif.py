@@ -12,6 +12,7 @@ art stays sharp: down to fit MAX_WIDTH in the GIF, and smaller in the sheet.
 """
 import math
 import sys
+from collections import Counter
 from pathlib import Path
 
 from PIL import Image, ImageDraw
@@ -35,11 +36,13 @@ def make_gif(frames: list[Image.Image], out: Path, fps: float) -> None:
     # One shared palette keeps colours from flickering between frames. It is built from a strip
     # of frames across the whole capture, so colours that only appear later (coins, effects)
     # get palette slots too.
-    sample = small[:: max(1, len(small) // 16)]
-    w, h = sample[0].size
-    strip = Image.new("RGB", (w, h * len(sample)))
-    for i, f in enumerate(sample):
-        strip.paste(f, (0, i * h))
+    # Each color counts by the fourth root of its pixels, or a dark background takes most of the slots.
+    counts = Counter()
+    for f in small[:: max(1, len(small) // 32)]:
+        counts.update({color: n for n, color in f.getcolors(f.width * f.height)})
+    pixels = [color for color, n in counts.items() for _ in range(math.ceil(n ** 0.25))]
+    strip = Image.new("RGB", (len(pixels), 1))
+    strip.putdata(pixels)
     palette = strip.quantize(colors=255, method=Image.MEDIANCUT)
     quantized = [f.quantize(palette=palette, dither=Image.Dither.NONE) for f in small]
     quantized[0].save(out, save_all=True, append_images=quantized[1:],

@@ -67,7 +67,7 @@ extends SceneTree
 ##   editor        open the task editor
 ##   trial         start a promotion trial
 ##   trial=N       spar with the monster of rank N's trial (1 to 17), whatever the rank
-##   promoted=N    the screen of the promotion to rank N, its clock at 0 on frame 60 (only ranks that have one)
+##   promoted=N    the screen of the promotion to rank N, its clock at 0 on frame 60
 ##   trialwait     the Promotion page's trial button waiting for its monster ("Starting…"; it stays waiting)
 ##   stage=N       jump to stage index N (picks the biome)
 ##   best=N        deepest stage reached (default: the stage= value)
@@ -514,6 +514,10 @@ func _process(_d) -> bool:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("burst="): burst = int(a.substr(6))
 		if a.begins_with("every="): every = maxi(1, int(a.substr(6)))
+	# Draws only the frames a burst saves, which is several times faster. It needs --fixed-fps (screenshots.sh capture sets both),
+	# and must go if the game gets GPU particles.
+	if burst > 0 and OS.get_cmdline_user_args().has("fixed"):
+		RenderingServer.render_loop_enabled = (frames + 1 - target) % every == 0 and frames + 1 >= target
 	if burst > 0 and frames >= target and (frames - target) % every == 0:
 		var n := (frames - target) / every
 		var suffix := ("_%03d.png" % n) if burst > 100 else ("_%02d.png" % n)
