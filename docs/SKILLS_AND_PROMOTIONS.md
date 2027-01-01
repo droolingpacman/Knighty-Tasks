@@ -271,22 +271,22 @@ Every rank multiplies ATK and HP **for good**:
 | Rank | Stage needed | ATK & HP | Total | Unlocks |
 |---|---|---|---|---|
 | Squire | 2-1 | ×2.4 | ×2.4 | 2nd skill slot |
-| Sellsword | 3-1 | ×2.1 | ×5 | Techniques row 1, 1st Form |
-| Vanguard | 4-3 | ×2.2 | ×11 | 3rd skill slot |
-| Knight | 5-7 | ×2.2 | ×25 | Techniques row 2, 2nd Form |
-| Griffonheart | 7-3 | ×2.2 | ×57 | 4th skill slot |
-| Runeblade | 9-1 | ×2.2 | ×127 | Techniques row 3, 3rd Form |
-| Oathsworn | 10-9 | ×2.1 | ×266 | 5th skill slot |
-| Nightwarden | 12-7 | ×2.0 | ×536 | Offline time +2h |
-| Dawnbringer | 14-5 | ×2.0 | ×1.07K | Techniques row 4, 4th Form |
-| Champion | 16-3 | ×2.0 | ×2.15K | Offline time +2h |
-| Dragonsbane | 18-1 | ×2.0 | ×4.29K | 6th skill slot |
-| Stormcrown | 19-9 | ×2.0 | ×8.58K | |
-| Cinderborn | 21-7 | ×2.0 | ×17.2K | |
-| Deathless | 23-5 | ×2.0 | ×34.3K | |
-| Doomseer | 25-3 | ×2.0 | ×69.2K | |
+| Sellsword | 3-9 | ×3.0 | ×7 | Techniques row 1, 1st Form |
+| Vanguard | 4-10 | ×2.0 | ×14 | 3rd skill slot |
+| Knight | 5-9 | ×2.0 | ×28 | Techniques row 2, 2nd Form |
+| Griffonheart | 7-3 | ×2.0 | ×57 | 4th skill slot |
+| Runeblade | 9-1 | ×2.2 | ×128 | Techniques row 3, 3rd Form |
+| Oathsworn | 10-9 | ×2.1 | ×268 | 5th skill slot |
+| Nightwarden | 12-7 | ×2.0 | ×539 | Offline time +2h |
+| Dawnbringer | 14-5 | ×2.0 | ×1.08K | Techniques row 4, 4th Form |
+| Champion | 16-3 | ×2.0 | ×2.16K | Offline time +2h |
+| Dragonsbane | 18-1 | ×2.0 | ×4.31K | 6th skill slot |
+| Stormcrown | 19-9 | ×2.0 | ×8.63K | |
+| Cinderborn | 21-7 | ×2.0 | ×17.3K | |
+| Deathless | 23-5 | ×2.0 | ×34.5K | |
+| Doomseer | 25-3 | ×2.0 | ×69.6K | |
 | Voidbreaker | 27-1 | ×2.0 | ×142K | |
-| Legend | 29-1 | ×2.3 | ×320K | |
+| Legend | 29-1 | ×2.3 | ×322K | |
 
 ## 4. Level and Vesper's Favors
 
@@ -321,7 +321,7 @@ because more of either made the first ranks come days early in the year sim. The
 events, so none can be missed and an older save claims what it has already done. The save holds only the step's number (still under its old key,
 `errand`), so steps are never moved or removed, only added at the end. How Vesper guides the player through them is in
 [DESIGN](DESIGN.md#the-tutorial).
-In the year sim the chain ends on days 19–31, with Runeblade.
+In the year sim the chain ends on days 18–29, with Runeblade.
 
 ## 5. The 1-year pace
 
@@ -350,36 +350,36 @@ one Fortitude, Crystals and Hearts spent on the lowest drill, the best Form of e
 
 | Rank | Day | Rank | Day |
 |---|---|---|---|
-| Squire, Sellsword | 1 | Champion | 99–128 (116) |
-| Vanguard | 1–2 (2) | Dragonsbane | 145–183 (157) |
-| Knight | 3–8 (6) | Stormcrown | 164–208 (183) |
-| Griffonheart | 9–17 (13) | Cinderborn | 219–274 (238) |
-| Runeblade | 19–31 (25) | Deathless | 275–321 (297) |
-| Oathsworn | 28–51 (39) | Doomseer | 321–364 (345) |
-| Nightwarden | 53–82 (61) | Voidbreaker | 360–396 (375) |
-| Dawnbringer | 79–101 (87) | | |
+| Squire | 1 | Dawnbringer | 76–101 (87) |
+| Sellsword | 1–3 (2) | Champion | 95–134 (113) |
+| Vanguard | 2–6 (4) | Dragonsbane | 130–164 (154) |
+| Knight | 4–8 (6) | Stormcrown | 159–202 (183) |
+| Griffonheart | 7–16 (13) | Cinderborn | 195–265 (231) |
+| Runeblade | 18–29 (25) | Deathless | 274–318 (291) |
+| Oathsworn | 34–51 (39) | Doomseer | 329–365 (337) |
+| Nightwarden | 48–82 (65) | Voidbreaker | 362–407 (377) |
 
 Much of the spread comes from summon luck, so compare twenty seeds before tuning for a few days. The option `no_fireside` runs the year without Last Light, `skip=crystals` or `skip=hearts` without Health or Care tasks, and `quick` leaves out the live laps.
-The sim also reports how long won fights last (about 10 seconds early, 20 to 25 from stage 50 on) and whether the others are lost to the clock or to blows: up to stage 50 most lost bosses are lost to blows, from stage 100 on 5 in 6 to the clock, while Trials are lost about as often to blows.
+The sim also reports how long won fights last (about 10 seconds early, 20 to 25 from stage 50 on) and whether the others are lost to the clock or to blows: up to stage 50 most lost bosses are lost to blows, from stage 100 on about 4 in 5 to the clock, while Trials are lost about twice as often to blows as to the clock.
 
 The deepest stage reached, over the same seeds (and the median):
 
 | Day | Stage | Day | Stage |
 |---|---|---|---|
-| 1 | 4-2 to 5-3 (4-5) | 60 | 12-2 to 14-1 (12-10) |
-| 3 | 5-4 to 6-9 (5-6) | 90 | 14-2 to 15-10 (15-4) |
-| 7 | 5-9 to 7-4 (6-7) | 180 | 18-7 to 21-3 (20-1) |
-| 14 | 7-4 to 8-9 (8-4) | 240 | 21-7 to 22-8 (22-5) |
-| 30 | 9-5 to 11-10 (10-6) | 365 | 26-4 to 28-1 (26-10) |
+| 1 | 3-7 to 4-8 (3-10) | 60 | 12-2 to 14-1 (12-7) |
+| 3 | 4-9 to 6-1 (5-2) | 90 | 13-10 to 16-3 (15-3) |
+| 7 | 6-1 to 8-2 (6-8) | 180 | 19-5 to 21-8 (20-2) |
+| 14 | 7-4 to 9-1 (8-3) | 240 | 21-5 to 23-3 (22-7) |
+| 30 | 10-3 to 11-2 (10-5) | 365 | 26-6 to 27-9 (26-10) |
 
-The knight's level reaches 30–35 on day 1, 63–72 in week 1, 98–113 on day 30, 148–161 on day 90, 197–214 on
-day 180 and 266–280 on day 365. Tasks and the daily chest give 53–64% of the EXP.
+The knight's level reaches 29–31 on day 1, 60–73 in week 1, 99–109 on day 30, 147–162 on day 90, 197–218 on
+day 180 and 266–278 on day 365. Tasks and the daily chest give 52–64% of the EXP.
 
 The weapon reaches a new gear grade along the way too (days in
 [GEAR_AND_CUSTOMIZATION.md](GEAR_AND_CUSTOMIZATION.md#grades-and-tiers)).
 
 Voidbreaker and Legend are past the first year on purpose: a long tail for dedicated players.
-From Champion on, a new rank usually takes 4 to 8 weeks. The longest waits are for Cinderborn and Deathless, with a median of 55 days each; the worst any of the 20 seeds had was 102 days, for Deathless.
+From Champion on, a new rank usually takes 4 to 9 weeks. The longest wait is for Deathless, with a median of 63 days; the worst any of the 20 seeds had was 90 days, for Deathless too.
 
 Run it yourself (takes about a minute):
 ```
@@ -397,7 +397,8 @@ the gaps between them, so visible upgrades never dry up.
 | Faster/slower overall | `Balance.ENEMY_HP_RATE_LATE` (late growth per stage) |
 | Longer laps, tougher or richer waves | `Balance.WAVE_HP`, `WAVE_ATK`, `WAVE_PAY`; sizes in `WAVE_SIZES`, `WAVE_ROUND` |
 | Easier or quicker start | `Balance.ENEMY_HP_RATE_EARLY`, `FALLOFF`: (early − late) × falloff is what the early stages add in all, so keep that and only the start changes |
-| Bigger promotion jumps | `Promotion.LEAST_JUMP`, `COVER_EARLY/LATE` |
+| When a rank comes | The stage it needs, in `Promotion.RANKS` |
+| Bigger promotion jumps | `Promotion.LEAST_JUMP`, `MOST_JUMP`, `COVER_EARLY/LATE` |
 | What a level of Training is worth, and costs | `Balance.TRAINING_PCT`, `TRAINING_STEP_PCT`, `TRAINING_COST` |
 | Stronger Techniques or Forms | `pct` in `Techniques.LIST`, `n` in `Forms.LIST` |
 | Easier or longer boss fights and trials | `Balance.BOSS_HP`, `BOSS_ATK`, `BOSS_OVER`: blows move the ranks far more than health does |
@@ -419,7 +420,10 @@ Each result is from 20 seeds of the year sim where it says nothing else, as a st
   |---|---|---|---|---|---|---|
   | 0.35, 0.115, 28 (4 seeds) | 22 | 33 | 75 | 152 | 233 | 339 |
   | 0.332, 0.107, 37 (8 seeds) | 27 | 41 | 86 | 152 | 223 | 331 |
-  | **0.315, 0.107, 42** (in use) | 25 | 39 | 87 | 157 | 238 | 345 |
+  | **0.315, 0.107, 42** (in use) | 25 | 39 | 87 | 154 | 231 | 337 |
+
+- **The stage a rank needs sets how hard its Trial is, too,** so early ones move the days a lot. Sellsword is won on day 1 at 3-7, on day 2 at 3-9 and on day 3 at 4-3; at 4-7 it takes 8 days, and Vanguard and Knight come right after
+  it (6 to 12 seeds each). Ranks further apart also multiply his strength by more in all. Without `Promotion.MOST_JUMP`, Sellsword at 3-9 gave ×3.7, and Deathless came 16 days sooner.
 
 - **What multiplies his strength moves the ranks a lot.** Training and Techniques went from sharing a pool with the gear to multipliers of their own, and the ranks from Dragonsbane on came 70 to 140
   days early until the enemies had 11 times the health at stage 188 and 48 times at 260.

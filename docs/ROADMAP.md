@@ -13,18 +13,6 @@ What's left to do and what was done lately. The design behind each system is in 
 
 ## Next up
 
-### Promotions: pace them
-The user finds the first promotions badly spaced: Squire is advised at level 24 and Sellsword at 25, so the second comes right on top of the first.
-- **What the year sim shows:** Squire and Sellsword are both won on day 1 at the same level, 25 (four seeds). They show as 24 and 25 only because each advised level has to be higher than the last. After those two the
-  steps are 15 to 25 levels each. Vanguard follows on day 2 and Knight about day 6 ([all the days](SKILLS_AND_PROMOTIONS.md#simulated-year)).
-- **Likely why:** their stages are only ten apart (2-1 and 3-1), which a new player crosses in one sitting. And the level leaps early: a task pays 6,000 kills' worth of EXP or more, so a single Small one at stage 2-1 takes him from
-  level 1 to about 15.
-- **Settle with the user first:** when the first four promotions should come, in days and levels, and whether the later waits, up to about two months each, feel right too. Suggested: Squire within the first sitting, since it's the first
-  reward, and Sellsword on day 2.
-- **What can be moved:** the stages ranks need (`Promotion.RANKS`), how hard their Trials are, and the EXP that levels and tasks take and give early on ([the knobs](SKILLS_AND_PROMOTIONS.md#6-tuning-knobs)). Changing only the advised levels would hide it, not mend it.
-- **Watch for:** saves keep the ranks they've won. Vesper's Favors go through these ranks in order, and each opens something (a skill slot, a row of Techniques), so those come later too.
-- **Done when** the user is happy with the first week on the phone, the advised levels climb in clear steps, `/sim-year` holds for the rest of the year, and [everything that comes from the sim](SKILLS_AND_PROMOTIONS.md#after-changing-the-pace) is brought along.
-
 ### Levels: more to spend points on
 The user wants the level system expanded: Self › Stats has three things to put points in, while Growth has six to put Gold in.
 - **Today:** a point a level, for Might (ATK), Fortitude (HP) or Fortune (Gold and EXP), each +1% ([Points](SKILLS_AND_PROMOTIONS.md#4-level-and-vespers-favors)). With so few, there's little to choose.
@@ -33,7 +21,7 @@ The user wants the level system expanded: Self › Stats has three things to put
   - a bonus at every so many points in one stat, so that it matters where they go;
   - stats that open as he levels, so a new level can bring something new.
 - **Keep:** taking points back is free, so there's never a wrong choice.
-- **Watch for:** a level adds little power on purpose, as more of it made the first ranks come days early. So settle this together with [the pace of the promotions](#promotions-pace-them) and tune once for both. New stats are new save data (`/save-change`),
+- **Watch for:** a level adds little power on purpose, as more of it made the first ranks come days early. So check it against [the first promotions](#the-first-promotions-spaced-out), which a few more points could bring early again. New stats are new save data (`/save-change`),
   and what holds the player back (`Advice.next`) and the odds of a Trial should know about them.
 - The page's own look is part of [the older menus](#the-older-menus-bring-them-up-to-the-rest): do it after this, so it's drawn once.
 - **Done when** the new choices are in with tests, older saves keep their level and points, the page is checked in screenshots, and the year sim holds.
@@ -149,6 +137,13 @@ Both wait for the monthly generations to refill. The rest of the Training and Te
 
 ## Check on the phone
 In no order that matters: whatever comes up while playing.
+
+### The first promotions, spaced out
+In: Sellsword, Vanguard and Knight need later stages (3-9, 4-10 and 5-9), so in the year sim Squire comes ten minutes in, Sellsword on day 2, Vanguard about day 4 and Knight about day 6, at levels 25, 40, 50 and 60
+([all the days](SKILLS_AND_PROMOTIONS.md#simulated-year)).
+- **Check on the phone,** in the first week of a new save: does each feel earned, and is the rest of day 1 after Squire still fun? Vesper's Favors stop at Sellsword's until it's won. The sim plays three hours on day 1 and 90 minutes a day after, so with less the ranks come later.
+- **Later:** whether the last ranks' waits, up to about two months each, feel right.
+- **Done when** the user is happy with the first week.
 
 ### Backups of the whole game
 In: [Settings › Backup](DESIGN.md#backups) saves the knight and the Ledger together, and restores them.
@@ -281,7 +276,7 @@ they're for. Later Alistair has noticed, and explains. Build it in three steps, 
    Owls fly without a sound, so whoever carries one can slip in where he'd be heard. That's why a feather opens the way to [a dungeon](#adventure-daily-dungeons), or whatever the activity becomes.
    Everything picked up before then counts, and it's told only once.
 - **Settle with the user before step 3:** what feathers open (recommended: the dungeons, in place of the free daily key), what one try costs, and when it opens. Vanguard, where Adventure
-  is planned, comes on day 1 or 2, too soon for a mystery; Griffonheart (about day 13) would leave time for one. Tasks must stay the fast lane, so the daily chest should give feathers too.
+  is planned, comes about day 4, too soon for a mystery; Griffonheart (about day 13) would leave time for one. Tasks must stay the fast lane, so the daily chest should give feathers too.
 - **New save data** (`/save-change`): how many he has, how many wait, when the next comes loose, and whether Alistair has told him. A changed clock may bring no more than the 8 that can wait.
 - **This part is done when** the oak is checked in screenshots and the fall in a capture, tests cover the random times, the 8 that wait and a visit after days away, Alistair's lines pass its
   tests, and the camp's and Alistair's documents describe it.
@@ -319,7 +314,7 @@ The user's idea: hide each system until it matters, so the player never knows wh
 - **Settle with the user first,** with `/design`: which systems, when and by whom, one at a time. Also how secret it is: the user leans towards at least hinting at the next thing and hiding the rest, since seeing
   the next reward can be what makes someone log one more task. What such a hint looks like is explored when this is built.
 - **Never hidden:** the Ledger and adding tasks, Settings, backups and updates, and anything a save already uses. An update may not take away what a player has.
-- **Goes together with:** [the pace of the promotions](#promotions-pace-them), as most moments hang on ranks; Vesper's Favors, which send the player to pages that would have to be there by then; the red dots, which may not point at something hidden; and
+- **Goes together with:** [the days of the ranks](SKILLS_AND_PROMOTIONS.md#simulated-year), as most moments hang on ranks; Vesper's Favors, which send the player to pages that would have to be there by then; the red dots, which may not point at something hidden; and
   [Alistair's feathers](#the-camp-last-light-as-a-place-of-its-own) and [the Shade](#a-second-guide-his-own-shade), which already work this way. Systems built from now on get their moment in their design.
 - **Done when** each system the user picked arrives in its own moment, tests walk a new save through all of them and an older save finds everything it had, and the tutorial still leads the whole way.
 
@@ -384,7 +379,7 @@ Gold and EXP per wave are in [Level flow](#level-flow-ten-waves-to-a-stage).
 
 ### Orders (the class ladder)
 The genre's first big goal: a second permanent ATK/HP multiplier on top of promotions.
-- Opens at Oathsworn (days 28–51), starting the mid game. An Orders banner paid with **Stars** (shared with
+- Opens at Oathsworn (days 34–51), starting the mid game. An Orders banner paid with **Stars** (shared with
   gear summons, so the player chooses), with summon levels and pity like the other banners. It becomes the
   Shop's fifth section, which needs about 190 px that a 16:9 phone doesn't have.
 - About 12–15 Order ranks with original names. Merge 5 → 1 of the next rank, enhance with Ingots. The
@@ -464,7 +459,7 @@ themselves. "Entropy" is a working name. The user has read what follows and want
   - Nobody can do the player's growing for them, but no line may say they should be alone or not ask for help.
 - **Settle with the user first,** when it's time to build it:
   - which ending;
-  - when it can first be faced: after Legend, already past the first year, with the [six more ranks](#six-more-ranks-and-the-stages-to-hold-them) as a road for those who stay (suggested); on reaching the Abyssal Spire, around day 345, the closest to a year; or after the very last of the six, later still;
+  - when it can first be faced: after Legend, already past the first year, with the [six more ranks](#six-more-ranks-and-the-stages-to-hold-them) as a road for those who stay (suggested); on reaching the Abyssal Spire, around day 337, the closest to a year; or after the very last of the six, later still;
   - what comes through besides the Ledger: one item the player picks, as a look only (suggested), nothing, or a small lasting bonus.
 - **Done when** the ending the user picked leads into starting over, a player who isn't ready can leave it waiting, and its motion is checked in captures.
 
@@ -496,7 +491,7 @@ A release build signed with a private key, and a store listing.
 ### A town of his own
 The user's idea, for much later: past a certain rank the camp grows into a town or a city. Less a mini game than a game within the game. How it ties in is open, so what follows is options and suggestions; nothing is settled.
 
-**Why it fits.** Nothing opens after Dragonsbane (about day 157), so the last six ranks only add to his strength: the town could be what they open. It also shows what the player's own days have built, which a number can't.
+**Why it fits.** Nothing opens after Dragonsbane (about day 154), so the last six ranks only add to his strength: the town could be what they open. It also shows what the player's own days have built, which a number can't.
 
 **How it could be played**
 | Way | What it is | For | Against |
@@ -601,6 +596,7 @@ Rare, found in review:
 
 ## Recently done
 Newest first. How each works is in the other docs, and the whole story in git. When this passes about 15 entries, the oldest go into the summary under them.
+- **The first promotions come days apart,** not two in the first sitting ([what to check](#the-first-promotions-spaced-out)).
 - **A backup holds the whole game,** not only the Ledger, and moved from Past pages to Settings ([how](DESIGN.md#backups)).
 - **New rank names and crests:** from Nameless to Legend, no rank named after a gear grade and only one called Knight, each with a crest of its own from the forge. Ranks already won stay as they were ([what's left](#rank-names-their-crests-and-the-top-bar)).
 - **Ledger, Growth and Skills read and tap better:** clear picks, bigger touch areas, lighter small text and pixel marks in place of emoji ([how](MENUS.md#pages)).
