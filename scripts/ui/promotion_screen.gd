@@ -17,6 +17,7 @@ const TITLE := 0.3
 const GAINS := 0.8
 const DONE := 1.5
 const FADE := 0.25
+const FIRST_TAP := 0.5 ## It opens by itself, so a tap sooner than this was meant for what's under it.
 const MAX := 360 ## Particles at once.
 
 ## Particles, as frames of pixels: "#" in the color of its age, "+" in its brightest. Every other kind is a pixel.
@@ -203,6 +204,8 @@ func _line(box: VBoxContainer, text: String, font_size: int, color: Color) -> vo
 
 ## A tap or Android's back: first to the end, then away.
 func next() -> void:
+	if _time < FIRST_TAP:
+		return
 	if _time < _peak + DONE:
 		if _time < _peak:
 			_motes.clear()
@@ -226,6 +229,8 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
+	if _time < 0.0 and not get_viewport().get_embedded_subwindows().is_empty():
+		return # an open pop-up would cover it
 	var before := _time
 	_time += delta
 	visible = _time >= 0.0
@@ -324,10 +329,19 @@ func _entry(row: int) -> Dictionary:
 	return _show["parts"].filter(func(p): return p["row"] == row)[0]
 
 
+## The entrances are laid out for a screen of 720x1280: on a taller one, what starts near or past its top or bottom starts as much farther out.
+func _from_afar(at: Vector2) -> Vector2:
+	if absf(at.y) < 80.0:
+		return at
+	var reach := size.y * (CENTER if at.y < 0.0 else 1.0 - CENTER) / PX
+	var usual := 1280.0 * (CENTER if at.y < 0.0 else 1.0 - CENTER) / PX
+	return at * (1.0 + maxf(reach - usual, 0.0) / absf(at.y))
+
+
 ## Where a part is on its way, from its place.
 func _part_offset(entry: Dictionary) -> Vector2:
 	var k := _part(entry["at"], entry["at"] + entry["secs"])
-	return entry.get("from", Vector2.ZERO) * (1.0 - (k * k if entry.get("slam", false) else ease(k, 0.4)))
+	return _from_afar(entry.get("from", Vector2.ZERO)) * (1.0 - (k * k if entry.get("slam", false) else ease(k, 0.4)))
 
 
 func _lay_part(sprite: Sprite2D, entry: Dictionary, side: int) -> void:
@@ -434,6 +448,7 @@ func _emit(e: Dictionary) -> void:
 	var tones: Array[Color] = _colors(e["tones"]) if e.has("tones") else _tones
 	match e["from"]:
 		"box":
+			at.y = _from_afar(at).y
 			at += Vector2(randf_range(-1, 1), randf_range(-1, 1)) * box
 		"edge":
 			at = _edge[randi() % _edge.size()] + Vector2(0, 1)
@@ -442,6 +457,8 @@ func _emit(e: Dictionary) -> void:
 		"round":
 			at += Vector2.UP.rotated(_part(e["when"][0], e["when"][1]) * TAU) * box.x
 	var m := _mote(at, velocity, e["life"], tones)
+	if absf(at.y) > 80.0:
+		m.life *= maxf(size.y / 1280.0, 1.0) # a longer way to go
 	m.pull = e.get("pull", Vector2.ZERO)
 	if e["from"] == "ring": # so that it's in the middle as its life ends
 		var from := Vector2.from_angle(randf() * TAU) * randf_range(box.x, box.y)
@@ -515,8 +532,8 @@ func _draw_bolt(layer: Node2D, bolt: Array, still: bool) -> void:
 	var part := _part(bolt[0], bolt[0] + bolt[3])
 	if _time < bolt[0] or part >= 1.0:
 		return
-	var from: Vector2 = bolt[1]
-	var to: Vector2 = bolt[2]
+	var from := _from_afar(bolt[1])
+	var to := _from_afar(bolt[2])
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([from, to, 0 if still else int(_time * 18.0)])
 	var steps := maxi(int(from.distance_to(to) / 8.0), 2)

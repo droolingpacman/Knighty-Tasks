@@ -241,7 +241,7 @@ func test_a_won_trial_opens_its_screen_and_back_closes_it() -> void:
 			break
 	assert_eq(s.rank, rank, "the trial is won")
 	var screen: PromotionScreen = _main.promotion
-	screen._process(PromotionScreen.WAIT + 0.1)
+	screen._process(PromotionScreen.WAIT + PromotionScreen.FIRST_TAP + 0.1)
 	assert_true(screen.visible, "its screen is up")
 	_back()
 	screen._process(0.05)

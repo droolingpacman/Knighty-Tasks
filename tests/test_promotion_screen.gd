@@ -84,6 +84,35 @@ func test_every_entrance_plays_through() -> void:
 		_screen.free()
 
 
+func test_it_waits_for_an_open_pop_up() -> void:
+	_play()
+	var dialog := Window.new()
+	Engine.get_main_loop().root.add_child(dialog)
+	_run(3.0)
+	assert_false(_screen.visible, "it would play behind the pop-up, unseen")
+	dialog.free()
+	_run(1.2)
+	assert_true(_screen.visible)
+	_screen.free()
+
+
+func test_a_tap_as_it_opens_is_let_pass() -> void:
+	_play()
+	_run(PromotionScreen.WAIT + 0.2)
+	_screen.next()
+	assert_true(_screen._time < 1.0, "meant for what was under it")
+	_screen.free()
+
+
+func test_on_a_taller_screen_things_come_from_farther() -> void:
+	_play()
+	assert_eq(_screen._from_afar(Vector2(40, -100)), Vector2(40, -100))
+	_screen.size.y = 1680
+	assert_true(_screen._from_afar(Vector2(40, -100)).y < -125.0)
+	assert_eq(_screen._from_afar(Vector2(40, 20)), Vector2(40, 20), "the crest itself is where it was")
+	_screen.free()
+
+
 func test_a_tap_skips_and_the_next_closes() -> void:
 	_play()
 	_run(2.0)
