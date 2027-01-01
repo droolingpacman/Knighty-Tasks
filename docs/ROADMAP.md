@@ -157,6 +157,13 @@ In: 18 new rank names with the forge's crests ([how they look](ART_DIRECTION.md#
   Those the user likes keep their outline.
 - **Done when** the user is happy with the top bar, and with the crests after that second pass.
 
+### The promotion screen
+In, for Cinderborn only: [a screen of its own](MENUS.md#the-promotion-screen), with the crest's entrance. Settings › Cheats plays it.
+- **Check on the phone:** the length (5 seconds, a tap skips), whether it runs smoothly, and the sounds: fire for the burning and the pillar, the promotion's fanfare as the wings open.
+- **Next, once the user likes it:** an entrance and particles for each of the other 16 ranks, such as lightning for Stormcrown or the sun's rays for Dawnbringer, plainer for the low ranks.
+  `PromotionScreen` holds one rank's entrance now and has to be split by rank first.
+- **Done when** every promotion has its screen and the line over the battle is gone.
+
 ### The menus, touched up
 In: the `ui-ux-pro-max` skill's advice, fitted to [the menus' look](MENUS.md): a picked button is raised and gold, taps have more room, one crimson button at a time, a button with nothing to do is dark, a locked slot says what opens it, and the Ledger's flame and pin and the padlock come from the forge. Every page is done.
 - **Check on the phone:** Challenge, tapped above and below its plate; the region map and Settings, which scroll more for their bigger buttons; the Look page's gold edge, and Keepsakes as the name for what were outfits.

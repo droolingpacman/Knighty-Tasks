@@ -149,6 +149,15 @@ It doesn't say how the fight would go, what his own level is or what to work on:
 - **The monster** is at 3× where it fits and 2× where it doesn't, and one too tall for that shows its head and shoulders. Until its stage is reached it's a dark shape.
 - **The ranks under it** go on from there: those still to come, then the earned ones, the latest first. Begin Trial stays under the list.
 
+## The promotion screen
+A won Trial opens a screen of its own over everything (`PromotionScreen`), a beat after the monster falls. It's laid out as Slayer Legend's is: the game goes nearly black but stays visible,
+"Congratulations!" and the rank's name above, the crest in the middle with light behind it, what it gives below, and "Tap to continue" low down. The first tap (or back) skips to the end, the next closes it.
+- **The old crest goes, then the new one makes an entrance of its own,** about what the rank's name means. The crest's own parts move, drawn by [the forge](ART_DIRECTION.md#rank-crests), not a picture that only grows.
+- **Cinderborn:** the old crest burns to ash from its foot up, embers gather into a coal, a pillar of fire goes up, and the phoenix rises in it as a black shape, throws its wings open white with heat and cools into its colors.
+  After that the wings beat slowly, the feathers burn and embers rise.
+- Crest, particles, fire and light share one grid of 6 screen pixels per art pixel. The fire, light and burning are shaders; the particles are drawn as whole pixels, as the weapons' are.
+- Ranks without an entrance yet (`PromotionScreen.has`) keep the line over the battle. Settings › Cheats plays the ones that have one.
+
 ## The region map
 A banner for each land (`RegionMap`, `LandBanner`), and under an open one its stages. An arrow at a banner's right says that a tap opens or closes it. A stage he can go to is only its number, the
 one he's in stands on a gold plate, the next boss has crossed swords, and what's locked is dark with a padlock. To the front is the one crimson button.
