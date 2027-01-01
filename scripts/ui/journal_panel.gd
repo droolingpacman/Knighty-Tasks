@@ -105,15 +105,9 @@ func _ready() -> void:
 	_day_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_day_list.add_theme_constant_override("separation", 2)
 	scroll.add_child(_day_list)
-	_add = _choices("+ Add a task")
+	_add = UITheme.menu_button("+ Add a task")
 	_add.get_popup().id_pressed.connect(func(i: int): Game.log_task(_add_ids[i], _selected, true))
 	dbox.add_child(_add)
-
-	var backup := HBoxContainer.new()
-	backup.add_theme_constant_override("separation", 12)
-	add_child(backup)
-	backup.add_child(_choices("Back up", [["Save to a file", _save_file, true], ["Copy as text", _copy_backup, false]]))
-	backup.add_child(_choices("Restore", [["From a file", _pick_file, true], ["From copied text", _restore_copied, false]]))
 
 	Game.journal_changed.connect(refresh)
 	refresh()
@@ -284,85 +278,3 @@ func _refresh_day() -> void:
 func _icon_of(id: String) -> Texture2D:
 	var cat: String = Game.journal.tasks[id]["category"] if Game.journal.tasks.has(id) else "personal"
 	return load("res://assets/sprites/icons/%s.png" % Journal.CATEGORIES[cat][2])
-
-
-## A quiet button that opens a short list: [text, what it does, whether it needs the phone's file picker].
-func _choices(text: String, list := []) -> MenuButton:
-	var b := MenuButton.new()
-	b.text = text
-	b.flat = false
-	b.focus_mode = Control.FOCUS_NONE
-	b.theme_type_variation = "QuietButton"
-	b.add_theme_font_size_override("font_size", 22)
-	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	b.custom_minimum_size = Vector2(0, 60)
-	var menu := b.get_popup()
-	menu.add_theme_font_size_override("font_size", 26)
-	menu.add_theme_constant_override("v_separation", 20)
-	for i in list.size():
-		menu.add_item(list[i][0], i)
-		menu.set_item_disabled(i, list[i][2] and not DisplayServer.has_feature(DisplayServer.FEATURE_NATIVE_DIALOG_FILE))
-	if not list.is_empty():
-		menu.id_pressed.connect(func(i: int): list[i][1].call())
-	return b
-
-
-func _backup_text() -> String:
-	return JSON.stringify(Game.journal.to_dict())
-
-
-func _copy_backup() -> void:
-	DisplayServer.clipboard_set(_backup_text())
-	Game.toast.emit("Ledger backup copied. Paste it somewhere safe.", UITheme.CYAN)
-
-
-## Asks the phone where to keep the backup (Downloads, a cloud drive...) and writes it there.
-func _save_file() -> void:
-	DisplayServer.file_dialog_show("Save the Ledger", "", "knightly-ledger-%s.json" % DayKey.today(), false,
-		DisplayServer.FILE_DIALOG_MODE_SAVE_FILE, ["*.json;Ledger backup;application/json"],
-		func(ok: bool, paths: PackedStringArray, _filter: int):
-			if ok and not paths.is_empty():
-				save_to(paths[0]))
-
-
-func save_to(path: String) -> void:
-	if SaveFile.export_text(path, _backup_text()):
-		Game.toast.emit("Ledger saved to a file.", UITheme.CYAN)
-	else:
-		_complain("The file couldn't be saved. Try another folder.")
-
-
-## Any file can be picked: a phone doesn't always know a backup it was sent is JSON.
-func _pick_file() -> void:
-	DisplayServer.file_dialog_show("Open a Ledger backup", "", "", false, DisplayServer.FILE_DIALOG_MODE_OPEN_FILE, [],
-		func(ok: bool, paths: PackedStringArray, _filter: int):
-			if ok and not paths.is_empty():
-				confirm_restore(SaveFile.import_text(paths[0]), "That file isn't a Ledger backup."))
-
-
-func _restore_copied() -> void:
-	confirm_restore(DisplayServer.clipboard_get(), "The clipboard doesn't hold a Ledger backup.")
-
-
-## Says what's in a backup and asks before it replaces everything; `wrong` is said if it isn't one.
-func confirm_restore(text: String, wrong: String) -> void:
-	var data := Game.read_backup(text)
-	if data.is_empty():
-		_complain(wrong)
-		return
-	var d := ConfirmationDialog.new()
-	d.ok_button_text = "Replace"
-	UITheme.frame_dialog(d, "Restore backup",
-		"The backup holds %d tasks and %d logged days. Replace your whole Ledger, past pages included, with it?" % [
-			data["tasks"].size(), data["logs"].size()])
-	d.confirmed.connect(func():
-		if Game.restore_journal(text):
-			Game.toast.emit("Ledger restored.", UITheme.CYAN)
-		d.queue_free())
-	d.canceled.connect(d.queue_free)
-	add_child(d)
-	d.popup_centered()
-
-
-func _complain(text: String) -> void:
-	Game.toast.emit(text, UITheme.CRIMSON.lightened(0.3))

@@ -1,7 +1,7 @@
 class_name SettingsDialog
 extends AcceptDialog
 ## Settings popup (in the top bar's menu): sound, game automation, reminders,
-## updates, and developer mode (which offers the Cheats menu).
+## backups, updates, and developer mode (which offers the Cheats menu).
 
 const GROUP := "settings_dialog" ## Game asks whether one is open.
 
@@ -89,6 +89,8 @@ func _setup() -> void:
 	test.pressed.connect(func(): Notifier.test())
 	row.add_child(test)
 
+	_section(box, "Backup")
+	box.add_child(BackupBox.new())
 	_add_updates(box)
 	_add_developer(box)
 	_refresh()

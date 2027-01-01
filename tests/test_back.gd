@@ -190,10 +190,17 @@ func test_the_task_editor_cancels() -> void:
 func test_declining_a_restore_changes_nothing() -> void:
 	_setup()
 	_game.journal.add_task("Mine", "chores", 0, DayKey.today())
-	var past := JournalDialog.open(_main)
-	past.find_children("*", "JournalPanel", true, false)[0].confirm_restore(_backup(), "")
+	var settings := SettingsDialog.open(_main)
+	settings.find_children("*", "BackupBox", true, false)[0].confirm_restore(_backup(), "")
 	_closes(_root.get_embedded_subwindows().back(), "the restore's question")
 	assert_eq(_game.journal.tasks.size(), 1)
+	_closes(settings, "settings")
+	_teardown()
+
+
+func test_the_list_to_add_a_task_from_closes() -> void:
+	_setup()
+	var past := JournalDialog.open(_main)
 	_game.journal.add_task("Dishes", "chores", 0, DayKey.today())
 	var pages := past.find_children("*", "JournalPanel", true, false)[0] as JournalPanel
 	pages.refresh()
@@ -204,7 +211,7 @@ func test_declining_a_restore_changes_nothing() -> void:
 
 
 func _backup() -> String:
-	return JSON.stringify(Journal.new().to_dict())
+	return JSON.stringify({"save": PlayerState.new_game().to_dict(), "journal": Journal.new().to_dict()})
 
 
 ## What he earned while away waits in the sack over the battle: nothing opens by itself, so there's nothing to close.

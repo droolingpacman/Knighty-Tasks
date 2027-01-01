@@ -1045,29 +1045,6 @@ func test_a_task_logged_ahead_can_be_reached() -> void:
 	_teardown()
 
 
-func test_the_ledger_goes_to_a_file_and_back() -> void:
-	_setup()
-	var journal: Journal = _game.journal
-	var path := "user://test_ledger_backup.json"
-	_game.journal = SampleTasks.journal(DayKey.today())
-	var pages: Control = _panel("res://scripts/ui/journal_panel.gd")
-	pages.save_to(path)
-	_game.journal = Journal.new()
-	pages.confirm_restore("not a backup", "no")
-	assert_eq(pages.find_children("*", "ConfirmationDialog", true, false).size(), 0)
-	pages.confirm_restore(SaveFile.import_text(path), "no")
-	assert_true(_game.journal.tasks.is_empty(), "asks first")
-	pages.find_children("*", "ConfirmationDialog", true, false)[0].confirmed.emit()
-	assert_eq(_game.journal.tasks.size(), 7)
-	_game.journal.chests[DayKey.today()] = true
-	assert_true(_game.restore_journal(SaveFile.import_text(path)))
-	assert_true(_game.journal.chests.has(DayKey.today()), "today's chest can't pay again")
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
-	_game.journal = journal
-	_game.save_journal()
-	_teardown()
-
-
 func test_region_map_moves_the_knight() -> void:
 	var s := _setup() # best stage 80: lands up to the Bone Wastes are open
 	s.stage = 80

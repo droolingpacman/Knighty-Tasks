@@ -325,42 +325,82 @@ static func reward_text(reward: Dictionary) -> String:
 	return ", ".join(parts)
 
 
-## Replaces the journal with a backup (JSON text). Returns false if it isn't a valid backup.
-func restore_journal(text: String) -> bool:
-	var data := read_backup(text)
-	if data.is_empty():
-		return false
-	var before := journal
-	journal = Journal.from_dict(data)
-	journal.keep_paid(before, DayKey.today())
-	save_journal()
-	journal_changed.emit()
-	return true
+# --- Backups -------------------------------------------------------------------
+
+## The whole game as JSON text: {"save": PlayerState, "journal": Journal}, as the saves in tests/saves are.
+func backup_text() -> String:
+	save_game() # up to this moment, so a restore counts the time away from here
+	return JSON.stringify({"save": state.to_dict(), "journal": journal.to_dict()})
 
 
-## A Ledger backup's data, or {} if the text isn't one.
+## A backup's data as {"save", "journal"}, or {} if the text isn't one. "save" is empty for a backup of the
+## Ledger alone, which is what older builds made.
 static func read_backup(text: String) -> Dictionary:
 	var json := JSON.new() # parse_string would log an engine error for any other text
 	if json.parse(text) != OK or not json.data is Dictionary:
 		return {}
 	var data: Dictionary = json.data
-	return data if data.get("tasks") is Dictionary and data.get("logs") is Dictionary else {}
+	var save = {}
+	if data.has("save") or data.has("journal"):
+		save = data.get("save")
+		if not save is Dictionary or not save.has("gold") or not save.has("stage") or not data.get("journal") is Dictionary:
+			return {}
+		data = data["journal"]
+	if not data.get("tasks") is Dictionary or not data.get("logs") is Dictionary:
+		return {}
+	return {"save": save, "journal": data}
+
+
+## Puts a backup (JSON text) in place of the game, or of the Ledger alone if that's all it holds.
+## Returns false, with everything as it was, if it isn't a valid backup or can't be written.
+func restore_backup(text: String) -> bool:
+	var data := read_backup(text)
+	if data.is_empty():
+		return false
+	var restored := Journal.from_dict(data["journal"])
+	if data["save"].is_empty():
+		restored.keep_paid(journal, DayKey.today())
+		if not SaveFile.write(JOURNAL_PATH, restored.to_dict()):
+			return false
+		journal = restored
+		journal_changed.emit()
+		return true
+	# Save and journal come from one moment, so what was paid since goes with the days it was paid for.
+	var knight := PlayerState.from_dict(data["save"])
+	for key in Cheats.KEPT_SETTINGS: # they belong to this phone
+		knight.settings[key] = state.settings[key]
+	if not SaveFile.write(JOURNAL_PATH, restored.to_dict()):
+		return false
+	if not SaveFile.write(SAVE_PATH, knight.to_dict()):
+		save_journal() # the old one again: never half of each
+		return false
+	load_game() # as a start does: the time since the backup counts as time away
+	load_journal()
+	_load_notes.append("Backup restored.")
+	_start_over()
+	get_tree().create_timer(1.5).timeout.connect(_tell_load_notes)
+	return true
 
 
 ## Cheats › Reset to a fresh install: deletes the save and the journal and starts over
 ## as a new install would (the update pack in user://update is left alone, so the build
-## stays the same). Keeps Cheats.KEPT_SETTINGS. Reloads the main scene so every panel,
-## the battle and the fight start fresh.
+## stays the same). Keeps Cheats.KEPT_SETTINGS.
 func reset_to_fresh_install() -> void:
 	Cheats.delete_files([SAVE_PATH, JOURNAL_PATH])
 	var fresh := Cheats.fresh_install(state)
 	state = fresh["state"]
-	Sound.apply_volumes() # the volumes go back to their defaults with the settings
-	apply_frame_rate()
 	journal = fresh["journal"]
-	combat = Combat.new(current_stats())
-	_autosave_timer = 0.0
 	save_game()
 	save_journal()
+	_start_over()
+
+
+## Brings everything in line with a state and a journal that were just replaced. Reloads the main scene so
+## every panel, the battle and the fight start fresh.
+func _start_over() -> void:
+	Sound.apply_volumes() # the settings were replaced too
+	apply_frame_rate()
+	combat = Combat.new(current_stats())
+	_autosave_timer = 0.0
 	if get_tree().current_scene:
 		get_tree().reload_current_scene()

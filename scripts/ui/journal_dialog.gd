@@ -1,6 +1,6 @@
 class_name JournalDialog
 extends AcceptDialog
-## "Past pages" in the top bar's menu, the journal: the month calendar, each day's log and backups.
+## "Past pages" in the top bar's menu, the journal: the month calendar and each day's log.
 
 
 static func open(parent: Node) -> JournalDialog:

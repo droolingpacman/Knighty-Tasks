@@ -548,3 +548,24 @@ static func button(text: String, size := 24) -> Button:
 	b.add_theme_font_size_override("font_size", maxi(size, MIN_FONT))
 	b.pressed.connect(func(): Sound.play("click"))
 	return b
+
+
+## A quiet button that opens a short list: [text, what it does, whether it needs the phone's file picker].
+static func menu_button(text: String, list := []) -> MenuButton:
+	var b := MenuButton.new()
+	b.text = text
+	b.flat = false
+	b.focus_mode = Control.FOCUS_NONE
+	b.theme_type_variation = "QuietButton"
+	b.add_theme_font_size_override("font_size", 22)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.custom_minimum_size = Vector2(0, 60)
+	var menu := b.get_popup()
+	menu.add_theme_font_size_override("font_size", 26)
+	menu.add_theme_constant_override("v_separation", 20)
+	for i in list.size():
+		menu.add_item(list[i][0], i)
+		menu.set_item_disabled(i, list[i][2] and not DisplayServer.has_feature(DisplayServer.FEATURE_NATIVE_DIALOG_FILE))
+	if not list.is_empty():
+		menu.id_pressed.connect(func(i: int): list[i][1].call())
+	return b
