@@ -80,9 +80,7 @@ keep their weight all year and give, with the daily chest, about 60% of a typica
 - **Daily goal chest** at 5 tasks: 8 Stars, 15 Ingots, 20 minutes' worth of Gold and 12,000 kills' worth of
   EXP.
 - The journal is saved in its own file, apart from the game save (the developer cheat *Reset to a fresh
-  install* deletes both). **Back up** (in Past pages) saves the whole journal, evenings included, to a file wherever the
-  phone's file picker can reach, or copies it as text; **Restore** brings it back from either, after saying what the backup holds.
-  What was already paid today and yesterday stays paid (`Journal.keep_paid`).
+  install* deletes both). Both are in [a backup](#backups).
 - The game still progresses slowly without tasks (it's an idle game), but tasks are the fast lane.
 
 ---
@@ -235,8 +233,15 @@ loads a file well keeps it as `.bak`, which the next start falls back to if the 
 A value of the wrong type is taken from `.bak`, or loads as its default if that hasn't got it, and the rest is kept. Any damaged file is copied to `.unreadable`,
 and a toast tells the player.
 
-Everything is stored **locally on the phone**. The journal can be saved to a file or copied out, and restored, as JSON from
-Past pages; optional cloud sync may come later.
+Everything is stored **locally on the phone**; optional cloud sync may come later.
+
+### Backups
+**Settings › Backup** (`BackupBox`) saves the whole game, `{"save", "journal"}` as JSON, to a file wherever the phone's file picker can reach,
+or copies it as text. **Restore** brings it back from either, after saying what the backup holds.
+- Both halves come from one moment, so nothing pays twice: what was paid since goes with the days it was paid for. The time since the backup counts as time away.
+- The update channel and developer mode stay as they are on the phone (`Cheats.KEPT_SETTINGS`).
+- A backup of the Ledger alone, as older builds made, still restores. The knight stays as he is, and what was already paid today and
+  yesterday stays paid (`Journal.keep_paid`).
 
 ---
 

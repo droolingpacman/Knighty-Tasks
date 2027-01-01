@@ -43,14 +43,14 @@ The user's idea, and the first of [the systems hidden until they matter](#nothin
 a book it found by its tree, in which it has been writing down all the tasks and check-ins. From then on Past pages is there, with every day since the start already in it.
 - **Who left it:** maybe [the Shade](SHADE.md); the user wonders too. It fits his story: his own pages are blank because nobody wrote them down, so he'd leave an empty book for someone who will. Alistair only wonders whose it was, and nobody
   says. It also gives the name Page something to stand on.
-- **First, move what can't be hidden.** Backing up and restoring the Ledger are inside Past pages today, and someone with a new phone needs Restore on the first day. They'd suit Settings. Until the book comes, a task checked off on the
-  wrong day can't be mended there either: decide whether yesterday stays within reach some other way.
+- **First, what can't be hidden.** Backups are out of the way already, in [Settings](DESIGN.md#backups). But until the book comes, a task checked off on the
+  wrong day can't be mended in Past pages either: decide whether yesterday stays within reach some other way.
 - **Settle with the user first:** what "a week" counts from (the first day played is suggested), whether the book also comes by day to someone who never opens Last Light, whether a book left by the Shade is ever explained, and how Past pages looks as that book.
 - **Keep the stories straight:** Vesper already keeps [the ledger](VESPER.md#who-she-is), and many of her lines call it "the book". Alistair's has to be plainly another one: hers is the day's list, its is the days gone by. Her favor
   "Five tasks for the ledger" names Past pages and needs new words. Alistair [never counts or praises tasks](ALISTAIR.md#how-it-talks), so it only says that it wrote them down.
 - **For saves already past that point** the book is simply there, or Alistair hands it over once: nobody loses sight of their days. The check-ins and days can be read from the journal; that it was given is new save data (`/save-change`).
 - **Needs:** the book as a small picture that Alistair carries or sets down ([the forge](FORGE.md) first), its lines, and Past pages missing from the menu until then.
-- **Done when** the gift is checked in a capture, tests cover both ways to it and an older save, Restore works on a new install before the book, and the documents of Alistair and the menus tell it.
+- **Done when** the gift is checked in a capture, tests cover both ways to it and an older save, and the documents of Alistair and the menus tell it.
 
 ### The older menus: bring them up to the rest
 Past pages, Promotion and New/Edit task are redone, the user is happy with them, and they are the bar for the rest.
@@ -150,6 +150,11 @@ Both wait for the monthly generations to refill. The rest of the Training and Te
 ## Check on the phone
 In no order that matters: whatever comes up while playing.
 
+### Backups of the whole game
+In: [Settings › Backup](DESIGN.md#backups) saves the knight and the Ledger together, and restores them.
+- **Check on the phone,** as Android's file picker can't be tried on a computer: save to a file, play on a little, restore from it, and find everything as it was. Then the same with "Copy as text".
+- **Done when** a file has made the round trip on the phone.
+
 ### Rank names, their crests and the top bar
 In: 18 new rank names with the forge's crests ([how they look](ART_DIRECTION.md#rank-crests)), shown at 2x in the top bar and down [the Promotion page](MENUS.md#the-promotion-page). To make room, the top bar is taller and its counters stand in two rows.
 - **Check on the phone:** the taller top bar and its two rows; the crests at that size; Vesper's new lines for each rank. The user is trying this top bar for now. If it doesn't hold up, the next choice is the crest at 1x in the old bar, with nothing else moved; hung over the battle under the portrait, with the counters in one row, was the third idea.
@@ -228,7 +233,6 @@ Farming should flow more as it does in Slayer Legend (inspiration, not a copy): 
 
 ### Smart Ledger and Last Light
 Both are in ([time of day](DESIGN.md#4-learning-which-tasks-to-suggest), [Last Light](DESIGN.md#last-light)). Left to judge while playing:
-- **Files:** Past pages › Back up › Save to a file, then Restore from it. It uses Android's file picker, which can't be tried on a computer.
 - After about a week of checks: whether the Ledger's order feels right, and whether 90 minutes counts as "now" (`Journal.DUE_WINDOW`).
 - Whether Last Light's pay feels worth it. It's small so the ranks keep their days: twice as much brought them about a tenth sooner in the year sim.
 - **Maybe:** a look back over the answers (mood by week, what goes with a good day), and an evening reminder for Last Light alone once the chest is earned.
@@ -566,6 +570,7 @@ the second guide in the graveyard. That would keep a long game from getting too 
 - Artifact weapons: a "final" item per slot above the top tier, with further upgrades than the tiers below
   and its own levelling system (not copies and merges). Shown as a single gold-framed tile under the grade
   rows. Needs design choices first: how it's unlocked, what it levels with, and what it adds.
+- Retake `docs/screenshots/journal.png` late in a month, when the calendar is full: it still shows the backup buttons, which are in Settings now.
 - More cheats as testing needs them (currencies, skip to a rank, max a skill).
 - Combat Power shows only on the Self tab's Growth page; a header above the Growth / Training / Level /
   Promotion / Look tabs would keep it in view on all five.
@@ -596,6 +601,7 @@ Rare, found in review:
 
 ## Recently done
 Newest first. How each works is in the other docs, and the whole story in git. When this passes about 15 entries, the oldest go into the summary under them.
+- **A backup holds the whole game,** not only the Ledger, and moved from Past pages to Settings ([how](DESIGN.md#backups)).
 - **New rank names and crests:** from Nameless to Legend, no rank named after a gear grade and only one called Knight, each with a crest of its own from the forge. Ranks already won stay as they were ([what's left](#rank-names-their-crests-and-the-top-bar)).
 - **Ledger, Growth and Skills read and tap better:** clear picks, bigger touch areas, lighter small text and pixel marks in place of emoji ([how](MENUS.md#pages)).
 - **The rename is dropped:** after a long search the user keeps the knight and *Knightly Tasks*. He gets no personal name, and no screen says "hero" any more: his level is just "Level", on a tab called Stats. The names and titles that were tried are in git.
