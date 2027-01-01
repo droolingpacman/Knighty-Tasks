@@ -58,6 +58,8 @@ var last_seen := 0 ## Unix time of the last save.
 var spoils := {"gold": 0.0, "exp": 0.0, "seconds": 0.0} ## Earned while away and not collected yet, and the time it took (Offline).
 var rested_until := 0 ## Unix time the Fireside's rest wears off (Fireside).
 var cat_day := "" ## Day key of the last cat met, by the road or at the camp ("" = never): one a day (CatCameo).
+var hidden: Array = [] ## What hasn't turned up yet (Alistair.BOOK). Only a new game fills it, so a save from before has it all.
+var began := "" ## Day key of a new game's first day ("" in a save from before this was kept).
 var outfits_seen: Array = [] ## Outfit ids already announced as unlocked.
 
 var vesper := Vesper.new_memory() ## What the shopkeeper remembers (Vesper).
@@ -85,6 +87,8 @@ static func new_game() -> PlayerState:
 	Armory.add_item(s, "weapon", 0)
 	Armory.add_item(s, "armor", 0)
 	SkillBook.add_skill(s, "lunge")
+	s.hidden = [Alistair.BOOK]
+	s.began = Vesper.now()["day"]
 	return s
 
 
@@ -121,6 +125,8 @@ func to_dict() -> Dictionary:
 		"spoils": spoils,
 		"rested_until": rested_until,
 		"cat_day": cat_day,
+		"hidden": hidden,
+		"began": began,
 		"vesper": vesper,
 		"alistair": alistair,
 	}
@@ -220,6 +226,9 @@ static func from_dict(saved_state: Dictionary, backup := {}) -> PlayerState:
 	s.rested_until = int(d.get("rested_until", 0))
 	var met := str(d.get("cat_day", ""))
 	s.cat_day = met if DayKey.is_valid(met) else ""
+	s.hidden = d.get("hidden", []).filter(func(id): return id is String)
+	var first := str(d.get("began", ""))
+	s.began = first if DayKey.is_valid(first) else ""
 	for id in d.get("outfits_seen", []):
 		if not Outfits.find(str(id)).is_empty():
 			s.outfits_seen.append(str(id))

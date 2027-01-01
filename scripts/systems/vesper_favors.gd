@@ -38,7 +38,7 @@ const STEPS := [
 	["skills", "", 2, 1, 1,
 		"Now use two of them at once. A skill in a drawer helps nobody."],
 	["tasks", "", 5, 1, 1,
-		"Five tasks for the ledger. Older days are in the menu, under Past pages."],
+		"Five tasks for the ledger. Small ones count. I've only the one size of line."],
 	["chests", "", 1, 1, 1,
 		"Five tasks in one day opens a chest. I've never learned who fills it."],
 	["train", "power", 1, 1, 1,

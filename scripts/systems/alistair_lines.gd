@@ -9,6 +9,10 @@ const LINES := {
 	# --- Hello ------------------------------------------------------------------------
 	"first": ["Oh. Hello. I'm Alistair. I live in the oak, over the shop. I've seen your fire from up there.",
 		"Hello. Is this branch taken? I'm Alistair. From the oak. I've been working up to this for days."],
+	"book": ["I found this by my tree. It was empty, so I've been writing in it. I hope that's all right.",
+		"There was a book under my oak. Nobody had written in it. So I did, a little every night. Is that all right?"],
+	"book_days": ["It's the days. All of them, since you came. I don't know whose book it was. I looked for a name.",
+		"Every day since you came is in there. I think it wants to be yours. It didn't say whose it was before."],
 	"resume": ["You came back. I kept our place. We were just getting to this.", "There you are. I remember where we'd got to.",
 		"Oh, good. I was still thinking about what you'd said.", "I saved the rest for you. It's no trouble. I have pockets."],
 	"hello": ["You sat down. I was hoping you'd sit down.", "Hello. I've been thinking about you since the second star came out.",

@@ -21,7 +21,7 @@ static func all(state: PlayerState, journal: Journal, today: String, hour := 12)
 	}
 	a["ledger"] = a["chest"]
 	a["self"] = a["training"] or a["level"] or a["promotion"]
-	a["camp"] = a["shop"] or Fireside.is_open(journal, today, hour)
+	a["camp"] = a["shop"] or Fireside.is_open(journal, today, hour) or Alistair.brings_book(state, journal, today)
 	a["skills_tab"] = a["skills"] or a["techniques"]
 	return a
 

@@ -45,7 +45,7 @@ func _setup() -> void:
 	skills.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	unlocks.add_child(skills)
 
-	var stages := UITheme.button("Unlock all regions and stages", 24)
+	var stages := UITheme.button("Unlock all stages", 24)
 	stages.custom_minimum_size = Vector2(0, 64)
 	stages.pressed.connect(func():
 		var n := Cheats.unlock_all_stages(Game.state)
@@ -53,7 +53,18 @@ func _setup() -> void:
 		Game.save_game()
 		note.text = "Opened %d stages, up to %s. Travel from the Region Map." % [n,
 			Balance.stage_name(Game.state.best_stage)] if n > 0 else "Every region is already open.")
-	box.add_child(stages)
+	stages.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var places := HBoxContainer.new()
+	places.add_child(stages)
+	box.add_child(places)
+	var book := UITheme.button("Bring the book", 24)
+	book.name = "Book"
+	book.custom_minimum_size = Vector2(0, 64)
+	book.pressed.connect(func():
+		Alistair.book_again = true
+		note.text = "Alistair is at the camp with the book. Your days stay as they are.")
+	book.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	places.add_child(book)
 	box.add_child(note)
 	box.add_child(_rank_picker(func(r): return "Fight %s" % Promotion.monster_card(r)[0], func(r): Game.combat.request_sparring(r)))
 	var fair := UITheme.label("A practice fight: the monster is always about as strong as you. For its real strength, take the Trial.", 20, UITheme.DIM)

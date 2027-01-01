@@ -444,3 +444,63 @@ func test_vesper_passes_inside_the_door() -> void:
 		assert_true(scene._vesper_time < 0.0, "and goes")
 		assert_false(scene._vesper.visible)
 	_teardown()
+
+
+func test_alistair_brings_the_book() -> void:
+	var s := _setup()
+	var bar: Control = _main.find_children("*", "TopBar", true, false)[0]
+	bar._fill_menu()
+	assert_eq(bar.menu.item_count, 1, "only Settings")
+	s.began = DayKey.shift(DayKey.today(), -7)
+	Vesper.clock = {"day": DayKey.today(), "hour": 11}
+	assert_true(Alerts.all(s, _game.journal, DayKey.today(), 11)["camp"], "a dot leads there")
+	_nav.open(CAMP)
+	var run := func(seconds):
+		for i in int(seconds * 20.0):
+			_camp._process(0.05)
+			_camp.scene._process(0.05)
+	run.call(0.5)
+	assert_true(_camp.scene.has_book(), "by day too")
+	assert_false(Alistair.has_book(s, _game.journal))
+	run.call(6.0)
+	assert_eq(_camp.talk.step, "book")
+	assert_true(Alistair.has_book(s, _game.journal), "the player has it from its first word")
+	assert_false(_camp.last_light.visible)
+	for i in 6: # three lines, two taps each
+		_camp.talk.go_on()
+	assert_eq(_camp.talk.step, "")
+	assert_eq(_camp.find_children("*", "JournalDialog", true, false).size(), 1, "Past pages opens")
+	assert_true(Fireside.draft.is_empty())
+	_camp.find_children("*", "JournalDialog", true, false)[0].free()
+	bar._fill_menu()
+	assert_eq(bar.menu.item_count, 2)
+	run.call(3.0)
+	assert_false(_camp.scene.has_book())
+	assert_true(_camp.scene.owl.is_away(), "off to sleep, by day")
+	_teardown()
+
+
+func test_the_book_waits_for_last_light_and_can_be_cut_short() -> void:
+	var s := _setup()
+	s.began = DayKey.shift(DayKey.today(), -7)
+	Vesper.clock = {"day": DayKey.today(), "hour": 20}
+	_nav.open(CAMP)
+	_camp.ask_when_seated()
+	for i in 100:
+		_camp._process(0.05)
+		_camp.scene._process(0.05)
+	assert_eq(_camp.talk.step, "hello", "he came for Last Light")
+	assert_false(_camp.scene.has_book())
+	_camp.talk.put_off()
+	_camp.talk.hush()
+	_camp._process(0.05)
+	assert_true(_camp.scene.has_book(), "then the book")
+	_camp.scene.skip()
+	_camp.scene._process(0.05)
+	assert_eq(_camp.talk.step, "book", "a tap ends the flight")
+	assert_true(_main.go_back())
+	assert_eq(_camp.talk.step, "", "the back button ends the words")
+	assert_false(_camp.scene.has_book())
+	assert_true(_camp.last_light.visible)
+	Fireside.draft = {}
+	_teardown()

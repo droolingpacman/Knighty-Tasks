@@ -46,6 +46,7 @@ extends SceneTree
 ##   owl=STEP      with tab 4 (and clock=, in the evening): the talk with Alistair at hello, a question (mood, energy...), its
 ##                 reply (mood:1 to mood:5), note, or chat (small talk, the evening done)
 ##   fireside_done Last Light is done, so the scroll shows the rest left; fireside_past: read it in Past pages
+##   book          with tab 4: Alistair brings the book that becomes Past pages (from the first frames; its words start at about 300)
 ##   keyboard=N    with owl=note: as if the on-screen keyboard took N canvas pixels
 ##   door          with tab 4: go in by the shop's door at frame 60
 ##   campcat=SCENE with tab 4: the cat by the fire (sit, sleep, groom, or none)
@@ -295,6 +296,8 @@ func _process(_d) -> bool:
 			pages._year = a.substr(8, 4).to_int()
 			pages._month = a.substr(13, 2).to_int()
 			pages.refresh()
+	if frames == 2 and OS.get_cmdline_user_args().has("book"):
+		Alistair.book_again = true
 	if frames == 4 and OS.get_cmdline_user_args().has("journal"):
 		load("res://scripts/ui/journal_dialog.gd").open(root.find_children("*", "TopBar", true, false)[0])
 	for a in OS.get_cmdline_user_args():

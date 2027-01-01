@@ -48,7 +48,7 @@ func test_lines_are_many_all_different_and_never_advice() -> void:
 
 
 func test_there_are_lines_for_everything() -> void:
-	var need := ["first", "resume", "hello", "note", "later", "bye", "bye_low", "bye_high", "rank", "land", "streak", "total", "evenings"]
+	var need := ["first", "resume", "hello", "note", "later", "book", "book_days", "bye", "bye_low", "bye_high", "rank", "land", "streak", "total", "evenings"]
 	for q in Fireside.QUESTIONS:
 		need.append("ask_" + q[0])
 		for mood in ["low", "mid", "high"]:
@@ -125,6 +125,46 @@ func test_its_memory_is_saved() -> void:
 	assert_eq(PlayerState.from_dict(old).alistair, Alistair.new_memory(), "a save from before it came")
 	assert_eq(Alistair.load_memory({"met": 3, "brought": "soon", "perched": 5, "recent": ["x", 5.0], "marks": {"rank": -4, "land": "x"}}),
 		{"met": false, "brought": "", "perched": "", "recent": [5], "marks": {"rank": 0, "land": 0, "streak": 0, "total": 0, "evenings": 0}}, "broken")
+
+
+func test_the_book_comes_after_three_evenings_or_a_week() -> void:
+	Vesper.clock = {"day": TODAY, "hour": 12}
+	var s := PlayerState.new_game()
+	Vesper.clock = {}
+	var j := Journal.new()
+	assert_eq(s.began, TODAY)
+	assert_false(Alistair.has_book(s, j) or Alistair.brings_book(s, j, TODAY))
+	assert_false(Alistair.brings_book(s, j, "2026-10-13"), "six days on")
+	assert_true(Alistair.brings_book(s, j, "2026-10-14"), "a week")
+	for day in ["2026-10-07", "2026-10-08"]:
+		j.add_fireside(day, {}, "")
+	assert_false(Alistair.brings_book(s, j, "2026-10-09"))
+	j.add_fireside("2026-10-09", {}, "")
+	assert_true(Alistair.brings_book(s, j, "2026-10-09"))
+	var said := Alistair.give_book(s, j, AT, _rng())
+	assert_eq(said.map(func(l): return l["topic"]), ["first", "book", "book_days"], "its name first")
+	assert_true(Alistair.has_book(s, j))
+	assert_false(Alistair.brings_book(s, j, "2026-12-01"), "once")
+	assert_eq(Alistair.give_book(s, j, AT, _rng()).size(), 2, "they've met")
+
+
+func test_nobody_loses_sight_of_their_days() -> void:
+	var j := Journal.new()
+	var old := PlayerState.from_dict({"rank": 1.0})
+	assert_true(Alistair.has_book(old, j), "a save from before the book")
+	assert_false(Alistair.brings_book(old, j, TODAY))
+	var s := PlayerState.new_game()
+	assert_false(Alistair.has_book(s, j))
+	s = PlayerState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	assert_false(Alistair.has_book(s, j), "saved")
+	assert_eq(s.began, DayKey.today())
+	j.logs["2020-01-01"] = ["a"]
+	assert_true(Alistair.has_book(s, j), "a new game beside an older Ledger")
+	j.logs.clear()
+	s.began = "2099-01-01"
+	assert_false(Alistair.brings_book(s, j, TODAY))
+	assert_eq(s.began, TODAY, "the clock was ahead on the first day")
+	assert_eq(PlayerState.from_dict({"hidden": [3, "x"], "began": "soon"}).hidden, ["x"], "broken")
 
 
 func test_what_it_says_with_the_loot_suits_the_hour_and_the_sack() -> void:

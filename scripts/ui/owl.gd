@@ -55,6 +55,10 @@ func is_away() -> bool:
 	return _state == "away"
 
 
+func is_coming() -> bool:
+	return _state == "coming"
+
+
 func is_sitting() -> bool:
 	return _state == "sitting"
 

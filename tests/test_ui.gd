@@ -1156,6 +1156,7 @@ func test_tapping_the_open_tab_again_goes_home() -> void:
 
 func test_top_bar_menu_opens_the_journal_and_settings() -> void:
 	_setup()
+	_game.state.hidden.clear() # Alistair has brought the book
 	var bar := _panel("res://scripts/ui/top_bar.gd")
 	var button: Button = bar.find_child("Menu", true, false)
 	assert_true(button != null, "the menu button sits in the top bar")

@@ -3,6 +3,9 @@ extends RefCounted
 ## The owl who asks about the day at the camp, Last Light (Fireside): when it comes by, what it says and what it remembers of
 ## having said (PlayerState.alistair). The lines are AlistairLines', the talk on screen FiresideTalk's. Who it is: docs/ALISTAIR.md.
 
+const BOOK := "past_pages" ## Past pages, while it's in PlayerState.hidden: the book it found by its tree...
+const BOOK_EVENINGS := 3 ## ...and brings to the camp after this many Last Lights...
+const BOOK_DAYS := 7 ## ...or once this many days have gone by since the first.
 const RECENT_MAX := 450 ## Lines it keeps track of having said.
 const EVENING_MARKS := [7, 14, 30, 50, 100, 150, 200, 300, 365, 500, 730, 1000]
 const REMARKS := 0.55 ## How often its hello is about the evening at hand, when there's something to remark on.
@@ -65,6 +68,35 @@ static func perch(state: PlayerState, at: Dictionary) -> void:
 
 static func _evening(at: Dictionary) -> String:
 	return at["day"] if is_about(at["hour"]) else DayKey.shift(at["day"], -1)
+
+
+# --- The book -----------------------------------------------------------------------
+
+static var book_again := false ## Cheats: it brings the book the next time at the camp, whatever the save says. Until the game closes.
+
+
+## Whether the player has Past pages. Days from before this game began (its save was lost, or a Ledger was restored) are never out of sight.
+static func has_book(state: PlayerState, journal: Journal) -> bool:
+	return not BOOK in state.hidden or journal.logs.keys().any(func(day): return day < state.began)
+
+
+## Whether it has the book with it. Then it comes to the camp at any hour: some never play in the evening.
+static func brings_book(state: PlayerState, journal: Journal, day: String) -> bool:
+	if book_again:
+		return true
+	if has_book(state, journal):
+		return false
+	if state.began > day: # the phone's clock was ahead on the first day
+		state.began = day
+	return journal.firesides.size() >= BOOK_EVENINGS or day >= DayKey.shift(state.began, BOOK_DAYS)
+
+
+## It gives the book away: {"text", "topic", "anim"} of each thing it says, its name first if they haven't met.
+static func give_book(state: PlayerState, journal: Journal, at: Dictionary, rng: RandomNumberGenerator) -> Array:
+	book_again = false
+	state.hidden.erase(BOOK)
+	var out := [] if state.alistair["met"] else [hello(state, journal, at, false, rng)]
+	return out + [_say(state, "book", {}, rng), _say(state, "book_days", {}, rng)]
 
 
 ## "low", "mid" or "high": how it takes an answer, 1 to 5.

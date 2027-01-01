@@ -6,6 +6,7 @@ extends Control
 ## was picked and written until the game closes. Once the evening's done, taps on the owl bring small talk (chat).
 
 signal spoke(anim: String) ## It says something, moving like this (Owl.play).
+signal book_taken ## Its words about the book are over, and the book can be opened.
 signal ended ## The questions are over or put off.
 
 const WIDTH := 696.0 ## A phone's, on wider screens too.
@@ -29,7 +30,7 @@ const LINGER := 5.0 ## ...and the seconds small talk stays after that.
 var top := 0.0 ## Where the grass begins; the talk moves up from there when it needs the room...
 var bottom := 0.0 ## ...as what small talk must stay above does.
 var keyboard := -1.0 ## The on-screen keyboard's height in canvas pixels; tests and screenshots set it.
-var step := "" ## "" (silent), "hello", "ask", "reply", "note" or "chat".
+var step := "" ## "" (silent), "hello", "ask", "reply", "note", "chat" or "book".
 var day := ""
 var answers := {}
 var speech: Label
@@ -45,6 +46,7 @@ var _face := AtlasTexture.new()
 var _about: Label ## The question's own name and number.
 var _more: Label ## "Tap to go on".
 var _ending: VBoxContainer
+var _book: Array = [] ## What it has still to say about the book.
 var _i := 0 ## The question.
 var _lines := {} ## Question -> how it was asked, for going back.
 var _typed := 0.0
@@ -73,7 +75,8 @@ func _init() -> void:
 	visible = false
 	visibility_changed.connect(func():
 		if is_talking() and not is_visible_in_tree(): # off to another page
-			_keep()
+			if step != "book":
+				_keep()
 			_close())
 
 
@@ -111,6 +114,12 @@ func go_on() -> void:
 		_ask(_i)
 	elif step == "reply":
 		_ask(_i + 1)
+	elif _book.is_empty(): # step "book"
+		_close()
+		ended.emit()
+		book_taken.emit()
+	else:
+		_enter("book", _book.pop_front())
 
 
 func go_back() -> void:
@@ -125,7 +134,10 @@ func go_back() -> void:
 
 ## The phone's back button: the talk's own Back, or Later where there's none.
 func step_back() -> void:
-	if back.visible:
+	if step == "book":
+		_close()
+		ended.emit()
+	elif back.visible:
 		go_back()
 	else:
 		put_off()
@@ -164,6 +176,17 @@ func _finish() -> void:
 
 func _keep() -> void:
 	Fireside.draft = {"day": day, "answers": answers.duplicate(), "note": note.text}
+
+
+# --- The book ---------------------------------------------------------------------------
+
+## It hands over the book with these `lines` (Alistair.give_book), a tap each.
+func give(lines: Array) -> void:
+	_book = lines
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	visible = true
+	Sound.play("hoot")
+	_enter("book", _book.pop_front())
 
 
 # --- Small talk -------------------------------------------------------------------------
@@ -446,7 +469,7 @@ func _process(delta: float) -> void:
 func _type(delta: float) -> void:
 	_typed += delta * LETTERS
 	speech.visible_ratio = minf(1.0, _typed / maxf(1.0, speech.text.length()))
-	_more.visible = step in ["hello", "reply"]
+	_more.visible = step in ["hello", "reply", "book"]
 	_more.modulate.a = 1.0 if speech.visible_ratio >= 1.0 else 0.0
 
 

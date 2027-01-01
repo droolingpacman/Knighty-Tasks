@@ -45,7 +45,11 @@ func _init() -> void:
 	add_child(talk)
 	talk.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	talk.spoke.connect(scene.owl.play)
-	talk.ended.connect(refresh)
+	talk.ended.connect(func():
+		scene.take_book()
+		refresh())
+	talk.book_taken.connect(func(): JournalDialog.open(self))
+	scene.book_down.connect(_give_book)
 	scene.seated.connect(_on_seated)
 	scene.owl.landed.connect(_on_seated)
 	for here in [scene.owl.set_off, scene.owl.landed]:
@@ -81,6 +85,7 @@ func ask_when_seated() -> void:
 
 
 func _process(delta: float) -> void:
+	_offer_book()
 	_wait -= delta
 	if _wait <= 0.0 and is_visible_in_tree(): # the hour comes on its own
 		refresh()
@@ -96,14 +101,32 @@ func refresh() -> void:
 	var open := Fireside.is_open(Game.journal, at["day"], at["hour"])
 	scene.owl_wanted = _owl_stays(at) or talk.is_talking() # it won't leave in the middle, at midnight
 	var left := Fireside.rest_left(Game.state, Time.get_unix_time_from_system())
-	last_light.visible = (open or (left > 0.0 and not Game.journal.firesides.is_empty())) and not talk.is_talking()
+	last_light.visible = (open or (left > 0.0 and not Game.journal.firesides.is_empty())) and not talk.is_talking() and not scene.has_book()
 	talk.bottom = last_light.position.y - 10.0 if last_light.visible else 0.0
 	last_light.text = "Last Light" if open else "Rested: %s" % Fireside.time_text(left)
 
 
-## Whether it's Alistair's time at the camp: the evening, and on until a talk put off is finished.
+## Whether it's Alistair's time at the camp: when it has the book with it, the evening, and on until a talk put off is finished.
 func _owl_stays(at: Dictionary) -> bool:
-	return Alistair.is_about(at["hour"]) or Fireside.is_open(Game.journal, at["day"], at["hour"])
+	return scene.has_book() or Alistair.is_about(at["hour"]) or Fireside.is_open(Game.journal, at["day"], at["hour"])
+
+
+## Alistair brings the book once nothing else is being said, and he didn't come for Last Light.
+func _offer_book() -> void:
+	if scene.has_book() or _asked or talk.step != "" or not is_visible_in_tree() \
+			or not get_viewport().get_embedded_subwindows().is_empty() \
+			or not Alistair.brings_book(Game.state, Game.journal, Vesper.now()["day"]):
+		return
+	if scene.owl.is_away() or scene.owl.is_sitting():
+		scene.bring_book()
+		refresh()
+
+
+## From here the player has it, whether or not they hear it out.
+func _give_book() -> void:
+	talk.give(Alistair.give_book(Game.state, Game.journal, Vesper.now(), Game.rng))
+	Game.save_game()
+	refresh()
 
 
 ## A tap anywhere that isn't a button ends the walk, and the owl's small talk.
@@ -137,7 +160,7 @@ func _hold_last_light() -> void:
 
 
 func _on_owl() -> void:
-	if not scene.owl.is_sitting() or talk.is_talking():
+	if not scene.owl.is_sitting() or talk.is_talking() or scene.has_book():
 		return
 	var at := Vesper.now()
 	if Fireside.is_open(Game.journal, at["day"], at["hour"]):

@@ -7,6 +7,7 @@ extends Control
 ## arrive() walks the knight up to the fire; he then sits until the next arrival. While owl_wanted, Alistair (Owl) flies down to
 ## its perch and stays.
 
+signal book_down ## The book lies by the perch, and Alistair sits over it.
 signal seated ## The knight has sat down.
 
 const PX := 3.0 ## Canvas pixels per art pixel, as everywhere.
@@ -49,6 +50,9 @@ const PERCH := Vector2(217, 257) ## The perch's foot...
 const PERCH_FOOT := Vector2(24, 42) ## ...in its picture...
 const BRANCH := Vector2(217, 217) ## ...and where the owl's feet are on it.
 const OWL_AFTER := 0.7 ## Seconds into the walk before the owl sets off.
+const BOOK := Vector2(214, 272) ## The foot of the book Alistair drops, in the grass before the perch...
+const BOOK_HELD := 8.0 ## ...how far over the feet of the owl's frame its top is as it's carried...
+const BOOK_FALL := 190.0 ## ...and how fast it falls.
 const DECOR := {"pumpkin": Vector2(63, 231), "fir": Vector2(124, 236)} ## The feet of a holiday's piece, at its left...
 const ROOTS := Vector2(8, 8) ## ...and how much wider and lower its picture is, for the grass at them.
 const FIRE_FPS := 9.0
@@ -73,6 +77,8 @@ var knight := SeatedHero.new()
 var owl := Owl.new()
 var owl_wanted := false ## It's the owl's time of day (CampScreen).
 var _owl_wait := 0.0
+var _book: Sprite2D
+var _book_state := "" ## "", "wanted" (it flies off for it), "carried", "falling" or "down".
 var _world := Node2D.new()
 var _dark := ColorRect.new() ## The night above the land's own sky.
 var _walker := HeroSprite.new()
@@ -142,6 +148,9 @@ func _init() -> void:
 	_piece("perch", PERCH - PERCH_FOOT)
 	owl.perch = BRANCH
 	_light_up("owl", owl)
+	_book = _piece("book", Vector2.ZERO)
+	_book.texture = load("res://assets/sprites/icons/nav/journal.png") # its own picture in the menu
+	_book.visible = false
 	_piece("front", Vector2(-SIDE, -100))
 	_piece("canopy", Vector2.ZERO)
 	_air.draw.connect(_draw_air)
@@ -229,6 +238,7 @@ func refresh() -> void:
 		_lit["decor"].position = DECOR[decor] + Vector2(-ROOTS.x, ROOTS.y - _lit["decor"].texture.get_height())
 	for piece in ["ground", "trees", "shop", "tent", "hem", "front", "canopy", "cat", "perch", "shade_knight", "shade_cat"]:
 		_tint(piece, light["tint"], _glow)
+	_tint("book", light["tint"].lerp(Color.WHITE, 0.35), _glow)
 	_tint("owl", light["tint"].lerp(Color.WHITE, 0.35), _glow) # a face to talk to
 	_tint("weapons", light["tint"].lerp(Color.WHITE, 0.35), _glow * WEAPON_WARMTH)
 	_tint("decor", light["tint"].lerp(Color.WHITE, 0.5), _glow) # they carry lights of their own
@@ -276,6 +286,7 @@ func arrive(owl_here := false) -> void:
 	else:
 		owl.vanish()
 	_owl_wait = OWL_AFTER
+	take_book()
 	_vesper_time = -_rng.randf_range(VESPER_FIRST.x, VESPER_FIRST.y)
 	set_cat(["sit", "sleep", "groom"][_rng.randi() % 3] \
 		if CatCameo.roll(Game.state, Vesper.now()["day"], _rng, CAT_CHANCE) else "")
@@ -290,6 +301,10 @@ func walking() -> bool:
 func skip() -> void:
 	if owl_wanted and not owl.is_sitting():
 		owl.sit()
+	if _book_state in ["wanted", "carried"]:
+		_drop_book()
+	if _book_state == "falling":
+		_book.position.y = INF # it lies there with the next step
 	if walking():
 		_sit()
 
@@ -356,9 +371,53 @@ func _step_owl(delta: float) -> void:
 	_owl_wait -= delta
 	if owl_wanted and owl.is_away() and _owl_wait <= 0.0:
 		owl.come()
+		if _book_state == "wanted":
+			_book_state = "carried"
 	elif not owl_wanted and owl.is_sitting():
 		owl.leave()
 	owl.step(delta)
+	_step_book(delta)
+
+
+## Alistair flies in with the book, going off for it first if it's here, and drops it before its perch.
+func bring_book() -> void:
+	_book_state = "wanted"
+	if owl.is_sitting():
+		owl.leave()
+
+
+func has_book() -> bool:
+	return _book_state != ""
+
+
+## The book is gone from the camp.
+func take_book() -> void:
+	_book_state = ""
+	_book.visible = false
+
+
+func _drop_book() -> void:
+	_book_state = "falling"
+	_book.visible = true
+	_book.position.x = BOOK.x - _book.texture.get_width() / 2.0
+
+
+func _step_book(delta: float) -> void:
+	var low := BOOK.y - _book.texture.get_height()
+	match _book_state:
+		"carried":
+			_book.visible = true
+			_book.modulate.a = owl.modulate.a
+			_book.position = (owl.position + Owl.FEET + Vector2(-_book.texture.get_width() / 2.0, -BOOK_HELD)).round()
+			if not owl.is_coming():
+				_drop_book()
+		"falling":
+			_book.modulate.a = 1.0
+			_book.position.y = minf(_book.position.y + BOOK_FALL * delta, low)
+			if _book.position.y >= low and owl.is_sitting():
+				_book_state = "down"
+				Sound.play("equip")
+				book_down.emit()
 
 
 func has_cat() -> bool:

@@ -81,8 +81,7 @@ func _ready() -> void:
 	menu.add_theme_font_size_override("font_size", 26)
 	menu.add_theme_constant_override("v_separation", 12)
 	menu.add_theme_constant_override("h_separation", 14)
-	for entry in MENU:
-		menu.add_icon_item(UITheme.nav_icon(entry[1]), entry[2], entry[0])
+	_fill_menu()
 	menu.id_pressed.connect(_on_menu)
 	menu.popup_hide.connect(func(): _menu_closed_at = Time.get_ticks_msec())
 	add_child(menu)
@@ -140,12 +139,21 @@ func _process(_delta: float) -> void:
 		_exp_label.text = "%.1f%%" % (floorf(p * 1000.0) / 10.0)
 
 
+## Past pages is missing until Alistair has brought the book.
+func _fill_menu() -> void:
+	menu.clear()
+	for entry in MENU:
+		if entry[0] != 0 or Alistair.has_book(Game.state, Game.journal):
+			menu.add_icon_item(UITheme.nav_icon(entry[1]), entry[2], entry[0])
+
+
 func _open_menu() -> void:
 	if _menu_was_open:
 		_menu_was_open = false
 		menu.hide()
 		return
 	var button: Control = _row.get_child(_row.get_child_count() - 1)
+	_fill_menu()
 	menu.reset_size()
 	var at := button.get_screen_position() + Vector2(button.size.x - menu.size.x, button.size.y + 4)
 	menu.popup(Rect2i(Vector2i(at), Vector2i.ZERO))
