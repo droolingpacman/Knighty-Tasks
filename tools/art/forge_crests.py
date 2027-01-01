@@ -179,6 +179,13 @@ class Crest:
 		return Image.fromarray(out)
 
 
+def swung(root, tip, folded, k):
+	"""A feather's tip, `k` of the way from `folded` round its root to `tip`."""
+	(near, a), (far, b) = [(np.hypot(x - root[0], y - root[1]), np.arctan2(y - root[1], root[0] - x)) for x, y in (folded, tip)]
+	angle, length = a + (b - a) * k, near + (far - near) * k
+	return root[0] - np.cos(angle) * length, root[1] + np.sin(angle) * length
+
+
 SHIELD = [(24, 8), (18, 10), (10, 10), (10, 24), (13, 32), (18, 38), (24, 42)]
 
 
@@ -413,10 +420,13 @@ def stormcrown():
 	return c.image("#2870ff", 5)
 
 
-def cinderborn():
-	"""A phoenix, wings up, a stone in its breast."""
+def cinderborn(spread=1.0):
+	"""A phoenix, wings up, a stone in its breast. `spread` opens its wings, from 0 (folded down its sides) to 1 (the crest)."""
 	c = Crest()
-	c.wing([(20, 25), (19, 29), (19, 33), (20, 37)], [(4, 1), (2, 13), (5, 25), (9, 36)], "black_ember", 4, 7)
+	roots, tips = [(20, 25), (19, 29), (19, 33), (20, 37)], [(4, 1), (2, 13), (5, 25), (9, 36)]
+	if spread < 1:
+		tips = [swung(root, tip, folded, spread) for root, tip, folded in zip(roots, tips, [(10, 41), (11, 44), (13, 46), (15, 47)])]
+	c.wing(roots, tips, "black_ember", 4, 7)
 	c.pair([(22, 34), (17, 38), (12, 46), (18, 43), (20, 47), (23, 41)], "black_ember", 3)
 	c.mid([(24, 34), (21, 40), (24, 47.5)], "gold", 4, 1)
 	c.pair([(22, 9), (17, 6), (15, 1), (20, 3), (23, 7)], "gold", 4, 1)
@@ -523,6 +533,7 @@ def duskwolf():
 
 CRESTS = {f.__name__: f for f in (nameless, squire, sellsword, vanguard, knight, griffonheart, runeblade, oathsworn, nightwarden, dawnbringer,
 	champion, dragonsbane, stormcrown, cinderborn, deathless, doomseer, voidbreaker, legend)}
+RISING = {"cinderborn": [cinderborn(k) for k in (0, 0.18, 0.36, 0.55, 0.75, 0.9, 0.95, 1)]}  # A crest's frames as it opens, for its promotion.
 VERSIONS = {f.__name__: f for f in (duskwolf,)}  # Other ideas for a crest, name -> how it's drawn, until the user picks.
 
 
