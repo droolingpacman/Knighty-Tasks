@@ -148,6 +148,7 @@ In: Sellsword, Vanguard and Knight need later stages (3-9, 4-10 and 5-9), so in 
 ### Backups of the whole game
 In: [Settings › Backup](DESIGN.md#backups) saves the knight and the Ledger together, and restores them.
 - **Check on the phone,** as Android's file picker can't be tried on a computer: save to a file, play on a little, restore from it, and find everything as it was. Then the same with "Copy as text".
+- **Also:** save over an older, larger backup file. If the phone doesn't shorten it, the game says it couldn't be saved.
 - **Done when** a file has made the round trip on the phone.
 
 ### Rank names, their crests and the top bar
@@ -589,6 +590,9 @@ the second guide in the graveyard. That would keep a long game from getting too 
 Rare, found in review:
 - **A rollback cut short** between throwing the bad pack away and putting `prev.pck` back runs the APK's version instead. Finish the
   move in `Boot._mount` when only `prev.pck` is there, and limit its loop to two passes. Both need a new base, so do them with the next one.
+- **A backup copied as text may outgrow the phone's clipboard** (about 1 MB on Android, so some 500,000 letters) after about two busy years, or sooner with long Last Light notes. Above 400,000 letters, "Copy as text"
+  should refuse and point to saving a file (`BackupBox._copy`).
+- **A restore cut short** between its two writes (`Game.restore_backup`) leaves the backup's Ledger with the knight from before it. A restore can't be undone either: a copy of both files kept first would mend both.
 - **Big gear pulls look crowded:** among the Shop's results, a border's ornaments overlap a little between rows when many high grades come at once: a ★4 foot is partly hidden by the crest under it, spikes of neighbors cross, and the glows of rare
   tiles side by side meet. Stars and "NEW" still read. More `v_separation` for gear in `ShopPanel._show_results` should do; there's height to spare.
 - **Two tasks can end up with one name:** Edit task lets a task be renamed to a name another one has. Nothing is lost, but New task then only finds the first of them. Edit task could say so too.
