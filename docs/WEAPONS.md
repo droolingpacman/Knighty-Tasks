@@ -27,7 +27,7 @@ A new weapon takes its colors from its grade's row. The glow, which colors the s
 | Iron | Plain grey soldiers' steel | `#a8aeb8`, `#e4eaf2` | dark wood `#604230` | Arming Sword | Mace | War Axe | Halberd |
 | Steel | Bright and knightly, with blue | `#ced6e4`, `#f0f6fc`, blue `#48a4fa` | blue leather `#3c4e8c` | Longsword | Rapier | Warhammer | Partisan |
 | Moonsteel | Pale curves, moon shapes | `#d4c4f6`, white | violet `#7a4cb0`, pale gold `#e2ce8c` | Katana | Naginata | Crescent Axe | Ringblade |
-| Ashen | Charred metal with fire in it | `#828692`, fire `#ff9e28` | wood `#604232`, gold `#ecb84c` | Runeblade | Censer | Greataxe | Flamberge |
+| Ashen | Charred metal with fire in it | `#828692`, fire `#ff9e28` | wood `#604232`, gold `#ecb84c` | Emberblade | Censer | Greataxe | Flamberge |
 | Abyssal | Black glass, jagged red edges | `#4a3e58`, `#ff3434` | dark haft `#56323e` | Voidglass Edge | Trident | Thornmaul | Twinfang |
 | Hallowed | White and gold, suns and wings | `#fffdf4`, gold `#ffdc6e` | ivory `#faf6e8` | Greatsword | Morningstar | Crozier | Lance |
 | Eclipsed | Black steel, cold teal edge, black sun | `#545a70`, `#28f0e2` | `#4a4e60` | Reaver | Kris | Orbstaff | Harvester |
