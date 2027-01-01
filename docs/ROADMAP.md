@@ -153,8 +153,7 @@ In no order that matters: whatever comes up while playing.
 ### Rank names, their crests and the top bar
 In: 18 new rank names with the forge's crests ([how they look](ART_DIRECTION.md#rank-crests)), shown at 2x in the top bar and down [the Promotion page](MENUS.md#the-promotion-page). To make room, the top bar is taller and its counters stand in two rows.
 - **Check on the phone:** the taller top bar and its two rows; the crests at that size; Vesper's new lines for each rank. The user is trying this top bar for now. If it doesn't hold up, the next choice is the crest at 1x in the old bar, with nothing else moved; hung over the battle under the portrait, with the counters in one row, was the third idea.
-- **A new name and crest for Banneret:** the user doesn't like it, and the new one mustn't have to do with the basilisk of its Trial. Four drafts wait for the user's pick, in `VERSIONS` of `forge_crests.py`: Runeblade, Duskwolf, Frostbound and Bladedancer.
-  The one picked takes Banneret's place in `CRESTS` and `Promotion.RANKS`, in Vesper's lines, tales and favors (her last favor asks to see the flag), and in the docs and tests. The other drafts go.
+- **Settle with the user:** the seventh rank, Runeblade, shares its name with the Ashen sword. Suggested: the sword becomes Emberblade (`GearDB.NAMES`; saves keep its number, so nothing is lost).
 - **Later, more work on the crests:** try them again once they've been seen on the phone. Known weak spots: Nameless, Squire and Knight are all plain shields; five or so are round with a stone in the middle; Doomseer sits near Deathless in color.
   Those the user likes keep their outline.
 - **Done when** the user is happy with the top bar, and with the crests after that second pass.
@@ -348,7 +347,8 @@ ranks on the days in the year sim: new multipliers mean re-tuning the enemy curv
 
 ### Six more ranks, and the stages to hold them
 Agreed with the user. The artwork waits for more PixelLab generations; the design, the unlocks and the curve don't.
-- **Settle with the user first:** the six names, what each rank unlocks, and where they go. After Legend is the simplest: every rank already won stays as it is. Squeezed in between the late
+- **Duskwolf is kept for one of them:** the user likes its name and crest, a black steel wolf's helm with lit eyes (`duskwolf` in `VERSIONS` of `forge_crests.py`, drawn in `forged/crest_duskwolf.png`). Its halo is sized for the seventh rank, so it grows with the place it gets.
+- **Settle with the user first:** the other names, what each rank unlocks, and where they go. After Legend is the simplest: every rank already won stays as it is. Squeezed in between the late
   ranks, they'd bring a promotion every 2 to 4 weeks, but would move the ranks saves already hold.
 - **Unlocks for the late ranks:** nothing opens after Dragonsbane today, so Stormcrown to Legend need something too, not only the new six. The systems under [Later](#later) are made for this.
 - **For each rank:**
@@ -525,7 +525,7 @@ the second guide in the graveyard. That would keep a long game from getting too 
 
 **When it opens**
 - **Stormcrown** (suggested, about day 183): fills the empty ranks, a quarter for each of the next five. A signpost at the camp could hint at it long before.
-- **Banneret** (about day 25), when the tutorial ends: more players see it, but the early game is full already.
+- **Runeblade** (about day 25), when the tutorial ends: more players see it, but the early game is full already.
 
 **If he starts over** (new game plus, above): the town could reset with the rest, stay as it is, or be found again as the ruins of an older one, to rebuild on. The last suits the story best, and a layer from each round shows how long the player has been here.
 
@@ -577,7 +577,7 @@ the second guide in the graveyard. That would keep a long game from getting too 
 - For the Shop: daily deals between task currencies, and a sound of her own for Vesper.
 - More favors: one for visiting Past pages (today she only mentions it), and her light on Enhance inside the gear pop-up: it stops at
   the item's tile. New favors go at the end of the chain, so these would come late.
-- Later chains of favors for systems opening after Banneret (Orders, Adventure, relics) reuse the same goal kinds.
+- Later chains of favors for systems opening after Runeblade (Orders, Adventure, relics) reuse the same goal kinds.
 - Weak spots in the lands' art: the Kingswood's crowns differ in outline but share one leaf texture (two ways of varying it were no better in blind reviews), and the shaded side of each is dark. The glowing rim of the camp library's broken dome has no thickness.
 - Land bosses have their feet drawn a little from above, as the Trial monsters do, but only by 2 to 5 rows. If one seems to float, give it a `depth` too.
 

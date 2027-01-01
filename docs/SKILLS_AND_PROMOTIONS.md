@@ -207,7 +207,7 @@ home). Each row holds one Technique of each path and opens with rank and levels 
 |---|---|---|---|---|---|---|
 | 1 | Sellsword | – | Sharpened Edge +1% ATK | Focus +2% skill damage | Iron Hide +1% HP | 3 |
 | 2 | Knight | 15 levels | Keen Eye +0.4% crit chance | Quickened Mind −1% cooldowns (20) | Plunder +2% Gold | 8 |
-| 3 | Banneret | 40 levels | Battle Rhythm +1% attack speed (20) | Long Breath +1% buff time | Tenacity +8% HP regen | 20 |
+| 3 | Runeblade | 40 levels | Battle Rhythm +1% attack speed (20) | Long Breath +1% buff time | Tenacity +8% HP regen | 20 |
 | 4 | Dawnbringer | 80 levels | Butcher +2% crit damage | Ashen Arcana +3% big hits | Fortune +2% EXP | 50 |
 
 Each goes to level 25, or 20 where it says so. All but Keen Eye and Quickened Mind **multiply** what he has from everything else, so a level is worth the same early and
@@ -275,7 +275,7 @@ Every rank multiplies ATK and HP **for good**:
 | Vanguard | 4-3 | ×2.2 | ×11 | 3rd skill slot |
 | Knight | 5-7 | ×2.2 | ×25 | Techniques row 2, 2nd Form |
 | Griffonheart | 7-3 | ×2.2 | ×57 | 4th skill slot |
-| Banneret | 9-1 | ×2.2 | ×127 | Techniques row 3, 3rd Form |
+| Runeblade | 9-1 | ×2.2 | ×127 | Techniques row 3, 3rd Form |
 | Oathsworn | 10-9 | ×2.1 | ×266 | 5th skill slot |
 | Nightwarden | 12-7 | ×2.0 | ×536 | Offline time +2h |
 | Dawnbringer | 14-5 | ×2.0 | ×1.07K | Techniques row 4, 4th Form |
@@ -315,13 +315,13 @@ There's no cap. A level up glows on the knight with a sound and a banner.
 Reset points is free, so there's no wrong choice. A red dot on Self › Stats shows unspent points.
 
 **Vesper's Favors** (`VesperFavors`) is a one-time chain of 34 small goals, from "Buy ATK 5 times" and
-"Check off a task" through each trial to "Become a Banneret". Each pays a Star and a Scroll (a trial 3 and
-2, Banneret 6 and 4: 49 Stars and 42 Scrolls in all) and a little EXP. The rewards and the points are kept small
+"Check off a task" through each trial to "Become a Runeblade". Each pays a Star and a Scroll (a trial 3 and
+2, Runeblade 6 and 4: 49 Stars and 42 Scrolls in all) and a little EXP. The rewards and the points are kept small
 because more of either made the first ranks come days early in the year sim. The goals are read from the save and the journal, never counted from
 events, so none can be missed and an older save claims what it has already done. The save holds only the step's number (still under its old key,
 `errand`), so steps are never moved or removed, only added at the end. How Vesper guides the player through them is in
 [DESIGN](DESIGN.md#the-tutorial).
-In the year sim the chain ends on days 19–31, with Banneret.
+In the year sim the chain ends on days 19–31, with Runeblade.
 
 ## 5. The 1-year pace
 
@@ -354,7 +354,7 @@ one Fortitude, Crystals and Hearts spent on the lowest drill, the best Form of e
 | Vanguard | 1–2 (2) | Dragonsbane | 145–183 (157) |
 | Knight | 3–8 (6) | Stormcrown | 164–208 (183) |
 | Griffonheart | 9–17 (13) | Cinderborn | 219–274 (238) |
-| Banneret | 19–31 (25) | Deathless | 275–321 (297) |
+| Runeblade | 19–31 (25) | Deathless | 275–321 (297) |
 | Oathsworn | 28–51 (39) | Doomseer | 321–364 (345) |
 | Nightwarden | 53–82 (61) | Voidbreaker | 360–396 (375) |
 | Dawnbringer | 79–101 (87) | | |
@@ -415,7 +415,7 @@ Each result is from 20 seeds of the year sim where it says nothing else, as a st
 
 - **The three `ENEMY_HP_RATE` numbers go together.** Median days with other curves:
 
-  | Early, late, falloff | Banneret | Oathsworn | Dawnbringer | Dragonsbane | Cinderborn | Doomseer |
+  | Early, late, falloff | Runeblade | Oathsworn | Dawnbringer | Dragonsbane | Cinderborn | Doomseer |
   |---|---|---|---|---|---|---|
   | 0.35, 0.115, 28 (4 seeds) | 22 | 33 | 75 | 152 | 233 | 339 |
   | 0.332, 0.107, 37 (8 seeds) | 27 | 41 | 86 | 152 | 223 | 331 |

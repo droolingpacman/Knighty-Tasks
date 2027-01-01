@@ -21,7 +21,7 @@ becomes a journal of your days.
 - **Skills and promotions:** 26 skills (auto-cast, passive and innate), Techniques on three paths with fighting Forms to pick from, and 17 ranks won in Trial
   duels against a monster of their own.
 - **Level:** kills and every logged task give EXP; each level gives a point for Might, Fortitude or
-  Fortune, and Vesper's Favors guide a new knight through each system up to Banneret.
+  Fortune, and Vesper's Favors guide a new knight through each system up to Runeblade.
 - **A slow burn:** paced (and simulated) to last about a year, with a new tier or upgrade always within
   reach.
 - **Make the knight yours:** hair styles, colors for hair, skin, eyes, coat and cape, any armor you own, plus 8 keepsakes (hoods, helms, a crown) earned by logging tasks.

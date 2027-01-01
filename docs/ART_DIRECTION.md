@@ -252,7 +252,7 @@ the knight's height to about 4 (he is 41 art pixels tall, a land's boss about 90
 | Vanguard | Ogre, a chain on his wrist | Grubb the Toll-Keeper | stomps | a swing of his club, an overhead smash |
 | Knight | Burrow Wyrm | Undermaw | rises out of the road | a bite, a slam of its whole head |
 | Griffonheart | Griffon | Skarnwing | swoops in | its beak, both talons |
-| Banneret | Basilisk | Stonegaze | walks | a bite, venom |
+| Runeblade | Basilisk | Stonegaze | walks | a bite, venom |
 | Oathsworn | Elder Treant | Grandfather Rot | stomps | a swipe, both fists down |
 | Nightwarden | Hydra | The Quarrel | stomps | one head's bite, all of them |
 | Dawnbringer | Frozen Mammoth, a skull for a face | Winterback | stomps | its tusks, a rearing slam that throws up ice |
@@ -338,7 +338,7 @@ One per rank, 56×56 with its halo, shown at 2× in the top bar and down the Pro
 [The forge](FORGE.md) draws them (`forge_crests.py`, by [its rules](FORGE.md#the-rules-it-draws-by)), and `crests.py` puts them in the game under their rank's name. Trim grows with rank, and from
 Griffonheart on a halo does too:
 - **Plain, no halo:** Nameless (a rusted shield, its emblem scraped off), Squire (iron, one chevron), Sellsword (a buckler over two swords), Vanguard (three spears bound in red), Knight (a sword on a winged green shield).
-- **A faint halo:** Griffonheart (a griffon's face, wings raised), Banneret (his own blue banner), Oathsworn (a silver cross on a gold ring).
+- **A faint halo:** Griffonheart (a griffon's face, wings raised), Runeblade (a black sword with its runes lit, between two blue crescents), Oathsworn (a silver cross on a gold ring).
 - **Brighter:** Nightwarden (a lantern in a crescent moon), Dawnbringer (a sun), Champion (a laurel round a violet stone), Dragonsbane (a dragon's skull with the sword still in it).
 - **Full:** Stormcrown (a black helm crowned with lightning), Cinderborn (a phoenix), Deathless (a crowned skull in green light), Doomseer (an eye in a black diamond), Voidbreaker (a black ring in pieces round a rift),
   Legend (a crowned star borne up by white wings).

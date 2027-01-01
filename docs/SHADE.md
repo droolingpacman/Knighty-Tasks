@@ -30,7 +30,7 @@ player, and so was he: he's **the player's own past self**.
 | When | What happens |
 |---|---|
 | The start | The main character is simply himself. Nothing hints at more |
-| About Banneret, as [Vesper's tutorial](DESIGN.md#the-tutorial) ends | A flickering double turns up and takes over as guide. He knows the odds of the next Trial and won't say how |
+| About Runeblade, as [Vesper's tutorial](DESIGN.md#the-tutorial) ends | A flickering double turns up and takes over as guide. He knows the odds of the next Trial and won't say how |
 | The middle of the year | He knows too much, and mentions a real task by name |
 | The last rank | He says it outright, and opens the player's own Ledger, with every day in it |
 | Starting over | The main character understands, and that's what turns him into the next Shade. A new one sets out |
